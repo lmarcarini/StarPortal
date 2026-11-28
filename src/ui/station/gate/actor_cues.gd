@@ -111,7 +111,7 @@ static func idle_crew(state: GameState) -> Dictionary[StringName, int]:
 static func _free_person(
 	state: GameState, role: StringName, used: Array[StringName]
 ) -> PersonState:
-	var away: Array[StringName] = state.expedition.member_ids()
+	var away: Array[StringName] = state.expeditions.away_ids()
 	for person: PersonState in state.staff.people:
 		if person.role != role or person.id in used or person.id in away:
 			continue
@@ -130,7 +130,7 @@ static func crosser(state: GameState, roll: float) -> int:
 		return -1
 	var kinds: Array[int] = []
 	for person: PersonState in state.staff.people:
-		if person.is_on_base(state.clock.tick) and not person.id in state.expedition.member_ids():
+		if person.is_on_base(state.clock.tick) and not person.id in state.expeditions.away_ids():
 			kinds.append(_figure_of(person.role))
 	if kinds.is_empty():
 		return -1

@@ -89,7 +89,7 @@ static func entries_for(
 			)
 			return [LogEntry.create(tick, &"incursion", &"", _log_safe(report))]
 		&"team_sent", &"team_returned":
-			return [_trip_entry(event_name, args, tick)]
+			return [_trip_entry(event_name, args, state, tick)]
 		ExpeditionSystem.PROLOGUE_EVENT:
 			return [
 				LogEntry.create(
@@ -106,8 +106,11 @@ static func entries_for(
 ## The "expedition" entry of a departure ("reason" "departed") or a normal return ("returned",
 ## with "success"): the team's world, "purpose" (its saved name), "leader" (the first name) and
 ## "team" (names, leader first, joined by ", "; log arguments hold no string lists), so past
-## trips can be grouped (m3-beyond-the-ring.md section 4; M9-07).
-static func _trip_entry(event_name: StringName, args: Array, tick: int) -> LogEntry:
+## trips can be grouped (m3-beyond-the-ring.md section 4; M9-07), and the team "number" (M10-04:
+## the team out on the world at departure, the departure's at the return) when known.
+static func _trip_entry(
+	event_name: StringName, args: Array, state: GameState, tick: int
+) -> LogEntry:
 	var saved: int = type_convert(args[1], TYPE_INT)
 	var team: Array = args[2] if event_name == &"team_sent" else args[-1]
 	var details: Dictionary = {
@@ -120,7 +123,22 @@ static func _trip_entry(event_name: StringName, args: Array, tick: int) -> LogEn
 		details["success"] = args[2] == true
 	if event_name == &"team_sent" and args.size() > 3 and args[3] == true:
 		details["blind"] = true
-	return LogEntry.create(tick, &"expedition", StringName(str(args[0])), details)
+	var world: StringName = StringName(str(args[0]))
+	var number: int = _team_number(state, world, event_name == &"team_sent")
+	if number > 0:
+		details["number"] = number
+	return LogEntry.create(tick, &"expedition", world, details)
+
+
+## The number of the team on [param world]: the team out there when [param out], else the
+## one in the last departure entry to it; 0 when unknown.
+static func _team_number(state: GameState, world: StringName, out: bool) -> int:
+	if state == null:
+		return 0
+	if out:
+		var team: ExpeditionState = state.expeditions.at_world(world)
+		return 0 if team == null else team.number
+	return type_convert(_trip_of(state, world).get("number", 0), TYPE_INT)
 
 
 ## The "expedition" entry of a field event ("reason" "field_event", "event_id", "outcome",
@@ -176,10 +194,13 @@ static func _trip_of(state: GameState, world: StringName) -> Dictionary:
 		var entry: LogEntry = entries[index]
 		if entry.kind == &"expedition" and entry.world_id == world:
 			if str(entry.args.get("reason", "")) == "departed":
-				return {
+				var trip: Dictionary = {
 					"purpose": str(entry.args.get("purpose", "")),
 					"leader": str(entry.args.get("leader", "")),
 				}
+				if entry.args.has("number"):
+					trip["number"] = entry.args["number"]
+				return trip
 	return {}
 
 

@@ -15,7 +15,7 @@ static func post_crew(
 	if state == null or state.incursion.phase != IncursionState.Phase.NONE:
 		return crew
 	var used: Array[StringName] = busy.duplicate()
-	used.append_array(state.expedition.member_ids())
+	used.append_array(state.expeditions.away_ids())
 	for spot: StringName in posts:
 		for person: PersonState in state.staff.people:
 			if person.role != posts[spot][0] or person.id in used:

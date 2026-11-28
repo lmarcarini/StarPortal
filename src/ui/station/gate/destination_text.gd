@@ -43,8 +43,7 @@ static func icons_of(entry: AddressEntry, state: GameState) -> Array[StringName]
 
 ## True when a team is out on [param entry]'s world.
 static func has_team(entry: AddressEntry, state: GameState) -> bool:
-	var trip: ExpeditionState = state.expedition
-	return not entry.world_id.is_empty() and trip.is_out() and trip.world_id == entry.world_id
+	return not entry.world_id.is_empty() and state.expeditions.is_out_at(entry.world_id)
 
 
 ## The entries to show under [param filter], in rack order.

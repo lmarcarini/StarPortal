@@ -44,7 +44,7 @@ STATION_PANEL_PENCIL,"Pencil: mark a guess on the lamps, not dialled.","Lápis: 
 STATION_PANEL_BACK,Back to the Gate,Voltar ao Portal
 STATION_STAND_BY,"Stand by: keep the wormhole open, stop slowing time.","Em espera: mantém o buraco de minhoca aberto, sem desacelerar o tempo."
 STATION_REASON_UNAVAILABLE,Not now.,Agora não.
-ALERT_TEAM_OVERDUE,The team is overdue: dial their world and hail,A equipe está atrasada: disque o mundo dela e chame
+ALERT_TEAM_OVERDUE,Team T-{number} is overdue: dial their world and hail,A equipe T-{number} está atrasada: disque o mundo dela e chame
 STATION_MISSION_SEARCH,Search for a target,Procurar um alvo
 STATION_EMPTY_SLOT,Empty slot,Vaga vazia
 STATION_TEAM_HEARD,"{world}: day {days} of {of}, last heard {heard}","{world}: dia {days} de {of}, último contato {heard}"

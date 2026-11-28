@@ -4,8 +4,8 @@ extends RefCounted
 ## Missed check-in and rescue): the lock energy of the team's world plus 15 minutes of open
 ## drain, against the stored charge and the charge rate, and the rates Charge at maximum
 ## sets: every standing bank raised to its highest rate the spare supply allows, lowering
-## nothing. The rescue alert (card #233) words these. Reads a GameState whose
-## balance and galaxy are set; no side effects.
+## nothing. The rescue alert (card #233) words these, for team() (M10-04). Reads a GameState
+## whose balance and galaxy are set; no side effects.
 ## Bible: docs/content/m3-beyond-the-ring.md section 1 (Lock energy) and section 4
 
 ## The rescue charge is ready in time at the current rate.
@@ -18,12 +18,16 @@ const RATE_STEP_MW: int = 5
 const NOT_ENOUGH: StringName = &"not_enough"
 
 
+## The missing team the forecast is for (ExpeditionsState.rescue_team), else the focus team.
+static func team(state: GameState) -> ExpeditionState:
+	var missing: ExpeditionState = state.expeditions.rescue_team(state.gate.connected_world_id)
+	return missing if missing != null else state.expedition
+
+
 ## MWh the rescue dial needs: the world's lock energy plus SIGNAL_TICKS of the 8-seal drain.
 static func needed_mwh(state: GameState) -> float:
 	var galaxy: GalaxyCatalogue = state.galaxy
-	var address: GateAddress = galaxy.address_of(
-		state.expedition.world_id, galaxy.home().origin_glyph
-	)
+	var address: GateAddress = galaxy.address_of(team(state).world_id, galaxy.home().origin_glyph)
 	var drain_mwh: float = (
 		state.balance.open_drain_mw_8 * ExpeditionRescue.SIGNAL_TICKS / PowerMath.TICKS_PER_HOUR
 	)
@@ -32,9 +36,10 @@ static func needed_mwh(state: GameState) -> float:
 
 ## Ticks left in the rescue window; 0 when it is not open.
 static func window_ticks_left(state: GameState) -> int:
-	if state.expedition.mode != ExpeditionState.Mode.MISSING:
+	var plan: ExpeditionState = team(state)
+	if plan.mode != ExpeditionState.Mode.MISSING:
 		return 0
-	return maxi(ExpeditionRescue.window_end_tick(state.expedition) - state.clock.tick, 0)
+	return maxi(ExpeditionRescue.window_end_tick(plan) - state.clock.tick, 0)
 
 
 ## Ticks until the bank holds needed_mwh() charging at [param charge_mw]: 0 when it does,
