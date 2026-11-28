@@ -40,5 +40,14 @@ static func line_key(purpose: int) -> String:
 
 
 ## The roles whose checks the field events of [param purpose] roll, in pool order; none for NONE.
+## Kept apart from TeamStars.checked_roles (same rule) so that loading this look does not load
+## the field-check rules, which the content validator cannot compile without the autoloads.
 static func checked_roles(purpose: int) -> Array[StringName]:
-	return TeamStars.checked_roles(purpose)
+	var roles: Array[StringName] = []
+	if purpose == ExpeditionState.Purpose.NONE:
+		return roles
+	for def: FieldEventDef in FieldEvents.all():
+		var fits: bool = def.purposes.is_empty() or purpose in def.purposes
+		if fits and not def.role in roles:
+			roles.append(def.role)
+	return roles
