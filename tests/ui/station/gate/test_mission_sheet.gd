@@ -2,8 +2,9 @@
 ## and sets the purpose, the stamp follows the leader (NO LEADER with nobody), GO sends at once,
 ## refusals show beside GO, injured people are not offered, weak spots name the missing roles,
 ## gamepad Y makes the focused person leader, a Salvage offers its targets and Search, the long
-## stay needs Field camp, and Expedition training gives a fifth place.
-## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
+## stay needs Field camp, Expedition training gives a fifth place, and the team's stars follow the
+## pick (M10-05).
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; m10-many-teams.md section 4
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -150,6 +151,23 @@ func test_weak_spots_name_the_missing_roles() -> void:
 	sheet.pick(_id(StartingStaff.SCIENTIST))
 	sheet.pick(_id(StartingStaff.ENGINEER))
 	assert_int(sheet.get_weak_lines().size()).is_equal(roles.size() - 3)
+
+
+func test_stars_follow_the_pick_and_light_the_leader_row() -> void:
+	var sheet: MissionSheet = _sheet_with_team()
+	var stars: TeamStarsPanel = sheet.get_stars()
+	assert_float(stars.get_rows()[0].stars).is_equal(0.0)
+	sheet.pick(_id(StartingStaff.ENGINEER))
+	sheet.pick(_id(StartingStaff.SOLDIER))
+	var rows: Array[TeamStars.Row] = stars.get_rows()
+	var engineer: PersonState = _simulation.state.staff.find_person(_id(StartingStaff.ENGINEER))
+	assert_float(rows[2].stars).is_equal(float(engineer.skill))
+	assert_bool(rows[2].is_purpose).is_true()
+	assert_bool(rows[0].is_purpose).is_false()
+	assert_float(rows[0].stars).is_greater(0.0)
+	sheet.make_leader(_id(StartingStaff.SOLDIER))
+	assert_bool(stars.get_rows()[0].is_purpose).is_true()
+	assert_str(stars.help_text(rows[2], engineer.name)).contains(engineer.name)
 
 
 func test_gamepad_y_makes_the_focused_person_leader() -> void:

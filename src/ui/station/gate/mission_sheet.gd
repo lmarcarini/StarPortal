@@ -8,11 +8,12 @@ extends PaperCard
 ## The team: the leader's place first, larger, over the brass LEADER plate, then the other places
 ## (four in all, five with Expedition training); tap a place to take that person off. Below,
 ## everyone free as small faces: tap to add (the first added leads), tap a picked one to make them
-## leader; gamepad A adds or removes, Y makes the focused person leader. Then the weak spots (one
-## line per role this purpose checks that nobody on the team has), the Salvage target or Search,
+## leader; gamepad A adds or removes, Y makes the focused person leader. Then the Salvage target
+## or Search, the team's stars (TeamStarsPanel, M10-05: one row per check, a red NONE for a role
+## this purpose checks that nobody on the team has),
 ## the long stay (with Field camp), and the GO hazard key, which submits SendTeamCommand (or
 ## OrderMissionCommand from a closed gate). A refusal shows as a warning beside GO.
-## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 5
+## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 5; m10-many-teams.md section 4
 
 ## GO sent the team (or, from a mission order, was accepted).
 signal sent
@@ -28,8 +29,6 @@ const OTHERS_RECT: Rect2 = Rect2(112, 142, 208, 64)
 const FREE_TOP: float = 262.0
 const LOWER_TOP: float = 362.0
 ## Most weak-spot lines shown, without and with the Salvage target row.
-const MAX_WEAK_LINES: int = 4
-const MAX_WEAK_LINES_SALVAGE: int = 2
 
 var _simulation: Simulation = null
 var _draft: ExpeditionPlanDraft = null
@@ -40,7 +39,7 @@ var _stamp_tween: Tween = null
 var _free: HFlowContainer = HFlowContainer.new()
 var _targets: HBoxContainer = HBoxContainer.new()
 var _places: Control = Control.new()
-var _weak: VBoxContainer = VBoxContainer.new()
+var _stars: TeamStarsPanel = TeamStarsPanel.new()
 var _long_stay: IconKey = IconKey.new()
 var _warning: IconKey = IconKey.new()
 var _go: BigKey = BigKey.new()
@@ -65,9 +64,9 @@ func _ready() -> void:
 	_targets.position = Vector2(16, LOWER_TOP)
 	_targets.add_theme_constant_override(&"separation", 8)
 	_body.add_child(_targets)
-	_weak.position = Vector2(16, LOWER_TOP)
-	_weak.add_theme_constant_override(&"separation", 0)
-	_body.add_child(_weak)
+	_stars.name = "TeamStars"
+	_stars.position = Vector2(16, LOWER_TOP + 4.0)
+	_body.add_child(_stars)
 	_build_keys()
 	hide()
 
@@ -182,13 +181,14 @@ func get_purpose() -> int:
 	return _draft.purpose(_simulation.state)
 
 
-## The weak-spot lines shown, in order.
+## The weak-spot lines (hover texts of the red NONE star rows), in order.
 func get_weak_lines() -> Array[String]:
-	var lines: Array[String] = []
-	for child: Node in _weak.get_children():
-		if child is Label and not child.is_queued_for_deletion():
-			lines.append((child as Label).text)
-	return lines
+	return _stars.weak_lines()
+
+
+## The team's stars panel.
+func get_stars() -> TeamStarsPanel:
+	return _stars
 
 
 ## Adds [param person_id] to the team, or takes them off when picked (the first picked leads).
@@ -315,23 +315,12 @@ func _render_free() -> void:
 
 func _render_lower() -> void:
 	_clear(_targets)
-	_clear(_weak)
 	var salvage: bool = get_purpose() == ExpeditionState.Purpose.SALVAGE
 	_targets.visible = salvage
 	if salvage:
 		_render_targets()
-	_weak.position.y = LOWER_TOP + (50.0 if salvage else 0.0)
-	var state: GameState = _simulation.state
-	var roles: Array[StringName] = PurposeLook.weak_roles(state, get_purpose(), _draft.people)
-	var most: int = MAX_WEAK_LINES_SALVAGE if salvage else MAX_WEAK_LINES
-	for role: StringName in roles.slice(0, most):
-		var line: Label = Label.new()
-		var role_text: String = PersonnelText.role_name(role).to_lower()
-		line.text = tr(&"STATION_WEAK_ROLE").format({"role": role_text})
-		line.add_theme_font_override(&"font", RefText.LABEL_MEDIUM)
-		line.add_theme_font_size_override(&"font_size", 14)
-		line.add_theme_color_override(&"font_color", RefPaint.RED.darkened(0.25))
-		_weak.add_child(line)
+	_stars.position.y = LOWER_TOP + (48.0 if salvage else 4.0)
+	_stars.show_team(_simulation.state, _draft.people, get_purpose())
 
 
 func _render_targets() -> void:
