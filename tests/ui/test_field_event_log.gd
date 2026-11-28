@@ -103,7 +103,7 @@ func test_departure_and_return_write_log_lines() -> void:
 	assert_str(String(sent.world_id)).is_equal(String(WORLD))
 	assert_str(sent.args["purpose"]).is_equal("scientific")
 	assert_str(ExpeditionLogText.line(sent.args, "STILLWATER")).is_equal(
-		"T-1 went through to STILLWATER (scientific survey): %s, Dr Ana Reis." % NAME
+		"Scientific expedition under %s went through to STILLWATER: %s, Dr Ana Reis." % [NAME, NAME]
 	)
 	var salvage: int = ExpeditionState.Purpose.SALVAGE
 	var returned: Array = [WORLD, salvage, true, team]
@@ -111,7 +111,7 @@ func test_departure_and_return_write_log_lines() -> void:
 	assert_bool(back.args["success"]).is_true()
 	assert_array(LogEntry.validate_dict(back.to_dict())).is_empty()
 	assert_str(ExpeditionLogText.line(back.args, "STILLWATER")).is_equal(
-		"T-1 came home from STILLWATER (salvage): %s, Dr Ana Reis." % NAME
+		"Salvage expedition under %s came home from STILLWATER: %s, Dr Ana Reis." % [NAME, NAME]
 	)
 
 
@@ -133,3 +133,36 @@ func test_injury_line_follows_the_actual_severity() -> void:
 		var line: String = ExpeditionLogText.line(entry.args, "")
 		assert_str(line).ends_with(": %s." % case[2])
 		assert_int(line.countn("grave") + line.countn("serious")).is_equal(1)
+
+
+## A missed check-in, a rescue and a loss name the trip's purpose and leader from its departure
+## (M9-07); the wire's TEAM HOME card carries the return line.
+func test_trip_lines_name_purpose_and_leader() -> void:
+	TranslationServer.set_locale("en")
+	var state: GameState = GameState.new_game(1, BalanceConfig.new())
+	var team: Array[String] = [NAME, "Dr Ana Reis"]
+	var military: int = ExpeditionState.Purpose.MILITARY
+	var sent: LogEntry = LogRules.entries_for(&"team_sent", [WORLD, military, team], state, 5)[0]
+	assert_str(sent.args["leader"]).is_equal(NAME)
+	state.operations_log.entries.append(sent)
+	var missed: LogEntry = LogRules.entries_for(&"team_distress", [WORLD], state, 9)[0]
+	assert_str(missed.args["purpose"]).is_equal("military")
+	assert_str(missed.args["leader"]).is_equal(NAME)
+	assert_str(ExpeditionLogText.line(missed.args, "STILLWATER")).starts_with(
+		"T-1 (Military, %s) missed its check-in from STILLWATER." % NAME
+	)
+	var lost: LogEntry = LogRules.entries_for(&"team_lost", [WORLD, "window"], state, 12)[0]
+	assert_str(ExpeditionLogText.line(lost.args, "STILLWATER")).is_equal(
+		"T-1 (Military, %s) is lost on STILLWATER: the rescue window closed." % NAME
+	)
+	var bare: LogEntry = LogRules.entries_for(&"team_lost", [&"elsewhere", "window"], state, 13)[0]
+	assert_str(ExpeditionLogText.line(bare.args, "X")).starts_with("T-1 is lost on X")
+	var back: Array = [WORLD, military, true, team]
+	state.operations_log.entries.append(LogRules.entries_for(&"team_returned", back, state, 20)[0])
+	state.clock.tick = 21
+	var cards: Array = WireRules.extra_cards(state).filter(
+		func(card: WireCardData) -> bool: return card.kind == &"team_returned"
+	)
+	assert_array(cards).has_size(1)
+	var card: WireCardData = cards[0]
+	assert_str(card.detail).contains("Military expedition under %s came home" % NAME)

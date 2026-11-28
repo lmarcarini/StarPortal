@@ -191,11 +191,12 @@ MOTH_SKY_OCHRE,"An ochre haze, thick with dust.","Uma névoa ocre, carregada de 
 MOTH_SKY_GREEN,A sickly green sky.,Um céu verde e doentio.
 EXPEDITION_NOT_ENOUGH_TIME,Not enough open time to send a team (10 minutes needed).,Tempo aberto insuficiente para enviar uma equipe (são necessários 10 minutos).
 LOG_LINE_TEAM_CHECKED_IN,T-1 checked in from {world} ({day}): {injuries}.,T-1 fez contato de {world} ({day}): {injuries}.
-LOG_LINE_TEAM_MISSED,"T-1 missed its check-in from {world}. Rescue window: 72 h.","T-1 não fez contato de {world}. Janela de resgate: 72 h."
+LOG_LINE_TEAM_MISSED,"{call_sign} missed its check-in from {world}. Rescue window: 72 h.","{call_sign} não fez contato de {world}. Janela de resgate: 72 h."
 LOG_LINE_TEAM_DECEASED,{name} (T-1) did not survive on {world}.,{name} (T-1) não sobreviveu em {world}.
-LOG_LINE_TEAM_RESCUED,T-1 came through from {world}: {survivors} back.,T-1 atravessou de {world}: {survivors} de volta.
-LOG_LINE_TEAM_LOST,T-1 is lost on {world}: the rescue window closed.,T-1 está perdida em {world}: a janela de resgate fechou.
+LOG_LINE_TEAM_RESCUED,{call_sign} came through from {world}: {survivors} back.,{call_sign} atravessou de {world}: {survivors} de volta.
+LOG_LINE_TEAM_LOST,{call_sign} is lost on {world}: the rescue window closed.,{call_sign} está perdida em {world}: a janela de resgate fechou.
 LOG_LINE_TEAM_NO_ANSWER,No answer from T-1.,Sem resposta de T-1.
+LOG_TEAM_CALL_SIGN,"{team} ({purpose}, {leader})","{team} ({purpose}, {leader})"
 TEAM_INJURY_NONE,no injuries,sem ferimentos
 TEAM_INJURY_LIGHT_ONE,one light injury,um ferimento leve
 TEAM_INJURY_LIGHT,{count} light injuries,{count} ferimentos leves
@@ -229,9 +230,9 @@ TEAM_DAY_FINDING,a finding,uma descoberta
 TEAM_DAY_INJURY,an injury,um ferimento
 TEAM_DAY_WASTED,a wasted day,um dia perdido
 LOG_KIND_EXPEDITION,Expeditions,Expedições
-LOG_LINE_TEAM_DEPARTED,T-1 went through to {world} ({objective}): {team}.,T-1 atravessou para {world} ({objective}): {team}.
+LOG_LINE_TEAM_DEPARTED,{purpose} expedition under {leader} went through to {world}: {team}.,Expedição {purpose} sob {leader} atravessou para {world}: {team}.
 LOG_LINE_PROLOGUE_COMPLETE,Prologue complete: the first Threshold team is home.,Prólogo concluído: a primeira equipe Threshold está em casa.
-LOG_LINE_TEAM_RETURNED,T-1 came home from {world} ({objective}): {team}.,T-1 voltou de {world} ({objective}): {team}.
+LOG_LINE_TEAM_RETURNED,{purpose} expedition under {leader} came home from {world}: {team}.,Expedição {purpose} sob {leader} voltou de {world}: {team}.
 TEAM_PURPOSE_MILITARY,military reconnaissance,reconhecimento militar
 TEAM_PURPOSE_SCIENTIFIC,scientific survey,levantamento científico
 TEAM_PURPOSE_SALVAGE,salvage,salvamento

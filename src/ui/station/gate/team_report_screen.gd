@@ -2,8 +2,9 @@ class_name TeamReportScreen
 extends Control
 ## The team report, full screen in the dialogue screen's frame: on the left the team leader's
 ## portrait and the name plate (the leader, the team); on the right the outcome as an icon
-## and two words, the world's picture and name, the mission and the days out as icons, the
-## team as face tiles (injuries on them), what came back as icons, then keys: the World
+## and two words, the world's picture and name, the purpose stamp with the days out (M9-07), the
+## team as face tiles (injuries on them; the leader's with the brass chevron tab), what came back
+## as icons, then keys: the World
 ## Report, HOLDING when an object came back, and CLOSE. While it shows the clock is held
 ## (SimClock hold [constant HOLD]); CLOSE, Esc or (B) closes it and releases the hold.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home), issue #478
@@ -25,10 +26,6 @@ const _OUTCOME_KEYS: Array[String] = [
 	"STATION_DEBRIEF_LOST"
 ]
 const _OUTCOME_ICONS: Array[StringName] = [&"surveyed", &"threat", &"clock", &"team", &"close"]
-## Icon of each purpose (ExpeditionState.Purpose); M9-05 and M9-07 give each its own look.
-const _MISSION_ICONS: Array[StringName] = [
-	&"probed", &"threat", &"surveyed", &"canister", &"list", &"hail"
-]
 
 var _simulation: Simulation = null
 var _debrief: DebriefRules.Debrief = null
@@ -173,10 +170,14 @@ func _world_row(state: GameState) -> HBoxContainer:
 	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	name_label.text = AddressBookText.name_of_world(_debrief.world_id, state)
 	row.add_child(name_label)
-	var mission: int = clampi(_debrief.purpose, 0, _MISSION_ICONS.size() - 1)
-	row.add_child(_icon(_MISSION_ICONS[mission], ""))
+	var stamp: PurposeStamp = PurposeStamp.new()
+	stamp.name = "Stamp"
+	stamp.purpose = _debrief.purpose
 	if _debrief.days > 0:
-		row.add_child(_icon(&"clock", str(_debrief.days)))
+		var unit: StringName = &"STATION_DAY" if _debrief.days == 1 else &"STATION_DAYS"
+		stamp.days = "%d %s" % [_debrief.days, tr(unit)]
+	stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(stamp)
 	if _debrief.specimens > 0:
 		row.add_child(_icon(&"specimen", str(_debrief.specimens)))
 	return row
@@ -191,6 +192,13 @@ func _faces_row() -> HBoxContainer:
 		face.custom_minimum_size = Vector2(96, 112)
 		row.add_child(face)
 		face.show_person(person)
+		if person.name == _debrief.leader:
+			face.name = "Leader"
+			var tab: LeaderTab = LeaderTab.new()
+			tab.name = "LeaderTab"
+			tab.position = Vector2(0, 114)
+			tab.size = Vector2(96, 14)
+			face.add_child(tab)
 	return row
 
 

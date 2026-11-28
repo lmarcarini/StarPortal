@@ -42,12 +42,34 @@ static func line(args: Dictionary, world: String) -> String:
 					"objective":
 					_tr(StringName("TEAM_PURPOSE_" + str(args.get("purpose", "")).to_upper())),
 					"team": str(args.get("team", "")),
+					"purpose": _purpose_name(args),
+					"leader": str(args.get("leader", "")),
+					"call_sign": call_sign(args),
 					"day":
 					_tr(StringName("TEAM_DAY_" + str(args.get("day", "finding")).to_upper())),
 				}
 			)
 		)
 	)
+
+
+## "T-1 (Military, Maj. Ruth Adair)" for an entry that names its trip's purpose and leader
+## (M9-07); "T-1" otherwise.
+static func call_sign(args: Dictionary) -> String:
+	var leader: String = str(args.get("leader", ""))
+	if leader.is_empty() or str(args.get("purpose", "")).is_empty():
+		return TeamCardText.CALL_SIGN
+	return _tr(&"LOG_TEAM_CALL_SIGN").format(
+		{"team": TeamCardText.CALL_SIGN, "purpose": _purpose_name(args), "leader": leader}
+	)
+
+
+## The capitalised purpose name of [param args] ("Military"); "" when none.
+static func _purpose_name(args: Dictionary) -> String:
+	var purpose: String = str(args.get("purpose", ""))
+	if purpose.is_empty() or purpose == "none":
+		return ""
+	return _tr(StringName("EXPEDITION_PURPOSE_" + purpose.to_upper()))
 
 
 ## The line of a field event: its title, then its success text (the finding) or its failure

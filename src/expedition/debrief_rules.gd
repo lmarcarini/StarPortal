@@ -95,10 +95,13 @@ static func of_end(world: StringName, lost: bool) -> Debrief:
 	return d
 
 
-## The people of [param state] called [param names].
+## The people of [param state] called [param names], in the order of [param names] (the leader
+## first, M9-07); names no longer on the roster are skipped.
 static func people_named(state: GameState, names: Array) -> Array[PersonState]:
 	var found: Array[PersonState] = []
-	for person: PersonState in state.staff.people:
-		if names.has(person.name):
-			found.append(person)
+	for wanted: Variant in names:
+		for person: PersonState in state.staff.people:
+			if person.name == str(wanted) and not found.has(person):
+				found.append(person)
+				break
 	return found

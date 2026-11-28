@@ -1,9 +1,11 @@
 class_name TeamCard
 extends Button
-## The team in the field (interface-reference.md section 5, team_card): a paper card with an
-## amber strip, the team, mission and world (24), the member faces (52 x 52), a ring clock of
-## the time left and the due date; the hover card gives what the base last heard. Hidden while
-## no team is out, unless a team report waits: then the card names the report and opens it.
+## The team in the field (interface-reference.md section 5, team_card): a paper card with a strip
+## in the purpose colour (amber with no team), the team, purpose and world (24), the member faces
+## (52 x 52, 44 for a team of five), the leader's first, framed in the purpose colour over a brass
+## chevron tab (M9-07), a ring clock of the time left and the due date; the hover card gives
+## what the base last heard. Hidden while no team is out, unless a team report waits: then the
+## card names the report and opens it.
 ## Bible: docs/content/interface-reference.md section 5
 
 ## Card size, in pixels.
@@ -67,20 +69,26 @@ func _draw() -> void:
 	if _simulation == null or not visible:
 		return
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
-	RefPaint.paper(self, rect, RefPaint.AMBER)
+	var plan: ExpeditionState = _simulation.state.expedition
+	var strip: Color = PurposeLook.colour(plan.purpose) if plan.is_out() else RefPaint.AMBER
+	RefPaint.paper(self, rect, strip)
 	if has_focus():
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER, 2.0)
 	var title: RefText = RefText.make(RefText.LABEL, 24, RefPaint.INK, 2.0)
-	var plan: ExpeditionState = _simulation.state.expedition
 	if not plan.is_out():
 		title.draw(self, Vector2(22, 14), tr(&"STATION_TEAM_REPORT_WAITING"))
 		RefIcons.draw(self, &"list", Rect2(size.x - 80, 44, 56, 56), RefPaint.INK)
 		return
 	title.draw(self, Vector2(22, 14), TeamCardText.title(_simulation.state))
 	var ids: Array[StringName] = plan.member_ids()
+	var step: float = 62.0 if ids.size() <= 4 else 50.0
+	var side: float = 52.0 if ids.size() <= 4 else 44.0
 	for i: int in ids.size():
 		var person: PersonState = _simulation.state.staff.find_person(ids[i])
-		FaceTile.draw_face(self, Rect2(22 + i * 62, 52, 52, 52), person)
+		FaceTile.draw_face(self, Rect2(22 + i * step, 52, side, side), person)
+	if not ids.is_empty():
+		draw_rect(Rect2(22, 52, side, side).grow(2.0), PurposeLook.colour(plan.purpose), false, 2.0)
+		MissionSheetPaint.leader_tab(self, Rect2(22, 52 + side + 3, side, 10))
 	var c: Vector2 = Vector2(size.x - 54, 78)
 	draw_arc(c, 31.0, 0, TAU, 48, Color8(160, 150, 125), 6.0, true)
 	draw_arc(c, 31.0, -PI / 2, -PI / 2 + TAU * time_left(), 48, Color8(150, 96, 22), 6.0, true)

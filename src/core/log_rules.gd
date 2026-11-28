@@ -99,20 +99,21 @@ static func entries_for(
 		ExpeditionFieldDay.EVENT:
 			return [_field_event_entry(args, tick)]
 		&"team_distress", &"member_deceased", &"team_lost", &"team_rescued":
-			return _expedition_entries(event_name, args, tick)
+			return _expedition_entries(event_name, args, state, tick)
 	return []
 
 
 ## The "expedition" entry of a departure ("reason" "departed") or a normal return ("returned",
-## with "success"): the team's world, "purpose" (its saved name) and "team" (names, leader
-## first, joined by ", "; log arguments hold no string lists), so past trips can be grouped
-## (m3-beyond-the-ring.md section 4).
+## with "success"): the team's world, "purpose" (its saved name), "leader" (the first name) and
+## "team" (names, leader first, joined by ", "; log arguments hold no string lists), so past
+## trips can be grouped (m3-beyond-the-ring.md section 4; M9-07).
 static func _trip_entry(event_name: StringName, args: Array, tick: int) -> LogEntry:
 	var saved: int = type_convert(args[1], TYPE_INT)
 	var team: Array = args[2] if event_name == &"team_sent" else args[-1]
 	var details: Dictionary = {
 		"reason": "departed" if event_name == &"team_sent" else "returned",
 		"purpose": PurposeRules.name_of(saved),
+		"leader": str(team[0]) if not team.is_empty() else "",
 		"team": ", ".join(PackedStringArray(team)),
 	}
 	if event_name == &"team_returned":
@@ -137,8 +138,11 @@ static func _field_event_entry(args: Array, tick: int) -> LogEntry:
 ## The "expedition" entry of a check-in ("reason" "checked_in", "light", "serious"), a missed
 ## check-in ("missed"), a member deceased in a rescue ("deceased", "name"), a team rescued
 ## ("rescued", "survivors") or lost ("lost" or "no_answer"); the world is the team's
-## (m3-beyond-the-ring.md section 4).
-static func _expedition_entries(event_name: StringName, args: Array, tick: int) -> Array[LogEntry]:
+## (m3-beyond-the-ring.md section 4). A missed check-in, a rescue and a loss also carry the
+## trip's "purpose" and "leader" from its departure entry in [param state]'s log (M9-07).
+static func _expedition_entries(
+	event_name: StringName, args: Array, state: GameState, tick: int
+) -> Array[LogEntry]:
 	if args.is_empty():
 		return []
 	var world: StringName = StringName(
@@ -157,7 +161,26 @@ static func _expedition_entries(event_name: StringName, args: Array, tick: int) 
 			details = {"reason": "rescued", "survivors": args[1]}
 		_:
 			details = {"reason": "lost" if str(args[1]) == "window" else "no_answer"}
+	if event_name != &"member_deceased":
+		details.merge(_trip_of(state, world))
 	return [LogEntry.create(tick, &"expedition", world, details)]
+
+
+## The "purpose" and "leader" of the last departure to [param world] in [param state]'s log;
+## empty when there is none.
+static func _trip_of(state: GameState, world: StringName) -> Dictionary:
+	if state == null:
+		return {}
+	var entries: Array[LogEntry] = state.operations_log.entries
+	for index: int in range(entries.size() - 1, -1, -1):
+		var entry: LogEntry = entries[index]
+		if entry.kind == &"expedition" and entry.world_id == world:
+			if str(entry.args.get("reason", "")) == "departed":
+				return {
+					"purpose": str(entry.args.get("purpose", "")),
+					"leader": str(entry.args.get("leader", "")),
+				}
+	return {}
 
 
 ## The "committee" entry of reports filed ("reason" "reports", "count" analysts), the

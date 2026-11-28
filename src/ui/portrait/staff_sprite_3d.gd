@@ -20,10 +20,16 @@ const FEET_OFFSET: float = BodyPainter.H * 0.5 - (BodyPainter.BASELINE + 1)
 ## Below this share of the screen-space motion the person faces front or back, not side.
 const SIDE_SHARE: float = 0.6
 
+## Height of the leader's mark above the feet, in metres, and its size per texture pixel.
+const MARK_HEIGHT: float = 2.1
+const MARK_PIXEL: float = 0.036
+
 ## Sprites waiting for their sheet, oldest first.
 static var _queue: Array[StaffSprite3D] = []
 ## The process frame the last sheet was drawn on.
 static var _built_frame: int = -1
+## The leader's mark's chevron, drawn once.
+static var _mark_texture: ImageTexture = null
 
 ## The staff id shown, or &"".
 var person_id: StringName = &""
@@ -31,6 +37,7 @@ var _record: Dictionary = {}
 var _pose: String = "idle"
 var _direction: String = "front"
 var _wanted: bool = true
+var _mark: Sprite3D = null
 
 
 func _init() -> void:
@@ -48,6 +55,48 @@ func _init() -> void:
 
 func _exit_tree() -> void:
 	_queue.erase(self)
+
+
+## Shows or hides the leader's mark (M9-07): a double chevron in [param ink] floating above the
+## head, unshaded so it reads in the hall's dark.
+func set_leader_mark(on: bool, ink: Color = Color.WHITE) -> void:
+	if not on:
+		if _mark != null:
+			_mark.visible = false
+		return
+	if _mark == null:
+		_mark = Sprite3D.new()
+		_mark.name = "LeaderMark"
+		_mark.texture = _chevron_texture()
+		_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_mark.shaded = false
+		_mark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_mark.pixel_size = MARK_PIXEL
+		_mark.position = Vector3(0.0, MARK_HEIGHT, 0.0)
+		_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_mark)
+	_mark.modulate = ink
+	_mark.visible = true
+
+
+## True while the leader's mark shows.
+func has_leader_mark() -> bool:
+	return _mark != null and _mark.visible
+
+
+static func _chevron_texture() -> ImageTexture:
+	if _mark_texture != null:
+		return _mark_texture
+	var image: Image = Image.create(11, 9, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for row: int in [0, 4]:
+		for x: int in 11:
+			var y: int = row + mini(x, 10 - x) / 2
+			for t: int in 2:
+				if y + t < 9:
+					image.set_pixel(x, y + t, Color.WHITE)
+	_mark_texture = ImageTexture.create_from_image(image)
+	return _mark_texture
 
 
 ## Shows [param id] drawn from [param record]; the sheet is built on a later frame unless
