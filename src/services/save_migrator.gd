@@ -9,14 +9,15 @@ extends RefCounted
 ## rejected with &"old_format_version" (owner ruling on card #133). v26 (M4.9-16, address pins and
 ## the alien panel's draft) is a clean break too: save compatibility does not matter before alpha
 ## (owner, 2026-11-16). v27 (M7-01, research benches per building) and v28 (M7-03, specimens), v29
-## (M8-01, appearance records), v30 (M8-05, build and height) and v31 (M9-02, free teams with a
-## leader and a purpose) are clean breaks too. Steps for later versions go in built_in_steps().
+## (M8-01, appearance records), v30 (M8-05, build and height), v31 (M9-02, free teams with a
+## leader and a purpose) and v32 (M9-04, far logs copied by teams instead of consoles read) are
+## clean breaks too. Steps for later versions go in built_in_steps().
 ## Bible: technical-architecture.md#save-system
 
 ## The save format version the game writes and loads.
-const TARGET_VERSION: int = 31
+const TARGET_VERSION: int = 32
 ## The oldest save format the game still loads; older saves fail with &"old_format_version".
-const OLDEST_VERSION: int = 31
+const OLDEST_VERSION: int = 32
 
 
 ## Returns the built-in steps, keyed by the version they migrate from. (A function, not a

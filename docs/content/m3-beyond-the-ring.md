@@ -23,6 +23,8 @@ tick is one in-game minute; at 10× a day lasts 2.4 real minutes. Money in $k.
 
 ---
 
+> **M9 note (2026-11-28):** the far console read from the open portal is gone. Its addresses now come home with an Archaeological expedition; see `m9-expeditions-first.md` section 6. Mentions of reading the console below describe M3 as built.
+
 ## 1. The loop in one page
 
 | Step | The player chooses | Where |

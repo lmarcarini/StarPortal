@@ -183,7 +183,7 @@ The campaign gives the game its spine; the sandbox elements keep the space betwe
 
 - **Campaign.** A prologue and seven arcs, detailed in the Lore & Arcs tab. Each arc has goals, a rule change and an exit condition. Arcs begin when milestones are met; the player can linger, but faction clocks keep running.
 - **Faction arcs** advance on their own triggers and timers, alongside the main arc. They can collide with it.
-- **Procedural worlds** fill the network between authored story worlds. Their addresses are found on far Ring consoles, so exploration never runs dry.
+- **Procedural worlds** fill the network between authored story worlds. Their addresses come from far Ring logs, which Archaeological expeditions copy (M9), so exploration never runs dry as long as teams go through.
 - **Side mysteries** are optional chains of clues with lore and technology rewards.
 - **After the ending,** play continues in the same save with the arcs closed.
 - **Sandbox mode** is a separate start with arcs switched off, a chosen seed and adjustable rules.

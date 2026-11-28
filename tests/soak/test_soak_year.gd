@@ -7,7 +7,7 @@
 ## must stay within 0..capacity, and never NaN, and allocation within supply, on every tick.
 ## The bot builds the first Capacitor Bank and sets its charge rate, then dials directly all
 ## year: Address Book entries, random addresses and
-## now and then a real world's true address; it reads each new far Ring's console when a
+## now and then a real world's true address; it sends Archaeological teams to copy far logs when a
 ## wormhole opens, which fills the book, and closes the wormhole.
 ## Run with scripts/soak.sh; scripts/test.sh skips this folder.
 ## Bible: technical-architecture.md#testing-and-tooling (Soak test),
@@ -181,7 +181,7 @@ func test_year_with_monthly_save_and_load_matches_uninterrupted_run() -> void:
 func _summary(elapsed_msec: int) -> String:
 	var template := "soak: %d ticks x 2 runs in %.2f s; %d day_started, %d month boundaries, "
 	template += "%d reloads, %d commands (%d while paused), %d pauses; %d dials (%d locks), "
-	template += "%d closes, %d consoles read, %d pole cameras, %d book entries; "
+	template += "%d closes, %d far-log digs, %d pole cameras, %d book entries; "
 	template += "%d picked (%d from the book, %d targets, %d dropped); "
 	template += "%d staff moves, %d assigns; Confidence %d, funds $%dk"
 	var bot: SoakBot = _reloaded.bot
@@ -197,7 +197,7 @@ func _summary(elapsed_msec: int) -> String:
 		bot.dials,
 		_locks(_reloaded),
 		bot.closes,
-		bot.consoles_read,
+		bot.expeditions.digs,
 		bot.cameras_extended,
 		_reloaded.simulation.state.address_book.entries.size(),
 		bot.addresses_picked,
@@ -314,9 +314,9 @@ func _assert_run_events(
 
 
 ## Checks [param run] worked the Ring all year: it dialed, locked (a true target address, at
-## least), read consoles, dialed from the Address Book, closed, and the Dial Log holds every
-## dial; every world with a status is named by the Address Book entry that locked it, and every
-## console the bot read is marked read.
+## least), copied far logs with Archaeological teams, dialed from the Address Book, closed, and
+## the Dial Log holds every dial; every world with a status is named by the Address Book entry
+## that locked it.
 func _assert_run_ring(run: SoakRun) -> void:
 	var state: GameState = run.simulation.state
 	var bot: SoakBot = run.bot
@@ -325,8 +325,8 @@ func _assert_run_ring(run: SoakRun) -> void:
 	assert_int(bot.targets_picked).is_greater(0)
 	assert_int(_locks(run)).is_greater(0)
 	assert_int(bot.closes).is_greater(0)
-	assert_int(bot.consoles_read).is_greater(0)
-	assert_int(state.worlds.consoles_read.size()).is_equal(bot.consoles_read)
+	assert_int(bot.expeditions.digs).is_greater(0)
+	assert_int(state.worlds.logs_copied.size()).is_between(1, bot.expeditions.digs)
 	assert_int(state.worlds.horizon_records.size()).is_between(1, bot.cameras_extended)
 	assert_int(bot.book_picked).is_greater(0)
 	var named: Array[StringName] = []

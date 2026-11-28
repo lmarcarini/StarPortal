@@ -40,7 +40,7 @@ LOG_LINE_CLOSE_PLAYER,Closed the wormhole to {world},Fechou o buraco de minhoca 
 LOG_LINE_CLOSE_TIMEOUT,Wormhole to {world} closed: time ran out,Buraco de minhoca para {world} fechado: o tempo acabou
 LOG_LINE_CLOSE_POWER,Wormhole to {world} closed: out of power,Buraco de minhoca para {world} fechado: sem energia
 LOG_LINE_DOCUMENT,Received: {title},Recebido: {title}
-LOG_LINE_CONSOLE,Read the console of {world},Leu o console de {world}
+LOG_LINE_CONSOLE,A team copied the far Ring's log on {world},Uma equipe copiou o registro do Anel distante em {world}
 LOG_LINE_HORIZON,Horizon record taken: {world},Registro do horizonte obtido: {world}
 LOG_LINE_POWER,Capacitor bank installed: {capacity},Banco de capacitores instalado: {capacity}
 ARCHIVE_SECTION_WORLDS,Worlds,Mundos
@@ -74,7 +74,7 @@ WORLD_SOURCE_POLE_CAMERA,pole camera,câmera de haste
 WORLD_SOURCE_CANISTER,canister,cápsula
 WORLD_SOURCE_MOTH,MOTH,MOTH
 WORLD_SOURCE_TEAM,team,equipe
-WORLD_SOURCE_CONSOLE,console,console
+WORLD_SOURCE_CONSOLE,far log,registro distante
 WORLD_VALUE_UNKNOWN,unknown,desconhecido
 WORLD_TEMPERATURE,{value} °C,{value} °C
 WORLD_ATMOSPHERE_NONE,none,nenhuma

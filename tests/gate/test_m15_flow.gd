@@ -3,9 +3,10 @@
 ## dial until the Capacitor Bank is built as a room, then enters SILL, LINTEL, MILESTONE and
 ## STILLWATER in turn by clicking the alien panel's stone keys (click to fill, a lamp clears)
 ## and dials them at 10×; each lock drops the clock to 1×. After each lock it extends the pole
-## camera for the next documents (the lock alone delivers none), reads the console (2 to 4
-## addresses) and closes the wormhole; then it dials console addresses the bank can power until
-## one locks, and the operations log holds every step. A few other seeds check every new galaxy
+## camera for the next documents (the lock alone delivers none) and closes the wormhole; at SILL
+## it first sends an Archaeological team, which copies the far Ring's log (2 to 4 addresses,
+## M9-04); after the puzzles it dials far-log addresses the bank can power until one locks, and
+## the operations log holds every step. A few other seeds check every new galaxy
 ## gives such an address; 2,000 random addresses give no lock.
 ## Bible: roadmap.md (M1.5 and M1.6 checks), technical-architecture.md#testing-and-tooling,
 ## gate-and-address-spec.md#where-addresses-come-from, game-design.md#time-real-time-with-pause,
@@ -20,13 +21,13 @@ const FASTEST_SPEED: int = 3
 
 ## Seed of the played game.
 const SEED: int = 20_261_024
-## Seeds checked for a reachable, lockable console address after the four puzzles.
+## Seeds checked for a reachable, lockable far-log address among the four puzzle worlds.
 const OTHER_SEEDS: Array[int] = [1, 2, 3, 58, 1958, 1961, 424_242, 987_654_321]
 ## Random addresses dialed by resolution in the brute-force check, and their stream's seed.
 const RANDOM_ADDRESSES: int = 2000
 const RANDOM_SEED: int = 5858
-## Most console addresses the player tries before the test gives up.
-const MAX_CONSOLE_TRIES: int = 16
+## Most far-log addresses the player tries before the test gives up.
+const MAX_FAR_LOG_TRIES: int = 16
 
 var _defs: GameDefs
 var _panel: AlienPanel = null
@@ -57,8 +58,8 @@ func _new_player(base_seed: int) -> M15Player:
 	return M15Player.new(simulation)
 
 
-## The whole M1.6 flow from a new game to a lock on a console address.
-func test_new_game_to_console_lock() -> void:
+## The whole M1.6 flow from a new game to a lock on a far-log address.
+func test_new_game_to_far_log_lock() -> void:
 	var player: M15Player = _new_player(SEED)
 	_panel = (load(PANEL_SCENE) as PackedScene).instantiate() as AlienPanel
 	var runner: GdUnitSceneRunner = scene_runner(_panel)
@@ -72,7 +73,7 @@ func test_new_game_to_console_lock() -> void:
 		var entered: GateAddress = await _enter_by_clicks(glyphs)
 		assert_str(entered.key()).is_equal(player.address(glyphs).key())
 		_play_puzzle(player, index, entered)
-	_assert_console_lock(player)
+	_assert_far_log_lock(player)
 	_assert_log(player)
 	assert_array(player.rejections).is_empty()
 
@@ -136,8 +137,8 @@ func _assert_dial_refused(player: M15Player, target: GateAddress) -> void:
 
 ## Puzzle [param index]: charge, dial [param target] (the answer) at 10×, lock its world at 1×
 ## (nothing arrives yet), extend the pole camera and receive exactly the next documents (a
-## second extension is already_taken), read the console (2 to 4 addresses, all now in the book)
-## and close.
+## second extension is already_taken) and close; at SILL an Archaeological team copies the far
+## Ring's log first (2 to 4 addresses, all then in the book).
 func _play_puzzle(player: M15Player, index: int, target: GateAddress) -> void:
 	var puzzle: Dictionary = M15Player.PUZZLES[index]
 	var world_id: StringName = puzzle["world"]
@@ -159,34 +160,37 @@ func _play_puzzle(player: M15Player, index: int, target: GateAddress) -> void:
 	var expected: Array[StringName] = []
 	expected.assign(delivers)
 	assert_array(arrived).contains_exactly_in_any_order(expected)
-	_assert_console(player, world_id, index == 0)
-	assert_bool(player.close_wormhole()).is_true()
+	if index == 0:
+		_assert_far_log(player, world_id)
+	else:
+		assert_bool(player.close_wormhole()).is_true()
 	assert_int(player.state().gate.mode).is_equal(GateState.RingMode.IDLE)
 
 
-## Reads [param world_id]'s console: it lists 2 to 4 addresses and every one is in the book
-## afterwards; on the first console (an otherwise empty book) each one is a new entry.
-func _assert_console(player: M15Player, world_id: StringName, first: bool) -> void:
-	var listed: Array[String] = ReadConsoleCommand.listed_keys(player.state(), world_id)
+## Sends an Archaeological team to [param world_id]: its far log lists 2 to 4 addresses and,
+## once the team is home, every one is a new far-log entry in the book.
+func _assert_far_log(player: M15Player, world_id: StringName) -> void:
+	var listed: Array[String] = ConsoleLog.listed_keys(player.state(), world_id)
 	assert_int(listed.size()).override_failure_message(world_id).is_between(2, 4)
-	var added: Array[AddressEntry] = player.read_console()
-	assert_bool(player.state().worlds.is_console_read(world_id)).is_true()
+	var added: Array[AddressEntry] = player.send_archaeologists()
+	assert_bool(player.state().worlds.is_log_copied(world_id)).is_true()
 	for key: String in listed:
 		assert_object(player.state().address_book.find(key)).is_not_null()
-	for entry: AddressEntry in added:
-		assert_int(entry.source).is_equal(AddressEntry.Source.CONSOLE)
+	var far: Array[AddressEntry] = added.filter(
+		func(entry: AddressEntry) -> bool: return entry.source == AddressEntry.Source.CONSOLE
+	)
+	for entry: AddressEntry in far:
 		assert_str(String(entry.world_id)).is_empty()
-	if first:
-		assert_int(added.size()).is_equal(listed.size())
+	assert_int(far.size()).is_equal(listed.size())
 
 
-## Dials, in book order, the console addresses the bank can power until one locks: each true
+## Dials, in book order, the far-log addresses the bank can power until one locks: each true
 ## address answers with a Ring (never No gate or Origin rejected), and one of them opens.
-func _assert_console_lock(player: M15Player) -> void:
+func _assert_far_log_lock(player: M15Player) -> void:
 	var candidates: Array[AddressEntry] = player.reachable_console_entries()
 	assert_array(candidates).is_not_empty()
 	var tries: int = 0
-	for candidate: AddressEntry in candidates.slice(0, MAX_CONSOLE_TRIES):
+	for candidate: AddressEntry in candidates.slice(0, MAX_FAR_LOG_TRIES):
 		var target: GateAddress = M15Player.parse_key(candidate.address_key)
 		assert_bool(player.wait_for_charge(target)).is_true()
 		var entry: DialLogEntry = player.dial(target)
@@ -198,12 +202,13 @@ func _assert_console_lock(player: M15Player) -> void:
 			assert_str(String(candidate.world_id)).is_equal(String(entry.world_id))
 			assert_bool(player.close_wormhole()).is_true()
 			return
-	fail("no console address locked in %d tries" % tries)
+	fail("no far-log address locked in %d tries" % tries)
 
 
-## The operations log after the flow: one power entry; a horizon record and a console read for
-## each puzzle world, in play order; a document entry for every document that arrived; a dial
-## entry per Dial Log entry; and a lock entry per lock (the four puzzles and the console lock).
+## The operations log after the flow: one power entry; a horizon record for each puzzle world,
+## in play order, and one far log copied (SILL's); a document entry for every document that
+## arrived; a dial entry per Dial Log entry; and a lock entry per lock (the four puzzles and the
+## far-log lock).
 func _assert_log(player: M15Player) -> void:
 	var log_state: LogState = player.state().operations_log
 	assert_int(_of_kind(log_state, &"power").size()).is_equal(1)
@@ -211,7 +216,7 @@ func _assert_log(player: M15Player) -> void:
 	for puzzle: Dictionary in M15Player.PUZZLES:
 		worlds.append(puzzle["world"])
 	assert_array(_worlds_of(_of_kind(log_state, &"horizon"))).is_equal(worlds)
-	assert_array(_worlds_of(_of_kind(log_state, &"console"))).is_equal(worlds)
+	assert_array(_worlds_of(_of_kind(log_state, &"console"))).is_equal([worlds[0]])
 	var documents: Array[String] = []
 	for entry: LogEntry in _of_kind(log_state, &"document"):
 		var id: String = entry.args["document_id"]
@@ -241,14 +246,14 @@ static func _worlds_of(entries: Array[LogEntry]) -> Array[StringName]:
 	return worlds
 
 
-## On every seed, after the four puzzles the book holds a console address the bank can power
-## whose Ring is open: a new player always has somewhere to go next.
-func test_every_seed_has_a_reachable_console_address() -> void:
+## On every seed, the four puzzle worlds' far logs hold an address the bank can power whose Ring
+## is open: a new player who sends an Archaeological team always finds somewhere to go next.
+func test_every_seed_has_a_reachable_far_log_address() -> void:
 	for base_seed: int in OTHER_SEEDS:
 		var state: GameState = _new_player(base_seed).state()
 		var openable: int = 0
 		var reachable: int = 0
-		for key: String in _console_keys(state):
+		for key: String in _far_log_keys(state):
 			var target: GateAddress = M15Player.parse_key(key)
 			if (
 				GateQueries.lock_energy_mwh(state, target)
@@ -267,12 +272,12 @@ func test_every_seed_has_a_reachable_console_address() -> void:
 		)
 
 
-## Every address the four puzzle worlds' consoles list, without repeats.
-func _console_keys(state: GameState) -> Array[String]:
+## Every address the four puzzle worlds' far logs list, without repeats.
+func _far_log_keys(state: GameState) -> Array[String]:
 	var keys: Array[String] = []
 	for puzzle: Dictionary in M15Player.PUZZLES:
 		var world_id: StringName = puzzle["world"]
-		for key: String in ReadConsoleCommand.listed_keys(state, world_id):
+		for key: String in ConsoleLog.listed_keys(state, world_id):
 			if not keys.has(key):
 				keys.append(key)
 	return keys

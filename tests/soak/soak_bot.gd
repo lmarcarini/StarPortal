@@ -6,9 +6,10 @@ extends RefCounted
 ## on every call with no command waiting: with the Ring idle and no address picked it picks one (a
 ## console's Address Book entry the bank can power sometimes, a real world's true address now and
 ## then, a missing team's world first, otherwise a random well-formed one whose seal 1 the bank can
-## reach) and dials it once charged (one it can never charge is dropped). On a lock it reads an
-## unread console, extends the pole camera for a record not taken, works the probes (SoakProbes) and
-## expeditions (SoakExpeditions), then closes the wormhole. Once the bank charges it builds a
+## reach) and dials it once charged (one it can never charge is dropped). On a lock it extends the
+## pole camera for a record not taken, works the probes (SoakProbes) and expeditions
+## (SoakExpeditions, which send Archaeological teams to copy far logs, M9-04), then closes the
+## wormhole. Once the bank charges it builds a
 ## corridor off the Level 1 spine and a Research Lab, lowers the bank's charge rate by just enough
 ## to switch the lab on, researches R1-R6 in list order as each may start, and digs each extra level
 ## as research and money allow, one at a time. Every random draw comes from the run's own GameState
@@ -16,7 +17,9 @@ extends RefCounted
 ## state carries the stream on. The picked address is the bot's own, not game state: it carries on
 ## across reloads with the bot.
 ## Bible: technical-architecture.md#testing-and-tooling (Soak test),
-## gate-and-address-spec.md#where-addresses-come-from (Ring consoles)
+## gate-and-address-spec.md#where-addresses-come-from (far Ring logs)
+
+const SoakBook := preload("res://tests/soak/soak_book.gd")
 
 ## RandomState stream the bot draws from.
 const STREAM_ID: StringName = &"soak_bot"
@@ -78,8 +81,6 @@ var targets: Array[StringName] = []
 var dials: int = 0
 ## Wormholes the bot closed.
 var closes: int = 0
-## Far Ring consoles the bot read.
-var consoles_read: int = 0
 ## Times the bot extended the pole camera.
 var cameras_extended: int = 0
 ## Capacitor Bank builds the bot started.
@@ -103,6 +104,8 @@ var expeditions := SoakExpeditions.new()
 var _next_action_tick: int = 0
 ## The address the bot will dial next, or null.
 var _picked: GateAddress = null
+## The Address Book entries the bot may pick (SoakBook).
+var _book := SoakBook.new()
 ## Clock tick before which the picked address cannot be charged yet: the bot skips asking
 ## until then (with the Ring idle only an open wormhole drains the capacitors).
 var _check_at_tick: int = 0
@@ -177,19 +180,16 @@ func _work_ring(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 		dials += 1
 
 
-## On an open wormhole: operates or stands by (SoakGateOps); reads the console, extends the
-## camera for a new record, else closes after CLOSE_AFTER_TICKS.
+## On an open wormhole: operates or stands by (SoakGateOps); extends the camera for a new record,
+## works probes and expeditions, else closes after CLOSE_AFTER_TICKS.
 func _work_wormhole(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 	SoakGateOps.work(simulation, rng)
 	var state: GameState = simulation.state
 	var gate: GateState = state.gate
 	var worlds: WorldsState = state.worlds
-	if not worlds.is_console_read(gate.connected_world_id):
-		simulation.submit(ReadConsoleCommand.new())
-		consoles_read += 1
-	elif worlds.is_pole_camera_out():
+	if worlds.is_pole_camera_out():
 		return
-	elif not worlds.is_horizon_record_taken(gate.connected_world_id):
+	if not worlds.is_horizon_record_taken(gate.connected_world_id):
 		simulation.submit(ExtendPoleCameraCommand.new())
 		cameras_extended += 1
 	elif SoakProbes.work(simulation) or expeditions.work(simulation):
@@ -207,7 +207,7 @@ func _pick_address(state: GameState, rng: RandomNumberGenerator) -> void:
 	var origin: int = state.galaxy.home().origin_glyph
 	var first_glyphs: Array[int] = _reachable_first_glyphs(state)
 	var roll: float = rng.randf()
-	var book: Array[AddressEntry] = _reachable_book_entries(state, first_glyphs)
+	var book: Array[AddressEntry] = _book.reachable(state, first_glyphs)
 	if roll < BOOK_CHANCE and not book.is_empty():
 		var entry: AddressEntry = book[rng.randi_range(0, book.size() - 1)]
 		_picked = _address_from_key(entry.address_key)
@@ -222,24 +222,6 @@ func _pick_address(state: GameState, rng: RandomNumberGenerator) -> void:
 	else:
 		_picked = random_address(rng, origin, first_glyphs)
 	addresses_picked += 1
-
-
-## The Address Book's console entries, in book order, whose seal 1 is one of
-## [param first_glyphs] and whose seal 8 is CAIRN's origin: what a player could dial from the
-## book with this bank. Entries the bot dialed itself are left out: the book keeps every dial,
-## so they would crowd out what the consoles found.
-static func _reachable_book_entries(
-	state: GameState, first_glyphs: Array[int]
-) -> Array[AddressEntry]:
-	var origin: int = state.galaxy.home().origin_glyph
-	var found: Array[AddressEntry] = []
-	for entry: AddressEntry in state.address_book.entries:
-		if entry.source != AddressEntry.Source.CONSOLE:
-			continue
-		var address: GateAddress = _address_from_key(entry.address_key)
-		if address.origin == origin and first_glyphs.has(address.coordinates[0]):
-			found.append(entry)
-	return found
 
 
 ## The GateAddress whose key() is [param key].

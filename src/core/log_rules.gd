@@ -22,7 +22,7 @@ static func entries_for(
 			]
 		&"document_received":
 			return [LogEntry.create(tick, &"document", &"", {"document_id": _text(args)})]
-		&"console_read":
+		&"far_log_copied":
 			return [LogEntry.create(tick, &"console", StringName(_text(args)))]
 		&"horizon_record_taken":
 			return [LogEntry.create(tick, &"horizon", StringName(_text(args)))]

@@ -6,7 +6,7 @@ extends RefCounted
 ##   recoverable (as a MOTH Close look, with its marks document), and the world counted as Probed
 ##   so later trips are not blind.
 ## - Salvage with no target: the team searches; objects are marked recoverable, nothing comes home.
-## - Archaeological: the far Ring's log copied (copy_far_log, filled by M9-04), and on ruins a 30%
+## - Archaeological: the far Ring's log copied (copy_far_log, once per world), and on ruins a 30%
 ##   chance of one more address; the marks documents of the world's targets.
 ## - Contact: on a world with a controller, its faction is met and standing +2; on a world with
 ##   people, the life and structures facts raised to GOOD. Elsewhere nothing.
@@ -73,10 +73,25 @@ static func archaeological(
 		found.append(FOUND_ADDRESS)
 
 
-## Copies the far Ring's log of [param _world_id] into the Address Book of [param _state];
-## returns the addresses added. Until M9-04 (which removes the far console) it copies nothing.
-static func copy_far_log(_state: GameState, _world_id: StringName) -> int:
-	return 0
+## Copies the far Ring's log of [param world_id] into the Address Book (M9-04): the first time
+## only, one far-log entry per listed world (ConsoleLog), newest first and already written for
+## CAIRN, unless the book holds it. Returns the addresses added; posts far_log_copied and
+## address_book_changed.
+static func copy_far_log(state: GameState, world_id: StringName) -> int:
+	if state.galaxy == null or state.worlds.is_log_copied(world_id):
+		return 0
+	var keys: Array[String] = ConsoleLog.listed_keys(state, world_id)
+	keys.reverse()
+	var added: int = 0
+	for key: String in keys:
+		if state.address_book.find(key) == null:
+			var entry := AddressEntry.create(key, AddressEntry.Source.CONSOLE, world_id)
+			state.address_book.entries.push_front(entry)
+			added += 1
+	state.worlds.logs_copied[world_id] = true
+	state.events.post(&"far_log_copied", [world_id])
+	state.events.post(&"address_book_changed", [])
+	return added
 
 
 ## Records the address a trip to ruins found: the next nearest world after those the far log and

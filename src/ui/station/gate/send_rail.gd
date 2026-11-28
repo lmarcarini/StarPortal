@@ -4,8 +4,7 @@ extends HBoxContainer
 ## (interface-reference.md section 5, send_rail): CAMERA, CANISTER, MOTH, TEAM and HAIL as
 ## 96 x 100 keys 10 px apart, icon over label, badges as paper discs; used keys are off, the
 ## key whose sheet is open is lit (states and hover reasons from [SendRailRules]); a small
-## STAND BY key after them while the gate operates. The far console key lives beside the
-## Gate's locker in the right panel's header (the host moves it there). A press operates the
+## STAND BY key after them while the gate operates. A press operates the
 ## gate first if it is standing by, then submits the key's command; a refusal becomes the
 ## key's hover reason. Keys 1 to 5 press them.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, With a wormhole open)
@@ -56,8 +55,6 @@ func _ready() -> void:
 	_stand_by.size_flags_vertical = Control.SIZE_SHRINK_END
 	for key: IconKey in _keys.values():
 		key.custom_minimum_size = CAP_SIZE
-	_keys[&"console"].label = ""
-	_keys[&"console"].custom_minimum_size = Vector2(44, 44)
 
 
 ## Reads [param simulation].
@@ -73,7 +70,6 @@ func refresh() -> void:
 	var state: GameState = _simulation.state
 	visible = SendRailRules.is_shown(state)
 	if not visible:
-		_keys[&"console"].visible = false
 		return
 	for look: SendRailRules.KeyLook in SendRailRules.looks(state):
 		var key: IconKey = _keys[look.id]
@@ -114,11 +110,6 @@ func stand_by() -> void:
 	if _simulation != null and _simulation.state.gate.operating:
 		_simulation.submit(StandByCommand.new())
 	refresh()
-
-
-## Moves the far console key (the reference's rail has five keys) into [param holder].
-func move_console_key(holder: Control) -> void:
-	_keys[&"console"].reparent(holder)
 
 
 ## The key for [param id].

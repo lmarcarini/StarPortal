@@ -130,10 +130,29 @@ func test_archaeological_on_ruins_can_find_an_address() -> void:
 	assert_bool(found_any).is_true()
 
 
-func test_archaeological_without_ruins_finds_no_address() -> void:
+func test_archaeological_copies_the_far_log_once() -> void:
+	var listed: Array[String] = ConsoleLog.listed_keys(_state, Fixture.WORLD_ID)
+	assert_array(listed).is_not_empty()
 	_trip(StartingStaff.ANALYST)
 	assert_int(_team_addresses()).is_equal(0)
+	assert_bool(_state.worlds.is_log_copied(Fixture.WORLD_ID)).is_true()
+	for key: String in listed:
+		var entry: AddressEntry = _state.address_book.find(key)
+		assert_object(entry).is_not_null()
+		assert_int(entry.source).is_equal(AddressEntry.Source.CONSOLE)
+	assert_array(_found()).contains([PurposeReturns.FOUND_ADDRESS])
+	var book: int = _state.address_book.entries.size()
+	_trip(StartingStaff.ANALYST)
 	assert_array(_found()).not_contains([PurposeReturns.FOUND_ADDRESS])
+	assert_int(PurposeReturns.copy_far_log(_state, Fixture.WORLD_ID)).is_equal(0)
+	assert_int(_state.address_book.entries.size()).is_less_equal(book + 1)
+
+
+func test_wasted_archaeological_trip_copies_nothing() -> void:
+	Fixture.set_trip(_state, ExpeditionState.Purpose.ARCHAEOLOGICAL, Fixture.WORLD_ID)
+	_state.expedition.day_results.append(ExpeditionState.DAY_WASTED)
+	assert_bool(ExpeditionReturns.apply(_state, RandomNumberGenerator.new())).is_false()
+	assert_bool(_state.worlds.is_log_copied(Fixture.WORLD_ID)).is_false()
 
 
 func test_contact_meets_the_controller() -> void:

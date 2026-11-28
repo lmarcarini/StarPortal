@@ -1,18 +1,18 @@
 class_name WorldsState
 extends RefCounted
 ## Saved progress over the galaxy: the seed and generator version the galaxy is regenerated
-## from, the status of every world the player has learned something about, the far consoles
-## read, the worlds whose horizon record the pole camera has taken, and the pole camera on its
-## way through the open wormhole.
+## from, the status of every world the player has learned something about, the far Ring logs
+## an Archaeological team copied (M9-04), the worlds whose horizon record the pole camera has
+## taken, and the pole camera on its way through the open wormhole.
 ## Saved shape: {"galaxy_seed": decimal string, "generator_version", "statuses":
-## {world id: status name}, "consoles_read": {world id: true}, "horizon_records":
+## {world id: status name}, "logs_copied": {world id: true}, "horizon_records":
 ## {world id: true}, "reports": {world id: WorldReport data}, "targets": TargetStates data,
 ## "pole_camera_world_id": world id
 ## or "", "pole_camera_ticks_left"}. The seed
 ## is a string because it can exceed 2^53. The pole camera is out exactly when both its fields
 ## are set (a world id and at least 1 tick left); otherwise "" and 0.
 ## Bible: technical-architecture.md#data-model, technical-architecture.md#save-system,
-## gate-and-address-spec.md#where-addresses-come-from (Ring consoles),
+## gate-and-address-spec.md#where-addresses-come-from (far Ring logs),
 ## game-design.md#base-building-and-power (the pole camera, horizon record),
 ## docs/content/m3-beyond-the-ring.md section 3 (world states) and section 9 (saves)
 
@@ -31,8 +31,8 @@ var galaxy_seed: int = 0
 var generator_version: int = 0
 ## Status of every world that is not UNKNOWN, by world id.
 var statuses: Dictionary[StringName, WorldStatus] = {}
-## Worlds whose far Ring's console the player has read, by world id; always true.
-var consoles_read: Dictionary[StringName, bool] = {}
+## Worlds whose far Ring's log an Archaeological team copied, by world id; always true.
+var logs_copied: Dictionary[StringName, bool] = {}
 ## Worlds whose horizon record the pole camera has taken, by world id; always true.
 var horizon_records: Dictionary[StringName, bool] = {}
 ## What the base knows of each world's report facts, by world id; a world with no entry knows
@@ -62,9 +62,9 @@ func report_of(world_id: StringName) -> WorldReport:
 	return report if report != null else WorldReport.new()
 
 
-## True when the console of [param world_id] has been read.
-func is_console_read(world_id: StringName) -> bool:
-	return consoles_read.has(world_id)
+## True when the far Ring's log of [param world_id] has been copied.
+func is_log_copied(world_id: StringName) -> bool:
+	return logs_copied.has(world_id)
 
 
 ## True when the horizon record of [param world_id] has been taken.
@@ -93,7 +93,7 @@ func to_dict() -> Dictionary:
 		"galaxy_seed": str(galaxy_seed),
 		"generator_version": generator_version,
 		"statuses": status_data,
-		"consoles_read": _id_set_to_dict(consoles_read),
+		"logs_copied": _id_set_to_dict(logs_copied),
 		"horizon_records": _id_set_to_dict(horizon_records),
 		"reports": _reports_to_dict(),
 		"targets": targets.to_dict(),
@@ -109,7 +109,7 @@ static func from_dict(data: Dictionary) -> WorldsState:
 	var worlds := WorldsState.new()
 	worlds.galaxy_seed = _to_int64(data.get("galaxy_seed", 0))
 	worlds.generator_version = type_convert(data.get("generator_version", 0), TYPE_INT)
-	worlds.consoles_read = _id_set_from(data.get("consoles_read"))
+	worlds.logs_copied = _id_set_from(data.get("logs_copied"))
 	worlds.horizon_records = _id_set_from(data.get("horizon_records"))
 	worlds.reports = _reports_from(data.get("reports"))
 	var target_data: Variant = data.get("targets", {})
@@ -133,7 +133,7 @@ static func from_dict(data: Dictionary) -> WorldsState:
 ## "galaxy_seed" a 64-bit integer written as a canonical decimal string; "generator_version"
 ## a whole number from 0 to 2^53; "statuses" an object mapping non-empty world ids to a
 ## status name other than "unknown"; "reports" an object mapping non-empty world ids to valid
-## WorldReport data; "targets" valid TargetStates data; "consoles_read" and
+## WorldReport data; "targets" valid TargetStates data; "logs_copied" and
 ## "horizon_records" objects mapping non-empty world ids to true; "pole_camera_world_id" a
 ## string and "pole_camera_ticks_left" a
 ## whole number from 0 to 2^53, both set or both unset ("" and 0).
@@ -154,7 +154,7 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	else:
 		var status_dict: Dictionary = data["statuses"]
 		errors.append_array(_validate_statuses(status_dict))
-	errors.append_array(_validate_id_set(data, "consoles_read"))
+	errors.append_array(_validate_id_set(data, "logs_copied"))
 	errors.append_array(_validate_id_set(data, "horizon_records"))
 	errors.append_array(_validate_reports(data))
 	if not data.has("targets"):

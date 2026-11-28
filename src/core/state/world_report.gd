@@ -10,7 +10,7 @@ extends RefCounted
 ## Bible: docs/content/m3-beyond-the-ring.md section 2 (World Report fields; threat and
 ## confidence never lie) and section 9 (saves)
 
-## The World Report facts (the Ring console's addresses are kept in WorldsState.consoles_read).
+## The World Report facts (the copied far Ring logs are kept in WorldsState.logs_copied).
 enum Fact { ATMOSPHERE, TEMPERATURE, RADIATION, BIOHAZARD, LIFE, STRUCTURES, TARGETS, THREAT }
 ## How much the base knows about one fact. NONE shows the unknown value; any higher shows the
 ## true value, except the threat: POOR shows a two-step range, FAIR and GOOD the true value.

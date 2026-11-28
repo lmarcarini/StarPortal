@@ -77,7 +77,6 @@ func _ready() -> void:
 	_locker.name = "GateLocker"
 	add_child(_locker)
 	add_child(_locker.get_card())
-	_rail.move_console_key(_locker)
 	_team.pressed.connect(_open_team_report)
 	_add_report_screen()
 	resized.connect(_layout)

@@ -14,6 +14,8 @@ const OUTCOMES: Array[String] = [
 ]
 ## Most teams the bot sends in a run.
 const MAX_SENDS: int = 12
+## Most Archaeological teams the bot sends to copy far logs in a run (M9-04).
+const MAX_DIGS: int = 24
 ## Leader roles, in turn (a role with nobody free is skipped).
 const LEADER_ROLES: Array[StringName] = [
 	StartingStaff.SOLDIER,
@@ -25,6 +27,8 @@ const LEADER_ROLES: Array[StringName] = [
 
 ## Teams sent so far (the bot's own count, carried across reloads with the bot).
 var sends: int = 0
+## Archaeological teams sent to copy far logs so far.
+var digs: int = 0
 
 
 ## Submits at most one expedition command on [param simulation] (a hail with its order counts
@@ -38,12 +42,35 @@ func work(simulation: Simulation) -> bool:
 		return true
 	if plan.mode == ExpeditionState.Mode.MISSING:
 		return _rescue(simulation)
+	if plan.mode == ExpeditionState.Mode.IDLE and _dig(simulation):
+		return true
 	if plan.mode != ExpeditionState.Mode.IDLE or sends >= MAX_SENDS or not _worth_sending(state):
 		return false
 	var team: TeamPick = _team(state, sends)
 	if team == null or not _try(simulation, SendTeamCommand.create(team)):
 		return false
 	sends += 1
+	return true
+
+
+## Sends an analyst-led Archaeological team to a world whose far log is not copied yet, with
+## a scientist and a soldier when free (the wasting events roll on scientists), at most
+## MAX_DIGS times a run; true when it did.
+func _dig(simulation: Simulation) -> bool:
+	var state: GameState = simulation.state
+	if digs >= MAX_DIGS or state.worlds.is_log_copied(state.gate.connected_world_id):
+		return false
+	var analysts: Array[PersonState] = _fit(state, StartingStaff.ANALYST)
+	if analysts.is_empty():
+		return false
+	var others: Array[StringName] = []
+	for role: StringName in [StartingStaff.SCIENTIST, StartingStaff.SOLDIER]:
+		var fit: Array[PersonState] = _fit(state, role)
+		if not fit.is_empty():
+			others.append(fit[0].id)
+	if not _try(simulation, SendTeamCommand.create(TeamPick.create(analysts[0].id, others))):
+		return false
+	digs += 1
 	return true
 
 

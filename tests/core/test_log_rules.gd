@@ -47,18 +47,17 @@ func _play_sill() -> DialLogEntry:
 	assert_bool(_player.wait_for_charge(sill)).is_true()
 	assert_int(_player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	assert_array(_player.extend_pole_camera()).has_size(3)
-	assert_array(_player.read_console()).is_not_empty()
 	assert_bool(_player.close_wormhole()).is_true()
 	return missed
 
 
-## The session writes start documents, install, dial, dial + lock, horizon, documents, console
-## and close, in that order, with the right details and non-decreasing ticks.
+## The session writes start documents, install, dial, dial + lock, horizon, documents and close
+## (no far console since M9-04), in that order, with the right details and non-decreasing ticks.
 func test_scripted_session_writes_entries_in_order() -> void:
 	var missed: DialLogEntry = _play_sill()
 	var expected: Array[StringName] = [&"document", &"document", &"power", &"dial", &"dial"]
 	expected.append_array([&"lock", &"horizon", &"document", &"document", &"document"])
-	expected.append_array([&"console", &"close"])
+	expected.append_array([&"close"])
 	assert_array(_kinds(0)).is_equal(expected)
 	var entries: Array[LogEntry] = _log()
 	assert_str(entries[0].args["document_id"]).is_equal("doc_sill_order")
@@ -68,11 +67,11 @@ func test_scripted_session_writes_entries_in_order() -> void:
 	if not DialOutcome.is_lock(missed.outcome):
 		assert_str(String(entries[3].world_id)).is_empty()
 	assert_str(entries[4].args["outcome"]).is_equal("lock")
-	for index: int in range(4, 12):
+	for index: int in range(4, 11):
 		if entries[index].kind != &"document":
 			assert_str(String(entries[index].world_id)).is_equal("world_sill")
 	assert_bool(entries[5].args["hostile"]).is_false()
-	assert_str(entries[11].args["reason"]).is_equal("player")
+	assert_str(entries[10].args["reason"]).is_equal("player")
 	for index: int in range(1, entries.size()):
 		assert_int(entries[index].tick).is_greater_equal(entries[index - 1].tick)
 	var newest: LogEntry = entries.back()
