@@ -9,6 +9,7 @@ extends Control
 ## The renderer script of each PortraitDef kind.
 const KINDS: Dictionary[StringName, String] = {
 	&"placeholder": "res://src/ui/dialog/placeholder_portrait.gd",
+	&"pixel": "res://src/ui/dialog/pixel_portrait.gd",
 }
 
 static var _extra_kinds: Dictionary[StringName, Script] = {}

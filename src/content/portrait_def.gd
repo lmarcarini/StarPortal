@@ -1,13 +1,18 @@
 class_name PortraitDef
 extends DefBase
 ## How to draw a speaker in the dialogue screen's portrait window: a kind (which renderer
-## draws it; only &"placeholder" for now), that kind's parameters, and whether it is a still
+## draws it: &"placeholder", a figure drawn in code, or &"pixel", the staff's pixel-art
+## portrait rolled from a seed), that kind's parameters, and whether it is a still
 ## (a fixed picture: no breathing, blinking or mouth). Later kinds slot in behind the same
 ## window (docs/content/dialogue-screen.md section 3). Read only at runtime.
 ## Bible: docs/content/dialogue-screen.md sections 3 and 7
 
 ## Kinds a renderer exists for.
-const KINDS: Array[StringName] = [&"placeholder"]
+const KINDS: Array[StringName] = [&"placeholder", &"pixel"]
+## Pixel parameters, all text: "seed" and "field" roll the record; "sex", "age" and "variant"
+## override it. Their values are checked against the appearance lists by the speaker tests
+## (content depends on nothing, so not here).
+const PIXEL_PARAMS: Array[String] = ["seed", "field", "sex", "age", "variant"]
 ## Placeholder parameters that are colours.
 const COLOUR_PARAMS: Array[String] = ["skin", "hair", "clothing", "accent"]
 ## Placeholder parameter that is a number from 0 (slight) to 1 (broad).
@@ -16,7 +21,7 @@ const BUILD_PARAM: String = "build"
 ## Which renderer draws it.
 @export var kind: StringName = &"placeholder"
 ## The kind's parameters. Placeholder: "skin", "hair", "clothing", "accent" (Colors) and
-## "build" (0..1); any may be left out.
+## "build" (0..1); any may be left out. Pixel: [constant PIXEL_PARAMS].
 @export var params: Dictionary = {}
 ## A fixed picture shown through the same video look, with no animation.
 @export var still: bool = false
@@ -37,12 +42,14 @@ func build() -> float:
 	return clampf(number, 0.0, 1.0)
 
 
-## A known kind and well-formed placeholder parameters.
+## A known kind and well-formed parameters for it.
 func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	var errors: Array[String] = []
 	if not KINDS.has(kind):
 		errors.append("unknown portrait kind '%s'" % kind)
 		return errors
+	if kind == &"pixel":
+		return _pixel_errors()
 	for key: Variant in params:
 		var value: Variant = params[key]
 		if COLOUR_PARAMS.has(str(key)):
@@ -61,3 +68,13 @@ static func _is_unit_number(value: Variant) -> bool:
 		return false
 	var number: float = value
 	return number >= 0.0 and number <= 1.0
+
+
+func _pixel_errors() -> Array[String]:
+	var errors: Array[String] = []
+	for key: Variant in params:
+		if not PIXEL_PARAMS.has(str(key)):
+			errors.append("unknown param '%s'" % key)
+		elif not params[key] is String:
+			errors.append("param '%s' is not text" % key)
+	return errors

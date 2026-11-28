@@ -45,6 +45,17 @@ func test_a_team_walks_from_the_door_up_the_ramp_into_the_horizon() -> void:
 	assert_int(_floor.get_floor_3d().shown_figures()).is_equal(0)
 
 
+func test_the_crossing_mannequin_is_not_shown() -> void:
+	var walker := Actor.new()
+	walker.route = Actor.Route.CROSS
+	walker.figure = 0
+	walker.duration = ActorCues.CROSS_SECONDS
+	_floor._crosser = walker
+	walker.advance(1.0)
+	_floor.get_floor_3d().refresh()
+	assert_int(_floor.get_floor_3d().shown_figures()).is_equal(0)
+
+
 func test_props_show_while_their_cue_plays() -> void:
 	_floor.play(ActorCues.Cue.MOTH_OUT)
 	_floor.advance(0.5)

@@ -45,6 +45,31 @@ func test_speakers_cover_both_portrait_cases_and_the_player() -> void:
 	assert_bool(Registry.portrait(player.portrait).still).is_false()
 
 
+func test_pixel_portraits_roll_valid_records() -> void:
+	var pixel: int = 0
+	for speaker: SpeakerDef in GameDefs.from_registry(Registry).speakers:
+		var portrait: PortraitDef = Registry.portrait(speaker.portrait)
+		if portrait.kind != &"pixel":
+			continue
+		pixel += 1
+		var record: Dictionary = PixelPortrait.record_of(portrait)
+		assert_array(AppearanceRules.validate(record)).is_empty()
+		for key: String in ["sex", "age", "variant", "field"]:
+			if portrait.params.has(key):
+				assert_str(str(record[key])).is_equal(str(portrait.params[key]))
+	assert_int(pixel).is_greater_equal(1)
+	assert_str(String(Registry.portrait(&"portrait_liaison").kind)).is_equal("pixel")
+
+
+func test_pixel_params_must_be_known_text() -> void:
+	var portrait := PortraitDef.new()
+	portrait.kind = &"pixel"
+	portrait.params = {"seed": "x", "field": "office"}
+	assert_array(portrait.get_content_errors({})).is_empty()
+	portrait.params = {"seed": 3, "colour": "red"}
+	assert_int(portrait.get_content_errors({}).size()).is_equal(2)
+
+
 func test_game_state_holds_the_defs() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
 	var state := GameState.new_game(1, defs.balance)

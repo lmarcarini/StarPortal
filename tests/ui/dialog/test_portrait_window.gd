@@ -46,14 +46,15 @@ func test_a_committee_still_on_the_secure_line() -> void:
 	var window: PortraitWindow = _screen.portrait
 	assert_object(window.get_frame_colour()).is_equal(UiPalette.GOOD)
 	assert_array(window.get_label_texts()).is_equal(["VIDEO LINK · SECURE LINE", "STILL"])
-	var still: PlaceholderPortrait = _placeholder()
+	# The Committee liaison is drawn in the staff's pixel art (owner fix 2026-11-28).
+	var still: PixelPortrait = window.get_renderer() as PixelPortrait
+	assert_object(still).is_not_null()
 	assert_bool(still.animated).is_false()
 	assert_bool(still.talking).is_false()
 	assert_bool(still.is_processing()).is_false()
-	still.advance(10.0)
-	assert_float(still.breath_offset()).is_equal(0.0)
-	assert_float(still.mouth_open()).is_equal(0.0)
-	assert_bool(still.is_blinking()).is_false()
+	var before: Rect2 = still.portrait_rect()
+	still.advance(1.0)
+	assert_object(still.portrait_rect()).is_equal(before)
 
 
 func test_talking_follows_the_typing() -> void:
