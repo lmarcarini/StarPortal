@@ -139,23 +139,19 @@ func test_skill_odds_follow_the_weights() -> void:
 		assert_int(counts[index]).is_between(expected[index] - 250, expected[index] + 250)
 
 
-func test_arrival_posts_once_and_logs_a_line() -> void:
+func test_hire_arrives_at_once_and_logs_a_line() -> void:
 	_game.clock.tick = 10
-	ConstructionFixture.run(_game, HireCommand.create(&"candidate_3"))
 	_game.events.drain()
+	assert_bool(ConstructionFixture.run(_game, HireCommand.create(&"candidate_3")).is_ok).is_true()
 	var person: PersonState = _game.staff.people.back()
-	_game.clock.tick = person.arrives_tick - 2
-	_system.tick(_game)
-	assert_array(_game.events.drain()).is_empty()
-	_game.clock.tick += 1
-	_system.tick(_game)
-	var events: Array[SimEvent] = _game.events.drain()
-	assert_int(events.size()).is_equal(1)
-	assert_str(events[0].name).is_equal(&"staff_arrived")
-	_game.clock.tick += 1
 	assert_bool(person.is_on_base(_game.clock.tick)).is_true()
+	var arrived: Array[SimEvent] = []
+	for event: SimEvent in _game.events.drain():
+		if event.name == &"staff_arrived":
+			arrived.append(event)
+	assert_int(arrived.size()).is_equal(1)
 	var entries: Array[LogEntry] = LogRules.entries_for(
-		&"staff_arrived", events[0].args, _game, _game.clock.tick
+		&"staff_arrived", arrived[0].args, _game, _game.clock.tick
 	)
 	assert_int(entries.size()).is_equal(1)
 	assert_str(ArchiveLogRow.staff_line(entries[0].args)).is_equal(
@@ -172,7 +168,7 @@ func test_save_keeps_the_list_and_people_arriving() -> void:
 	var back: GameState = GameState.from_dict(data)
 	assert_dict(back.recruitment.to_dict()).is_equal(_game.recruitment.to_dict())
 	var hired: PersonState = back.staff.people.back()
-	assert_int(hired.arrives_tick).is_equal(5 * 1440)
+	assert_int(hired.arrives_tick).is_equal(_game.clock.tick)
 
 
 func test_bad_recruitment_data_is_rejected() -> void:

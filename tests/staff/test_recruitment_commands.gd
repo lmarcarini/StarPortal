@@ -44,13 +44,13 @@ func test_hire_charges_the_fee_and_reserves_a_bed() -> void:
 	assert_int(StaffRules.beds_free(_game)).is_equal(0)
 	var person: PersonState = _game.staff.people.back()
 	assert_str(person.name).is_equal("Dr Ines Moreau")
-	assert_int(person.arrives_tick).is_equal(100 + 5 * 1440)
+	assert_int(person.arrives_tick).is_equal(100)
 	assert_int(person.salary_k).is_equal(30)
 	assert_bool(person.is_assigned()).is_false()
-	assert_bool(person.is_on_base(100)).is_false()
+	assert_bool(person.is_on_base(100)).is_true()
 	assert_object(_game.recruitment.find_candidate(MOREAU)).is_null()
 	assert_array(ConstructionFixture.event_names(_game)).is_equal(
-		[&"budget_changed", &"candidates_changed", &"staff_changed"]
+		[&"budget_changed", &"candidates_changed", &"staff_arrived", &"staff_changed"]
 	)
 
 
@@ -84,7 +84,7 @@ func test_dismiss_frees_the_bed_and_unassigns_without_refund() -> void:
 	assert_array(events[0].args).is_equal([&"dismissed", &"room_control", 1])
 
 
-func test_dismiss_cancels_a_person_still_arriving() -> void:
+func test_dismiss_frees_the_bed_of_a_new_hire() -> void:
 	assert_str(_code(HireCommand.create(MOREAU))).is_empty()
 	var arriving: PersonState = _game.staff.people.back()
 	assert_str(_code(DismissCommand.create(arriving.id))).is_empty()

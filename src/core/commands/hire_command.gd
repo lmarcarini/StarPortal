@@ -1,9 +1,11 @@
 class_name HireCommand
 extends Command
 ## The player hires a candidate from the rolling candidate list (docs/content/m26-staff-and-money.md
-## section 2): the fee (30 days' salary) is paid at once, a bed is reserved and the person
-## joins the roster Unassigned, arriving after their pipeline's delay. Posts budget_changed,
-## candidates_changed and staff_changed(&"hired", &"", 1).
+## section 2): the fee (30 days' salary) is paid at once and the person joins the roster
+## Unassigned and on base at once (owner decision 2026-11-20, claude/recruitment.md: hiring is
+## instant; the candidate's saved arrival_ticks is no longer used). Posts budget_changed,
+## candidates_changed, staff_arrived(person id) and staff_changed(&"hired", &"", 1), last so
+## the Personnel view's "Hired" notice is not redrawn away.
 ## Bible: docs/content/m26-staff-and-money.md section 2, m27-daily-rhythm.md section 3
 
 ## The command's stable type id.
@@ -43,8 +45,8 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Pays the fee, adds the person (arriving at the clock tick plus the candidate's delay) and
-## takes the candidate off the list.
+## Pays the fee, adds the person (on base from this tick) and takes the candidate off the
+## list.
 func apply(state: GameState) -> void:
 	var candidate: CandidateState = state.recruitment.find_candidate(candidate_id)
 	state.budget.spend(RecruitmentRules.fee_k(candidate))
@@ -54,11 +56,12 @@ func apply(state: GameState) -> void:
 	person.skill = candidate.skill
 	person.salary_k = candidate.salary_k
 	person.appearance = candidate.appearance.duplicate()
-	person.arrives_tick = state.clock.tick + candidate.arrival_ticks
+	person.arrives_tick = state.clock.tick
 	state.staff.add_person(person)
 	state.recruitment.remove_candidate(candidate_id)
 	state.events.post(&"budget_changed", [state.budget.funds_k])
 	state.events.post(&"candidates_changed", [])
+	state.events.post(&"staff_arrived", [person.id])
 	state.events.post(&"staff_changed", [RecruitmentRules.HIRED, &"", 1])
 
 
