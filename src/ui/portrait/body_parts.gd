@@ -55,9 +55,12 @@ const ZIPS: Array[String] = ["standard", "expedition", "coverall", "fatigues", "
 const PATCHES: Array[String] = ["standard", "expedition", "coverall", "fatigues", "jacket"]
 
 
-## Draws the whole figure of [param c] for its direction and frame.
+## Draws the whole figure of [param c] for its direction and frame. Seen from the back while
+## working (arms forward), the arms are drawn before the torso so the body hides the forearms
+## reaching in front of it (owner fix 2026-11-28).
 static func draw(c: BodyPainter) -> void:
 	var side: bool = c.direction == "side"
+	var arms_behind: bool = arms_hidden_by_body(c.direction, c.pose)
 	if side:
 		_leg(c, "r", _darker(_hex(c, 1)))
 		_arm(c, "r", _darker(_hex(c, 0)))
@@ -65,15 +68,23 @@ static func draw(c: BodyPainter) -> void:
 	else:
 		_leg(c, "l", _hex(c, 1))
 		_leg(c, "r", _hex(c, 1))
+	if arms_behind:
+		_arm(c, "l", _hex(c, 0))
+		_arm(c, "r", _hex(c, 0))
 	BodyPartsHead.draw_neck(c)
 	_torso(c)
 	_details(c)
 	BodyPartsHead.draw(c)
 	if side:
 		_arm(c, "l", _hex(c, 0))
-	else:
+	elif not arms_behind:
 		_arm(c, "l", _hex(c, 0))
 		_arm(c, "r", _hex(c, 0))
+
+
+## True when the arms go under the torso: seen from the back with the arms forward.
+static func arms_hidden_by_body(direction: String, pose: Dictionary) -> bool:
+	return direction == "back" and pose.get("arms") == "forward"
 
 
 ## [top hex, trouser hex, top saturation] of the record's uniform.

@@ -3,8 +3,8 @@ extends Node3D
 ## The Gate floor's people and props in 3D (M5-04): mirrors [FloorActors] (which keeps the
 ## cues, timing and who stands idle) with 3D figures and props on fixed paths built from the
 ## hall's markers: teams from the blast door up the ramp into the horizon and back, props
-## up or down the ramp, intruders out of the horizon, staff at the consoles and the door, a
-## walker across the floor. One figure scene ([constant FIGURE_SCENE]) to swap for real art.
+## up or down the ramp, intruders out of the horizon, staff at the consoles and the door (no
+## mannequin crossing the floor). One figure scene ([constant FIGURE_SCENE]) to swap for real art.
 ## Bible: docs/content/interface-reference.md section 7
 
 ## The figure every person uses; replace this scene to change the character model.
@@ -49,8 +49,8 @@ func refresh() -> void:
 	for person: Actor in _floor.get_idle():
 		if ramp == null or not ramp.covers_post(StringName("post_%s" % person.spot)):
 			people.append(person)
-	if _floor.get_crosser() != null:
-		people.append(_floor.get_crosser())
+	# The floor's crosser is a role mannequin, not a person on base, so the 3D hall leaves it
+	# out (owner fix 2026-11-28); staff are shown by TeamOnRamp's sprites.
 	var props: Array[Actor] = []
 	var mannequins: int = ramp.unshown() if ramp != null else -1
 	for actor: Actor in _floor.get_actors():

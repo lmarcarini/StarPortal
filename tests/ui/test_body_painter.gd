@@ -160,3 +160,12 @@ func test_height_comes_from_the_record() -> void:
 		assert_int(_lowest_opaque_row(image)).is_equal(BodyPainter.BASELINE)
 	assert_int(tops[0] - tops[1]).is_equal(-AppearanceRules.HEIGHT_MIN)
 	assert_int(tops[1] - tops[2]).is_equal(AppearanceRules.HEIGHT_MAX)
+
+
+func test_working_arms_go_behind_the_body_only_from_the_back() -> void:
+	var work: Dictionary = BodyFrames.frame("work", 0)
+	var walk: Dictionary = BodyFrames.frame("walk", 0)
+	assert_bool(BodyParts.arms_hidden_by_body("back", work)).is_true()
+	assert_bool(BodyParts.arms_hidden_by_body("front", work)).is_false()
+	assert_bool(BodyParts.arms_hidden_by_body("side", work)).is_false()
+	assert_bool(BodyParts.arms_hidden_by_body("back", walk)).is_false()
