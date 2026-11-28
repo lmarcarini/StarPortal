@@ -148,3 +148,24 @@ func test_a_paused_head_does_not_stall_the_queue() -> void:
 	await await_idle_frame()
 	assert_int(StaffSprite3D.pending()).is_equal(0)
 	assert_bool(head.is_ready()).is_true()
+
+
+## The first on the ramp wears the leader's chevron; on GO the leader walks first with it and
+## nobody else wears it (M9-07).
+func test_the_leader_wears_the_mark_and_walks_first() -> void:
+	_ramp.show_ramp_team(_ids)
+	_build_all()
+	_ramp.advance(0.1)
+	assert_str(String(_ramp.leader_marked())).is_equal(String(_ids[0]))
+	assert_bool(_ramp.sprite_of(_ids[0]).has_leader_mark()).is_true()
+	assert_bool(_ramp.sprite_of(_ids[1]).has_leader_mark()).is_false()
+	var names: Array = []
+	for id: StringName in _ids:
+		names.append(SimClock.simulation.state.staff.find_person(id).name)
+	_ramp._on_team_sent(&"world", ExpeditionState.Purpose.MILITARY, names, false)
+	_ramp.advance(0.1)
+	assert_str(String(_ramp.leader_marked())).is_equal(String(_ids[0]))
+	assert_bool(_ramp.sprite_of(_ids[1]).has_leader_mark()).is_false()
+	var first: Vector3 = _ramp.sprite_of(_ids[0]).position
+	var second: Vector3 = _ramp.sprite_of(_ids[1]).position
+	assert_bool(first.z <= second.z).is_true()

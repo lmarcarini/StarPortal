@@ -7,7 +7,8 @@ extends Node3D
 ## blast door, the injured slower. Staff on base stand at the posts the hall has a marker
 ## for (post_*): scientists working at the console banks, soldiers at the door and on the
 ## catwalks. Sheets are built lazily (StaffSprite3D's queue): only the ramp team, walkers and
-## the few people at posts, never the whole roster. Lives in gate_hall.tscn; finds the
+## the few people at posts, never the whole roster. The leader walks first, out and home, under
+## a chevron in the purpose colour (RampLeaderMark, M9-07). Lives in gate_hall.tscn; finds the
 ## mission sheet through the view above the hall's Station3D.
 ## Bible: docs/content/interface-reference.md section 7; docs/content/portraits.md
 
@@ -50,6 +51,8 @@ var _posts: Dictionary[StringName, StringName] = {}
 ## floor keeps mannequins for them.
 var _unshown: int = 0
 var _grace: float = 0.0
+## Who wears the leader's mark (M9-07).
+var _mark := RampLeaderMark.new()
 var _post_in: float = 0.0
 ## The mission sheet (a MissionSheet; untyped so the hall loads without the UI scripts).
 var _sheet: Control = null
@@ -178,6 +181,7 @@ func advance(delta: float) -> void:
 	_follow_sheet(delta)
 	for id: StringName in _walks.keys():
 		_step(id, _walks[id], delta)
+	_mark.update(_sprites, _ramp, _walks.keys(), _sheet)
 	_post_in -= delta
 	if _post_in <= 0.0:
 		_post_in = POST_SECONDS
@@ -278,21 +282,28 @@ func _from_horizon(path: PackedVector3Array) -> bool:
 	return path.size() > 3
 
 
-func _on_team_sent(_world: StringName, _purpose: int, team: Array, _blind: bool) -> void:
+func _on_team_sent(_world: StringName, purpose: int, team: Array, _blind: bool) -> void:
 	var ids: Array[StringName] = _ids_of(team)
 	if ids.is_empty():
 		ids = _ramp.duplicate()
+	_mark.lead(ids, purpose)
 	_unshown = maxi(0, team.size() - send(ids))
 
 
-func _on_team_returned(_world: StringName, _purpose: int, _success: bool, team: Array) -> void:
+func _on_team_returned(_world: StringName, purpose: int, _success: bool, team: Array) -> void:
 	var ids: Array[StringName] = _ids_of(team)
+	_mark.lead(ids, purpose)
 	var injured: Array[StringName] = []
 	var state: GameState = _state()
 	for person: PersonState in state.staff.people if state != null else []:
 		if person.id in ids and person.is_injured():
 			injured.append(person.id)
 	_unshown = maxi(0, team.size() - bring_back(ids, injured))
+
+
+## The one person who wears the leader's mark now (M9-07), or &"".
+func leader_marked() -> StringName:
+	return _mark.marked
 
 
 ## Ids of the people named in [param team] (events carry names), in that order.

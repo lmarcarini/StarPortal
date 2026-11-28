@@ -121,6 +121,8 @@ static func _returns(state: GameState) -> Array[WireCardData]:
 			break
 		if DebriefRules.is_return_entry(entry):
 			var card: WireCardData = _card(&"team_returned", entry.tick, AlertEntry.INFO)
+			var world: String = AddressBookText.name_of_world(entry.world_id, state)
+			card.detail = ExpeditionLogText.line(entry.args, world.to_upper())
 			card.dismissible = true
 			card.actions = [WireAction.step(&"report", &"report", &"report")]
 			found.append(card)

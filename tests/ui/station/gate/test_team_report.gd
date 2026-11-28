@@ -81,3 +81,27 @@ func test_log_return_entry_reopens_it() -> void:
 	assert_bool(report.visible).is_true()
 	assert_str(report.get_debrief().leader).is_equal("Ana")
 	report.close()
+
+
+## The debrief shows the purpose stamp and the leader's face first, with the brass tab (M9-07).
+func test_leader_first_with_the_tab_and_the_stamp() -> void:
+	Settings.set_value(&"gameplay", SETTING, true)
+	var people: Array[PersonState] = _simulation.state.staff.people
+	var names: Array = [people[1].name, people[0].name]
+	var summary: Dictionary = {
+		"purpose": ExpeditionState.Purpose.ARCHAEOLOGICAL,
+		"success": true,
+		"early": false,
+		"team": names,
+		"days": 2,
+	}
+	EventBus.team_debrief.emit(Fixture.DialFixture.OPEN_ID, summary)
+	var report: TeamReportScreen = _view.get_team_report()
+	assert_str(report.get_debrief().people[0].name).is_equal(people[1].name)
+	var leader: Node = report.find_child("Leader", true, false)
+	assert_object(leader).is_not_null()
+	assert_int(leader.get_index()).is_equal(0)
+	assert_object(leader.get_node_or_null(^"LeaderTab")).is_instanceof(LeaderTab)
+	var stamp: PurposeStamp = report.find_child("Stamp", true, false) as PurposeStamp
+	assert_int(stamp.purpose).is_equal(ExpeditionState.Purpose.ARCHAEOLOGICAL)
+	assert_str(stamp.days).is_equal("2 DAYS")

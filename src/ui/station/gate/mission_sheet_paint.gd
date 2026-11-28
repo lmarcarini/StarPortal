@@ -61,6 +61,14 @@ static func leader_plate(item: CanvasItem, rect: Rect2, label: String) -> void:
 	text.draw(item, Vector2(rect.position.x + 30.0, rect.get_center().y), label, "lm")
 
 
+## Draws a small brass tab with the chevron alone in [param rect] on [param item]: the leader's
+## mark under a face where there is no room for the word (team card, debrief).
+static func leader_tab(item: CanvasItem, rect: Rect2) -> void:
+	item.draw_rect(rect.grow(1.0), BRASS_EDGE)
+	RefPaint.gradient(item, rect, 1.0, [BRASS_TOP, BRASS_BOTTOM])
+	chevron(item, rect.get_center(), minf(rect.size.y * 0.45, 6.0), BRASS_EDGE)
+
+
 ## Draws a double chevron (the leader's mark) centred on [param at], [param half] wide on each
 ## side, in [param ink] on [param item].
 static func chevron(item: CanvasItem, at: Vector2, half: float, ink: Color) -> void:
