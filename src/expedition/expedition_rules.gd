@@ -1,14 +1,15 @@
 class_name ExpeditionRules
 extends RefCounted
 ## Pure rules of sending a team (M9, docs/content/m9-expeditions-first.md section 2): any open
-## outgoing wormhole with no team out takes a team of 1 to 4 people of any roles, led by its
-## first; the 10-minute margin of open time a departure needs on the wormhole's charge and on
-## its time limit (m3-beyond-the-ring.md section 4, Departure). No side effects.
-## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
+## outgoing wormhole to a world with no team on it (one team per address, M10-02) takes a team of 1
+## to 4 people of any roles, led by its first; the 10-minute margin of open time a departure needs
+## on the wormhole's charge and on its time limit (m3-beyond-the-ring.md section 4, Departure). No
+## side effects.
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; m10-many-teams.md section 1
 
 ## Refusals.
 const LOCKED: StringName = &"expeditions_locked"
-const BUSY: StringName = &"expedition_away"
+const TEAM_THERE: StringName = &"team_there"
 const NOT_RECOVERABLE: StringName = &"target_not_recoverable"
 const NO_LEADER: StringName = &"no_leader"
 const TEAM_TOO_LARGE: StringName = &"team_too_large"
@@ -25,14 +26,14 @@ const NOT_ENOUGH_TIME_TEXT: String = "EXPEDITION_NOT_ENOUGH_TIME"
 const MARGIN_TICKS: int = 10
 
 
-## Why no team can go through the gate of [param state] now, whoever is picked, or &"":
-## Expeditions unlocked, no team out, an outgoing wormhole (not an answered incoming one) and
-## MARGIN_TICKS of open time left, and someone free to go.
+## Why no team can go through the gate of [param state] now, whoever is picked, or &"": Expeditions
+## unlocked, no team out on the connected world, an outgoing wormhole (not an answered incoming one)
+## and MARGIN_TICKS of open time left, and someone free to go.
 static func gate_error(state: GameState) -> StringName:
 	if not ExpeditionUnlock.is_unlocked(state):
 		return LOCKED
-	if state.expedition.is_out():
-		return BUSY
+	if state.expeditions.is_out_at(state.gate.connected_world_id):
+		return TEAM_THERE
 	if state.gate.mode != GateState.RingMode.LOCKED:
 		return NO_WORMHOLE
 	if state.gate.is_incoming_lock():
@@ -64,13 +65,16 @@ static func team_error(state: GameState, pick: TeamPick) -> StringName:
 	return &""
 
 
-## Why [param person_id] cannot go in [param state], or &"": known, on base, not injured.
+## Why [param person_id] cannot go in [param state], or &"": known, on base, not out with
+## another team (StaffRules.ON_EXPEDITION), not injured.
 static func person_error(state: GameState, person_id: StringName) -> StringName:
 	var person: PersonState = state.staff.find_person(person_id)
 	if person == null:
 		return StaffRules.UNKNOWN_PERSON
 	if not person.is_on_base(state.clock.tick):
 		return StaffRules.NOT_ON_BASE
+	if person_id in state.expeditions.away_ids():
+		return StaffRules.ON_EXPEDITION
 	if person.is_injured():
 		return MEMBER_INJURED
 	return &""

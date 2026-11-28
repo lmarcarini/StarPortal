@@ -107,13 +107,18 @@ static func start_call(state: GameState) -> void:
 	state.events.post(&"incoming_wormhole", [TEAM_CALLER])
 
 
-## The base answers the team's call: the Ring locks to the team's world at no charge; a closed
-## Shutter opens for the team's code.
+## The base answers the call of the calling team (ExpeditionsState.caller): the Ring locks to
+## its world at no charge; a closed Shutter opens for the team's code. Does nothing when that
+## team is no longer out.
 static func answer_call(state: GameState) -> void:
-	var plan: ExpeditionState = state.expedition
+	var plan: ExpeditionState = state.expeditions.caller()
+	if plan == null:
+		state.gate.clear_incoming()
+		return
 	RingControl.answer_incoming(state.gate, plan.world_id, state.clock.tick)
 	state.gate.shutter = GateState.Shutter.OPEN
 	plan.calling = false
+	state.expeditions.caller_number = 0
 	hear(state)
 	state.events.post(&"team_called", [plan.world_id])
 	ConversationRules.start(state, CALL_CONVERSATION, &"incoming", plan.world_id)
@@ -134,17 +139,34 @@ static func open_return(state: GameState, world: StringName) -> void:
 	state.events.post(&"team_arriving", [world])
 
 
-## True when a returning team's wormhole has been open long enough and should close.
+## True when a returning team's wormhole has been open long enough and should close: no team
+## is out on its world any more.
 static func return_done(state: GameState) -> bool:
 	return (
 		is_team_call(state)
-		and not state.expedition.is_out()
+		and not state.expeditions.is_out_at(state.gate.connected_world_id)
 		and state.clock.tick - state.gate.lock_started_tick >= RETURN_TICKS
 	)
 
 
-## Nobody answered the team's call: it stops calling and waits.
+## True when [param plan] needs the Ring and waits for it (M10-02): a team away whose field day
+## is due (or a team in trouble that wants to call) while the Ring is linked or busy.
+static func is_waiting(state: GameState, plan: ExpeditionState) -> bool:
+	var gate: GateState = state.gate
+	if plan.mode == ExpeditionState.Mode.MISSING:
+		var busy: bool = gate.mode != GateState.RingMode.IDLE or gate.has_incoming()
+		return plan.calling and busy and state.expeditions.caller() != plan
+	var due: bool = plan.mode == ExpeditionState.Mode.AWAY and not plan.coming_home
+	due = due and state.clock.tick >= plan.next_day_end_tick()
+	return due and (gate.mode == GateState.RingMode.LOCKED or gate.has_incoming())
+
+
+## Nobody answered the calling team's call: it stops calling and waits.
 static func ignore_call(state: GameState) -> void:
 	state.gate.clear_incoming()
-	state.expedition.calling = false
-	state.events.post(&"team_call_missed", [state.expedition.world_id])
+	var plan: ExpeditionState = state.expeditions.caller()
+	state.expeditions.caller_number = 0
+	if plan == null:
+		return
+	plan.calling = false
+	state.events.post(&"team_call_missed", [plan.world_id])

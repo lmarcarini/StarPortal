@@ -7,12 +7,16 @@ extends RefCounted
 ## Errors for saved [param data], empty when valid: "teams" an array of teams that each pass
 ## ExpeditionSaveChecks and are out (away or missing), on distinct worlds, with nobody on two
 ## teams and distinct numbers from 1, all below "next_number"; "next_number" a whole number of
-## at least 1; "documents" valid document entries; "order" an object.
+## at least 1; "caller" (optional) 0 or a whole number below "next_number"; "documents" valid
+## document entries; "order" an object.
 static func errors(data: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	var next: Variant = data.get("next_number")
 	if not (JsonLimits.is_exact_int(next) and next >= 1):
 		found.append("'next_number' is not a whole number of at least 1")
+	var caller: Variant = data.get("caller", 0)
+	if not (JsonLimits.is_exact_int(caller) and caller >= 0):
+		found.append("'caller' is not 0 or a team number")
 	if not data.get("teams") is Array:
 		found.append("'teams' is not an array")
 	if not data.get("order") is Dictionary:

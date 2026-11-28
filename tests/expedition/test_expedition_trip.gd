@@ -140,7 +140,7 @@ func test_team_cannot_be_dismissed_or_reassigned() -> void:
 func test_send_refused_while_away() -> void:
 	_send(Fixture.survey(_state))
 	var result: CommandResult = Fixture.survey(_state).validate(_state)
-	assert_str(String(result.error_code)).is_equal("expedition_away")
+	assert_str(String(result.error_code)).is_equal("team_there")
 
 
 func test_first_return_ends_the_prologue_once() -> void:

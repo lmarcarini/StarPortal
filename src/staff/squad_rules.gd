@@ -14,9 +14,7 @@ const SOLDIER: StringName = &"role_soldier"
 ## The person ids able to fight in squad [param squad_id] (its post's room id) of [param state].
 static func members(state: GameState, squad_id: StringName) -> Array[StringName]:
 	var found: Array[StringName] = []
-	var away: Array[StringName] = []
-	if state.expedition.is_out():
-		away = state.expedition.member_ids()
+	var away: Array[StringName] = state.expeditions.away_ids()
 	for person: PersonState in state.staff.people:
 		if person.room_id != squad_id or person.role != SOLDIER or person.lent:
 			continue

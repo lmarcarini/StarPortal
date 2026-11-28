@@ -23,5 +23,5 @@ func tick(state: GameState) -> void:
 	if ExpeditionUnlock.is_due(state):
 		ExpeditionUnlock.unlock(state)
 	ExpeditionUnlock.lend_due(state)
-	for person: PersonState in InjuryRules.recover(state, state.expedition.away_ids()):
+	for person: PersonState in InjuryRules.recover(state, state.expeditions.away_ids()):
 		state.events.post(HEALED_EVENT, [person.id])

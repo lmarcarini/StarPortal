@@ -95,13 +95,14 @@ static func lose_team(state: GameState, reason: StringName) -> void:
 		state, ConfidenceRules.TEAM_LOST, world_id, Vector2i(1, ConfidenceRules.TEAM_LOST_CHANGE)
 	)
 	plan.clear()
-	_end_team_call(state)
+	_end_team_call(state, world_id)
 	state.events.post(&"team_lost", [world_id, reason])
 
 
-## Closes the team's own call wormhole once it has nobody left to bring through.
-static func _end_team_call(state: GameState) -> void:
-	if TeamContactRules.is_team_call(state):
+## Closes the team's own call wormhole, from [param world], once it has nobody left to bring
+## through; another team's call is left alone (M10-02).
+static func _end_team_call(state: GameState, world: StringName) -> void:
+	if TeamContactRules.is_team_call(state) and state.gate.connected_world_id == world:
 		RingControl.close(state.gate)
 		state.events.post(&"wormhole_closed", [&"call_ended"])
 
@@ -132,5 +133,5 @@ static func _arrive(state: GameState, rng: RandomNumberGenerator) -> void:
 			state, ConfidenceRules.DECEASED, world_id, Vector2i(deceased.size(), change)
 		)
 	plan.clear()
-	_end_team_call(state)
+	_end_team_call(state, world_id)
 	state.events.post(&"team_rescued", [world_id, members.size() - deceased.size()])

@@ -4,13 +4,21 @@ extends RefCounted
 ## one ExpeditionState per team out, at most one per world, plus what is base-wide: the next
 ## team number (T-1, T-2, ... for the whole game), the documents teams brought back and the
 ## mission order. Team slots are reused: a team that comes home is cleared to IDLE and stays as
-## a free slot; only teams out are saved.
+## a free slot; only teams out are saved. While a system runs one team's rules it sets
+## [member acting] (never saved), and every rule reading GameState.expedition reads that team.
+## The Ring takes teams one at a time (M10-02): queue() puts teams in trouble first, then the
+## earliest due; [member caller_number] is the team whose call is on the Ring.
 ## Saved shape: {"teams": [ExpeditionState data, AWAY or MISSING], "next_number" (1 or more),
-## "documents": [{"world_id", "kind", "target_id", "tick"}], "order": MissionOrder data}.
+## "caller" (the calling team's number, 0 for none; optional), "documents": [{"world_id",
+## "kind", "target_id", "tick"}], "order": MissionOrder data}.
 ## Bible: docs/content/m10-many-teams.md section 5
 
 ## The number the next team sent gets.
 var next_number: int = 1
+## The number of the team whose call waits on the Ring for an answer; 0 for none.
+var caller_number: int = 0
+## The team a system is running now (transient, never saved); null otherwise.
+var acting: ExpeditionState = null
 ## Documents teams brought back, oldest first.
 var documents: Array[Dictionary] = []
 ## The mission order running or last ended (M4.9-12).
@@ -51,16 +59,50 @@ func is_out_at(world: StringName) -> bool:
 	return at_world(world) != null
 
 
-## The team to show and talk to with the Ring on [param world]: the team out there, else the
-## first team out, else a free (IDLE) slot. Never null.
+## The team to show and talk to with the Ring on [param world]: the acting team while a system
+## runs one, else the team out there, else the calling team, else the first team out, else a
+## free (IDLE) slot. Never null.
 func focus(world: StringName) -> ExpeditionState:
+	if acting != null:
+		return acting
 	var there: ExpeditionState = at_world(world)
 	if there != null:
 		return there
+	if caller() != null:
+		return caller()
 	var out: Array[ExpeditionState] = teams()
 	if not out.is_empty():
 		return out[0]
 	return free_slot()
+
+
+## The team out with number [param number], or null.
+func numbered(number: int) -> ExpeditionState:
+	for team: ExpeditionState in teams():
+		if team.number == number:
+			return team
+	return null
+
+
+## The team whose call is on the Ring, or null.
+func caller() -> ExpeditionState:
+	return null if caller_number <= 0 else numbered(caller_number)
+
+
+## The teams out in the order the Ring takes them (M10-02): teams in trouble first, by the
+## check-in they missed, then teams away by the check-in due next; team number on a tie.
+func queue() -> Array[ExpeditionState]:
+	var found: Array[ExpeditionState] = teams()
+	found.sort_custom(_before)
+	return found
+
+
+## The first team in queue() asking to call the base, or null.
+func next_caller() -> ExpeditionState:
+	for team: ExpeditionState in queue():
+		if team.calling:
+			return team
+	return null
 
 
 ## A free (IDLE) slot for the next team, added when none is left.
@@ -102,6 +144,7 @@ func to_dict() -> Dictionary:
 	return {
 		"teams": team_data,
 		"next_number": next_number,
+		"caller": caller_number,
 		"documents": documents.duplicate(true),
 		"order": order.to_dict(),
 	}
@@ -112,6 +155,8 @@ static func from_dict(data: Dictionary) -> ExpeditionsState:
 	var state := ExpeditionsState.new()
 	var next: int = type_convert(data.get("next_number", 1), TYPE_INT)
 	state.next_number = maxi(1, next)
+	var calling: int = type_convert(data.get("caller", 0), TYPE_INT)
+	state.caller_number = maxi(0, calling)
 	state.order = MissionOrder.from_dict(data.get("order"))
 	for entry: Variant in _array_or_empty(data.get("teams")):
 		if entry is Dictionary:
@@ -127,6 +172,18 @@ static func from_dict(data: Dictionary) -> ExpeditionsState:
 ## Errors for saved [param data], empty when valid (ExpeditionsSaveChecks).
 static func validate_dict(data: Dictionary) -> Array[String]:
 	return ExpeditionsSaveChecks.errors(data)
+
+
+static func _before(a: ExpeditionState, b: ExpeditionState) -> bool:
+	var a_missing: bool = a.mode == ExpeditionState.Mode.MISSING
+	var b_missing: bool = b.mode == ExpeditionState.Mode.MISSING
+	if a_missing != b_missing:
+		return a_missing
+	var a_tick: int = a.missed_tick if a_missing else a.next_day_end_tick()
+	var b_tick: int = b.missed_tick if b_missing else b.next_day_end_tick()
+	if a_tick != b_tick:
+		return a_tick < b_tick
+	return a.number < b.number
 
 
 static func _array_or_empty(value: Variant) -> Array:

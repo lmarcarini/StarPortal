@@ -1,18 +1,20 @@
 class_name ExpeditionSystem
 extends SimSystem
-## Runs the team away each tick, after GateSystem and ProbeSystem
-## (docs/content/m3-beyond-the-ring.md section 4): every 24 hours from departure a field day
-## ends (ExpeditionFieldDay), silently: a team talks to the base only through an open gate
-## (TeamContactRules, interface-rethink.md section 4). The last day is the return, at departure
-## plus the purpose's days; Recall team or Come home now makes the return come at once. A day
-## due while CAIRN's wormhole is open comes when it closes. A day whose result is
-## ExpeditionState.DAY_MISSED (a field event's worst setback) leaves the team in trouble: it
-## calls the base (ExpeditionRescue.miss) and the rescue window runs until it is home or lost. On
-## return the team brings back what ExpeditionReturns gives (nothing when recalled before its
-## last day) and goes back to the rooms it kept; the plan clears.
-## Events: team_sent (SendTeamCommand) and team_returned(world id, purpose, success,
-## team names), prologue_completed(world id) once at the first return (section 1), and
-## ExpeditionRescue's.
+## Runs every team out each tick, after GateSystem and ProbeSystem, one at a time in the Ring's
+## queue order (ExpeditionsState.queue: teams in trouble first, then the earliest due; M10-02), each
+## as ExpeditionsState.acting so the rules it calls read that team
+## (docs/content/m3-beyond-the-ring.md section 4; m10-many-teams.md section 2): every 24 hours from
+## departure a field day ends (ExpeditionFieldDay), silently: a team talks to the base only through
+## an open gate (TeamContactRules, interface-rethink.md section 4). The last day is the return, at
+## departure plus the purpose's days; Recall team or Come home now makes the return come at once. A
+## day due while CAIRN's wormhole is open (to any world) or a call waits on it comes when it is
+## free: the team waits for the Ring, and once one team comes home through it the next waits again.
+## A day whose result is ExpeditionState.DAY_MISSED (a field event's worst setback) leaves the team
+## in trouble: it calls the base (ExpeditionRescue.miss) and the rescue window runs until it is home
+## or lost. On return the team brings back what ExpeditionReturns gives (nothing when recalled
+## before its last day) and goes back to the rooms it kept; the plan clears. Events: team_sent
+## (SendTeamCommand) and team_returned(world id, purpose, success, team names),
+## prologue_completed(world id) once at the first return (section 1), and ExpeditionRescue's.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
 
 ## Id of the system and of its random stream.
@@ -34,10 +36,17 @@ func get_id() -> StringName:
 	return ID
 
 
-## Runs the rescue window, or ends the field day due by now (once CAIRN's wormhole is closed),
-## then checks in, returns the team, or misses the check-in.
+## Runs each team out, in queue order (see the class description).
 func tick(state: GameState) -> void:
-	var plan: ExpeditionState = state.expedition
+	for plan: ExpeditionState in state.expeditions.queue():
+		state.expeditions.acting = plan
+		_tick_team(state, plan)
+	state.expeditions.acting = null
+
+
+## Runs the rescue window of [param plan], or ends its field day due by now (once CAIRN's
+## wormhole is closed), then checks in, returns the team, or misses the check-in.
+func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 	if plan.mode == ExpeditionState.Mode.MISSING:
 		ExpeditionRescue.tick(state, state.random.stream(ID))
 		return
@@ -46,7 +55,7 @@ func tick(state: GameState) -> void:
 		return
 	if plan.mode != ExpeditionState.Mode.AWAY or state.clock.tick < plan.next_day_end_tick():
 		return
-	if state.gate.mode == GateState.RingMode.LOCKED:
+	if state.gate.mode == GateState.RingMode.LOCKED or state.gate.has_incoming():
 		return
 	var rng: RandomNumberGenerator = state.random.stream(ID)
 	var result: String = resolve_day.call(state, plan.day_results.size(), rng)

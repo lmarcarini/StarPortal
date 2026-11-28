@@ -37,6 +37,7 @@ static func expeditions_from(expedition: Dictionary) -> Dictionary:
 	return {
 		"teams": teams,
 		"next_number": 2 if is_out else 1,
+		"caller": 1 if is_out else 0,
 		"documents": documents if documents is Array else [],
 		"order": order if order is Dictionary else {},
 	}

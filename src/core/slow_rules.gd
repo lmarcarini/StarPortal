@@ -26,9 +26,10 @@ static func wanted(state: GameState) -> Array[StringName]:
 	for contact: PendingContact in state.factions.pending:
 		if contact.channel == &"phone":
 			keys.append(TimeControl.slow_key(&"awaiting_answer", &"phone_" + contact.faction))
-	var plan: ExpeditionState = state.expedition
-	if plan.mode == ExpeditionState.Mode.MISSING and plan.signal_tick < 0:
-		keys.append(TimeControl.slow_key(&"awaiting_answer", &"rescue"))
+	for plan: ExpeditionState in state.expeditions.teams():
+		if plan.mode == ExpeditionState.Mode.MISSING and plan.signal_tick < 0:
+			keys.append(TimeControl.slow_key(&"awaiting_answer", &"rescue"))
+			break
 	return keys
 
 

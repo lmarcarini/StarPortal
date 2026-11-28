@@ -93,7 +93,8 @@ func _close_reason(state: GameState, end_tick: int) -> StringName:
 
 
 ## While IDLE: an incoming wormhole that waited too long is ignored; with none waiting and no
-## conversation running, a team in trouble calls first (TeamContactRules), else the oldest
+## conversation running, a team in trouble calls first (TeamContactRules; the first of
+## ExpeditionsState.next_caller when several are, M10-02), else the oldest
 ## pending incoming contact activates the Ring from the far
 ## side for incoming_answer_minutes and asks for a pause.
 func _run_incoming(state: GameState) -> void:
@@ -104,7 +105,9 @@ func _run_incoming(state: GameState) -> void:
 		return
 	if state.conversations.active != null:
 		return
-	if state.expedition.calling:
+	var caller: ExpeditionState = state.expeditions.next_caller()
+	if caller != null:
+		state.expeditions.caller_number = caller.number
 		TeamContactRules.start_call(state)
 		state.events.post(Simulation.PAUSE_EVENT, [INCOMING_PAUSE])
 		return

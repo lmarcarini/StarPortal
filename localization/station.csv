@@ -49,6 +49,7 @@ STATION_MISSION_SEARCH,Search for a target,Procurar um alvo
 STATION_EMPTY_SLOT,Empty slot,Vaga vazia
 STATION_TEAM_HEARD,"{world}: day {days} of {of}, last heard {heard}","{world}: dia {days} de {of}, último contato {heard}"
 STATION_ORDER_MISSION,"Order a mission: dial, send the team, close.","Ordenar missão: discar, enviar a equipe, fechar."
+ALERT_TEAM_WAITING,Team T-{number} is waiting for the Ring: close it to let them through,A equipe T-{number} aguarda o Anel: feche-o para deixá-la passar
 ALERT_MISSION_ORDER_FAILED,Mission order stopped: {reason},Ordem de missão interrompida: {reason}
 TOPBAR_GATE_RETURNING,GATE: TEAM RETURNING,PORTAL: EQUIPE VOLTANDO
 STATION_DEBRIEF_SUCCESS,Mission done,Missão cumprida

@@ -262,7 +262,8 @@ EXPEDITION_READY,Ready team,Preparar equipe
 EXPEDITION_PLAN_READY,Team ready: Send team from the Ring when that world is open.,Equipe pronta: envie a equipe pelo Anel quando esse mundo estiver aberto.
 EXPEDITION_TEAM_OUT,T-1 is out: plan the next expedition when it is back.,T-1 está fora: planeje a próxima expedição quando ela voltar.
 EXPEDITION_ERR_EXPEDITIONS_LOCKED,Expeditions are not open yet.,As expedições ainda não estão abertas.
-EXPEDITION_ERR_EXPEDITION_AWAY,A team is already out.,Uma equipe já está fora.
+EXPEDITION_ERR_TEAM_THERE,A team is already on this world.,Uma equipe já está neste mundo.
+EXPEDITION_ERR_ON_EXPEDITION,Already out with another team.,Já está fora com outra equipe.
 EXPEDITION_ERR_TARGET_NOT_RECOVERABLE,That target cannot be recovered.,Esse alvo não pode ser recuperado.
 EXPEDITION_ERR_NO_LEADER,Pick a leader.,Escolha um líder.
 EXPEDITION_ERR_TEAM_TOO_LARGE,A team takes at most four people.,Uma equipe leva no máximo quatro pessoas.
