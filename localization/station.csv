@@ -197,3 +197,13 @@ SECURITY_DOOR_KEY,BLAST DOOR,PORTA BLINDADA
 SECURITY_DOOR_BY,L{level} · BY {room},N{level} · JUNTO A {room}
 SECURITY_DOOR_CORRIDOR,L{level} · CORRIDOR,N{level} · CORREDOR
 WIRE_NEW_RESEARCH,NEW RESEARCH,NOVA PESQUISA
+TEAM_STARS_MILITARY,MILITARY,MILITAR
+TEAM_STARS_SCIENCE,SCIENCE,CIÊNCIA
+TEAM_STARS_SALVAGE,SALVAGE,SALVAMENTO
+TEAM_STARS_ARCHAEOLOGY,ARCHAEOLOGY,ARQUEOLOGIA
+TEAM_STARS_MEDICAL,MEDICAL,MÉDICO
+TEAM_STARS_NONE,NONE,NENHUM
+TEAM_STARS_HELP_ROLLER,Rolled by {name} (rank {rank}).,Rolado por {name} (nível {rank}).
+TEAM_STARS_HELP_BACKUPS,{count} more of this profession: +5% each.,Mais {count} desta profissão: +5% cada.
+TEAM_STARS_HELP_MEDICAL,A medic softens serious injuries to light ones.,Um médico abranda ferimentos graves para leves.
+TEAM_STARS_HELP_NO_CHECKS,No field checks use this profession yet.,Nenhum teste de campo usa esta profissão ainda.

@@ -5,12 +5,15 @@ extends RefCounted
 ## Success = 50% + 15% x (skill - difficulty), between 10% and 95%, where difficulty is the
 ## event's own, +1 on MED worlds, +2 on HIGH, +1 if airless or below -20 °C (true facts).
 ## A seriously injured person counts as skill 1; with no one of the role on the team, the
-## check is rolled at skill 0.
-## Bible: docs/content/m3-beyond-the-ring.md section 4
+## check is rolled at skill 0. Each other member of the role (a backup, not seriously injured)
+## adds BACKUP_PERCENT before the bounds (M10-07).
+## Bible: docs/content/m3-beyond-the-ring.md section 4; m10-many-teams.md section 4
 
 ## Chance at skill equal to difficulty, and per point of difference, in percent.
 const BASE_PERCENT: int = 50
 const STEP_PERCENT: int = 15
+## Chance each backup of the role adds, in percent (M10-07).
+const BACKUP_PERCENT: int = 5
 ## Bounds of the chance, in percent.
 const MIN_PERCENT: int = 10
 const MAX_PERCENT: int = 95
@@ -21,9 +24,12 @@ const THREAT_MODIFIER: Array[int] = [0, 0, 1, 2]
 const HARSH_MODIFIER: int = 1
 
 
-## The success chance in percent at [param skill] against [param difficulty].
-static func chance(skill: int, difficulty: int) -> int:
-	return clampi(BASE_PERCENT + STEP_PERCENT * (skill - difficulty), MIN_PERCENT, MAX_PERCENT)
+## The success chance in percent at [param skill] against [param difficulty], with
+## [param backups] other members of the role helping.
+static func chance(skill: int, difficulty: int, backups: int = 0) -> int:
+	var percent: int = BASE_PERCENT + STEP_PERCENT * (skill - difficulty)
+	percent += BACKUP_PERCENT * maxi(0, backups)
+	return clampi(percent, MIN_PERCENT, MAX_PERCENT)
 
 
 ## [param def]'s difficulty on a world of [param facts], with the section 4 modifiers.
@@ -45,6 +51,17 @@ static func roller(members: Array[PersonState], role: StringName) -> PersonState
 		if best == null or InjuryRules.check_skill(person) > InjuryRules.check_skill(best):
 			best = person
 	return best
+
+
+## The members of [param members] of [param role] other than [param roller] who back the roll
+## up: everyone of the role but the seriously injured.
+static func backups(members: Array[PersonState], role: StringName, roller: PersonState) -> int:
+	var count: int = 0
+	for person: PersonState in members:
+		var helps: bool = person.injury != PersonState.Injury.SERIOUS
+		if person != roller and person.role == role and helps:
+			count += 1
+	return count
 
 
 ## The check skill [param person] rolls with: 0 when null.
