@@ -11,8 +11,9 @@ extends RefCounted
 ## Bible: gate-and-address-spec.md#the-dial-console (Address Book),
 ## gate-and-address-spec.md#where-addresses-come-from, technical-architecture.md#data-model
 
-## Where the address came from. DOCUMENT: a document's puzzle. CONSOLE: a far Ring's console
-## log. DIALED: the player dialed it without a source.
+## Where the address came from. DOCUMENT: a document's puzzle (or ruins a team searched).
+## CONSOLE: a far Ring's log (copied by an Archaeological team, or read deeper by a MOTH Ring
+## scan). DIALED: the player dialed it without a source.
 enum Source { DOCUMENT, CONSOLE, DIALED }
 
 ## Longest note, in characters.

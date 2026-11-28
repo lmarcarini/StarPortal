@@ -1,5 +1,5 @@
 {
-	"format_version": 31,
+	"format_version": 32,
 	"game_version": "0.0.0",
 	"saved_at_unix": 1794671887.0,
 	"state": {
@@ -1143,7 +1143,7 @@
 			"upkeep_overrides": {}
 		},
 		"worlds": {
-			"consoles_read": {},
+			"logs_copied": {},
 			"galaxy_seed": "232688384838963622",
 			"generator_version": 1.0,
 			"horizon_records": {},

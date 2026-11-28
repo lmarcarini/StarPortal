@@ -50,9 +50,9 @@ signal power_allocation_changed
 signal horizon_record_taken(world_id: StringName)
 ## Emitted when the budget changes, with the new balance in $k (posted through the outbox).
 signal budget_changed(budget_k: int)
-## Emitted when the player reads a far Ring's console, with that world's id (posted through
-## the outbox).
-signal console_read(world_id: StringName)
+## Emitted when an Archaeological team copies a far Ring's log (M9-04), with that world's id
+## (posted through the outbox).
+signal far_log_copied(world_id: StringName)
 ## Emitted when a world's state rises (WorldProgress), with the world id and the new
 ## WorldsState.WorldStatus (posted through the outbox).
 signal world_status_changed(world_id: StringName, status: int)

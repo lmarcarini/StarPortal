@@ -81,10 +81,6 @@ MOTH_LOST_BATTERY,The battery ran out. Its finished scans are kept.,A bateria ac
 MOTH_LOST_WORMHOLE,The wormhole closed with the drone on the far side.,O buraco de minhoca fechou com o drone do outro lado.
 GATE_WORMHOLE_RING_HINT,Click the Ring for its actions.,Clique no Anel para ver as ações.
 GATE_WORMHOLE_HIDE_HINT,Click the Ring again to hide them.,Clique no Anel de novo para escondê-las.
-GATE_CONSOLE_HINT,"Copies the far Ring's log of recent dials into the Address Book: two to four nearby addresses, already written for CAIRN.","Copia o registro de discagens recentes do Anel distante para o Livro de Endereços: de dois a quatro endereços próximos, já escritos para a CAIRN."
-GATE_CONSOLE_ADDED,"Console read: {count} new addresses in the Address Book, written for CAIRN. Their worlds stay unknown until you lock them.","Console lido: {count} endereços novos no Livro de Endereços, escritos para a CAIRN. Seus mundos continuam desconhecidos até você abrir uma conexão com eles."
-GATE_CONSOLE_ADDED_ONE,"Console read: 1 new address in the Address Book, written for CAIRN. Its world stays unknown until you lock it.","Console lido: 1 endereço novo no Livro de Endereços, escrito para a CAIRN. Seu mundo continua desconhecido até você abrir uma conexão com ele."
-GATE_CONSOLE_NOTHING_NEW,Console read: every address in its log is already in the Address Book.,Console lido: todos os endereços do registro já estão no Livro de Endereços.
 GATE_WORMHOLE_OPEN_BOOK,Open the Address Book,Abrir o Livro de Endereços
 GATE_WORMHOLE_CLOSED_TITLE,Wormhole closed,Buraco de minhoca fechado
 GATE_WORMHOLE_BACK,Dismiss,Dispensar
@@ -122,7 +118,7 @@ BOOK_COUNT_ONE,1 address,1 endereço
 BOOK_EMPTY,No addresses yet. Addresses from documents and every address you dial appear here.,Nenhum endereço ainda. Endereços de documentos e todo endereço discado aparecem aqui.
 BOOK_EMPTY_FILTERED,No address matches these filters.,Nenhum endereço corresponde a estes filtros.
 BOOK_SOURCE_DOCUMENT,Document,Documento
-BOOK_SOURCE_CONSOLE,Console of {world},Console de {world}
+BOOK_SOURCE_CONSOLE,Far log of {world},Registro distante de {world}
 BOOK_SOURCE_DIALED,Dialed,Discado
 BOOK_WORLD_UNKNOWN,world unknown,mundo desconhecido
 BOOK_ROW_DETAILS,{source} · {world},{source} · {world}

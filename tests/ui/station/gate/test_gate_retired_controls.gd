@@ -1,6 +1,6 @@
 ## Tests for the old Gate Room's controls that moved onto the Gate station (M4.9-14): the main
-## key answers an incoming wormhole and IGNORE lets it ring out, the rail's CONSOLE key reads
-## the far Ring's console once, the locker hides HOLDING without artefacts and orders a MOTH,
+## key answers an incoming wormhole and IGNORE lets it ring out, the rail has no far console key
+## any more (M9-04), the locker hides HOLDING without artefacts and orders a MOTH,
 ## and a flipped card's note line saves the Address Book note.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate)
 extends GdUnitTestSuite
@@ -59,14 +59,10 @@ func test_ignore_lets_it_ring_out() -> void:
 	assert_bool(_simulation.state.gate.has_incoming()).is_false()
 
 
-func test_console_key_reads_once() -> void:
+func test_no_far_console_key() -> void:
 	_lock()
-	var key: IconKey = _view.get_rail().get_key(&"console")
-	assert_int(key.get_state()).is_equal(IconKey.KeyState.READY)
-	_view.get_rail().press(&"console")
-	var world: StringName = _simulation.state.gate.connected_world_id
-	assert_bool(_simulation.state.worlds.is_console_read(world)).is_true()
-	assert_int(key.get_state()).is_equal(IconKey.KeyState.USED)
+	assert_bool(SendRailRules.KEYS.has(&"console")).is_false()
+	assert_object(_view.get_rail().find_child("RailConsole", true, false)).is_null()
 
 
 func test_locker_hides_holding_without_artefacts_and_orders_a_moth() -> void:

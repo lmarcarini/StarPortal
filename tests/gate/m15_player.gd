@@ -2,9 +2,9 @@ extends RefCounted
 ## Scripted M1.5 player for the flow test: drives a Simulation built by GameSetup.build_new()
 ## the way the Gate Room does, one command at a time with the clock paused (a command then
 ## applies at once) and ticks run by hand. It knows the approved answers of the four puzzles
-## (docs/content/m15-puzzles.md) and nothing else about the galaxy; it learns console
-## addresses only from the Address Book. After each lock it extends the pole camera for the
-## world's horizon record.
+## (docs/content/m15-puzzles.md) and nothing else about the galaxy; it learns far-log
+## addresses only from the Address Book (an Archaeological team copies them, M9-04). After
+## each lock it extends the pole camera for the world's horizon record.
 ## Bible: roadmap.md (M1.5 check), technical-architecture.md#testing-and-tooling
 
 ## The four puzzles in play order: world id, seals 1 to 7 of the approved answer, and the
@@ -117,12 +117,34 @@ func dial(target: GateAddress) -> DialLogEntry:
 	return state().gate.dial_log.back()
 
 
-## Reads the open wormhole's console; returns the Address Book entries it added, newest
-## first, or an empty array when refused.
-func read_console() -> Array[AddressEntry]:
-	var before: int = state().address_book.entries.size()
+## Sends an Archaeological team through the open wormhole (the analyst leads, with everyone
+## else free up to the team size), closes the wormhole and runs the clock until the team is home
+## and its return wormhole has shut; returns the Address Book entries the trip added, newest
+## first, or an empty array when the send was refused or the team did not come home.
+func send_archaeologists() -> Array[AddressEntry]:
 	var added: Array[AddressEntry] = []
-	if not simulation.submit(ReadConsoleCommand.new()).is_ok:
+	var free: Array[PersonState] = ExpeditionRules.free_people(state())
+	var leader: PersonState = null
+	var others: Array[StringName] = []
+	for person: PersonState in free:
+		if leader == null and person.role == StartingStaff.ANALYST:
+			leader = person
+	if leader == null:
+		return added
+	for person: PersonState in free:
+		if person != leader and others.size() < OfficePerks.team_size(state()) - 1:
+			others.append(person.id)
+	var before: int = state().address_book.entries.size()
+	if not simulation.submit(SendTeamCommand.create(TeamPick.create(leader.id, others))).is_ok:
+		return added
+	close_wormhole()
+	var limit: int = 4 * TimeMath.TICKS_PER_DAY
+	while (
+		limit > 0 and (state().expedition.is_out() or state().gate.mode != GateState.RingMode.IDLE)
+	):
+		step()
+		limit -= 1
+	if state().expedition.is_out():
 		return added
 	var after: int = state().address_book.entries.size()
 	added.assign(state().address_book.entries.slice(0, after - before))
@@ -148,7 +170,7 @@ func close_wormhole() -> bool:
 	return simulation.submit(CloseWormholeCommand.new()).is_ok
 
 
-## The Address Book's console entries the bank can ever power and whose world is still unknown,
+## The Address Book's far-log entries the bank can ever power and whose world is still unknown,
 ## oldest first: what a player would try next. Reads only the book and the charge rule.
 func reachable_console_entries() -> Array[AddressEntry]:
 	var found: Array[AddressEntry] = []

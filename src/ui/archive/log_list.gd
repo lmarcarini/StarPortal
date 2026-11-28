@@ -17,7 +17,7 @@ const _LOGGED_EVENTS: Dictionary[StringName, int] = {
 	&"dial_resolved": 2,
 	&"wormhole_closed": 1,
 	&"document_received": 1,
-	&"console_read": 1,
+	&"far_log_copied": 1,
 	&"horizon_record_taken": 1,
 	&"capacitors_installed": 1,
 	&"reports_filed": 1,

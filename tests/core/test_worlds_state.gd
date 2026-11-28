@@ -13,7 +13,7 @@ func _sample() -> WorldsState:
 	worlds.generator_version = 1
 	worlds.statuses[&"abydos"] = WorldsState.WorldStatus.LOCKED
 	worlds.statuses[&"p3x_118"] = WorldsState.WorldStatus.LOCKED
-	worlds.consoles_read[&"abydos"] = true
+	worlds.logs_copied[&"abydos"] = true
 	worlds.horizon_records[&"abydos"] = true
 	worlds.pole_camera_world_id = &"p3x_118"
 	worlds.pole_camera_ticks_left = 3
@@ -37,7 +37,7 @@ func test_dict_shape() -> void:
 				"galaxy_seed": "-7230724724541804083",
 				"generator_version": 1,
 				"statuses": {"abydos": "locked", "p3x_118": "locked"},
-				"consoles_read": {"abydos": true},
+				"logs_copied": {"abydos": true},
 				"horizon_records": {"abydos": true},
 				"reports": {},
 				"targets": {},
@@ -92,10 +92,10 @@ func test_validate_errors() -> void:
 		["statuses", {"abydos": "explored"}, "status of 'abydos'"],
 		["statuses", {"abydos": 1}, "status of 'abydos'"],
 		["statuses", {"": "locked"}, "empty world id"],
-		["consoles_read", [], "'consoles_read' is not an object"],
-		["consoles_read", {"abydos": false}, "consoles_read of 'abydos'"],
-		["consoles_read", {"abydos": 1}, "consoles_read of 'abydos'"],
-		["consoles_read", {"": true}, "empty world id"],
+		["logs_copied", [], "'logs_copied' is not an object"],
+		["logs_copied", {"abydos": false}, "logs_copied of 'abydos'"],
+		["logs_copied", {"abydos": 1}, "logs_copied of 'abydos'"],
+		["logs_copied", {"": true}, "empty world id"],
 		["horizon_records", [], "'horizon_records' is not an object"],
 		["horizon_records", {"abydos": false}, "horizon_records of 'abydos'"],
 		["horizon_records", {"": true}, "empty world id"],

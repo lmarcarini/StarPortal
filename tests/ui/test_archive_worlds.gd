@@ -1,5 +1,5 @@
 ## Tests for the Archive's Worlds section and the World Report: after SILL is locked, its horizon
-## record taken and its console read, Worlds lists SILL as LOCKED; its report shows the threat as
+## record taken, Worlds lists SILL as LOCKED; its report shows the threat as
 ## a range with its confidence and source, the pole camera's readings as values, the rest
 ## unknown, and a disabled Plan expedition slot; it refreshes while paused; mouse and gamepad
 ## reach it; it fits the minimum window in en and pt_BR with no clipped text or missing glyph.
@@ -32,7 +32,6 @@ func before() -> void:
 	_player.wait_for_charge(sill)
 	_player.dial(sill)
 	_player.extend_pole_camera()
-	_player.read_console()
 	_player.close_wormhole()
 
 

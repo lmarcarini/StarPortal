@@ -1,5 +1,5 @@
 ## Tests for the Archive's Log section: after a played session (SILL dialed after a miss, locked,
-## horizon record, console, close) the Log lists every entry newest first with its date, icon and
+## horizon record, close) the Log lists every entry newest first with its date, icon and
 ## line; the kind filter and the text search narrow it; new entries appear at the top; the
 ## gamepad reaches it; and it fits the minimum window in en and pt_BR without clipped text.
 ## Bible: game-design.md#core-loop (Archive: the operations log),
@@ -33,7 +33,6 @@ func before() -> void:
 	_player.wait_for_charge(sill)
 	_player.dial(sill)
 	_player.extend_pole_camera()
-	_player.read_console()
 	_player.close_wormhole()
 
 
@@ -78,8 +77,10 @@ func test_log_lists_every_entry_newest_first() -> void:
 	assert_int(_list().get_rows().size()).is_equal(entries.size())
 	var lines: Array[String] = _lines()
 	assert_str(lines[0]).is_equal("Closed the wormhole to SILL")
-	assert_str(lines[1]).is_equal("Read the console of SILL")
 	assert_bool(lines.has("Locked SILL")).is_true()
+	assert_str(tr(&"LOG_LINE_CONSOLE").format({"world": "SILL"})).is_equal(
+		"A team copied the far Ring's log on SILL"
+	)
 	assert_bool(lines.has("Horizon record taken: SILL")).is_true()
 	assert_bool(lines.has("Dialed: Lock")).is_true()
 	assert_str(lines.back()).is_equal("Received: Gallow Commission, Order No. 1")
@@ -116,9 +117,7 @@ func test_filter_and_search() -> void:
 	assert_str(_list().get_empty_text()).is_equal("No entry matches.")
 	_list().set_kind_filter(LogList.ANY_KIND)
 	_list().set_search("SILL")
-	assert_array(_lines()).contains(
-		["Locked SILL", "Horizon record taken: SILL", "Read the console of SILL"]
-	)
+	assert_array(_lines()).contains(["Locked SILL", "Horizon record taken: SILL"])
 	assert_array(_lines()).not_contains(["Dialed: Lock"])
 	var glyph: String = GateRoomFormat.glyph_name(MISS_GLYPHS[6])
 	_list().set_search(glyph)

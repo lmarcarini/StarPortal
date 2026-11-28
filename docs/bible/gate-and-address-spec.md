@@ -77,9 +77,9 @@ Every story address comes from a hand-made puzzle: a document or object, usually
 | Artefacts | Markings on something brought back through the Ring | A tablet whose rim repeats seven glyphs in the order of a ritual it describes |
 | Dossiers | Government files about a world, sometimes with a fragment of its address | A Directorate file on a site glimpsed in 1961 |
 | Captured records | Another power's own logs | A dial log taken from an Ossar device |
-| Ring consoles | The far Ring's log of its recent dials | Read from the open portal on any lock (deeper MOTH scans in M3) |
+| Far Ring logs | The far Ring's log of its recent dials | Copied by an Archaeological expedition (an analyst leads) on its first successful trip to the world; a MOTH Ring scan reads deeper (M9) |
 
-**Field-found addresses.** The \~300 procedural worlds have no puzzles. When the player reads a far Ring's console from the open portal, it copies two to four nearby addresses into the Address Book, already written for CAIRN. Story puzzles open new regions; consoles fill them in.
+**Field-found addresses.** The \~300 procedural worlds have no puzzles. When an Archaeological expedition comes home from a world, it has copied that world's far Ring log: two to four nearby addresses go into the Address Book, already written for CAIRN. Ruins sometimes give one more. Story puzzles open new regions; expeditions fill them in, so exploring means sending people through (M9, owner 2026-11-28; the full address-reward plan comes later). The far console that could be read from the open portal is gone.
 
 **Every clue is true.** Sources can lie about politics, motives or what waits on the far side, but never about an address.
 
@@ -108,7 +108,7 @@ Dialing is a short, skippable sequence; an open wormhole then gets its own clear
 
 1. **Sequence.** The Ring turns and the seals light one by one over two in-game minutes. Time is held while it plays (a `cutscene` hold), so nothing else happens. Skipping jumps to the result.
 2. **Result.** No gate and Blocked show a short result card with what the player learns. A lock opens the wormhole screen.
-3. **Wormhole screen.** After the sequence the Ring shows the open wormhole, and it stays visible while open. There is no modal: the player clicks the portal itself, and its actions sit around it (extend the pole camera, read the far console, send a probe, later a team, close), with the destination, the time left of 60 minutes and the power drain beside it. A lock always drops the clock to 1×, so an open wormhole never runs out by accident at high speed; the player may speed up again on purpose.
+3. **Wormhole screen.** After the sequence the Ring shows the open wormhole, and it stays visible while open. There is no modal: the player clicks the portal itself, and its actions sit around it (extend the pole camera, send a probe, send a team, close), with the destination, the time left of 60 minutes and the power drain beside it. A lock always drops the clock to 1×, so an open wormhole never runs out by accident at high speed; the player may speed up again on purpose.
 4. **One at a time.** The Ring holds one wormhole. While it is open, the console cannot dial and says why.
 
 ## Probing the unknown
@@ -124,7 +124,7 @@ A lock tells the player nothing about the far side; something must go through fi
 
 Flying the MOTH switches to a first-person drone feed: real-time low-poly 3D at 320 × 240 with a camcorder overlay. The player flies it or sets an autopilot scan. While the feed is live, the clock slows to one tick per 6 real seconds, so a full battery gives about 2 real minutes of flight. Scan targets include:
 
-- **The far Ring's console:** read from the open portal's actions on any lock, it copies two to four nearby addresses into the Address Book; the MOTH adds a deeper scan in M3.
+- **The far Ring:** its log of recent dials is copied by an Archaeological expedition (M9); the MOTH's Ring scan reads the older log, one or two addresses more.
 - **The sky:** a photograph for the Archive, which some story puzzles use.
 - **Structures, life signs and inscriptions:** feed the World Report and the Codex.
 
