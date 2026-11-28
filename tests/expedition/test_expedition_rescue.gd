@@ -1,8 +1,8 @@
-## Tests for the rescue (ExpeditionRescue, SignalTeamCommand): Signal T-1 needs the window and
-## a wormhole open to the world; closing it early fails the Signal; the team reaches the Ring
-## 15 minutes later and each member rolls (seeded, the same after save and load); the deceased
-## leave with Confidence -3 each and a Log line; nobody surviving gives "No answer from T-1."
-## and a lost team, as does a window that runs out (Confidence -10, lent soldiers replaced).
+## Tests for the rescue (ExpeditionRescue; HAIL TEAM's Come through, M9-06, which replaced Signal
+## T-1): it needs the window and a wormhole open to the world; closing it early fails it; the team
+## reaches the Ring 15 minutes later and each member rolls (seeded, the same after save and load);
+## the deceased leave with Confidence -3 each and a Log line; nobody surviving gives "No answer from
+## T-1." and a lost team, as does a window that runs out (Confidence -10, lent soldiers replaced).
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
 extends GdUnitTestSuite
 
@@ -39,19 +39,24 @@ func _reasons() -> Array[String]:
 	return reasons
 
 
-func test_signal_needs_the_window_and_an_open_wormhole() -> void:
-	var command := SignalTeamCommand.new()
-	assert_str(String(command.validate(_state).error_code)).is_equal(
-		String(ExpeditionRules.NO_WORMHOLE)
+func test_come_through_needs_the_window_and_an_open_wormhole() -> void:
+	var command := OrderTeamCommand.create(TeamContactRules.Order.COME_THROUGH)
+	assert_str(String(command.validate(_state).error_code)).is_equal("no_team_there")
+	assert_str(String(HailTeamCommand.new().validate(_state).error_code)).is_equal("no_team_there")
+	ProbeFixture.open(_simulation)
+	RescueFixture.load_team_conversations(_state)
+	assert_array(TeamContactRules.open_orders(_state)).is_equal(
+		[TeamContactRules.Order.COME_THROUGH, TeamContactRules.Order.HOLD_ON]
 	)
-	assert_bool(RescueFixture.signal_team(_simulation).is_ok).is_true()
-	assert_str(String(command.validate(_state).error_code)).is_equal(
-		String(SignalTeamCommand.SIGNAL_WAITING)
-	)
+	assert_bool(_simulation.submit(HailTeamCommand.new()).is_ok).is_true()
+	var active: ActiveConversation = _state.conversations.active
+	assert_str(String(active.conversation)).is_equal(String(TeamContactRules.CALL_CONVERSATION))
+	_state.conversations.active = null
+	assert_bool(_simulation.submit(command).is_ok).is_true()
+	assert_str(String(command.validate(_state).error_code)).is_equal("no_team_there")
+	assert_str(String(HailTeamCommand.new().validate(_state).error_code)).is_equal("team_coming")
 	var idle: GameState = Fixture.state()
-	assert_str(String(command.validate(idle).error_code)).is_equal(
-		String(SignalTeamCommand.NO_RESCUE)
-	)
+	assert_str(String(command.validate(idle).error_code)).is_equal("no_team_there")
 
 
 func test_closing_early_fails_and_the_player_can_try_again() -> void:

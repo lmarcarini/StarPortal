@@ -146,7 +146,7 @@ func test_redraws_while_paused_on_the_signal_and_closes_with_the_window() -> voi
 	assert_bool(_state().clock.is_paused).is_true()
 	RescueFixture.signal_team(_simulation)
 	await get_tree().process_frame
-	assert_str(_alert.texts()[2]).starts_with("Signal sent: T-1 reaches the Ring in 15 min")
+	assert_str(_alert.texts()[2]).starts_with("Coming through: T-1 reaches the Ring in 15 min")
 	Fixture.advance(_simulation, ExpeditionRescue.SIGNAL_TICKS + 1)
 	await get_tree().process_frame
 	assert_bool(_alert.visible).is_false()

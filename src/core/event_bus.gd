@@ -132,7 +132,8 @@ signal mission_order_done(world_id: StringName)
 signal mission_order_failed(world_id: StringName, reason: String)
 ## An order was given to the team (TeamContactRules.ORDER_NAMES).
 signal team_ordered(world_id: StringName, order: String)
-## Emitted when Signal T-1 is sent, with the world id (posted through the outbox).
+## Emitted when a missing team is ordered to Come through (HAIL TEAM, M9-06; it replaced Signal
+## T-1), with the world id (posted through the outbox).
 signal rescue_signal_sent(world_id: StringName)
 ## Emitted when the wormhole closes before the signalled team reached the Ring, with the world
 ## id (posted through the outbox).

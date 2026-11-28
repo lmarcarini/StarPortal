@@ -128,7 +128,7 @@ func _hail_and_bring_home(world: StringName) -> void:
 	_view.get_console().press_main_key()
 	_until(_locked)
 	_view.get_rail().refresh()
-	_view.get_rail().press(&"hail")
+	_view.get_rail().press(&"team")
 	var active: ActiveConversation = _state().conversations.active
 	assert_str(String(active.conversation)).is_equal(String(TeamContactRules.HAIL_CONVERSATION))
 	_talk(TeamContactRules.Order.COME_HOME)
