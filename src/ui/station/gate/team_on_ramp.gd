@@ -235,9 +235,9 @@ func _follow_sheet(delta: float) -> void:
 	var draft: Object = _sheet.call(&"get_draft") if _sheet != null else null
 	if _sheet != null and _sheet.is_visible_in_tree() and draft != null:
 		if not _sheet.call(&"is_order"):
-			var team: Dictionary = draft.get(&"team")
+			var people: Array = draft.get(&"people")
 			var ids: Array[StringName] = []
-			ids.assign(team.values())
+			ids.assign(people)
 			show_ramp_team(ids.slice(0, SLOTS))
 			_grace = GRACE
 			return

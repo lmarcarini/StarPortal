@@ -145,7 +145,19 @@ STATION_MISSION_KEY_SCIENTIFIC,SCIENTIFIC,CIENTÍFICA
 STATION_MISSION_KEY_SALVAGE,SALVAGE,SALVAMENTO
 STATION_MISSION_KEY_ARCHAEOLOGICAL,ARCHAEOLOGICAL,ARQUEOLÓGICA
 STATION_MISSION_KEY_CONTACT,CONTACT,CONTATO
+STATION_PURPOSE_LINE_NONE,Pick someone to lead: their trade sets the purpose.,Escolha quem lidera: a função define a finalidade.
+STATION_PURPOSE_LINE_MILITARY,"Learns the threat, spots objects; never goes in blind.","Descobre a ameaça, localiza objetos; nunca vai às cegas."
+STATION_PURPOSE_LINE_SCIENTIFIC,"Surveys the world: report, threat, biohazard.","Faz o levantamento: relatório, ameaça, risco biológico."
+STATION_PURPOSE_LINE_SALVAGE,"Brings home the chosen object, or searches.","Traz o objeto escolhido, ou procura um."
+STATION_PURPOSE_LINE_ARCHAEOLOGICAL,"Copies the far Ring's log; reads ruins and marks.","Copia o registro do Anel distante; lê ruínas e marcas."
+STATION_PURPOSE_LINE_CONTACT,"Meets whoever lives there; injuries lighter.","Encontra quem vive lá; ferimentos mais leves."
+STATION_LEADER,LEADER,LÍDER
+STATION_AVAILABLE,AVAILABLE,DISPONÍVEIS
+STATION_WEAK_ROLE,"No {role}: those checks roll at skill 0.","Sem {role}: esses testes rolam com perícia 0."
+STATION_LONG_STAY,LONG,LONGA
+STATION_LONG_STAY_HELP,Long stay: twice the days in the field (Field camp).,Estadia longa: o dobro de dias em campo (Acampamento).
 STATION_DAYS,DAYS,DIAS
+STATION_DAY,DAY,DIA
 STATION_TEAM_TITLE,{team} · {mission} · {world},{team} · {mission} · {world}
 STATION_TEAM_DUE,DUE {date},PRAZO {date}
 STATION_DEST_LAST,LAST {n}D AGO,HÁ {n}D

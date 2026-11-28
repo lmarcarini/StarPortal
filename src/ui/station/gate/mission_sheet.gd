@@ -1,28 +1,47 @@
 class_name MissionSheet
 extends PaperCard
-## The mission sheet (interface-reference.md section 5, mission_sheet; M9,
-## docs/content/m9-expeditions-first.md section 3): paper, 336 x 352, opened above the send rail
-## clear of the Ring by TEAM, **empty**. The title and the purpose the leader sets; the team as four
-## 68 x 68 places (five with Expedition training), leader first (tap one to take that person off);
-## everyone free as small faces below (tap to add, the first added leads; tap a picked one again to
-## make them leader); for a Salvage the target as small keys (or Search); the days, and the GO
-## hazard key (160 x 68), which submits SendTeamCommand (or OrderMissionCommand from a closed gate).
-## A refusal shows as a warning icon beside the team with the reason on its hover card. M9-05 gives
-## it its final look (leader plate, purpose stamp).
+## The mission sheet (interface-reference.md section 5, mission_sheet; M9-05,
+## docs/content/m9-expeditions-first.md sections 2, 3 and 5): paper, 336 x 540, opened above the
+## send rail clear of the Ring by TEAM, **empty**. Top: the title and the purpose stamp, a rubber
+## stamp in the purpose colour with its icon, name and days (NO LEADER while nobody leads; it
+## re-stamps with a thump when the leader changes), and one line on what the purpose brings back.
+## The team: the leader's place first, larger, over the brass LEADER plate, then the other places
+## (four in all, five with Expedition training); tap a place to take that person off. Below,
+## everyone free as small faces: tap to add (the first added leads), tap a picked one to make them
+## leader; gamepad A adds or removes, Y makes the focused person leader. Then the weak spots (one
+## line per role this purpose checks that nobody on the team has), the Salvage target or Search,
+## the long stay (with Field camp), and the GO hazard key, which submits SendTeamCommand (or
+## OrderMissionCommand from a closed gate). A refusal shows as a warning beside GO.
 ## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 5
 
 ## GO sent the team (or, from a mission order, was accepted).
 signal sent
 
 ## Sheet size, in pixels.
-const SIZE: Vector2 = Vector2(336, 352)
+const SIZE: Vector2 = Vector2(336, 540)
+## The stamp, the leader's place and plate, and the other places' area.
+const STAMP_RECT: Rect2 = Rect2(16, 50, 304, 46)
+const LEADER_RECT: Rect2 = Rect2(16, 132, 84, 84)
+const PLATE_RECT: Rect2 = Rect2(16, 222, 84, 20)
+const OTHERS_RECT: Rect2 = Rect2(112, 142, 208, 64)
+## Top of the free people's strip, of the target row and of the weak-spot lines.
+const FREE_TOP: float = 262.0
+const LOWER_TOP: float = 362.0
+## Most weak-spot lines shown, without and with the Salvage target row.
+const MAX_WEAK_LINES: int = 4
+const MAX_WEAK_LINES_SALVAGE: int = 2
 
 var _simulation: Simulation = null
 var _draft: ExpeditionPlanDraft = null
 var _order_address: GateAddress = null
+var _purpose_shown: int = -1
+var _stamp_scale: float = 1.0
+var _stamp_tween: Tween = null
 var _free: HFlowContainer = HFlowContainer.new()
 var _targets: HBoxContainer = HBoxContainer.new()
-var _faces: HBoxContainer = HBoxContainer.new()
+var _places: Control = Control.new()
+var _weak: VBoxContainer = VBoxContainer.new()
+var _long_stay: IconKey = IconKey.new()
 var _warning: IconKey = IconKey.new()
 var _go: BigKey = BigKey.new()
 var _body: Control = Control.new()
@@ -36,16 +55,34 @@ func _ready() -> void:
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.draw.connect(_draw_paper)
 	add_child(_body)
-	var rows: Dictionary[Container, Vector2] = {
-		_faces: Vector2(16, 84), _free: Vector2(16, 160), _targets: Vector2(130, 222)
-	}
-	for row: Container in rows:
-		row.add_theme_constant_override(&"separation", 10)
-		row.position = rows[row]
-		_body.add_child(row)
+	_places.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.add_child(_places)
+	_free.position = Vector2(16, FREE_TOP + 20)
+	_free.custom_minimum_size = Vector2(SIZE.x - 32, 0)
 	_free.add_theme_constant_override(&"h_separation", 6)
 	_free.add_theme_constant_override(&"v_separation", 6)
-	_free.custom_minimum_size = Vector2(SIZE.x - 32, 0)
+	_body.add_child(_free)
+	_targets.position = Vector2(16, LOWER_TOP)
+	_targets.add_theme_constant_override(&"separation", 8)
+	_body.add_child(_targets)
+	_weak.position = Vector2(16, LOWER_TOP)
+	_weak.add_theme_constant_override(&"separation", 0)
+	_body.add_child(_weak)
+	_build_keys()
+	hide()
+
+
+func _build_keys() -> void:
+	_long_stay.name = "LongStay"
+	_long_stay.icon_id = &"clock"
+	_long_stay.look = IconKey.Look.PAPER
+	_long_stay.label = "STATION_LONG_STAY"
+	_long_stay.label_size = 14
+	_long_stay.set_help("STATION_LONG_STAY_HELP")
+	_long_stay.pressed.connect(toggle_long_stay)
+	_long_stay.position = Vector2(16, SIZE.y - 84)
+	_body.add_child(_long_stay)
+	_long_stay.custom_minimum_size = Vector2(68, 68)
 	_warning.name = "Warning"
 	_warning.icon_id = &"threat"
 	_warning.look = IconKey.Look.PAPER
@@ -61,23 +98,32 @@ func _ready() -> void:
 	_go.custom_minimum_size = Vector2.ZERO
 	_go.position = Vector2(SIZE.x - 176, SIZE.y - 84)
 	_go.size = Vector2(160, 68)
-	hide()
 
 
 func _draw_paper() -> void:
 	RefPaint.paper(_body, Rect2(Vector2.ZERO, SIZE), Color(0, 0, 0, 0))
 	if _draft == null or _simulation == null:
 		return
-	var world: String = AddressBookText.name_of_world(_draft.world_id, _simulation.state)
+	var state: GameState = _simulation.state
+	var world: String = AddressBookText.name_of_world(_draft.world_id, state)
 	var title: String = tr(&"STATION_MISSION_TITLE").format({"world": world.to_upper()})
-	RefText.make(RefText.LABEL, 26, RefPaint.INK, 3.0).draw(_body, Vector2(16, 14), title)
-	var purpose: int = _draft.purpose(_simulation.state)
-	var stamp: String = tr("STATION_MISSION_KEY_" + PurposeRules.name_of(purpose).to_upper())
-	RefText.make(RefText.LABEL, 22, RefPaint.RED, 2.0).draw(_body, Vector2(16, 50), stamp)
-	var days: String = str(PurposeRules.days(purpose, _draft.long_stay))
-	RefText.make(RefText.MONO_BOLD, 44, RefPaint.INK).draw(_body, Vector2(16, 262), days, "lm")
-	var unit: RefText = RefText.make(RefText.LABEL, 18, Color8(90, 84, 66), 2.0)
-	unit.draw(_body, Vector2(52, 266), tr(&"STATION_DAYS"), "lm")
+	var heading: RefText = MissionSheetPaint.fitted(
+		RefText.LABEL, 26, RefPaint.INK, 3.0, title, SIZE.x - 32
+	)
+	heading.draw(_body, Vector2(16, 14), title)
+	var purpose: int = get_purpose()
+	var days: String = ""
+	if purpose != ExpeditionState.Purpose.NONE:
+		var count: int = PurposeRules.days(purpose, _draft.long_stay)
+		days = "%d %s" % [count, tr(&"STATION_DAY" if count == 1 else &"STATION_DAYS")]
+	var words: PackedStringArray = [tr(PurposeLook.stamp_key(purpose)), days]
+	MissionSheetPaint.stamp(_body, STAMP_RECT, purpose, words, _stamp_scale)
+	var line: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, Color8(70, 66, 52))
+	line.draw(_body, Vector2(16, 106), tr(PurposeLook.line_key(purpose)))
+	_body.draw_rect(LEADER_RECT.grow(3.0), PurposeLook.colour(purpose), false, 2.0)
+	MissionSheetPaint.leader_plate(_body, PLATE_RECT, tr(&"STATION_LEADER"))
+	var small: RefText = RefText.make(RefText.LABEL, 14, Color8(90, 84, 66), 2.0)
+	small.draw(_body, Vector2(16, FREE_TOP), tr(&"STATION_AVAILABLE"))
 
 
 ## Reads [param simulation].
@@ -86,13 +132,14 @@ func setup(simulation: Simulation) -> void:
 	hide()
 
 
-## Opens the sheet for [param world], empty. With [param order_address] GO orders the
-## mission from a closed gate (dial, send, close) instead of sending through the open one.
+## Opens the sheet for [param world], empty. With [param order_address] GO orders the mission
+## from a closed gate (dial, send, close) instead of sending through the open one.
 func open_for(world: StringName, order_address: GateAddress = null) -> void:
 	if _simulation == null:
 		return
 	_order_address = order_address
 	_draft = ExpeditionPlanDraft.for_world(world)
+	_purpose_shown = -1
 	show()
 	_render()
 	_go.grab_focus.call_deferred()
@@ -104,9 +151,18 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
+	if not visible:
+		return
+	if event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
+		return
+	var button := event as InputEventJoypadButton
+	if button != null and button.pressed and button.button_index == JOY_BUTTON_Y:
+		var focused: Control = get_viewport().gui_get_focus_owner()
+		if focused is FaceTile and focused.has_meta(&"person_id"):
+			make_leader(StringName(str(focused.get_meta(&"person_id"))))
+			get_viewport().set_input_as_handled()
 
 
 ## True when the sheet orders a mission from a closed gate (not a send through the open one).
@@ -117,6 +173,22 @@ func is_order() -> bool:
 ## The draft shown.
 func get_draft() -> ExpeditionPlanDraft:
 	return _draft
+
+
+## The purpose the leader sets now (NONE with nobody picked).
+func get_purpose() -> int:
+	if _draft == null or _simulation == null:
+		return ExpeditionState.Purpose.NONE
+	return _draft.purpose(_simulation.state)
+
+
+## The weak-spot lines shown, in order.
+func get_weak_lines() -> Array[String]:
+	var lines: Array[String] = []
+	for child: Node in _weak.get_children():
+		if child is Label and not child.is_queued_for_deletion():
+			lines.append((child as Label).text)
+	return lines
 
 
 ## Adds [param person_id] to the team, or takes them off when picked (the first picked leads).
@@ -134,6 +206,13 @@ func make_leader(person_id: StringName) -> void:
 ## Chooses the Salvage target [param target] (&"" to search).
 func choose_target(target: StringName) -> void:
 	_draft.choose_target(target)
+	_render()
+
+
+## Turns the long stay (twice the days, Field camp) on or off.
+func toggle_long_stay() -> void:
+	if ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP):
+		_draft.long_stay = not _draft.long_stay
 	_render()
 
 
@@ -173,59 +252,109 @@ func go() -> void:
 func _render() -> void:
 	if _draft == null:
 		return
-	_render_targets()
-	_render_faces()
+	_render_places()
 	_render_free()
-	var why: StringName = reason()
-	_show_reason(why)
+	_render_lower()
+	_long_stay.visible = ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP)
+	_long_stay.set_state(IconKey.KeyState.ACTIVE if _draft.long_stay else IconKey.KeyState.READY)
+	_show_reason(reason())
+	_restamp()
 	_body.queue_redraw()
 
 
-func _render_targets() -> void:
-	_clear(_targets)
-	var salvage: bool = _draft.purpose(_simulation.state) == ExpeditionState.Purpose.SALVAGE
-	_targets.visible = salvage
-	if not salvage:
+## Thumps the stamp when the purpose changes (not on opening; still with reduced motion).
+func _restamp() -> void:
+	var purpose: int = get_purpose()
+	var changed: bool = _purpose_shown >= 0 and purpose != _purpose_shown
+	_purpose_shown = purpose
+	if not changed or not is_inside_tree():
 		return
-	var search: IconKey = _key(_targets, &"eye", "STATION_MISSION_SEARCH")
-	search.custom_minimum_size = Vector2(44, 44)
-	var searching: bool = _draft.target_id.is_empty()
-	search.set_state(IconKey.KeyState.ACTIVE if searching else IconKey.KeyState.READY)
-	search.pressed.connect(choose_target.bind(&""))
-	for target: WorldTarget in ExpeditionPlanDraft.targets(_simulation.state, _draft.world_id):
-		var key: IconKey = _key(_targets, &"base", String(target.name_key))
-		key.custom_minimum_size = Vector2(44, 44)
-		key.set_state(
-			IconKey.KeyState.ACTIVE if target.id == _draft.target_id else IconKey.KeyState.READY
-		)
-		key.pressed.connect(choose_target.bind(target.id))
+	if _stamp_tween != null:
+		_stamp_tween.kill()
+	if not Settings.get_bool(&"display", &"ambient_movement"):
+		_stamp_scale = 1.0
+		return
+	_stamp_scale = 1.18
+	_stamp_tween = create_tween()
+	_stamp_tween.tween_method(_set_stamp_scale, 1.18, 1.0, 0.16).set_trans(Tween.TRANS_BACK)
 
 
-func _render_faces() -> void:
-	_clear(_faces)
-	var places: int = OfficePerks.team_size(_simulation.state)
-	for i: int in places:
-		var face: FaceTile = FaceTile.new()
-		face.name = "Face_%d" % i
-		face.custom_minimum_size = Vector2(68, 68) if places <= 4 else Vector2(56, 56)
+func _set_stamp_scale(value: float) -> void:
+	_stamp_scale = value
+	_body.queue_redraw()
+
+
+func _render_places() -> void:
+	_clear(_places)
+	var count: int = OfficePerks.team_size(_simulation.state)
+	var others: int = count - 1
+	var side: float = minf(OTHERS_RECT.size.y, (OTHERS_RECT.size.x - (others - 1) * 8.0) / others)
+	for i: int in count:
+		var rect: Rect2 = LEADER_RECT
+		if i > 0:
+			rect = Rect2(
+				OTHERS_RECT.position + Vector2((i - 1) * (side + 8.0), 0), Vector2.ONE * side
+			)
 		var person_id: StringName = _draft.people[i] if i < _draft.people.size() else &""
-		face.show_person(_simulation.state.staff.find_person(person_id))
+		var face: FaceTile = _face("Face_%d" % i, rect.size, person_id)
+		face.position = rect.position
+		_places.add_child(face)
 		if not person_id.is_empty():
 			face.pressed.connect(pick.bind(person_id))
-		_faces.add_child(face)
 
 
 func _render_free() -> void:
 	_clear(_free)
 	for person: PersonState in ExpeditionRules.free_people(_simulation.state):
-		var face: FaceTile = FaceTile.new()
-		face.name = "Free_" + String(person.id)
-		face.custom_minimum_size = Vector2(34, 34)
-		face.show_person(person)
+		var face: FaceTile = _face("Free_" + String(person.id), Vector2(34, 34), person.id)
 		var picked: bool = person.id in _draft.people
 		face.modulate = Color(1, 1, 1, 0.45) if picked else Color.WHITE
 		face.pressed.connect(make_leader.bind(person.id) if picked else pick.bind(person.id))
 		_free.add_child(face)
+
+
+func _render_lower() -> void:
+	_clear(_targets)
+	_clear(_weak)
+	var salvage: bool = get_purpose() == ExpeditionState.Purpose.SALVAGE
+	_targets.visible = salvage
+	if salvage:
+		_render_targets()
+	_weak.position.y = LOWER_TOP + (50.0 if salvage else 0.0)
+	var state: GameState = _simulation.state
+	var roles: Array[StringName] = PurposeLook.weak_roles(state, get_purpose(), _draft.people)
+	var most: int = MAX_WEAK_LINES_SALVAGE if salvage else MAX_WEAK_LINES
+	for role: StringName in roles.slice(0, most):
+		var line: Label = Label.new()
+		var role_text: String = PersonnelText.role_name(role).to_lower()
+		line.text = tr(&"STATION_WEAK_ROLE").format({"role": role_text})
+		line.add_theme_font_override(&"font", RefText.LABEL_MEDIUM)
+		line.add_theme_font_size_override(&"font_size", 14)
+		line.add_theme_color_override(&"font_color", RefPaint.RED.darkened(0.25))
+		_weak.add_child(line)
+
+
+func _render_targets() -> void:
+	var search: IconKey = _key(_targets, &"eye", "STATION_MISSION_SEARCH")
+	var searching: bool = _draft.target_id.is_empty()
+	search.set_state(IconKey.KeyState.ACTIVE if searching else IconKey.KeyState.READY)
+	search.pressed.connect(choose_target.bind(&""))
+	for target: WorldTarget in ExpeditionPlanDraft.targets(_simulation.state, _draft.world_id):
+		var key: IconKey = _key(_targets, &"crate", String(target.name_key))
+		var chosen: bool = target.id == _draft.target_id
+		key.set_state(IconKey.KeyState.ACTIVE if chosen else IconKey.KeyState.READY)
+		key.pressed.connect(choose_target.bind(target.id))
+
+
+func _face(node_name: String, side: Vector2, person_id: StringName) -> FaceTile:
+	var face: FaceTile = FaceTile.new()
+	face.name = node_name
+	face.custom_minimum_size = side
+	face.size = side
+	face.show_person(_simulation.state.staff.find_person(person_id))
+	if not person_id.is_empty():
+		face.set_meta(&"person_id", String(person_id))
+	return face
 
 
 func _show_reason(code: StringName) -> void:
@@ -241,12 +370,12 @@ func _key(row: HBoxContainer, icon: StringName, help: String) -> IconKey:
 	key.look = IconKey.Look.PAPER
 	key.label_size = 16
 	row.add_child(key)
-	key.custom_minimum_size = Vector2(96, 78)
+	key.custom_minimum_size = Vector2(44, 44)
 	key.set_help(help)
 	return key
 
 
-static func _clear(row: Container) -> void:
+static func _clear(row: Control) -> void:
 	for child: Node in row.get_children():
 		row.remove_child(child)
 		child.queue_free()

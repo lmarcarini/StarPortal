@@ -1,6 +1,8 @@
-## Tests for the mission sheet (M9-02 behaviour; M9-05 gives the final look): TEAM opens it
-## empty, the first person picked leads and sets the purpose, GO sends at once, refusals show
-## beside the team, and injured people are not offered.
+## Tests for the mission sheet (M9-02, M9-05): TEAM opens it empty, the first person picked leads
+## and sets the purpose, the stamp follows the leader (NO LEADER with nobody), GO sends at once,
+## refusals show beside GO, injured people are not offered, weak spots name the missing roles,
+## gamepad Y makes the focused person leader, a Salvage offers its targets and Search, the long
+## stay needs Field camp, and Expedition training gives a fifth place.
 ## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
 extends GdUnitTestSuite
 
@@ -96,3 +98,97 @@ func test_sheet_closes_when_the_station_hides() -> void:
 	_view.get_rail().press(&"team")
 	_view.hide()
 	assert_bool(_view.get_mission_sheet().visible).is_false()
+
+
+func _sheet_with_team() -> MissionSheet:
+	_view.get_rail().press(&"team")
+	return _view.get_mission_sheet()
+
+
+func _id(role: StringName) -> StringName:
+	return Fixture.person_of(_simulation.state, role).id
+
+
+func test_stamp_follows_the_leader() -> void:
+	var sheet: MissionSheet = _sheet_with_team()
+	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.NONE)
+	var expected: Dictionary[StringName, int] = {
+		StartingStaff.SOLDIER: ExpeditionState.Purpose.MILITARY,
+		StartingStaff.SCIENTIST: ExpeditionState.Purpose.SCIENTIFIC,
+		StartingStaff.ENGINEER: ExpeditionState.Purpose.SALVAGE,
+		StartingStaff.ANALYST: ExpeditionState.Purpose.ARCHAEOLOGICAL,
+	}
+	for role: StringName in expected:
+		sheet.pick(_id(role))
+		assert_int(sheet.get_purpose()).is_equal(expected[role])
+		sheet.pick(_id(role))
+	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.NONE)
+	assert_str(PurposeLook.stamp_key(ExpeditionState.Purpose.NONE)).is_equal(
+		"STATION_MISSION_KEY_NONE"
+	)
+
+
+func test_removing_the_leader_promotes_the_next() -> void:
+	var sheet: MissionSheet = _sheet_with_team()
+	sheet.pick(_id(StartingStaff.SOLDIER))
+	sheet.pick(_id(StartingStaff.ANALYST))
+	sheet.pick(_id(StartingStaff.SOLDIER))
+	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.ARCHAEOLOGICAL)
+	assert_array(sheet.get_draft().people).is_equal([_id(StartingStaff.ANALYST)])
+
+
+func test_weak_spots_name_the_missing_roles() -> void:
+	var sheet: MissionSheet = _sheet_with_team()
+	assert_array(sheet.get_weak_lines()).is_empty()
+	sheet.pick(_id(StartingStaff.SOLDIER))
+	var roles: Array[StringName] = PurposeLook.checked_roles(ExpeditionState.Purpose.MILITARY)
+	assert_array(roles).contains([StartingStaff.SOLDIER, StartingStaff.SCIENTIST])
+	var lines: Array[String] = sheet.get_weak_lines()
+	assert_int(lines.size()).is_equal(roles.size() - 1)
+	for line: String in lines:
+		assert_bool(line.contains("soldier")).is_false()
+	sheet.pick(_id(StartingStaff.SCIENTIST))
+	sheet.pick(_id(StartingStaff.ENGINEER))
+	assert_int(sheet.get_weak_lines().size()).is_equal(roles.size() - 3)
+
+
+func test_gamepad_y_makes_the_focused_person_leader() -> void:
+	var sheet: MissionSheet = _sheet_with_team()
+	sheet.pick(_id(StartingStaff.SOLDIER))
+	sheet.pick(_id(StartingStaff.ENGINEER))
+	await get_tree().process_frame
+	var face: FaceTile = sheet.find_child("Face_1", true, false) as FaceTile
+	face.grab_focus()
+	var y := InputEventJoypadButton.new()
+	y.button_index = JOY_BUTTON_Y
+	y.pressed = true
+	sheet._unhandled_input(y)
+	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.SALVAGE)
+
+
+func test_salvage_offers_search_and_targets() -> void:
+	var state: GameState = _simulation.state
+	WorldProgress.raise_target(
+		state, Fixture.WORLD_ID, Fixture.ANCHOR_ID, TargetStates.State.RECOVERABLE
+	)
+	var sheet: MissionSheet = _sheet_with_team()
+	sheet.pick(_id(StartingStaff.ENGINEER))
+	sheet.choose_target(Fixture.ANCHOR_ID)
+	assert_str(String(sheet.reason())).is_empty()
+	sheet.go()
+	assert_str(String(state.expedition.target_id)).is_equal(String(Fixture.ANCHOR_ID))
+
+
+func test_long_stay_needs_field_camp_and_training_adds_a_place() -> void:
+	var state: GameState = _simulation.state
+	var sheet: MissionSheet = _sheet_with_team()
+	sheet.toggle_long_stay()
+	assert_bool(sheet.get_draft().long_stay).is_false()
+	state.flags[ResearchPerks.FIELD_CAMP] = true
+	state.flags[OfficePerks.TEAMS_OF_FIVE] = true
+	sheet.pick(_id(StartingStaff.SCIENTIST))
+	sheet.toggle_long_stay()
+	assert_bool(sheet.get_draft().long_stay).is_true()
+	assert_object(sheet.find_child("Face_4", true, false)).is_not_null()
+	sheet.go()
+	assert_int(state.expedition.days()).is_equal(4)
