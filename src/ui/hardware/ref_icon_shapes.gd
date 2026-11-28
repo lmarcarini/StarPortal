@@ -27,6 +27,7 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"person": person,
 		&"threat": threat,
 		&"arrow": arrow,
+		&"arrow_left": arrow_left,
 		&"check": check,
 		&"cross": cross,
 		&"plus": plus,
@@ -177,6 +178,11 @@ static func threat(p: RefPen) -> void:
 static func arrow(p: RefPen) -> void:
 	p.line([Vector2(-0.7, 0), Vector2(0.7, 0)])
 	p.line([Vector2(0.2, -0.5), Vector2(0.7, 0), Vector2(0.2, 0.5)])
+
+
+static func arrow_left(p: RefPen) -> void:
+	p.line([Vector2(-0.7, 0), Vector2(0.7, 0)])
+	p.line([Vector2(-0.2, -0.5), Vector2(-0.7, 0), Vector2(-0.2, 0.5)])
 
 
 static func check(p: RefPen) -> void:

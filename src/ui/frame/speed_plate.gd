@@ -2,7 +2,8 @@ class_name SpeedPlate
 extends Control
 ## The top bar's speed plate (interface-reference.md section 4, top_speed): four 44 px keys,
 ## pause, play, fast and settings; the current speed's key is amber. Play resumes a paused
-## clock and otherwise steps the speed down; fast steps it up (or overrides a slow).
+## clock and otherwise steps the speed down; fast resumes a paused clock and steps it up (or
+## overrides a slow).
 ## Bible: docs/content/interface-reference.md section 4
 
 ## The settings key was pressed.
@@ -62,8 +63,13 @@ func play() -> void:
 		SimClock.slower()
 
 
-## Fast: one speed faster, or overrides a slow (through the time bar).
+## Fast: one speed faster, or overrides a slow (through the time bar). On a paused clock it
+## resumes too, at the current fast speed (one step above normal when it was not fast yet).
 func fast() -> void:
+	if SimClock.simulation != null and SimClock.simulation.state.clock.is_paused:
+		SimClock.resume()
+		if SimClock.simulation.state.clock.speed_index > ClockState.NORMAL_SPEED_INDEX:
+			return
 	if _time_bar != null:
 		_time_bar.faster()
 	else:

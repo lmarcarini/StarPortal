@@ -101,3 +101,11 @@ func test_main_key_rules() -> void:
 	var address: GateAddress = Fixture.address_for(state, DialOutcome.Kind.LOCK)
 	assert_int(MainKeyRules.mode_of(state, address)).is_equal(MainKeyRules.Mode.DIAL)
 	assert_str(String(MainKeyRules.refusal_key(&"whatever"))).is_equal("GATE_REASON_REJECTED")
+
+
+func test_monitor_title_shrinks_to_fit_its_column() -> void:
+	var style: RefText = DestinationMonitor.fitted_style("NOVO ENDEREÇO", 200.0)
+	assert_float(style.width("NOVO ENDEREÇO")).is_less_equal(200.0)
+	assert_int(style.size).is_less(DestinationMonitor.TITLE_PX)
+	var short: RefText = DestinationMonitor.fitted_style("P3X", 200.0)
+	assert_int(short.size).is_equal(DestinationMonitor.TITLE_PX)

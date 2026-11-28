@@ -117,6 +117,10 @@ func _add_installed(state: GameState, item: InstallationState) -> void:
 		var done: int = 100 - item.build_ticks_left * 100 / maxi(1, def.build_ticks)
 		name_text = tr(&"INSTALL_BUILDING").format({"name": name_text, "percent": done})
 	label.text = name_text
+	# Wraps in whatever the button leaves, so a long name never pushes Remove off the panel.
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(40, 0)
 	row.add_child(label)
 	var remove := RefKey.new()
 	remove.label = &"INSTALL_REMOVE_KEY"
