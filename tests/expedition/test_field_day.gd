@@ -10,13 +10,7 @@ const ExpeditionFixture := preload("res://tests/expedition/expedition_fixture.gd
 func _away() -> GameState:
 	var game: GameState = ExpeditionFixture.state()
 	var plan: ExpeditionState = game.expedition
-	plan.set_plan(
-		ExpeditionState.Objective.SURVEY,
-		ExpeditionFixture.WORLD_ID,
-		&"",
-		ExpeditionFixture.team(game)
-	)
-	plan.mode = ExpeditionState.Mode.AWAY
+	ExpeditionFixture.set_trip(game, ExpeditionState.Purpose.SCIENTIFIC, ExpeditionFixture.WORLD_ID)
 	plan.departed_tick = 0
 	return game
 
@@ -93,7 +87,7 @@ func test_day_results_of_outcomes() -> void:
 	assert_str(ExpeditionFieldDay._day_result("finding")).is_equal(ExpeditionState.DAY_OK)
 
 
-## Through the real ExpeditionSystem: a Survey's two days each resolve one field event.
+## Through the real ExpeditionSystem: a Scientific trip's two days each resolve one field event.
 func test_system_resolves_one_event_per_field_day() -> void:
 	var game: GameState = ExpeditionFixture.state()
 	var simulation: Simulation = ExpeditionFixture.simulation(game, true)
@@ -101,9 +95,8 @@ func test_system_resolves_one_event_per_field_day() -> void:
 	simulation.event_posted.connect(
 		func(event_name: StringName, _args: Array) -> void: names.append(event_name)
 	)
-	assert_bool(simulation.submit(ExpeditionFixture.survey(game)).is_ok).is_true()
 	ExpeditionFixture.ProbeFixture.open(simulation)
-	assert_bool(simulation.submit(SendTeamCommand.new()).is_ok).is_true()
+	assert_bool(simulation.submit(ExpeditionFixture.survey(game)).is_ok).is_true()
 	ExpeditionFixture.advance(simulation, 2 * ExpeditionFixture.DAY + 1)
 	var count: int = names.count(ExpeditionFieldDay.EVENT)
 	assert_int(count).is_between(1, 2)

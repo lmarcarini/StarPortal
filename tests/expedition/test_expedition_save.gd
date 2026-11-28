@@ -1,6 +1,7 @@
 ## Tests for the saved expedition (ExpeditionState, ExpeditionSaveChecks): an away team round
-## trips through JSON and the game state validates; inconsistent data is refused.
-## Bible: docs/content/m3-beyond-the-ring.md section 9 (saves)
+## trips through JSON and the game state validates; inconsistent data is refused, including a
+## team with no leader, more than four people or someone twice (M9-02, save v31).
+## Bible: docs/content/m3-beyond-the-ring.md section 9 (saves); m9-expeditions-first.md section 9
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -9,10 +10,7 @@ const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
 func _away() -> ExpeditionState:
 	var game: GameState = Fixture.state()
 	var expedition: ExpeditionState = game.expedition
-	expedition.set_plan(
-		ExpeditionState.Objective.RECOVER, Fixture.WORLD_ID, Fixture.ANCHOR_ID, Fixture.team(game)
-	)
-	expedition.mode = ExpeditionState.Mode.AWAY
+	Fixture.set_trip(game, ExpeditionState.Purpose.SALVAGE, Fixture.WORLD_ID, Fixture.ANCHOR_ID)
 	expedition.departed_tick = 120
 	expedition.add_document("survey_report", Fixture.WORLD_ID, &"", 5)
 	return expedition
@@ -59,11 +57,20 @@ func test_bad_data_refused() -> void:
 	data["day_results"] = ["ok"]
 	cases.append(data)
 	data = _json(_away().to_dict())
-	var team: Dictionary = data["team"]
-	team.erase("soldier")
+	data["leader_id"] = ""
 	cases.append(data)
 	data = _json(_away().to_dict())
-	data["target_id"] = ""
+	var members: Array = data["member_ids"]
+	members.append_array(["someone_else", "and_another"])
+	cases.append(data)
+	data = _json(_away().to_dict())
+	data["member_ids"] = [data["leader_id"]]
+	cases.append(data)
+	data = _json(_away().to_dict())
+	data["purpose"] = "scientific"
+	cases.append(data)
+	data = _json(_away().to_dict())
+	data["purpose"] = "survey"
 	cases.append(data)
 	data = _json(ExpeditionState.new().to_dict())
 	data["world_id"] = "x"
@@ -73,6 +80,17 @@ func test_bad_data_refused() -> void:
 	cases.append(data)
 	for index: int in cases.size():
 		assert_array(ExpeditionState.validate_dict(cases[index])).is_not_empty()
+
+
+func test_small_team_and_salvage_search_round_trip() -> void:
+	var expedition: ExpeditionState = _away()
+	expedition.members.resize(1)
+	expedition.target_id = &""
+	var data: Dictionary = _json(expedition.to_dict())
+	assert_array(ExpeditionState.validate_dict(data)).is_empty()
+	var loaded: ExpeditionState = ExpeditionState.from_dict(data)
+	assert_array(loaded.member_ids()).has_size(2)
+	assert_int(loaded.purpose).is_equal(ExpeditionState.Purpose.SALVAGE)
 
 
 func _missing() -> ExpeditionState:

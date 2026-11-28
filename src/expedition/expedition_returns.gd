@@ -1,7 +1,9 @@
 class_name ExpeditionReturns
 extends RefCounted
 ## What a team brings back on its return (docs/content/m3-beyond-the-ring.md section 4, What
-## comes back), applied by ExpeditionSystem. A Survey makes the world SURVEYED (Confidence +3
+## comes back), applied by ExpeditionSystem. Until M9-03 gives every purpose its own returns,
+## a Scientific trip is the old Survey and a Salvage with a target the old Recover; the other
+## purposes bring nothing back. A Survey makes the world SURVEYED (Confidence +3
 ## the first time, as "New world surveyed"), raises the threat to GOOD with its reasons and the
 ## Biohazard to GOOD, files a survey report and, on ruins, sometimes (30%, seeded) an address.
 ## A Recover with no wasted day marks its target RECOVERED and files the object; recovering
@@ -26,11 +28,12 @@ static func apply(state: GameState, rng: RandomNumberGenerator) -> bool:
 	var plan: ExpeditionState = state.expedition
 	if plan.day_results.has(ExpeditionState.DAY_WASTED) and _is_recover(plan):
 		return false
-	match plan.objective:
-		ExpeditionState.Objective.SURVEY:
+	match plan.purpose:
+		ExpeditionState.Purpose.SCIENTIFIC:
 			_survey(state, plan.world_id, rng)
-		ExpeditionState.Objective.RECOVER:
-			_recover(state, plan.world_id, plan.target_id)
+		ExpeditionState.Purpose.SALVAGE:
+			if not plan.target_id.is_empty():
+				_recover(state, plan.world_id, plan.target_id)
 	return true
 
 
@@ -40,7 +43,7 @@ static func is_anchor(world_id: StringName, target_id: StringName) -> bool:
 
 
 static func _is_recover(plan: ExpeditionState) -> bool:
-	return plan.objective == ExpeditionState.Objective.RECOVER
+	return plan.purpose == ExpeditionState.Purpose.SALVAGE and not plan.target_id.is_empty()
 
 
 static func _survey(state: GameState, world_id: StringName, rng: RandomNumberGenerator) -> void:

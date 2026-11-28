@@ -104,16 +104,15 @@ static func entries_for(
 
 
 ## The "expedition" entry of a departure ("reason" "departed") or a normal return ("returned",
-## with "success"): the team's world, "objective" (its saved name) and "team" (names in slot
-## order, joined by ", "; log arguments hold no string lists), so past trips can be grouped
+## with "success"): the team's world, "purpose" (its saved name) and "team" (names, leader
+## first, joined by ", "; log arguments hold no string lists), so past trips can be grouped
 ## (m3-beyond-the-ring.md section 4).
 static func _trip_entry(event_name: StringName, args: Array, tick: int) -> LogEntry:
 	var saved: int = type_convert(args[1], TYPE_INT)
-	var objective: int = clampi(saved, 0, ExpeditionState.OBJECTIVE_NAMES.size() - 1)
 	var team: Array = args[2] if event_name == &"team_sent" else args[-1]
 	var details: Dictionary = {
 		"reason": "departed" if event_name == &"team_sent" else "returned",
-		"objective": ExpeditionState.OBJECTIVE_NAMES[objective],
+		"purpose": PurposeRules.name_of(saved),
 		"team": ", ".join(PackedStringArray(team)),
 	}
 	if event_name == &"team_returned":

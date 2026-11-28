@@ -1,9 +1,9 @@
 class_name MissionOrder
 extends RefCounted
-## A mission ordered from a closed gate (M4.9-12): the base dials the world, sends the planned
-## team when the wormhole opens, and closes it once they are through. An explicit state
-## machine; saved on the expedition. Saved shape: {"phase", "world_id", "address": address,
-## "phase_tick", "reason"}.
+## A mission ordered from a closed gate (M4.9-12): the base dials the world, sends the team
+## picked with the order (M9) when the wormhole opens, and closes it once they are through. An
+## explicit state machine; saved on the expedition. Saved shape: {"phase", "world_id",
+## "address": address, "pick": TeamPick data, "phase_tick", "reason"}.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, A mission order)
 
 ## Phases.
@@ -19,6 +19,8 @@ var phase: Phase = Phase.NONE
 var world_id: StringName = &""
 ## The address dialled.
 var address: GateAddress = null
+## The team to send (M9).
+var pick: TeamPick = TeamPick.new()
 ## Tick the phase began.
 var phase_tick: int = -1
 ## Why it failed (a command or rule code); &"" otherwise.
@@ -42,6 +44,7 @@ func to_dict() -> Dictionary:
 		"phase": PHASE_NAMES[phase],
 		"world_id": String(world_id),
 		"address": address.to_dict() if address != null else null,
+		"pick": pick.to_dict(),
 		"phase_tick": phase_tick,
 		"reason": String(reason),
 	}
@@ -57,6 +60,9 @@ static func from_dict(data: Variant) -> MissionOrder:
 	order.world_id = StringName(str(d.get("world_id", "")))
 	order.phase_tick = type_convert(d.get("phase_tick", -1), TYPE_INT)
 	order.reason = StringName(str(d.get("reason", "")))
+	var pick_read: Result = TeamPick.from_dict(d.get("pick"))
+	if pick_read.is_ok:
+		order.pick = pick_read.value
 	var address_data: Dictionary = {}
 	if d.get("address") is Dictionary:
 		address_data = d["address"]

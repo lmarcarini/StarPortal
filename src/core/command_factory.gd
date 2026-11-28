@@ -110,7 +110,6 @@ static func register_defaults() -> void:
 	_types[LaunchCanisterCommand.TYPE] = LaunchCanisterCommand
 	_types[LaunchMothCommand.TYPE] = LaunchMothCommand
 	_types[MothScanCommand.TYPE] = MothScanCommand
-	_types[PlanExpeditionCommand.TYPE] = PlanExpeditionCommand
 	_types[SendTeamCommand.TYPE] = SendTeamCommand
 	_types[RecallTeamCommand.TYPE] = RecallTeamCommand
 	_types[SignalTeamCommand.TYPE] = SignalTeamCommand

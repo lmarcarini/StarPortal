@@ -131,7 +131,8 @@ func _scan(player: M15Player, scan: MothRules.Scan, target: StringName = &"") ->
 
 
 ## Archive (F6), Worlds, SILL: the report shows a threat; Plan expedition opens the Gate's
-## mission sheet on SILL, prefilled for a Survey with four fit members.
+## mission sheet on SILL, empty (M9); a scientist and three others are picked for a
+## Scientific trip.
 func _plan_from_the_world_report() -> void:
 	_shell.view_switcher.show_view(ViewSwitcher.ARCHIVE)
 	await UiInput.settle(_shell)
@@ -145,9 +146,26 @@ func _plan_from_the_world_report() -> void:
 	var sheet: MissionSheet = _station().get_mission_sheet()
 	assert_bool(sheet.visible).is_true()
 	assert_str(String(sheet.get_draft().world_id)).is_equal(String(SILL))
-	assert_int(sheet.get_draft().objective).is_equal(ExpeditionState.Objective.SURVEY)
-	assert_int(sheet.get_draft().team.size()).is_equal(ExpeditionState.SLOTS.size())
+	assert_array(sheet.get_draft().people).is_empty()
+	var state: GameState = SimClock.simulation.state
+	for person: PersonState in _pick_team(state):
+		sheet.pick(person.id)
+	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.SCIENTIFIC)
 	assert_str(String(sheet.reason())).is_empty()
+
+
+## A scientist to lead, then up to three other free people.
+func _pick_team(state: GameState) -> Array[PersonState]:
+	var free: Array[PersonState] = ExpeditionRules.free_people(state)
+	var team: Array[PersonState] = []
+	for person: PersonState in free:
+		if person.role == StartingStaff.SCIENTIST:
+			team.append(person)
+			break
+	for person: PersonState in free:
+		if team.size() < 4 and not team.has(person):
+			team.append(person)
+	return team
 
 
 ## GO on the mission sheet sends T-1 through the open wormhole, which then closes.

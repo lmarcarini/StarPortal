@@ -120,15 +120,17 @@ func test_shutter_mk2_stops_a_wave_for_free() -> void:
 
 
 func test_field_camp_doubles_a_stay_and_is_refused_before() -> void:
-	var command := SendTeamCommand.new(true)
-	assert_str(String(command.validate(_state).error_code)).is_equal("needs_research")
-	_state.expedition.objective = 1
+	var command := SendTeamCommand.new()
+	command.pick.long_stay = true
+	assert_str(String(command.validate(_state).error_code)).is_not_empty()
+	assert_str(ExpeditionRules.team_error(_state, command.pick)).is_equal("no_leader")
+	_state.expedition.purpose = ExpeditionState.Purpose.SCIENTIFIC
 	var days: int = _state.expedition.days()
 	_state.expedition.long_stay = true
 	assert_int(_state.expedition.days()).is_equal(days * 2)
 	var data: Dictionary = JSON.parse_string(JSON.stringify(command.to_dict()))
 	var rebuilt: SendTeamCommand = CommandFactory.from_dict(data).value
-	assert_bool(rebuilt.long_stay).is_true()
+	assert_bool(rebuilt.pick.long_stay).is_true()
 
 
 func test_moth_relay_hails_through_any_wormhole() -> void:

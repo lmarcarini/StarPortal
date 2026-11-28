@@ -88,15 +88,13 @@ signal moth_lost(world_id: StringName, reason: StringName)
 ## Emitted when a replacement MOTH arrives, with the drones now in the rack (posted through
 ## the outbox).
 signal moth_delivered(rack: int)
-## Emitted when an expedition is planned, with the world id (posted through the outbox).
-signal expedition_planned(world_id: StringName)
-## Emitted when a team goes through the Ring, with the world id, the objective
-## (ExpeditionState.Objective), the team's names in slot order and whether it goes in blind
+## Emitted when a team goes through the Ring, with the world id, the purpose
+## (ExpeditionState.Purpose), the team's names (leader first) and whether it goes in blind
 ## (M4c-22) (posted through the outbox).
-signal team_sent(world_id: StringName, objective: int, team: Array, blind: bool)
-## Emitted when a team comes home, with the world id, its ExpeditionState.Objective and whether
-## the objective succeeded, and the team's names in slot order (posted through the outbox).
-signal team_returned(world_id: StringName, objective: int, success: bool, team: Array)
+signal team_sent(world_id: StringName, purpose: int, team: Array, blind: bool)
+## Emitted when a team comes home, with the world id, its ExpeditionState.Purpose and whether
+## the trip succeeded, and the team's names, leader first (posted through the outbox).
+signal team_returned(world_id: StringName, purpose: int, success: bool, team: Array)
 ## Emitted at a check-in that is not the return, with the world id and the team's light and
 ## serious injuries and what the day brought ("finding", "injury" or "wasted") (posted through
 ## the outbox).
@@ -124,7 +122,7 @@ signal team_call_missed(world_id: StringName)
 signal team_hailed(world_id: StringName, days_done: int, days: int, light: int, serious: int)
 ## A team's own wormhole opened to bring it home (M4.9-13).
 signal team_arriving(world_id: StringName)
-## A team is home: the debrief of world_id ({objective, success, early, team names}).
+## A team is home: the debrief of world_id ({purpose, success, early, team names}).
 signal team_debrief(world_id: StringName, summary: Dictionary)
 ## A mission order started (M4.9-12).
 signal mission_ordered(world_id: StringName)

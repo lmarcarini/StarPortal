@@ -278,14 +278,14 @@ func _from_horizon(path: PackedVector3Array) -> bool:
 	return path.size() > 3
 
 
-func _on_team_sent(_world: StringName, _objective: int, team: Array, _blind: bool) -> void:
+func _on_team_sent(_world: StringName, _purpose: int, team: Array, _blind: bool) -> void:
 	var ids: Array[StringName] = _ids_of(team)
 	if ids.is_empty():
 		ids = _ramp.duplicate()
 	_unshown = maxi(0, team.size() - send(ids))
 
 
-func _on_team_returned(_world: StringName, _objective: int, _success: bool, team: Array) -> void:
+func _on_team_returned(_world: StringName, _purpose: int, _success: bool, team: Array) -> void:
 	var ids: Array[StringName] = _ids_of(team)
 	var injured: Array[StringName] = []
 	var state: GameState = _state()

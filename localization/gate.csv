@@ -236,23 +236,26 @@ LOG_KIND_EXPEDITION,Expeditions,Expedições
 LOG_LINE_TEAM_DEPARTED,T-1 went through to {world} ({objective}): {team}.,T-1 atravessou para {world} ({objective}): {team}.
 LOG_LINE_PROLOGUE_COMPLETE,Prologue complete: the first Threshold team is home.,Prólogo concluído: a primeira equipe Threshold está em casa.
 LOG_LINE_TEAM_RETURNED,T-1 came home from {world} ({objective}): {team}.,T-1 voltou de {world} ({objective}): {team}.
-TEAM_OBJECTIVE_SURVEY,survey,exploração
-TEAM_OBJECTIVE_RECOVER,recovery,recuperação
+TEAM_PURPOSE_MILITARY,military reconnaissance,reconhecimento militar
+TEAM_PURPOSE_SCIENTIFIC,scientific survey,levantamento científico
+TEAM_PURPOSE_SALVAGE,salvage,salvamento
+TEAM_PURPOSE_ARCHAEOLOGICAL,archaeological expedition,expedição arqueológica
+TEAM_PURPOSE_CONTACT,contact mission,missão de contato
 EXPEDITION_TITLE,Expeditions,Expedições
 EXPEDITION_PLAN_TITLE,PLAN  T-1,PLANO  T-1
 EXPEDITION_WORLD,World,Mundo
 EXPEDITION_THREAT,Threat,Ameaça
 EXPEDITION_THREAT_VALUE,{threat} ({confidence}),{threat} ({confidence})
-EXPEDITION_OBJECTIVE,Objective,Objetivo
-EXPEDITION_OBJECTIVE_NONE,None,Nenhum
-EXPEDITION_OBJECTIVE_SURVEY,Survey,Levantamento
-EXPEDITION_OBJECTIVE_RECOVER,Recover,Recuperar
+EXPEDITION_PURPOSE,Purpose,Finalidade
+EXPEDITION_PURPOSE_NONE,No leader,Sem líder
+EXPEDITION_PURPOSE_MILITARY,Military,Militar
+EXPEDITION_PURPOSE_SCIENTIFIC,Scientific,Científica
+EXPEDITION_PURPOSE_SALVAGE,Salvage,Salvamento
+EXPEDITION_PURPOSE_ARCHAEOLOGICAL,Archaeological,Arqueológica
+EXPEDITION_PURPOSE_CONTACT,Contact,Contato
 EXPEDITION_RECOVER_TARGET,Recover: {target},Recuperar: {target}
 EXPEDITION_TEAM,Team,Equipe
 EXPEDITION_SLOT_LEADER,Leader,Líder
-EXPEDITION_SLOT_SCIENTIST,Science,Ciência
-EXPEDITION_SLOT_SOLDIER,Soldier,Soldado
-EXPEDITION_SLOT_SPECIALIST,Special,Especialista
 EXPEDITION_SLOT_EMPTY,(empty),(vazio)
 EXPEDITION_INJURED,injured,ferido
 EXPEDITION_LOSS_RESEARCH,Research {before}% to {after}%,Pesquisa {before}% to {after}%
@@ -263,12 +266,12 @@ EXPEDITION_PLAN_READY,Team ready: Send team from the Ring when that world is ope
 EXPEDITION_TEAM_OUT,T-1 is out: plan the next expedition when it is back.,T-1 está fora: planeje a próxima expedição quando ela voltar.
 EXPEDITION_ERR_EXPEDITIONS_LOCKED,Expeditions are not open yet.,As expedições ainda não estão abertas.
 EXPEDITION_ERR_EXPEDITION_AWAY,A team is already out.,Uma equipe já está fora.
-EXPEDITION_ERR_UNKNOWN_OBJECTIVE,Pick an objective.,Escolha um objetivo.
-EXPEDITION_ERR_WORLD_NOT_PROBED,The world is not Probed.,O mundo não foi sondado.
 EXPEDITION_ERR_TARGET_NOT_RECOVERABLE,That target cannot be recovered.,Esse alvo não pode ser recuperado.
-EXPEDITION_ERR_TEAM_INCOMPLETE,A team slot is empty.,Há uma vaga vazia na equipe.
+EXPEDITION_ERR_NO_LEADER,Pick a leader.,Escolha um líder.
+EXPEDITION_ERR_TEAM_TOO_LARGE,A team takes at most four people.,Uma equipe leva no máximo quatro pessoas.
+EXPEDITION_ERR_INCOMING_LOCK,A team cannot go through a wormhole opened from the far side.,Uma equipe não pode atravessar um buraco de minhoca aberto do outro lado.
+EXPEDITION_ERR_NO_ONE_FREE,Nobody is free to go.,Ninguém está livre para ir.
 EXPEDITION_ERR_DUPLICATE_MEMBER,Someone is in two slots.,Alguém está em duas vagas.
-EXPEDITION_ERR_WRONG_ROLE,Someone is in a slot of another role.,Alguém está numa vaga de outra função.
 EXPEDITION_ERR_MEMBER_INJURED,A team member is injured.,Um membro da equipe está ferido.
 EXPEDITION_ERR_UNKNOWN_PERSON,A team member is no longer on the roster.,Um membro da equipe não está mais no quadro.
 EXPEDITION_ERR_NOT_ON_BASE,A team member is not on base yet.,Um membro da equipe ainda não chegou à base.

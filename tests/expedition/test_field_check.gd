@@ -82,13 +82,13 @@ func test_eight_events_with_valid_rules() -> void:
 
 
 func test_pool_never_empty_and_filters() -> void:
-	for objective: int in [ExpeditionState.Objective.SURVEY, ExpeditionState.Objective.RECOVER]:
+	for objective: int in ExpeditionState.Purpose.values().slice(1):
 		for biome: int in WorldDef.Biome.values():
 			for threat: int in [WorldDef.Threat.LOW, WorldDef.Threat.MED, WorldDef.Threat.HIGH]:
 				var facts: WorldFacts = _facts(threat, biome)
 				assert_bool(FieldEvents.pool(objective, facts).is_empty()).is_false()
 	var low_ice: Array[FieldEventDef] = FieldEvents.pool(
-		ExpeditionState.Objective.SURVEY, _facts(WorldDef.Threat.LOW, WorldDef.Biome.ICE)
+		ExpeditionState.Purpose.SCIENTIFIC, _facts(WorldDef.Threat.LOW, WorldDef.Biome.ICE)
 	)
 	var ids: Array = low_ice.map(func(d: FieldEventDef) -> StringName: return d.id)
 	assert_array(ids).contains_exactly(

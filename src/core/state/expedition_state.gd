@@ -1,34 +1,37 @@
 class_name ExpeditionState
 extends RefCounted
-## Saved state of the one expedition of M3: its mode (no plan, planned, away), the plan
-## (objective, world, target, team of four by slot), the departure, the field days resolved and
-## the expedition documents brought back. The seeded generator is the &"expedition" stream of
-## RandomState. Check-ins (card M3-10) and field events (card M3-11) extend the timeline: a
-## check-in falls every 24 hours from departure and the return is the last
-## ([method check_in_ticks]); each field day leaves one entry in [member day_results].
-## A missed check-in (card M3-10) turns AWAY into MISSING: the rescue window opens at
-## [member missed_tick] and a Signal waits from [member signal_tick].
-## Saved shape: {"mode": "idle" | "planned" | "away" | "missing", "objective": "none" | "survey" |
-## "recover", "world_id", "target_id", "team": {slot: person id}, "departed_tick" (-1 unless
-## away or missing), "day_results": ["ok" | "wasted" | "missed"], "recalled" (bool, only while
-## away), "missed_tick" and "signal_tick" (-1, or ticks while missing), "documents":
-## [{"world_id", "kind": "survey_report" or "object", "target_id", "tick"}]}.
-## Bible: docs/content/m3-beyond-the-ring.md section 4 (Expeditions) and section 9 (saves)
+## Saved state of the one expedition: its mode (none, away, missing), the trip (purpose, world,
+## Salvage target, leader and up to three members), the departure, the field days resolved and
+## the expedition documents brought back. M9 (docs/content/m9-expeditions-first.md): a team of 1
+## to 4 people of any roles is sent straight through an open gate, with no plan beforehand; the
+## leader's role sets the purpose (PurposeRules). The seeded generator is the &"expedition"
+## stream of RandomState. Each field day leaves one entry in [member day_results]; a missed day
+## turns AWAY into MISSING: the rescue window opens at [member missed_tick] and Come through
+## waits from [member signal_tick].
+## Saved shape: {"mode": "idle" | "away" | "missing", "purpose": PURPOSE_NAMES, "world_id",
+## "target_id", "leader_id", "member_ids": [person id] (0 to 4), "departed_tick" (-1 unless
+## out), "day_results": ["ok" | "wasted" | "missed"], "recalled" (bool, only while away),
+## "missed_tick" and "signal_tick" (-1, or ticks while missing), "documents":
+## [{"world_id", "kind": "survey_report" or "object", "target_id", "tick"}], ...}.
+## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 9
 
-## IDLE: no plan. PLANNED: a plan is ready to send. AWAY: the team is through the Ring.
-## MISSING: the team missed a check-in; the rescue window is open.
-enum Mode { IDLE, PLANNED, AWAY, MISSING }
-## What the team goes to do; Contact comes with card M3-13.
-enum Objective { NONE, SURVEY, RECOVER }
+## IDLE: no team out. AWAY: the team is through the Ring. MISSING: the team is in trouble; the
+## rescue window is open.
+enum Mode { IDLE, AWAY, MISSING }
+## What the team goes to do, set by the leader's role (PurposeRules).
+enum Purpose { NONE, MILITARY, SCIENTIFIC, SALVAGE, ARCHAEOLOGICAL, CONTACT }
 
 ## Saved names of the modes, indexed by Mode value.
-const MODE_NAMES: Array[String] = ["idle", "planned", "away", "missing"]
-## Saved names of the objectives, indexed by Objective value.
-const OBJECTIVE_NAMES: Array[String] = ["none", "survey", "recover"]
-## Field days of each objective, indexed by Objective value.
-const OBJECTIVE_DAYS: Array[int] = [0, 2, 1]
-## Team slots, in order.
-const SLOTS: Array[String] = ["leader", "scientist", "soldier", "specialist"]
+const MODE_NAMES: Array[String] = ["idle", "away", "missing"]
+## Saved names of the purposes, indexed by Purpose value.
+const PURPOSE_NAMES: Array[String] = [
+	"none", "military", "scientific", "salvage", "archaeological", "contact"
+]
+## Field days of each purpose, indexed by Purpose value.
+const PURPOSE_DAYS: Array[int] = [0, 1, 2, 1, 2, 1]
+## Most people a team can ever have, the leader included (OfficePerks.team_size: four, five with
+## Expedition training).
+const MAX_TEAM: int = 5
 ## Field day results: nothing went wrong, the day was wasted (no finding), or the check-in
 ## that ends it does not come (a field event's worst setback; card M3-11 sets it).
 const DAY_OK: String = "ok"
@@ -40,14 +43,16 @@ const DOCUMENT_KINDS: Array[String] = ["survey_report", "object"]
 
 ## The current mode.
 var mode: Mode = Mode.IDLE
-## The planned objective; NONE while IDLE.
-var objective: Objective = Objective.NONE
-## The world the plan goes to; &"" while IDLE.
+## The trip's purpose; NONE while IDLE.
+var purpose: Purpose = Purpose.NONE
+## The world the team went to; &"" while IDLE.
 var world_id: StringName = &""
-## The target of a Recover; &"" otherwise.
+## The target of a Salvage; &"" otherwise (a Salvage with no target searches).
 var target_id: StringName = &""
-## The team by slot (SLOTS): person ids; empty while IDLE.
-var team: Dictionary[String, StringName] = {}
+## The leader's person id; &"" while IDLE.
+var leader_id: StringName = &""
+## The other members' person ids (0 to 3; 4 with Expedition training), in picking order.
+var members: Array[StringName] = []
 ## Tick the team went through; -1 unless AWAY.
 var departed_tick: int = -1
 ## One entry per field day resolved since departure (DAY_RESULTS).
@@ -74,27 +79,24 @@ var calling: bool = false
 var overdue: bool = false
 ## Come home now was ordered on a hail: the team walks through the open wormhole.
 var coming_home: bool = false
-## The last plan sent to each world (M4.9-10, format v24): world id -> {"objective": saved
-## name, "team": {slot: person id}}. Kept across trips; never cleared by clear().
-var last_plans: Dictionary[String, Dictionary] = {}
 ## The mission order running or last ended (M4.9-12, format v25). Kept by clear().
 var order: MissionOrder = MissionOrder.new()
 
-## A long stay (Field camp, E19): the objective's field days doubled.
+## A long stay (Field camp, E19): the purpose's field days doubled.
 var long_stay: bool = false
 
 
-## Field days of the planned objective (twice as many on a long stay).
+## Field days of the purpose (twice as many on a long stay).
 func days() -> int:
-	return OBJECTIVE_DAYS[objective] * (2 if long_stay else 1)
+	return PURPOSE_DAYS[purpose] * (2 if long_stay else 1)
 
 
-## The person ids of the team, in slot order.
+## The person ids of the whole team: the leader first, then the members; empty while IDLE.
 func member_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
-	for slot: String in SLOTS:
-		if team.has(slot):
-			ids.append(team[slot])
+	if not leader_id.is_empty():
+		ids.append(leader_id)
+	ids.append_array(members)
 	return ids
 
 
@@ -127,26 +129,27 @@ func next_day_end_tick() -> int:
 	return departed_tick + delay_ticks + (day_results.size() + 1) * TimeMath.TICKS_PER_DAY
 
 
-## Sets the plan, replacing any earlier one.
-func set_plan(
-	plan_objective: Objective, world: StringName, target: StringName, members: Dictionary
-) -> void:
-	mode = Mode.PLANNED
-	objective = plan_objective
+## Starts the trip of [param pick] to [param world] for [param trip_purpose]: AWAY from
+## [param tick].
+func depart(pick: TeamPick, world: StringName, trip_purpose: Purpose, tick: int) -> void:
+	mode = Mode.AWAY
+	purpose = trip_purpose
 	world_id = world
-	target_id = target
-	team.clear()
-	for slot: String in SLOTS:
-		team[slot] = StringName(str(members.get(slot, "")))
+	target_id = pick.target_id if trip_purpose == Purpose.SALVAGE else &""
+	leader_id = pick.leader_id
+	members = pick.member_ids.duplicate()
+	long_stay = pick.long_stay
+	departed_tick = tick
 
 
-## Drops the plan and the trip: back to IDLE. Documents stay.
+## Drops the trip: back to IDLE. Documents and the mission order stay.
 func clear() -> void:
 	mode = Mode.IDLE
-	objective = Objective.NONE
+	purpose = Purpose.NONE
 	world_id = &""
 	target_id = &""
-	team.clear()
+	leader_id = &""
+	members.clear()
 	departed_tick = -1
 	day_results.clear()
 	recalled = false
@@ -171,15 +174,16 @@ func add_document(kind: String, world: StringName, target: StringName, tick: int
 
 ## Returns JSON-safe data.
 func to_dict() -> Dictionary:
-	var team_data: Dictionary = {}
-	for slot: String in team:
-		team_data[slot] = String(team[slot])
+	var member_data: Array[String] = []
+	for person_id: StringName in members:
+		member_data.append(String(person_id))
 	return {
 		"mode": MODE_NAMES[mode],
-		"objective": OBJECTIVE_NAMES[objective],
+		"purpose": PURPOSE_NAMES[purpose],
 		"world_id": String(world_id),
 		"target_id": String(target_id),
-		"team": team_data,
+		"leader_id": String(leader_id),
+		"member_ids": member_data,
 		"departed_tick": departed_tick,
 		"day_results": day_results.duplicate(),
 		"recalled": recalled,
@@ -194,7 +198,6 @@ func to_dict() -> Dictionary:
 		"calling": calling,
 		"overdue": overdue,
 		"coming_home": coming_home,
-		"last_plans": last_plans.duplicate(true),
 		"order": order.to_dict(),
 	}
 
@@ -203,15 +206,16 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> ExpeditionState:
 	var expedition := ExpeditionState.new()
 	expedition.mode = maxi(0, MODE_NAMES.find(str(data.get("mode", "idle")))) as Mode
-	var objective_index: int = OBJECTIVE_NAMES.find(str(data.get("objective", "none")))
-	expedition.objective = maxi(0, objective_index) as Objective
+	var purpose_index: int = PURPOSE_NAMES.find(str(data.get("purpose", "none")))
+	expedition.purpose = maxi(0, purpose_index) as Purpose
 	expedition.world_id = StringName(str(data.get("world_id", "")))
 	expedition.target_id = StringName(str(data.get("target_id", "")))
-	var team_data: Variant = data.get("team", {})
-	if team_data is Dictionary:
-		var team_dict: Dictionary = team_data
-		for slot: Variant in team_dict:
-			expedition.team[str(slot)] = StringName(str(team_dict[slot]))
+	expedition.leader_id = StringName(str(data.get("leader_id", "")))
+	var member_data: Variant = data.get("member_ids", [])
+	if member_data is Array:
+		var member_list: Array = member_data
+		for person_id: Variant in member_list:
+			expedition.members.append(StringName(str(person_id)))
 	expedition.departed_tick = type_convert(data.get("departed_tick", -1), TYPE_INT)
 	var results: Variant = data.get("day_results", [])
 	if results is Array:
@@ -230,14 +234,6 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 	expedition.overdue = data.get("overdue", false) == true
 	expedition.coming_home = data.get("coming_home", false) == true
 	expedition.order = MissionOrder.from_dict(data.get("order"))
-	var plans: Variant = data.get("last_plans", {})
-	if plans is Dictionary:
-		var plan_data: Dictionary = plans
-		for world: Variant in plan_data:
-			var entry: Variant = plan_data[world]
-			if entry is Dictionary:
-				var plan_entry: Dictionary = entry
-				expedition.last_plans[str(world)] = plan_entry.duplicate(true)
 	expedition.signal_tick = type_convert(data.get("signal_tick", -1), TYPE_INT)
 	var documents_data: Variant = data.get("documents", [])
 	if documents_data is Array:

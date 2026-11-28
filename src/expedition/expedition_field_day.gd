@@ -23,7 +23,7 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var facts: WorldFacts = ExpeditionRules.risk_facts(state)
 	if facts == null:
 		return ExpeditionState.DAY_OK
-	var def: FieldEventDef = FieldEvents.draw(plan.objective, facts, rng)
+	var def: FieldEventDef = FieldEvents.draw(plan.purpose, facts, rng)
 	if def == null:
 		return ExpeditionState.DAY_OK
 	var members: Array[PersonState] = _members(state)

@@ -1,28 +1,34 @@
 class_name SendTeamCommand
 extends Command
-## Send team, a Ring action of a lock on the planned world (docs/content/m3-beyond-the-ring.md
-## section 4, Departure): the team goes through at once, so it is never cut off on the way.
-## Refused unless the wormhole could stay open MARGIN_TICKS more minutes, on its charge and on
-## its time limit, with ExpeditionRules.NOT_ENOUGH_TIME_TEXT as the detail. The team keeps its
-## rooms but is out of them until the return (StaffRules.working()). Posts team_sent(world id,
-## objective, team names). A long stay (Field camp) doubles the field days.
-## Bible: docs/content/m3-beyond-the-ring.md section 4
+## Send team (M9, docs/content/m9-expeditions-first.md section 2): the picked team goes through
+## the open outgoing wormhole at once, with no plan beforehand, so it is never cut off on the
+## way. The leader's role sets the purpose (PurposeRules). Refused as ExpeditionRules.send_error()
+## says (with ExpeditionRules.NOT_ENOUGH_TIME_TEXT as the detail of a short wormhole), and a long
+## stay without Field camp. The team keeps its rooms but is out of them until the return
+## (StaffRules.working()). Posts team_sent(world id, purpose, team names, blind).
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
 
 ## The command's stable type id.
 const TYPE: StringName = &"send_team"
 
-## A long stay: twice the field days (needs Field camp, E19).
-var long_stay: bool = false
+## The team to send.
+var pick: TeamPick = TeamPick.new()
 
 
-func _init(stay_long: bool = false) -> void:
-	long_stay = stay_long
+## A command sending [param team].
+static func create(team: TeamPick) -> SendTeamCommand:
+	var command: SendTeamCommand = SendTeamCommand.new()
+	command.pick = team.duplicate()
+	return command
 
 
-## Rebuilds a command from its to_dict() data ("long_stay" optional, false when absent).
+## Rebuilds a command from its to_dict() data ({"type", "pick"}).
 static func from_dict(data: Dictionary) -> Result:
-	var stay_long: bool = data.get("long_stay", false) == true
-	return Result.ok(SendTeamCommand.new(stay_long))
+	var read: Result = TeamPick.from_dict(data.get("pick"))
+	if not read.is_ok:
+		return read
+	var team: TeamPick = read.value
+	return Result.ok(create(team))
 
 
 ## Returns &"send_team".
@@ -30,36 +36,33 @@ func get_type() -> StringName:
 	return TYPE
 
 
-## Rejects what ExpeditionRules.send_error() gives.
+## Rejects what ExpeditionRules.send_error() gives, and a long stay without Field camp.
 func validate(state: GameState) -> CommandResult:
-	var error: StringName = ExpeditionRules.send_error(state)
-	if long_stay and not ResearchPerks.has(state, ResearchPerks.FIELD_CAMP):
-		return CommandResult.fail(&"needs_research", "field_camp")
+	var error: StringName = ExpeditionRules.send_error(state, pick)
 	if error == ExpeditionRules.NOT_ENOUGH_TIME:
 		return CommandResult.fail(error, ExpeditionRules.NOT_ENOUGH_TIME_TEXT)
 	if not error.is_empty():
 		return CommandResult.fail(error)
+	if pick.long_stay and not ResearchPerks.has(state, ResearchPerks.FIELD_CAMP):
+		return CommandResult.fail(&"needs_research", "field_camp")
 	return CommandResult.ok()
 
 
 ## Sends the team through.
 func apply(state: GameState) -> void:
-	state.expedition.mode = ExpeditionState.Mode.AWAY
-	state.expedition.departed_tick = state.clock.tick
-	TeamContactRules.hear(state)
-	MissionMemory.remember(state.expedition)
 	var plan: ExpeditionState = state.expedition
-	plan.long_stay = long_stay
+	var purpose: ExpeditionState.Purpose = PurposeRules.of_pick(state, pick)
+	plan.depart(pick, state.gate.connected_world_id, purpose, state.clock.tick)
+	TeamContactRules.hear(state)
 	plan.blind = ExpeditionRules.is_blind(state, plan)
 	plan.delay_ticks = (
 		state.balance.blind_check_in_delay_days * TimeMath.TICKS_PER_DAY if plan.blind else 0
 	)
 	state.events.post(
-		&"team_sent",
-		[plan.world_id, plan.objective, ExpeditionSystem.team_names(state), plan.blind]
+		&"team_sent", [plan.world_id, plan.purpose, ExpeditionSystem.team_names(state), plan.blind]
 	)
 
 
-## Returns JSON-safe data: the type and "long_stay".
+## Returns JSON-safe data: the type and the pick.
 func to_dict() -> Dictionary:
-	return {"type": String(TYPE), "long_stay": long_stay}
+	return {"type": String(TYPE), "pick": pick.to_dict()}

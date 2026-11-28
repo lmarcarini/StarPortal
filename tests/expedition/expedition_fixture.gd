@@ -1,8 +1,10 @@
 extends RefCounted
 ## Test fixture for expeditions: the probe fixture's game with Expeditions unlocked (so the two
 ## lent soldiers are on base), the open world Probed, and a simulation with the power, gate,
-## probe, expedition and staff care systems. team() fills the four slots from the start crew.
-## Bible: docs/content/m3-beyond-the-ring.md section 4
+## probe, expedition and staff care systems. team() picks four of the start crew; survey() and
+## recover() send them as a Scientific trip (a scientist leads) and as a Salvage of the anchor
+## (an engineer leads) through the open wormhole (M9).
+## Bible: docs/content/m3-beyond-the-ring.md section 4; docs/content/m9-expeditions-first.md
 
 const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
 
@@ -46,30 +48,47 @@ static func person_of(game: GameState, role: StringName, taken: Array = []) -> P
 	return null
 
 
-## A valid team: an engineer leads, a scientist, a lent soldier and a second scientist.
-static func team(game: GameState) -> Dictionary:
-	var leader: PersonState = person_of(game, StartingStaff.ENGINEER)
-	var scientist: PersonState = person_of(game, StartingStaff.SCIENTIST)
-	var soldier: PersonState = person_of(game, StartingStaff.SOLDIER)
-	var specialist: PersonState = person_of(game, StartingStaff.SCIENTIST, [scientist.id])
-	return {
-		"leader": leader.id,
-		"scientist": scientist.id,
-		"soldier": soldier.id,
-		"specialist": specialist.id,
-	}
+## A valid team of four led by [param leader_role]: then an engineer, a scientist, a lent
+## soldier and a second scientist, skipping the leader's own pick.
+static func team(
+	game: GameState, leader_role: StringName = StartingStaff.SCIENTIST, target: StringName = &""
+) -> TeamPick:
+	var leader: PersonState = person_of(game, leader_role)
+	var taken: Array = [leader.id]
+	var others: Array[StringName] = []
+	for role: StringName in [
+		StartingStaff.ENGINEER,
+		StartingStaff.SCIENTIST,
+		StartingStaff.SOLDIER,
+		StartingStaff.SCIENTIST
+	]:
+		var person: PersonState = person_of(game, role, taken)
+		if person != null and others.size() < 3:
+			others.append(person.id)
+			taken.append(person.id)
+	return TeamPick.create(leader.id, others, target)
 
 
-## A Survey plan of the open world with team().
-static func survey(game: GameState) -> PlanExpeditionCommand:
-	return PlanExpeditionCommand.create(ExpeditionState.Objective.SURVEY, WORLD_ID, &"", team(game))
+## Sends team() on a Scientific trip (the old Survey) through the open wormhole.
+static func survey(game: GameState) -> SendTeamCommand:
+	return SendTeamCommand.create(team(game))
 
 
-## A Recover plan of the anchor with team().
-static func recover(game: GameState) -> PlanExpeditionCommand:
-	return PlanExpeditionCommand.create(
-		ExpeditionState.Objective.RECOVER, WORLD_ID, ANCHOR_ID, team(game)
-	)
+## Sends an engineer-led team() to Salvage the anchor (the old Recover).
+static func recover(game: GameState) -> SendTeamCommand:
+	return SendTeamCommand.create(team(game, StartingStaff.ENGINEER, ANCHOR_ID))
+
+
+## Puts [param game]'s expedition straight on a trip of [param purpose] to [param world]
+## (target [param target]) with team(), AWAY from now (for tests that set the state by hand).
+static func set_trip(
+	game: GameState, purpose: ExpeditionState.Purpose, world: StringName, target: StringName = &""
+) -> void:
+	var role: StringName = StartingStaff.SCIENTIST
+	for key: StringName in PurposeRules.BY_ROLE:
+		if PurposeRules.BY_ROLE[key] == purpose:
+			role = key
+	game.expedition.depart(team(game, role, target), world, purpose, game.clock.tick)
 
 
 ## Advances [param simulation] [param ticks] ticks.

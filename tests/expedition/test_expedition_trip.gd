@@ -1,8 +1,8 @@
 ## Tests for the team away (ExpeditionSystem, ExpeditionReturns): it is out of its rooms and
-## recovers nothing until it returns, after the objective's days, to the rooms it kept; a Survey
-## makes the world Surveyed with Confidence +3 once, threat and biohazard GOOD and a report; a
-## Recover marks its target recovered (the anchor sets anchor_recovered); a failed one leaves
-## the target recoverable. Check-ins fall every 24 hours from departure, the return last.
+## recovers nothing until it returns, after the purpose's days, to the rooms it kept; a Scientific
+## trip makes the world Surveyed with Confidence +3 once, threat and biohazard GOOD and a report; a
+## Salvage marks its target recovered (the anchor sets anchor_recovered); a failed one leaves the
+## target recoverable. Check-ins fall every 24 hours from departure, the return last.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
 extends GdUnitTestSuite
 
@@ -19,11 +19,13 @@ func before_test() -> void:
 	_simulation = Fixture.simulation(_state)
 
 
-func _send(plan: PlanExpeditionCommand) -> void:
-	var planned: CommandResult = _simulation.submit(plan)
-	assert_bool(planned.is_ok).override_failure_message(str(planned.error_code)).is_true()
-	ProbeFixture.open(_simulation)
-	assert_bool(_simulation.submit(SendTeamCommand.new()).is_ok).is_true()
+func _send(command: SendTeamCommand) -> void:
+	if _state.gate.is_incoming_lock():
+		_simulation.submit(CloseWormholeCommand.new())
+	if _state.gate.mode != GateState.RingMode.LOCKED:
+		ProbeFixture.open(_simulation)
+	var sent: CommandResult = _simulation.submit(command)
+	assert_bool(sent.is_ok).override_failure_message(str(sent.error_code)).is_true()
 
 
 func _assigned_member() -> PersonState:
@@ -104,9 +106,7 @@ func test_recovering_the_anchor_sets_the_flag() -> void:
 	var world: StringName = ExpeditionReturns.ANCHOR_WORLD_ID
 	var target: StringName = ExpeditionReturns.ANCHOR_TARGET_ID
 	WorldProgress.raise_target(_state, world, target, TargetStates.State.RECOVERABLE)
-	_state.expedition.set_plan(
-		ExpeditionState.Objective.RECOVER, world, target, Fixture.team(_state)
-	)
+	Fixture.set_trip(_state, ExpeditionState.Purpose.SALVAGE, world, target)
 	assert_bool(ExpeditionReturns.apply(_state, RandomNumberGenerator.new())).is_true()
 	assert_bool(_state.flags[ExpeditionReturns.ANCHOR_FLAG]).is_true()
 	assert_int(_state.worlds.targets.state_of(world, target)).is_equal(TargetStates.State.RECOVERED)
@@ -126,7 +126,7 @@ func test_team_does_not_recover_from_injuries_away() -> void:
 
 
 func test_team_cannot_be_dismissed_or_reassigned() -> void:
-	assert_bool(_simulation.submit(Fixture.survey(_state)).is_ok).is_true()
+	_send(Fixture.survey(_state))
 	var member: StringName = _state.expedition.member_ids()[0]
 	var room: StringName = _state.base.rooms[0].id
 	for command: Command in [
@@ -135,14 +135,9 @@ func test_team_cannot_be_dismissed_or_reassigned() -> void:
 		AssignStaffCommand.create(member, room),
 	]:
 		assert_str(String(command.validate(_state).error_code)).is_equal("on_expedition")
-	ProbeFixture.open(_simulation)
-	_simulation.submit(SendTeamCommand.new())
-	assert_str(String(DismissCommand.create(member).validate(_state).error_code)).is_equal(
-		"on_expedition"
-	)
 
 
-func test_plan_refused_while_away() -> void:
+func test_send_refused_while_away() -> void:
 	_send(Fixture.survey(_state))
 	var result: CommandResult = Fixture.survey(_state).validate(_state)
 	assert_str(String(result.error_code)).is_equal("expedition_away")

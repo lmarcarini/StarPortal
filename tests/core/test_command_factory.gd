@@ -47,7 +47,6 @@ const DEFAULT_TYPES: Array[StringName] = [
 	&"override_slow",
 	&"paint_corridor",
 	&"place_room",
-	&"plan_expedition",
 	&"queue_research",
 	&"open_research",
 	&"raise_world_fact",
@@ -167,20 +166,13 @@ func _samples() -> Array[Command]:
 		LaunchMothCommand.new(),
 		MothScanCommand.create(MothRules.Scan.CLOSE_LOOK, &"iron_object"),
 		MothScanCommand.create(MothRules.Scan.RECALL),
-		PlanExpeditionCommand.create(
-			ExpeditionState.Objective.RECOVER,
-			&"world_stillwater",
-			&"iron_object",
-			{"leader": "person_1", "scientist": "person_2", "soldier": "p3", "specialist": "p4"}
-		),
-		SendTeamCommand.new(),
+		SendTeamCommand.create(TeamPick.create(&"person_1", [&"person_2", &"p3"], &"iron_object")),
 		RecallTeamCommand.new(),
 		SignalTeamCommand.new(),
 		HailTeamCommand.new(),
 		OrderTeamCommand.create(TeamContactRules.Order.HOLD_ON),
 		OrderMissionCommand.create(
-			GateAddress.create([0, 1, 2, 3, 4, 5, 6], 7),
-			PlanExpeditionCommand.create(ExpeditionState.Objective.SURVEY, &"w", &"", {})
+			GateAddress.create([0, 1, 2, 3, 4, 5, 6], 7), &"w", TeamPick.create(&"person_1")
 		),
 		CancelMissionOrderCommand.new(),
 		ChargeAtMaximumCommand.new(),
