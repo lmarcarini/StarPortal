@@ -83,7 +83,7 @@ can happen, and what comes back.
 | Scientist | **Scientific** survey | 2 | Today's Survey: world SURVEYED (Confidence +3 the first time), threat and biohazard GOOD, a survey report | None beyond the survey |
 | Engineer | **Salvage** | 1 | One recoverable target brought home (today's Recover); with none known, the team searches and marks targets recoverable but brings nothing | The only purpose with a choice: the target, on the sheet |
 | Analyst | **Archaeological** | 2 | The far Ring's log copied (section 6); on ruins, a 30% chance of one more address and any marks document on the targets | Addresses |
-| Medic | **Contact** | 1 | On a world with people or a controller: they are met (`FactionRules.meet`), standing +2, and the world's first conversation opens at the debrief. Elsewhere: nothing new | Injuries in the field are one step lighter for the whole team |
+| Medic | **Contact** | 1 | On a world with people or a controller: they are met (`FactionRules.meet`), standing +2, and the world's first conversation opens at the debrief. Elsewhere: nothing new, and no warning on the sheet | Injuries in the field are one step lighter for the whole team |
 
 **Blind runs** (M4c-22): any purpose but Military sent to a world never Probed goes blind
 (threat one step higher in its rolls, first contact later). Survival training still removes it.
@@ -165,12 +165,14 @@ left, the order closes the gate and ends with a reason on the wire.
 - `MissionOrder` holds the picked team.
 - **Save v31, clean break** (as v29 and v30): no migration; scenarios are rewritten.
 
-## 10. Open questions for the owner
+## 10. Owner answers (2026-11-28)
 
-1. Should the sheet offer a **Same team as last time** key (one press, never automatic)?
-2. Contact on a world with nobody there: allow it with the warning, as proposed, or refuse Go?
-3. Is copying the whole far log on one Archaeological trip too generous for early play, or about
-   right until the address plan?
+1. **Saved teams** come as a second step, after M9: the player can save a team as a favourite
+   and load it on the sheet with one press (never automatic). Not in M9's cards; filed as a
+   backlog card.
+2. **Contact anywhere, no warning.** A Contact trip to a world with nobody there is allowed and
+   the sheet says nothing about it: judging the trip is the player's job.
+3. **The full far-log copy is fine for now.** Expedition rewards get a thorough review later.
 
 ## 11. Cards (milestone M9)
 
