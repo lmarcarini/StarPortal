@@ -14,7 +14,7 @@ const REGIONS: Dictionary[StringName, Rect2] = {
 	&"team_card": Rect2(16, 716, 368, 148),
 	&"right_panel": Rect2(1536, 92, 368, 772),
 	&"send_rail": Rect2(1004, 764, 520, 100),
-	&"mission_sheet": Rect2(1184, 400, 336, 352),
+	&"mission_sheet": Rect2(1184, 212, 336, 540),
 	&"console": Rect2(656, 896, 1248, 168),
 }
 
