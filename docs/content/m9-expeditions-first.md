@@ -150,10 +150,12 @@ The team's own call (incoming) is unchanged: answer it and the same card opens.
 ## 8. Mission orders
 
 The order sheet (dial, send and close in one go) gets the same free picker, leader place and
-purpose stamp. The team is picked when the order is given and held on the order. When the order
-reaches its send, anyone no longer free (injured, away, gone) is dropped; if the leader is
-dropped, the next member leads and the purpose may change, and the wire says so; if nobody is
-left, the order closes the gate and ends with a reason on the wire.
+purpose stamp. The team is picked when the order is given and held on the order.
+
+**Owner decision (2026-11-28, #594 closed):** when the order reaches its send, the team picked
+goes exactly as picked. If anyone on it is no longer free (injured, away, gone), the send is
+refused: the order fails, the gate closes and the wire gives the reason. Nobody is dropped and
+no one is promoted, so the purpose never changes behind the player's back.
 
 ## 9. Data and saves
 
@@ -185,5 +187,5 @@ left, the order closes the gate and ends with a reason on the wire.
 | M9-05 | Mission sheet: free picker, leader place, purpose stamp, no auto-fill | M9-02 |
 | M9-06 | HAIL TEAM replaces Send team; Signal folded into Come through | M9-02 |
 | M9-07 | The leader seen: team card, debrief, wire lines, armband on the floor | M9-05 |
-| M9-08 | Mission orders pick their team | M9-05 |
+| M9-08 | Mission orders pick their team (closed: not needed, section 8) | M9-05 |
 | M9-09 | Flow test, soak bot and playtest guide (docs/playtest/m9.md) | all |
