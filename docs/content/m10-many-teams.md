@@ -16,6 +16,14 @@ professions and ranks.
 2. Stars = **best rank in the profession, plus a depth bonus** for extra members of it.
 3. Stars appear on the **mission sheet while picking** and on the **mission order sheet**.
 4. **No cap** on teams out: one per address, limited only by free staff.
+5. **Rescues first:** a MISSING team calling for rescue takes the free Ring before any
+   routine return.
+6. **Talk only through an open portal:** a team can be heard, hailed or ordered only while the
+   Ring is open to the world it is on (the M9 rule, kept for every team).
+7. **Backups count:** extra people in the same profession raise that check's chance (in M10,
+   so the stars and the odds agree).
+8. **Archaeology** will be the way to retrieve addresses that are "free" today; the owner
+   reviews that after M10. M10 only shows the row.
 
 Everything else is a PO proposal. Numbers are starting values to tune in the playtest.
 
@@ -42,7 +50,7 @@ open **to that team's world**.
 - **Returns and calls** need the Ring. When a team is due home, or calls for rescue, and the
   Ring is linked to another world (outgoing or incoming), the team **waits**. The same rule
   already holds while CAIRN's wormhole is open. When the Ring goes idle, waiting teams take it
-  one at a time, earliest due first. The incoming lock from team A's world must close before
+  one at a time: teams calling for rescue first, then the others, earliest due first. The incoming lock from team A's world must close before
   team B's can open.
 - **Rescue windows and overdue timers keep running while a team waits.** Keeping the Ring
   busy elsewhere has a cost, and the alert says so: "Team T-2 is waiting for the Ring."
@@ -77,8 +85,9 @@ are added, removed or made leader. One row per check:
 | Medical | Medic | no roll: any medic turns a serious injury into a light one |
 
 Today only three professions roll field checks. Proposal: keep all five rows so a team's
-shape reads at a glance. The Archaeology row is greyed "no checks yet" until analyst events
-exist (follow-up content card: two or three analyst events on Archaeological trips). The
+shape reads at a glance. The Archaeology row is greyed "no checks yet" for now. The owner
+plans to make Archaeology the way to retrieve addresses that are "free" today, and will
+review that after M10. The
 Medical row shows the medic's stars, with the tooltip "Softens serious injuries."
 
 **Stars per row** (0 to 5, in half stars):
@@ -96,10 +105,11 @@ red "none" tag, because the check rolls at skill 0 then.
   purpose colour, so a Military team shows its Military row lit.
 - Each row has a tooltip, and the gamepad focus shows it too. It names the person who would
   roll, e.g. "Rolled by Sgt. Okafor (rank 4). +1 backup."
-- **Note for the owner:** checks roll only the best person today, so backups don't change a
-  roll yet. The depth half-stars promise more than the game delivers until the rules catch
-  up. Proposal for a follow-up card, *not* in M10: a backup in the profession adds +5% to that
-  check, so the stars and the odds agree. M10 adds the stars only.
+- **Backups in the roll (owner decision 7):** the best person still rolls, and each other
+  member of the same profession adds **+5%** to the chance (`FieldCheck.BACKUP_PERCENT`), up to
+  the usual 95% cap. An injured backup still counts; one with a serious injury does not.
+  `FieldCheck.chance(skill, difficulty, backups)`. A half star on the panel is a +5% backup on
+  the roll, so the stars and the odds agree.
 
 Code: a pure `TeamStars` (`src/expedition/team_stars.gd`):
 `rows(state, pick) -> Array[TeamStarRow]` with `profession`, `stars` (float), `roller_id`,
@@ -130,16 +140,16 @@ Code: a pure `TeamStars` (`src/expedition/team_stars.gd`):
 | M10-03 | Hail and orders per world: Hail team / Recall / Come through / Charge at maximum act on the connected team; mission order `TEAM_THERE` | M10-02 |
 | M10-04 | Seeing many teams: team-card strip, top bar count, per-team rescue alerts, Log numbers | M10-02 |
 | M10-05 | Team stars: `TeamStars` rules + `TeamStarsPanel` on mission sheet and order sheet, purpose row lit, tooltips | M10-01 (independent of 02-04) |
+| M10-07 | Backups in the roll: `FieldCheck.chance(skill, difficulty, backups)`, +5% per backup of the profession, serious injuries excluded; expedition text shows it | none |
 | M10-06 | Flow test (two teams, crossing returns, rescue while the Ring is busy), soak, playtest guide `docs/playtest/m10.md` | all |
 
 M10-05 can land first if the owner wants the stars sooner. It reads only the pick, not the
 team list.
 
-## 7. Open questions (proposals; owner may overrule)
+## 7. Owner answers (2026-11-28)
 
-- **Waiting order:** earliest due first. A MISSING team calling for rescue could jump the
-  queue ahead of a routine return. Proposal: yes, rescues first.
-- **Strip with the Ring idle:** read-only team cards, no remote hail. Proposal: keep the M9
-  rule that you talk only through an open gate.
-- **Backup bonus to rolls** (section 4 note): a follow-up after M10.
-- **Analyst field events** so the Archaeology row means something: a follow-up content card.
+- Waiting order: **rescues first**, then the earliest due.
+- Talk to a team only while the Ring is open to its world. The strip shows other teams
+  read-only.
+- Backups raise the chance: card M10-07, in this milestone.
+- Archaeology retrieves addresses that are "free" today: reviewed after M10.
