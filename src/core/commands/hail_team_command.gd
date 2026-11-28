@@ -27,7 +27,7 @@ func get_type() -> StringName:
 func validate(state: GameState) -> CommandResult:
 	if not TeamContactRules.can_hail_team(state):
 		return CommandResult.fail(&"no_team_there")
-	var plan: ExpeditionState = state.expedition
+	var plan: ExpeditionState = TeamContactRules.talk_target(state)
 	if plan.mode == ExpeditionState.Mode.MISSING and plan.signal_tick >= 0:
 		return CommandResult.fail(&"team_coming")
 	if state.conversations.active != null:
@@ -35,10 +35,11 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Hears the team: posts team_hailed(world, days done, days, light, serious).
+## Hears the team (TeamContactRules.talk_target, the team on the Ring's world; M10-03): posts
+## team_hailed(world, days done, days, light, serious).
 func apply(state: GameState) -> void:
 	TeamContactRules.hear(state)
-	var plan: ExpeditionState = state.expedition
+	var plan: ExpeditionState = TeamContactRules.talk_target(state)
 	var hurt: Vector2i = ExpeditionSystem.injuries(state)
 	state.events.post(&"team_hailed", [plan.world_id, plan.heard_days, plan.days(), hurt.x, hurt.y])
 	var missing: bool = plan.mode == ExpeditionState.Mode.MISSING

@@ -22,19 +22,22 @@ func get_type() -> StringName:
 	return TYPE
 
 
-## Rejects a team not AWAY (NOT_AWAY) or already recalled (ALREADY_RECALLED).
+## Rejects unless the base talks to a team AWAY (TeamContactRules.talk_target; NOT_AWAY), or
+## when it is already recalled (ALREADY_RECALLED).
 func validate(state: GameState) -> CommandResult:
-	if state.expedition.mode != ExpeditionState.Mode.AWAY:
+	var plan: ExpeditionState = TeamContactRules.talk_target(state)
+	if plan == null or plan.mode != ExpeditionState.Mode.AWAY:
 		return CommandResult.fail(NOT_AWAY)
-	if state.expedition.recalled:
+	if plan.recalled:
 		return CommandResult.fail(ALREADY_RECALLED)
 	return CommandResult.ok()
 
 
 ## Marks the team recalled.
 func apply(state: GameState) -> void:
-	state.expedition.recalled = true
-	state.events.post(&"team_recalled", [state.expedition.world_id])
+	var plan: ExpeditionState = TeamContactRules.talk_target(state)
+	plan.recalled = true
+	state.events.post(&"team_recalled", [plan.world_id])
 
 
 ## Returns JSON-safe data: just the type.

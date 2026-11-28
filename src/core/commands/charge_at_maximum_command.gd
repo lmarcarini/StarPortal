@@ -21,9 +21,12 @@ func get_type() -> StringName:
 	return TYPE
 
 
-## Rejects it outside a rescue window (NO_RESCUE).
+## Rejects it unless some team's rescue window is open (NO_RESCUE).
 func validate(state: GameState) -> CommandResult:
-	if state.expedition.mode != ExpeditionState.Mode.MISSING:
+	var missing: bool = state.expeditions.teams().any(
+		func(plan: ExpeditionState) -> bool: return plan.mode == ExpeditionState.Mode.MISSING
+	)
+	if not missing:
 		return CommandResult.fail(NO_RESCUE)
 	return CommandResult.ok()
 
