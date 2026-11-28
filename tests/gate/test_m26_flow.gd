@@ -2,7 +2,7 @@
 ## a new game opens with the five starting staff. The bank is built from the Gate Room's button;
 ## the lab's corridor is painted with a mouse drag on the Base plan and the lab finishes staffed
 ## by the two starting scientists. SILL locks on time. In the Personnel tab (F5) the first
-## candidate is hired with the Hire button and, on arrival, assigned to the lab with Assign…:
+## candidate is hired with the Hire button and, on base at once, assigned to the lab with Assign…:
 ## the tech tree's Start then runs Excavation survey at 150% (total skill 9). The clock runs,
 ## unpaused, to 1 February: every daily settlement arrives without a pause, and the lock and
 ## the project raised Confidence at once (docs/content/m27-daily-rhythm.md sections 1 and 2).
@@ -149,7 +149,7 @@ func _lock_sill(player: M15Player) -> void:
 
 
 ## F5 opens Personnel; on Candidates the first row's Hire (fee $30k) hires Dr Ines Moreau, who
-## arrives 5 days later. Returns her id.
+## is on base at once (hiring is instant, #604). Returns her id.
 func _hire_first_candidate(player: M15Player) -> StringName:
 	var switcher: ViewSwitcher = _make_switcher(player)
 	await UiInput.settle(switcher)
@@ -168,7 +168,7 @@ func _hire_first_candidate(player: M15Player) -> StringName:
 	assert_str(person.name).is_equal(HIRED_NAME)
 	assert_int(player.state().budget.funds_k).is_equal(funds - 30)
 	var arrived: Callable = func() -> bool: return person.is_on_base(player.state().clock.tick)
-	assert_int(_wait(player, arrived)).is_equal(5 * TimeMath.TICKS_PER_DAY)
+	assert_int(_wait(player, arrived)).is_equal(0)
 	return person.id
 
 

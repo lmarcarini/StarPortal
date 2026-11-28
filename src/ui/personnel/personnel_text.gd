@@ -89,7 +89,7 @@ static func room_name(state: GameState, room: RoomState) -> String:
 	return _tr(&"STAFF_ROOM").format({"room": name, "level": room.level})
 
 
-## "Leaves in 5 d · Academia · Fee: 30 days' pay ($30k) · arrives in 3 d" for
+## "Leaves in 5 d · Academia · Fee: 30 days' pay ($30k)" for
 ## [param candidate] in [param state] (docs/content/m27-daily-rhythm.md section 3).
 static func candidate_line(state: GameState, candidate: CandidateState) -> String:
 	return "%s · %s" % [leaves(state, candidate), offer(candidate)]
@@ -101,7 +101,7 @@ static func leaves(state: GameState, candidate: CandidateState) -> String:
 	return _tr(&"STAFF_LEAVES").format({"days": days})
 
 
-## "Academia · Fee: 30 days' pay ($30k) · arrives in 3 d" for [param candidate].
+## "Academia · Fee: 30 days' pay ($30k)" for [param candidate] (hiring is instant).
 static func offer(candidate: CandidateState) -> String:
 	return (
 		_tr(&"STAFF_OFFER")
@@ -109,7 +109,6 @@ static func offer(candidate: CandidateState) -> String:
 			{
 				"pipeline": _tr(RecruitmentRules.pipeline_key(candidate.role)),
 				"fee": MoneyLabel.format_k(RecruitmentRules.fee_k(candidate)),
-				"time": ResearchText.duration(candidate.arrival_ticks),
 			}
 		)
 	)

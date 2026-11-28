@@ -70,7 +70,7 @@ func test_candidates_show_fee_and_arrival() -> void:
 	assert_int(_rows().size()).is_equal(4)
 	assert_str(_rows()[0].texts()[0]).is_equal("Dr Ines Moreau")
 	assert_str(_rows()[0].texts()[4]).is_equal(
-		"Leaves in 3 d · Academia · Fee: 30 days' pay ($30k) · arrives in 5 d"
+		"Leaves in 3 d · Academia · Fee: 30 days' pay ($30k)"
 	)
 
 
@@ -113,12 +113,9 @@ func test_hire_then_no_free_bed_is_shown_plainly() -> void:
 	assert_str(_view.get_panel().lines()[5]).is_equal("No free bed. Build Quarters.")
 
 
-func test_hired_person_shows_arriving_then_arrives_while_paused() -> void:
+func test_hired_person_is_on_base_at_once_while_paused() -> void:
 	_view.hire(&"candidate_3")
 	_view.get_board().show_page(PersonnelBoard.Page.ROSTER)
-	assert_str(_rows()[5].texts()[4]).is_equal("Arriving in 3 d")
-	_state().clock.tick += 3 * TimeMath.TICKS_PER_DAY
-	EventBus.staff_arrived.emit(&"person_6")
 	assert_str(_rows()[5].texts()[4]).is_equal("Unassigned")
 
 
@@ -131,7 +128,7 @@ func test_hire_while_running_says_requested_until_applied() -> void:
 	assert_str(_view.get_panel().lines()[5]).is_equal("Requested. It happens on the next tick.")
 	_simulation.advance_tick()
 	assert_int(_state().staff.people.size()).is_equal(6)
-	assert_str(_view.get_panel().lines()[5]).is_equal("Hired. On the way.")
+	assert_str(_view.get_panel().lines()[5]).is_equal("Hired. On base now.")
 
 
 func test_dismiss_is_a_hold_button() -> void:

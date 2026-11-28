@@ -17,7 +17,7 @@ STAFF_UNASSIGNED,Unassigned,Sem posto
 STAFF_LEAVES,Leaves in {days} d,Sai em {days} d
 STAFF_ARRIVING,Arriving in {time},Chega em {time}
 STAFF_ROOM,{room} (Level {level}),{room} (Nível {level})
-STAFF_OFFER,{pipeline} · Fee: 30 days' pay ({fee}) · arrives in {time},{pipeline} · Taxa: 30 dias de salário ({fee}) · chega em {time}
+STAFF_OFFER,{pipeline} · Fee: 30 days' pay ({fee}),{pipeline} · Taxa: 30 dias de salário ({fee})
 STAFF_ROOM_SLOTS,{room}: {used}/{slots},{room}: {used}/{slots}
 STAFF_EFFECT_SPEED,speed {before}% to {after}%,velocidade de {before}% para {after}%
 STAFF_EFFECT_BUILD,building +{before}% to +{after}%,obras de +{before}% para +{after}%
@@ -27,7 +27,7 @@ STAFF_DISMISS,Dismiss (hold),Dispensar (segure)
 STAFF_HIRE,Hire (fee {fee}),Contratar (taxa {fee})
 STAFF_BACK,Back,Voltar
 STAFF_REQUESTED,Requested. It happens on the next tick.,Pedido feito. Acontece no próximo instante.
-STAFF_HIRED,Hired. On the way.,Contratado. A caminho.
+STAFF_HIRED,Hired. On base now.,Contratado. Já está na base.
 STAFF_DISMISSED,Dismissed.,Dispensado.
 STAFF_NO_ROOM,No room has a free slot for this role.,Nenhuma sala tem vaga para esta função.
 STAFF_SLOTS,Staff {used}/{slots},Equipe {used}/{slots}
