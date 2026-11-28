@@ -8,7 +8,7 @@ extends RefCounted
 ## later; closing it before fails the Signal.
 ## On arrival each member rolls to have survived (SurvivalRules): the deceased leave the
 ## roster (Confidence -3 each), the rest come home; if nobody survived there is no answer and
-## the team is lost, as when the window runs out (all four leave, Confidence -10). Lost
+## the team is lost, as when the window runs out (the whole team leaves, Confidence -10). Lost
 ## people go through ExpeditionUnlock.lose_person (lent soldiers are replaced). Call only
 ## from SimSystem.tick(). Events: team_distress(world id), team_overdue(world id),
 ## rescue_signal_failed(world id),
@@ -84,7 +84,7 @@ static func is_open_to_team(state: GameState) -> bool:
 	)
 
 
-## Loses the whole team of [param state] for [param reason]: all four leave the roster,
+## Loses the whole team of [param state] for [param reason]: the whole team leaves the roster,
 ## Confidence -10, team_lost is posted and the plan clears.
 static func lose_team(state: GameState, reason: StringName) -> void:
 	var plan: ExpeditionState = state.expedition

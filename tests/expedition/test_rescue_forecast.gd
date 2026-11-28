@@ -17,9 +17,7 @@ var _bank: StringName
 
 func before_test() -> void:
 	_state = Fixture.state()
-	_state.expedition.set_plan(
-		ExpeditionState.Objective.SURVEY, Fixture.WORLD_ID, &"", Fixture.team(_state)
-	)
+	Fixture.set_trip(_state, ExpeditionState.Purpose.SCIENTIFIC, Fixture.WORLD_ID)
 	_state.expedition.mode = ExpeditionState.Mode.MISSING
 	_state.expedition.departed_tick = 0
 	_state.expedition.missed_tick = _state.clock.tick

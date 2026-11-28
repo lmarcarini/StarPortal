@@ -16,8 +16,8 @@ class Debrief:
 	var outcome: Outcome = Outcome.SUCCESS
 	## The world.
 	var world_id: StringName = &""
-	## The objective (ExpeditionState.Objective).
-	var objective: int = 0
+	## The purpose (ExpeditionState.Purpose).
+	var purpose: int = 0
 	## Members still on the roster, by name.
 	var people: Array[PersonState] = []
 	## Finding icons (HardwareIcons ids).
@@ -33,11 +33,11 @@ class Debrief:
 
 
 ## The debrief of a return to [param world] in [param state] from the team_debrief event's
-## [param summary] ({objective, success, early, team names}).
+## [param summary] ({purpose, success, early, team names}).
 static func of_return(state: GameState, world: StringName, summary: Dictionary) -> Debrief:
 	var d: Debrief = Debrief.new()
 	d.world_id = world
-	d.objective = type_convert(summary.get("objective", 0), TYPE_INT)
+	d.purpose = type_convert(summary.get("purpose", 0), TYPE_INT)
 	if summary.get("early", false) == true:
 		d.outcome = Outcome.EARLY
 	else:
@@ -61,13 +61,12 @@ static func of_return(state: GameState, world: StringName, summary: Dictionary) 
 
 
 ## The debrief of the Log's return entry [param entry] (reopened later): outcome, world,
-## objective and team from the entry; findings as the world stands now.
+## purpose and team from the entry; findings as the world stands now.
 static func of_log(state: GameState, entry: LogEntry) -> Debrief:
 	var team: String = str(entry.args.get("team", ""))
 	var names: Array = Array(team.split(", ", false))
 	var summary: Dictionary = {
-		"objective":
-		maxi(0, ExpeditionState.OBJECTIVE_NAMES.find(str(entry.args.get("objective", "")))),
+		"purpose": PurposeRules.from_name(str(entry.args.get("purpose", ""))),
 		"success": entry.args.get("success", false) == true,
 		"team": names,
 	}

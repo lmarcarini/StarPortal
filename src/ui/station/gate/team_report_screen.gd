@@ -25,7 +25,10 @@ const _OUTCOME_KEYS: Array[String] = [
 	"STATION_DEBRIEF_LOST"
 ]
 const _OUTCOME_ICONS: Array[StringName] = [&"surveyed", &"threat", &"clock", &"team", &"close"]
-const _MISSION_ICONS: Array[StringName] = [&"probed", &"surveyed", &"canister"]
+## Icon of each purpose (ExpeditionState.Purpose); M9-05 and M9-07 give each its own look.
+const _MISSION_ICONS: Array[StringName] = [
+	&"probed", &"threat", &"surveyed", &"canister", &"list", &"hail"
+]
 
 var _simulation: Simulation = null
 var _debrief: DebriefRules.Debrief = null
@@ -170,7 +173,7 @@ func _world_row(state: GameState) -> HBoxContainer:
 	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	name_label.text = AddressBookText.name_of_world(_debrief.world_id, state)
 	row.add_child(name_label)
-	var mission: int = clampi(_debrief.objective, 0, _MISSION_ICONS.size() - 1)
+	var mission: int = clampi(_debrief.purpose, 0, _MISSION_ICONS.size() - 1)
 	row.add_child(_icon(_MISSION_ICONS[mission], ""))
 	if _debrief.days > 0:
 		row.add_child(_icon(&"clock", str(_debrief.days)))

@@ -1,5 +1,5 @@
 {
-	"format_version": 30,
+	"format_version": 31,
 	"game_version": "0.0.0",
 	"saved_at_unix": 1794842951,
 	"state": {
@@ -901,22 +901,28 @@
 			"documents": [],
 			"heard_days": 0,
 			"heard_tick": -1,
-			"last_plans": {},
+			"leader_id": "",
+			"member_ids": [],
 			"missed_tick": -1,
 			"mode": "idle",
-			"objective": "none",
 			"order": {
 				"address": null,
 				"phase": "none",
+				"pick": {
+					"leader_id": "",
+					"long_stay": false,
+					"member_ids": [],
+					"target_id": ""
+				},
 				"phase_tick": -1,
 				"reason": "",
 				"world_id": ""
 			},
 			"overdue": false,
+			"purpose": "none",
 			"recalled": false,
 			"signal_tick": -1,
 			"target_id": "",
-			"team": {},
 			"world_id": ""
 		},
 		"factions": {

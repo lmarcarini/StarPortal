@@ -4,26 +4,26 @@ extends RefCounted
 ## Bible: docs/content/m3-beyond-the-ring.md section 9 (saves)
 
 
-## Errors for saved expedition [param data], empty when valid: a known mode and objective;
-## while idle nothing else set; while planned or away an objective, a world, a target exactly
-## for a Recover and a team of four distinct person ids in the four slots; "departed_tick" a
-## tick exactly while away, else -1; "day_results" fewer than the objective's days and only
+## Errors for saved expedition [param data], empty when valid: a known mode and purpose;
+## while idle nothing else set; while away or missing a purpose, a world, a target only for a
+## Salvage, a leader and 0 to 4 other distinct person ids; "departed_tick" a
+## tick exactly while away, else -1; "day_results" fewer than the purpose's days and only
 ## while away or missing ("missed" only as the last, exactly while missing); "recalled" a bool,
 ## true only while away; "missed_tick" a tick exactly while missing, "signal_tick" -1 or a tick
 ## from it, only while missing; "documents" objects with a world id, a kind, a target id and a tick.
 static func errors(data: Dictionary) -> Array[String]:
 	var mode: int = ExpeditionState.MODE_NAMES.find(data.get("mode"))
-	var objective: int = ExpeditionState.OBJECTIVE_NAMES.find(data.get("objective"))
+	var purpose: int = ExpeditionState.PURPOSE_NAMES.find(data.get("purpose"))
 	if not data.get("mode") is String or mode < 0:
 		return ["'mode' is not one of %s" % str(ExpeditionState.MODE_NAMES)]
-	if not data.get("objective") is String or objective < 0:
-		return ["'objective' is not one of %s" % str(ExpeditionState.OBJECTIVE_NAMES)]
+	if not data.get("purpose") is String or purpose < 0:
+		return ["'purpose' is not one of %s" % str(ExpeditionState.PURPOSE_NAMES)]
 	var found: Array[String] = []
-	for key: String in ["world_id", "target_id"]:
+	for key: String in ["world_id", "target_id", "leader_id"]:
 		if not data.get(key) is String:
 			found.append("'%s' is not a string" % key)
-	if not data.get("team") is Dictionary:
-		found.append("'team' is not an object")
+	if not data.get("member_ids") is Array:
+		found.append("'member_ids' is not an array")
 	if not data.get("day_results") is Array:
 		found.append("'day_results' is not an array")
 	for key: String in ["departed_tick", "missed_tick", "signal_tick"]:
@@ -35,10 +35,10 @@ static func errors(data: Dictionary) -> Array[String]:
 		return found
 	found.append_array(_document_errors(data.get("documents")))
 	if mode == ExpeditionState.Mode.IDLE:
-		found.append_array(_idle_errors(data, objective))
+		found.append_array(_idle_errors(data, purpose))
 	else:
-		found.append_array(_plan_errors(data, objective))
-		found.append_array(_trip_errors(data, mode, objective))
+		found.append_array(_team_errors(data, purpose))
+		found.append_array(_trip_errors(data, mode, purpose))
 	return found
 
 
@@ -52,42 +52,45 @@ static func document_from(data: Dictionary) -> Dictionary:
 	}
 
 
-static func _idle_errors(data: Dictionary, objective: int) -> Array[String]:
-	var team: Dictionary = data["team"]
+static func _idle_errors(data: Dictionary, purpose: int) -> Array[String]:
+	var others: Array = data["member_ids"]
 	var results: Array = data["day_results"]
 	var is_clear: bool = (
-		objective == ExpeditionState.Objective.NONE
+		purpose == ExpeditionState.Purpose.NONE
 		and str(data["world_id"]).is_empty()
 		and str(data["target_id"]).is_empty()
-		and team.is_empty()
+		and str(data["leader_id"]).is_empty()
+		and others.is_empty()
 		and results.is_empty()
 		and _is_unset(data["departed_tick"])
 		and _rescue_unset(data)
 	)
-	return [] if is_clear else ["an idle expedition has a plan or a trip set"]
+	return [] if is_clear else ["an idle expedition has a team or a trip set"]
 
 
-static func _plan_errors(data: Dictionary, objective: int) -> Array[String]:
+static func _team_errors(data: Dictionary, purpose: int) -> Array[String]:
 	var found: Array[String] = []
-	if objective == ExpeditionState.Objective.NONE:
-		found.append("a plan has no objective")
+	if purpose == ExpeditionState.Purpose.NONE:
+		found.append("a trip has no purpose")
 	if str(data["world_id"]).is_empty():
-		found.append("a plan has no world")
-	var needs_target: bool = objective == ExpeditionState.Objective.RECOVER
-	if str(data["target_id"]).is_empty() == needs_target:
-		found.append("a plan has a target exactly when it is a Recover")
-	var team: Dictionary = data["team"]
-	var ids: Array[String] = []
-	for slot: String in ExpeditionState.SLOTS:
-		var person: Variant = team.get(slot)
+		found.append("a trip has no world")
+	var is_salvage: bool = purpose == ExpeditionState.Purpose.SALVAGE
+	if not is_salvage and not str(data["target_id"]).is_empty():
+		found.append("only a Salvage has a target")
+	var leader: String = str(data["leader_id"])
+	if leader.is_empty():
+		found.append("a trip has no leader")
+	var others: Array = data["member_ids"]
+	var ids: Array[String] = [leader]
+	for person: Variant in others:
 		if person is String and not str(person).is_empty() and not ids.has(str(person)):
 			ids.append(str(person))
-	if team.size() != ExpeditionState.SLOTS.size() or ids.size() != team.size():
-		found.append("'team' is not four distinct person ids in %s" % str(ExpeditionState.SLOTS))
+	if others.size() >= ExpeditionState.MAX_TEAM or ids.size() != others.size() + 1:
+		found.append("'member_ids' is not 0 to 4 distinct person ids other than the leader")
 	return found
 
 
-static func _trip_errors(data: Dictionary, mode: int, objective: int) -> Array[String]:
+static func _trip_errors(data: Dictionary, mode: int, purpose: int) -> Array[String]:
 	var results: Array = data["day_results"]
 	var is_missing: bool = mode == ExpeditionState.Mode.MISSING
 	var is_away: bool = mode == ExpeditionState.Mode.AWAY or is_missing
@@ -98,7 +101,8 @@ static func _trip_errors(data: Dictionary, mode: int, objective: int) -> Array[S
 		return found + ["'day_results' is not an array of results"]
 	if not results.all(func(result: String) -> bool: return result in ExpeditionState.DAY_RESULTS):
 		found.append("'day_results' is not an array of %s" % str(ExpeditionState.DAY_RESULTS))
-	var limit: int = ExpeditionState.OBJECTIVE_DAYS[objective] if is_away else 1
+	var stay: bool = data.get("long_stay", false) == true
+	var limit: int = PurposeRules.days(purpose, stay) if is_away else 1
 	if results.size() >= limit + (1 if is_missing else 0):
 		found.append("'day_results' has more field days than the trip")
 	var missed_at: int = results.find(ExpeditionState.DAY_MISSED)

@@ -1,103 +1,117 @@
 class_name ExpeditionRules
 extends RefCounted
-## Pure rules of planning and sending a team (docs/content/m3-beyond-the-ring.md section 4):
-## who may fill each slot, what each objective needs, and the 10-minute margin of open time a
-## departure needs on the wormhole's charge and on its time limit. No side effects.
-## Bible: docs/content/m3-beyond-the-ring.md section 4 (The team, Objectives, Departure)
+## Pure rules of sending a team (M9, docs/content/m9-expeditions-first.md section 2): any open
+## outgoing wormhole with no team out takes a team of 1 to 4 people of any roles, led by its
+## first; the 10-minute margin of open time a departure needs on the wormhole's charge and on
+## its time limit (m3-beyond-the-ring.md section 4, Departure). No side effects.
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
 
 ## Refusals.
 const LOCKED: StringName = &"expeditions_locked"
 const BUSY: StringName = &"expedition_away"
-const UNKNOWN_OBJECTIVE: StringName = &"unknown_objective"
-const NOT_PROBED: StringName = &"world_not_probed"
 const NOT_RECOVERABLE: StringName = &"target_not_recoverable"
-const TEAM_INCOMPLETE: StringName = &"team_incomplete"
+const NO_LEADER: StringName = &"no_leader"
+const TEAM_TOO_LARGE: StringName = &"team_too_large"
 const DUPLICATE_MEMBER: StringName = &"duplicate_member"
-const WRONG_ROLE: StringName = &"wrong_role"
 const MEMBER_INJURED: StringName = &"member_injured"
-const NO_PLAN: StringName = &"no_plan"
 const NO_WORMHOLE: StringName = &"no_wormhole"
-const WRONG_WORLD: StringName = &"wrong_world"
+const INCOMING_LOCK: StringName = &"incoming_lock"
 const NOT_ENOUGH_TIME: StringName = &"not_enough_open_time"
+const NO_ONE_FREE: StringName = &"no_one_free"
 ## Translation key of the reason shown when the wormhole has too little open time left:
 ## "Not enough open time to send a team (10 minutes needed)."
 const NOT_ENOUGH_TIME_TEXT: String = "EXPEDITION_NOT_ENOUGH_TIME"
 ## Minutes (ticks) of open time a departure needs.
 const MARGIN_TICKS: int = 10
-## Roles each slot takes; an empty list takes anyone.
-static var slot_roles: Dictionary[String, Array] = {
-	"leader": [],
-	"scientist": [StartingStaff.SCIENTIST],
-	"soldier": [StartingStaff.SOLDIER],
-	"specialist":
-	[StartingStaff.MEDIC, StartingStaff.ENGINEER, StartingStaff.ANALYST, StartingStaff.SCIENTIST],
-}
 
 
-## Why [param plan]'s objective, world and target with [param team] (slot -> person id)
-## cannot be planned in [param state], or &"": Expeditions unlocked, no team away.
-static func plan_error(state: GameState, plan: ExpeditionState, team: Dictionary) -> StringName:
+## Why no team can go through the gate of [param state] now, whoever is picked, or &"":
+## Expeditions unlocked, no team out, an outgoing wormhole (not an answered incoming one) and
+## MARGIN_TICKS of open time left, and someone free to go.
+static func gate_error(state: GameState) -> StringName:
 	if not ExpeditionUnlock.is_unlocked(state):
 		return LOCKED
 	if state.expedition.is_out():
 		return BUSY
-	var error: StringName = objective_error(state, plan)
-	if not error.is_empty():
-		return error
-	return team_error(state, team)
-
-
-## Why the objective of [param plan] cannot be done now in [param state], or &"".
-static func objective_error(state: GameState, plan: ExpeditionState) -> StringName:
-	match plan.objective:
-		ExpeditionState.Objective.SURVEY:
-			if not state.worlds.has_reached(plan.world_id, WorldsState.WorldStatus.LOCKED):
-				return NOT_PROBED
-		ExpeditionState.Objective.RECOVER:
-			if not state.worlds.targets.is_recoverable(plan.world_id, plan.target_id):
-				return NOT_RECOVERABLE
-		_:
-			return UNKNOWN_OBJECTIVE
-	return &""
-
-
-## Why [param team] (slot -> person id) cannot go in [param state], or &"": every slot filled
-## by a different person, on base, well, of a role the slot takes.
-static func team_error(state: GameState, team: Dictionary) -> StringName:
-	var seen: Array[StringName] = []
-	for slot: String in ExpeditionState.SLOTS:
-		var person_id := StringName(str(team.get(slot, "")))
-		if person_id.is_empty():
-			return TEAM_INCOMPLETE
-		if person_id in seen:
-			return DUPLICATE_MEMBER
-		seen.append(person_id)
-		var person: PersonState = state.staff.find_person(person_id)
-		if person == null:
-			return StaffRules.UNKNOWN_PERSON
-		if not person.is_on_base(state.clock.tick):
-			return StaffRules.NOT_ON_BASE
-		if person.is_injured():
-			return MEMBER_INJURED
-		var roles: Array = slot_roles[slot]
-		if not roles.is_empty() and not person.role in roles:
-			return WRONG_ROLE
-	return &""
-
-
-## Why the planned team cannot go through now in [param state], or &"": a plan ready, the
-## wormhole open to its world with MARGIN_TICKS of open time left, and the plan still valid.
-static func send_error(state: GameState) -> StringName:
-	var plan: ExpeditionState = state.expedition
-	if plan.mode != ExpeditionState.Mode.PLANNED:
-		return NO_PLAN
 	if state.gate.mode != GateState.RingMode.LOCKED:
 		return NO_WORMHOLE
-	if state.gate.connected_world_id != plan.world_id:
-		return WRONG_WORLD
+	if state.gate.is_incoming_lock():
+		return INCOMING_LOCK
 	if open_ticks_left(state) < MARGIN_TICKS:
 		return NOT_ENOUGH_TIME
-	return plan_error(state, plan, plan.team)
+	if free_people(state).is_empty():
+		return NO_ONE_FREE
+	return &""
+
+
+## Why [param pick] cannot go as a team in [param state], or &"": a leader, at most
+## OfficePerks.team_size() people (four, five with Expedition training), nobody twice, everyone
+## known, on base and not injured. Roles do not matter.
+static func team_error(state: GameState, pick: TeamPick) -> StringName:
+	if pick == null or pick.leader_id.is_empty():
+		return NO_LEADER
+	var ids: Array[StringName] = pick.ids()
+	if ids.size() > OfficePerks.team_size(state):
+		return TEAM_TOO_LARGE
+	var seen: Array[StringName] = []
+	for person_id: StringName in ids:
+		if person_id.is_empty() or person_id in seen:
+			return DUPLICATE_MEMBER
+		seen.append(person_id)
+		var error: StringName = person_error(state, person_id)
+		if not error.is_empty():
+			return error
+	return &""
+
+
+## Why [param person_id] cannot go in [param state], or &"": known, on base, not injured.
+static func person_error(state: GameState, person_id: StringName) -> StringName:
+	var person: PersonState = state.staff.find_person(person_id)
+	if person == null:
+		return StaffRules.UNKNOWN_PERSON
+	if not person.is_on_base(state.clock.tick):
+		return StaffRules.NOT_ON_BASE
+	if person.is_injured():
+		return MEMBER_INJURED
+	return &""
+
+
+## True when [param person] could join a team in [param state] (person_error() is &"").
+static func is_free(state: GameState, person: PersonState) -> bool:
+	return person != null and person_error(state, person.id).is_empty()
+
+
+## The people who could join a team in [param state], in roster order.
+static func free_people(state: GameState) -> Array[PersonState]:
+	var found: Array[PersonState] = []
+	for person: PersonState in state.staff.people:
+		if is_free(state, person):
+			found.append(person)
+	return found
+
+
+## Why [param pick] cannot go through the open wormhole of [param state] now, or &"": the gate
+## rules, the team rules, and a Salvage target that is recoverable on the world
+## (a Salvage with no target searches).
+static func send_error(state: GameState, pick: TeamPick) -> StringName:
+	var error: StringName = gate_error(state)
+	if not error.is_empty():
+		return error
+	error = team_error(state, pick)
+	if not error.is_empty():
+		return error
+	return target_error(state, state.gate.connected_world_id, pick)
+
+
+## Why the Salvage target of [param pick] on [param world] is refused in [param state], or &"".
+static func target_error(state: GameState, world: StringName, pick: TeamPick) -> StringName:
+	if pick.target_id.is_empty():
+		return &""
+	if PurposeRules.of_pick(state, pick) != ExpeditionState.Purpose.SALVAGE:
+		return &""
+	if not state.worlds.targets.is_recoverable(world, pick.target_id):
+		return NOT_RECOVERABLE
+	return &""
 
 
 ## Ticks the open wormhole could still stay open in [param state]: the lesser of its time
@@ -113,10 +127,11 @@ static func open_ticks_left(state: GameState) -> int:
 	return mini(by_time, by_charge)
 
 
-## True when a Survey of [param plan] in [param state] would go in blind (M4c-22): the world
-## is Locked but was never Probed. Never with Survival training (O11).
+## True when a Scientific trip of [param plan] in [param state] would go in blind (M4c-22): the
+## world is Locked but was never Probed. Never with Survival training (O11). (M9-03 widens it to
+## every purpose but Military.)
 static func is_blind(state: GameState, plan: ExpeditionState) -> bool:
-	if plan.objective != ExpeditionState.Objective.SURVEY:
+	if plan.purpose != ExpeditionState.Purpose.SCIENTIFIC:
 		return false
 	if ResearchPerks.has(state, OfficePerks.SURVIVAL_TRAINING):
 		return false

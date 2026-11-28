@@ -1,10 +1,10 @@
 class_name MissionOrderSystem
 extends SimSystem
-## Runs a mission order each tick, after GateSystem (M4.9-12): WAIT_CHARGE dials once the
-## charge is there; DIALLING waits for the lock (a failed dial fails the order); SENDING sends
-## the team; CLOSING closes the wormhole a few ticks later, once the team is through. A refusal
-## mid-order stops it (mission_order_failed with the reason). The slow reasons are those of a
-## manual dial; the gate is never operated by an order, so they end with the dial.
+## Runs a mission order each tick, after GateSystem (M4.9-12): WAIT_CHARGE dials once the charge is
+## there; DIALLING waits for the lock (a failed dial fails the order); SENDING sends the team picked
+## with the order; CLOSING closes the wormhole a few ticks later, once the team is through. A
+## refusal mid-order stops it (mission_order_failed with the reason). The slow reasons are those of
+## a manual dial; the gate is never operated by an order, so they end with the dial.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, A mission order)
 
 
@@ -70,7 +70,7 @@ static func _after_dial(state: GameState) -> void:
 
 
 static func _send(state: GameState) -> void:
-	var send: SendTeamCommand = SendTeamCommand.new()
+	var send: SendTeamCommand = SendTeamCommand.create(state.expedition.order.pick)
 	var check: CommandResult = send.validate(state)
 	if not check.is_ok:
 		_close_wormhole(state)

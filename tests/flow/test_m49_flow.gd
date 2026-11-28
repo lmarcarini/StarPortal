@@ -112,6 +112,7 @@ func _dial_and_send(world: StringName) -> void:
 	_view.get_rail().press(&"team")
 	var sheet: MissionSheet = _view.get_mission_sheet()
 	assert_bool(sheet.visible).is_true()
+	_pick_a_team(sheet)
 	assert_str(String(sheet.reason())).is_empty()
 	sheet.go()
 	assert_int(_state().expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
@@ -145,11 +146,23 @@ func _order_a_mission(world: StringName) -> void:
 	card.order_requested.emit(card)
 	var sheet: MissionSheet = _view.get_mission_sheet()
 	assert_bool(sheet.visible).is_true()
+	_pick_a_team(sheet)
 	_until(func() -> bool: return sheet.reason() == &"")
 	sheet.go()
 	assert_bool(sheet.visible).is_false()
 	_until(func() -> bool: return _state().expedition.mode == ExpeditionState.Mode.AWAY)
 	_until(_idle)
+
+
+## Picks a scientist to lead (a Scientific trip) and up to three other free people (M9).
+func _pick_a_team(sheet: MissionSheet) -> void:
+	var free: Array[PersonState] = ExpeditionRules.free_people(_state())
+	free.sort_custom(
+		func(a: PersonState, b: PersonState) -> bool:
+			return a.role == StartingStaff.SCIENTIST and b.role != StartingStaff.SCIENTIST
+	)
+	for person: PersonState in free.slice(0, 4):
+		sheet.pick(person.id)
 
 
 ## + NEW ADDRESS, the glyphs of LINTEL's answer, the centre key: the Ring dials.

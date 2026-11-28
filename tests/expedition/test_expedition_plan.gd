@@ -1,8 +1,9 @@
-## Tests for planning and sending a team (PlanExpeditionCommand, SendTeamCommand,
-## ExpeditionRules): any role leads, each slot takes its roles, Survey needs a Probed world and
-## Recover a recoverable target; Send needs the wormhole open to the world with 10 minutes left
-## on its time limit and on its charge, and gives a clear reason otherwise.
-## Bible: docs/content/m3-beyond-the-ring.md section 4 (The team, Objectives, Departure)
+## Tests for sending a team (M9-02: SendTeamCommand, TeamPick, ExpeditionRules, PurposeRules):
+## a team of 1 to 4 people of any roles goes straight through an open outgoing wormhole with no
+## plan; only a leader is required; the leader's role sets the purpose; the send needs no team
+## out, an outgoing wormhole (not an answered incoming one) and 10 minutes left on its time
+## limit and on its charge, and gives a clear reason otherwise.
+## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 4
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -21,97 +22,148 @@ func _error(command: Command) -> String:
 	return String(command.validate(_state).error_code)
 
 
+func _pick_of(role: StringName, extra: int = 0) -> TeamPick:
+	var pick: TeamPick = Fixture.team(_state, role)
+	pick.member_ids = pick.member_ids.slice(0, extra)
+	return pick
+
+
 func test_locked_before_the_unlock() -> void:
+	ProbeFixture.open(_simulation)
 	_state.flags.erase(ExpeditionUnlock.FLAG)
 	assert_str(_error(Fixture.survey(_state))).is_equal("expeditions_locked")
 
 
-func test_any_role_can_lead() -> void:
-	for role: StringName in [StartingStaff.ANALYST, StartingStaff.SOLDIER, StartingStaff.ENGINEER]:
-		var team: Dictionary = Fixture.team(_state)
-		var taken: Array = team.values()
-		var leader: PersonState = Fixture.person_of(_state, role, taken)
-		if leader == null:
-			continue
-		team["leader"] = leader.id
-		var command := PlanExpeditionCommand.create(
-			ExpeditionState.Objective.SURVEY, Fixture.WORLD_ID, &"", team
-		)
-		assert_str(_error(command)).is_empty()
+func test_teams_of_one_to_four_of_any_roles_go_with_no_plan() -> void:
+	for size: int in [1, 2, 3, 4]:
+		before_test()
+		ProbeFixture.open(_simulation)
+		var pick: TeamPick = _pick_of(StartingStaff.ANALYST, size - 1)
+		assert_int(pick.ids().size()).is_equal(size)
+		assert_bool(_simulation.submit(SendTeamCommand.create(pick)).is_ok).is_true()
+		var trip: ExpeditionState = _state.expedition
+		assert_int(trip.mode).is_equal(ExpeditionState.Mode.AWAY)
+		assert_array(trip.member_ids()).is_equal(pick.ids())
+		assert_str(String(trip.leader_id)).is_equal(String(pick.leader_id))
+		assert_str(String(trip.world_id)).is_equal(String(Fixture.WORLD_ID))
 
 
-func test_slots_take_their_roles() -> void:
-	var team: Dictionary = Fixture.team(_state)
-	team["soldier"] = Fixture.person_of(_state, StartingStaff.ANALYST).id
-	var command := PlanExpeditionCommand.create(
-		ExpeditionState.Objective.SURVEY, Fixture.WORLD_ID, &"", team
+func test_the_leader_sets_the_purpose() -> void:
+	var expected: Dictionary[StringName, ExpeditionState.Purpose] = {
+		StartingStaff.SOLDIER: ExpeditionState.Purpose.MILITARY,
+		StartingStaff.SCIENTIST: ExpeditionState.Purpose.SCIENTIFIC,
+		StartingStaff.ENGINEER: ExpeditionState.Purpose.SALVAGE,
+		StartingStaff.ANALYST: ExpeditionState.Purpose.ARCHAEOLOGICAL,
+		StartingStaff.MEDIC: ExpeditionState.Purpose.CONTACT,
+	}
+	for role: StringName in expected:
+		assert_int(PurposeRules.of_role(role)).is_equal(expected[role])
+	ProbeFixture.open(_simulation)
+	assert_bool(
+		_simulation.submit(SendTeamCommand.create(_pick_of(StartingStaff.SOLDIER, 1))).is_ok
 	)
-	assert_str(_error(command)).is_equal("wrong_role")
-	team = Fixture.team(_state)
-	team["specialist"] = team["scientist"]
-	command.team = team
-	assert_str(_error(command)).is_equal("duplicate_member")
-	team.erase("leader")
-	command.team = team
-	assert_str(_error(command)).is_equal("team_incomplete")
+	assert_int(_state.expedition.purpose).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(_state.expedition.days()).is_equal(1)
+
+
+func test_same_team_with_another_leader_has_another_purpose() -> void:
+	var pick: TeamPick = Fixture.team(_state, StartingStaff.SCIENTIST)
+	var engineer: StringName = pick.member_ids[0]
+	assert_int(PurposeRules.of_pick(_state, pick)).is_equal(ExpeditionState.Purpose.SCIENTIFIC)
+	var others: Array[StringName] = [pick.leader_id]
+	others.append_array(pick.member_ids.slice(1))
+	var swapped: TeamPick = TeamPick.create(engineer, others)
+	assert_int(PurposeRules.of_pick(_state, swapped)).is_equal(ExpeditionState.Purpose.SALVAGE)
+
+
+func test_team_rules() -> void:
+	ProbeFixture.open(_simulation)
+	var pick: TeamPick = Fixture.team(_state)
+	var none: TeamPick = TeamPick.create(&"", pick.member_ids)
+	assert_str(_error(SendTeamCommand.create(none))).is_equal("no_leader")
+	var twice: TeamPick = TeamPick.create(pick.leader_id, [pick.leader_id])
+	assert_str(_error(SendTeamCommand.create(twice))).is_equal("duplicate_member")
+	var five: TeamPick = pick.duplicate()
+	five.member_ids.append(Fixture.person_of(_state, StartingStaff.ANALYST).id)
+	assert_str(_error(SendTeamCommand.create(five))).is_equal("team_too_large")
+	var stranger: TeamPick = TeamPick.create(&"nobody")
+	assert_str(_error(SendTeamCommand.create(stranger))).is_equal("unknown_person")
+
+
+func test_expedition_training_allows_five() -> void:
+	ProbeFixture.open(_simulation)
+	var five: TeamPick = Fixture.team(_state)
+	five.member_ids.append(Fixture.person_of(_state, StartingStaff.ANALYST).id)
+	assert_str(_error(SendTeamCommand.create(five))).is_equal("team_too_large")
+	_state.flags[OfficePerks.TEAMS_OF_FIVE] = true
+	assert_str(_error(SendTeamCommand.create(five))).is_empty()
 
 
 func test_injured_member_refused() -> void:
-	var command: PlanExpeditionCommand = Fixture.survey(_state)
-	var soldier_id: StringName = command.team["soldier"]
-	InjuryRules.injure(_state.staff.find_person(soldier_id), PersonState.Injury.LIGHT)
+	ProbeFixture.open(_simulation)
+	var command: SendTeamCommand = Fixture.survey(_state)
+	var member: StringName = command.pick.member_ids[1]
+	InjuryRules.injure(_state.staff.find_person(member), PersonState.Injury.LIGHT)
 	assert_str(_error(command)).is_equal("member_injured")
 
 
-func test_objectives_need_their_world_state() -> void:
-	_state.worlds.statuses.erase(Fixture.WORLD_ID)
-	assert_str(_error(Fixture.survey(_state))).is_equal("world_not_probed")
-	_state.worlds.statuses[Fixture.WORLD_ID] = WorldsState.WorldStatus.LOCKED
+func test_salvage_target_must_be_recoverable_or_empty() -> void:
+	ProbeFixture.open(_simulation)
+	_state.worlds.targets.by_world.clear()
 	assert_str(_error(Fixture.recover(_state))).is_equal("target_not_recoverable")
+	var search: SendTeamCommand = SendTeamCommand.create(
+		Fixture.team(_state, StartingStaff.ENGINEER)
+	)
+	assert_str(_error(search)).is_empty()
 	WorldProgress.raise_target(
 		_state, Fixture.WORLD_ID, Fixture.ANCHOR_ID, TargetStates.State.RECOVERABLE
 	)
 	assert_str(_error(Fixture.recover(_state))).is_empty()
 
 
-func test_plan_sets_the_plan_and_round_trips() -> void:
-	var command: PlanExpeditionCommand = Fixture.survey(_state)
-	assert_bool(_simulation.submit(command).is_ok).is_true()
-	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.PLANNED)
-	assert_int(_state.expedition.member_ids().size()).is_equal(4)
+func test_send_needs_an_open_outgoing_wormhole() -> void:
+	assert_str(_error(Fixture.survey(_state))).is_equal("no_wormhole")
+	_state.gate.incoming_faction = TeamContactRules.TEAM_CALLER
+	_state.gate.incoming_until_tick = _state.clock.tick + 60
+	RingControl.answer_incoming(_state.gate, Fixture.WORLD_ID, _state.clock.tick)
+	assert_str(_error(Fixture.survey(_state))).is_equal("incoming_lock")
+	RingControl.close(_state.gate)
+	_state.gate.clear_incoming()
+	ProbeFixture.open(_simulation)
+	assert_str(_error(Fixture.survey(_state))).is_empty()
+
+
+func test_send_refused_with_a_team_out_or_missing() -> void:
+	ProbeFixture.open(_simulation)
+	assert_bool(_simulation.submit(Fixture.survey(_state)).is_ok).is_true()
+	var other: TeamPick = TeamPick.create(Fixture.person_of(_state, StartingStaff.ANALYST).id)
+	assert_str(_error(SendTeamCommand.create(other))).is_equal("expedition_away")
+	_state.expedition.mode = ExpeditionState.Mode.MISSING
+	assert_str(_error(SendTeamCommand.create(other))).is_equal("expedition_away")
+
+
+func test_command_round_trips() -> void:
+	var command: SendTeamCommand = Fixture.recover(_state)
 	var data: Dictionary = JSON.parse_string(JSON.stringify(command.to_dict()))
 	var rebuilt: Result = CommandFactory.from_dict(data)
 	assert_bool(rebuilt.is_ok).is_true()
-	var again: PlanExpeditionCommand = rebuilt.value
+	var again: SendTeamCommand = rebuilt.value
 	assert_dict(again.to_dict()).is_equal(command.to_dict())
-	assert_bool(CommandFactory.from_dict({"type": "send_team"}).is_ok).is_true()
-
-
-func test_send_needs_plan_and_open_wormhole_to_the_world() -> void:
-	assert_str(_error(SendTeamCommand.new())).is_equal("no_plan")
-	_simulation.submit(Fixture.survey(_state))
-	assert_str(_error(SendTeamCommand.new())).is_equal("no_wormhole")
-	ProbeFixture.open(_simulation)
-	_state.gate.connected_world_id = &"elsewhere"
-	assert_str(_error(SendTeamCommand.new())).is_equal("wrong_world")
-	_state.gate.connected_world_id = Fixture.WORLD_ID
-	assert_str(_error(SendTeamCommand.new())).is_empty()
+	assert_bool(CommandFactory.from_dict({"type": "send_team"}).is_ok).is_false()
 
 
 func test_send_refused_near_the_time_limit() -> void:
-	_simulation.submit(Fixture.survey(_state))
 	ProbeFixture.open(_simulation)
 	var limit: int = _state.balance.max_open_ticks
 	_state.gate.lock_started_tick = _state.clock.tick - (limit - 10)
-	assert_str(_error(SendTeamCommand.new())).is_empty()
+	assert_str(_error(Fixture.survey(_state))).is_empty()
 	_state.gate.lock_started_tick -= 1
-	var result: CommandResult = SendTeamCommand.new().validate(_state)
+	var result: CommandResult = Fixture.survey(_state).validate(_state)
 	assert_str(String(result.error_code)).is_equal("not_enough_open_time")
 	assert_str(result.detail).is_equal("EXPEDITION_NOT_ENOUGH_TIME")
 
 
 func test_send_refused_on_low_charge() -> void:
-	_simulation.submit(Fixture.survey(_state))
 	ProbeFixture.open(_simulation)
 	for bank_id: StringName in _state.power.charge_rates:
 		_state.power.charge_rates[bank_id] = 0
@@ -119,6 +171,6 @@ func test_send_refused_on_low_charge() -> void:
 	assert_float(net).is_less(0.0)
 	_state.power.stored_mwh = -net / 60.0 * 10.0 + 0.001
 	assert_int(ExpeditionRules.open_ticks_left(_state)).is_equal(10)
-	assert_str(_error(SendTeamCommand.new())).is_empty()
+	assert_str(_error(Fixture.survey(_state))).is_empty()
 	_state.power.stored_mwh = -net / 60.0 * 9.5
-	assert_str(_error(SendTeamCommand.new())).is_equal("not_enough_open_time")
+	assert_str(_error(Fixture.survey(_state))).is_equal("not_enough_open_time")

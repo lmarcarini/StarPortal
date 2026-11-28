@@ -26,16 +26,18 @@ static func simulation(game: GameState, missed_day: int = -1) -> Simulation:
 	return Simulation.new(game, systems)
 
 
-## Plans a Survey of the open world, opens the wormhole and sends the team.
-static func send(simulation: Simulation) -> void:
-	simulation.submit(Fixture.survey(simulation.state))
+## Opens the wormhole and sends a Scientific team of [param size] (1 to 4) to the open world.
+static func send(simulation: Simulation, size: int = 4) -> void:
 	ProbeFixture.open(simulation)
-	simulation.submit(SendTeamCommand.new())
+	var pick: TeamPick = Fixture.team(simulation.state)
+	pick.member_ids = pick.member_ids.slice(0, size - 1)
+	simulation.submit(SendTeamCommand.create(pick))
 
 
-## Sends a Survey and runs to its first check-in, missed by [param simulation].
-static func send_and_miss(simulation: Simulation) -> void:
-	send(simulation)
+## Sends a Scientific team of [param size] and runs to its first check-in, missed by
+## [param simulation].
+static func send_and_miss(simulation: Simulation, size: int = 4) -> void:
+	send(simulation, size)
 	var due: int = simulation.state.expedition.next_day_end_tick()
 	Fixture.advance(simulation, due - simulation.state.clock.tick + 1)
 

@@ -3,20 +3,18 @@ extends RefCounted
 ## Words of the Expeditions tab (docs/content/m3-beyond-the-ring.md section 7): refusal reasons
 ## of a plan or a recall, dates ("2 Jan 14:00"), the risk the plan shows from the report's
 ## threat and confidence, a roster option with its skill and what the base loses, and the
-## objective names. Pure: reads the state, never changes it.
+## purpose names (M9). Pure: reads the state, never changes it.
 ## Bible: docs/content/m3-beyond-the-ring.md sections 4 and 7
 
-## Name keys of the objectives, indexed by ExpeditionState.Objective.
-const OBJECTIVE_KEYS: Array[StringName] = [
-	&"EXPEDITION_OBJECTIVE_NONE", &"EXPEDITION_OBJECTIVE_SURVEY", &"EXPEDITION_OBJECTIVE_RECOVER"
+## Name keys of the purposes, indexed by ExpeditionState.Purpose.
+const PURPOSE_KEYS: Array[StringName] = [
+	&"EXPEDITION_PURPOSE_NONE",
+	&"EXPEDITION_PURPOSE_MILITARY",
+	&"EXPEDITION_PURPOSE_SCIENTIFIC",
+	&"EXPEDITION_PURPOSE_SALVAGE",
+	&"EXPEDITION_PURPOSE_ARCHAEOLOGICAL",
+	&"EXPEDITION_PURPOSE_CONTACT",
 ]
-## Name keys of the team slots, by slot.
-const SLOT_KEYS: Dictionary[String, StringName] = {
-	"leader": &"EXPEDITION_SLOT_LEADER",
-	"scientist": &"EXPEDITION_SLOT_SCIENTIST",
-	"soldier": &"EXPEDITION_SLOT_SOLDIER",
-	"specialist": &"EXPEDITION_SLOT_SPECIALIST",
-}
 const _THREAT_KEYS: Array[StringName] = [
 	&"WORLD_THREAT_UNKNOWN", &"WORLD_THREAT_LOW", &"WORLD_THREAT_MED", &"WORLD_THREAT_HIGH"
 ]
@@ -36,9 +34,9 @@ static func date(tick: int) -> String:
 	return "%d %s %02d:%02d" % [parts["day"], month, parts["hour"], parts["minute"]]
 
 
-## The objective's name.
-static func objective_name(objective: ExpeditionState.Objective) -> String:
-	return _tr(OBJECTIVE_KEYS[objective])
+## The purpose's name ("Military").
+static func purpose_name(purpose: int) -> String:
+	return _tr(PURPOSE_KEYS[clampi(purpose, 0, PURPOSE_KEYS.size() - 1)])
 
 
 ## The threat the report of [param world_id] shows, with its confidence: "LOW (fair)".
@@ -59,14 +57,12 @@ static func threat(state: GameState, world_id: StringName) -> String:
 	)
 
 
-## The risk the plan shows: the worst threat the report allows on [param world_id] (UNKNOWN
-## while the report knows none), and the objective's field days.
-static func risk(
-	state: GameState, world_id: StringName, objective: ExpeditionState.Objective
-) -> String:
+## The risk the sheet shows: the worst threat the report allows on [param world_id] (UNKNOWN
+## while the report knows none), and the purpose's field days.
+static func risk(state: GameState, world_id: StringName, purpose: int) -> String:
 	var level: int = risk_level(state, world_id)
 	return _tr(&"EXPEDITION_RISK").format(
-		{"risk": _tr(_THREAT_KEYS[level]), "days": ExpeditionState.OBJECTIVE_DAYS[objective]}
+		{"risk": _tr(_THREAT_KEYS[level]), "days": PurposeRules.days(purpose)}
 	)
 
 
@@ -82,7 +78,7 @@ static func risk_level(state: GameState, world_id: StringName) -> int:
 	return reading.high
 
 
-## A roster option for a slot: "Dr Okafor  3 · Research 150% to 100%".
+## A roster option for the team: "Dr Okafor  3 · Research 150% to 100%".
 static func member_option(state: GameState, person: PersonState) -> String:
 	var text: String = "%s  %d" % [person.name, person.skill]
 	if person.is_injured():

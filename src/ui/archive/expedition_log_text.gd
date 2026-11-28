@@ -40,7 +40,7 @@ static func line(args: Dictionary, world: String) -> String:
 					"survivors": type_convert(args.get("survivors", 0), TYPE_INT),
 					"injuries": injuries(args),
 					"objective":
-					_tr(StringName("TEAM_OBJECTIVE_" + str(args.get("objective", "")).to_upper())),
+					_tr(StringName("TEAM_PURPOSE_" + str(args.get("purpose", "")).to_upper())),
 					"team": str(args.get("team", "")),
 					"day":
 					_tr(StringName("TEAM_DAY_" + str(args.get("day", "finding")).to_upper())),

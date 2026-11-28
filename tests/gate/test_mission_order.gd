@@ -18,7 +18,7 @@ func before_test() -> void:
 
 func _order(world: StringName = Fixture.WORLD_ID) -> OrderMissionCommand:
 	var address: GateAddress = DialFixture.address_of(_state.galaxy, world)
-	return OrderMissionCommand.create(address, Fixture.survey(_state))
+	return OrderMissionCommand.create(address, world, Fixture.team(_state))
 
 
 func _run(ticks: int) -> void:
@@ -52,6 +52,21 @@ func test_cancel_leaves_the_gate_safe() -> void:
 	assert_int(_state.expedition.order.phase).is_equal(MissionOrder.Phase.FAILED)
 	if _state.expedition.mode != ExpeditionState.Mode.AWAY:
 		assert_int(_state.gate.mode).is_equal(GateState.RingMode.IDLE)
+
+
+func test_order_refuses_a_bad_team_and_saves_its_pick() -> void:
+	var address: GateAddress = DialFixture.address_of(_state.galaxy, Fixture.WORLD_ID)
+	var empty: OrderMissionCommand = OrderMissionCommand.create(
+		address, Fixture.WORLD_ID, TeamPick.new()
+	)
+	assert_str(String(empty.validate(_state).error_code)).is_equal("no_leader")
+	var small: TeamPick = TeamPick.create(Fixture.person_of(_state, StartingStaff.SOLDIER).id)
+	_simulation.submit(OrderMissionCommand.create(address, Fixture.WORLD_ID, small))
+	var copy: ExpeditionState = ExpeditionState.from_dict(_state.expedition.to_dict())
+	assert_dict(copy.order.pick.to_dict()).is_equal(small.to_dict())
+	_run(_state.balance.dial_duration_ticks + MissionOrderRules.WALK_TICKS + 3)
+	assert_int(_state.expedition.purpose).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_array(_state.expedition.member_ids()).is_equal(small.ids())
 
 
 func test_save_mid_order_continues() -> void:

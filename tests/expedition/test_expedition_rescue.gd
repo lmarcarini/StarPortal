@@ -121,6 +121,30 @@ func test_window_running_out_loses_the_team() -> void:
 	assert_array(_state.staff.lent_due).has_size(1)
 
 
+func test_a_team_of_one_is_lost_when_the_window_runs_out() -> void:
+	_state = Fixture.state()
+	_simulation = RescueFixture.simulation(_state, 0)
+	RescueFixture.send_and_miss(_simulation, 1)
+	var team: Array[StringName] = _team()
+	assert_array(team).has_size(1)
+	Fixture.advance(_simulation, ExpeditionRescue.window_end_tick(_state.expedition) + 1)
+	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
+	assert_int(_on_roster(team)).is_equal(0)
+
+
+func test_a_team_of_three_rolls_each_member_on_the_rescue() -> void:
+	_state = Fixture.state()
+	_simulation = RescueFixture.simulation(_state, 0)
+	RescueFixture.send_and_miss(_simulation, 3)
+	var team: Array[StringName] = _team()
+	assert_array(team).has_size(3)
+	_state.random.stream(ExpeditionSystem.ID).seed = RescueFixture.seed_for(_state, 0, 1)
+	RescueFixture.signal_team(_simulation)
+	Fixture.advance(_simulation, ExpeditionRescue.SIGNAL_TICKS + 1)
+	assert_int(_on_roster(team)).is_equal(2)
+	assert_array(_reasons()).is_equal(["departed", "missed", "deceased", "rescued"])
+
+
 func test_rolls_are_the_same_after_save_and_load() -> void:
 	Fixture.advance(_simulation, DAY + 30)
 	var data: Dictionary = JSON.parse_string(JSON.stringify(_state.to_dict()))

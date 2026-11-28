@@ -101,10 +101,14 @@ static func moth(state: GameState) -> KeyLook:
 	return look
 
 
-## The team key: send the planned team, or signal a missing one; ACTIVE with a team there.
+## The team key: open the mission sheet when a team can go through (ExpeditionRules.gate_error),
+## or signal a missing one; ACTIVE with a team there.
 static func team(state: GameState) -> KeyLook:
-	var command: Command = command_for(state, &"team")
-	var look: KeyLook = _look(&"team", command.validate(state))
+	var check: CommandResult = SignalTeamCommand.new().validate(state)
+	if not check.is_ok:
+		var error: StringName = ExpeditionRules.gate_error(state)
+		check = CommandResult.ok() if error.is_empty() else CommandResult.fail(error)
+	var look: KeyLook = _look(&"team", check)
 	var trip: ExpeditionState = state.expedition
 	if trip.mode == ExpeditionState.Mode.AWAY and trip.world_id == state.gate.connected_world_id:
 		look.state = IconKey.KeyState.ACTIVE

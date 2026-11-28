@@ -43,9 +43,7 @@ STATION_PANEL_BACK,Back to the Gate,Voltar ao Portal
 STATION_STAND_BY,"Stand by: keep the wormhole open, stop slowing time.","Em espera: mantém o buraco de minhoca aberto, sem desacelerar o tempo."
 STATION_REASON_UNAVAILABLE,Not now.,Agora não.
 ALERT_TEAM_OVERDUE,The team is overdue: dial their world and hail,A equipe está atrasada: disque o mundo dela e chame
-STATION_MISSION_SURVEYED,Survey,Levantamento
-STATION_MISSION_CANISTER,Recover,Recuperar
-STATION_MISSION_CONTACT,Contact (not yet),Contato (ainda não)
+STATION_MISSION_SEARCH,Search for a target,Procurar um alvo
 STATION_EMPTY_SLOT,Empty slot,Vaga vazia
 STATION_TEAM_HEARD,"{world}: day {days} of {of}, last heard {heard}","{world}: dia {days} de {of}, último contato {heard}"
 STATION_ORDER_MISSION,"Order a mission: dial, send the team, close.","Ordenar missão: discar, enviar a equipe, fechar."
@@ -142,8 +140,11 @@ STATION_RAIL_MOTH,MOTH,MOTH
 STATION_RAIL_TEAM,TEAM,EQUIPE
 STATION_RAIL_HAIL,HAIL,CHAMAR
 STATION_MISSION_TITLE,MISSION · {world},MISSÃO · {world}
-STATION_MISSION_KEY_SURVEY,SURVEY,VISTORIA
-STATION_MISSION_KEY_RECOVER,RECOVER,RESGATE
+STATION_MISSION_KEY_NONE,NO LEADER,SEM LÍDER
+STATION_MISSION_KEY_MILITARY,MILITARY,MILITAR
+STATION_MISSION_KEY_SCIENTIFIC,SCIENTIFIC,CIENTÍFICA
+STATION_MISSION_KEY_SALVAGE,SALVAGE,SALVAMENTO
+STATION_MISSION_KEY_ARCHAEOLOGICAL,ARCHAEOLOGICAL,ARQUEOLÓGICA
 STATION_MISSION_KEY_CONTACT,CONTACT,CONTATO
 STATION_DAYS,DAYS,DIAS
 STATION_TEAM_TITLE,{team} · {mission} · {world},{team} · {mission} · {world}

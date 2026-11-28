@@ -77,9 +77,9 @@ func _draw() -> void:
 		RefIcons.draw(self, &"list", Rect2(size.x - 80, 44, 56, 56), RefPaint.INK)
 		return
 	title.draw(self, Vector2(22, 14), TeamCardText.title(_simulation.state))
-	for i: int in ExpeditionState.SLOTS.size():
-		var id: StringName = plan.team.get(ExpeditionState.SLOTS[i], &"")
-		var person: PersonState = _simulation.state.staff.find_person(id)
+	var ids: Array[StringName] = plan.member_ids()
+	for i: int in ids.size():
+		var person: PersonState = _simulation.state.staff.find_person(ids[i])
 		FaceTile.draw_face(self, Rect2(22 + i * 62, 52, 52, 52), person)
 	var c: Vector2 = Vector2(size.x - 54, 78)
 	draw_arc(c, 31.0, 0, TAU, 48, Color8(160, 150, 125), 6.0, true)

@@ -1,8 +1,8 @@
 class_name FieldEvents
 extends RefCounted
-## The pool of field events (docs/content/m3-beyond-the-ring.md section 4, Risk model; the
-## owner trimmed it to 8 on 2026-11-07) and the draw of a day's event by objective, biome and
-## true threat. Two events fit anywhere, so the pool is never empty.
+## The pool of field events (docs/content/m3-beyond-the-ring.md section 4, Risk model; the owner
+## trimmed it to 8 on 2026-11-07) and the draw of a day's event by purpose (M9-03 reworks the
+## lists), biome and true threat. Two events fit anywhere, so the pool is never empty.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
 
 ## Text parts every event has.
@@ -26,7 +26,8 @@ static func find(event_id: StringName) -> FieldEventDef:
 	return null
 
 
-## The events that can happen on [param objective] on a world of [param facts], in pool order.
+## The events that can happen on a trip of [param objective] (an ExpeditionState.Purpose) on
+## a world of [param facts], in pool order.
 static func pool(objective: int, facts: WorldFacts) -> Array[FieldEventDef]:
 	return all().filter(func(def: FieldEventDef) -> bool: return def.fits(objective, facts))
 
@@ -42,8 +43,8 @@ static func draw(objective: int, facts: WorldFacts, rng: RandomNumberGenerator) 
 static func _build() -> Array[FieldEventDef]:
 	var b := WorldDef.Biome
 	var s := FieldEventDef.Setback
-	var survey: Array[int] = [ExpeditionState.Objective.SURVEY]
-	var recover: Array[int] = [ExpeditionState.Objective.RECOVER]
+	var survey: Array[int] = [ExpeditionState.Purpose.SCIENTIFIC]
+	var recover: Array[int] = [ExpeditionState.Purpose.SALVAGE]
 	var events: Array[FieldEventDef] = [
 		FieldEventDef.create(&"dust_front", StartingStaff.SCIENTIST, 1, s.WASTED),
 		FieldEventDef.create(&"loose_scree", StartingStaff.SOLDIER, 2, s.LIGHT),

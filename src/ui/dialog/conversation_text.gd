@@ -29,7 +29,7 @@ static func line(state: GameState, node: ConversationNodeDef) -> String:
 ## leader speaker is named from the roster while a team is out.
 static func speaker_name(state: GameState, speaker_id: StringName) -> String:
 	if speaker_id == TeamContactRules.LEADER_SPEAKER:
-		var leader_id: StringName = state.expedition.team.get("leader", &"")
+		var leader_id: StringName = state.expedition.leader_id
 		var leader: PersonState = state.staff.find_person(leader_id)
 		if leader != null:
 			return leader.name

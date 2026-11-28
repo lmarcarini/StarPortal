@@ -1,9 +1,9 @@
 class_name SoakExpeditions
 extends RefCounted
 ## The soak bot's expeditions, kept cheap: on an open wormhole to a Probed world whose true
-## threat is MED or HIGH (where the worst field events can happen), with no plan, it plans a
-## Survey (a lent soldier leads, the first fit scientist, the other lent soldier, the first fit
-## engineer as specialist) and sends the team, at most MAX_SENDS times a run. While a team is
+## threat is MED or HIGH (where the worst field events can happen), with no team out, it sends
+## a mixed team (M9-02: the leader's role and the team size turn with each send), at most
+## MAX_SENDS times a run. While a team is
 ## missing it dials the team's world (rescue_address()) and, on a lock there, sends Signal T-1
 ## and keeps the wormhole open until the team is through. Deterministic: no random draws.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model; Missed check-in and rescue)
@@ -14,6 +14,14 @@ const OUTCOMES: Array[String] = [
 ]
 ## Most teams the bot sends in a run.
 const MAX_SENDS: int = 12
+## Leader roles, in turn (a role with nobody free is skipped).
+const LEADER_ROLES: Array[StringName] = [
+	StartingStaff.SOLDIER,
+	StartingStaff.SCIENTIST,
+	StartingStaff.ENGINEER,
+	StartingStaff.ANALYST,
+	StartingStaff.MEDIC,
+]
 
 ## Teams sent so far (the bot's own count, carried across reloads with the bot).
 var sends: int = 0
@@ -30,18 +38,13 @@ func work(simulation: Simulation) -> bool:
 		return true
 	if plan.mode == ExpeditionState.Mode.MISSING:
 		return _rescue(simulation)
-	if plan.mode == ExpeditionState.Mode.PLANNED and _try(simulation, SendTeamCommand.new()):
-		sends += 1
-		return true
 	if plan.mode != ExpeditionState.Mode.IDLE or sends >= MAX_SENDS or not _worth_sending(state):
 		return false
-	var team: Dictionary = _team(state)
-	if team.is_empty():
+	var team: TeamPick = _team(state, sends)
+	if team == null or not _try(simulation, SendTeamCommand.create(team)):
 		return false
-	var command := PlanExpeditionCommand.create(
-		ExpeditionState.Objective.SURVEY, state.gate.connected_world_id, &"", team
-	)
-	return _try(simulation, command)
+	sends += 1
+	return true
 
 
 ## Gives Signal T-1 when the base holds a wormhole to the missing team; true when it did or
@@ -94,18 +97,21 @@ static func _worth_sending(state: GameState) -> bool:
 	return facts != null and facts.threat >= WorldDef.Threat.MED
 
 
-static func _team(state: GameState) -> Dictionary:
-	var soldiers: Array[PersonState] = _fit(state, StartingStaff.SOLDIER)
-	var scientists: Array[PersonState] = _fit(state, StartingStaff.SCIENTIST)
-	var engineers: Array[PersonState] = _fit(state, StartingStaff.ENGINEER)
-	if soldiers.size() < 2 or scientists.is_empty() or engineers.is_empty():
-		return {}
-	return {
-		"leader": soldiers[1].id,
-		"scientist": scientists[0].id,
-		"soldier": soldiers[0].id,
-		"specialist": engineers[0].id,
-	}
+## Mixed teams (M9-02): the leader's role turns through LEADER_ROLES (from the first with
+## someone free) and the team size through 1 to 4 with [param sent]; null when nobody is free.
+static func _team(state: GameState, sent: int) -> TeamPick:
+	var leaders: Array[PersonState] = []
+	for step: int in LEADER_ROLES.size():
+		leaders = _fit(state, LEADER_ROLES[(sent + step) % LEADER_ROLES.size()])
+		if not leaders.is_empty():
+			break
+	if leaders.is_empty():
+		return null
+	var others: Array[StringName] = []
+	for person: PersonState in ExpeditionRules.free_people(state):
+		if person.id != leaders[0].id and others.size() < sent % 4:
+			others.append(person.id)
+	return TeamPick.create(leaders[0].id, others)
 
 
 static func _fit(state: GameState, role: StringName) -> Array[PersonState]:

@@ -1,7 +1,7 @@
-## Tests for the mission sheet: TEAM opens it prefilled, GO plans and sends (two actions with
-## a wormhole open), the last plan per world is remembered, refusals show beside the team,
-## and an injured member is replaced by the best fit person.
-## Bible: docs/content/interface-rethink.md section 4 (Gate, Teams)
+## Tests for the mission sheet (M9-02 behaviour; M9-05 gives the final look): TEAM opens it
+## empty, the first person picked leads and sets the purpose, GO sends at once, refusals show
+## beside the team, and injured people are not offered.
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -32,29 +32,36 @@ func after_test() -> void:
 	_holder.free()
 
 
-func test_team_then_go_sends() -> void:
+func test_team_opens_empty_then_pick_and_go_sends() -> void:
 	_view.get_rail().press(&"team")
 	var sheet: MissionSheet = _view.get_mission_sheet()
 	assert_bool(sheet.visible).is_true()
-	assert_int(sheet.get_draft().team.size()).is_equal(ExpeditionState.SLOTS.size())
+	assert_array(sheet.get_draft().people).is_empty()
+	assert_str(String(sheet.reason())).is_equal("no_leader")
+	var state: GameState = _simulation.state
+	var soldier: PersonState = Fixture.person_of(state, StartingStaff.SOLDIER)
+	var scientist: PersonState = Fixture.person_of(state, StartingStaff.SCIENTIST)
+	sheet.pick(soldier.id)
+	sheet.pick(scientist.id)
+	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.MILITARY)
+	sheet.make_leader(scientist.id)
+	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.SCIENTIFIC)
 	assert_str(String(sheet.reason())).is_empty()
 	sheet.go()
-	assert_int(_simulation.state.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
+	assert_int(state.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
+	assert_str(String(state.expedition.leader_id)).is_equal(String(scientist.id))
+	assert_array(state.expedition.members).is_equal([soldier.id])
 	assert_bool(sheet.visible).is_false()
-	var world: String = String(_simulation.state.expedition.world_id)
-	assert_bool(_simulation.state.expedition.last_plans.has(world)).is_true()
 
 
-func test_defaults_replace_an_injured_member() -> void:
+func test_injured_people_are_not_offered() -> void:
 	var state: GameState = _simulation.state
-	var draft: ExpeditionPlanDraft = MissionDefaults.draft_for(state, state.gate.connected_world_id)
-	var slot: String = ExpeditionState.SLOTS[2]
-	var hurt_id: StringName = draft.team[slot]
-	var hurt: PersonState = state.staff.find_person(hurt_id)
+	var hurt: PersonState = Fixture.person_of(state, StartingStaff.ENGINEER)
 	InjuryRules.injure(hurt, PersonState.Injury.SERIOUS)
-	var again: ExpeditionPlanDraft = MissionDefaults.draft_for(state, state.gate.connected_world_id)
-	var now_id: StringName = again.team.get(slot, &"")
-	assert_str(String(now_id)).is_not_equal(String(hurt.id))
+	assert_bool(ExpeditionRules.free_people(state).has(hurt)).is_false()
+	_view.get_rail().press(&"team")
+	var sheet: MissionSheet = _view.get_mission_sheet()
+	assert_object(sheet.find_child("Free_" + String(hurt.id), true, false)).is_null()
 
 
 func test_refusal_without_wormhole() -> void:

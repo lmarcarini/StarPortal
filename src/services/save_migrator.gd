@@ -1,24 +1,22 @@
 class_name SaveMigrator
 extends RefCounted
-## Brings saved data forward to the current save format, one version at a time.
-## Each step is a function Dictionary -> Dictionary that turns data at version N into data
-## at version N + 1. Steps are pure: no side effects, no autoloads.
-## M2, M2.5 (v12, docs/content/m25-lean-start.md section 7), M2.6 (v13,
-## docs/content/m26-staff-and-money.md section 8) and M2.7 (v14,
-## docs/content/m27-daily-rhythm.md section 7) and M3 (v15,
-## docs/content/m3-beyond-the-ring.md section 9) are clean breaks: saves older
-## than [constant OLDEST_VERSION] are not migrated but
-## rejected with &"old_format_version" (owner ruling on card #133). v26 (M4.9-16, address pins
-## and the alien panel's draft) is a clean break too: save compatibility does not matter
-## before alpha (owner, 2026-11-16). v27 (M7-01, research benches per building) and v28
-## (M7-03, specimens), v29 (M8-01, appearance records) and v30 (M8-05, build and height)
-## are clean breaks too. Steps for later versions go in built_in_steps().
+## Brings saved data forward to the current save format, one version at a time. Each step is a
+## function Dictionary -> Dictionary that turns data at version N into data at version N + 1. Steps
+## are pure: no side effects, no autoloads. M2, M2.5 (v12, docs/content/m25-lean-start.md section
+## 7), M2.6 (v13, docs/content/m26-staff-and-money.md section 8) and M2.7 (v14,
+## docs/content/m27-daily-rhythm.md section 7) and M3 (v15, docs/content/m3-beyond-the-ring.md
+## section 9) are clean breaks: saves older than [constant OLDEST_VERSION] are not migrated but
+## rejected with &"old_format_version" (owner ruling on card #133). v26 (M4.9-16, address pins and
+## the alien panel's draft) is a clean break too: save compatibility does not matter before alpha
+## (owner, 2026-11-16). v27 (M7-01, research benches per building) and v28 (M7-03, specimens), v29
+## (M8-01, appearance records), v30 (M8-05, build and height) and v31 (M9-02, free teams with a
+## leader and a purpose) are clean breaks too. Steps for later versions go in built_in_steps().
 ## Bible: technical-architecture.md#save-system
 
 ## The save format version the game writes and loads.
-const TARGET_VERSION: int = 30
+const TARGET_VERSION: int = 31
 ## The oldest save format the game still loads; older saves fail with &"old_format_version".
-const OLDEST_VERSION: int = 30
+const OLDEST_VERSION: int = 31
 
 
 ## Returns the built-in steps, keyed by the version they migrate from. (A function, not a

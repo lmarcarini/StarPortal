@@ -83,7 +83,7 @@ func test_rapid_response_expedition_training_survival_shift() -> void:
 	_done(&"expedition_training")
 	assert_int(OfficePerks.team_size(_state)).is_equal(5)
 	var plan := ExpeditionState.new()
-	plan.objective = ExpeditionState.Objective.SURVEY
+	plan.purpose = ExpeditionState.Purpose.SCIENTIFIC
 	plan.world_id = &"nowhere"
 	assert_bool(ExpeditionRules.is_blind(_state, plan)).is_true()
 	_done(&"survival_training")

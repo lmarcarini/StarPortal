@@ -1,30 +1,27 @@
 class_name ExpeditionPlanDraft
 extends RefCounted
-## The plan the player is putting together on the plan sheet of the Expeditions tab
-## (docs/content/m3-beyond-the-ring.md section 7), before **Ready team** submits it as a
-## [PlanExpeditionCommand]: world, objective, Recover target and team by slot. It is UI state
-## only; the choices it offers and the reason it cannot be readied are read from the game state
-## through ExpeditionRules.
-## Bible: docs/content/m3-beyond-the-ring.md sections 4 and 7
+## The team the player is putting together on the mission sheet (M9,
+## docs/content/m9-expeditions-first.md section 3): the world, up to four people of any roles
+## (the first is the leader, whose role sets the purpose) and a Salvage target. It starts empty
+## and is UI state only; the reason it cannot go is read from the game state through
+## ExpeditionRules, and [method to_pick] gives SendTeamCommand or OrderMissionCommand its team.
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
 
-## The world chosen; &"" when none.
+## The world the team goes to.
 var world_id: StringName = &""
-## The objective chosen.
-var objective: ExpeditionState.Objective = ExpeditionState.Objective.SURVEY
-## The Recover target; &"" for a Survey.
+## The people picked, leader first.
+var people: Array[StringName] = []
+## The Salvage target; &"" to search.
 var target_id: StringName = &""
-## The team by slot (ExpeditionState.SLOTS): person ids; a missing slot is empty.
-var team: Dictionary[String, StringName] = {}
+## Twice the field days (Field camp).
+var long_stay: bool = false
 
 
-## The worlds a plan may go to in [param state]: those Locked or beyond (a Survey to one
-## never Probed goes in blind, M4c-22), sorted by name.
-static func worlds(state: GameState) -> Array[StringName]:
-	var ids: Array[StringName] = []
-	for world_id: StringName in WorldReportText.known_world_ids(state):
-		if state.worlds.has_reached(world_id, WorldsState.WorldStatus.LOCKED):
-			ids.append(world_id)
-	return ids
+## An empty draft for [param world].
+static func for_world(world: StringName) -> ExpeditionPlanDraft:
+	var draft: ExpeditionPlanDraft = ExpeditionPlanDraft.new()
+	draft.world_id = world
+	return draft
 
 
 ## The recoverable targets on [param world] in [param state], in the world's order.
@@ -39,94 +36,49 @@ static func targets(state: GameState, world: StringName) -> Array[WorldTarget]:
 	return found
 
 
-## The people who may fill [param slot] in [param state]: on base and of a role the slot takes
-## (injured people too, so the sheet can say why they cannot go), in roster order.
-static func candidates(state: GameState, slot: String) -> Array[PersonState]:
-	var roles: Array = ExpeditionRules.slot_roles[slot]
-	var found: Array[PersonState] = []
-	for person: PersonState in state.staff.people:
-		if not person.is_on_base(state.clock.tick):
-			continue
-		if roles.is_empty() or person.role in roles:
-			found.append(person)
-	return found
+## The leader's id; &"" when nobody is picked.
+func leader_id() -> StringName:
+	return people[0] if not people.is_empty() else &""
 
 
-## Copies the plan of [param state] when it has one (planned or out).
-func take_plan(state: GameState) -> void:
-	var expedition: ExpeditionState = state.expedition
-	if expedition.mode == ExpeditionState.Mode.IDLE:
+## Adds [param person_id] (to the end; the first picked leads) or, when picked, takes them off
+## (the next member then leads). Does nothing on a team of [param limit] already.
+func toggle(person_id: StringName, limit: int) -> void:
+	if person_id in people:
+		people.erase(person_id)
 		return
-	world_id = expedition.world_id
-	objective = expedition.objective
-	target_id = expedition.target_id
-	team = expedition.team.duplicate()
+	if people.size() < limit:
+		people.append(person_id)
 
 
-## Picks the first world when none is chosen or the chosen one can no longer be planned in
-## [param state], and drops a Recover target that is no longer recoverable.
-func sync(state: GameState) -> void:
-	var ids: Array[StringName] = worlds(state)
-	if not world_id in ids:
-		choose_world(ids[0] if not ids.is_empty() else &"")
-	if objective == ExpeditionState.Objective.RECOVER:
-		if not state.worlds.targets.is_recoverable(world_id, target_id):
-			choose_objective(ExpeditionState.Objective.SURVEY, &"")
+## Puts [param person_id] (already picked) in the leader's place; the old leader takes theirs.
+func make_leader(person_id: StringName) -> void:
+	var at: int = people.find(person_id)
+	if at <= 0:
+		return
+	people[at] = people[0]
+	people[0] = person_id
 
 
-## Chooses [param world]; the objective goes back to Survey.
-func choose_world(world: StringName) -> void:
-	world_id = world
-	choose_objective(ExpeditionState.Objective.SURVEY, &"")
+## The purpose the leader sets in [param state].
+func purpose(state: GameState) -> ExpeditionState.Purpose:
+	return PurposeRules.of_pick(state, to_pick())
 
 
-## Chooses [param chosen] ([param target] for a Recover).
-func choose_objective(chosen: ExpeditionState.Objective, target: StringName) -> void:
-	objective = chosen
-	target_id = target if chosen == ExpeditionState.Objective.RECOVER else &""
+## Chooses the Salvage target [param target] (&"" to search).
+func choose_target(target: StringName) -> void:
+	target_id = target
 
 
-## Puts [param person_id] in [param slot] (&"" empties it); the person leaves any other slot.
-func choose_member(slot: String, person_id: StringName) -> void:
-	for other: String in team.keys():
-		if team[other] == person_id:
-			team.erase(other)
-	if person_id.is_empty():
-		team.erase(slot)
-	else:
-		team[slot] = person_id
+## The team to send.
+func to_pick() -> TeamPick:
+	var others: Array[StringName] = people.slice(1)
+	return TeamPick.create(leader_id(), others, target_id, long_stay)
 
 
-## Why the draft cannot be readied in [param state], or &"".
+## Why the team cannot be picked as it is in [param state], or &"" (the people only).
 func error(state: GameState) -> StringName:
-	if world_id.is_empty():
-		return ExpeditionRules.NOT_PROBED
-	return ExpeditionRules.plan_error(state, _plan(), team)
-
-
-## True when [param state]'s ready plan is this draft.
-func is_ready_in(state: GameState) -> bool:
-	var expedition: ExpeditionState = state.expedition
-	return (
-		expedition.mode == ExpeditionState.Mode.PLANNED
-		and expedition.world_id == world_id
-		and expedition.objective == objective
-		and expedition.target_id == target_id
-		and expedition.team == team
-	)
-
-
-## The command that readies this draft.
-func to_command() -> PlanExpeditionCommand:
-	var members: Dictionary = {}
-	for slot: String in team:
-		members[slot] = team[slot]
-	return PlanExpeditionCommand.create(objective, world_id, target_id, members)
-
-
-func _plan() -> ExpeditionState:
-	var plan := ExpeditionState.new()
-	plan.objective = objective
-	plan.world_id = world_id
-	plan.target_id = target_id
-	return plan
+	var error_code: StringName = ExpeditionRules.team_error(state, to_pick())
+	if error_code.is_empty():
+		error_code = ExpeditionRules.target_error(state, world_id, to_pick())
+	return error_code

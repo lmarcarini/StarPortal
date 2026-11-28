@@ -1,6 +1,6 @@
 class_name TeamCardText
 extends RefCounted
-## The team card's words (pure): "T-1 · SURVEY · SILL", the time left "1D 6H" and the due date
+## The team card's words (pure): "T-1 · MILITARY · SILL", the time left "1D 6H" and the due date
 ## "DUE 04 JAN".
 ## Bible: docs/content/interface-reference.md section 5 (team_card)
 
@@ -8,12 +8,10 @@ extends RefCounted
 const CALL_SIGN: String = "T-1"
 
 
-## "T-1 · SURVEY · SILL" for the team out in [param state].
+## "T-1 · MILITARY · SILL" for the team out in [param state].
 static func title(state: GameState) -> String:
 	var plan: ExpeditionState = state.expedition
-	var mission: String = (
-		"STATION_MISSION_KEY_" + ExpeditionState.OBJECTIVE_NAMES[plan.objective].to_upper()
-	)
+	var mission: String = "STATION_MISSION_KEY_" + PurposeRules.name_of(plan.purpose).to_upper()
 	var world: String = AddressBookText.name_of_world(plan.world_id, state)
 	return _tr(&"STATION_TEAM_TITLE").format(
 		{"team": CALL_SIGN, "mission": _tr(mission), "world": world.to_upper()}

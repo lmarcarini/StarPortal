@@ -4,13 +4,13 @@ extends SimSystem
 ## (docs/content/m3-beyond-the-ring.md section 4): every 24 hours from departure a field day
 ## ends (ExpeditionFieldDay), silently: a team talks to the base only through an open gate
 ## (TeamContactRules, interface-rethink.md section 4). The last day is the return, at departure
-## plus the objective's days; Recall team or Come home now makes the return come at once. A day
+## plus the purpose's days; Recall team or Come home now makes the return come at once. A day
 ## due while CAIRN's wormhole is open comes when it closes. A day whose result is
 ## ExpeditionState.DAY_MISSED (a field event's worst setback) leaves the team in trouble: it
 ## calls the base (ExpeditionRescue.miss) and the rescue window runs until it is home or lost. On
 ## return the team brings back what ExpeditionReturns gives (nothing when recalled before its
 ## last day) and goes back to the rooms it kept; the plan clears.
-## Events: team_sent (SendTeamCommand) and team_returned(world id, objective, success,
+## Events: team_sent (SendTeamCommand) and team_returned(world id, purpose, success,
 ## team names), prologue_completed(world id) once at the first return (section 1), and
 ## ExpeditionRescue's.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
@@ -60,7 +60,7 @@ func tick(state: GameState) -> void:
 func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	var plan: ExpeditionState = state.expedition
 	var world_id: StringName = plan.world_id
-	var objective: int = plan.objective
+	var purpose: int = plan.purpose
 	var team: Array[String] = team_names(state)
 	var success: bool = false
 	var specimen: int = -1
@@ -71,9 +71,9 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	var days: int = plan.day_results.size()
 	plan.clear()
 	TeamContactRules.open_return(state, world_id)
-	state.events.post(RETURNED_EVENT, [world_id, objective, success, team])
+	state.events.post(RETURNED_EVENT, [world_id, purpose, success, team])
 	var summary: Dictionary = {
-		"objective": objective,
+		"purpose": purpose,
 		"success": success,
 		"early": early,
 		"team": team,
@@ -86,7 +86,7 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 		state.events.post(PROLOGUE_EVENT, [world_id])
 
 
-## The names of [param state]'s team in slot order (people no longer on the roster skipped).
+## The names of [param state]'s team, leader first (people no longer on the roster skipped).
 static func team_names(state: GameState) -> Array[String]:
 	var names: Array[String] = []
 	for person_id: StringName in state.expedition.member_ids():
