@@ -64,8 +64,9 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	var team: Array[String] = team_names(state)
 	var success: bool = false
 	var specimen: int = -1
+	var found: Array[StringName] = []
 	if plan.day_results.size() >= plan.days():
-		success = ExpeditionReturns.apply(state, rng)
+		success = ExpeditionReturns.apply(state, rng, found)
 		specimen = SpecimenRules.add(state, world_id)
 	var early: bool = plan.coming_home
 	var days: int = plan.day_results.size()
@@ -79,6 +80,7 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 		"team": team,
 		"days": days,
 		"specimens": 1 if specimen >= 0 else 0,
+		"found": found,
 	}
 	state.events.post(&"team_debrief", [world_id, summary])
 	if state.flags.get(PROLOGUE_FLAG, false) != true:
