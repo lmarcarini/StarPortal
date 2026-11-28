@@ -162,6 +162,17 @@ func test_progress_text_formats_time_left() -> void:
 	assert_str(ProgressText.caption(queued)).is_equal("Queued")
 
 
+func test_a_site_bar_shows_only_the_time_left() -> void:
+	var room := RoomState.new()
+	room.def_id = &"room_quarters"
+	var def: RoomDef = Registry.get_def(&"room_quarters") as RoomDef
+	var site := SiteProgress.new()
+	site.kind = SiteProgress.Kind.BUILDING
+	site.ticks_left = 120
+	var tile: PlanTile = PlanTile.of(room, def, null, site)
+	assert_str(tile.caption).is_equal("2 H")
+
+
 func test_a_dig_shows_on_its_level_tab() -> void:
 	var level := LevelState.new()
 	level.dig_ticks_left = 100

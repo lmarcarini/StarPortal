@@ -46,3 +46,21 @@ func test_locked_then_install_then_remove() -> void:
 			labels.append((child.get_child(0) as Label).text)
 	assert_str(labels[0]).contains("installing 0%")
 	list.free()
+
+
+func test_a_long_name_wraps_and_keeps_remove_inside_a_narrow_panel() -> void:
+	_simulation.state.research.done.append(&"iris_studies")
+	ConstructionFixture.run(_simulation.state, InstallCommand.create(_gate.id, ShutterRules.DEF_ID))
+	var list := InstallList.new()
+	list.size = Vector2(300, 0)
+	add_child(list)
+	list.show_room(_gate)
+	var row: HBoxContainer = null
+	for child: Node in list.get_children():
+		if child is HBoxContainer:
+			row = child
+	var label: Label = row.get_child(0)
+	assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_WORD_SMART)
+	assert_int(label.size_flags_horizontal).is_equal(Control.SIZE_EXPAND_FILL)
+	assert_float(row.get_combined_minimum_size().x).is_less_equal(300.0)
+	list.free()

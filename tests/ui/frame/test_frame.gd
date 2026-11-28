@@ -115,3 +115,18 @@ func test_speed_keys_pause_play_and_fast() -> void:
 	plate.play_key.pressed.emit()
 	assert_int(SimClock.simulation.state.clock.speed_index).is_equal(speed)
 	SimClock.pause()
+
+
+func test_fast_key_resumes_a_paused_clock() -> void:
+	var plate: SpeedPlate = _shell.frame.speed_plate
+	SimClock.set_speed_index(ClockState.NORMAL_SPEED_INDEX)
+	SimClock.pause()
+	plate.fast_key.pressed.emit()
+	var clock: ClockState = SimClock.simulation.state.clock
+	assert_bool(clock.is_paused).is_false()
+	assert_int(clock.speed_index).is_equal(ClockState.NORMAL_SPEED_INDEX + 1)
+	SimClock.pause()
+	plate.fast_key.pressed.emit()
+	assert_bool(clock.is_paused).is_false()
+	assert_int(clock.speed_index).is_equal(ClockState.NORMAL_SPEED_INDEX + 1)
+	SimClock.pause()

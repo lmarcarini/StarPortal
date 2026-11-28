@@ -16,6 +16,9 @@ const SCREEN: Rect2 = Rect2(12, 12, 376, 144)
 ## Glyph box side and pitch, in pixels.
 const GLYPH: float = 24.0
 const GLYPH_PITCH: float = 27.0
+## Title size, and the smallest it shrinks to so a long name fits.
+const TITLE_PX: int = 38
+const MIN_TITLE_PX: int = 18
 
 var _show: Show = Show.BLANK
 var _title: String = ""
@@ -93,8 +96,7 @@ func _draw() -> void:
 		draw_rect(
 			Rect2(o + Vector2(12, 12), Vector2(150, SCREEN.size.y - 24)), RefPaint.GREEN, false, 2.0
 		)
-	var name_style: RefText = RefText.make(RefText.LABEL, 38, RefPaint.GREEN, 4.0)
-	name_style.draw(self, o + Vector2(178, 18), tr(_title).to_upper())
+	_draw_title(o)
 	for i: int in _icons.size():
 		var ink: Color = RefPaint.AMBER if _icons[i] == &"threat" else RefPaint.GREEN
 		RefIcons.draw(self, _icons[i], Rect2(o + Vector2(178 + i * 40, 74), Vector2(24, 24)), ink)
@@ -114,3 +116,24 @@ func _draw() -> void:
 	bezel.set_border_width_all(4)
 	bezel.set_corner_radius_all(10)
 	draw_style_box(bezel, SCREEN)
+
+
+## The name, shrunk until it fits its column: right of the picture for a destination, the
+## whole screen width while composing.
+func _draw_title(o: Vector2) -> void:
+	var text: String = tr(_title).to_upper()
+	var left: float = 18.0 if _show == Show.COMPOSING else 178.0
+	var room: float = SCREEN.size.x - left - 14.0
+	var style: RefText = fitted_style(text, room)
+	style.draw(self, o + Vector2(left, 18), text)
+
+
+## The green title style for [param text]: 38 px, smaller (down to [constant MIN_TITLE_PX])
+## until it is at most [param room] pixels wide.
+static func fitted_style(text: String, room: float) -> RefText:
+	var px: int = TITLE_PX
+	var style: RefText = RefText.make(RefText.LABEL, px, RefPaint.GREEN, 4.0)
+	while px > MIN_TITLE_PX and style.width(text) > room:
+		px -= 2
+		style = RefText.make(RefText.LABEL, px, RefPaint.GREEN, px / 10.0)
+	return style

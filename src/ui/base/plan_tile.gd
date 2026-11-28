@@ -35,7 +35,7 @@ static func of(room: RoomState, def: RoomDef, state_now: GameState, site: SitePr
 	tile.gate = room.def_id == &"room_gate"
 	if site != null:
 		tile.progress = clampf(site.fraction, 0.0, 1.0)
-		tile.caption = "%s · %s" % [tile.name, ProgressText.caption(site).to_upper()]
+		tile.caption = ProgressText.caption(site).to_upper()
 	tile.mw = PowerTrayText.tag(room, def)
 	tile.produces = def.power_output_mw > 0.0
 	tile.mw_value = def.power_output_mw if tile.produces else maxf(def.power_draw_mw, 0.0)
