@@ -42,10 +42,11 @@ static func send_and_miss(simulation: Simulation, size: int = 4) -> void:
 	Fixture.advance(simulation, due - simulation.state.clock.tick + 1)
 
 
-## Opens the wormhole and gives Signal T-1; returns its result.
+## Opens the wormhole and orders Come through (what HAIL TEAM offers a missing team, M9-06; it
+## replaced Signal T-1); returns its result.
 static func signal_team(simulation: Simulation) -> CommandResult:
 	ProbeFixture.open(simulation)
-	return simulation.submit(SignalTeamCommand.new())
+	return simulation.submit(OrderTeamCommand.create(TeamContactRules.Order.COME_THROUGH))
 
 
 ## A seed of the expedition stream under which SurvivalRules.roll() of [param game]'s team,
@@ -61,3 +62,11 @@ static func seed_for(game: GameState, days: int, deceased: int) -> int:
 		if SurvivalRules.roll(members, facts, days, rng).size() == deceased:
 			return candidate
 	return -1
+
+
+## Loads the team's hail and distress conversations into [param game] (fixtures do not load
+## data/conversations).
+static func load_team_conversations(game: GameState) -> void:
+	for id: StringName in [TeamContactRules.HAIL_CONVERSATION, TeamContactRules.CALL_CONVERSATION]:
+		var path: String = "res://data/conversations/%s.tres" % id
+		game.conversation_defs[id] = load(path) as ConversationDef

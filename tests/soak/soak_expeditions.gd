@@ -4,7 +4,7 @@ extends RefCounted
 ## threat is MED or HIGH (where the worst field events can happen), with no team out, it sends
 ## a mixed team (M9-02: the leader's role and the team size turn with each send), at most
 ## MAX_SENDS times a run. While a team is
-## missing it dials the team's world (rescue_address()) and, on a lock there, sends Signal T-1
+## missing it dials the team's world (rescue_address()) and, on a lock there, orders Come through
 ## and keeps the wormhole open until the team is through. Deterministic: no random draws.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model; Missed check-in and rescue)
 
@@ -31,10 +31,10 @@ var sends: int = 0
 var digs: int = 0
 
 
-## Submits at most one expedition command on [param simulation] (a hail with its order counts
-## as one); true when it did or a Signal is waiting (the bot must not close the wormhole yet).
-## It answers a team's call with Come through or Hold on and hails a team it holds a wormhole
-## to (M4.9-11).
+## Submits at most one expedition command on [param simulation] (a hail with its order counts as
+## one); true when it did or the team is coming through (the bot must not close the wormhole yet).
+## It answers a team's call with Come through or Hold on and hails a team it holds a wormhole to
+## (M4.9-11).
 func work(simulation: Simulation) -> bool:
 	var state: GameState = simulation.state
 	var plan: ExpeditionState = state.expedition
@@ -74,23 +74,26 @@ func _dig(simulation: Simulation) -> bool:
 	return true
 
 
-## Gives Signal T-1 when the base holds a wormhole to the missing team; true when it did or
-## a Signal is waiting.
+## Orders Come through (M9-06) when the base holds a wormhole to the missing team; true when it
+## did or the team is already coming.
 func _rescue(simulation: Simulation) -> bool:
 	var state: GameState = simulation.state
 	var plan: ExpeditionState = state.expedition
 	if not ExpeditionRescue.is_open_to_team(state):
 		return false
-	return plan.signal_tick >= 0 or _try(simulation, SignalTeamCommand.new())
+	var come: OrderTeamCommand = OrderTeamCommand.create(TeamContactRules.Order.COME_THROUGH)
+	return plan.signal_tick >= 0 or _try(simulation, come)
 
 
-## Hails a team it holds a wormhole to (the hail conversation's answers are the orders,
-## given by SoakStory like any conversation); true when it did. A team's call is answered
-## and talked through by SoakStory too.
+## Hails a team AWAY it holds a wormhole to (a missing one is ordered through by _rescue; the hail
+## conversation's answers are the orders, given by SoakStory like any conversation); true when it
+## did. A team's call is answered and talked through by SoakStory too.
 func _talk(simulation: Simulation) -> bool:
 	var state: GameState = simulation.state
 	var plan: ExpeditionState = state.expedition
 	if TeamContactRules.is_team_call(state) or state.conversations.active != null:
+		return false
+	if plan.mode != ExpeditionState.Mode.AWAY:
 		return false
 	if not TeamContactRules.can_hail_team(state) or plan.heard_tick >= state.gate.lock_started_tick:
 		return false

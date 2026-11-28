@@ -237,15 +237,26 @@ func _miss_and_open_the_alert(player: M15Player) -> void:
 	assert_int(state.gate.mode).is_equal(GateState.RingMode.IDLE)
 
 
-## A new lock on SILL and Signal T-1: the team reaches the Ring 15 minutes later; the window
-## closes, the alert and its stack entry hide, and no one is left away.
+## A new lock on SILL, HAIL TEAM and Come through (M9-06, which replaced Signal T-1): the team
+## reaches the Ring 15 minutes later; the window closes, the alert and its stack entry hide, and
+## no one is left away.
 func _rescue(player: M15Player) -> void:
 	var state: GameState = player.state()
 	await _lock_sill(player)
-	var signal_key: IconKey = _rail().get_key(&"team")
-	assert_bool(signal_key.visible).is_true()
-	await UiInput.click(signal_key)
-	assert_int(state.expedition.signal_tick).is_equal(state.clock.tick)
+	var hail_key: IconKey = _rail().get_key(&"team")
+	assert_bool(hail_key.visible).is_true()
+	assert_str(hail_key.label).is_equal("STATION_RAIL_HAIL_TEAM")
+	await UiInput.click(hail_key)
+	var active: ActiveConversation = state.conversations.active
+	assert_str(String(active.conversation)).is_equal(String(TeamContactRules.CALL_CONVERSATION))
+	for guard: int in 20:
+		if state.conversations.active == null:
+			break
+		if state.conversations.active.phase == ActiveConversation.Phase.CHOICE:
+			player.simulation.submit(ChooseOptionCommand.new(0))
+		else:
+			player.simulation.submit(AdvanceConversationCommand.new())
+	assert_int(state.expedition.signal_tick).is_greater_equal(0)
 	_wait(player, func() -> bool: return state.expedition.mode == ExpeditionState.Mode.IDLE)
 	await _runner.await_input_processed()
 	assert_bool(_shell.get_rescue_alert().visible).is_false()

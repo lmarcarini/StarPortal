@@ -1,11 +1,14 @@
 ## Tests for the send rail: it shows on a lock and goes on a close, each key submits its
 ## command (operating the gate first), refusals become hover reasons, an answered incoming
-## wormhole shows only HAIL, STAND BY stands by, and it keeps clear of the Ring and ramp.
-## Bible: docs/content/interface-rethink.md section 4 (Gate, With a wormhole open)
+## wormhole shows only HAIL, STAND BY stands by, and it keeps clear of the Ring and ramp. Once a
+## team is out TEAM becomes HAIL TEAM (M9-06): AWAY opens the hail, MISSING the distress
+## conversation, elsewhere it says why; HAIL is only for a world with people.
+## Bible: docs/content/interface-rethink.md section 4; m9-expeditions-first.md section 7
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/ui/gate_room_fixture.gd")
 const DialFixture := preload("res://tests/gate/dial_fixture.gd")
+const RescueFixture := preload("res://tests/expedition/rescue_fixture.gd")
 const VIEW: PackedScene = preload("res://src/ui/station/gate/gate_station_view.tscn")
 
 var _simulation: Simulation = null
@@ -97,3 +100,79 @@ func test_rail_clear_of_ring_and_ramp() -> void:
 	assert_float(rail.position.distance_to(ring)).is_greater(station.radius(&"ring_outer"))
 	var ramp: PackedVector2Array = station.shape(&"ramp")
 	assert_float(rail.position.x).is_greater(ramp[0].x)
+
+
+## Puts a team out on the locked world in [param mode] (the team is the start crew's scientist).
+func _team_out(mode: ExpeditionState.Mode) -> void:
+	var state: GameState = _simulation.state
+	RescueFixture.load_team_conversations(state)
+	var scientist: PersonState = null
+	for person: PersonState in state.staff.people:
+		if person.role == StartingStaff.SCIENTIST:
+			scientist = person
+	var pick: TeamPick = TeamPick.create(scientist.id)
+	var purpose: ExpeditionState.Purpose = ExpeditionState.Purpose.SCIENTIFIC
+	state.expedition.depart(pick, state.gate.connected_world_id, purpose, state.clock.tick)
+	state.expedition.mode = mode
+	if mode == ExpeditionState.Mode.MISSING:
+		state.expedition.day_results.append(ExpeditionState.DAY_MISSED)
+		state.expedition.missed_tick = state.clock.tick
+	_view.get_rail().refresh()
+
+
+func test_team_becomes_hail_team_and_hails_an_away_team() -> void:
+	_lock()
+	_team_out(ExpeditionState.Mode.AWAY)
+	var key: IconKey = _view.get_rail().get_key(&"team")
+	assert_str(String(key.icon_id)).is_equal("hail")
+	assert_str(key.label).is_equal("STATION_RAIL_HAIL_TEAM")
+	assert_int(key.get_state()).is_equal(IconKey.KeyState.READY)
+	_view.get_rail().press(&"team")
+	var active: ActiveConversation = _simulation.state.conversations.active
+	assert_str(String(active.conversation)).is_equal(String(TeamContactRules.HAIL_CONVERSATION))
+	assert_array(TeamContactRules.open_orders(_simulation.state)).is_equal(
+		[
+			TeamContactRules.Order.CARRY_ON,
+			TeamContactRules.Order.COME_HOME,
+			TeamContactRules.Order.STAY_LONGER
+		]
+	)
+
+
+func test_hail_team_on_a_missing_team_offers_come_through() -> void:
+	_lock()
+	_team_out(ExpeditionState.Mode.MISSING)
+	_view.get_rail().press(&"team")
+	var active: ActiveConversation = _simulation.state.conversations.active
+	assert_str(String(active.conversation)).is_equal(String(TeamContactRules.CALL_CONVERSATION))
+	var come: OrderTeamCommand = OrderTeamCommand.create(TeamContactRules.Order.COME_THROUGH)
+	assert_bool(_simulation.submit(come).is_ok).is_true()
+	assert_int(_simulation.state.expedition.signal_tick).is_equal(_simulation.state.clock.tick)
+
+
+func test_hail_team_elsewhere_says_why() -> void:
+	_lock()
+	_team_out(ExpeditionState.Mode.AWAY)
+	_simulation.state.expedition.world_id = &"world_far_away"
+	_view.get_rail().refresh()
+	var key: IconKey = _view.get_rail().get_key(&"team")
+	assert_int(key.get_state()).is_equal(IconKey.KeyState.UNAVAILABLE)
+	var look: SendRailRules.KeyLook = SendRailRules.team(_simulation.state)
+	assert_str(String(look.reason)).is_equal("STATION_REASON_TEAM_ELSEWHERE")
+
+
+func test_team_key_is_team_again_with_nobody_out() -> void:
+	_lock()
+	_team_out(ExpeditionState.Mode.AWAY)
+	_simulation.state.expedition.clear()
+	_view.get_rail().refresh()
+	assert_str(String(_view.get_rail().get_key(&"team").icon_id)).is_equal("team")
+
+
+func test_hail_key_is_only_for_people() -> void:
+	_lock()
+	var look: SendRailRules.KeyLook = SendRailRules.hail(_simulation.state)
+	assert_bool(look.shown).is_equal(GateQueries.can_hail(_simulation.state))
+	_team_out(ExpeditionState.Mode.AWAY)
+	assert_bool(SendRailRules.hail(_simulation.state).shown).is_equal(look.shown)
+	assert_bool(SendRailRules.KEYS.has(&"console")).is_false()

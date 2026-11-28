@@ -4,9 +4,9 @@ extends HBoxContainer
 ## (interface-reference.md section 5, send_rail): CAMERA, CANISTER, MOTH, TEAM and HAIL as
 ## 96 x 100 keys 10 px apart, icon over label, badges as paper discs; used keys are off, the
 ## key whose sheet is open is lit (states and hover reasons from [SendRailRules]); a small
-## STAND BY key after them while the gate operates. A press operates the
-## gate first if it is standing by, then submits the key's command; a refusal becomes the
-## key's hover reason. Keys 1 to 5 press them.
+## STAND BY key after them while the gate operates. Once a team is out TEAM becomes HAIL TEAM
+## (M9-06). A press operates the gate first if it is standing by, then submits the key's
+## command; a refusal becomes the key's hover reason. Keys 1 to 5 press them.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, With a wormhole open)
 
 ## Key [param id]'s command was accepted.
@@ -76,6 +76,10 @@ func refresh() -> void:
 		key.visible = look.shown
 		key.set_state(look.state as IconKey.KeyState)
 		key.badge_text = look.badge
+		key.icon_id = look.icon if not look.icon.is_empty() else look.id
+		var own_label: String = "STATION_RAIL_" + String(look.id).to_upper()
+		key.label = look.label if not look.label.is_empty() else own_label
+		key.queue_redraw()
 		key.set_help(String(look.reason))
 	_stand_by.visible = state.gate.operating and not state.gate.is_incoming_lock()
 
@@ -89,7 +93,7 @@ func press(id: StringName) -> void:
 	):
 		return
 	var state: GameState = _simulation.state
-	if id == &"team" and team_opens_sheet and not SignalTeamCommand.new().validate(state).is_ok:
+	if id == &"team" and team_opens_sheet and not state.expedition.is_out():
 		team_requested.emit()
 		return
 	var command: Command = SendRailRules.command_for(state, id)

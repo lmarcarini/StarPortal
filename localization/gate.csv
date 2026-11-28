@@ -283,7 +283,7 @@ EXPEDITION_TIMELINE_CHECK_IN,Check-in  {date},Contato  {date}
 EXPEDITION_TIMELINE_RETURN,Return  {date},Retorno  {date}
 EXPEDITION_TIMELINE_RECALLED,Recalled: back at the next check-in ({date}).,Chamada de volta: retorna no próximo contato ({date}).
 EXPEDITION_TIMELINE_MISSED,Missed its check-in  {date},Não fez contato  {date}
-EXPEDITION_TIMELINE_RESCUE,"Rescue: dial {world}, then Signal T-1 from the Ring.","Resgate: disque {world} e depois Sinalizar T-1 pelo Anel."
+EXPEDITION_TIMELINE_RESCUE,"Rescue: dial {world}, then HAIL TEAM and order Come through.","Resgate: disque {world}, depois CHAMAR EQUIPE e ordene Atravessem."
 EXPEDITION_TIMELINE_WINDOW,Window closes  {date},A janela fecha  {date}
 EXPEDITION_MARK_DONE,done,feito
 EXPEDITION_MARK_NEXT,next,próximo
@@ -304,9 +304,6 @@ GATE_WORMHOLE_CANISTER_OUT,The canister is out: reeled back in {left}.,A cápsul
 GATE_WORMHOLE_CANISTER_FUNDS,Not enough money for a canister.,Dinheiro insuficiente para uma cápsula.
 GATE_WORMHOLE_SEND_TEAM,Send team,Enviar equipe
 GATE_WORMHOLE_TEAM_NOTE,"T-1 to {world}: {objective}, {days} days.","T-1 para {world}: {objective}, {days} dias."
-GATE_WORMHOLE_SIGNAL,Signal T-1,Sinalizar T-1
-GATE_WORMHOLE_SIGNAL_NOTE,T-1 reaches the Ring 15 min after the Signal. Keep the wormhole open.,A T-1 chega ao Anel 15 min após o sinal. Mantenha o buraco de minhoca aberto.
-GATE_WORMHOLE_SIGNAL_WAITING,Signal sent: T-1 reaches the Ring in {left}.,Sinal enviado: a T-1 chega ao Anel em {left}.
 GATE_WORMHOLE_CLOSE_WARNING,Closing now loses {what}. Hold again to close.,Fechar agora perde {what}. Segure de novo para fechar.
 GATE_WORMHOLE_LOSES_MOTH,the MOTH,o MOTH
 GATE_WORMHOLE_LOSES_CANISTER,the canister and its result,a cápsula e seu resultado
@@ -314,7 +311,7 @@ GATE_WORMHOLE_LOSES_BOTH,"the MOTH, and the canister and its result","o MOTH, e 
 GATE_WORMHOLE_CLOSE_ANYWAY,Close and lose it (hold),Fechar e perder (segure)
 RESCUE_ALERT_TITLE,T-1 MISSED ITS CHECK-IN ({world}),T-1 NÃO FEZ CONTATO ({world})
 RESCUE_ALERT_WINDOW,Window: {time},Janela: {time}
-RESCUE_ALERT_SIGNALLED,Signal sent: T-1 reaches the Ring in {left}. Keep the wormhole open.,Sinal enviado: a T-1 chega ao Anel em {left}. Mantenha o buraco de minhoca aberto.
+RESCUE_ALERT_SIGNALLED,Coming through: T-1 reaches the Ring in {left}. Keep the wormhole open.,Atravessando: a T-1 chega ao Anel em {left}. Mantenha o buraco de minhoca aberto.
 RESCUE_ALERT_ODDS,"Threat {threat}. Whether everyone comes back is not certain, and waiting lowers the odds.","Ameaça {threat}. Não é certo que todos voltem, e esperar diminui as chances."
 RESCUE_ALERT_CHARGE,Charge needed {needed}   Stored {stored}   Charging {rate} MW: {ready},Carga necessária {needed}   Armazenada {stored}   Carregando {rate} MW: {ready}
 RESCUE_ALERT_READY_IN,ready in {time},pronta em {time}
@@ -367,4 +364,7 @@ GATE_MOTH_ORDER,"Order MOTH · {count}/2","Encomendar MOTH · {count}/2"
 GATE_ERR_NO_RACK,Needs the MOTH rack,Requer o suporte de MOTH
 GATE_ERR_RACK_FULL,The rack is full,O suporte está cheio
 GATE_ERR_INSUFFICIENT_FUNDS,Not enough money,Dinheiro insuficiente
+GATE_ERR_TEAM_COMING,T-1 is already coming through. Keep the wormhole open.,A T-1 já está atravessando. Mantenha o buraco de minhoca aberto.
+GATE_ERR_CONVERSATION_RUNNING,Finish the conversation first.,Termine a conversa primeiro.
+GATE_ERR_NO_TEAM_THERE,The team is on another world: dial theirs to hail them.,A equipe está em outro mundo: disque o dela para chamá-la.
 GATE_WORMHOLE_MOTH_NO_RACK,No MOTH rack: research Survey drones and install it.,Sem suporte de MOTH: pesquise Drones de reconhecimento e instale.

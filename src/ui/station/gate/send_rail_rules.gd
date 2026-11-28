@@ -25,6 +25,9 @@ class KeyLook:
 	var reason: StringName = &""
 	## Badge text.
 	var badge: String = ""
+	## Icon and label that replace the key's own; "" keeps them (TEAM becomes HAIL TEAM).
+	var icon: StringName = &""
+	var label: String = ""
 
 
 ## True while the rail is up: a wormhole is open.
@@ -53,12 +56,10 @@ static func command_for(state: GameState, id: StringName) -> Command:
 		&"moth":
 			return LaunchMothCommand.new()
 		&"team":
-			if SignalTeamCommand.new().validate(state).is_ok:
-				return SignalTeamCommand.new()
+			if state.expedition.is_out():
+				return HailTeamCommand.new()
 			return SendTeamCommand.new()
 		&"hail":
-			if TeamContactRules.can_hail_team(state):
-				return HailTeamCommand.new()
 			return HailCommand.new()
 	return null
 
@@ -90,27 +91,28 @@ static func moth(state: GameState) -> KeyLook:
 	return look
 
 
-## The team key: open the mission sheet when a team can go through (ExpeditionRules.gate_error),
-## or signal a missing one; ACTIVE with a team there.
+## The team key (M9-06): with no team out it opens the mission sheet when a team can go
+## through (ExpeditionRules.gate_error); once a team is out it becomes HAIL TEAM, ready while
+## the base can talk to the team (TeamContactRules.can_hail_team) and no conversation runs.
 static func team(state: GameState) -> KeyLook:
-	var check: CommandResult = SignalTeamCommand.new().validate(state)
-	if not check.is_ok:
+	if not state.expedition.is_out():
 		var error: StringName = ExpeditionRules.gate_error(state)
-		check = CommandResult.ok() if error.is_empty() else CommandResult.fail(error)
-	var look: KeyLook = _look(&"team", check)
-	var trip: ExpeditionState = state.expedition
-	if trip.mode == ExpeditionState.Mode.AWAY and trip.world_id == state.gate.connected_world_id:
-		look.state = IconKey.KeyState.ACTIVE
+		return _look(&"team", CommandResult.ok() if error.is_empty() else CommandResult.fail(error))
+	var look: KeyLook = _look(&"team", HailTeamCommand.new().validate(state))
+	look.icon = &"hail"
+	look.label = "STATION_RAIL_HAIL_TEAM"
+	if look.state == IconKey.KeyState.READY:
+		look.reason = &"HW_ICON_HAIL_TEAM"
+	elif not TeamContactRules.can_hail_team(state):
+		look.reason = &"STATION_REASON_TEAM_ELSEWHERE"
 	return look
 
 
-## The hail key, shown only when someone can be spoken to (a team's call opens its own
-## conversation when answered).
+## The hail key: the world's people or controller (HailCommand), shown only when someone lives
+## there to be spoken to; the team is hailed from the TEAM key.
 static func hail(state: GameState) -> KeyLook:
-	var team: bool = TeamContactRules.can_hail_team(state)
-	var check: CommandResult = CommandResult.ok() if team else HailCommand.new().validate(state)
-	var look: KeyLook = _look(&"hail", check)
-	look.shown = team or GateQueries.can_hail(state)
+	var look: KeyLook = _look(&"hail", HailCommand.new().validate(state))
+	look.shown = GateQueries.can_hail(state) or not GateQueries.locked_faction(state).is_empty()
 	return look
 
 

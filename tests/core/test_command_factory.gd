@@ -61,7 +61,6 @@ const DEFAULT_TYPES: Array[StringName] = [
 	&"set_door",
 	&"set_flag",
 	&"set_shutter",
-	&"signal_team",
 	&"hail_team",
 	&"order_team",
 	&"stand_by",
@@ -166,7 +165,6 @@ func _samples() -> Array[Command]:
 		MothScanCommand.create(MothRules.Scan.RECALL),
 		SendTeamCommand.create(TeamPick.create(&"person_1", [&"person_2", &"p3"], &"iron_object")),
 		RecallTeamCommand.new(),
-		SignalTeamCommand.new(),
 		HailTeamCommand.new(),
 		OrderTeamCommand.create(TeamContactRules.Order.HOLD_ON),
 		OrderMissionCommand.create(
