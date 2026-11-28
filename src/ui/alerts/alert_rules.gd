@@ -129,7 +129,7 @@ static func _artefact_alerts(state: GameState) -> Array[AlertEntry]:
 ## The incursion (M4c-11) and the Shutdown and Bankruptcy countdowns (M4c-14).
 static func _failure_alerts(state: GameState, found: Array[AlertEntry]) -> void:
 	var now: int = state.clock.tick
-	var order: MissionOrder = state.expedition.order
+	var order: MissionOrder = state.expeditions.order
 	if order.phase == MissionOrder.Phase.FAILED and order.reason != &"cancelled":
 		var stopped := AlertEntry.create(
 			&"mission_order_failed", AlertEntry.WARN, ViewSwitcher.GATE_ROOM, order.phase_tick

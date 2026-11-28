@@ -5,7 +5,8 @@ extends Command
 ## way. The leader's role sets the purpose (PurposeRules). Refused as ExpeditionRules.send_error()
 ## says (with ExpeditionRules.NOT_ENOUGH_TIME_TEXT as the detail of a short wormhole), and a long
 ## stay without Field camp. The team keeps its rooms but is out of them until the return
-## (StaffRules.working()). Posts team_sent(world id, purpose, team names, blind).
+## (StaffRules.working()). The team takes a free slot of ExpeditionsState and the next team
+## number (M10). Posts team_sent(world id, purpose, team names, blind).
 ## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
 
 ## The command's stable type id.
@@ -50,9 +51,10 @@ func validate(state: GameState) -> CommandResult:
 
 ## Sends the team through.
 func apply(state: GameState) -> void:
-	var plan: ExpeditionState = state.expedition
+	var plan: ExpeditionState = state.expeditions.free_slot()
 	var purpose: ExpeditionState.Purpose = PurposeRules.of_pick(state, pick)
 	plan.depart(pick, state.gate.connected_world_id, purpose, state.clock.tick)
+	plan.number = state.expeditions.take_number()
 	TeamContactRules.hear(state)
 	plan.blind = ExpeditionRules.is_blind(state, plan)
 	plan.delay_ticks = (

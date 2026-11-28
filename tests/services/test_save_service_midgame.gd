@@ -117,7 +117,7 @@ func test_reloads_during_incursion_breach() -> void:
 
 
 func test_reloads_mid_mission_order() -> void:
-	var order: MissionOrder = _state.expedition.order
+	var order: MissionOrder = _state.expeditions.order
 	order.world_id = _state.address_book.entries[0].world_id
 	order.address = _state.galaxy.address_of(order.world_id, _state.galaxy.home().origin_glyph)
 	order.enter(MissionOrder.Phase.WAIT_CHARGE, _state.clock.tick)

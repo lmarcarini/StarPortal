@@ -17,7 +17,7 @@ static func charge_needed(state: GameState, address: GateAddress) -> float:
 
 ## Why an order to [param address] cannot start now, or &"".
 static func refusal(state: GameState, address: GateAddress, when_charged: bool) -> StringName:
-	if state.expedition.order.is_active():
+	if state.expeditions.order.is_active():
 		return &"order_running"
 	if state.gate.mode != GateState.RingMode.IDLE or state.gate.has_incoming():
 		return &"ring_busy"

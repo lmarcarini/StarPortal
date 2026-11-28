@@ -113,6 +113,7 @@ func _team_out(mode: ExpeditionState.Mode) -> void:
 	var pick: TeamPick = TeamPick.create(scientist.id)
 	var purpose: ExpeditionState.Purpose = ExpeditionState.Purpose.SCIENTIFIC
 	state.expedition.depart(pick, state.gate.connected_world_id, purpose, state.clock.tick)
+	state.expedition.number = state.expeditions.take_number()
 	state.expedition.mode = mode
 	if mode == ExpeditionState.Mode.MISSING:
 		state.expedition.day_results.append(ExpeditionState.DAY_MISSED)

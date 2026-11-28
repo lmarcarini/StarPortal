@@ -31,14 +31,14 @@ func test_order_dials_sends_and_closes() -> void:
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.DIALING)
 	_run(_state.balance.dial_duration_ticks + MissionOrderRules.WALK_TICKS + 3)
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
-	assert_int(_state.expedition.order.phase).is_equal(MissionOrder.Phase.DONE)
+	assert_int(_state.expeditions.order.phase).is_equal(MissionOrder.Phase.DONE)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.IDLE)
 
 
 func test_refused_when_busy_or_short() -> void:
 	_simulation.submit(_order())
 	assert_str(String(_order().validate(_state).error_code)).is_equal("order_running")
-	_state.expedition.order.phase = MissionOrder.Phase.DONE
+	_state.expeditions.order.phase = MissionOrder.Phase.DONE
 	assert_str(String(_order().validate(_state).error_code)).is_equal("ring_busy")
 	_run(_state.balance.dial_duration_ticks + MissionOrderRules.WALK_TICKS + 3)
 	_state.power.stored_mwh = 0.0
@@ -49,7 +49,7 @@ func test_cancel_leaves_the_gate_safe() -> void:
 	_simulation.submit(_order())
 	_run(_state.balance.dial_duration_ticks + 1)
 	assert_bool(_simulation.submit(CancelMissionOrderCommand.new()).is_ok).is_true()
-	assert_int(_state.expedition.order.phase).is_equal(MissionOrder.Phase.FAILED)
+	assert_int(_state.expeditions.order.phase).is_equal(MissionOrder.Phase.FAILED)
 	if _state.expedition.mode != ExpeditionState.Mode.AWAY:
 		assert_int(_state.gate.mode).is_equal(GateState.RingMode.IDLE)
 
@@ -62,7 +62,7 @@ func test_order_refuses_a_bad_team_and_saves_its_pick() -> void:
 	assert_str(String(empty.validate(_state).error_code)).is_equal("no_leader")
 	var small: TeamPick = TeamPick.create(Fixture.person_of(_state, StartingStaff.SOLDIER).id)
 	_simulation.submit(OrderMissionCommand.create(address, Fixture.WORLD_ID, small))
-	var copy: ExpeditionState = ExpeditionState.from_dict(_state.expedition.to_dict())
+	var copy: ExpeditionsState = ExpeditionsState.from_dict(_state.expeditions.to_dict())
 	assert_dict(copy.order.pick.to_dict()).is_equal(small.to_dict())
 	_run(_state.balance.dial_duration_ticks + MissionOrderRules.WALK_TICKS + 3)
 	assert_int(_state.expedition.purpose).is_equal(ExpeditionState.Purpose.MILITARY)
@@ -71,6 +71,6 @@ func test_order_refuses_a_bad_team_and_saves_its_pick() -> void:
 
 func test_save_mid_order_continues() -> void:
 	_simulation.submit(_order())
-	var copy: ExpeditionState = ExpeditionState.from_dict(_state.expedition.to_dict())
+	var copy: ExpeditionsState = ExpeditionsState.from_dict(_state.expeditions.to_dict())
 	assert_int(copy.order.phase).is_equal(MissionOrder.Phase.DIALLING)
-	assert_str(copy.order.address.key()).is_equal(_state.expedition.order.address.key())
+	assert_str(copy.order.address.key()).is_equal(_state.expeditions.order.address.key())

@@ -23,7 +23,7 @@ const _SECTIONS: Array[String] = [
 	"committee",
 	"recruitment",
 	"probes",
-	"expedition",
+	"expeditions",
 	"factions",
 	"conversations",
 	"requests",
@@ -67,8 +67,12 @@ var committee: CommitteeState = CommitteeState.new()
 var recruitment: RecruitmentState = RecruitmentState.new()
 ## The sample canister, the MOTH run, the rack and the probe photos.
 var probes: ProbesState = ProbesState.new()
-## The expedition: plan, team away and documents brought back.
-var expedition: ExpeditionState = ExpeditionState.new()
+## The teams through the Ring, the documents they brought back and the mission order (M10).
+var expeditions: ExpeditionsState = ExpeditionsState.new()
+## Read-only: the team at the Ring's world, else the team out, else a free slot (M10-01 shim).
+var expedition: ExpeditionState:
+	get:
+		return expeditions.focus(gate.connected_world_id)
 ## Faction standings, met factions, causes and pending contacts.
 var factions: FactionsState = FactionsState.new()
 ## The running conversation, transcripts and run counts.
@@ -164,7 +168,7 @@ func to_dict() -> Dictionary:
 		"committee": committee.to_dict(),
 		"recruitment": recruitment.to_dict(),
 		"probes": probes.to_dict(),
-		"expedition": expedition.to_dict(),
+		"expeditions": expeditions.to_dict(),
 		"factions": factions.to_dict(),
 		"conversations": conversations.to_dict(),
 		"requests": requests.to_dict(),
@@ -196,7 +200,7 @@ static func from_dict(data: Dictionary) -> GameState:
 	state.committee = CommitteeState.from_dict(_dict_or_empty(data.get("committee")))
 	state.recruitment = RecruitmentState.from_dict(_dict_or_empty(data.get("recruitment")))
 	state.probes = ProbesState.from_dict(_dict_or_empty(data.get("probes")))
-	state.expedition = ExpeditionState.from_dict(_dict_or_empty(data.get("expedition")))
+	state.expeditions = ExpeditionsState.from_dict(_dict_or_empty(data.get("expeditions")))
 	state.factions = FactionsState.from_dict(_dict_or_empty(data.get("factions")))
 	state.conversations = ConversationsState.from_dict(_dict_or_empty(data.get("conversations")))
 	state.requests = RequestsState.from_dict(_dict_or_empty(data.get("requests")))
@@ -218,19 +222,17 @@ static func from_dict(data: Dictionary) -> GameState:
 ## Returns human-readable errors for saved [param data], empty when it is valid: "clock", "random",
 ## "flags", "gate", "power", "budget", "base", "worlds", "archive", "address_book",
 ## "operations_log", "unlocks", "research", "staff", "committee", "recruitment", "probes",
-## "expedition", "factions", "conversations", "requests", "artefacts", "incursion",
-## "security" and "outcome" must be
-## objects, the sub-states must pass their own validate_dict(), and
-## every flag must be a bool, a String or a
-## whole number with absolute value at most [constant JsonLimits.MAX_EXACT_INT] (larger numbers do
-## not survive JSON, whether they arrive as ints or as floats). The Ring's "dial_started_tick" and
-## "lock_started_tick", every Dial Log entry's "tick", every document's "received_tick" and every
-## Address Book entry's "last_dialed_tick" and every operations log entry's "tick" must not be
-## later than the clock's tick. Every person's room must exist and a person still arriving has
-## none (StaffSaveChecks.roster_errors()). With [param defs], ids are also checked against the
-## content (StaffSaveChecks.content_errors()): room def ids, research ids, role ids, and each
-## assignment's role and slot count, and candidate roles. Errors from a
-## sub-state are prefixed with its key, e.g. "clock: 'tick' is not a whole number ...".
+## "expeditions", "factions", "conversations", "requests", "artefacts", "incursion", "security" and
+## "outcome" must be objects, the sub-states must pass their own validate_dict(), and every flag
+## must be a bool, a String or a whole number with absolute value at most [constant
+## JsonLimits.MAX_EXACT_INT] (larger numbers do not survive JSON, whether they arrive as ints or as
+## floats). The Ring's "dial_started_tick" and "lock_started_tick", every Dial Log entry's "tick",
+## every document's "received_tick" and every Address Book entry's "last_dialed_tick" and every
+## operations log entry's "tick" must not be later than the clock's tick. Every person's room must
+## exist and a person still arriving has none (StaffSaveChecks.roster_errors()). With [param defs],
+## ids are also checked against the content (StaffSaveChecks.content_errors()): room def ids,
+## research ids, role ids, and each assignment's role and slot count, and candidate roles. Errors
+## from a sub-state are prefixed with its key, e.g. "clock: 'tick' is not a whole number ...".
 static func validate_dict(data: Dictionary, defs: GameDefs = null) -> Array[String]:
 	var errors: Array[String] = []
 	for key: String in _SECTIONS:
@@ -298,8 +300,8 @@ static func _section_errors(key: String, section: Dictionary) -> Array[String]:
 			return RecruitmentState.validate_dict(section)
 		"probes":
 			return ProbesState.validate_dict(section)
-		"expedition":
-			return ExpeditionState.validate_dict(section)
+		"expeditions":
+			return ExpeditionsState.validate_dict(section)
 	return _m4_section_errors(key, section)
 
 

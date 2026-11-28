@@ -76,13 +76,13 @@ static func _survey(state: GameState, world_id: StringName) -> void:
 			world_id, WorldReport.Fact.BIOHAZARD, WorldReport.Confidence.GOOD, SOURCE
 		)
 	)
-	state.expedition.add_document("survey_report", world_id, &"", state.clock.tick)
+	state.expeditions.add_document("survey_report", world_id, &"", state.clock.tick)
 
 
 static func _recover(state: GameState, world_id: StringName, target_id: StringName) -> void:
 	if not WorldProgress.raise_target(state, world_id, target_id, TargetStates.State.RECOVERED):
 		return
-	state.expedition.add_document("object", world_id, target_id, state.clock.tick)
+	state.expeditions.add_document("object", world_id, target_id, state.clock.tick)
 	if is_anchor(world_id, target_id):
 		state.flags[ANCHOR_FLAG] = true
 	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)

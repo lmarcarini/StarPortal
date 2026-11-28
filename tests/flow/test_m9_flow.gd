@@ -174,8 +174,8 @@ func _mission_orders() -> void:
 	_order(SILL, ["Dr Tom Okafor", "Mira Kovacs"])
 	var mira: PersonState = _state().staff.find_person(_id("Mira Kovacs"))
 	InjuryRules.injure(mira, PersonState.Injury.LIGHT)
-	_until(func() -> bool: return not _state().expedition.order.is_active())
-	assert_int(_state().expedition.order.phase).is_equal(MissionOrder.Phase.FAILED)
+	_until(func() -> bool: return not _state().expeditions.order.is_active())
+	assert_int(_state().expeditions.order.phase).is_equal(MissionOrder.Phase.FAILED)
 	assert_int(_state().expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
 	_until(_idle_gate)
 
@@ -255,7 +255,7 @@ func _order(world: StringName, names: Array) -> void:
 		sheet.pick(_id(str(person_name)))
 	_until(func() -> bool: return sheet.reason() == &"")
 	sheet.go()
-	assert_bool(_state().expedition.order.is_active()).is_true()
+	assert_bool(_state().expeditions.order.is_active()).is_true()
 
 
 func _talk(answer: int) -> void:

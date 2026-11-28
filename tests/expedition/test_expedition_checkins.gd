@@ -80,7 +80,7 @@ func test_recall_turns_the_next_check_in_into_the_return() -> void:
 	assert_bool(_events.has(&"team_checked_in")).is_false()
 	assert_array(_expedition_lines()).is_equal(["departed", "returned", "prologue"])
 	assert_int(_state.worlds.status_of(Fixture.WORLD_ID)).is_equal(WorldsState.WorldStatus.PROBED)
-	assert_array(_state.expedition.documents).is_empty()
+	assert_array(_state.expeditions.documents).is_empty()
 
 
 func test_missed_day_calls_and_opens_the_window() -> void:

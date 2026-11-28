@@ -1,19 +1,19 @@
 class_name ExpeditionState
 extends RefCounted
-## Saved state of the one expedition: its mode (none, away, missing), the trip (purpose, world,
-## Salvage target, leader and up to three members), the departure, the field days resolved and
-## the expedition documents brought back. M9 (docs/content/m9-expeditions-first.md): a team of 1
-## to 4 people of any roles is sent straight through an open gate, with no plan beforehand; the
-## leader's role sets the purpose (PurposeRules). The seeded generator is the &"expedition"
-## stream of RandomState. Each field day leaves one entry in [member day_results]; a missed day
-## turns AWAY into MISSING: the rescue window opens at [member missed_tick] and Come through
-## waits from [member signal_tick].
+## Saved state of one team through the Ring (one entry of ExpeditionsState, M10): its mode (none,
+## away, missing), its team number, the trip (purpose, world, Salvage target, leader and up to four
+## members), the departure and the field days resolved. M9 (docs/content/m9-expeditions-first.md): a
+## team of 1 to 4 people of any roles is sent straight through an open gate, with no plan
+## beforehand; the leader's role sets the purpose (PurposeRules). The seeded generator is the
+## &"expedition" stream of RandomState. Each field day leaves one entry in [member day_results]; a
+## missed day turns AWAY into MISSING: the rescue window opens at [member missed_tick] and Come
+## through waits from [member signal_tick].
 ## Saved shape: {"mode": "idle" | "away" | "missing", "purpose": PURPOSE_NAMES, "world_id",
 ## "target_id", "leader_id", "member_ids": [person id] (0 to 4), "departed_tick" (-1 unless
 ## out), "day_results": ["ok" | "wasted" | "missed"], "recalled" (bool, only while away),
-## "missed_tick" and "signal_tick" (-1, or ticks while missing), "documents":
-## [{"world_id", "kind": "survey_report" or "object", "target_id", "tick"}], ...}.
-## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 9
+## "missed_tick" and "signal_tick" (-1, or ticks while missing), "number" (team number, 0
+## when unnumbered), ...}.
+## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 9; m10-many-teams.md section 5
 
 ## IDLE: no team out. AWAY: the team is through the Ring. MISSING: the team is in trouble; the
 ## rescue window is open.
@@ -43,6 +43,8 @@ const DOCUMENT_KINDS: Array[String] = ["survey_report", "object"]
 
 ## The current mode.
 var mode: Mode = Mode.IDLE
+## The team number (T-n), given at departure (ExpeditionsState.take_number); 0 when unnumbered.
+var number: int = 0
 ## The trip's purpose; NONE while IDLE.
 var purpose: Purpose = Purpose.NONE
 ## The world the team went to; &"" while IDLE.
@@ -63,8 +65,6 @@ var recalled: bool = false
 var missed_tick: int = -1
 ## Tick Signal T-1 was given on an open wormhole; -1 when no Signal is waiting.
 var signal_tick: int = -1
-## Documents teams brought back, oldest first.
-var documents: Array[Dictionary] = []
 ## Blind run (M4c-22): a Survey sent to a world never probed. Its risk rolls read the threat
 ## one step higher and its first check-in comes delay_ticks later. Optional when loading.
 var blind: bool = false
@@ -79,9 +79,6 @@ var calling: bool = false
 var overdue: bool = false
 ## Come home now was ordered on a hail: the team walks through the open wormhole.
 var coming_home: bool = false
-## The mission order running or last ended (M4.9-12, format v25). Kept by clear().
-var order: MissionOrder = MissionOrder.new()
-
 ## A long stay (Field camp, E19): the purpose's field days doubled.
 var long_stay: bool = false
 
@@ -142,9 +139,10 @@ func depart(pick: TeamPick, world: StringName, trip_purpose: Purpose, tick: int)
 	departed_tick = tick
 
 
-## Drops the trip: back to IDLE. Documents and the mission order stay.
+## Drops the trip: back to IDLE, a free slot.
 func clear() -> void:
 	mode = Mode.IDLE
+	number = 0
 	purpose = Purpose.NONE
 	world_id = &""
 	target_id = &""
@@ -165,13 +163,6 @@ func clear() -> void:
 	coming_home = false
 
 
-## Records a document of [param kind] brought back from [param world] at [param tick].
-func add_document(kind: String, world: StringName, target: StringName, tick: int) -> void:
-	documents.append(
-		{"world_id": String(world), "kind": kind, "target_id": String(target), "tick": tick}
-	)
-
-
 ## Returns JSON-safe data.
 func to_dict() -> Dictionary:
 	var member_data: Array[String] = []
@@ -179,6 +170,7 @@ func to_dict() -> Dictionary:
 		member_data.append(String(person_id))
 	return {
 		"mode": MODE_NAMES[mode],
+		"number": number,
 		"purpose": PURPOSE_NAMES[purpose],
 		"world_id": String(world_id),
 		"target_id": String(target_id),
@@ -189,7 +181,6 @@ func to_dict() -> Dictionary:
 		"recalled": recalled,
 		"missed_tick": missed_tick,
 		"signal_tick": signal_tick,
-		"documents": documents.duplicate(true),
 		"blind": blind,
 		"long_stay": long_stay,
 		"delay_ticks": delay_ticks,
@@ -198,7 +189,6 @@ func to_dict() -> Dictionary:
 		"calling": calling,
 		"overdue": overdue,
 		"coming_home": coming_home,
-		"order": order.to_dict(),
 	}
 
 
@@ -206,6 +196,8 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> ExpeditionState:
 	var expedition := ExpeditionState.new()
 	expedition.mode = maxi(0, MODE_NAMES.find(str(data.get("mode", "idle")))) as Mode
+	var team_number: int = type_convert(data.get("number", 0), TYPE_INT)
+	expedition.number = maxi(0, team_number)
 	var purpose_index: int = PURPOSE_NAMES.find(str(data.get("purpose", "none")))
 	expedition.purpose = maxi(0, purpose_index) as Purpose
 	expedition.world_id = StringName(str(data.get("world_id", "")))
@@ -233,15 +225,7 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 	expedition.calling = data.get("calling", false) == true
 	expedition.overdue = data.get("overdue", false) == true
 	expedition.coming_home = data.get("coming_home", false) == true
-	expedition.order = MissionOrder.from_dict(data.get("order"))
 	expedition.signal_tick = type_convert(data.get("signal_tick", -1), TYPE_INT)
-	var documents_data: Variant = data.get("documents", [])
-	if documents_data is Array:
-		var document_list: Array = documents_data
-		for entry: Variant in document_list:
-			if entry is Dictionary:
-				var entry_dict: Dictionary = entry
-				expedition.documents.append(ExpeditionSaveChecks.document_from(entry_dict))
 	return expedition
 
 

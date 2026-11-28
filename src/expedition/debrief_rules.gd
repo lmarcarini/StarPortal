@@ -57,7 +57,7 @@ static func of_return(state: GameState, world: StringName, summary: Dictionary) 
 		for id: Variant in found_ids:
 			if not StringName(str(id)) in d.findings:
 				d.findings.append(StringName(str(id)))
-	for document: Dictionary in state.expedition.documents:
+	for document: Dictionary in state.expeditions.documents:
 		var same_world: bool = StringName(str(document.get("world_id", ""))) == world
 		var tick: int = type_convert(document.get("tick", -1), TYPE_INT)
 		if same_world and tick >= state.clock.tick - 1:

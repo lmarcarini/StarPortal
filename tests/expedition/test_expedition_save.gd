@@ -1,6 +1,7 @@
 ## Tests for the saved expedition (ExpeditionState, ExpeditionSaveChecks): an away team round
 ## trips through JSON and the game state validates; inconsistent data is refused, including a
-## team with no leader, more than four people or someone twice (M9-02, save v31).
+## team with no leader, more than four people or someone twice (M9-02, save v31; M10-01 moves
+## documents to ExpeditionsState and adds the team number).
 ## Bible: docs/content/m3-beyond-the-ring.md section 9 (saves); m9-expeditions-first.md section 9
 extends GdUnitTestSuite
 
@@ -12,7 +13,6 @@ func _away() -> ExpeditionState:
 	var expedition: ExpeditionState = game.expedition
 	Fixture.set_trip(game, ExpeditionState.Purpose.SALVAGE, Fixture.WORLD_ID, Fixture.ANCHOR_ID)
 	expedition.departed_tick = 120
-	expedition.add_document("survey_report", Fixture.WORLD_ID, &"", 5)
 	return expedition
 
 
@@ -36,13 +36,16 @@ func test_away_round_trips() -> void:
 
 func test_game_state_carries_the_expedition() -> void:
 	var game: GameState = Fixture.state()
-	game.expedition = _away()
+	Fixture.set_trip(game, ExpeditionState.Purpose.SALVAGE, Fixture.WORLD_ID, Fixture.ANCHOR_ID)
+	game.expeditions.add_document("survey_report", Fixture.WORLD_ID, &"", 0)
 	var data: Dictionary = _json(game.to_dict())
 	assert_array(GameState.validate_dict(data)).is_empty()
 	var loaded: GameState = GameState.from_dict(data)
 	assert_int(loaded.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
-	data.erase("expedition")
-	assert_array(GameState.validate_dict(data)).contains(["missing 'expedition'"])
+	assert_int(loaded.expedition.number).is_equal(1)
+	assert_array(loaded.expeditions.documents).has_size(1)
+	data.erase("expeditions")
+	assert_array(GameState.validate_dict(data)).contains(["missing 'expeditions'"])
 
 
 func test_bad_data_refused() -> void:
@@ -76,7 +79,7 @@ func test_bad_data_refused() -> void:
 	data["world_id"] = "x"
 	cases.append(data)
 	data = _json(_away().to_dict())
-	data["documents"] = [{"kind": "nope"}]
+	data["number"] = -1
 	cases.append(data)
 	for index: int in cases.size():
 		assert_array(ExpeditionState.validate_dict(cases[index])).is_not_empty()

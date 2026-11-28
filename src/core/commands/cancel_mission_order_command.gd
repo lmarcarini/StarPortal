@@ -20,7 +20,7 @@ func get_type() -> StringName:
 
 ## Rejects with &"no_order" when no order runs.
 func validate(state: GameState) -> CommandResult:
-	if not state.expedition.order.is_active():
+	if not state.expeditions.order.is_active():
 		return CommandResult.fail(&"no_order")
 	return CommandResult.ok()
 
