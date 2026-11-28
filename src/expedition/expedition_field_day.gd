@@ -1,11 +1,13 @@
 class_name ExpeditionFieldDay
 extends RefCounted
 ## One field day of the team away (docs/content/m3-beyond-the-ring.md section 4, Risk model):
-## one field event, drawn from FieldEvents by objective, biome and true threat, resolves at the
+## one field event, drawn from FieldEvents by purpose, biome and true threat, resolves at the
 ## check-in that ends its day (for the last day, the return). The team's best person in the
-## event's role rolls (FieldCheck). Success gives the event's finding or nothing bad; failure
-## its setback: a wasted day, a light or serious injury to the roller (a medic on the team
-## turns a serious one into a light one), or a missed check-in. Posts
+## event's role rolls (FieldCheck); on a Military trip soldier checks are 1 easier (M9). Success
+## gives the event's finding or nothing bad; failure its setback: a wasted day, a light or
+## serious injury to the roller (a medic on the team turns a serious one into a light one; on a
+## Contact mission every injury is one step lighter again, a light one becoming a lost day), or a
+## missed check-in. Posts
 ## field_event_resolved(world id, event id, outcome, roller name) with outcome "finding" or a
 ## setback name (FieldEventDef.SETBACK_NAMES). Call only from SimSystem.tick().
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
@@ -14,6 +16,8 @@ extends RefCounted
 const EVENT: StringName = &"field_event_resolved"
 ## Outcome of a passed check.
 const FINDING: String = "finding"
+## Difficulty taken off soldier checks on a Military trip.
+const MILITARY_EASE: int = 1
 
 
 ## The result (an ExpeditionState.DAY_RESULTS entry) of field day [param _day] (0-based) of
@@ -29,21 +33,49 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var members: Array[PersonState] = _members(state)
 	var roller: PersonState = FieldCheck.roller(members, def.role)
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
-	var percent: int = FieldCheck.chance(skill, FieldCheck.difficulty(def, facts))
+	var percent: int = FieldCheck.chance(skill, difficulty(plan, def, facts))
 	var outcome: String = FINDING
 	if not FieldCheck.succeeds(rng.randi_range(0, 99), percent):
-		outcome = _apply_setback(XenoPerks.field_injury(state, def.setback), roller, members)
+		var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)
+		outcome = _apply_setback(setback, roller, members, plan.purpose)
 	var person_name: String = "" if roller == null else roller.name
 	state.events.post(EVENT, [plan.world_id, def.id, outcome, person_name])
 	return _day_result(outcome)
 
 
-## Applies [param setback] to [param roller] (if any); returns the outcome name.
-static func _apply_setback(
-	setback: FieldEventDef.Setback, roller: PersonState, members: Array[PersonState]
-) -> String:
+## The difficulty of [param def] on a world of [param facts] for [param plan]'s trip: the
+## section 4 difficulty, 1 easier for a soldier check on a Military trip.
+static func difficulty(plan: ExpeditionState, def: FieldEventDef, facts: WorldFacts) -> int:
+	var result: int = FieldCheck.difficulty(def, facts)
+	var military: bool = plan.purpose == ExpeditionState.Purpose.MILITARY
+	if military and def.role == StartingStaff.SOLDIER:
+		result -= MILITARY_EASE
+	return result
+
+
+## [param setback] as it lands on a trip of [param purpose] with [param members]: a medic turns a
+## serious injury into a light one; a Contact mission takes one more step off (serious to light,
+## light to a lost day).
+static func softened(
+	setback: FieldEventDef.Setback, members: Array[PersonState], purpose: int
+) -> FieldEventDef.Setback:
 	if setback == FieldEventDef.Setback.SERIOUS and _has_medic(members):
 		setback = FieldEventDef.Setback.LIGHT
+	if purpose != ExpeditionState.Purpose.CONTACT:
+		return setback
+	match setback:
+		FieldEventDef.Setback.SERIOUS:
+			return FieldEventDef.Setback.LIGHT
+		FieldEventDef.Setback.LIGHT:
+			return FieldEventDef.Setback.WASTED
+	return setback
+
+
+## Applies [param setback] (softened()) to [param roller] (if any); returns the outcome name.
+static func _apply_setback(
+	setback: FieldEventDef.Setback, roller: PersonState, members: Array[PersonState], purpose: int
+) -> String:
+	setback = softened(setback, members, purpose)
 	if roller != null and setback == FieldEventDef.Setback.LIGHT:
 		InjuryRules.injure(roller, PersonState.Injury.LIGHT)
 	elif roller != null and setback == FieldEventDef.Setback.SERIOUS:

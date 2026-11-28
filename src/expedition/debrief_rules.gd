@@ -33,7 +33,8 @@ class Debrief:
 
 
 ## The debrief of a return to [param world] in [param state] from the team_debrief event's
-## [param summary] ({purpose, success, early, team names}).
+## [param summary] ({purpose, success, early, team names, days, specimens, found: finding icon
+## ids from ExpeditionReturns}).
 static func of_return(state: GameState, world: StringName, summary: Dictionary) -> Debrief:
 	var d: Debrief = Debrief.new()
 	d.world_id = world
@@ -50,6 +51,12 @@ static func of_return(state: GameState, world: StringName, summary: Dictionary) 
 	d.specimens = type_convert(summary.get("specimens", 0), TYPE_INT)
 	if state.worlds.has_reached(world, WorldsState.WorldStatus.SURVEYED):
 		d.findings.append(&"surveyed")
+	var found: Variant = summary.get("found", [])
+	if found is Array:
+		var found_ids: Array = found
+		for id: Variant in found_ids:
+			if not StringName(str(id)) in d.findings:
+				d.findings.append(StringName(str(id)))
 	for document: Dictionary in state.expedition.documents:
 		var same_world: bool = StringName(str(document.get("world_id", ""))) == world
 		var tick: int = type_convert(document.get("tick", -1), TYPE_INT)

@@ -127,11 +127,11 @@ static func open_ticks_left(state: GameState) -> int:
 	return mini(by_time, by_charge)
 
 
-## True when a Scientific trip of [param plan] in [param state] would go in blind (M4c-22): the
-## world is Locked but was never Probed. Never with Survival training (O11). (M9-03 widens it to
-## every purpose but Military.)
+## True when the trip of [param plan] in [param state] goes in blind (M4c-22; M9 section 4): the
+## world was never Probed (by a MOTH or a Military trip). A Military trip is never blind, nor is
+## any trip with Survival training (O11).
 static func is_blind(state: GameState, plan: ExpeditionState) -> bool:
-	if plan.purpose != ExpeditionState.Purpose.SCIENTIFIC:
+	if plan.purpose == ExpeditionState.Purpose.MILITARY:
 		return false
 	if ResearchPerks.has(state, OfficePerks.SURVIVAL_TRAINING):
 		return false

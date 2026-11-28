@@ -1,7 +1,7 @@
 class_name FieldEventDef
 extends RefCounted
 ## One field event of the pool (docs/content/m3-beyond-the-ring.md section 4, Risk model): the
-## role whose best member rolls, its own difficulty (1 to 4), where it can happen (objectives,
+## role whose best member rolls, its own difficulty (1 to 4), where it can happen (purposes,
 ## biomes and the lowest true threat; empty lists mean any) and its setback on failure. Its
 ## texts are FIELD_EVENT_<ID>_TITLE, _SUCCESS (the finding, or nothing bad) and _FAILURE.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
@@ -24,8 +24,8 @@ var role: StringName = &""
 var difficulty: int = MIN_DIFFICULTY
 ## The setback on failure.
 var setback: Setback = Setback.WASTED
-## Objectives (ExpeditionState.Objective) it can happen on; empty for any.
-var objectives: Array[int] = []
+## Purposes (ExpeditionState.Purpose) it can happen on; empty for any.
+var purposes: Array[int] = []
 ## Biomes (WorldDef.Biome) it can happen on; empty for any.
 var biomes: Array[int] = []
 ## Lowest true threat (WorldDef.Threat) it can happen at.
@@ -33,7 +33,7 @@ var min_threat: WorldDef.Threat = WorldDef.Threat.LOW
 
 
 ## A new event [param event_id] rolled by [param event_role] at [param own_difficulty], costing
-## [param event_setback] on failure; set objectives, biomes and min_threat after.
+## [param event_setback] on failure; set purposes, biomes and min_threat after.
 static func create(
 	event_id: StringName, event_role: StringName, own_difficulty: int, event_setback: Setback
 ) -> FieldEventDef:
@@ -45,9 +45,9 @@ static func create(
 	return def
 
 
-## True when it can happen on [param objective] on a world of [param facts].
-func fits(objective: int, facts: WorldFacts) -> bool:
-	if not objectives.is_empty() and not objective in objectives:
+## True when it can happen on a trip of [param purpose] on a world of [param facts].
+func fits(purpose: int, facts: WorldFacts) -> bool:
+	if not purposes.is_empty() and not purpose in purposes:
 		return false
 	if not biomes.is_empty() and not int(facts.biome) in biomes:
 		return false

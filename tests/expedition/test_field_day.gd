@@ -5,6 +5,7 @@
 extends GdUnitTestSuite
 
 const ExpeditionFixture := preload("res://tests/expedition/expedition_fixture.gd")
+const _SCI: int = ExpeditionState.Purpose.SCIENTIFIC
 
 
 func _away() -> GameState:
@@ -55,26 +56,56 @@ func test_setbacks_injure_the_roller() -> void:
 	var roller: PersonState = _person(StartingStaff.SOLDIER)
 	var members: Array[PersonState] = [roller]
 	var light: String = ExpeditionFieldDay._apply_setback(
-		FieldEventDef.Setback.LIGHT, roller, members
+		FieldEventDef.Setback.LIGHT, roller, members, _SCI
 	)
 	assert_str(light).is_equal("light")
 	assert_int(roller.injury).is_equal(PersonState.Injury.LIGHT)
-	ExpeditionFieldDay._apply_setback(FieldEventDef.Setback.SERIOUS, roller, members)
+	ExpeditionFieldDay._apply_setback(FieldEventDef.Setback.SERIOUS, roller, members, _SCI)
 	assert_int(roller.injury).is_equal(PersonState.Injury.SERIOUS)
 	var other: PersonState = _person(StartingStaff.SOLDIER)
 	members = [other]
 	var missed: String = ExpeditionFieldDay._apply_setback(
-		FieldEventDef.Setback.MISSED, other, members
+		FieldEventDef.Setback.MISSED, other, members, _SCI
 	)
 	assert_str(missed).is_equal("missed")
 	assert_bool(other.is_injured()).is_false()
+
+
+func test_contact_takes_one_more_step_off() -> void:
+	var contact: int = ExpeditionState.Purpose.CONTACT
+	var alone: Array[PersonState] = [_person(StartingStaff.SCIENTIST)]
+	var with_medic: Array[PersonState] = [_person(StartingStaff.MEDIC)]
+	var s := FieldEventDef.Setback
+	assert_int(ExpeditionFieldDay.softened(s.SERIOUS, alone, contact)).is_equal(s.LIGHT)
+	assert_int(ExpeditionFieldDay.softened(s.LIGHT, alone, contact)).is_equal(s.WASTED)
+	assert_int(ExpeditionFieldDay.softened(s.SERIOUS, with_medic, contact)).is_equal(s.WASTED)
+	assert_int(ExpeditionFieldDay.softened(s.MISSED, alone, contact)).is_equal(s.MISSED)
+	assert_int(ExpeditionFieldDay.softened(s.LIGHT, alone, _SCI)).is_equal(s.LIGHT)
+	var roller: PersonState = alone[0]
+	var outcome: String = ExpeditionFieldDay._apply_setback(s.LIGHT, roller, alone, contact)
+	assert_str(outcome).is_equal("wasted")
+	assert_bool(roller.is_injured()).is_false()
+
+
+func test_military_eases_soldier_checks_only() -> void:
+	var game: GameState = _away()
+	var facts: WorldFacts = ExpeditionFixture.ProbeFixture.facts()
+	var soldier_event: FieldEventDef = FieldEvents.find(&"stalkers")
+	var other_event: FieldEventDef = FieldEvents.find(&"dust_front")
+	var plan: ExpeditionState = game.expedition
+	var base_soldier: int = FieldCheck.difficulty(soldier_event, facts)
+	var base_other: int = FieldCheck.difficulty(other_event, facts)
+	assert_int(ExpeditionFieldDay.difficulty(plan, soldier_event, facts)).is_equal(base_soldier)
+	plan.purpose = ExpeditionState.Purpose.MILITARY
+	assert_int(ExpeditionFieldDay.difficulty(plan, soldier_event, facts)).is_equal(base_soldier - 1)
+	assert_int(ExpeditionFieldDay.difficulty(plan, other_event, facts)).is_equal(base_other)
 
 
 func test_medic_turns_serious_into_light() -> void:
 	var roller: PersonState = _person(StartingStaff.ENGINEER)
 	var members: Array[PersonState] = [roller, _person(StartingStaff.MEDIC)]
 	var outcome: String = ExpeditionFieldDay._apply_setback(
-		FieldEventDef.Setback.SERIOUS, roller, members
+		FieldEventDef.Setback.SERIOUS, roller, members, _SCI
 	)
 	assert_str(outcome).is_equal("light")
 	assert_int(roller.injury).is_equal(PersonState.Injury.LIGHT)
