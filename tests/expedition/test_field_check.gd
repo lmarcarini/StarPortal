@@ -1,6 +1,7 @@
 ## Tests for FieldCheck and FieldEvents: the check formula, its clamps and difficulty
-## modifiers, a simulated success rate, the roller, and the pool of 8 events with texts.
-## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model)
+## modifiers, a simulated success rate, the roller and its backups (+5% each, M10-07), and the
+## pool of 8 events with texts.
+## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model); m10-many-teams.md section 4
 extends GdUnitTestSuite
 
 const TABLE: String = "res://localization/gate.csv"
@@ -69,6 +70,30 @@ func test_roller_is_best_in_role_and_serious_counts_as_one() -> void:
 	assert_int(FieldCheck.skill_of(strong)).is_equal(1)
 	assert_object(FieldCheck.roller(members, StartingStaff.MEDIC)).is_null()
 	assert_int(FieldCheck.skill_of(null)).is_equal(0)
+
+
+func test_backups_add_five_percent_each_within_bounds() -> void:
+	assert_int(FieldCheck.chance(2, 2, 1)).is_equal(55)
+	assert_int(FieldCheck.chance(2, 2, 3)).is_equal(65)
+	assert_int(FieldCheck.chance(4, 1, 2)).is_equal(95)
+	assert_int(FieldCheck.chance(0, 4, 1)).is_equal(10)
+	assert_int(FieldCheck.chance(0, 2, 2)).is_equal(30)
+	assert_int(FieldCheck.chance(2, 2, -1)).is_equal(50)
+
+
+func test_backups_are_the_others_of_the_role_but_the_seriously_hurt() -> void:
+	var best: PersonState = _person(StartingStaff.SOLDIER, 4)
+	var second: PersonState = _person(StartingStaff.SOLDIER, 2)
+	var third: PersonState = _person(StartingStaff.SOLDIER, 1)
+	var members: Array[PersonState] = [best, second, third, _person(StartingStaff.MEDIC, 3)]
+	var roller: PersonState = FieldCheck.roller(members, StartingStaff.SOLDIER)
+	assert_int(FieldCheck.backups(members, StartingStaff.SOLDIER, roller)).is_equal(2)
+	InjuryRules.injure(third, PersonState.Injury.LIGHT)
+	assert_int(FieldCheck.backups(members, StartingStaff.SOLDIER, roller)).is_equal(2)
+	InjuryRules.injure(second, PersonState.Injury.SERIOUS)
+	assert_int(FieldCheck.backups(members, StartingStaff.SOLDIER, roller)).is_equal(1)
+	assert_int(FieldCheck.backups(members, StartingStaff.SCIENTIST, null)).is_equal(0)
+	assert_int(FieldCheck.backups(members, StartingStaff.MEDIC, members[3])).is_equal(0)
 
 
 func test_eight_events_with_valid_rules() -> void:

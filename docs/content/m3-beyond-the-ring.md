@@ -248,7 +248,10 @@ tab) turns the next due check-in into the return.
 It resolves at the check-in that ends its day (for the last day, the return), which reports it.
 Each names a role; the team's best person in that role rolls:
 
-> Success = 50% + 15% × (skill − difficulty), between 10% and 95%
+> Success = 50% + 15% × (skill − difficulty) + 5% × backups, between 10% and 95%
+
+Backups (M10-07, `m10-many-teams.md` section 4) are the other team members of the same role,
+except the seriously injured.
 
 Difficulty is the event's own (1 to 4), +1 on MED worlds, +2 on HIGH, +1 if airless or below
 −20 °C. Success gives a finding or nothing bad; failure gives the event's setback: a wasted day

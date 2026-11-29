@@ -3,7 +3,8 @@ extends RefCounted
 ## One field day of the team away (docs/content/m3-beyond-the-ring.md section 4, Risk model):
 ## one field event, drawn from FieldEvents by purpose, biome and true threat, resolves at the
 ## check-in that ends its day (for the last day, the return). The team's best person in the
-## event's role rolls (FieldCheck); on a Military trip soldier checks are 1 easier (M9). Success
+## event's role rolls (FieldCheck), the others of the role backing it up (+5% each, M10-07);
+## on a Military trip soldier checks are 1 easier (M9). Success
 ## gives the event's finding or nothing bad; failure its setback: a wasted day, a light or
 ## serious injury to the roller (a medic on the team turns a serious one into a light one; on a
 ## Contact mission every injury is one step lighter again, a light one becoming a lost day), or a
@@ -33,7 +34,8 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var members: Array[PersonState] = _members(state)
 	var roller: PersonState = FieldCheck.roller(members, def.role)
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
-	var percent: int = FieldCheck.chance(skill, difficulty(plan, def, facts))
+	var backups: int = FieldCheck.backups(members, def.role, roller)
+	var percent: int = FieldCheck.chance(skill, difficulty(plan, def, facts), backups)
 	var outcome: String = FINDING
 	if not FieldCheck.succeeds(rng.randi_range(0, 99), percent):
 		var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)
