@@ -61,8 +61,8 @@ func validate(state: GameState) -> CommandResult:
 		return CommandResult.fail(why)
 	if not ExpeditionUnlock.is_unlocked(state):
 		return CommandResult.fail(ExpeditionRules.LOCKED)
-	if state.expedition.is_out():
-		return CommandResult.fail(ExpeditionRules.BUSY)
+	if state.expeditions.is_out_at(world_id):
+		return CommandResult.fail(ExpeditionRules.TEAM_THERE)
 	var error: StringName = ExpeditionRules.team_error(state, pick)
 	if error.is_empty():
 		error = ExpeditionRules.target_error(state, world_id, pick)

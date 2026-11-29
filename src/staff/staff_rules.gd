@@ -49,7 +49,7 @@ static func assigned(state: GameState, room: RoomState) -> Array[PersonState]:
 ## (docs/content/m3-beyond-the-ring.md section 4).
 static func working(state: GameState, room: RoomState) -> Array[PersonState]:
 	var found: Array[PersonState] = []
-	var away: Array[StringName] = state.expedition.away_ids()
+	var away: Array[StringName] = state.expeditions.away_ids()
 	for person: PersonState in assigned(state, room):
 		if not person.is_injured() and not person.id in away:
 			found.append(person)
@@ -142,9 +142,9 @@ static func unassign_error(state: GameState, person_id: StringName) -> StringNam
 	return ON_EXPEDITION if is_on_team(state, person_id) else &""
 
 
-## True when [param person_id] is on [param state]'s planned or away expedition team.
+## True when [param person_id] is on any team out of [param state] (M10-02).
 static func is_on_team(state: GameState, person_id: StringName) -> bool:
-	return person_id in state.expedition.member_ids()
+	return person_id in state.expeditions.away_ids()
 
 
 ## The Unassigned people on base with role [param role], in roster order.

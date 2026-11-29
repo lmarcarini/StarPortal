@@ -137,9 +137,9 @@ func test_send_refused_with_a_team_out_or_missing() -> void:
 	ProbeFixture.open(_simulation)
 	assert_bool(_simulation.submit(Fixture.survey(_state)).is_ok).is_true()
 	var other: TeamPick = TeamPick.create(Fixture.person_of(_state, StartingStaff.ANALYST).id)
-	assert_str(_error(SendTeamCommand.create(other))).is_equal("expedition_away")
+	assert_str(_error(SendTeamCommand.create(other))).is_equal("team_there")
 	_state.expedition.mode = ExpeditionState.Mode.MISSING
-	assert_str(_error(SendTeamCommand.create(other))).is_equal("expedition_away")
+	assert_str(_error(SendTeamCommand.create(other))).is_equal("team_there")
 
 
 func test_command_round_trips() -> void:

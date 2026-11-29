@@ -18,6 +18,7 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"request_due": &"clock",
 	&"mission_order_failed": &"team",
 	&"team_overdue": &"rescue",
+	&"team_waiting": &"team",
 	&"incursion": &"threat",
 	&"shutdown_countdown": &"confidence",
 	&"bankruptcy_countdown": &"funds",

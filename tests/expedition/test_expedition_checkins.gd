@@ -100,8 +100,9 @@ func test_missed_day_calls_and_opens_the_window() -> void:
 	assert_bool(_events.has(&"team_checked_in")).is_false()
 	assert_array(_expedition_lines()).is_equal(["departed", "missed"])
 	assert_array(plan.away_ids()).has_size(4)
+	# The Ring holds the team's call, not an outgoing wormhole (one team per address, M10-02).
 	assert_str(String(Fixture.survey(_state).validate(_state).error_code)).is_equal(
-		String(ExpeditionRules.BUSY)
+		String(ExpeditionRules.NO_WORMHOLE)
 	)
 
 
