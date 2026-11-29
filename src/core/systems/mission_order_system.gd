@@ -15,7 +15,7 @@ func get_id() -> StringName:
 
 ## Moves the running order on.
 func tick(state: GameState) -> void:
-	var order: MissionOrder = state.expedition.order
+	var order: MissionOrder = state.expeditions.order
 	match order.phase:
 		MissionOrder.Phase.WAIT_CHARGE:
 			try_dial(state)
@@ -29,7 +29,7 @@ func tick(state: GameState) -> void:
 
 ## Dials the order's address when the gate is idle and the charge is there.
 static func try_dial(state: GameState) -> void:
-	var order: MissionOrder = state.expedition.order
+	var order: MissionOrder = state.expeditions.order
 	if state.gate.mode != GateState.RingMode.IDLE or state.gate.has_incoming():
 		return
 	if state.power.stored_mwh < MissionOrderRules.charge_needed(state, order.address):
@@ -46,7 +46,7 @@ static func try_dial(state: GameState) -> void:
 ## Ends the order as FAILED with [param why]; a wormhole it opened is closed unless its team
 ## already went through.
 static func fail(state: GameState, why: StringName) -> void:
-	var order: MissionOrder = state.expedition.order
+	var order: MissionOrder = state.expeditions.order
 	if order.phase in [MissionOrder.Phase.SENDING, MissionOrder.Phase.DIALLING]:
 		if state.gate.connected_world_id == order.world_id:
 			_close_wormhole(state)
@@ -56,7 +56,7 @@ static func fail(state: GameState, why: StringName) -> void:
 
 
 static func _after_dial(state: GameState) -> void:
-	var order: MissionOrder = state.expedition.order
+	var order: MissionOrder = state.expeditions.order
 	if state.gate.mode == GateState.RingMode.DIALING:
 		return
 	if (
@@ -70,18 +70,18 @@ static func _after_dial(state: GameState) -> void:
 
 
 static func _send(state: GameState) -> void:
-	var send: SendTeamCommand = SendTeamCommand.create(state.expedition.order.pick)
+	var send: SendTeamCommand = SendTeamCommand.create(state.expeditions.order.pick)
 	var check: CommandResult = send.validate(state)
 	if not check.is_ok:
 		_close_wormhole(state)
 		fail(state, check.error_code)
 		return
 	send.apply(state)
-	state.expedition.order.enter(MissionOrder.Phase.CLOSING, state.clock.tick)
+	state.expeditions.order.enter(MissionOrder.Phase.CLOSING, state.clock.tick)
 
 
 static func _close(state: GameState) -> void:
-	var order: MissionOrder = state.expedition.order
+	var order: MissionOrder = state.expeditions.order
 	if state.clock.tick < order.phase_tick + MissionOrderRules.WALK_TICKS:
 		return
 	_close_wormhole(state)

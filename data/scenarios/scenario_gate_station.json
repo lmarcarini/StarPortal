@@ -1,5 +1,5 @@
 {
-	"format_version": 32,
+	"format_version": 33,
 	"game_version": "0.0.0",
 	"saved_at_unix": 1794842951,
 	"state": {
@@ -891,20 +891,9 @@
 			"next_uid": 0,
 			"transcripts": []
 		},
-		"expedition": {
-			"blind": false,
-			"calling": false,
-			"coming_home": false,
-			"day_results": [],
-			"delay_ticks": 0,
-			"departed_tick": -1,
+		"expeditions": {
 			"documents": [],
-			"heard_days": 0,
-			"heard_tick": -1,
-			"leader_id": "",
-			"member_ids": [],
-			"missed_tick": -1,
-			"mode": "idle",
+			"next_number": 1,
 			"order": {
 				"address": null,
 				"phase": "none",
@@ -918,12 +907,7 @@
 				"reason": "",
 				"world_id": ""
 			},
-			"overdue": false,
-			"purpose": "none",
-			"recalled": false,
-			"signal_tick": -1,
-			"target_id": "",
-			"world_id": ""
+			"teams": []
 		},
 		"factions": {
 			"causes": {},

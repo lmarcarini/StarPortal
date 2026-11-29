@@ -62,8 +62,8 @@ func test_survey_brings_back_state_report_and_confidence() -> void:
 	assert_int(report.confidence_of(WorldReport.Fact.BIOHAZARD)).is_equal(
 		WorldReport.Confidence.GOOD
 	)
-	assert_int(_state.expedition.documents.size()).is_equal(1)
-	assert_str(_state.expedition.documents[0]["kind"]).is_equal("survey_report")
+	assert_int(_state.expeditions.documents.size()).is_equal(1)
+	assert_str(_state.expeditions.documents[0]["kind"]).is_equal("survey_report")
 	var cause: ConfidenceCause = _state.committee.causes.back()
 	assert_str(String(cause.cause)).is_equal("surveyed")
 	assert_bool(ConfidenceRules.CAUSES.has(ConfidenceRules.HORIZON_RECORD)).is_true()
@@ -86,7 +86,7 @@ func test_recover_marks_target_recovered() -> void:
 	assert_int(_state.worlds.targets.state_of(Fixture.WORLD_ID, Fixture.ANCHOR_ID)).is_equal(
 		TargetStates.State.RECOVERED
 	)
-	assert_str(_state.expedition.documents[0]["kind"]).is_equal("object")
+	assert_str(_state.expeditions.documents[0]["kind"]).is_equal("object")
 	assert_bool(_state.flags.has(ExpeditionReturns.ANCHOR_FLAG)).is_false()
 
 
@@ -99,7 +99,7 @@ func test_failed_recover_leaves_the_target() -> void:
 	var rng := RandomNumberGenerator.new()
 	assert_bool(ExpeditionReturns.apply(_state, rng)).is_false()
 	assert_bool(_state.worlds.targets.is_recoverable(Fixture.WORLD_ID, Fixture.ANCHOR_ID)).is_true()
-	assert_array(_state.expedition.documents).is_empty()
+	assert_array(_state.expeditions.documents).is_empty()
 
 
 func test_recovering_the_anchor_sets_the_flag() -> void:

@@ -10,7 +10,8 @@ extends RefCounted
 ## tick exactly while away, else -1; "day_results" fewer than the purpose's days and only
 ## while away or missing ("missed" only as the last, exactly while missing); "recalled" a bool,
 ## true only while away; "missed_tick" a tick exactly while missing, "signal_tick" -1 or a tick
-## from it, only while missing; "documents" objects with a world id, a kind, a target id and a tick.
+## from it, only while missing; "number" (optional) a whole number of at least 0. Documents are
+## checked by document_errors() (ExpeditionsState keeps them).
 static func errors(data: Dictionary) -> Array[String]:
 	var mode: int = ExpeditionState.MODE_NAMES.find(data.get("mode"))
 	var purpose: int = ExpeditionState.PURPOSE_NAMES.find(data.get("purpose"))
@@ -33,7 +34,9 @@ static func errors(data: Dictionary) -> Array[String]:
 		found.append("'recalled' is not a bool")
 	if not found.is_empty():
 		return found
-	found.append_array(_document_errors(data.get("documents")))
+	var number: Variant = data.get("number", 0)
+	if not (JsonLimits.is_exact_int(number) and number >= 0):
+		found.append("'number' is not a whole number of at least 0")
 	if mode == ExpeditionState.Mode.IDLE:
 		found.append_array(_idle_errors(data, purpose))
 	else:
@@ -135,7 +138,9 @@ static func _rescue_unset(data: Dictionary) -> bool:
 	)
 
 
-static func _document_errors(documents: Variant) -> Array[String]:
+## Errors for saved [param documents]: an array of objects with a world id, a kind
+## (ExpeditionState.DOCUMENT_KINDS), a target id and a tick.
+static func document_errors(documents: Variant) -> Array[String]:
 	if not documents is Array:
 		return ["'documents' is not an array"]
 	var found: Array[String] = []

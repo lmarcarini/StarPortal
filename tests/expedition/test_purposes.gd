@@ -93,7 +93,7 @@ func test_scientific_surveys_and_finds_no_addresses() -> void:
 		assert_bool(_state.worlds.has_reached(Fixture.WORLD_ID, WorldsState.WorldStatus.SURVEYED))
 		. is_true()
 	)
-	assert_str(_state.expedition.documents.back()["kind"]).is_equal("survey_report")
+	assert_str(_state.expeditions.documents.back()["kind"]).is_equal("survey_report")
 	assert_int(_team_addresses()).is_equal(0)
 
 
@@ -105,13 +105,13 @@ func test_salvage_recovers_its_target() -> void:
 	assert_int(_state.worlds.targets.state_of(Fixture.WORLD_ID, Fixture.ANCHOR_ID)).is_equal(
 		TargetStates.State.RECOVERED
 	)
-	assert_str(_state.expedition.documents.back()["kind"]).is_equal("object")
+	assert_str(_state.expeditions.documents.back()["kind"]).is_equal("object")
 
 
 func test_salvage_with_no_target_searches_and_brings_nothing() -> void:
 	_trip(StartingStaff.ENGINEER)
 	assert_bool(_state.worlds.targets.is_recoverable(Fixture.WORLD_ID, Fixture.ANCHOR_ID)).is_true()
-	assert_array(_state.expedition.documents).is_empty()
+	assert_array(_state.expeditions.documents).is_empty()
 	assert_array(_found()).contains([PurposeReturns.FOUND_TARGETS])
 
 
@@ -160,7 +160,7 @@ func test_contact_meets_the_controller() -> void:
 	_state.factions.standing[FACTION] = 0
 	_trip(StartingStaff.ANALYST)
 	assert_bool(_state.factions.met.has(FACTION)).is_false()
-	_state.expedition.documents.clear()
+	_state.expeditions.documents.clear()
 	_trip(_medic_role())
 	assert_bool(_state.factions.met.has(FACTION)).is_true()
 	assert_int(FactionRules.standing(_state, FACTION)).is_equal(PurposeReturns.CONTACT_STANDING)

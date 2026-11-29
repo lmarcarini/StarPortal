@@ -116,7 +116,7 @@ func test_transient_references_are_never_saved() -> void:
 				"committee",
 				"recruitment",
 				"probes",
-				"expedition",
+				"expeditions",
 				"factions",
 				"conversations",
 				"requests",

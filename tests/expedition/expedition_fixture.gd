@@ -88,7 +88,10 @@ static func set_trip(
 	for key: StringName in PurposeRules.BY_ROLE:
 		if PurposeRules.BY_ROLE[key] == purpose:
 			role = key
-	game.expedition.depart(team(game, role, target), world, purpose, game.clock.tick)
+	var plan: ExpeditionState = game.expedition
+	plan.depart(team(game, role, target), world, purpose, game.clock.tick)
+	if plan.number == 0:
+		plan.number = game.expeditions.take_number()
 
 
 ## Advances [param simulation] [param ticks] ticks.

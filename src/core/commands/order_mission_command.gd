@@ -75,7 +75,7 @@ func validate(state: GameState) -> CommandResult:
 
 ## Holds the team and starts the order (dialling at once when the charge is there).
 func apply(state: GameState) -> void:
-	var order: MissionOrder = state.expedition.order
+	var order: MissionOrder = state.expeditions.order
 	order.world_id = world_id
 	order.address = GateAddress.from_dict(address.to_dict())
 	order.pick = pick.duplicate()
