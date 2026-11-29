@@ -86,7 +86,7 @@ func setup(simulation: Simulation) -> void:
 
 ## True while [param simulation]'s rescue window is open.
 func is_window_open() -> bool:
-	return _simulation != null and _simulation.state.expedition.mode == ExpeditionState.Mode.MISSING
+	return _simulation != null and RescueForecast.team(_simulation.state).is_out()
 
 
 ## The alert stack's entry for the open window; "" while none is open.

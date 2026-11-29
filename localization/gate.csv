@@ -311,7 +311,7 @@ GATE_WORMHOLE_LOSES_MOTH,the MOTH,o MOTH
 GATE_WORMHOLE_LOSES_CANISTER,the canister and its result,a cápsula e seu resultado
 GATE_WORMHOLE_LOSES_BOTH,"the MOTH, and the canister and its result","o MOTH, e a cápsula e seu resultado"
 GATE_WORMHOLE_CLOSE_ANYWAY,Close and lose it (hold),Fechar e perder (segure)
-RESCUE_ALERT_TITLE,T-1 MISSED ITS CHECK-IN ({world}),T-1 NÃO FEZ CONTATO ({world})
+RESCUE_ALERT_TITLE,{team} MISSED ITS CHECK-IN ({world}),{team} NÃO FEZ CONTATO ({world})
 RESCUE_ALERT_WINDOW,Window: {time},Janela: {time}
 RESCUE_ALERT_SIGNALLED,Coming through: T-1 reaches the Ring in {left}. Keep the wormhole open.,Atravessando: a T-1 chega ao Anel em {left}. Mantenha o buraco de minhoca aberto.
 RESCUE_ALERT_ODDS,"Threat {threat}. Whether everyone comes back is not certain, and waiting lowers the odds.","Ameaça {threat}. Não é certo que todos voltem, e esperar diminui as chances."
@@ -325,7 +325,7 @@ RESCUE_ALERT_NOT_ENOUGH,Not enough even at maximum. Switch rooms off in the Base
 RESCUE_ALERT_CHARGE_MAX,Charge at maximum,Carregar no máximo
 RESCUE_ALERT_GO_GATE,Go to Gate Room,Ir para a Sala do Portal
 RESCUE_ALERT_CLOSE,Close,Fechar
-ALERT_RESCUE_ENTRY,T-1 missing  {time},T-1 sumida  {time}
+ALERT_RESCUE_ENTRY,{team} missing  {time},{team} sumida  {time}
 FIELD_OUTCOME_LIGHT,a light injury,um ferimento leve
 FIELD_OUTCOME_SERIOUS,a serious injury,um ferimento grave
 FIELD_OUTCOME_MEDIC,"a serious injury, kept light by the medic","um ferimento grave, mantido leve pelo médico"

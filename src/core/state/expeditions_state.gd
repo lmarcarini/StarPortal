@@ -101,6 +101,18 @@ func queue() -> Array[ExpeditionState]:
 	return found
 
 
+## The team in trouble the rescue alert is about (M10-04): the one on [param world] when it is
+## missing, else the first missing team in queue() (the earliest miss); null with none.
+func rescue_team(world: StringName) -> ExpeditionState:
+	var there: ExpeditionState = at_world(world)
+	if there != null and there.mode == ExpeditionState.Mode.MISSING:
+		return there
+	for team: ExpeditionState in queue():
+		if team.mode == ExpeditionState.Mode.MISSING:
+			return team
+	return null
+
+
 ## The first team in queue() asking to call the base, or null.
 func next_caller() -> ExpeditionState:
 	for team: ExpeditionState in queue():

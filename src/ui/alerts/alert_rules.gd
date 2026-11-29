@@ -138,11 +138,13 @@ static func _failure_alerts(state: GameState, found: Array[AlertEntry]) -> void:
 			"reason": TranslationServer.translate(SendRailRules.reason_key(order.reason))
 		}
 		found.append(stopped)
-	if state.expedition.overdue and state.expedition.is_out():
-		found.append(
-			AlertEntry.create(&"team_overdue", AlertEntry.ALARM, ViewSwitcher.GATE_ROOM, now)
-		)
 	for plan: ExpeditionState in state.expeditions.queue():
+		if plan.overdue:
+			var overdue := AlertEntry.create(
+				&"team_overdue", AlertEntry.ALARM, ViewSwitcher.GATE_ROOM, now
+			)
+			overdue.args = {"number": plan.number}
+			found.append(overdue)
 		if TeamContactRules.is_waiting(state, plan):
 			var waiting := AlertEntry.create(
 				&"team_waiting", AlertEntry.WARN, ViewSwitcher.GATE_ROOM, now

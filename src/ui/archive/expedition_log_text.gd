@@ -53,14 +53,16 @@ static func line(args: Dictionary, world: String) -> String:
 	)
 
 
-## "T-1 (Military, Maj. Ruth Adair)" for an entry that names its trip's purpose and leader
-## (M9-07); "T-1" otherwise.
+## "T-2 (Military, Maj. Ruth Adair)" for an entry that names its trip's purpose and leader
+## (M9-07) and its team "number" (M10-04; T-1 for entries from before); "T-2" otherwise.
 static func call_sign(args: Dictionary) -> String:
+	var number: int = type_convert(args.get("number", 0), TYPE_INT)
+	var team: String = TeamCardText.call_sign(number)
 	var leader: String = str(args.get("leader", ""))
 	if leader.is_empty() or str(args.get("purpose", "")).is_empty():
-		return TeamCardText.CALL_SIGN
+		return team
 	return _tr(&"LOG_TEAM_CALL_SIGN").format(
-		{"team": TeamCardText.CALL_SIGN, "purpose": _purpose_name(args), "leader": leader}
+		{"team": team, "purpose": _purpose_name(args), "leader": leader}
 	)
 
 

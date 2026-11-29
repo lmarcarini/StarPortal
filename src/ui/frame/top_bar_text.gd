@@ -51,10 +51,9 @@ static func stored_text(state: GameState) -> String:
 ## to be answered) or idle.
 static func gate_status(state: GameState) -> StringName:
 	var gate: GateState = state.gate
-	if (
-		TeamContactRules.is_team_call(state)
-		and state.expedition.mode != ExpeditionState.Mode.MISSING
-	):
+	var there: ExpeditionState = state.expeditions.at_world(gate.connected_world_id)
+	var missing: bool = there != null and there.mode == ExpeditionState.Mode.MISSING
+	if TeamContactRules.is_team_call(state) and not missing:
 		return GATE_RETURNING
 	if gate.mode == GateState.RingMode.LOCKED:
 		return GATE_OPEN
