@@ -28,20 +28,27 @@ const ORDER_NAMES: Array[String] = [
 ]
 
 
-## True when the base can talk to its team (HAIL TEAM, M9-06): its own wormhole (not a call) is
-## open to the world of a team in the field; for a team AWAY the
-## MOTH relay (Mk III, E17) lets any wormhole carry the hail. A MISSING team can only be reached
-## on its own world, where Come through can bring it home.
-static func can_hail_team(state: GameState) -> bool:
+## The team the base talks to now (M10-03), or null: with the Ring locked, the team on its
+## world (on a call too); with the base's own wormhole open to a world with no team, the MOTH
+## relay (Mk III, E17) carries the hail to the first team away in the Ring's queue. A MISSING
+## team can only be reached on its own world, where Come through can bring it home. The team
+## returned is GameState.expedition whenever it is not null (ExpeditionsState.focus).
+static func talk_target(state: GameState) -> ExpeditionState:
+	if state.gate.mode != GateState.RingMode.LOCKED:
+		return null
+	var there: ExpeditionState = state.expeditions.at_world(state.gate.connected_world_id)
+	if there != null:
+		return there
+	if state.gate.is_incoming_lock() or not ResearchPerks.has(state, ResearchPerks.MOTH_RELAY):
+		return null
 	var plan: ExpeditionState = state.expedition
-	if state.gate.mode != GateState.RingMode.LOCKED or state.gate.is_incoming_lock():
-		return false
-	if not plan.is_out():
-		return false
-	if state.gate.connected_world_id == plan.world_id:
-		return true
-	var relay: bool = ResearchPerks.has(state, ResearchPerks.MOTH_RELAY)
-	return relay and plan.mode == ExpeditionState.Mode.AWAY
+	return plan if plan.mode == ExpeditionState.Mode.AWAY else null
+
+
+## True when the base can hail a team (HAIL TEAM, M9-06): its own wormhole (not a call) is open
+## and talk_target() finds a team.
+static func can_hail_team(state: GameState) -> bool:
+	return not state.gate.is_incoming_lock() and talk_target(state) != null
 
 
 ## True while the open wormhole is the team's answered call.
@@ -68,21 +75,27 @@ static func due_tick_of(plan: ExpeditionState) -> int:
 ## replaces the Signal, M9-06), come through and hold on, until it is already coming through;
 ## else none.
 static func open_orders(state: GameState) -> Array[Order]:
-	var missing: bool = state.expedition.mode == ExpeditionState.Mode.MISSING
-	if missing and state.expedition.signal_tick >= 0:
+	var plan: ExpeditionState = talk_target(state)
+	if plan == null:
+		return []
+	var missing: bool = plan.mode == ExpeditionState.Mode.MISSING
+	if missing and plan.signal_tick >= 0:
 		return []
 	if missing and (is_team_call(state) or ExpeditionRescue.is_open_to_team(state)):
 		return [Order.COME_THROUGH, Order.HOLD_ON]
-	if can_hail_team(state) and state.expedition.mode == ExpeditionState.Mode.AWAY:
+	if can_hail_team(state) and plan.mode == ExpeditionState.Mode.AWAY:
 		return [Order.CARRY_ON, Order.COME_HOME, Order.STAY_LONGER]
 	return []
 
 
 ## Carries out [param order]: come home walks the team through this wormhole, stay longer adds
 ## a day, come through brings it back now (the mission fails), hold on ends the call (the
-## base dials later). Posts team_ordered. Called by OrderTeamCommand and TeamOrderEffect.
+## base dials later). Posts team_ordered. Called by OrderTeamCommand and TeamOrderEffect; acts
+## on talk_target() and does nothing without one.
 static func give_order(state: GameState, order: Order) -> void:
-	var plan: ExpeditionState = state.expedition
+	var plan: ExpeditionState = talk_target(state)
+	if plan == null:
+		return
 	match order:
 		Order.COME_HOME:
 			plan.recalled = true

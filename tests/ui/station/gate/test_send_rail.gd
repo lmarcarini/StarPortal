@@ -151,15 +151,16 @@ func test_hail_team_on_a_missing_team_offers_come_through() -> void:
 	assert_int(_simulation.state.expedition.signal_tick).is_equal(_simulation.state.clock.tick)
 
 
-func test_hail_team_elsewhere_says_why() -> void:
+## One team per address (M10-03): a team on another world leaves this world's key SEND TEAM.
+func test_team_elsewhere_leaves_send_team() -> void:
 	_lock()
 	_team_out(ExpeditionState.Mode.AWAY)
 	_simulation.state.expedition.world_id = &"world_far_away"
 	_view.get_rail().refresh()
-	var key: IconKey = _view.get_rail().get_key(&"team")
-	assert_int(key.get_state()).is_equal(IconKey.KeyState.UNAVAILABLE)
+	assert_str(String(_view.get_rail().get_key(&"team").icon_id)).is_equal("team")
+	assert_bool(SendRailRules.team_is_hail(_simulation.state)).is_false()
 	var look: SendRailRules.KeyLook = SendRailRules.team(_simulation.state)
-	assert_str(String(look.reason)).is_equal("STATION_REASON_TEAM_ELSEWHERE")
+	assert_str(String(look.label)).is_not_equal("STATION_RAIL_HAIL_TEAM")
 
 
 func test_team_key_is_team_again_with_nobody_out() -> void:

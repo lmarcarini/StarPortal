@@ -93,7 +93,7 @@ func press(id: StringName) -> void:
 	):
 		return
 	var state: GameState = _simulation.state
-	if id == &"team" and team_opens_sheet and not state.expedition.is_out():
+	if id == &"team" and team_opens_sheet and not SendRailRules.team_is_hail(state):
 		team_requested.emit()
 		return
 	var command: Command = SendRailRules.command_for(state, id)

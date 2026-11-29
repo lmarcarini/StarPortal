@@ -56,7 +56,7 @@ static func command_for(state: GameState, id: StringName) -> Command:
 		&"moth":
 			return LaunchMothCommand.new()
 		&"team":
-			if state.expedition.is_out():
+			if team_is_hail(state):
 				return HailTeamCommand.new()
 			return SendTeamCommand.new()
 		&"hail":
@@ -91,11 +91,22 @@ static func moth(state: GameState) -> KeyLook:
 	return look
 
 
-## The team key (M9-06): with no team out it opens the mission sheet when a team can go
-## through (ExpeditionRules.gate_error); once a team is out it becomes HAIL TEAM, ready while
-## the base can talk to the team (TeamContactRules.can_hail_team) and no conversation runs.
+## True when the team key is HAIL TEAM (M10-03): a team is on the Ring's world; or none is, no
+## team can go through, and a MOTH relay reaches a team away elsewhere. Else it is SEND TEAM.
+static func team_is_hail(state: GameState) -> bool:
+	if state.expeditions.is_out_at(state.gate.connected_world_id):
+		return true
+	if not ExpeditionRules.gate_error(state).is_empty():
+		return TeamContactRules.can_hail_team(state)
+	return false
+
+
+## The team key (M9-06, M10-03): SEND TEAM opens the mission sheet when a team can go through
+## (ExpeditionRules.gate_error); with a team on the Ring's world (team_is_hail) it is HAIL TEAM,
+## ready while the base can talk to that team (TeamContactRules.can_hail_team) and no
+## conversation runs.
 static func team(state: GameState) -> KeyLook:
-	if not state.expedition.is_out():
+	if not team_is_hail(state):
 		var error: StringName = ExpeditionRules.gate_error(state)
 		return _look(&"team", CommandResult.ok() if error.is_empty() else CommandResult.fail(error))
 	var look: KeyLook = _look(&"team", HailTeamCommand.new().validate(state))
