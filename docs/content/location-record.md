@@ -1,0 +1,430 @@
+# The location record and how it is filled
+
+Approved design, 2026-11-29 and 30, from the owner's brainstorm, approved on 2026-12-01. It sets out what a location's
+record holds, how each field is found, and what each step tells the player about the risks
+of going there. It also settles the money from reports and the faction alignment. It is carded as
+milestones M11 to M15 (issues #625 to #660).
+
+## 1. Owner decisions so far (2026-11-28 to 30)
+
+- **Opening:** the base starts with the Gate Room, the Control Room, a Quarters and a power
+  plant switched off. The Control Room has no beds. Nobody is hired; there is a list of
+  candidates. The capacitor bank is built during the opening, not given.
+- **The first trip is scripted:** it cannot fail. Its field checks always succeed (the
+  success chance is forced to 100%), and it brings back the first addresses.
+- **First dial:** a new location gets an empty record with only its address, named
+  "Unnamed location". The player can rename it. An alien name, once learned, is shown
+  next to the player's name.
+- **Three things to do through an open Ring:** Hail, send the Drone, send a team (or hail the
+  team when one is already there).
+- **One Drone replaces the pole camera, the canister and the MOTH.** It is researched
+  first, then upgraded with modules. Each module adds what it brings back on every
+  flight. Its main job is the first photo, so the player can judge the biome, threats and
+  hazards before sending a team. The photo goes into the record. **The Drone can fail or
+  be lost: a small risk at Moderate, a real one at High.**
+- **No hidden penalty for going blind.** The player may send a team anywhere without a
+  Drone flight. Going blind is a risk the player weighs, nothing more: the team faces the
+  location's real threats, which the player simply didn't know. The blind penalty
+  (M4c-22, including the late first check-in) is removed, and **O11 Survival training is
+  retired.**
+- **Purposes:** the soldier-led trip becomes **Survey** instead of Military.
+  **Scientific stays as its own purpose.** **Contact keeps its name, is led by the Medic
+  and is available from the start**, even while there is nobody to meet: an isolated
+  community is first approached with healthcare. **Archaeological** (Analyst) is the
+  heart of the Stargate feel. There is no terrain mapping beyond the Drone's range.
+- **Every profession fills its part of the record** on any trip, whether or not it leads.
+  Besides handling threats, each member brings back the information of their field
+  (section 4, Step 4). The Analyst handles no threat early on but finds the retrievables,
+  which alone can make them worth a place on the team.
+- **The Engineer leads Technological** (machinery is theirs).
+- **Funding:** the government's funding stays but barely covers the base's expenses;
+  reports are what lets the base grow. Report prices are placeholders (section 6), to be
+  tuned later.
+- **Committee Confidence** feels crunchy but lifeless: to be stripped down or revisited.
+- **Faction alignment** (section 7): five steps that mostly do not move for now. Some
+  requests move one faction or more. Each faction has its own temperament; more ideas
+  later.
+
+## 2. Principles
+
+1. **Every field has a job.** Each field is one of three kinds:
+   - **D, decision:** it changes the risk of a trip or which team to send.
+   - **V, value:** it pays when reported to the government.
+   - **F, flavour:** generated text that makes the place feel real, with no rule behind it.
+2. **Four states of knowledge.** These reuse today's confidence levels (none, poor, fair,
+   good).
+
+   | State | Today's level | Shown as | Comes from |
+   | --- | --- | --- | --- |
+   | Unknown | none | "—" | |
+   | Estimated | poor | A range or a guess, marked "from photo" | The Drone's photo |
+   | Measured | fair | The exact value | A Drone module, or a team member of that field |
+   | Confirmed | good | The exact value with its reasons | A team whose purpose covers it, or a threat met in an event |
+3. **The photo carries the information.** The record does not label what the camera
+   could not know. The picture must show the biome, terrain, weather, plants, animal
+   signs, water, structures and where the Ring stands, so the player reads the risks from
+   the picture itself. The record adds only the estimates a photo can honestly give.
+4. **Sections appear when earned.** The Civilisation section does not exist in a record
+   until the first inhabitants are found anywhere. Until then the record says nothing
+   about people (not even "none"). The Contact purpose is the one exception: owner
+   decision.
+5. **Who you send decides what you learn.** A team is chosen for two things at once: the
+   threats it can handle and the parts of the record it will fill. This makes the team a
+   real choice even on a safe world.
+6. **No hidden rules.** Risk comes only from the location's real threats against the
+   team's real skills. Knowing less never makes a trip harder; it only makes the player's
+   choice less informed.
+
+## 3. Threat categories
+
+Five categories feed the field checks from the start. A sixth, Inhabitants, appears with
+the first people. Operational is about logistics and has no check. Each category is led
+by one profession, so the team stars, the threat panel and the dice all speak the same
+language.
+
+| Category | Covers | Led by | Typical events |
+| --- | --- | --- | --- |
+| **Environmental** | Cold, heat, terrain, weather, air, gravity | Engineer | Thin ice, loose scree, dust storm, whiteout |
+| **Biological** | Microbes, toxins, spores, contagion, toxic plants | Medic | Spore bloom, tainted water, fever |
+| **Hostile** | Predators, territorial animals, armed guards | Soldier | Stalkers, stampede, armed watchers |
+| **Technological** | Ancient mechanisms, sealed doors, traps, automated systems | Engineer | Buried chamber, sealed door, live mechanism |
+| **Anomalous** | Things that don't fit: odd fields, lights, readings | Scientist | False bearings, signal ghost, time slip |
+| **Inhabitants** *(appears with the first people)* | Misunderstandings, demands, taboos, tense standoffs | Analyst | Wrong gesture, a toll at the bridge, a sacred site |
+| *Operational* | Ring site, distance, day length, gravity, water | (none) | Changes trip length, rescue, charge |
+
+- Each category has a level: **None, Low, Moderate or High.** It is derived from the
+  location's hidden facts (section 5).
+- An event's difficulty is the event's base plus its category's level. The best person
+  of the leading profession rolls; backups add +5% (M10).
+- **Team stars are shown per category,** next to the known threat level, on the mission
+  sheet. A red lamp shows wherever the known threat is higher than the team's stars.
+- **Under the stars, the sheet shows what the team will bring back:** the record sections
+  its professions fill (section 4, Step 4), so the player sees both sides of the choice.
+- The Engineer leads two categories, and so is the most broadly useful member early on.
+  The Analyst leads none until people exist, and is taken for what they find. The Medic
+  leads Contact trips but the Analyst leads the Inhabitants checks: the medic opens the
+  door, the analyst keeps a tense moment from turning bad.
+
+## 4. Steps of discovery and what each tells the player
+
+### Step 0: Dial and lock
+- **Record created:** address, discovery date, "Unnamed location", status *Preliminary*.
+- **Operational:** distance (the charge the dial took) is Measured.
+- **Tells the player:** only that the place exists and what it costs to reach.
+
+### Step 1: Hail
+- Cheap and instant. In the first arc nobody answers, and the record logs "No response".
+- **Tells the player:** nothing directly. Later it is how an inhabited world first shows
+  itself.
+
+### Step 2: Drone, basic camera (the first research)
+The Drone goes through, takes a wide photo and a sky photo, and comes back. The photos
+go into the record as its large visual.
+
+Fields Estimated from the photo: location type, climate, terrain, weather (at that
+moment), water, plants, animal signs, structures, Ring site, sky.
+
+Every category gets an Estimated range ("Low–Moderate, from photo") built from what is
+visible. A category with nothing visible stays Unknown; Anomalous usually stays Unknown.
+
+**Photo cues** (the world picture must draw every one):
+
+| In the photo | Raises | Lowers |
+| --- | --- | --- |
+| Snow, ice, frost | Environmental (cold, thin ice) | |
+| Dunes, cracked earth, heat haze | Environmental (heat, dust) | |
+| Cliffs, boulders, broken ground | Environmental (scree, falls) | |
+| Flat open ground | | Environmental |
+| Dark storm sky, lightning, driven rain or snow | Environmental (weather) | |
+| Green, ochre or murky haze | Environmental (air), Biological | |
+| Dense forest, jungle, fungus | Biological (spores, toxins), Hostile (cover) | |
+| Bare rock, no plants | | Biological, Hostile |
+| Animals, tracks, bones, nests | Hostile | |
+| Standing water, rivers | Biological (tainted water) | Operational (water supply) |
+| Ruins, cut stone, carvings | Technological; historical value; retrievables likely | |
+| Odd lights, aurora, shimmer, wrong shadows | Anomalous | |
+| Ring on a ledge, half-buried, in water | Operational | |
+| Guards at the Ring | Hostile (High, certain) | |
+| Giant planet in the sky | (Location type: moon) | |
+
+**Tells the player:** the shape of the danger, and so which professions to bring. The
+precise numbers are still unknown.
+
+### Step 3: Drone modules (research chain)
+Each module adds its reading to every flight, from then on.
+
+| Module | Replaces today's | Measures | Brings home |
+| --- | --- | --- | --- |
+| Survey Drone (camera) | Pole camera, E03 | Photos; the estimates above | Photos |
+| Atmospheric sensor | S03 Atmospheric sampling | Atmosphere, temperature, radiation, gravity → **Environmental Measured** | |
+| Sampler arm | Canister, E15 | Biohazard → **Biological Measured**; hints at mineral deposits | One soil or air sample (specimen) |
+| Long-range flight | MOTH Mk II | A short flight around the Ring site: landmarks, water, fauna sightings → **Hostile Measured**; Technological Estimated | Close-look photos of landmarks |
+| Field spectrometer | (new) | Energy signatures → **Technological and Anomalous Measured**; hints at rare materials and energy potential | |
+| Relay | MOTH Mk III | (unchanged: hail a team without holding your own wormhole open) | |
+
+**Failure and loss** (owner decision): each flight rolls against the location's real
+Environmental and Hostile levels (and Technological for the long-range flight).
+
+| Highest of those levels | Failure (partial readings) | Loss |
+| --- | --- | --- |
+| None or Low | none | none |
+| Moderate | about 10% | about 3% |
+| High | about 25% | about 12% |
+
+- **Failure:** the Drone comes back with only part of its readings; the photo is always
+  taken.
+- **Loss:** the Drone does not come back. It is rebuilt in the Workshop (time and money),
+  as the MOTH is replaced today.
+- **The loss itself tells the player something:** the record gets "Drone lost: cause
+  unknown" and the likely category is Estimated one step higher.
+- Numbers are starting values to tune. Later modules can add hardening (a research
+  chain).
+
+**Tells the player:** exact levels for the categories the modules cover, so the player
+can choose the team's stars for that danger instead of guessing.
+
+### Step 4: An expedition
+
+No Drone flight is needed first. A team sent without one faces exactly the same threats
+as one sent after it; only the player's knowledge differs.
+
+**The first trip of the game** (the one the liaison asks for) is the exception: it is
+scripted to succeed. Every field check on it succeeds, whatever the team, and it always
+copies the far Ring's log, whatever its purpose. From the second trip on, the rules below
+apply in full.
+
+**Every team, whatever its purpose:**
+- Confirms each threat category it met in an event, with the reason. You learn a danger
+  by facing it, even when the check fails.
+- Confirms Operational (it lived there for days).
+- Adds a page to the Expedition History and photos from the ground.
+
+**Every member fills their field's part of the record** (owner decision), at least to
+Measured, whether or not they lead:
+
+| Profession | Fills, on any trip |
+| --- | --- |
+| Soldier | Hostile threat; landmarks spotted; Ring site and approaches (Operational) |
+| Engineer | Environmental and Technological threats; terrain; whether objects can be moved; whether minerals can be worked |
+| Scientist | Climate, atmosphere, temperature extremes; plants and animals; mineral deposits; Anomalous threat; star system |
+| Medic | Biological threat; water safety; biological resources (usable plants and organisms) |
+| Analyst | **Retrievables:** objects marked recoverable, inscriptions and documents copied, ruins and historical discoveries, hints of addresses |
+
+**The purpose adds depth and one special action.** The leader's field goes to Confirmed,
+and the purpose does its own job:
+
+| Purpose (leader) | Takes to Confirmed | Special action |
+| --- | --- | --- |
+| **Survey** (soldier) | Every threat category, with reasons, even those with no member of its field; landmarks named; Overview | Status *Surveyed* |
+| **Scientific** (scientist) | Resources: minerals, water, biological resources; Anomalous; star system | Samples brought home |
+| **Salvage** (engineer) | Technological; which minerals can be worked | One recoverable object brought home (artefact) |
+| **Archaeological** (analyst) | Historical discoveries, all retrievables | The far Ring's log copied (addresses); inscriptions as documents |
+| **Contact** (medic) | Inhabitants confirmed absent or present; Biological | "No inhabitants" is itself a reportable finding; later the first meeting |
+
+So a Survey team of a sergeant and an analyst confirms the threats *and* comes back with
+the location's retrievables measured, ready for a later Salvage trip.
+
+**Tells the player:** the real picture, and what to send next. After a Survey a location
+is known well enough to plan for; the other purposes and the team's mix decide how much
+of the rest is filled.
+
+### Step 5: Analysis at home (light)
+Samples and specimens analysed in the labs (the Bio Lab, the Research Lab) turn
+"possible deposits" or "unknown organism" into Confirmed resources and scientific value.
+
+## 5. The record, consolidated
+
+Kind: D = decision, V = value, F = flavour. "Found by" gives the earliest step that
+gives each state: E = Estimated, M = Measured, C = Confirmed. Professions in brackets fill
+the field on any trip (Step 4).
+
+### Overview
+| Field | Kind | Found by |
+| --- | --- | --- |
+| Address | F | Dial (C) |
+| Name | F | Player names it; alien name added when learned |
+| Location type (planet, moon, outpost, ruins) | F | Photo E; Survey C |
+| Star system | V | Sky photo E ("unidentified star"); (scientist) M; Scientific or lab C |
+| Discovery date | F | Dial |
+| Classification | F | Derived: Green / Amber / Red from the highest known threat |
+| Record status | F | Preliminary → Imaged → Measured → Visited → Surveyed |
+| Last updated | F | Any change |
+| Visual | D | Drone photos, then team photos |
+
+### Environment
+| Field | Kind | Found by | Feeds |
+| --- | --- | --- | --- |
+| Climate (frozen, arid, temperate, tropical, toxic) | D | Photo E; sensor M; (scientist) M; any team C | Environmental |
+| Terrain (flat, broken, mountainous, marsh) | D | Photo E; long-range flight M; (engineer) M; any team C | Environmental |
+| Weather (calm, storms, extremes) | D | Photo E (that moment only); any team C | Environmental |
+| Atmosphere (breathable, thin, toxic, none) | D | Haze in photo E; sensor M; (scientist) M; any team C | Environmental |
+| Temperature (average and extremes) | D | Sensor M (at the Ring); (scientist) or Survey C (extremes) | Environmental |
+| Gravity | D | Sensor M; any team C | Environmental, Operational |
+| Radiation | D | Sensor M; (scientist) C | Environmental |
+| Water | D/V | Photo E; long-range flight M; (medic) M (safety); any team C | Operational, Biological |
+| Day/night cycle | F | Any team C | |
+
+### Threat assessment
+The categories and Operational (section 3), each with its level, its state of
+knowledge and, once Confirmed, the reasons ("thin ice on the lake", "spores in the
+undergrowth").
+
+### Discoveries
+| Field | Kind | Found by |
+| --- | --- | --- |
+| Life: plants | V | Photo E; sampler M; (scientist, medic) M; Scientific C |
+| Life: animals | D/V | Photo E (if seen); long-range flight M; (scientist, soldier) M; Scientific C |
+| Landmarks | D/V | Photo E; long-range flight M (close looks); (soldier) M; Survey C (named) |
+| Retrievables (recoverable objects) | V | Close look E; (analyst) M; Archaeological C; Salvage brings one home |
+| Inscriptions and documents | V | Close look E; (analyst) copies them; Archaeological C |
+| Historical discoveries (ruins, carvings) | V | Photo E; (analyst) M; Archaeological C |
+| Alien technology | V | Recovered retrievables, studied at home |
+| Inhabitants | D | Hail; Contact C. **The Civilisation section appears only once people are found anywhere**: population, structure, technology, languages, culture, factions, alignment with Earth. |
+
+### Resources and strategic value
+| Field | Kind | Found by |
+| --- | --- | --- |
+| Mineral deposits | V | Sampler hint E; (scientist) M; (engineer) workable; Scientific C |
+| Rare materials | V | Spectrometer hint E; Scientific or lab C (a later story hook) |
+| Water reserves | V | See Environment |
+| Biological resources | V | Sampler M; (medic) M; Scientific and the Bio Lab C |
+| Energy potential | V | Spectrometer E; Scientific C |
+| Scientific, technological, commercial and strategic value | V | **Derived**, never discovered: summaries of the findings above, shown as the report's worth |
+
+### Expedition history
+One entry per trip: date, team number, purpose, leader and members, days, each day's event
+with the check and its outcome, what each member added to the record, injuries, and the
+photos. Drone flights (and losses) and hails get one-line entries.
+
+## 6. Money: funding and reports
+
+### Funding
+A government stipend, paid daily, equal to the base's **running costs at the start of
+each month** (salaries and upkeep). It keeps the lights on and nothing more: a new hire or
+room raises the stipend only from the next month, so growth is always paid by reports
+first.
+
+### Reports
+A **Report** button in the record sends every finding that is new, or newly raised in
+state, since the last report. Payment arrives at once.
+
+**Placeholder prices** (owner: "something that seems reasonable"; tune in the playtest).
+Each finding has a full value. It pays **10% Estimated, 50% Measured, 100% Confirmed**,
+and a later report pays only the difference.
+
+| Finding | Full value ($k) |
+| --- | --- |
+| Each threat category Confirmed (with reasons) | 40 |
+| Climate, atmosphere, temperature, gravity, radiation (each) | 30 |
+| Terrain, weather, day/night (each) | 20 |
+| Star system | 80 |
+| Water source | 100 |
+| Plant life | 120 |
+| Animal life | 180 |
+| Landmark | 60 |
+| "No inhabitants" (Contact) | 50 |
+| Inscription or document | 120 |
+| Historical discovery (ruins, carvings) | 250 |
+| Retrievable located | 150 |
+| Retrievable recovered (an artefact home) | 400 |
+| Address found | 100 |
+| Mineral deposit | 200 (+100 when workable) |
+| Biological resource | 200 |
+| Energy potential | 350 |
+| Rare material | 800 |
+
+- **First of its kind:** ×2 for the first location with a given climate, the first ruins,
+  the first animals, the first rare material, and so on.
+- **Repeats:** each further location with the same kind of finding pays 20% less, down to
+  40% of the full value.
+- **Scale check:** a well-covered ordinary world (Survey plus one more trip) is worth
+  about $1–1.5M across its reports, and a first-of-its-kind world about twice that.
+  Against tier-1 research at $100–300k, a Quarters at $150k and a dig at $1.5M, one good
+  world pays for a few steps of growth. Drone flights and team trips cost charge and
+  time, so the player still weighs which worlds are worth the effort.
+
+## 7. Faction alignment
+
+- **Five steps:** Hostile, Unfriendly, Neutral, Friendly, Allied. The game already has
+  these as `FactionRules.Attitude`, derived from a number. The steps become the saved
+  value, and the number goes.
+- **Mostly static for now** (owner decision). A faction starts at its authored step and
+  stays there unless something clear moves it.
+- **What moves it:** some **requests**, through their outcome (a request can move one
+  faction or several, in either direction), and story choices in conversations. Each move
+  is one step, and the wire says so ("The Kindred are now Friendly").
+- **Temperament:** each faction has one or more traits that shape how it reacts. These
+  are a starting set, with more to come later:
+
+  | Trait | Effect |
+  | --- | --- |
+  | Antagonist | Never rises above Unfriendly, whatever happens |
+  | Territorial | Dislikes teams on its worlds: an uninvited Survey or Salvage there can cost a step |
+  | Receptive | A Contact trip to its world can gain a step (once) |
+  | Steadfast | Ignores requests' effects; only story choices move it |
+
+- Today's thresholds re-point to steps: research's "Friendly", "Trusted" (becomes
+  Friendly) and "Allied", and the incursion trigger at −50 (becomes Hostile).
+
+## 8. A worked example: an ice world
+
+1. **Dial.** "Unnamed location", 4 MW to reach. Nothing else known.
+2. **Drone photo.** White flat plain, low grey sky, no plants, no tracks, the Ring on open
+   ground, and a broken stone wall half under the snow. The record shows Climate *frozen
+   (from photo)*, Terrain *flat*, and Environmental *Low–Moderate*; Biological and
+   Hostile *None–Low*; Technological *Low (ruins)*; the rest Unknown. The player reads:
+   cold, so bring an engineer, but flat ground, so not too bad. Little life, so a medic
+   is optional. The wall may hide something, so an analyst is worth a place.
+3. **With the atmospheric sensor.** −38 °C, thin air: Environmental Measured
+   **Moderate**. The player now knows that a rank-3 engineer gives about even odds, and
+   that a second engineer helps.
+4. **Survey team** (Sgt. Okafor leading, two engineers, an analyst). Day 2 brings thin
+   ice on a buried lake: the engineers pass. Environmental is Confirmed Moderate with the
+   reason "frozen lake under the snow"; every other category is Confirmed too. The
+   sergeant names the lake as a landmark. The engineers note that the slab by the wall
+   can be moved. The analyst copies a carving and marks a metal shard by the wall as
+   recoverable. Status *Surveyed*.
+5. **Report.** The frozen climate (first ice world, ×2), the lake (water source), the
+   landmark, the confirmed threats, the carving and the shard located: about $800k.
+   Next, a Salvage trip brings the shard home, and a Scientific team finds the lake water
+   rich in a strange mineral: two more reports.
+
+Had the player skipped the Drone and sent the same team blind, the trip would have gone
+exactly the same way; the player just wouldn't have known to bring the engineers.
+
+## 9. What changes in the code (outline)
+
+- `WorldFacts` gains hidden facts: climate, terrain, weather, water, gravity, day length,
+  plants, animals, location type, Ring site, anomaly, minerals, rare material, energy.
+  `WorldFactRules` derives them; authored worlds set them.
+- `WorldReport.Fact` grows to the fields above. `Confidence` keeps its four levels, shown
+  as Unknown / Estimated / Measured / Confirmed.
+- `WorldScene` and the world picture must draw every photo cue in section 4.
+- `ThreatRules` (new) derives the category levels and Operational from the facts. The
+  single `WorldDef.Threat` becomes the highest category.
+- `FieldEventDef` carries a category instead of a profession. `TeamStars` rows become the
+  categories (Engineer covers two), plus the Medic's passive row. The mission sheet adds a
+  "brings back" line from the team's professions.
+- `ExpeditionReturns` / `PurposeReturns`: each member's profession raises its fields
+  (`ProfessionReturns`, new), then the purpose raises its own and does its special action.
+  Military becomes Survey; Contact stays with the Medic.
+- **Scripted first trip:** `ExpeditionState` gains a `scripted` flag, set on the opening's
+  trip. `FieldCheck` returns success for it, and its returns always copy the far log.
+- The pole camera, the canister and the MOTH merge into one Drone with module
+  installations; flights can fail or lose the Drone (`MothRules` losses carry over, with
+  the table above). Research is renamed: E03 becomes Survey Drone, S03 the atmospheric
+  sensor, E15 the sampler arm, E16 long-range flight, E17 the relay, and a new project
+  adds the spectrometer.
+- The blind-expedition rule is removed (M4c-22's threat step and late first check-in).
+  **O11 Survival training is retired** from the research list.
+- `WorldsState.WorldStatus` maps to the record statuses.
+- Funding becomes the stipend; reports become the main income (`ReportRules`, new, with
+  the price table in `BalanceConfig`). The automatic Confidence causes for the horizon
+  record and the survey go.
+- `FactionRules`: the attitude step is saved directly; `FactionDef` gains its traits;
+  `RequestDef` outcomes can move one or more factions a step. Thresholds re-pointed.
+
+## 10. Open questions
+
+None for this design. Next with the owner: the opening sequence written out step by step
+(the liaison's lines, the checklist, the excavation photo), then the cards.

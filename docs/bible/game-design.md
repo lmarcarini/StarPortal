@@ -94,11 +94,25 @@ People are the scarcest thing in the base: they take weeks to recruit and clear,
 A Threshold team has four members: a leader, a scientist, a soldier and a specialist. An expedition runs in six steps:
 
 1. **Dial and lock.** The address must be known and the capacitors charged.
-2. **Probe.** The MOTH or a later probe reports on the far side (see the Gate spec).
-3. **Plan.** Choose the objective: survey, contact, recover, rescue, trade or establish an outpost. Then pick the team, loadout, duration and check-in schedule.
+2. **Probe.** The Drone reports on the far side (see the Gate spec and the location record below). Sending it is optional.
+3. **Plan.** Choose the purpose (Survey, Scientific, Salvage, Archaeological or Contact; see below). Then pick the team, loadout, duration and check-in schedule.
 4. **Transit.** The team steps through while the open-wormhole drain runs.
 5. **Field.** Events play out on a timeline. Skill checks resolve most; key moments auto-pause for a decision. News arrives only at check-ins.
 6. **Return.** The team dials home inside its window, or a rescue is mounted.
+
+### The location record, the Drone and reports
+
+Every dialled address gets a **location record**, filled in step by step (design: [content/location-record.md](content/location-record.md)). A new record holds only the address and the name "Unnamed location", which the player can rename; an alien name, once learned, shows beside it. Each field is a decision (it changes the risk of a trip), a value (it pays when reported) or flavour. A field is Unknown, Estimated (from a photo), Measured or Confirmed, and sections such as Civilisation appear only once earned.
+
+- **Through an open Ring** the player can Hail, send the Drone, or send a team. The first trip is scripted and cannot fail.
+- **The Drone** replaces the pole camera, the canister and the MOTH. It is researched first and then upgraded with modules; each module adds what it brings back on every flight. Its main job is the first photo, from which the player judges biome, threats and hazards. It can fail or be lost: a small risk at Moderate threat, a real one at High.
+- **No hidden penalty for going blind.** A team may go anywhere without a Drone flight and faces the location's real threats; not knowing them is a risk the player weighs, nothing more.
+- **Five purposes:** Survey (soldier-led), Scientific, Salvage, Archaeological (analyst-led, the heart of the Stargate feel) and Contact (medic-led, available from the start). Every profession on the team fills its part of the record whatever the purpose; the Engineer leads Technological.
+- **Threat categories:** Environmental, Biological, Hostile, Technological and Anomalous feed field checks from the start; Inhabitants appears with the first people, and Operational (logistics) has no check. Each has a level of None, Low, Moderate or High, led by one profession. Team stars are shown per category against the known level.
+- **Kits** fit a whole team for one condition (cold, heat, thin air, radiation, extreme terrain and so on). They are researched in Engineering, developed once, then available to every team, which carries two (three with a Ready Room upgrade). A Harsh condition without its kit adds +1 difficulty; an Extreme one sends the team home at once with nothing lost; a Beyond one only the Drone can visit. From depth 4 of the Waste some places need a kit the player must research first.
+- **Reports and stipend.** The government stipend is paid daily and equals the base's running costs at the start of each month, so it covers upkeep and nothing more. Growth is paid for by **reports**: the Report button sends every new or newly raised finding and pays at once (10% Estimated, 50% Measured, 100% Confirmed of each finding's value, with bonuses for firsts and reductions for repeats). Prices are placeholders to tune in playtest.
+- **Faction alignment** has five steps (Hostile, Unfriendly, Neutral, Friendly, Allied) that mostly stay put; some requests and story choices move a faction one step, and each faction has temperament traits.
+- **Committee Confidence** feels lifeless and is to be stripped down or revisited.
 
 Results can include artefacts, clues, first contact, resources, injuries, deaths, and Exposure if something follows the team home. A surveyed world can host an **outpost** that produces resources but must be supplied and defended.
 
