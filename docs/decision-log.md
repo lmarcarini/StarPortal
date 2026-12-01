@@ -337,3 +337,17 @@ Each entry has four fields:
 - **Decision:** The build palette offers only rooms research has unlocked (amended the same day: this covers every room, not only the advanced ones). A greyed room is one that is unlocked but can't be built right now, such as the Capacitor Bank at its cap, and its line says why. The Artefact Vault is no longer unlocked from the start: a new Construction project, Secure storage ($400k, 2 days), unlocks it. Containment keeps its own project.
 - **Reason:** Owner request: keep the early palette to what the player can plan for.
 - **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) sections 5 and 7
+
+
+## 2026-11-30 — The location record, the Drone, purposes, reports and alignment
+
+- **Decision:** The base opens with a Gate Room, Control Room, Quarters and a power plant switched off; nobody is hired and the capacitor bank is built during the opening. The first trip is scripted and cannot fail. A new location has an empty record named "Unnamed location", renameable; an alien name shows beside it. Through an open Ring the player can Hail, send the Drone or send a team. One Drone, researched first and upgraded with modules, replaces the pole camera, canister and MOTH; it can fail or be lost (small risk at Moderate, real at High). Going blind has no hidden penalty: the blind penalty (M4c-22) is removed and O11 Survival training is retired. Purposes are Survey (replaces Military), Scientific, Archaeological and Contact (medic-led, available from the start), plus Salvage; every profession fills its part of the record on any trip, and the Engineer leads Technological. The stipend stays but barely covers running costs; reports are what lets the base grow, at placeholder prices. Committee Confidence is to be stripped down or revisited. Faction alignment becomes five steps that mostly do not move; some requests move one or more factions.
+- **Reason:** Owner brainstorm of 2026-11-28 to 30, section 1 of the location-record design.
+- **Bible section:** [content/location-record.md](content/location-record.md) sections 1 to 7; [game-design.md](bible/game-design.md#the-location-record-the-drone-and-reports)
+
+
+## 2026-12-01 — Act 1 is the Waste
+
+- **Decision:** Act 1 is exploration of a waste zone with no living aliens and danger rising with depth. Locations form a graph rooted at SILL; the first alien civilisations sit at depth 6 or 7, and Act 1 ends at first contact with the Kindred (HEARTH, or SHEAF via the caller). Act 2 is diplomacy; Kindred contact and the first incursion move there. Codenames are development-only: the player names every location and lore text never names another location. From depth 4 some places need a researched kit; some need equipment that cannot be built, a hint of alien technology. Kits are developed once and then available to every team. The long route to HEARTH with no kits is fine. SILL and LINTEL become thin air, and SILL's address comes from the liaison's excavation photo. The traveller's marks puzzle leads straight to a civilised world. A caller arrives on day 25 only if no inhabitants have been reported, and starts a small graph ending at a second inhabited world; who the caller is stays open until Act 2 is designed. Act 1 only: procedural worlds and later regions are connected later.
+- **Reason:** Owner review of the Act 1 locations design, 2026-12-01.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 1; [lore-and-arcs.md](bible/lore-and-arcs.md#act-1-and-act-2)
