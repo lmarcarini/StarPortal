@@ -6,5 +6,5 @@
 script = ExtResource("1")
 kind = &"robot"
 name_key = &"X"
-start_standing = 150
+start_alignment = 7
 id = &"faction_odd"

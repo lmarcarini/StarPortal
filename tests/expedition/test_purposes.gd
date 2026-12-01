@@ -157,13 +157,13 @@ func test_wasted_archaeological_trip_copies_nothing() -> void:
 
 func test_contact_meets_the_controller() -> void:
 	_state.galaxy.get_world(Fixture.WORLD_ID).controller = FACTION
-	_state.factions.standing[FACTION] = 0
+	_state.factions.alignment[FACTION] = FactionRules.Attitude.NEUTRAL
 	_trip(StartingStaff.ANALYST)
 	assert_bool(_state.factions.met.has(FACTION)).is_false()
 	_state.expeditions.documents.clear()
 	_trip(_medic_role())
 	assert_bool(_state.factions.met.has(FACTION)).is_true()
-	assert_int(FactionRules.standing(_state, FACTION)).is_equal(PurposeReturns.CONTACT_STANDING)
+	assert_int(FactionRules.attitude(_state, FACTION)).is_equal(FactionRules.Attitude.NEUTRAL)
 	assert_array(_found()).contains([PurposeReturns.FOUND_CONTACT])
 
 

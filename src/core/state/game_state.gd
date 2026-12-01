@@ -73,7 +73,7 @@ var expeditions: ExpeditionsState = ExpeditionsState.new()
 var expedition: ExpeditionState:
 	get:
 		return expeditions.focus(gate.connected_world_id)
-## Faction standings, met factions, causes and pending contacts.
+## Faction alignment steps, met factions, causes and pending contacts.
 var factions: FactionsState = FactionsState.new()
 ## The running conversation, transcripts and run counts.
 var conversations: ConversationsState = ConversationsState.new()

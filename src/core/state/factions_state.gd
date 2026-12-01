@@ -1,23 +1,29 @@
 class_name FactionsState
 extends RefCounted
-## Saved state of the factions: standings (not the Committee's, which is Confidence), which
-## are met, the last standing causes, pending contacts, when each last made contact, and the
-## once-only conversations used.
-## Saved shape: {"standing": {faction: int}, "met": [faction], "causes": {faction: [{"tick",
-## "delta", "key"}]}, "pending": [PendingContact], "last_contact_tick": {faction: int},
-## "used": [conversation]}.
-## Bible: docs/content/m4-core-systems.md sections 2 and 9
+## Saved state of the factions: alignment steps (not the Committee's, which is Confidence),
+## which are met, the last alignment causes, pending contacts, when each last made contact, the
+## once-only conversations used and the Receptive factions that already gained their Contact
+## step.
+## Saved shape: {"alignment": {faction: int 0..4}, "met": [faction], "causes": {faction:
+## [{"tick", "delta", "key"}]}, "pending": [PendingContact], "last_contact_tick": {faction:
+## int}, "used": [conversation], "contact_gained": [faction]}.
+## Bible: docs/content/location-record.md section 7; docs/content/m4-core-systems.md sections 2
+## and 9
 
 ## Saved keys, in to_dict() order.
-const KEYS: Array[String] = ["standing", "met", "causes", "pending", "last_contact_tick", "used"]
-## Keys of a standing cause.
+const KEYS: Array[String] = [
+	"alignment", "met", "causes", "pending", "last_contact_tick", "used", "contact_gained"
+]
+## Keys of an alignment cause.
 const CAUSE_KEYS: Array[String] = ["tick", "delta", "key"]
+## Number of alignment steps (FactionRules.Attitude): saved steps are 0..STEPS - 1.
+const STEPS: int = 5
 
-## Standing per faction, −100..100 (the Committee has none here).
-var standing: Dictionary[StringName, int] = {}
+## Alignment step per faction, FactionRules.Attitude (the Committee has none here).
+var alignment: Dictionary[StringName, int] = {}
 ## Factions met, in the order they were met.
 var met: Array[StringName] = []
-## Per faction, the last standing changes, oldest first: {"tick": int, "delta": int,
+## Per faction, the last alignment moves, oldest first: {"tick": int, "delta": int (steps),
 ## "key": StringName}.
 var causes: Dictionary[StringName, Array] = {}
 ## Contacts waiting to be made, oldest first.
@@ -26,15 +32,17 @@ var pending: Array[PendingContact] = []
 var last_contact_tick: Dictionary[StringName, int] = {}
 ## Once-only conversations already used.
 var used: Array[StringName] = []
+## Receptive factions whose one Contact-trip step is spent.
+var contact_gained: Array[StringName] = []
 
 
 ## Returns the state of a new game over [param factions]: each non-Committee faction at its
-## starting standing, Earth factions met.
+## starting alignment step, Earth factions met.
 static func starting(factions: Array[FactionDef]) -> FactionsState:
 	var state := FactionsState.new()
 	for faction: FactionDef in factions:
 		if not faction.uses_confidence:
-			state.standing[faction.id] = faction.start_standing
+			state.alignment[faction.id] = faction.start_alignment
 		if faction.kind == &"earth":
 			state.met.append(faction.id)
 	return state
@@ -55,22 +63,24 @@ func to_dict() -> Dictionary:
 	for contact: PendingContact in pending:
 		pending_data.append(contact.to_dict())
 	return {
-		"standing": SaveFields.write_int_map(standing),
+		"alignment": SaveFields.write_int_map(alignment),
 		"met": SaveFields.write_ids(met),
 		"causes": cause_data,
 		"pending": pending_data,
 		"last_contact_tick": SaveFields.write_int_map(last_contact_tick),
 		"used": SaveFields.write_ids(used),
+		"contact_gained": SaveFields.write_ids(contact_gained),
 	}
 
 
 ## Builds the state from valid saved [param data].
 static func from_dict(data: Dictionary) -> FactionsState:
 	var state := FactionsState.new()
-	state.standing = SaveFields.read_int_map(data.get("standing"))
+	state.alignment = SaveFields.read_int_map(data.get("alignment"))
 	state.met = SaveFields.read_ids(data.get("met"))
 	state.last_contact_tick = SaveFields.read_int_map(data.get("last_contact_tick"))
 	state.used = SaveFields.read_ids(data.get("used"))
+	state.contact_gained = SaveFields.read_ids(data.get("contact_gained"))
 	var cause_data: Variant = data.get("causes")
 	if cause_data is Dictionary:
 		var by_faction: Dictionary = cause_data
@@ -81,20 +91,22 @@ static func from_dict(data: Dictionary) -> FactionsState:
 	return state
 
 
-## Errors of saved [param data]: every key, standings within −100..100, distinct met and used
-## ids, well-formed causes and pending contacts, whole-number contact ticks.
+## Errors of saved [param data]: every key, alignment steps within 0..4, distinct met, used
+## and contact_gained ids, well-formed causes and pending contacts, whole-number contact ticks.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = SaveFields.missing(data, KEYS)
 	if not errors.is_empty():
 		return errors
-	errors.append_array(SaveFields.int_map_errors(data["standing"], "standing", false))
+	errors.append_array(SaveFields.int_map_errors(data["alignment"], "alignment", false))
 	if errors.is_empty():
-		var standing_data: Dictionary = data["standing"]
-		for faction: Variant in standing_data:
-			if absi(SaveFields.read_int(standing_data[faction])) > 100:
-				errors.append("standing '%s' is outside -100..100" % str(faction))
+		var steps: Dictionary = data["alignment"]
+		for faction: Variant in steps:
+			var step: int = SaveFields.read_int(steps[faction])
+			if step < 0 or step >= STEPS:
+				errors.append("alignment '%s' is outside 0..4" % str(faction))
 	errors.append_array(SaveFields.id_list_errors(data["met"], "met"))
 	errors.append_array(SaveFields.id_list_errors(data["used"], "used"))
+	errors.append_array(SaveFields.id_list_errors(data["contact_gained"], "contact_gained"))
 	errors.append_array(
 		SaveFields.int_map_errors(data["last_contact_tick"], "last_contact_tick", true)
 	)

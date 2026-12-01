@@ -224,8 +224,9 @@ signal flag_changed(flag: StringName)
 signal artefact_taken(artefact_id: StringName)
 ## Every held instance of an artefact became Studied.
 signal artefact_studied(artefact_id: StringName)
-## Emitted when a faction's standing changes, with its id, the new standing and the change.
-signal standing_changed(faction: StringName, standing: int, delta: int)
+## Emitted when a faction's alignment moves one step, with its id, the new step
+## (FactionRules.Attitude) and the move (+1 or −1); never for the Committee.
+signal alignment_changed(faction: StringName, step: int, delta: int)
 ## Emitted the first time the player meets a faction, with its id (posted through the outbox;.
 signal faction_met(faction: StringName)
 ## Emitted when a conversation starts, with its id and channel (outbox).

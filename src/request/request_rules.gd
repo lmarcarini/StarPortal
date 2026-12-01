@@ -1,9 +1,9 @@
 class_name RequestRules
 extends RefCounted
 ## The request state machine (m4-core-systems.md section 4): accept, decline, and the checks
-## that fulfil, fail or lapse a request, each applying its effects exactly once and posting
-## request_changed. Called only from commands and RequestSystem.
-## Bible: docs/content/m4-core-systems.md section 4
+## that fulfil, fail or lapse a request, each applying its effects and alignment moves exactly
+## once and posting request_changed. Called only from commands and RequestSystem.
+## Bible: docs/content/m4-core-systems.md section 4; docs/content/location-record.md section 7
 
 
 ## The open (OFFERED or ACTIVE) instance of [param request], or null.
@@ -97,6 +97,20 @@ static func effects_for(def: RequestDef, closed: RequestRecord.RequestState) -> 
 	return []
 
 
+## The alignment moves of a request on reaching [param closed] (reward, penalty or decline).
+static func moves_for(
+	def: RequestDef, closed: RequestRecord.RequestState
+) -> Dictionary[StringName, int]:
+	match closed:
+		RequestRecord.RequestState.FULFILLED:
+			return def.reward_moves
+		RequestRecord.RequestState.FAILED:
+			return def.penalty_moves
+		RequestRecord.RequestState.DECLINED, RequestRecord.RequestState.LAPSED:
+			return def.decline_moves
+	return {}
+
+
 static func _close(
 	state: GameState, record: RequestRecord, closed: RequestRecord.RequestState
 ) -> void:
@@ -105,6 +119,7 @@ static func _close(
 	var def: RequestDef = state.request_defs.get(record.request)
 	if def != null:
 		StoryRules.apply_all(state, effects_for(def, closed), def.id)
+		AlignmentRules.apply_request_moves(state, moves_for(def, closed))
 
 
 static func _set_state(

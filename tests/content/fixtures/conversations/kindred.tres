@@ -7,5 +7,5 @@ script = ExtResource("1")
 kind = &"alien"
 name_key = &"FACTION_KINDRED"
 accent = Color(0.2, 0.6, 0.4, 1)
-start_standing = 10
+start_alignment = 2
 id = &"faction_kindred"

@@ -53,15 +53,16 @@ static func objective_lines(state: GameState, def: RequestDef) -> Array[String]:
 
 
 ## "Reward: a, b" style lines for the reward, penalty and on-decline effects that have any
-## preview ("?" for hidden ones).
+## preview ("?" for hidden ones), each followed by its alignment moves ("The Kindred one step
+## warmer").
 static func preview_lines(def: RequestDef) -> Array[String]:
 	var found: Array[String] = []
 	if def == null:
 		return found
 	var groups: Array = [
-		[&"REQUEST_REWARD", def.reward],
-		[&"REQUEST_PENALTY", def.penalty],
-		[&"REQUEST_ON_DECLINE", def.on_decline],
+		[&"REQUEST_REWARD", def.reward, def.reward_moves],
+		[&"REQUEST_PENALTY", def.penalty, def.penalty_moves],
+		[&"REQUEST_ON_DECLINE", def.on_decline, def.decline_moves],
 	]
 	for group: Array in groups:
 		var parts: PackedStringArray = []
@@ -70,6 +71,11 @@ static func preview_lines(def: RequestDef) -> Array[String]:
 			var text: String = StoryText.preview(effect)
 			if not text.is_empty():
 				parts.append(text)
+		var moves: Dictionary[StringName, int] = group[2]
+		var ids: Array = moves.keys()
+		IdOrder.sort(ids)
+		for faction: StringName in ids:
+			parts.append(StoryText.move_line(faction, moves[faction]))
 		if not parts.is_empty():
 			var key: StringName = group[0]
 			found.append(_tr(key).format({"effects": ", ".join(parts)}))

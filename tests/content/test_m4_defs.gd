@@ -30,7 +30,7 @@ func test_valid_defs_load_with_every_field() -> void:
 	assert_array(_load("m4_valid")).is_empty()
 	var kindred: FactionDef = _registry.get_def(&"faction_kindred")
 	assert_str(String(kindred.kind)).is_equal("alien")
-	assert_int(kindred.start_standing).is_equal(10)
+	assert_int(kindred.start_alignment).is_equal(FactionRules.Attitude.NEUTRAL)
 	assert_bool(kindred.uses_confidence).is_false()
 	var request: RequestDef = _registry.get_def(&"request_survey")
 	assert_int(request.objective.size()).is_equal(1)
@@ -54,7 +54,7 @@ func test_bad_defs_report_their_errors() -> void:
 	var text: String = "\n".join(errors)
 	for expected: String in [
 		"has kind 'robot'",
-		"start standing 150",
+		"start alignment 7 is outside 0..4",
 		"has storage 'shelf'",
 		"hazard effects must be present exactly when",
 		"faction 'artefact_odd' is not a faction",

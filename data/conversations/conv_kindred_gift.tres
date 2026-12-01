@@ -11,7 +11,7 @@
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 faction = &"faction_kindred"
-amount = 25
+step = 3
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
@@ -33,7 +33,7 @@ next = &"end"
 [sub_resource type="Resource" id="r5"]
 script = ExtResource("6")
 faction = &"faction_kindred"
-delta = 5
+delta = 1
 
 [sub_resource type="Resource" id="r6"]
 script = ExtResource("4")

@@ -13,7 +13,7 @@ flag = &"alien_physiology"
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("3")
 faction = &"faction_kindred"
-amount = 60
+step = 4
 
 [resource]
 script = ExtResource("1")

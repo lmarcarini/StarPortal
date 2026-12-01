@@ -1,8 +1,8 @@
 ## Tests for incoming wormholes (M4-11): they start only while the Ring is idle, ask for a
 ## pause and refuse dialing; unanswered they are ignored after incoming_answer_minutes; Answer
 ## locks the Ring to the faction's world with no drain, starts the conversation and meets the
-## faction, and the open time limit still applies; Ignore costs standing −2; a save while one
-## waits restores it; the banner offers Answer and Ignore.
+## faction, and the open time limit still applies; Ignore leaves the alignment alone (M12-05);
+## a save while one waits restores it; the banner offers Answer and Ignore.
 ## Bible: docs/content/m4-core-systems.md section 3 (Incoming wormhole)
 extends GdUnitTestSuite
 
@@ -62,10 +62,10 @@ func test_waits_while_a_conversation_runs() -> void:
 
 func test_timeout_ignores() -> void:
 	_ticks(1)
-	var standing: int = FactionRules.standing(_state, KINDRED)
+	var step: int = FactionRules.attitude(_state, KINDRED)
 	_ticks(_state.balance.incoming_answer_minutes)
 	assert_bool(_state.gate.has_incoming()).is_false()
-	assert_int(FactionRules.standing(_state, KINDRED)).is_equal(standing - 2)
+	assert_int(FactionRules.attitude(_state, KINDRED)).is_equal(step)
 	assert_str(String(_state.gate.incoming_faction)).is_empty()
 
 
@@ -97,13 +97,12 @@ func test_ignore_command() -> void:
 		"no_incoming"
 	)
 	_ticks(1)
-	var standing: int = FactionRules.standing(_state, KINDRED)
+	var step: int = FactionRules.attitude(_state, KINDRED)
 	assert_bool(_simulation.submit(IgnoreIncomingCommand.new()).is_ok).is_true()
 	_ticks(1)
-	assert_int(FactionRules.standing(_state, KINDRED)).is_equal(standing - 2)
+	assert_int(FactionRules.attitude(_state, KINDRED)).is_equal(step)
 	assert_bool(_state.gate.has_incoming()).is_false()
-	var cause: Dictionary = _state.factions.causes[KINDRED][-1]
-	assert_str(str(cause["key"])).is_equal("CAUSE_INCOMING_IGNORED")
+	assert_bool(_state.factions.causes.has(KINDRED)).is_false()
 
 
 func test_save_while_waiting() -> void:

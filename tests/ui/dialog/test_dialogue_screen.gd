@@ -44,7 +44,7 @@ func test_opens_at_the_first_line_typing() -> void:
 	var plate: Array[String] = _screen.name_plate.get_texts()
 	assert_str(plate[0]).is_equal("KINDRED ELDER")
 	assert_str(plate[1]).is_equal("Speaker for the Kindred")
-	assert_str(plate[2]).starts_with("STANDING ")
+	assert_str(plate[2]).starts_with("ALIGNMENT ")
 	assert_int(_buttons().size()).is_equal(1)
 	assert_str(_buttons()[0].text).is_equal("Continue")
 

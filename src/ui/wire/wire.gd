@@ -207,6 +207,7 @@ static func _signals() -> Array[StringName]:
 		&"conversation_started",
 		&"conversation_ended",
 		&"team_returned",
+		&"alignment_changed",
 		&"research_started",
 		&"candidates_changed",
 		&"staff_changed",

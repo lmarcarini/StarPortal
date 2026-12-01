@@ -1,8 +1,9 @@
 class_name DebugStoryCommand
 extends Command
-## Debug builds only: sets a faction's standing, meets a faction, sets a flag, offers a request
-## or queues a conversation as a pending contact, so story states can be tested quickly. Each
-## writes a Log line marked "(debug)". Refused in release builds.
+## Debug builds only: sets a faction's alignment step (the Committee's Confidence), meets a
+## faction, sets a flag, offers a request or queues a conversation as a pending contact, so
+## story states can be tested quickly. Each writes a Log line marked "(debug)". Refused in
+## release builds.
 ## Bible: docs/content/m4-core-systems.md section 8
 
 ## The command's stable type id.
@@ -16,7 +17,8 @@ const ACTIONS: Array[StringName] = [
 var action: StringName = &""
 ## Faction, flag, request or conversation id.
 var id: StringName = &""
-## Standing value or flag value (an int when it reads as one, "true"/"false" as a bool).
+## Alignment step 0..4 (Confidence for the Committee) or flag value (an int when it reads as
+## one, "true"/"false" as a bool).
 var value: String = ""
 
 
@@ -72,10 +74,7 @@ func validate(state: GameState) -> CommandResult:
 func apply(state: GameState) -> void:
 	match action:
 		&"standing":
-			var target: int = value.to_int()
-			FactionRules.change(
-				state, id, target - FactionRules.standing(state, id), &"DEBUG_CAUSE"
-			)
+			CheatRules.set_standing(state, id, value.to_int())
 		&"meet":
 			FactionRules.meet(state, id)
 		&"flag":

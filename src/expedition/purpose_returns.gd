@@ -8,8 +8,9 @@ extends RefCounted
 ## - Salvage with no target: the team searches; objects are marked recoverable, nothing comes home.
 ## - Archaeological: the far Ring's log copied (copy_far_log, once per world), and on ruins a 30%
 ##   chance of one more address; the marks documents of the world's targets.
-## - Contact: on a world with a controller, its faction is met and standing +2; on a world with
-##   people, the life and structures facts raised to GOOD. Elsewhere nothing.
+## - Contact: on a world with a controller, its faction is met (a Receptive one gains a step, the
+##   first time; AlignmentRules); on a world with people, the life and structures facts raised
+##   to GOOD. Elsewhere nothing.
 ## Each appends finding icon ids to [code]found[/code] for the debrief. Call only from
 ## SimSystem.tick().
 ## Bible: docs/content/m9-expeditions-first.md section 4
@@ -18,10 +19,6 @@ extends RefCounted
 const SOURCE: StringName = &"team"
 ## Chance in percent that an Archaeological trip to ruins finds one more address.
 const RUINS_ADDRESS_PERCENT: int = 30
-## Standing a Contact trip gains with the world's faction.
-const CONTACT_STANDING: int = 2
-## Cause key of that standing change.
-const CONTACT_CAUSE: StringName = &"CAUSE_TEAM_CONTACT"
 ## Finding icon ids.
 const FOUND_THREAT: StringName = &"threat"
 const FOUND_TARGETS: StringName = &"eye"
@@ -119,7 +116,7 @@ static func contact(state: GameState, world_id: StringName, found: Array[StringN
 	var faction: StringName = _controller(state, world_id)
 	if not faction.is_empty():
 		FactionRules.meet(state, faction)
-		FactionRules.change(state, faction, CONTACT_STANDING, CONTACT_CAUSE)
+		AlignmentRules.contact_trip(state, faction)
 		found.append(FOUND_CONTACT)
 		return
 	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)

@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://src/content/conversation_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="2"]
-[ext_resource type="Script" path="res://src/content/story/effects/change_standing_effect.gd" id="3"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
@@ -18,16 +17,10 @@ speaker = &"speaker_ossar_warden"
 text_key = &"CONV_OSSAR_HAIL_2"
 next = &"end"
 
-[sub_resource type="Resource" id="r3"]
-script = ExtResource("3")
-faction = &"faction_ossar"
-delta = -5
-
 [sub_resource type="Resource" id="r4"]
 script = ExtResource("2")
 id = &"end"
 kind = 2
-effects = Array[Resource]([SubResource("r3")])
 
 [resource]
 script = ExtResource("1")

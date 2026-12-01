@@ -32,7 +32,8 @@ static var force_enabled: int = -1
 var action: StringName = &""
 ## Role (add_staff), faction (standing) or artefact def (grant_artefact).
 var id: StringName = &""
-## $k (funds), Confidence, skill (add_staff) or standing.
+## $k (funds), Confidence, skill (add_staff) or alignment step 0..4 (standing; Confidence for
+## the Committee).
 var value: int = 0
 
 
@@ -105,7 +106,7 @@ func apply(state: GameState) -> void:
 		&"add_staff":
 			CheatRules.add_staff(state, id, value)
 		&"standing":
-			FactionRules.change(state, id, value - FactionRules.standing(state, id), &"DEBUG_CAUSE")
+			CheatRules.set_standing(state, id, value)
 		&"grant_artefact":
 			CheatRules.grant_artefact(state, id)
 		&"unlock_all_research":

@@ -158,8 +158,17 @@ static func line_for(entry: LogEntry, state: GameState) -> String:
 				return _tr(&"LOG_LINE_INCOMING_IGNORED").format({"name": name})
 			if entry.args.get("reason", "") == "missed":
 				return _tr(&"LOG_LINE_CALL_MISSED").format({"name": name})
+			if entry.args.get("reason", "") == "alignment":
+				return alignment_line(entry.args)
 			return _tr(&"LOG_LINE_FACTION_MET").format({"name": name})
 	return ""
+
+
+## The line of an alignment move's [param args]: "The Kindred are now Friendly."
+static func alignment_line(args: Dictionary) -> String:
+	var faction: StringName = StringName(str(args.get("faction_id", "")))
+	var step: int = type_convert(args.get("step", 0), TYPE_INT)
+	return StoryText.alignment_line(faction, step)
 
 
 ## The line of a "staff" entry's [param args]: "Research Lab staffed: 2 scientists." for the
