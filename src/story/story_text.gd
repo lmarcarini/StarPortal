@@ -105,6 +105,7 @@ static func _item_preview(effect: EffectDef) -> String:
 		"StudyArtefactEffect": &"STORY_FX_STUDY_ARTEFACT",
 		"UnlockResearchEffect": &"STORY_FX_UNLOCK_RESEARCH",
 		"CompleteResearchEffect": &"STORY_FX_COMPLETE_RESEARCH",
+		"DevelopKitEffect": &"STORY_FX_DEVELOP_KIT",
 	}
 	var script: Script = effect.get_script()
 	var key: StringName = keys.get(String(script.get_global_name()), &"")

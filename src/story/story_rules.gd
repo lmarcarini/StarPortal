@@ -41,6 +41,12 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		var request_is: RequestIsCondition = condition
 		var newest: RequestRecord = newest_request(state, request_is.request)
 		return newest != null and int(newest.state) == int(request_is.state)
+	if condition is RecordShowsCondition:
+		var shows: RecordShowsCondition = condition
+		return shows.conditions.any(
+			func(each: KitDef.Condition) -> bool:
+				return ConditionRules.record_shows(state, each, shows.band)
+		)
 	if condition is NoDialSinceCondition:
 		return _no_dial_since(state, (condition as NoDialSinceCondition).flag)
 	return false

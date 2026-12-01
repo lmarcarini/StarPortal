@@ -1,9 +1,9 @@
 ## Tests for WorldFacts and WorldFactRules: procedural facts are deterministic per id and follow
-## section 3's distribution; authored worlds read their WorldDef; the scene mirrors the facts.
+## section 3; the true threat is the highest threat category (ThreatRules); authored worlds read
+## their WorldDef; the scene mirrors the facts.
 ## Bible: docs/content/m3-beyond-the-ring.md section 3 (Worlds)
 extends GdUnitTestSuite
 
-const SAMPLE_SIZE: int = 10_000
 const SEED: int = 20_261_107
 
 
@@ -45,15 +45,17 @@ func test_guarded_is_high() -> void:
 		assert_int(facts.threat).is_equal(WorldDef.Threat.HIGH)
 
 
-## Over a large sample of unguarded ids about 15% are MED, the rest LOW, never HIGH.
-func test_threat_distribution() -> void:
+## The true threat of every derived world is its highest threat category (ThreatRules); over a
+## large sample of unguarded ids all three levels appear and none is UNKNOWN.
+func test_threat_is_highest_category() -> void:
 	var counts: Array[int] = [0, 0, 0, 0]
-	for index: int in SAMPLE_SIZE:
-		counts[WorldFactRules.threat_for("world_%05d" % index, false)] += 1
-	var med_percent: float = 100.0 * counts[WorldDef.Threat.MED] / SAMPLE_SIZE
-	assert_float(med_percent).is_between(13.5, 16.5)
-	assert_int(counts[WorldDef.Threat.HIGH]).is_zero()
+	for index: int in 2000:
+		var facts := WorldFactRules.derive(StringName("world_%05d" % index), false)
+		assert_int(facts.threat).is_equal(ThreatRules.world_threat(facts))
+		counts[facts.threat] += 1
 	assert_int(counts[WorldDef.Threat.UNKNOWN]).is_zero()
+	for threat: int in [WorldDef.Threat.LOW, WorldDef.Threat.MED, WorldDef.Threat.HIGH]:
+		assert_int(counts[threat]).is_greater(0)
 
 
 ## Every derived world has known true facts, no people, every biome appears, and 0 to 2
@@ -84,13 +86,13 @@ func test_galaxy_worlds_have_facts() -> void:
 	assert_object(WorldFactRules.facts_for_id(galaxy, &"no_such_world")).is_null()
 
 
-## The authored worlds read their WorldDef: STILLWATER is LOW and breathable with the
-## footprints and the iron object (an object), MILESTONE MED with the bronze pegs, SILL and
-## LINTEL LOW and airless.
+## The authored worlds read their WorldDef: STILLWATER is breathable with the footprints and
+## the iron object (an object) and MED (large animals), MILESTONE MED with the bronze pegs, SILL
+## LOW and airless, LINTEL LOW with thin air.
 func test_authored_worlds() -> void:
 	var galaxy := _real_galaxy()
 	var stillwater: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_stillwater")
-	assert_int(stillwater.threat).is_equal(WorldDef.Threat.LOW)
+	assert_int(stillwater.threat).is_equal(WorldDef.Threat.MED)
 	assert_int(stillwater.atmosphere).is_equal(WorldDef.Atmosphere.BREATHABLE)
 	assert_int(stillwater.targets.size()).is_equal(2)
 	assert_bool(stillwater.find_target(&"iron_object").is_object).is_true()
@@ -101,16 +103,16 @@ func test_authored_worlds() -> void:
 	assert_int(stillwater.biohazard).is_equal(WorldDef.Biohazard.NONE)
 	assert_int(stillwater.sky).is_equal(WorldDef.SkyColour.OVERCAST)
 	var lintel: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_lintel")
-	assert_int(lintel.temperature_c).is_equal(-70)
+	assert_int(lintel.temperature_c).is_equal(-30)
+	assert_int(lintel.atmosphere).is_equal(WorldDef.Atmosphere.THIN)
 	assert_int(lintel.radiation).is_equal(WorldDef.Radiation.RAISED)
 	assert_int(lintel.sky).is_equal(WorldDef.SkyColour.BLACK)
 	var sill: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_sill")
 	assert_int(sill.sky).is_equal(WorldDef.SkyColour.VIOLET)
 	assert_int(sill.sun).is_equal(WorldDef.Sun.ORANGE)
-	for id: StringName in [&"world_sill", &"world_lintel"]:
-		var facts: WorldFacts = WorldFactRules.facts_for_id(galaxy, id)
-		assert_int(facts.threat).is_equal(WorldDef.Threat.LOW)
-		assert_int(facts.atmosphere).is_equal(WorldDef.Atmosphere.NONE)
+	assert_int(sill.threat).is_equal(WorldDef.Threat.LOW)
+	assert_int(lintel.threat).is_equal(WorldDef.Threat.LOW)
+	assert_int(sill.atmosphere).is_equal(WorldDef.Atmosphere.NONE)
 
 
 ## The scene carries the facts a picture shows.
@@ -142,7 +144,8 @@ func test_procedural_sky_and_seed() -> void:
 	assert_int(seeds.size()).is_equal(500)
 
 
-## A WorldDef reports an UNKNOWN true fact, a guarded world not HIGH and repeated targets.
+## A WorldDef reports an UNKNOWN true fact and repeated targets; a guarded world is no error,
+## since its threat is derived (HIGH).
 func test_world_def_content_errors() -> void:
 	var def := WorldDef.new()
 	def.id = &"world_test"
@@ -153,4 +156,4 @@ func test_world_def_content_errors() -> void:
 	target.id = &"thing"
 	target.name_key = &"KEY"
 	def.targets = [target, target]
-	assert_int(def.get_content_errors({}).size()).is_equal(3)
+	assert_int(def.get_content_errors({}).size()).is_equal(2)

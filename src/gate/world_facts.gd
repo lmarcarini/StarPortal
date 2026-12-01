@@ -31,8 +31,9 @@ var life: WorldDef.Life = WorldDef.Life.NONE
 var structures: WorldDef.Structures = WorldDef.Structures.NONE
 ## True when armed guards hold the Ring (WorldRecord.is_guarded): a reason a good threat shows.
 var is_guarded: bool = false
-## True threat; never UNKNOWN. Read it only through WorldReportRules, which narrows it by
-## confidence, so the player never sees it unnarrowed.
+## True threat; never UNKNOWN: the highest threat category of these facts
+## (ThreatRules.world_threat), set by from_def() and WorldFactRules.derive(). Read it only through
+## WorldReportRules, which narrows it by confidence, so the player never sees it unnarrowed.
 var threat: WorldDef.Threat = WorldDef.Threat.LOW
 ## Named things a team or the MOTH can go to, in listing order (0 to 2 for procedural worlds).
 var targets: Array[WorldTarget] = []
@@ -81,7 +82,6 @@ static func from_def(def: WorldDef) -> WorldFacts:
 	facts.biohazard = def.biohazard
 	facts.life = def.life
 	facts.structures = def.structures
-	facts.threat = def.threat
 	facts.is_guarded = def.is_guarded
 	_copy_record_facts(def, facts)
 	for target_def: WorldTargetDef in def.targets:
@@ -89,6 +89,7 @@ static func from_def(def: WorldDef) -> WorldFacts:
 		target.marks_document_id = target_def.marks_document_id
 		target.artefact_id = target_def.artefact_id
 		facts.targets.append(target)
+	facts.threat = ThreatRules.world_threat(facts)
 	return facts
 
 

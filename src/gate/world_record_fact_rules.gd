@@ -24,13 +24,14 @@ const TROPICAL_AT_C: int = 24
 ## Average temperature (°C) at or above which any world is arid.
 const ARID_AT_C: int = 30
 
-## Terrains per biome (indexed by WorldDef.Biome).
+## Terrains per biome (indexed by WorldDef.Biome): [terrain, weight] pairs, weights summing to 100.
+## Mountains are rare (a Moderate Environmental threat on their own).
 const _TERRAIN_BY_BIOME: Array = [
-	[_T.FLAT, _T.FLAT, _T.BROKEN, _T.MOUNTAINOUS],
-	[_T.ICE, _T.ICE, _T.FLAT, _T.BROKEN, _T.MOUNTAINOUS],
-	[_T.DUNES, _T.DUNES, _T.FLAT, _T.BROKEN, _T.MOUNTAINOUS],
-	[_T.FLAT, _T.FLAT, _T.BROKEN, _T.MOUNTAINOUS, _T.MARSH],
-	[_T.FLAT, _T.BROKEN, _T.MOUNTAINOUS, _T.MARSH],
+	[[_T.FLAT, 55], [_T.BROKEN, 40], [_T.MOUNTAINOUS, 5]],
+	[[_T.ICE, 50], [_T.FLAT, 23], [_T.BROKEN, 22], [_T.MOUNTAINOUS, 5]],
+	[[_T.DUNES, 50], [_T.FLAT, 23], [_T.BROKEN, 22], [_T.MOUNTAINOUS, 5]],
+	[[_T.FLAT, 50], [_T.BROKEN, 25], [_T.MOUNTAINOUS, 5], [_T.MARSH, 20]],
+	[[_T.FLAT, 35], [_T.BROKEN, 35], [_T.MOUNTAINOUS, 5], [_T.MARSH, 25]],
 ]
 ## Surface water per biome (indexed by WorldDef.Biome), for worlds with air and no marsh.
 const _WATER_BY_BIOME: Array = [
@@ -43,17 +44,17 @@ const _WATER_BY_BIOME: Array = [
 ## Temperature swing (°C) either side of the average per atmosphere: [least, most].
 const _SWING_BY_AIR: Array = [[30, 60], [15, 30], [5, 15], [5, 15]]
 ## Percent weights per value, in enum order.
-const _WEATHER_WEIGHTS: Array[int] = [60, 30, 10]
-const _ANIMAL_WEIGHTS: Array[int] = [0, 25, 50, 25]
-const _ANOMALY_WEIGHTS: Array[int] = [85, 12, 3]
+const _WEATHER_WEIGHTS: Array[int] = [72, 27, 1]
+const _ANIMAL_WEIGHTS: Array[int] = [0, 40, 50, 10]
+const _ANOMALY_WEIGHTS: Array[int] = [85, 13, 2]
 const _MINERAL_WEIGHTS: Array[int] = [35, 35, 20, 10]
 const _RARE_WEIGHTS: Array[int] = [90, 7, 2, 1]
-const _ENERGY_WEIGHTS: Array[int] = [70, 20, 7, 3]
+const _ENERGY_WEIGHTS: Array[int] = [75, 20, 4, 1]
 ## Percent of worlds with ruins whose location type is RUINS; of the rest, percent of moons.
-const RUINS_PERCENT: int = 30
+const RUINS_PERCENT: int = 5
 const MOON_PERCENT: int = 25
 ## Percent of marsh worlds with swamp gas.
-const SWAMP_GAS_PERCENT: int = 50
+const SWAMP_GAS_PERCENT: int = 30
 ## Gravity runs from GRAVITY_MIN_PERCENT up, by two rolls of 0..GRAVITY_STEP (centred on 100).
 const GRAVITY_MIN_PERCENT: int = 60
 const GRAVITY_STEP: int = 40
@@ -72,7 +73,7 @@ static func derive_into(facts: WorldFacts, id: String) -> void:
 	facts.temperature_coldest_c = facts.temperature_c - low - _roll(id, "cold", high - low + 1)
 	facts.temperature_hottest_c = facts.temperature_c + low + _roll(id, "heat", high - low + 1)
 	var terrains: Array = _TERRAIN_BY_BIOME[facts.biome]
-	facts.terrain = _pick(id, "terrain", terrains) as WorldDef.Terrain
+	facts.terrain = _weighted_pick(id, "terrain", terrains) as WorldDef.Terrain
 	facts.water = _water(id, facts)
 	facts.weather = WorldDef.Weather.CALM
 	if facts.atmosphere != _A.NONE:
@@ -212,14 +213,14 @@ static func _location_type(id: String, structures: WorldDef.Structures) -> World
 
 
 ## One roll picks the site: a ledge on mountains, an ice cave on ice, a canopy in dense plants,
-## in water on a lake or sea, half-buried anywhere, else open ground. Never SEABED.
+## in water on a lake or sea, half-buried anywhere, else open ground. Never SEABED or SEALED_DOME.
 static func _ring_site(id: String, facts: WorldFacts) -> WorldDef.RingSite:
 	var percent: int = _roll(id, "ring_site", 100)
-	if percent < 10 and facts.terrain == _T.MOUNTAINOUS:
+	if percent < 5 and facts.terrain == _T.MOUNTAINOUS:
 		return _R.LEDGE
 	if percent < 20 and facts.terrain == _T.ICE:
 		return _R.ICE_CAVE
-	if percent < 25 and facts.plants == WorldDef.Plants.DENSE:
+	if percent < 7 and facts.plants == WorldDef.Plants.DENSE:
 		return _R.CANOPY
 	if percent < 30 and facts.water in [_W.LAKE, _W.SEA]:
 		return _R.IN_WATER
@@ -235,6 +236,20 @@ static func _roll(id: String, salt: String, sides: int) -> int:
 static func _pick(id: String, salt: String, options: Array) -> int:
 	var value: int = options[_roll(id, salt, options.size())]
 	return value
+
+
+## A value drawn from [param pairs] ([value, percent weight], weights summing to 100).
+static func _weighted_pick(id: String, salt: String, pairs: Array) -> int:
+	var percent: int = _roll(id, salt, 100)
+	for pair: Array in pairs:
+		var weight: int = pair[1]
+		percent -= weight
+		if percent < 0:
+			var value: int = pair[0]
+			return value
+	var last: Array = pairs[pairs.size() - 1]
+	var fallback: int = last[0]
+	return fallback
 
 
 ## A value index drawn by [param weights] (percent, summing to 100).

@@ -36,7 +36,6 @@ temperature_c = 14
 biohazard = 1
 life = 1
 structures = 3
-threat = 2
 targets = Array[ExtResource("2_target")]([SubResource("Target_0"), SubResource("Target_1"), SubResource("Target_2")])
 controller = &"faction_ossar"
 location_type = 2

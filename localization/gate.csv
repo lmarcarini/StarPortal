@@ -149,6 +149,58 @@ THREAT_REASON_TOXIC_AIR,Toxic air,Ar tóxico
 THREAT_REASON_RADIATION,Raised radiation,Radiação elevada
 THREAT_REASON_TEMPERATURE,Extreme temperature,Temperatura extrema
 THREAT_REASON_NONE,Nothing dangerous found,Nada perigoso encontrado
+THREAT_REASON_EXTREME_COLD,Extreme cold,Frio extremo
+THREAT_REASON_HARSH_COLD,Harsh cold,Frio intenso
+THREAT_REASON_COLD,"Cold, colder at night","Frio, mais frio à noite"
+THREAT_REASON_EXTREME_HEAT,Extreme heat,Calor extremo
+THREAT_REASON_HARSH_HEAT,Harsh heat,Calor intenso
+THREAT_REASON_HEAT,"Hot, hotter at midday","Quente, mais quente ao meio-dia"
+THREAT_REASON_THIN_AIR,Thin air,Ar rarefeito
+THREAT_REASON_NO_AIR,No air: suits at all times,Sem ar: trajes o tempo todo
+THREAT_REASON_HIGH_RADIATION,High radiation,Radiação alta
+THREAT_REASON_BROKEN_GROUND,Broken ground and loose stone,Terreno acidentado e pedras soltas
+THREAT_REASON_MOUNTAINS,Cliffs and steep slopes,Penhascos e encostas íngremes
+THREAT_REASON_MARSH,Marsh underfoot,Pântano sob os pés
+THREAT_REASON_ICE,Ice that may be thin,Gelo que pode ser fino
+THREAT_REASON_DUNES,Shifting dunes,Dunas que se movem
+THREAT_REASON_RING_LEDGE,The Ring stands on a cliff ledge,O Anel fica numa saliência de penhasco
+THREAT_REASON_RING_HALF_BURIED,The Ring is half buried,O Anel está meio enterrado
+THREAT_REASON_RING_CANOPY,The Ring stands high in the trees,O Anel fica no alto das árvores
+THREAT_REASON_RING_ICE_CAVE,The Ring stands in an ice cave,O Anel fica numa caverna de gelo
+THREAT_REASON_RING_IN_WATER,The Ring stands in water,O Anel fica dentro da água
+THREAT_REASON_RING_SEABED,The Ring lies on the seabed,O Anel está no fundo do mar
+THREAT_REASON_RING_SEALED_DOME,The Ring stands under a sealed dome,O Anel fica sob uma cúpula selada
+THREAT_REASON_STORMS,Storms,Tempestades
+THREAT_REASON_EXTREME_WEATHER,Violent weather,Clima violento
+THREAT_REASON_GRAVITY,Gravity far from Earth's,Gravidade muito diferente da da Terra
+THREAT_REASON_SEVERE_BIOHAZARD,Severe biological hazard,Risco biológico grave
+THREAT_REASON_SPORES,Spores in the undergrowth,Esporos na vegetação rasteira
+THREAT_REASON_DENSE_PLANTS,"Dense growth, possibly toxic","Vegetação densa, talvez tóxica"
+THREAT_REASON_STANDING_WATER,Standing water that may be tainted,Água parada que pode estar contaminada
+THREAT_REASON_SWAMP_GAS,Swamp gas,Gás de pântano
+THREAT_REASON_HAZE,A coloured haze in the air,Uma névoa colorida no ar
+THREAT_REASON_ANIMAL_SIGNS,"Tracks, bones or nests","Rastros, ossos ou ninhos"
+THREAT_REASON_ANIMALS_PRESENT,Animals near the Ring,Animais perto do Anel
+THREAT_REASON_STONEWORK,Old stonework that may hide mechanisms,Cantaria antiga que pode esconder mecanismos
+THREAT_REASON_RUIN_COMPLEX,A ruined complex: sealed doors and traps likely,Um complexo em ruínas: portas seladas e armadilhas prováveis
+THREAT_REASON_LIVE_MECHANISM,Machinery that still has power,Maquinário que ainda tem energia
+THREAT_REASON_ANOMALY_FAINT,Faint readings that fit nothing known,Leituras fracas que não se encaixam em nada conhecido
+THREAT_REASON_ANOMALY_STRONG,Strong readings that fit nothing known,Leituras fortes que não se encaixam em nada conhecido
+THREAT_REASON_NO_WATER,No water: every drop carried in,Sem água: cada gota levada daqui
+THREAT_REASON_WATER_SUPPLY,Water on site,Água no local
+THREAT_REASON_SHORT_DAY,Short days,Dias curtos
+THREAT_REASON_LONG_DAY,Long days and long nights,Dias longos e noites longas
+THREAT_CATEGORY_ENVIRONMENTAL,Environmental,Ambiental
+THREAT_CATEGORY_BIOLOGICAL,Biological,Biológica
+THREAT_CATEGORY_HOSTILE,Hostile,Hostil
+THREAT_CATEGORY_TECHNOLOGICAL,Technological,Tecnológica
+THREAT_CATEGORY_ANOMALOUS,Anomalous,Anômala
+THREAT_CATEGORY_INHABITANTS,Inhabitants,Habitantes
+THREAT_CATEGORY_OPERATIONAL,Operational,Operacional
+THREAT_LEVEL_NONE,None,Nenhuma
+THREAT_LEVEL_LOW,Low,Baixa
+THREAT_LEVEL_MODERATE,Moderate,Moderada
+THREAT_LEVEL_HIGH,High,Alta
 REPORT_BIOME_BARREN_1,"Bare rock and grit to the horizon, scoured smooth by nothing the camera can see.","Rocha nua e cascalho até o horizonte, polidos por algo que a câmera não vê."
 REPORT_BIOME_BARREN_2,A dead plain of broken stone. Nothing casts a shadow but the Ring.,Uma planície morta de pedra partida. Nada faz sombra além do Anel.
 REPORT_BIOME_ICE_1,"Ice in every direction, blue where the wind has cut it.","Gelo em todas as direções, azul onde o vento o cortou."

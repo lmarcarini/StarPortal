@@ -12,8 +12,9 @@ extends RefCounted
 ## "target_id", "leader_id", "member_ids": [person id] (0 to 4), "departed_tick" (-1 unless
 ## out), "day_results": ["ok" | "wasted" | "missed"], "recalled" (bool, only while away),
 ## "missed_tick" and "signal_tick" (-1, or ticks while missing), "number" (team number, 0
-## when unnumbered), ...}.
-## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 9; m10-many-teams.md section 5
+## when unnumbered), "loadout": [kit id] (0 to MAX_LOADOUT, empty while idle), ...}.
+## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 9; m10-many-teams.md section 5;
+## act1-locations.md section 3 (the loadout)
 
 ## IDLE: no team out. AWAY: the team is through the Ring. MISSING: the team is in trouble; the
 ## rescue window is open.
@@ -38,6 +39,8 @@ const DAY_OK: String = "ok"
 const DAY_WASTED: String = "wasted"
 const DAY_MISSED: String = "missed"
 const DAY_RESULTS: Array[String] = [DAY_OK, DAY_WASTED, DAY_MISSED]
+## Most kits a team can carry: 2, 3 with a Ready Room upgrade (act1-locations.md section 3).
+const MAX_LOADOUT: int = 3
 ## Kinds of expedition document.
 const DOCUMENT_KINDS: Array[String] = ["survey_report", "object"]
 
@@ -81,6 +84,8 @@ var overdue: bool = false
 var coming_home: bool = false
 ## A long stay (Field camp, E19): the purpose's field days doubled.
 var long_stay: bool = false
+## The kits the team carries (KitDef ids, developed ones), each at most once; empty while IDLE.
+var loadout: Array[StringName] = []
 
 
 ## Field days of the purpose (twice as many on a long stay).
@@ -148,6 +153,7 @@ func clear() -> void:
 	target_id = &""
 	leader_id = &""
 	members.clear()
+	loadout.clear()
 	departed_tick = -1
 	day_results.clear()
 	recalled = false
@@ -176,6 +182,7 @@ func to_dict() -> Dictionary:
 		"target_id": String(target_id),
 		"leader_id": String(leader_id),
 		"member_ids": member_data,
+		"loadout": SaveFields.write_ids(loadout),
 		"departed_tick": departed_tick,
 		"day_results": day_results.duplicate(),
 		"recalled": recalled,
@@ -208,6 +215,7 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 		var member_list: Array = member_data
 		for person_id: Variant in member_list:
 			expedition.members.append(StringName(str(person_id)))
+	expedition.loadout = SaveFields.read_ids(data.get("loadout"))
 	expedition.departed_tick = type_convert(data.get("departed_tick", -1), TYPE_INT)
 	var results: Variant = data.get("day_results", [])
 	if results is Array:
