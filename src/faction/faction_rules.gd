@@ -59,7 +59,8 @@ static func top_step(state: GameState, faction: StringName) -> int:
 
 
 ## Moves [param faction] by [param delta] steps with [param cause_key] (a translation key) as
-## the reason, one step at a time within Hostile..its top step: each step keeps a cause (the
+## the reason, one step at a time within Hostile..its top step (a rise never takes it down,
+## even when it already stands above that top step): each step keeps a cause (the
 ## last ten) and posts alignment_changed, which writes a Log line and a wire card. The
 ## Committee moves Confidence by [param delta] whole points with a story cause instead.
 ## Returns the change applied; 0 for an unknown faction or no change.
@@ -69,7 +70,8 @@ static func change(state: GameState, faction: StringName, delta: int, cause_key:
 	if faction == COMMITTEE:
 		return _change_confidence(state, delta, cause_key)
 	var before: int = attitude(state, faction)
-	var after: int = clampi(before + delta, Attitude.HOSTILE, top_step(state, faction))
+	var top: int = maxi(top_step(state, faction), before)
+	var after: int = clampi(before + delta, Attitude.HOSTILE, top)
 	var direction: int = signi(after - before)
 	for step: int in absi(after - before):
 		_step(state, faction, before + direction * (step + 1), direction, cause_key)

@@ -130,6 +130,7 @@ static func alignment_moves(state: GameState) -> Array[WireCardData]:
 			var faction: StringName = StringName(str(entry.args.get("faction_id", "")))
 			var step: int = type_convert(entry.args.get("step", 0), TYPE_INT)
 			card.detail = StoryText.alignment_line(faction, step)
+			card.cause = "%s/%d" % [faction, step]
 			card.dismissible = true
 			card.actions = [
 				WireAction.go(&"go_to", &"go_to", ViewSwitcher.COMMAND, CommandView.FACTIONS_ID)
