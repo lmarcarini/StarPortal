@@ -144,7 +144,7 @@ func test_v32_away_expedition_becomes_team_one() -> void:
 	assert_bool(result.is_ok).is_true()
 	var migrated: Dictionary = result.value
 	var version: int = migrated["format_version"]
-	assert_int(version).is_equal(33)
+	assert_int(version).is_equal(SaveMigrator.TARGET_VERSION)
 	var migrated_state: Dictionary = migrated["state"]
 	assert_bool(migrated_state.has("expedition")).is_false()
 	assert_array(GameState.validate_dict(migrated_state)).is_empty()

@@ -15,8 +15,12 @@ var atmosphere: WorldDef.Atmosphere = WorldDef.Atmosphere.NONE
 var sky: WorldDef.SkyColour = WorldDef.SkyColour.BLACK
 ## The sun as seen from the Ring.
 var sun: WorldDef.Sun = WorldDef.Sun.WHITE
-## Surface temperature at the Ring, in whole degrees Celsius.
+## Surface temperature at the Ring, in whole degrees Celsius: the average.
 var temperature_c: int = 0
+## The coldest the surface gets, in whole degrees Celsius; at most temperature_c.
+var temperature_coldest_c: int = 0
+## The hottest the surface gets, in whole degrees Celsius; at least temperature_c.
+var temperature_hottest_c: int = 0
 ## Background radiation.
 var radiation: WorldDef.Radiation = WorldDef.Radiation.NORMAL
 ## True biohazard; never UNKNOWN.
@@ -32,6 +36,36 @@ var is_guarded: bool = false
 var threat: WorldDef.Threat = WorldDef.Threat.LOW
 ## Named things a team or the MOTH can go to, in listing order (0 to 2 for procedural worlds).
 var targets: Array[WorldTarget] = []
+## What kind of place it is (docs/content/location-record.md section 5, as the rest below).
+var location_type: WorldDef.LocationType = WorldDef.LocationType.PLANET
+## The broad climate.
+var climate: WorldDef.Climate = WorldDef.Climate.TEMPERATE
+## The ground around the Ring.
+var terrain: WorldDef.Terrain = WorldDef.Terrain.FLAT
+## The usual weather.
+var weather: WorldDef.Weather = WorldDef.Weather.CALM
+## The surface water.
+var water: WorldDef.Water = WorldDef.Water.NONE
+## Plant life.
+var plants: WorldDef.Plants = WorldDef.Plants.NONE
+## Animal life.
+var animals: WorldDef.Animals = WorldDef.Animals.NONE
+## Where the Ring stands.
+var ring_site: WorldDef.RingSite = WorldDef.RingSite.OPEN
+## True when marsh gas fouls the air near the ground.
+var swamp_gas: bool = false
+## Surface gravity, in percent of Earth's.
+var gravity_percent: int = 100
+## Length of the local day, in hours.
+var day_length_hours: int = 24
+## Strength of whatever does not fit.
+var anomaly: WorldDef.Anomaly = WorldDef.Anomaly.NONE
+## Mineral deposits.
+var minerals: WorldDef.Amount = WorldDef.Amount.NONE
+## Rare material.
+var rare_material: WorldDef.Amount = WorldDef.Amount.NONE
+## Energy potential.
+var energy_potential: WorldDef.Amount = WorldDef.Amount.NONE
 
 
 ## Returns the facts of the authored world [param def].
@@ -49,6 +83,7 @@ static func from_def(def: WorldDef) -> WorldFacts:
 	facts.structures = def.structures
 	facts.threat = def.threat
 	facts.is_guarded = def.is_guarded
+	_copy_record_facts(def, facts)
 	for target_def: WorldTargetDef in def.targets:
 		var target := WorldTarget.create(target_def.id, target_def.name_key, target_def.is_object)
 		target.marks_document_id = target_def.marks_document_id
@@ -78,3 +113,24 @@ func scene() -> WorldScene:
 	world_scene.structures = structures
 	world_scene.targets = targets.duplicate()
 	return world_scene
+
+
+## Copies the location record's facts of [param def] onto [param facts].
+static func _copy_record_facts(def: WorldDef, facts: WorldFacts) -> void:
+	facts.temperature_coldest_c = def.temperature_coldest_c
+	facts.temperature_hottest_c = def.temperature_hottest_c
+	facts.location_type = def.location_type
+	facts.climate = def.climate
+	facts.terrain = def.terrain
+	facts.weather = def.weather
+	facts.water = def.water
+	facts.plants = def.plants
+	facts.animals = def.animals
+	facts.ring_site = def.ring_site
+	facts.swamp_gas = def.swamp_gas
+	facts.gravity_percent = def.gravity_percent
+	facts.day_length_hours = def.day_length_hours
+	facts.anomaly = def.anomaly
+	facts.minerals = def.minerals
+	facts.rare_material = def.rare_material
+	facts.energy_potential = def.energy_potential

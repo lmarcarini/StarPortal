@@ -10,18 +10,85 @@ extends RefCounted
 ## Bible: docs/content/m3-beyond-the-ring.md section 2 (World Report fields; threat and
 ## confidence never lie) and section 9 (saves)
 
-## The World Report facts (the copied far Ring logs are kept in WorldsState.logs_copied).
-enum Fact { ATMOSPHERE, TEMPERATURE, RADIATION, BIOHAZARD, LIFE, STRUCTURES, TARGETS, THREAT }
+## The World Report facts (the copied far Ring logs are kept in WorldsState.logs_copied). The
+## first eight are M3's; the rest are the location record's fields
+## (docs/content/location-record.md section 5), known from M11 on. TEMPERATURE is the average
+## at the Ring, TEMPERATURE_EXTREMES the coldest and hottest. STAR_SYSTEM, LANDMARKS,
+## INSCRIPTIONS, INHABITANTS and BIOLOGICAL_RESOURCES take their values from later cards.
+enum Fact {
+	ATMOSPHERE,
+	TEMPERATURE,
+	RADIATION,
+	BIOHAZARD,
+	LIFE,
+	STRUCTURES,
+	TARGETS,
+	THREAT,
+	LOCATION_TYPE,
+	STAR_SYSTEM,
+	CLIMATE,
+	TERRAIN,
+	WEATHER,
+	TEMPERATURE_EXTREMES,
+	GRAVITY,
+	WATER,
+	DAY_LENGTH,
+	RING_SITE,
+	PLANTS,
+	ANIMALS,
+	LANDMARKS,
+	INSCRIPTIONS,
+	INHABITANTS,
+	MINERALS,
+	RARE_MATERIAL,
+	BIOLOGICAL_RESOURCES,
+	ENERGY_POTENTIAL,
+}
 ## How much the base knows about one fact. NONE shows the unknown value; any higher shows the
 ## true value, except the threat: POOR shows a two-step range, FAIR and GOOD the true value.
+## The record shows them as Unknown, Estimated, Measured and Confirmed (CONFIDENCE_KEYS).
 enum Confidence { NONE, POOR, FAIR, GOOD }
 
 ## Saved names of the facts, indexed by Fact value.
 const FACT_NAMES: Array[String] = [
-	"atmosphere", "temperature", "radiation", "biohazard", "life", "structures", "targets", "threat"
+	"atmosphere",
+	"temperature",
+	"radiation",
+	"biohazard",
+	"life",
+	"structures",
+	"targets",
+	"threat",
+	"location_type",
+	"star_system",
+	"climate",
+	"terrain",
+	"weather",
+	"temperature_extremes",
+	"gravity",
+	"water",
+	"day_length",
+	"ring_site",
+	"plants",
+	"animals",
+	"landmarks",
+	"inscriptions",
+	"inhabitants",
+	"minerals",
+	"rare_material",
+	"biological_resources",
+	"energy_potential",
 ]
 ## Saved names of the confidences, indexed by Confidence value.
 const CONFIDENCE_NAMES: Array[String] = ["none", "poor", "fair", "good"]
+## Translation keys of the record's names for the confidences (Unknown, Estimated, Measured,
+## Confirmed), indexed by Confidence value.
+const CONFIDENCE_KEYS: Array[StringName] = [
+	&"RECORD_KNOWLEDGE_UNKNOWN",
+	&"RECORD_KNOWLEDGE_ESTIMATED",
+	&"RECORD_KNOWLEDGE_MEASURED",
+	&"RECORD_KNOWLEDGE_CONFIRMED",
+]
 
 
 ## One fact's knowledge: its confidence, the source that set it and the tick it did.
