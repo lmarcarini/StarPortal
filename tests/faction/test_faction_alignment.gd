@@ -55,6 +55,12 @@ func test_antagonist_never_rises_above_unfriendly() -> void:
 	assert_int(_step(OSSAR)).is_equal(A.UNFRIENDLY)
 	assert_int(FactionRules.change(_state, OSSAR, 1, &"X")).is_equal(0)
 	assert_int(FactionRules.change(_state, OSSAR, -1, &"X")).is_equal(-1)
+	# Already above the cap (an old save, or a trait added later): a rise never lowers it.
+	_state.factions.alignment[OSSAR] = A.FRIENDLY
+	assert_int(FactionRules.change(_state, OSSAR, 1, &"X")).is_equal(0)
+	assert_int(_step(OSSAR)).is_equal(A.FRIENDLY)
+	assert_int(FactionRules.change(_state, OSSAR, -1, &"X")).is_equal(-1)
+	assert_int(_step(OSSAR)).is_equal(A.NEUTRAL)
 	var def := FactionDef.new()
 	def.name_key = &"X"
 	def.traits = [T.ANTAGONIST, T.ANTAGONIST]
@@ -62,6 +68,12 @@ func test_antagonist_never_rises_above_unfriendly() -> void:
 	var errors: Array[String] = def.get_content_errors({})
 	assert_str("\n".join(errors)).contains("cannot start above Unfriendly")
 	assert_str("\n".join(errors)).contains("twice")
+	var committee := FactionDef.new()
+	committee.name_key = &"X"
+	committee.uses_confidence = true
+	assert_array(committee.get_content_errors({})).is_empty()
+	committee.traits = [T.TERRITORIAL]
+	assert_str("\n".join(committee.get_content_errors({}))).contains("Committee takes no traits")
 
 
 func test_steadfast_ignores_requests_but_not_story_choices() -> void:
@@ -189,6 +201,7 @@ func test_each_move_is_a_log_line_and_a_wire_card() -> void:
 	assert_str(cards[0].detail).is_equal("The Kindred are now Allied.")
 	assert_str(cards[1].detail).is_equal("The Kindred are now Friendly.")
 	assert_bool(cards[0].dismissible).is_true()
+	assert_str(cards[0].key()).is_not_equal(cards[1].key())
 	assert_str(tr(cards[0].title_key)).is_equal("ALIGNMENT")
 	var cards_all: Array[WireCardData] = WireRules.extra_cards(_state)
 	(

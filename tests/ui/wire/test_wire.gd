@@ -1,7 +1,8 @@
 ## The wire (M4.10-02): every old alert kind has a card; cards carry the command the old
 ## screens sent and show a refusal as the key's hover reason; at most five show and the rest
 ## stack (the stack opens the log); event cards can be dismissed, condition cards go with
-## their cause; it never pauses; keys are in the focus ring.
+## their cause; it never pauses; keys are in the focus ring; two alignment moves in one tick
+## are two cards, dismissed one at a time (M12-05).
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
 extends GdUnitTestSuite
 
@@ -143,3 +144,32 @@ func test_go_to_opens_the_cause() -> void:
 	red.get_keys()[0].pressed.emit()
 	await _runner.simulate_frames(2)
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("command")
+
+
+func test_two_alignment_moves_in_one_tick_dismiss_apart() -> void:
+	var state: GameState = SimClock.simulation.state
+	for faction: StringName in [&"faction_kindred", &"faction_ossar"]:
+		state.operations_log.add(
+			LogEntry.create(
+				state.clock.tick,
+				&"faction",
+				&"",
+				{"faction_id": String(faction), "reason": "alignment", "step": 2}
+			)
+		)
+	EventBus.alignment_changed.emit(&"faction_ossar", 2, 1)
+	var moves: Array[WireCardData] = _alignment_cards()
+	assert_int(moves.size()).is_equal(2)
+	var dismiss := WireAction.step(&"dismiss", &"dismiss", &"dismiss")
+	_wire().press(moves[0], dismiss)
+	var left: Array[WireCardData] = _alignment_cards()
+	assert_int(left.size()).is_equal(1)
+	assert_str(left[0].key()).is_equal(moves[1].key())
+
+
+func _alignment_cards() -> Array[WireCardData]:
+	var found: Array[WireCardData] = []
+	for card: WireCardData in _wire().get_cards():
+		if card.kind == &"alignment_changed":
+			found.append(card)
+	return found

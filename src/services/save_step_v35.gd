@@ -4,7 +4,8 @@ extends RefCounted
 ## standing numbers become saved alignment steps, mapped with the attitude bands the game used
 ## until v34, so a loaded game keeps the attitude it showed. The old causes were point changes,
 ## so they are dropped; a faction a team already made contact with counts as having spent its
-## Receptive step ("contact_gained"). Pure.
+## Receptive step ("contact_gained"). A "standing" that is not an object is left in place
+## (with no "alignment"), so the validator rejects the file as v34's would have. Pure.
 ## Bible: technical-architecture.md#save-system
 
 ## Lowest standing of Unfriendly, Neutral, Friendly and Allied up to v34 (then FactionRules.BANDS).
@@ -27,10 +28,11 @@ static func migrate(data: Dictionary) -> Dictionary:
 	var section: Dictionary = factions
 	if section.has("standing"):
 		var standing: Variant = section["standing"]
+		if not standing is Dictionary:
+			return result
 		var steps: Dictionary = {}
-		if standing is Dictionary:
-			for faction: Variant in standing:
-				steps[faction] = step_of(standing[faction])
+		for faction: Variant in standing:
+			steps[faction] = step_of(standing[faction])
 		section.erase("standing")
 		section["alignment"] = steps
 		section["contact_gained"] = _contacted(section.get("causes"))

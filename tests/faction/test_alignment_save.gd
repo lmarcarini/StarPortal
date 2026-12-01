@@ -74,6 +74,16 @@ func test_bad_standing_is_rejected_after_migration() -> void:
 	assert_array(errors).is_not_empty()
 
 
+func test_a_standing_that_is_not_an_object_is_rejected() -> void:
+	var save: Dictionary = _v34_save()
+	var old_state: Dictionary = save["state"]
+	var old_factions: Dictionary = old_state["factions"]
+	old_factions["standing"] = [10, -40]
+	var migrated: Dictionary = SaveStepV35.migrate(save)
+	var migrated_state: Dictionary = migrated["state"]
+	assert_array(GameState.validate_dict(migrated_state)).is_not_empty()
+
+
 func test_step_without_factions_is_left_alone() -> void:
 	var data := {"format_version": 34, "state": {}}
 	assert_dict(SaveStepV35.migrate(data)).is_equal(data)

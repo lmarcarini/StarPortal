@@ -46,7 +46,8 @@ func top_step() -> int:
 
 
 ## Problems of this faction alone: an unknown kind, no name key, a starting step out of range
-## or above an Antagonist's cap, or a trait listed twice or unknown. Conversation ids in
+## or above an Antagonist's cap, a trait listed twice or unknown, or any trait on the
+## Committee (uses_confidence: its standing is Confidence). Conversation ids in
 ## [member contacts] are checked by the content validator.
 func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	var errors: Array[String] = []
@@ -58,6 +59,8 @@ func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]
 		errors.append("start alignment %d is outside 0..4" % start_alignment)
 	elif start_alignment > top_step():
 		errors.append("an Antagonist cannot start above Unfriendly")
+	if uses_confidence and not traits.is_empty():
+		errors.append("the Committee takes no traits")
 	var seen: Array[int] = []
 	for value: int in traits:
 		if value < 0 or value >= Trait.size():
