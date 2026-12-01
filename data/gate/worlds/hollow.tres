@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/content/world_def.gd" id="1_world"]
+
+[resource]
+script = ExtResource("1_world")
+position_ly = Vector3i(-578, -1849, 604)
+origin_glyph = 20
+biome = 1
+sky = 2
+sun = 0
+atmosphere = 2
+temperature_c = -40
+biohazard = 1
+life = 1
+structures = 1
+temperature_coldest_c = -52
+temperature_hottest_c = -30
+climate = 0
+terrain = 4
+ring_site = 4
+id = &"world_hollow"

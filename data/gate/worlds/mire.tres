@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WorldDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/content/world_def.gd" id="1_world"]
+
+[resource]
+script = ExtResource("1_world")
+position_ly = Vector3i(-5171, 2102, -729)
+origin_glyph = 7
+biome = 4
+sky = 6
+sun = 0
+atmosphere = 2
+temperature_c = 27
+biohazard = 2
+life = 2
+structures = 1
+temperature_coldest_c = 20
+temperature_hottest_c = 33
+climate = 3
+terrain = 3
+water = 1
+plants = 2
+swamp_gas = true
+id = &"world_mire"
