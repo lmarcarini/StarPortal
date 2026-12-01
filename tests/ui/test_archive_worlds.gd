@@ -120,7 +120,8 @@ func test_refreshes_while_paused() -> void:
 	)
 	assert_bool(simulation.submit(RaiseWorldFactCommand.create(change)).is_ok).is_true()
 	await UiInput.settle(_view)
-	assert_str(_report().get_value_text(WorldReport.Fact.THREAT)).is_equal("LOW")
+	# LINTEL's threat is its highest category: Environmental High (minus seventy on average).
+	assert_str(_report().get_value_text(WorldReport.Fact.THREAT)).is_equal("HIGH")
 	assert_str(_report().get_note_text(WorldReport.Fact.THREAT)).contains("fair (MOTH ")
 
 

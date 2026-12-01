@@ -22,7 +22,6 @@ temperature_c = -38
 biohazard = 1
 life = 1
 structures = 3
-threat = 2
 targets = Array[ExtResource("2_target")]([SubResource("Target_0")])
 temperature_coldest_c = -50
 temperature_hottest_c = -26

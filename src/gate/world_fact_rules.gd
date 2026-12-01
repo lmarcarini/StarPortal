@@ -4,16 +4,15 @@ extends RefCounted
 ## derivation from a stable hash of its id (ConsoleLog.stable_hash), so the facts never change
 ## between runs, engine versions or galaxy seeds and are never saved. Pure static.
 ##
-## Procedural distribution: biome uniform over the five; true threat HIGH when guarded, else MED
-## for about 15% and LOW for the rest; life from the biome (never PEOPLE in M3); structures none
-## 60%, ruins 30%, worked stone 10%; 0 to 2 targets from the structures' pool; sky and sun
-## follow the atmosphere; atmosphere, temperature, radiation and biohazard follow the biome
-## and the life. The location record's facts (climate, terrain and the rest) follow from these
-## (WorldRecordFactRules), with their own salts, so the older facts never changed.
+## Procedural distribution: biome uniform over the five; life from the biome (never PEOPLE in
+## M3); structures none 60%, ruins 30%, worked stone 10%; 0 to 2 targets from the structures'
+## pool; sky and sun follow the atmosphere; atmosphere, temperature, radiation and biohazard
+## follow the biome and the life. The location record's facts (climate, terrain and the rest)
+## follow from these (WorldRecordFactRules), with their own salts, so the older facts never
+## changed. The true threat is the highest threat category of the facts
+## (ThreatRules.world_threat), so HIGH when guarded.
 ## Bible: docs/content/m3-beyond-the-ring.md section 3 (procedural worlds, authored worlds)
 
-## Percent of unguarded procedural worlds whose true threat is MED.
-const MED_THREAT_PERCENT: int = 15
 ## Most targets a procedural world has.
 const MAX_PROCEDURAL_TARGETS: int = 2
 
@@ -104,8 +103,8 @@ static func facts_for_id(galaxy: GalaxyCatalogue, world_id: StringName) -> World
 	return facts_of(galaxy.get_world(world_id))
 
 
-## Derives the facts of the procedural world [param world_id]; [param guarded] makes the true
-## threat HIGH. The same arguments always give the same facts.
+## Derives the facts of the procedural world [param world_id]; [param guarded] puts armed guards
+## at its Ring, so its true threat is HIGH. The same arguments always give the same facts.
 static func derive(world_id: StringName, guarded: bool) -> WorldFacts:
 	var id := String(world_id)
 	var facts := WorldFacts.new()
@@ -124,21 +123,11 @@ static func derive(world_id: StringName, guarded: bool) -> WorldFacts:
 	facts.biohazard = _pick(id, "hazard", _HAZARD_BY_LIFE, facts.life) as WorldDef.Biohazard
 	var structures: int = _STRUCTURES_BY_TENTH[roll(id, "structures", 10)]
 	facts.structures = structures as WorldDef.Structures
-	facts.threat = threat_for(id, guarded)
 	facts.is_guarded = guarded
 	facts.targets = _targets(id, facts.structures)
 	WorldRecordFactRules.derive_into(facts, id)
+	facts.threat = ThreatRules.world_threat(facts)
 	return facts
-
-
-## The true threat of a procedural world with id [param id]: HIGH when [param guarded], else MED
-## for about MED_THREAT_PERCENT of ids and LOW for the rest.
-static func threat_for(id: String, guarded: bool) -> WorldDef.Threat:
-	if guarded:
-		return WorldDef.Threat.HIGH
-	if roll(id, "threat", 100) < MED_THREAT_PERCENT:
-		return WorldDef.Threat.MED
-	return WorldDef.Threat.LOW
 
 
 ## A stable roll in 0..[param sides] - 1 for [param id] and [param salt]: 32 middle bits of the

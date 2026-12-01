@@ -22,7 +22,6 @@ temperature_c = 14
 biohazard = 1
 life = 4
 structures = 3
-threat = 1
 targets = Array[ExtResource("2_target")]([SubResource("Target_0")])
 controller = &"faction_kindred"
 temperature_coldest_c = 4

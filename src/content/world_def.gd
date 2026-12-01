@@ -23,7 +23,8 @@ enum Life { UNKNOWN, NONE, PLANTS, ANIMALS, PEOPLE }
 ## What has been built there. UNKNOWN is only ever shown, never a world's true value.
 ## WORKED_STONE is cut stone and carvings.
 enum Structures { UNKNOWN, NONE, RUINS, WORKED_STONE, SETTLEMENT }
-## How dangerous the far side is. UNKNOWN is only ever shown, never a world's true value.
+## How dangerous the far side is: the highest threat category (ThreatRules.world_threat), never
+## authored. UNKNOWN is only ever shown, never a world's true value.
 enum Threat { UNKNOWN, LOW, MED, HIGH }
 ## The colour of the sky over the far Ring, as a picture shows it.
 enum SkyColour { BLACK, VIOLET, PALE, BLUE, OVERCAST, OCHRE, GREEN }
@@ -88,8 +89,6 @@ enum Amount { NONE, LOW, MODERATE, HIGH }
 @export var life: Life = Life.NONE
 ## True structures; never UNKNOWN.
 @export var structures: Structures = Structures.NONE
-## True threat; never UNKNOWN, and HIGH when [member is_guarded].
-@export var threat: Threat = Threat.LOW
 
 ## Named things a team or the MOTH can go to, in the order a Look around lists them.
 @export var targets: Array[WorldTargetDef] = []
@@ -142,10 +141,10 @@ func get_references() -> Array[StringName]:
 	return found
 
 
-## Returns the problems of the authored facts: an UNKNOWN true value, a guarded world whose
-## threat is not HIGH, and a target with an empty or repeated id or an empty name key, a
-## controller that is not a faction or a target artefact that is not an artefact, temperatures
-## out of order, and a gravity or day length that is not above zero.
+## Returns the problems of the authored facts: an UNKNOWN true value, a target with an empty or
+## repeated id or an empty name key, a controller that is not a faction or a target artefact
+## that is not an artefact, temperatures out of order, and a gravity or day length that is not
+## above zero.
 func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	var errors: Array[String] = []
 	if defs.has(controller) and not defs[controller] is FactionDef:
@@ -154,12 +153,9 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 		biohazard == Biohazard.UNKNOWN,
 		life == Life.UNKNOWN,
 		structures == Structures.UNKNOWN,
-		threat == Threat.UNKNOWN,
 	]
 	if unknowns.has(true):
 		errors.append("a true fact is UNKNOWN")
-	if is_guarded and threat != Threat.HIGH:
-		errors.append("a guarded world must have threat HIGH")
 	errors.append_array(_record_errors())
 	var seen: Dictionary[StringName, bool] = {}
 	for target: WorldTargetDef in targets:
