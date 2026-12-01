@@ -108,3 +108,13 @@ TRANSCRIPT_CHANNEL_WORMHOLE,by our wormhole,pelo nosso buraco de minhoca
 TRANSCRIPT_CHANNEL_INCOMING,by incoming wormhole,por buraco de minhoca recebido
 TRANSCRIPT_CHANNEL_PHONE,by phone,por telefone
 TRANSCRIPT_YOU,You: {text},Você: {text}
+RECORD_KNOWLEDGE_UNKNOWN,Unknown,Desconhecido
+RECORD_KNOWLEDGE_ESTIMATED,Estimated,Estimado
+RECORD_KNOWLEDGE_MEASURED,Measured,Medido
+RECORD_KNOWLEDGE_CONFIRMED,Confirmed,Confirmado
+RECORD_STATUS_PRELIMINARY,Preliminary,Preliminar
+RECORD_STATUS_IMAGED,Imaged,Fotografado
+RECORD_STATUS_MEASURED,Measured,Medido
+RECORD_STATUS_VISITED,Visited,Visitado
+RECORD_STATUS_SURVEYED,Surveyed,Reconhecido
+RECORD_UNNAMED_LOCATION,Unnamed location,Local sem nome

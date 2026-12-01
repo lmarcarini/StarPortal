@@ -6,7 +6,8 @@ extends RefCounted
 ## taken, and the pole camera on its way through the open wormhole.
 ## Saved shape: {"galaxy_seed": decimal string, "generator_version", "statuses":
 ## {world id: status name}, "logs_copied": {world id: true}, "horizon_records":
-## {world id: true}, "reports": {world id: WorldReport data}, "targets": TargetStates data,
+## {world id: true}, "reports": {world id: WorldReport data}, "names": {world id: the
+## player's name} (WorldNames, v34), "targets": TargetStates data,
 ## "pole_camera_world_id": world id
 ## or "", "pole_camera_ticks_left"}. The seed
 ## is a string because it can exceed 2^53. The pole camera is out exactly when both its fields
@@ -22,8 +23,20 @@ extends RefCounted
 ## conversation with its people ended.
 enum WorldStatus { UNKNOWN, LOCKED, PROBED, SURVEYED, CONTACTED }
 
+## The status a location record shows (docs/content/location-record.md section 5), derived
+## from WorldStatus by record_status_for(); never saved.
+enum RecordStatus { PRELIMINARY, IMAGED, MEASURED, VISITED, SURVEYED }
+
 ## Saved names of the statuses, indexed by WorldStatus value.
 const STATUS_NAMES: Array[String] = ["unknown", "locked", "probed", "surveyed", "contacted"]
+## Translation keys of the record statuses, indexed by RecordStatus value.
+const RECORD_STATUS_KEYS: Array[StringName] = [
+	&"RECORD_STATUS_PRELIMINARY",
+	&"RECORD_STATUS_IMAGED",
+	&"RECORD_STATUS_MEASURED",
+	&"RECORD_STATUS_VISITED",
+	&"RECORD_STATUS_SURVEYED",
+]
 
 ## Seed of the galaxy: RandomState.derive_seed(base seed, &"galaxy").
 var galaxy_seed: int = 0
@@ -38,6 +51,9 @@ var horizon_records: Dictionary[StringName, bool] = {}
 ## What the base knows of each world's report facts, by world id; a world with no entry knows
 ## nothing (every fact at NONE). Read it through report_of().
 var reports: Dictionary[StringName, WorldReport] = {}
+## The player's names for worlds, by world id: trimmed, non-empty (WorldNames). A world with
+## no entry shows WorldNames.DEFAULT_KEY. Read it through name_of().
+var names: Dictionary[StringName, String] = {}
 ## Targets marked recoverable or recovered (saved here, never on the shared WorldTarget).
 var targets: TargetStates = TargetStates.new()
 ## The world the pole camera is extending into, or &"" while it is in.
@@ -60,6 +76,23 @@ func has_reached(world_id: StringName, status: WorldStatus) -> bool:
 func report_of(world_id: StringName) -> WorldReport:
 	var report: WorldReport = reports.get(world_id)
 	return report if report != null else WorldReport.new()
+
+
+## Returns the player's name for [param world_id]; "" when unnamed (show WorldNames.DEFAULT_KEY).
+func name_of(world_id: StringName) -> String:
+	return names.get(world_id, "")
+
+
+## The record status of a world at [param status]: Preliminary until the first MOTH run
+## (UNKNOWN, LOCKED), Imaged after it (PROBED), Surveyed after a Survey (SURVEYED, CONTACTED).
+## MEASURED and VISITED have no WorldStatus yet; later cards raise worlds to them.
+static func record_status_for(status: WorldStatus) -> RecordStatus:
+	match status:
+		WorldStatus.PROBED:
+			return RecordStatus.IMAGED
+		WorldStatus.SURVEYED, WorldStatus.CONTACTED:
+			return RecordStatus.SURVEYED
+	return RecordStatus.PRELIMINARY
 
 
 ## True when the far Ring's log of [param world_id] has been copied.
@@ -96,6 +129,7 @@ func to_dict() -> Dictionary:
 		"logs_copied": _id_set_to_dict(logs_copied),
 		"horizon_records": _id_set_to_dict(horizon_records),
 		"reports": _reports_to_dict(),
+		"names": WorldNames.to_dict(names),
 		"targets": targets.to_dict(),
 		"pole_camera_world_id": String(pole_camera_world_id),
 		"pole_camera_ticks_left": pole_camera_ticks_left,
@@ -112,6 +146,7 @@ static func from_dict(data: Dictionary) -> WorldsState:
 	worlds.logs_copied = _id_set_from(data.get("logs_copied"))
 	worlds.horizon_records = _id_set_from(data.get("horizon_records"))
 	worlds.reports = _reports_from(data.get("reports"))
+	worlds.names = WorldNames.from_dict(data.get("names"))
 	var target_data: Variant = data.get("targets", {})
 	if target_data is Dictionary:
 		var target_dict: Dictionary = target_data
@@ -133,10 +168,10 @@ static func from_dict(data: Dictionary) -> WorldsState:
 ## "galaxy_seed" a 64-bit integer written as a canonical decimal string; "generator_version"
 ## a whole number from 0 to 2^53; "statuses" an object mapping non-empty world ids to a
 ## status name other than "unknown"; "reports" an object mapping non-empty world ids to valid
-## WorldReport data; "targets" valid TargetStates data; "logs_copied" and
-## "horizon_records" objects mapping non-empty world ids to true; "pole_camera_world_id" a
-## string and "pole_camera_ticks_left" a
-## whole number from 0 to 2^53, both set or both unset ("" and 0).
+## WorldReport data; "names" valid WorldNames data; "targets" valid TargetStates data;
+## "logs_copied" and "horizon_records" objects mapping non-empty world ids to true;
+## "pole_camera_world_id" a string and "pole_camera_ticks_left" a whole number from 0 to 2^53,
+## both set or both unset ("" and 0).
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if not data.has("galaxy_seed"):
@@ -157,6 +192,10 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	errors.append_array(_validate_id_set(data, "logs_copied"))
 	errors.append_array(_validate_id_set(data, "horizon_records"))
 	errors.append_array(_validate_reports(data))
+	if not data.has("names"):
+		errors.append("missing 'names'")
+	else:
+		errors.append_array(WorldNames.validate_dict(data["names"]))
 	if not data.has("targets"):
 		errors.append("missing 'targets'")
 	elif not data["targets"] is Dictionary:

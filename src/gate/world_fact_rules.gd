@@ -8,7 +8,8 @@ extends RefCounted
 ## for about 15% and LOW for the rest; life from the biome (never PEOPLE in M3); structures none
 ## 60%, ruins 30%, worked stone 10%; 0 to 2 targets from the structures' pool; sky and sun
 ## follow the atmosphere; atmosphere, temperature, radiation and biohazard follow the biome
-## and the life.
+## and the life. The location record's facts (climate, terrain and the rest) follow from these
+## (WorldRecordFactRules), with their own salts, so the older facts never changed.
 ## Bible: docs/content/m3-beyond-the-ring.md section 3 (procedural worlds, authored worlds)
 
 ## Percent of unguarded procedural worlds whose true threat is MED.
@@ -126,6 +127,7 @@ static func derive(world_id: StringName, guarded: bool) -> WorldFacts:
 	facts.threat = threat_for(id, guarded)
 	facts.is_guarded = guarded
 	facts.targets = _targets(id, facts.structures)
+	WorldRecordFactRules.derive_into(facts, id)
 	return facts
 
 

@@ -40,6 +40,7 @@ func test_dict_shape() -> void:
 				"logs_copied": {"abydos": true},
 				"horizon_records": {"abydos": true},
 				"reports": {},
+				"names": {},
 				"targets": {},
 				"pole_camera_world_id": "p3x_118",
 				"pole_camera_ticks_left": 3,
