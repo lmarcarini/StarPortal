@@ -38,8 +38,9 @@ const _L := ThreatRules.Level
 const _R := WorldDef.RingSite
 ## Level a Ring site sets for Environmental (falls) and Operational (getting in and out),
 ## indexed by WorldDef.RingSite.
-const _RING_ENVIRONMENTAL: Array[int] = [0, 3, 0, 2, 0, 0, 0]
-const _RING_OPERATIONAL: Array[int] = [0, 2, 1, 2, 1, 2, 3]
+## A sealed dome is no fall hazard; like the seabed it is beyond any team (Operational High).
+const _RING_ENVIRONMENTAL: Array[int] = [0, 3, 0, 2, 0, 0, 0, 0]
+const _RING_OPERATIONAL: Array[int] = [0, 2, 1, 2, 1, 2, 3, 3]
 const _RING_KEYS: Array[StringName] = [
 	&"",
 	&"THREAT_REASON_RING_LEDGE",
@@ -48,6 +49,7 @@ const _RING_KEYS: Array[StringName] = [
 	&"THREAT_REASON_RING_ICE_CAVE",
 	&"THREAT_REASON_RING_IN_WATER",
 	&"THREAT_REASON_RING_SEABED",
+	&"THREAT_REASON_RING_SEALED_DOME",
 ]
 ## Terrain reasons for Environmental, indexed by WorldDef.Terrain: [key, level].
 const _TERRAIN: Array = [

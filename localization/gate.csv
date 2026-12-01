@@ -169,6 +169,7 @@ THREAT_REASON_RING_CANOPY,The Ring stands high in the trees,O Anel fica no alto 
 THREAT_REASON_RING_ICE_CAVE,The Ring stands in an ice cave,O Anel fica numa caverna de gelo
 THREAT_REASON_RING_IN_WATER,The Ring stands in water,O Anel fica dentro da água
 THREAT_REASON_RING_SEABED,The Ring lies on the seabed,O Anel está no fundo do mar
+THREAT_REASON_RING_SEALED_DOME,The Ring stands under a sealed dome,O Anel fica sob uma cúpula selada
 THREAT_REASON_STORMS,Storms,Tempestades
 THREAT_REASON_EXTREME_WEATHER,Violent weather,Clima violento
 THREAT_REASON_GRAVITY,Gravity far from Earth's,Gravidade muito diferente da da Terra
