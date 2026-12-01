@@ -3,15 +3,15 @@ extends RefCounted
 ## Saved state of research (docs/content/research-and-progression.md sections 2-3): one
 ## bench per research building (its project, progress and queue), the projects done, the
 ## projects revealed so far (each revealed once, with a "new research" event) and those the
-## player has opened in the Lab (no NEW lamp). Only research commands and ResearchSystem
-## change it.
-## Saved shape: {"done": [ids], "revealed": [ids], "opened": [ids],
+## player has opened in the Lab (no NEW lamp), and the kits developed (v36). Only research
+## commands and ResearchSystem change it.
+## Saved shape: {"done": [ids], "revealed": [ids], "opened": [ids], "kits": [kit ids],
 ## "benches": {room id: ResearchBench}}.
 ## Bible: docs/content/research-and-progression.md sections 2-3,
-## technical-architecture.md#data-model
+## docs/content/act1-locations.md section 3 (kits), technical-architecture.md#data-model
 
 ## Saved keys, in to_dict() order.
-const _KEYS: Array[String] = ["done", "revealed", "opened", "benches"]
+const _KEYS: Array[String] = ["done", "revealed", "opened", "kits", "benches"]
 
 ## Projects finished, in the order they finished; no duplicates.
 var done: Array[StringName] = []
@@ -19,6 +19,8 @@ var done: Array[StringName] = []
 var revealed: Array[StringName] = []
 ## Revealed projects the player has opened in the Lab; no duplicates.
 var opened: Array[StringName] = []
+## Kits developed (KitDef ids), in the order they were; no duplicates. Every team can take them.
+var kits: Array[StringName] = []
 ## Bench of each research building that has run or queued something, by room id.
 var benches: Dictionary[StringName, ResearchBench] = {}
 
@@ -87,6 +89,7 @@ func to_dict() -> Dictionary:
 		"done": SaveFields.write_ids(done),
 		"revealed": SaveFields.write_ids(revealed),
 		"opened": SaveFields.write_ids(opened),
+		"kits": SaveFields.write_ids(kits),
 		"benches": bench_data,
 	}
 
@@ -98,6 +101,7 @@ static func from_dict(data: Dictionary) -> ResearchState:
 	research.done = SaveFields.read_ids(data.get("done"))
 	research.revealed = SaveFields.read_ids(data.get("revealed"))
 	research.opened = SaveFields.read_ids(data.get("opened"))
+	research.kits = SaveFields.read_ids(data.get("kits"))
 	var bench_data: Dictionary = SaveFields.dict_or_empty(data.get("benches"))
 	for key: Variant in bench_data:
 		var entry: Dictionary = SaveFields.dict_or_empty(bench_data[key])
@@ -107,13 +111,13 @@ static func from_dict(data: Dictionary) -> ResearchState:
 
 
 ## Returns human-readable errors for saved [param data], empty when it is valid: every key
-## present; "done", "revealed" and "opened" arrays of distinct non-empty strings; "benches" a
-## dictionary of valid benches.
+## present; "done", "revealed", "opened" and "kits" arrays of distinct non-empty strings;
+## "benches" a dictionary of valid benches.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = SaveFields.missing(data, _KEYS)
 	if not errors.is_empty():
 		return errors
-	for key: String in ["done", "revealed", "opened"]:
+	for key: String in ["done", "revealed", "opened", "kits"]:
 		errors.append_array(SaveFields.id_list_errors(data[key], key))
 	if not data["benches"] is Dictionary:
 		errors.append("'benches' is not a dictionary")

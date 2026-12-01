@@ -48,7 +48,9 @@ func test_v34_save_migrates_and_loads() -> void:
 	var result: Result = SaveMigrator.migrate(save)
 	assert_bool(result.is_ok).is_true()
 	var migrated: Dictionary = result.value
-	assert_int(SaveFields.read_int(migrated["format_version"])).is_equal(35)
+	assert_int(SaveFields.read_int(migrated["format_version"])).is_equal(
+		SaveMigrator.TARGET_VERSION
+	)
 	var state: Dictionary = migrated["state"]
 	assert_array(GameState.validate_dict(state)).is_empty()
 	var loaded: GameState = GameState.from_dict(state)

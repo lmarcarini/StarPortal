@@ -212,7 +212,7 @@ static func _location_type(id: String, structures: WorldDef.Structures) -> World
 
 
 ## One roll picks the site: a ledge on mountains, an ice cave on ice, a canopy in dense plants,
-## in water on a lake or sea, half-buried anywhere, else open ground. Never SEABED.
+## in water on a lake or sea, half-buried anywhere, else open ground. Never SEABED or SEALED_DOME.
 static func _ring_site(id: String, facts: WorldFacts) -> WorldDef.RingSite:
 	var percent: int = _roll(id, "ring_site", 100)
 	if percent < 10 and facts.terrain == _T.MOUNTAINOUS:

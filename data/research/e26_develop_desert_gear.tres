@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/conditions/record_shows_condition.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/develop_kit_effect.gd" id="3"]
+
+; docs/content/act1-locations.md section 3 (kits): shows once a record shows its condition.
+
+[sub_resource type="Resource" id="rv0"]
+script = ExtResource("2")
+conditions = Array[int]([1])
+band = 1
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("3")
+kit = &"kit_desert_gear"
+
+[resource]
+script = ExtResource("1")
+order = 26
+discipline = &"engineering"
+tier = 1
+cost_k = 200
+hours = 6
+needs = Array[StringName]([])
+reveal_when = Array[Resource]([SubResource("rv0")])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0")])
+name_key = &"RESEARCH_DEVELOP_DESERT_GEAR_NAME"
+line_key = &"RESEARCH_DEVELOP_DESERT_GEAR_LINE"
+id = &"develop_desert_gear"

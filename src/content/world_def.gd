@@ -43,8 +43,10 @@ enum Water { NONE, STANDING, RIVERS, LAKE, SEA }
 enum Plants { NONE, SPARSE, DENSE }
 ## What can be seen of animal life: nothing, signs (tracks, bones, nests), animals, or large ones.
 enum Animals { NONE, SIGNS, PRESENT, LARGE }
-## Where the Ring stands. LEDGE and CANOPY need climbing; SEABED is beyond any team.
-enum RingSite { OPEN, LEDGE, HALF_BURIED, CANOPY, ICE_CAVE, IN_WATER, SEABED }
+## Where the Ring stands. LEDGE and CANOPY need climbing; SEABED (a Ring on the sea floor) and
+## SEALED_DOME (a Ring under a sealed dome, CROWN) are beyond any team. Procedural worlds never
+## have SEABED or SEALED_DOME.
+enum RingSite { OPEN, LEDGE, HALF_BURIED, CANOPY, ICE_CAVE, IN_WATER, SEABED, SEALED_DOME }
 ## Strength of whatever does not fit (feeds the Anomalous threat).
 enum Anomaly { NONE, FAINT, STRONG }
 ## How much of a resource there is: minerals, rare material, energy potential.
