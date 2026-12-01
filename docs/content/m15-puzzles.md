@@ -322,7 +322,7 @@ builders left a stone facing the Ring. **Safe:** yes.
 >
 > The far Ring stands on a low platform in a plain of grey grit under a black sky. The sampling
 > line drew a trace of carbon dioxide and argon, far too thin to breathe. Temperature at the
-> horizon is about minus seventy degrees. Radiation is raised but within suit limits for short
+> horizon is about minus thirty degrees. Radiation is raised but within suit limits for short
 > visits. There is no water, no wind and no life of any kind on the camera's frames.
 >
 > Thirty metres in front of the Ring stands a disc of worked stone, set on edge to face it. See
