@@ -71,9 +71,16 @@ func test_add_staff_heal_and_grant() -> void:
 
 
 func test_standing() -> void:
-	var faction: StringName = _state.faction_defs.keys()[0]
-	_cheat(&"standing", faction, 25)
-	assert_int(FactionRules.standing(_state, faction)).is_equal(25)
+	_cheat(&"standing", &"faction_kindred", 4)
+	assert_int(FactionRules.attitude(_state, &"faction_kindred")).is_equal(
+		FactionRules.Attitude.ALLIED
+	)
+	_cheat(&"standing", &"faction_kindred", 9)
+	assert_int(FactionRules.attitude(_state, &"faction_kindred")).is_equal(
+		FactionRules.Attitude.ALLIED
+	)
+	_cheat(&"standing", FactionRules.COMMITTEE, 42)
+	assert_int(FactionRules.confidence(_state)).is_equal(42)
 
 
 func test_writes_a_cheat_log_line() -> void:

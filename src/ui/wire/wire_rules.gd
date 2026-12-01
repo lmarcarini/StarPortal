@@ -2,8 +2,8 @@ class_name WireRules
 extends RefCounted
 ## Derives the wire's cards and their action keys from the state and the alerts (pure: no
 ## side effects, nothing saved). Every old alert kind becomes a card; the wire adds offered
-## requests, incoming wormholes and phone calls, low charge and a team's return. Each key
-## carries the very command the old screens sent.
+## requests, incoming wormholes and phone calls, low charge, a team's return and each faction
+## alignment move. Each key carries the very command the old screens sent.
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
 
 ## Icon of each card kind.
@@ -33,6 +33,7 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"phone_call": &"phone",
 	&"charge_low": &"charge",
 	&"team_returned": &"team",
+	&"alignment_changed": &"hail",
 }
 ## Charge below this share of the capacity is low.
 const LOW_CHARGE: float = 0.1
@@ -61,7 +62,8 @@ static func from_alert(state: GameState, entry: AlertEntry) -> WireCardData:
 
 
 ## Cards the old alerts did not have: offered requests, an incoming wormhole, waiting phone
-## calls, low charge, a team's return (from the last day of the Log) and new research.
+## calls, low charge, a team's return and each alignment move (from the last day of the Log)
+## and new research.
 static func extra_cards(state: GameState) -> Array[WireCardData]:
 	var found: Array[WireCardData] = []
 	for record: RequestRecord in state.requests.items:
@@ -80,6 +82,7 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 		low.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
 		found.append(low)
 	found.append_array(_returns(state))
+	found.append_array(alignment_moves(state))
 	var fresh: WireCardData = new_research(state)
 	if fresh != null:
 		found.append(fresh)
@@ -110,6 +113,29 @@ static func _request_card(state: GameState, record: RequestRecord) -> WireCardDa
 	card.detail = "" if def == null else TranslationServer.translate(def.title_key)
 	card.actions = WireActions.request(record.uid)
 	return card
+
+
+## One dismissible card per faction alignment move in the last day of the Log, its line "The
+## Kindred are now Friendly."; its key opens the Factions panel.
+static func alignment_moves(state: GameState) -> Array[WireCardData]:
+	var found: Array[WireCardData] = []
+	var since: int = state.clock.tick - AlertRules.EVENT_TICKS
+	var entries: Array[LogEntry] = state.operations_log.entries
+	for index: int in range(entries.size() - 1, -1, -1):
+		var entry: LogEntry = entries[index]
+		if entry.tick < since:
+			break
+		if entry.kind == &"faction" and str(entry.args.get("reason", "")) == "alignment":
+			var card: WireCardData = _card(&"alignment_changed", entry.tick, AlertEntry.INFO)
+			var faction: StringName = StringName(str(entry.args.get("faction_id", "")))
+			var step: int = type_convert(entry.args.get("step", 0), TYPE_INT)
+			card.detail = StoryText.alignment_line(faction, step)
+			card.dismissible = true
+			card.actions = [
+				WireAction.go(&"go_to", &"go_to", ViewSwitcher.COMMAND, CommandView.FACTIONS_ID)
+			]
+			found.append(card)
+	return found
 
 
 static func _returns(state: GameState) -> Array[WireCardData]:

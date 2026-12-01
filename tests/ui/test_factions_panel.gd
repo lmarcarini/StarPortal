@@ -1,6 +1,6 @@
 ## Tests for the Command tab's Factions sub-tab (M4-17): only met factions, name in the accent
-## colour, bar range, value and attitude, open requests and the last causes; it follows
-## standing_changed and faction_met.
+## colour, bar range, the alignment step's name (Confidence for the Committee), open requests
+## and the last causes; it follows alignment_changed and faction_met.
 ## Bible: docs/content/m4-core-systems.md section 2
 extends GdUnitTestSuite
 
@@ -60,7 +60,7 @@ func test_only_met_factions() -> void:
 
 func test_kindred_block() -> void:
 	FactionRules.meet(_state, KINDRED)
-	FactionRules.change(_state, KINDRED, 30, &"CAUSE_GIFT")
+	FactionRules.change(_state, KINDRED, 1, &"CAUSE_GIFT")
 	var request := RequestDef.new()
 	request.id = &"request_x"
 	request.faction = KINDRED
@@ -69,7 +69,13 @@ func test_kindred_block() -> void:
 	StoryRulesItems.offer_request(_state, request.id)
 	_panel().refresh()
 	var text: String = _panel().get_block_text(1)
-	assert_str(text).contains("Standing 30  Friendly  Open requests: 1")
-	assert_str(text).contains("Gift  +30")
-	assert_float(_panel().get_bar(1).min_value).is_equal(-100.0)
-	assert_float(_panel().get_bar(1).value).is_equal(30.0)
+	assert_str(text).contains("Friendly  Open requests: 1")
+	assert_str(text).not_contains("Standing")
+	assert_str(text).contains("Gift  +1")
+	assert_float(_panel().get_bar(1).min_value).is_equal(0.0)
+	assert_float(_panel().get_bar(1).max_value).is_equal(4.0)
+	assert_float(_panel().get_bar(1).value).is_equal(3.0)
+	_state.committee.confidence = 615
+	_panel().refresh()
+	assert_str(_panel().get_block_text(0)).contains("Confidence 61  Neutral  Open requests: 0")
+	assert_float(_panel().get_bar(0).value).is_equal(61.0)

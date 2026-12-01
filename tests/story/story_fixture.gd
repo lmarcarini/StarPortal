@@ -15,7 +15,7 @@ static func state() -> GameState:
 	request.id = &"request_test"
 	request.offer_days = 3
 	state.request_defs[request.id] = request
-	state.factions.standing[&"faction_kindred"] = 0
+	state.factions.alignment[&"faction_kindred"] = FactionRules.Attitude.NEUTRAL
 	state.events.drain()
 	return state
 

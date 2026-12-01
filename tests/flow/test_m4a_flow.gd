@@ -95,11 +95,11 @@ func test_m4a_loop() -> void:
 	assert_str(String(_state.gate.connected_world_id)).is_equal("world_tollgate")
 	_talk_to_the_end()
 	_submit(CloseWormholeCommand.new())
-	var standing: int = FactionRules.standing(_state, &"faction_ossar")
+	var step: int = FactionRules.attitude(_state, &"faction_ossar")
 	_submit(DebugStoryCommand.create(&"contact", &"conv_ossar_demand"))
 	_ticks(1)
 	_submit(IgnoreIncomingCommand.new())
-	assert_int(FactionRules.standing(_state, &"faction_ossar")).is_equal(standing - 2)
+	assert_int(FactionRules.attitude(_state, &"faction_ossar")).is_equal(step)
 	# The wormhole cannot be closed while a hail runs over it (M4.8-02).
 	_dial(&"world_tollgate")
 	_submit(HailCommand.new())

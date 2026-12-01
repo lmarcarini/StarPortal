@@ -28,7 +28,9 @@ func test_content_counts() -> void:
 	assert_str(String(state.galaxy.get_world(&"world_tollgate").controller)).is_equal(
 		"faction_ossar"
 	)
-	assert_int(state.factions.standing[&"faction_ossar"]).is_equal(-40)
+	assert_int(state.factions.alignment[&"faction_ossar"]).is_equal(
+		FactionRules.Attitude.UNFRIENDLY
+	)
 	assert_array(state.factions.met).is_equal([&"faction_committee"])
 
 

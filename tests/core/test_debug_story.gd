@@ -20,8 +20,10 @@ func _run(action: StringName, id: StringName, value: String = "") -> CommandResu
 
 
 func test_actions() -> void:
-	assert_bool(_run(&"standing", &"faction_ossar", "30").is_ok).is_true()
-	assert_int(FactionRules.standing(_state, &"faction_ossar")).is_equal(30)
+	assert_bool(_run(&"standing", &"faction_ossar", "3").is_ok).is_true()
+	assert_int(FactionRules.attitude(_state, &"faction_ossar")).is_equal(
+		FactionRules.Attitude.FRIENDLY
+	)
 	assert_bool(_run(&"meet", &"faction_kindred").is_ok).is_true()
 	assert_array(_state.factions.met).contains([&"faction_kindred"])
 	_run(&"flag", &"relic_in_hand", "true")

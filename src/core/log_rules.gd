@@ -75,6 +75,10 @@ static func entries_for(
 			]
 		&"faction_met":
 			return [LogEntry.create(tick, &"faction", &"", {"faction_id": _text(args)})]
+		&"alignment_changed":
+			var moved: Dictionary = {"faction_id": _text(args), "reason": "alignment"}
+			moved["step"] = type_convert(args[1], TYPE_INT) if args.size() > 1 else 0
+			return [LogEntry.create(tick, &"faction", &"", moved)]
 		&"research_done":
 			return [LogEntry.create(tick, &"research", &"", {"project_id": _text(args)})]
 		&"staff_changed":

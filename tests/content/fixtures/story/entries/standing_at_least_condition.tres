@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1")
 faction = &"faction_a"
-amount = 25
+step = 3

@@ -2,12 +2,9 @@ class_name IncomingRules
 extends RefCounted
 ## Rules of an incoming wormhole once it waits: answer it (the Ring locks to the faction's
 ## world from the far side, the faction is met and the conversation starts on channel
-## &"incoming") or ignore it (standing −2, the contact is dropped, a Log line).
+## &"incoming") or ignore it (the contact is dropped, a Log line; alignment does not move,
+## location-record.md section 7).
 ## Bible: docs/content/m4-core-systems.md section 3 (Incoming wormhole)
-
-## Standing lost for ignoring, and the cause key.
-const IGNORE_CHANGE: int = -2
-const IGNORE_CAUSE: StringName = &"CAUSE_INCOMING_IGNORED"
 
 
 ## The world the incoming wormhole comes from: the first world (by id) whose controller is
@@ -45,13 +42,12 @@ static func answer(state: GameState) -> void:
 	ConversationRules.start(state, conversation, &"incoming", world)
 
 
-## Ignores the waiting incoming wormhole (by command or timeout): standing −2, the contact is
-## dropped and incoming_ignored is posted.
+## Ignores the waiting incoming wormhole (by command or timeout): the contact is dropped and
+## incoming_ignored is posted.
 static func ignore(state: GameState) -> void:
 	if state.gate.incoming_faction == TeamContactRules.TEAM_CALLER:
 		TeamContactRules.ignore_call(state)
 		return
 	var faction: StringName = state.gate.incoming_faction
 	state.gate.clear_incoming()
-	FactionRules.change(state, faction, IGNORE_CHANGE, IGNORE_CAUSE)
 	state.events.post(&"incoming_ignored", [faction])

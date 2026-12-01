@@ -2,8 +2,10 @@ class_name RequestDef
 extends DefBase
 ## Definition of a request a faction can offer: an objective (conditions that must all hold),
 ## an optional deadline, how long the offer stands, and the reward, penalty and on-decline
-## effects. Offered only by OfferRequestEffect. Read only at runtime.
-## Bible: docs/content/m4-core-systems.md section 4
+## effects, each with the alignment moves of its outcome (faction id -> +1 or −1 step; a
+## request can move several factions, in either direction). Offered only by
+## OfferRequestEffect. Read only at runtime.
+## Bible: docs/content/m4-core-systems.md section 4; docs/content/location-record.md section 7
 
 ## Id of the FactionDef that offers it.
 @export var faction: StringName = &""
@@ -28,16 +30,28 @@ extends DefBase
 @export var penalty: Array[EffectDef] = []
 ## Effects applied when declined or lapsed.
 @export var on_decline: Array[EffectDef] = []
+## Alignment moves when fulfilled: faction id -> +1 or −1 step.
+@export var reward_moves: Dictionary[StringName, int] = {}
+## Alignment moves when failed.
+@export var penalty_moves: Dictionary[StringName, int] = {}
+## Alignment moves when declined or lapsed.
+@export var decline_moves: Dictionary[StringName, int] = {}
 
 
-## The offering faction.
+## The offering faction, then every faction its outcomes move.
 func get_references() -> Array[StringName]:
-	return [faction]
+	var found: Array[StringName] = [faction]
+	for moves: Dictionary[StringName, int] in [reward_moves, penalty_moves, decline_moves]:
+		for id: StringName in moves:
+			if not found.has(id):
+				found.append(id)
+	return found
 
 
 ## Problems against the other loaded [param defs]: a faction that is not a FactionDef, no
 ## title or text key, an empty objective, a negative deadline, deadline_succeeds without a
-## deadline, or an offer that stands less than a day.
+## deadline, an offer that stands less than a day, or a move that is not one step of a faction
+## with an alignment (not the Committee).
 func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	var errors: Array[String] = []
 	if defs.has(faction) and not defs[faction] is FactionDef:
@@ -52,4 +66,19 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 		errors.append("deadline_succeeds needs a deadline")
 	if offer_days < 1:
 		errors.append("offer days must be at least 1")
+	for moves: Dictionary[StringName, int] in [reward_moves, penalty_moves, decline_moves]:
+		errors.append_array(_move_errors(moves, defs))
+	return errors
+
+
+static func _move_errors(
+	moves: Dictionary[StringName, int], defs: Dictionary[StringName, DefBase]
+) -> Array[String]:
+	var errors: Array[String] = []
+	for id: StringName in moves:
+		if absi(moves[id]) != 1:
+			errors.append("move of '%s' is %d, not one step (+1 or -1)" % [id, moves[id]])
+		var def: DefBase = defs.get(id)
+		if def != null and (not def is FactionDef or (def as FactionDef).uses_confidence):
+			errors.append("move of '%s' is not a faction with an alignment" % id)
 	return errors

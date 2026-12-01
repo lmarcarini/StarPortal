@@ -26,7 +26,8 @@ const GLYPH_FREQUENCY: StringName = &"glyph_frequency"
 const ORIGIN_TRACING: StringName = &"origin_tracing"
 ## S09: alien text in documents is partly translated.
 const XENOLINGUISTICS: StringName = &"xenolinguistics"
-## S11 prefix: "envoys_<faction>" gives that faction's daily favour.
+## S11 prefix: "envoys_<faction>" marks an envoy exchange (its one alignment step is the
+## project's own effect).
 const ENVOYS_PREFIX: String = "envoys_"
 
 

@@ -1,22 +1,18 @@
 class_name FactionRules
 extends RefCounted
-## Pure rules of faction standing: read it, change it with a cause, derive the attitude and
-## meet a faction. The Committee's standing is Committee Confidence (whole points), changed
-## through ConfidenceEvents with a story cause, so there is one system, not two.
-## Bible: docs/content/m4-core-systems.md section 2
+## Pure rules of faction alignment: read the step, move it with a cause, meet a faction. A
+## faction's alignment is one of five saved steps (location-record.md section 7); the
+## Committee's is derived from Committee Confidence (whole points), changed through
+## ConfidenceEvents with a story cause, so there is one system, not two.
+## Bible: docs/content/location-record.md section 7; docs/content/m4-core-systems.md section 2
 
-## Derived from standing, never stored.
+## The five alignment steps, saved directly (the Committee's is derived from Confidence).
 enum Attitude { HOSTILE, UNFRIENDLY, NEUTRAL, FRIENDLY, ALLIED }
 
 ## Id of the Committee faction (its FactionDef has uses_confidence).
 const COMMITTEE: StringName = &"faction_committee"
-## Standing range.
-const MIN: int = -100
-const MAX: int = 100
 ## Causes kept per faction.
 const CAUSES_KEPT: int = 10
-## Lowest standing of Unfriendly, Neutral, Friendly and Allied.
-const BANDS: Array[int] = [-49, -9, 25, 60]
 ## Lowest Confidence (whole points) of the Committee's Neutral and Friendly.
 const COMMITTEE_BANDS: Array[int] = [30, 70]
 ## Text key of each attitude, in enum order.
@@ -29,60 +25,62 @@ const ATTITUDE_KEYS: Array[StringName] = [
 ]
 
 
-## Standing of [param faction]: the Committee's Confidence in whole points, a known faction's
-## saved standing, 0 for an unknown one.
-static func standing(state: GameState, faction: StringName) -> int:
-	if faction == COMMITTEE:
-		return ConfidenceRules.whole(state.committee.confidence)
-	return state.factions.standing.get(faction, 0)
-
-
-## True when [param faction] has a standing (the Committee always does).
+## True when [param faction] has an alignment (the Committee always does).
 static func is_known(state: GameState, faction: StringName) -> bool:
-	return faction == COMMITTEE or state.factions.standing.has(faction)
+	return faction == COMMITTEE or state.factions.alignment.has(faction)
 
 
-## The attitude of [param faction] from its standing (the Committee uses its own bands).
+## The alignment of [param faction]: its saved step, Neutral for an unknown one; the Committee's
+## from its Confidence bands (Unfriendly, Neutral or Friendly).
 static func attitude(state: GameState, faction: StringName) -> Attitude:
-	var value: int = standing(state, faction)
 	if faction == COMMITTEE:
+		var value: int = confidence(state)
 		if value >= COMMITTEE_BANDS[1]:
 			return Attitude.FRIENDLY
 		return Attitude.NEUTRAL if value >= COMMITTEE_BANDS[0] else Attitude.UNFRIENDLY
-	var result: int = Attitude.HOSTILE
-	for band: int in BANDS:
-		if value >= band:
-			result += 1
-	return result as Attitude
+	var step: int = state.factions.alignment.get(faction, Attitude.NEUTRAL)
+	return clampi(step, Attitude.HOSTILE, Attitude.ALLIED) as Attitude
+
+
+## Committee Confidence in whole points (the Committee's standing).
+static func confidence(state: GameState) -> int:
+	return ConfidenceRules.whole(state.committee.confidence)
 
 
 ## Text key of [param value].
 static func attitude_key(value: Attitude) -> StringName:
-	return ATTITUDE_KEYS[value]
+	return ATTITUDE_KEYS[clampi(value, 0, ATTITUDE_KEYS.size() - 1)]
 
 
-## Moves the standing of [param faction] by [param delta], clamped to −100..100, with
-## [param cause_key] (a translation key) as the reason; keeps the last ten causes and posts
-## standing_changed. The Committee moves Confidence with a story cause instead. Returns the
-## change applied; 0 for an unknown faction or no change.
+## The highest step [param faction] can reach: Unfriendly for an Antagonist, else Allied.
+static func top_step(state: GameState, faction: StringName) -> int:
+	var def: FactionDef = state.faction_defs.get(faction)
+	return Attitude.ALLIED if def == null else def.top_step()
+
+
+## Moves [param faction] by [param delta] steps with [param cause_key] (a translation key) as
+## the reason, one step at a time within Hostile..its top step: each step keeps a cause (the
+## last ten) and posts alignment_changed, which writes a Log line and a wire card. The
+## Committee moves Confidence by [param delta] whole points with a story cause instead.
+## Returns the change applied; 0 for an unknown faction or no change.
 static func change(state: GameState, faction: StringName, delta: int, cause_key: StringName) -> int:
 	if not is_known(state, faction) or delta == 0:
 		return 0
 	if faction == COMMITTEE:
 		return _change_confidence(state, delta, cause_key)
-	var before: int = standing(state, faction)
-	var after: int = clampi(before + delta, MIN, MAX)
-	var applied: int = after - before
-	if applied == 0:
-		return 0
-	state.factions.standing[faction] = after
-	var causes: Array = state.factions.causes.get(faction, [])
-	causes.append({"tick": state.clock.tick, "delta": applied, "key": cause_key})
-	while causes.size() > CAUSES_KEPT:
-		causes.pop_front()
-	state.factions.causes[faction] = causes
-	state.events.post(&"standing_changed", [faction, after, applied])
-	return applied
+	var before: int = attitude(state, faction)
+	var after: int = clampi(before + delta, Attitude.HOSTILE, top_step(state, faction))
+	var direction: int = signi(after - before)
+	for step: int in absi(after - before):
+		_step(state, faction, before + direction * (step + 1), direction, cause_key)
+	return after - before
+
+
+## Sets [param faction] to [param target] (debug): change() by the difference.
+static func set_step(
+	state: GameState, faction: StringName, target: int, cause_key: StringName
+) -> int:
+	return change(state, faction, target - attitude(state, faction), cause_key)
 
 
 ## Marks [param faction] met (once): posts faction_met, which writes a Log line. Returns true
@@ -95,6 +93,18 @@ static func meet(state: GameState, faction: StringName) -> bool:
 	return true
 
 
+static func _step(
+	state: GameState, faction: StringName, to: int, delta: int, cause_key: StringName
+) -> void:
+	state.factions.alignment[faction] = to
+	var causes: Array = state.factions.causes.get(faction, [])
+	causes.append({"tick": state.clock.tick, "delta": delta, "key": cause_key})
+	while causes.size() > CAUSES_KEPT:
+		causes.pop_front()
+	state.factions.causes[faction] = causes
+	state.events.post(&"alignment_changed", [faction, to, delta])
+
+
 static func _change_confidence(state: GameState, delta: int, cause_key: StringName) -> int:
 	var before: int = state.committee.confidence
 	var change_tenths: int = delta * ConfidenceRules.TENTHS
@@ -102,6 +112,4 @@ static func _change_confidence(state: GameState, delta: int, cause_key: StringNa
 	if after == before:
 		return 0
 	ConfidenceEvents.raise(state, ConfidenceRules.STORY, cause_key, Vector2i(1, after - before))
-	var applied: int = ConfidenceRules.whole(after) - ConfidenceRules.whole(before)
-	state.events.post(&"standing_changed", [COMMITTEE, ConfidenceRules.whole(after), applied])
-	return applied
+	return ConfidenceRules.whole(after) - ConfidenceRules.whole(before)

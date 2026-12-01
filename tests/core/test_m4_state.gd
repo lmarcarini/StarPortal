@@ -8,9 +8,10 @@ extends GdUnitTestSuite
 func _filled() -> GameState:
 	var state := GameState.new_game(7)
 	state.clock.tick = 5000
-	state.factions.standing[&"faction_kindred"] = 25
+	state.factions.alignment[&"faction_kindred"] = FactionRules.Attitude.FRIENDLY
+	state.factions.contact_gained.append(&"faction_kindred")
 	state.factions.met.append(&"faction_kindred")
-	state.factions.causes[&"faction_kindred"] = [{"tick": 100, "delta": 5, "key": &"CAUSE_GIFT"}]
+	state.factions.causes[&"faction_kindred"] = [{"tick": 100, "delta": 1, "key": &"CAUSE_GIFT"}]
 	var contact := PendingContact.new()
 	contact.faction = &"faction_kindred"
 	contact.conversation = &"conv_gift"
@@ -87,19 +88,19 @@ func test_new_game_sections_are_empty() -> void:
 	assert_bool(state.gate.has_incoming()).is_false()
 
 
-## FactionsState.starting sets standings (not the Committee's) and meets Earth factions.
+## FactionsState.starting sets alignment steps (not the Committee's) and meets Earth factions.
 func test_starting_factions() -> void:
 	var committee := FactionDef.new()
 	committee.id = &"faction_committee"
 	committee.kind = &"earth"
 	committee.uses_confidence = true
-	committee.start_standing = 50
+	committee.start_alignment = FactionRules.Attitude.ALLIED
 	var kindred := FactionDef.new()
 	kindred.id = &"faction_kindred"
-	kindred.start_standing = -10
+	kindred.start_alignment = FactionRules.Attitude.UNFRIENDLY
 	var defs: Array[FactionDef] = [committee, kindred]
 	var factions: FactionsState = FactionsState.starting(defs)
-	assert_dict(factions.standing).is_equal({&"faction_kindred": -10})
+	assert_dict(factions.alignment).is_equal({&"faction_kindred": FactionRules.Attitude.UNFRIENDLY})
 	assert_array(factions.met).is_equal([&"faction_committee"])
 
 
@@ -115,8 +116,11 @@ func _errors_after(path: Array, value: Variant) -> Array[String]:
 ## Each malformed section is rejected.
 func test_malformed_sections_are_rejected() -> void:
 	var cases: Array = [
-		[["factions", "standing", "faction_kindred"], 150],
-		[["factions", "standing", "faction_kindred"], "high"],
+		[["factions", "alignment", "faction_kindred"], 5],
+		[["factions", "alignment", "faction_kindred"], -1],
+		[["factions", "alignment", "faction_kindred"], "high"],
+		[["factions", "alignment", "faction_kindred"], 2.5],
+		[["factions", "contact_gained"], ["a", "a"]],
 		[["factions", "met"], ["a", "a"]],
 		[["factions", "causes", "faction_kindred"], [{"tick": 1}]],
 		[["factions", "pending", 0, "channel"], "carrier pigeon"],

@@ -33,9 +33,11 @@ func test_set_and_stamp_flag() -> void:
 func test_change_standing_and_committee() -> void:
 	var effect := ChangeStandingEffect.new()
 	effect.faction = &"faction_kindred"
-	effect.delta = 10
+	effect.delta = 1
 	assert_bool(_apply(effect)).is_true()
-	assert_int(FactionRules.standing(_state, &"faction_kindred")).is_equal(10)
+	assert_int(FactionRules.attitude(_state, &"faction_kindred")).is_equal(
+		FactionRules.Attitude.FRIENDLY
+	)
 	effect.faction = FactionRules.COMMITTEE
 	effect.delta = -2
 	var before: int = _state.committee.confidence
@@ -152,8 +154,12 @@ func test_apply_all_counts() -> void:
 func test_previews() -> void:
 	var standing := ChangeStandingEffect.new()
 	standing.faction = &"faction_kindred"
-	standing.delta = 10
-	assert_str(StoryText.preview(standing)).is_equal("The Kindred standing +10")
+	standing.delta = 1
+	assert_str(StoryText.preview(standing)).is_equal("The Kindred one step warmer")
+	standing.delta = -1
+	assert_str(StoryText.preview(standing)).is_equal("The Kindred one step colder")
+	standing.delta = 2
+	assert_str(StoryText.preview(standing)).is_equal("The Kindred 2 steps warmer")
 	var money := ChangeMoneyEffect.new()
 	money.amount_k = 500
 	assert_str(StoryText.preview(money)).contains("500")
