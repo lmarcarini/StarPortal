@@ -1,7 +1,8 @@
 ## Tests for ExpeditionFieldDay: each field day draws and rolls one event, posts its outcome,
-## and its setbacks injure the roller (a medic softens a serious injury), waste the day or
-## miss the check-in.
-## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model)
+## confirms its threat category with the event's reason, and its setbacks injure the roller (a
+## medic softens a serious injury), waste the day or miss the check-in.
+## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model); location-record.md
+## sections 3 and 4 (Step 4)
 extends GdUnitTestSuite
 
 const ExpeditionFixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -30,7 +31,9 @@ func test_each_day_posts_one_event_matching_its_result() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed
 		var result: String = ExpeditionFieldDay.resolve(game, 0, rng)
-		var events: Array[SimEvent] = game.events.drain()
+		var events: Array[SimEvent] = game.events.drain().filter(
+			func(e: SimEvent) -> bool: return e.name == ExpeditionFieldDay.EVENT
+		)
 		assert_int(events.size()).is_equal(1)
 		assert_str(String(events[0].name)).is_equal(String(ExpeditionFieldDay.EVENT))
 		var outcome: String = events[0].args[2]
@@ -46,7 +49,10 @@ func test_each_day_posts_one_event_matching_its_result() -> void:
 		var hurt: int = (
 			game.staff.people.filter(func(p: PersonState) -> bool: return p.is_injured()).size()
 		)
-		assert_int(hurt).is_equal(1 if outcome in ["light", "serious"] else 0)
+		# With nobody of the lead profession on the team the check rolls at skill 0 and its
+		# injury lands on no one.
+		var rolled: bool = not str(events[0].args[3]).is_empty()
+		assert_int(hurt).is_equal(1 if rolled and outcome in ["light", "serious"] else 0)
 	assert_bool(seen.has(ExpeditionFieldDay.FINDING)).is_true()
 	assert_bool(seen.has("light")).is_true()
 	assert_bool(seen.has("wasted")).is_true()
@@ -133,3 +139,43 @@ func test_system_resolves_one_event_per_field_day() -> void:
 	assert_int(count).is_between(1, 2)
 	if game.expedition.mode != ExpeditionState.Mode.MISSING:
 		assert_int(count).is_equal(2)
+
+
+## Passed or failed, the event met confirms its category with the event's reason, once.
+func test_event_confirms_its_category_with_its_reason() -> void:
+	var outcomes: Dictionary[bool, int] = {}
+	for seed: int in 60:
+		var game: GameState = _away()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed
+		ExpeditionFieldDay.resolve(game, 0, rng)
+		var args: Array = (
+			game
+			. events
+			. drain()
+			. filter(func(e: SimEvent) -> bool: return e.name == ExpeditionFieldDay.EVENT)[0]
+			. args
+		)
+		var event_id: StringName = args[1]
+		var def: FieldEventDef = FieldEvents.find(event_id)
+		var report: WorldReport = game.worlds.report_of(ExpeditionFixture.WORLD_ID)
+		var entry: WorldReport.Entry = report.entry_of(WorldProgress.category_fact(def.category))
+		assert_int(entry.confidence).is_equal(WorldReport.Confidence.GOOD)
+		assert_array(entry.reasons).is_equal([StringName(def.text_key("REASON"))])
+		var passed: bool = args[2] == ExpeditionFieldDay.FINDING
+		outcomes[passed] = outcomes.get(passed, 0) + 1
+		ExpeditionFieldDay.resolve(game, 1, rng)
+		assert_int(entry.reasons.count(StringName(def.text_key("REASON")))).is_equal(1)
+	assert_int(outcomes.size()).is_equal(2)
+
+
+## A blind trip (M4c-22, until M12-02) adds the steps its risk facts raised the threat by.
+func test_blind_trip_adds_its_threat_steps() -> void:
+	var game: GameState = _away()
+	var real: WorldFacts = ExpeditionRules.risk_facts(game)
+	assert_int(ExpeditionFieldDay.blind_steps(game, real)).is_zero()
+	game.expedition.blind = true
+	var raised: WorldFacts = ExpeditionRules.risk_facts(game)
+	var expected: int = mini(game.balance.blind_threat_steps, WorldDef.Threat.HIGH - real.threat)
+	assert_int(ExpeditionFieldDay.blind_steps(game, raised)).is_equal(expected)
+	assert_int(expected).is_greater(0)

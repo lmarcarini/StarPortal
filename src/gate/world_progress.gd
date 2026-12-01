@@ -12,6 +12,8 @@ extends RefCounted
 const POLE_CAMERA_SOURCE: StringName = &"pole_camera"
 ## Source id of a hazard fact from Atmospheric sampling (S03).
 const SAMPLING_SOURCE: StringName = &"sampling"
+## Source id of a threat category a team confirmed by meeting it in a field event.
+const CATEGORY_SOURCE: StringName = &"team"
 ## Confidence the horizon record gives the facts its sampling line measures (atmosphere,
 ## temperature, radiation): FAIR, a direct reading shown as its true value.
 const POLE_CAMERA_CONFIDENCE: WorldReport.Confidence = WorldReport.Confidence.FAIR
@@ -88,6 +90,30 @@ static func raise_threat_good(
 	state.worlds.reports[world_id].entry_of(WorldReport.Fact.THREAT).reasons = (ThreatReasons.of(
 		facts
 	))
+	return true
+
+
+## The report fact of [param category] (WorldReport.Fact.THREAT_ENVIRONMENTAL onwards).
+static func category_fact(category: ThreatRules.Category) -> WorldReport.Fact:
+	return (WorldReport.Fact.THREAT_ENVIRONMENTAL + category) as WorldReport.Fact
+
+
+## Confirms threat [param category] of [param world_id] (GOOD) from [param source] and adds
+## [param reason] (a translation key) to its reasons once: a team met it in a field event.
+## Posts world_fact_raised the first time it is confirmed. Returns false when nothing changed.
+static func confirm_category(
+	state: GameState, world_id: StringName, category: ThreatRules.Category, reason: StringName
+) -> bool:
+	var fact: WorldReport.Fact = category_fact(category)
+	var change := FactChange.create(world_id, fact, WorldReport.Confidence.GOOD, CATEGORY_SOURCE)
+	var raised: bool = raise_fact(state, change)
+	var report: WorldReport = state.worlds.reports.get(world_id)
+	var entry: WorldReport.Entry = null if report == null else report.entry_of(fact)
+	if entry == null or entry.confidence != WorldReport.Confidence.GOOD:
+		return raised
+	if reason.is_empty() or reason in entry.reasons:
+		return raised
+	entry.reasons.append(reason)
 	return true
 
 

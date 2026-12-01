@@ -74,10 +74,11 @@ func test_weak_rows_are_checked_professions_nobody_has() -> void:
 		assert_bool(row.is_weak()).override_failure_message(String(row.role)).is_equal(expect_weak)
 
 
-func test_analysts_and_medics_have_no_field_checks_yet() -> void:
+## Medics lead the Biological checks (M12-01); analysts lead Inhabitants, which has no event yet.
+func test_analysts_have_no_field_checks_yet() -> void:
 	var rolled: Array[StringName] = TeamStars.rolled_roles()
 	assert_bool(StartingStaff.ANALYST in rolled).is_false()
-	assert_bool(StartingStaff.MEDIC in rolled).is_false()
+	assert_bool(StartingStaff.MEDIC in rolled).is_true()
 	var rows: Array[TeamStars.Row] = TeamStars.rows(Fixture.state(), [], 0)
 	assert_bool(_row(rows, StartingStaff.SOLDIER).has_checks).is_true()
 	assert_bool(_row(rows, StartingStaff.ANALYST).has_checks).is_false()

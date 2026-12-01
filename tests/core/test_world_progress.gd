@@ -91,3 +91,29 @@ func test_worlds_save_round_trip() -> void:
 	assert_array(WorldsState.validate_dict(data)).is_not_empty()
 	data.erase("reports")
 	assert_array(WorldsState.validate_dict(data)).contains(["missing 'reports'"])
+
+
+## A threat category met in the field goes to Confirmed once (one world_fact_raised), gathers
+## each reason once, and its reasons survive a save; reasons on a lower category are invalid.
+func test_confirm_category_keeps_its_reasons() -> void:
+	var game: GameState = DialFixture.state()
+	var hostile := ThreatRules.Category.HOSTILE
+	var world: StringName = DialFixture.OPEN_ID
+	assert_bool(WorldProgress.confirm_category(game, world, hostile, &"R_ONE")).is_true()
+	assert_bool(WorldProgress.confirm_category(game, world, hostile, &"R_ONE")).is_false()
+	assert_bool(WorldProgress.confirm_category(game, world, hostile, &"R_TWO")).is_true()
+	var raised: Array = game.events.drain().map(func(e: SimEvent) -> StringName: return e.name)
+	assert_array(raised).is_equal([&"world_fact_raised"])
+	var fact: WorldReport.Fact = WorldProgress.category_fact(hostile)
+	assert_int(fact).is_equal(WorldReport.Fact.THREAT_HOSTILE)
+	var report: WorldReport = game.worlds.report_of(world)
+	assert_int(report.confidence_of(fact)).is_equal(C.GOOD)
+	assert_array(report.entry_of(fact).reasons).is_equal([&"R_ONE", &"R_TWO"])
+	var data: Dictionary = JSON.parse_string(JSON.stringify(report.to_dict()))
+	assert_array(WorldReport.validate_dict("w", data)).is_empty()
+	assert_array(WorldReport.from_dict(data).entry_of(fact).reasons).is_equal([&"R_ONE", &"R_TWO"])
+	data["threat_hostile"]["confidence"] = "fair"
+	assert_array(WorldReport.validate_dict("w", data)).is_not_empty()
+	data["climate"] = {"confidence": "good", "source": "team", "tick": 0, "reasons": ["R"]}
+	data["threat_hostile"]["confidence"] = "good"
+	assert_array(WorldReport.validate_dict("w", data)).is_not_empty()

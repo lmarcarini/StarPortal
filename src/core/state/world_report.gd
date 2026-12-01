@@ -5,8 +5,8 @@ extends RefCounted
 ## true facts (WorldFacts), shown through WorldReportRules, so a fact at NONE shows its unknown
 ## value and the threat shows narrowed by its confidence. Confidence only goes up.
 ## Saved shape: {fact name: {"confidence": name, "source": source id, "tick": tick}}, with
-## only the facts above NONE; the threat at GOOD also holds "reasons": [translation keys]
-## (ThreatReasons), the reasons a good-confidence threat shows.
+## only the facts above NONE; the threat and each threat category at GOOD also hold "reasons":
+## [translation keys] (ThreatReasons, or a field event's FIELD_EVENT_<ID>_REASON).
 ## Bible: docs/content/m3-beyond-the-ring.md section 2 (World Report fields; threat and
 ## confidence never lie) and section 9 (saves)
 
@@ -15,6 +15,9 @@ extends RefCounted
 ## (docs/content/location-record.md section 5), known from M11 on. TEMPERATURE is the average
 ## at the Ring, TEMPERATURE_EXTREMES the coldest and hottest. STAR_SYSTEM, LANDMARKS,
 ## INSCRIPTIONS, INHABITANTS and BIOLOGICAL_RESOURCES take their values from later cards.
+## THREAT_ENVIRONMENTAL to THREAT_OPERATIONAL are the threat categories
+## (ThreatRules.Category, same order; M12-01): their level is the world's real one, and at GOOD
+## (Confirmed) the entry holds the reasons the team learnt it by.
 enum Fact {
 	ATMOSPHERE,
 	TEMPERATURE,
@@ -43,6 +46,13 @@ enum Fact {
 	RARE_MATERIAL,
 	BIOLOGICAL_RESOURCES,
 	ENERGY_POTENTIAL,
+	THREAT_ENVIRONMENTAL,
+	THREAT_BIOLOGICAL,
+	THREAT_HOSTILE,
+	THREAT_TECHNOLOGICAL,
+	THREAT_ANOMALOUS,
+	THREAT_INHABITANTS,
+	THREAT_OPERATIONAL,
 }
 ## How much the base knows about one fact. NONE shows the unknown value; any higher shows the
 ## true value, except the threat: POOR shows a two-step range, FAIR and GOOD the true value.
@@ -78,6 +88,13 @@ const FACT_NAMES: Array[String] = [
 	"rare_material",
 	"biological_resources",
 	"energy_potential",
+	"threat_environmental",
+	"threat_biological",
+	"threat_hostile",
+	"threat_technological",
+	"threat_anomalous",
+	"threat_inhabitants",
+	"threat_operational",
 ]
 ## Saved names of the confidences, indexed by Confidence value.
 const CONFIDENCE_NAMES: Array[String] = ["none", "poor", "fair", "good"]
@@ -100,7 +117,8 @@ class Entry:
 	var source: StringName = &""
 	## Simulation tick it was raised.
 	var tick: int = 0
-	## The reasons shown with a GOOD threat (ThreatReasons keys); empty for any other entry.
+	## The reasons shown with a GOOD threat or threat category (translation keys); empty for any
+	## other entry.
 	var reasons: Array[StringName] = []
 
 
@@ -212,11 +230,12 @@ static func validate_dict(world_id: String, data: Dictionary) -> Array[String]:
 
 
 ## Errors for the optional "reasons" of the entry [param entry] of [param fact_name]: only on a
-## good threat, an array of non-empty strings.
+## good threat or threat category, an array of non-empty strings.
 static func _reason_errors(where: String, fact_name: String, entry: Dictionary) -> Array[String]:
 	if not entry.has("reasons"):
 		return []
-	if fact_name != FACT_NAMES[Fact.THREAT] or str(entry.get("confidence")) != "good":
+	var is_threat: bool = fact_name.begins_with(FACT_NAMES[Fact.THREAT])
+	if not is_threat or str(entry.get("confidence")) != "good":
 		return ["%s has reasons but is not a good threat" % where]
 	var reasons: Variant = entry["reasons"]
 	if not reasons is Array:

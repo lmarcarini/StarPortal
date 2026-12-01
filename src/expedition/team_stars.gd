@@ -49,7 +49,7 @@ class Row:
 	var is_purpose: bool = false
 	## The trip's field events roll this profession (PurposeLook.checked_roles).
 	var is_checked: bool = false
-	## Some field event rolls this profession at all (none roll analysts or medics yet).
+	## Some field event rolls this profession at all (none roll analysts yet: Inhabitants has none).
 	var has_checks: bool = false
 
 	## True when the trip checks this profession and nobody on the team has it.
