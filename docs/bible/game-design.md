@@ -19,7 +19,7 @@ The player moves between tabs that share one clock, in the order of the loop (in
 | Research | Analyse artefacts, run the tech tree, decide what each technology becomes |
 | Command | Budget, Committee, faction relations, requests, news |
 
-A typical in-game day: a Committee request arrives, and a dossier appears because the player first met something the Directorate has a file on. The player works a document's puzzle, charges the capacitors, dials, pushes the pole camera and sends the MOTH. A team goes through while research ticks along. Then an unscheduled incoming wormhole forces a decision.
+A typical in-game day: a Committee request arrives, and a dossier appears because the player first met something the Directorate has a file on. The player works a document's puzzle, charges the capacitors, dials and sends the Drone. A team goes through while research ticks along. Then an unscheduled incoming wormhole forces a decision.
 
 ## Time: real time with pause
 
@@ -47,12 +47,12 @@ Money and power are the two hard limits; the political meters decide how much of
 | Personnel | Recruitment pipelines, alien volunteers | Staffing rooms and teams | See Personnel below |
 | Materials (t) | Purchases, salvage, outposts | Construction, prototypes | Ordered with a delivery delay |
 | Anterite (kg) | Expeditions, trade, outposts | Advanced technology, reactors, long-range dialing | The rarest resource |
-| Committee Confidence (0–100) | Results, compliance, quiet operation | Sets the monthly allocation | 0 = shutdown |
+| Committee Confidence (0–100) | Results, compliance, quiet operation | Parked: it no longer sets funding (see the stipend below); to be stripped down or revisited | 0 = shutdown |
 | Exposure (0–100) | Leaks, incidents, declassification, grid taps | Raises scrutiny and helps rivals | 100 before Arc 5 = exposure failure |
-| Faction standing (−100 to +100) | Requests, trade, gifts, combat | Unlocks trade, gifts and joint operations | Low standing invites incursions |
+| Faction alignment (five steps: Hostile to Allied) | Some requests and story choices, one step at a time | Unlocks trade, gifts and joint operations | Low standing invites incursions |
 | Morale (0–100, per person and base) | Rest, wins, quarters, losses | Work speed and loyalty | Low morale causes resignations and leaks |
 
-The monthly allocation is a base amount scaled by Confidence. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
+Funding is the stipend: paid daily, set each month to the base's running costs, so it only keeps the lights on (see the location record section). Growth is paid for by reports. Confidence is parked and does not scale it. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
 
 ## Base building and power
 
@@ -153,7 +153,7 @@ The same idea, a thing moving through states, runs through the whole game:
 
 Every faction, the government included, wants something from the player, and helping one usually costs another.
 
-- **Standing** runs from −100 to +100 per faction. Thresholds unlock trade, gifts and joint operations, or trigger incursions and sabotage.
+- **Alignment** is one of five saved steps per faction (Hostile, Unfriendly, Neutral, Friendly, Allied); the number underneath is gone. Thresholds unlock trade, gifts and joint operations, or trigger incursions and sabotage.
 - **Requests** come from the Directorate, the Committee and every faction. Each has a deadline, a reward, a cost and ripples to other factions. The ripples are shown before the player accepts, but hidden ones exist.
 - **Committee reviews** happen each quarter. The player chooses which results to present. Overstating them buys Confidence now and risks a scandal later.
 - **Dossiers** are created when the player first meets something the Directorate has a file on, never on request; they are a main source of clues. Each is a written document about a world or a faction: its history, its dangers, what it is good for, sometimes part of an address. A dossier can lie about motives or about what waits on the far side, never about an address; catching a lie gives the player leverage over whoever told it.
@@ -210,7 +210,7 @@ Difficulty changes how forgiving the base is, never how the puzzle works; access
 
 | Setting | Analyst (easy) | Director (normal) | Black Budget (hard) |
 | --- | --- | --- | --- |
-| Budget allocation | 130% | 100% | 80% |
+| Stipend (running-cost share) | 130% | 100% | 80% |
 | Power and dialing costs | 75% | 100% | 120% |
 | Failed-dial energy cost | 5% | 10% | 20% |
 | Analyst hints | Frequent | On request | Off |

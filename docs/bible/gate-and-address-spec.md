@@ -77,7 +77,7 @@ Every story address comes from a hand-made puzzle: a document or object, usually
 | Artefacts | Markings on something brought back through the Ring | A tablet whose rim repeats seven glyphs in the order of a ritual it describes |
 | Dossiers | Government files about a world, sometimes with a fragment of its address | A Directorate file on a site glimpsed in 1961 |
 | Captured records | Another power's own logs | A dial log taken from an Ossar device |
-| Far Ring logs | The far Ring's log of its recent dials | Copied by an Archaeological expedition (an analyst leads) on its first successful trip to the world; a MOTH Ring scan reads deeper (M9) |
+| Far Ring logs | The far Ring's log of its recent dials | Copied by an Archaeological expedition (an analyst leads) on its first successful trip to the world; a Drone Ring-scan module reads deeper (M9) |
 
 **Field-found addresses.** The \~300 procedural worlds have no puzzles. When an Archaeological expedition comes home from a world, it has copied that world's far Ring log: two to four nearby addresses go into the Address Book, already written for CAIRN. Ruins sometimes give one more. Story puzzles open new regions; expeditions fill them in, so exploring means sending people through (M9, owner 2026-11-28; the full address-reward plan comes later). The far console that could be read from the open portal is gone.
 
@@ -91,7 +91,7 @@ The first address is a tutorial in disguise; the second is the first real puzzle
 - **LINTEL, the opening puzzle.** Ellery's 1958 survey note and a rubbing of the buried lintel's carvings arrive on SILL's first lock. Neither alone gives the address; read together they do.
 - Both worlds are thin-air worlds with no living aliens, and the first of the Waste, where danger rises with depth (docs/content/act1-locations.md): SILL answers the Prologue's question, "can the Ring be dialed safely?" MILESTONE and STILLWATER follow as puzzles 3 and 4.
 
-On every first lock the pole camera brings back the horizon record, which carries the next puzzle's pieces.
+On every first lock the Drone's photo brings back the horizon record, which carries the next puzzle's pieces.
 
 ## The dial console
 
@@ -108,29 +108,28 @@ Dialing is a short, skippable sequence; an open wormhole then gets its own clear
 
 1. **Sequence.** The Ring turns and the seals light one by one over two in-game minutes. Time is held while it plays (a `cutscene` hold), so nothing else happens. Skipping jumps to the result.
 2. **Result.** No gate and Blocked show a short result card with what the player learns. A lock opens the wormhole screen.
-3. **Wormhole screen.** After the sequence the Ring shows the open wormhole, and it stays visible while open. There is no modal: the player clicks the portal itself, and its actions sit around it (extend the pole camera, send a probe, send a team, close), with the destination, the time left of 60 minutes and the power drain beside it. A lock always drops the clock to 1×, so an open wormhole never runs out by accident at high speed; the player may speed up again on purpose.
+3. **Wormhole screen.** After the sequence the Ring shows the open wormhole, and it stays visible while open. There is no modal: the player clicks the portal itself, and its actions sit around it (hail, send the Drone, send a team, close), with the destination, the time left of 60 minutes and the power drain beside it. A lock always drops the clock to 1×, so an open wormhole never runs out by accident at high speed; the player may speed up again on purpose.
 4. **One at a time.** The Ring holds one wormhole. While it is open, the console cannot dial and says why.
 
 ## Probing the unknown
 
-A lock tells the player nothing about the far side; something must go through first, and what goes through decides what comes back.
+A lock tells the player nothing about the far side; something must go through first, and what goes through decides what comes back. The Drone does this job (design: docs/content/location-record.md, step 2 and 3). It replaces the pole camera, the sample canister and the MOTH.
 
 | Probe | Cost | Gives |
 | --- | --- | --- |
-| Sample canister | Cheapest | Air, temperature, radiation. Returns only if the wormhole stays open |
-| MOTH drone | Cheap | Piloted flight with a 20 in-game minute battery and the full scan set |
+| Drone | Cheap, researched first | A wide photo and a sky photo of the far side, which go into the location record. Each module added later brings back more on every flight |
 | Rover (mid-game) | Moderate | Hours on the ground, heavier sensors, can be recalled later |
 | Nothing | Free | Close the wormhole and keep the address for later |
 
-Flying the MOTH switches to a first-person drone feed: real-time low-poly 3D at 320 × 240 with a camcorder overlay. The player flies it or sets an autopilot scan. While the feed is live, the clock slows to one tick per 6 real seconds, so a full battery gives about 2 real minutes of flight. Scan targets include:
+The Drone can fail or be lost: a small risk at Moderate threat, a real one at High. Sending it is optional; a team may go without a flight. Drone modules add what each flight reads:
 
-- **The far Ring:** its log of recent dials is copied by an Archaeological expedition (M9); the MOTH's Ring scan reads the older log, one or two addresses more.
+- **The far Ring:** its log of recent dials is copied by an Archaeological expedition (M9); a Drone Ring-scan module reads the older log, one or two addresses more.
 - **The sky:** a photograph for the Archive, which some story puzzles use.
-- **Structures, life signs and inscriptions:** feed the World Report and the Codex.
+- **Structures, life signs and inscriptions:** feed the location record and the Codex.
 
-A drone shot down is information too. Every probe ends with a **World Report**: atmosphere, temperature, radiation, life, structures and a threat estimate with a confidence level.
+A Drone lost is information too. Every flight ends in the location record: atmosphere, temperature, radiation, life, structures and threat estimates, each marked Estimated, Measured or Confirmed.
 
-Procedural worlds build their feed scene from a biome kit and props chosen by the world's tags. Story worlds have authored scenes.
+Procedural worlds build their picture from a biome kit and props chosen by the world's tags. Story worlds have authored scenes.
 
 ## Puzzle design rules
 

@@ -83,8 +83,8 @@ Each arc asks one question, changes at least one rule, and most take something a
 
 | Arc | Question | Gameplay added or changed | Setback | Ends when |
 | --- | --- | --- | --- | --- |
-| Prologue: Cold Ring | Can the Ring be dialed safely? | Tutorial: the 1958 field note and carving rubbing, the dial console, power, dialing, the MOTH | None | The first Threshold team returns |
-| 1: First Light | Who is out there? | Exploration of the Waste, research, then Kindred contact (diplomacy) and the first incursion | No Shutter yet: every incoming wormhole is dangerous | The Shutter is online and five worlds are surveyed |
+| Prologue: Cold Ring | Can the Ring be dialed safely? | Tutorial: the 1958 field note and carving rubbing, the dial console, power, dialing, the Drone | None | The first Threshold team returns |
+| 1: First Light | Who is out there? | Act 1: exploration of the Waste and research. Act 2: Kindred contact (diplomacy) and the first incursion | No Shutter yet: every incoming wormhole is dangerous | Act 1 ends at first contact with the Kindred; the arc ends when the Shutter is online and five worlds are surveyed |
 | 2: The Gallow File | Who is lying? | Source grades, plants among staff, lie detection, Halcyon contracts | The Continuity audit freezes the official budget; the base runs on black funds and Halcyon money | Continuity is exposed, absorbed or bargained with |
 | 3: The Toll | What does the network cost? | Outposts, defence, request ripples, the Unbound | The Ossar seize a Kindred world that supplies anterite; the Shutter can now be breached | The Ossar push is broken, or a truce holds |
 | 4: Ninth Seal | Where did the Halvane go? | The domain glyph, 9-seal dialing, large power projects | The first 9-seal dial blacks out a region, and Exposure spikes | A team reaches the Halvane Refuge |

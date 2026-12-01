@@ -60,7 +60,7 @@ These are settled; changing one means editing this table first, then every tab t
 | Keystone | The tenth glyph. It is not on any Ring and must be made |
 | Site CAIRN | The player's base, under the decommissioned Gallow salt works |
 | The Shutter | The armoured barrier over the Ring, built in Arc 1 |
-| MOTH | Mobile Optical Telemetry Hover, the first probe drone |
+| Drone | The one probe: it replaces the pole camera, the canister and the MOTH (Mobile Optical Telemetry Hover). Researched first, then upgraded with modules |
 | Threshold teams | Off-world teams, designated T-1, T-2 and so on |
 | Anterite | The Builders' metal; fuel and material for advanced technology |
 | The Directorate | The government agency that runs the program; the player is its Director |
