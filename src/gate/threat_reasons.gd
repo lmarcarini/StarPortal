@@ -12,12 +12,17 @@ extends RefCounted
 const COLD_LIMIT_C: int = -30
 const HOT_LIMIT_C: int = 45
 
-## Average temperature (°C) at or below which cold is Extreme (High), Harsh (Moderate) or a
-## Low reason; a coldest at or below COLD_HARSH_C alone is also Low (act1-locations.md section 3).
+## Average temperature (°C) at or below which cold is Extreme (High), Moderate or a Low reason;
+## a coldest at or below COLD_HARSH_C (the Harsh band, act1-locations.md section 3) alone is
+## also Low. On an airless world the team works in suits, so Moderate cold or heat counts Low.
+## Tuned with the PO (PR #664) so unguarded procedural worlds land near LOW 47%, MED 45%,
+## HIGH 8%: toxic air and severe biohazard away from dense humid growth are Moderate, raised
+## radiation and a moderate live mechanism Low, spores need a humid climate or standing water.
 const COLD_EXTREME_C: int = -70
+const COLD_MODERATE_C: int = -38
 const COLD_HARSH_C: int = -25
 const COLD_LOW_C: int = -10
-## Average temperature (°C) at or above which heat is Extreme (High), Harsh (Moderate) or a Low
+## Average temperature (°C) at or above which heat is Extreme (High), Moderate or a Low
 ## reason; a hottest at or above HEAT_HARSH_C alone is also Low.
 const HEAT_EXTREME_C: int = 70
 const HEAT_HARSH_C: int = 45
@@ -106,13 +111,13 @@ static func _environmental(facts: WorldFacts) -> Dictionary[StringName, int]:
 	_add_temperature(found, facts)
 	match facts.atmosphere:
 		WorldDef.Atmosphere.TOXIC:
-			found[&"THREAT_REASON_TOXIC_AIR"] = _L.HIGH
+			found[&"THREAT_REASON_TOXIC_AIR"] = _L.MODERATE
 		WorldDef.Atmosphere.THIN:
 			found[&"THREAT_REASON_THIN_AIR"] = _L.LOW
 		WorldDef.Atmosphere.NONE:
 			found[&"THREAT_REASON_NO_AIR"] = _L.LOW
 	if facts.radiation == WorldDef.Radiation.RAISED:
-		found[&"THREAT_REASON_RADIATION"] = _L.MODERATE
+		found[&"THREAT_REASON_RADIATION"] = _L.LOW
 	elif facts.radiation == WorldDef.Radiation.HIGH:
 		found[&"THREAT_REASON_HIGH_RADIATION"] = _L.HIGH
 	var terrain: Array = _TERRAIN[facts.terrain]
@@ -128,16 +133,22 @@ static func _environmental(facts: WorldFacts) -> Dictionary[StringName, int]:
 	return found
 
 
-## Biohazard, dense growth (spores where there is a biohazard), standing water, and swamp gas
-## (High under a green or ochre haze).
+## Biohazard (severe: High in dense, humid growth, else Moderate), dense growth (spores, Moderate,
+## where a biohazard meets a tropical climate or standing water), standing water, and swamp gas
+## (High under a green or ochre haze). Humid: standing water or a tropical climate.
 static func _biological(facts: WorldFacts) -> Dictionary[StringName, int]:
 	var found: Dictionary[StringName, int] = {}
+	var is_humid: bool = (
+		facts.water == WorldDef.Water.STANDING or facts.climate == WorldDef.Climate.TROPICAL
+	)
+	var is_dense: bool = facts.plants == WorldDef.Plants.DENSE
 	if facts.biohazard == WorldDef.Biohazard.HIGH:
-		found[&"THREAT_REASON_SEVERE_BIOHAZARD"] = _L.HIGH
+		var is_rife: bool = is_dense and is_humid
+		found[&"THREAT_REASON_SEVERE_BIOHAZARD"] = _L.HIGH if is_rife else _L.MODERATE
 	elif facts.biohazard == WorldDef.Biohazard.LOW:
 		found[&"THREAT_REASON_BIOHAZARD"] = _L.LOW
-	if facts.plants == WorldDef.Plants.DENSE:
-		if facts.biohazard >= WorldDef.Biohazard.LOW:
+	if is_dense:
+		if facts.biohazard >= WorldDef.Biohazard.LOW and is_humid:
 			found[&"THREAT_REASON_SPORES"] = _L.MODERATE
 		else:
 			found[&"THREAT_REASON_DENSE_PLANTS"] = _L.LOW
@@ -167,7 +178,7 @@ static func _hostile(facts: WorldFacts) -> Dictionary[StringName, int]:
 
 
 ## Old stonework (Low), a whole ruined complex (Moderate), and works with energy still in them
-## (a live mechanism: Moderate, or High with high energy potential).
+## (a live mechanism: Low with moderate energy potential, High with high).
 static func _technological(facts: WorldFacts) -> Dictionary[StringName, int]:
 	var found: Dictionary[StringName, int] = {}
 	var has_works: bool = (
@@ -180,7 +191,7 @@ static func _technological(facts: WorldFacts) -> Dictionary[StringName, int]:
 		has_works = true
 	if has_works and facts.energy_potential >= WorldDef.Amount.MODERATE:
 		var is_high: bool = facts.energy_potential == WorldDef.Amount.HIGH
-		found[&"THREAT_REASON_LIVE_MECHANISM"] = _L.HIGH if is_high else _L.MODERATE
+		found[&"THREAT_REASON_LIVE_MECHANISM"] = _L.HIGH if is_high else _L.LOW
 	return found
 
 
@@ -241,14 +252,19 @@ static func gravity_level(percent: int) -> ThreatRules.Level:
 
 static func _add_temperature(found: Dictionary[StringName, int], facts: WorldFacts) -> void:
 	var average: int = facts.temperature_c
+	var is_suited: bool = facts.atmosphere == WorldDef.Atmosphere.NONE
 	if average <= COLD_EXTREME_C:
 		found[&"THREAT_REASON_EXTREME_COLD"] = _L.HIGH
-	elif average <= COLD_HARSH_C:
+	elif average <= COLD_MODERATE_C and is_suited:
+		found[&"THREAT_REASON_COLD"] = _L.LOW
+	elif average <= COLD_MODERATE_C:
 		found[&"THREAT_REASON_HARSH_COLD"] = _L.MODERATE
 	elif average <= COLD_LOW_C or facts.temperature_coldest_c <= COLD_HARSH_C:
 		found[&"THREAT_REASON_COLD"] = _L.LOW
 	if average >= HEAT_EXTREME_C:
 		found[&"THREAT_REASON_EXTREME_HEAT"] = _L.HIGH
+	elif average >= HEAT_HARSH_C and is_suited:
+		found[&"THREAT_REASON_HEAT"] = _L.LOW
 	elif average >= HEAT_HARSH_C:
 		found[&"THREAT_REASON_HARSH_HEAT"] = _L.MODERATE
 	elif average >= HEAT_LOW_C or facts.temperature_hottest_c >= HEAT_HARSH_C:

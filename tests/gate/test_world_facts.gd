@@ -88,7 +88,7 @@ func test_galaxy_worlds_have_facts() -> void:
 
 ## The authored worlds read their WorldDef: STILLWATER is breathable with the footprints and
 ## the iron object (an object) and MED (large animals), MILESTONE MED with the bronze pegs, SILL
-## LOW and LINTEL HIGH (minus seventy on average), both airless.
+## LOW and airless, LINTEL LOW with thin air.
 func test_authored_worlds() -> void:
 	var galaxy := _real_galaxy()
 	var stillwater: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_stillwater")
@@ -103,17 +103,16 @@ func test_authored_worlds() -> void:
 	assert_int(stillwater.biohazard).is_equal(WorldDef.Biohazard.NONE)
 	assert_int(stillwater.sky).is_equal(WorldDef.SkyColour.OVERCAST)
 	var lintel: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_lintel")
-	assert_int(lintel.temperature_c).is_equal(-70)
+	assert_int(lintel.temperature_c).is_equal(-30)
+	assert_int(lintel.atmosphere).is_equal(WorldDef.Atmosphere.THIN)
 	assert_int(lintel.radiation).is_equal(WorldDef.Radiation.RAISED)
 	assert_int(lintel.sky).is_equal(WorldDef.SkyColour.BLACK)
 	var sill: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_sill")
 	assert_int(sill.sky).is_equal(WorldDef.SkyColour.VIOLET)
 	assert_int(sill.sun).is_equal(WorldDef.Sun.ORANGE)
 	assert_int(sill.threat).is_equal(WorldDef.Threat.LOW)
-	assert_int(lintel.threat).is_equal(WorldDef.Threat.HIGH)
-	for id: StringName in [&"world_sill", &"world_lintel"]:
-		var facts: WorldFacts = WorldFactRules.facts_for_id(galaxy, id)
-		assert_int(facts.atmosphere).is_equal(WorldDef.Atmosphere.NONE)
+	assert_int(lintel.threat).is_equal(WorldDef.Threat.LOW)
+	assert_int(sill.atmosphere).is_equal(WorldDef.Atmosphere.NONE)
 
 
 ## The scene carries the facts a picture shows.

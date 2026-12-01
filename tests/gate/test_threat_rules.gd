@@ -42,7 +42,8 @@ func test_calm_world_is_none_everywhere() -> void:
 	assert_int(ThreatRules.world_threat(facts)).is_equal(WorldDef.Threat.LOW)
 
 
-## Cold and heat by the average (Extreme High, Harsh Moderate); a Harsh coldest alone is Low.
+## Cold and heat by the average (Extreme High; Moderate from -38 °C or 45 °C); a Harsh coldest
+## alone is Low, and so is Moderate cold or heat on an airless world (the team is in suits).
 func test_environmental_temperature() -> void:
 	var facts := _calm()
 	facts.temperature_c = -38
@@ -50,6 +51,11 @@ func test_environmental_temperature() -> void:
 	_assert_level(facts, C.ENVIRONMENTAL, L.MODERATE, &"THREAT_REASON_HARSH_COLD")
 	facts.temperature_c = -20
 	facts.temperature_coldest_c = -32
+	_assert_level(facts, C.ENVIRONMENTAL, L.LOW, &"THREAT_REASON_COLD")
+	facts.temperature_c = -37
+	_assert_level(facts, C.ENVIRONMENTAL, L.LOW, &"THREAT_REASON_COLD")
+	facts.temperature_c = -45
+	facts.atmosphere = WorldDef.Atmosphere.NONE
 	_assert_level(facts, C.ENVIRONMENTAL, L.LOW, &"THREAT_REASON_COLD")
 	facts.temperature_c = -70
 	facts.temperature_coldest_c = -80
@@ -71,8 +77,8 @@ func test_environmental_other_reasons() -> void:
 	var cases: Array = [
 		[&"atmosphere", WorldDef.Atmosphere.THIN, L.LOW, &"THREAT_REASON_THIN_AIR"],
 		[&"atmosphere", WorldDef.Atmosphere.NONE, L.LOW, &"THREAT_REASON_NO_AIR"],
-		[&"atmosphere", WorldDef.Atmosphere.TOXIC, L.HIGH, &"THREAT_REASON_TOXIC_AIR"],
-		[&"radiation", WorldDef.Radiation.RAISED, L.MODERATE, &"THREAT_REASON_RADIATION"],
+		[&"atmosphere", WorldDef.Atmosphere.TOXIC, L.MODERATE, &"THREAT_REASON_TOXIC_AIR"],
+		[&"radiation", WorldDef.Radiation.RAISED, L.LOW, &"THREAT_REASON_RADIATION"],
 		[&"radiation", WorldDef.Radiation.HIGH, L.HIGH, &"THREAT_REASON_HIGH_RADIATION"],
 		[&"terrain", WorldDef.Terrain.BROKEN, L.LOW, &"THREAT_REASON_BROKEN_GROUND"],
 		[&"terrain", WorldDef.Terrain.MOUNTAINOUS, L.MODERATE, &"THREAT_REASON_MOUNTAINS"],
@@ -112,9 +118,14 @@ func test_biological() -> void:
 	orchard.plants = WorldDef.Plants.DENSE
 	_assert_level(orchard, C.BIOLOGICAL, L.LOW, &"THREAT_REASON_DENSE_PLANTS")
 	orchard.biohazard = WorldDef.Biohazard.LOW
+	_assert_level(orchard, C.BIOLOGICAL, L.LOW, &"THREAT_REASON_DENSE_PLANTS")
+	orchard.climate = WorldDef.Climate.TROPICAL
 	_assert_level(orchard, C.BIOLOGICAL, L.MODERATE, &"THREAT_REASON_SPORES")
 	var hazard := _calm()
 	hazard.biohazard = WorldDef.Biohazard.HIGH
+	_assert_level(hazard, C.BIOLOGICAL, L.MODERATE, &"THREAT_REASON_SEVERE_BIOHAZARD")
+	hazard.plants = WorldDef.Plants.DENSE
+	hazard.water = WorldDef.Water.STANDING
 	_assert_level(hazard, C.BIOLOGICAL, L.HIGH, &"THREAT_REASON_SEVERE_BIOHAZARD")
 	var haze := _calm()
 	haze.sky = WorldDef.SkyColour.OCHRE
@@ -145,6 +156,9 @@ func test_technological() -> void:
 	_assert_level(facts, C.TECHNOLOGICAL, L.MODERATE, &"THREAT_REASON_RUIN_COMPLEX")
 	facts.energy_potential = WorldDef.Amount.HIGH
 	_assert_level(facts, C.TECHNOLOGICAL, L.HIGH, &"THREAT_REASON_LIVE_MECHANISM")
+	facts.energy_potential = WorldDef.Amount.MODERATE
+	facts.location_type = WorldDef.LocationType.PLANET
+	_assert_level(facts, C.TECHNOLOGICAL, L.LOW, &"THREAT_REASON_LIVE_MECHANISM")
 	var bare := _calm()
 	bare.energy_potential = WorldDef.Amount.HIGH
 	_assert_level(bare, C.TECHNOLOGICAL, L.NONE, &"")
@@ -218,7 +232,7 @@ func test_world_threat_mapping() -> void:
 
 
 ## Every world of the real galaxy carries the highest category as its threat; the authored
-## worlds' levels (LINTEL and STILLWATER changed: see the PR).
+## worlds' levels (STILLWATER changed to MED: large animals, as act1-locations.md lists).
 func test_authored_and_galaxy_threats() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
 	var galaxy := GameSetup.build_galaxy(RandomState.derive_seed(SEED, &"galaxy"), defs)
@@ -227,7 +241,7 @@ func test_authored_and_galaxy_threats() -> void:
 		assert_int(facts.threat).is_equal(ThreatRules.world_threat(facts))
 	var expected: Dictionary[StringName, WorldDef.Threat] = {
 		&"world_sill": WorldDef.Threat.LOW,
-		&"world_lintel": WorldDef.Threat.HIGH,
+		&"world_lintel": WorldDef.Threat.LOW,
 		&"world_milestone": WorldDef.Threat.MED,
 		&"world_stillwater": WorldDef.Threat.MED,
 		&"world_hearth": WorldDef.Threat.LOW,
@@ -240,6 +254,34 @@ func test_authored_and_galaxy_threats() -> void:
 	_assert_level(milestone, C.ENVIRONMENTAL, L.MODERATE, &"THREAT_REASON_HARSH_COLD")
 	var stillwater: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_stillwater")
 	_assert_level(stillwater, C.HOSTILE, L.MODERATE, &"THREAT_REASON_ANIMALS")
+	var lintel: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_lintel")
+	_assert_level(lintel, C.ANOMALOUS, L.LOW, &"THREAT_REASON_ANOMALY_FAINT")
+	_assert_level(lintel, C.ENVIRONMENTAL, L.LOW, &"THREAT_REASON_THIN_AIR")
+
+
+## Unguarded procedural worlds land near LOW 45-55%, MED 35-45%, HIGH 5-12% (PO ruling on #664).
+func test_procedural_spread() -> void:
+	var counts: Array[int] = [0, 0, 0, 0]
+	var sample: int = 5000
+	for index: int in sample:
+		counts[WorldFactRules.derive(StringName("world_%05d" % index), false).threat] += 1
+	var message: String = str(counts)
+	assert_int(counts[WorldDef.Threat.UNKNOWN]).is_zero()
+	(
+		assert_float(100.0 * counts[WorldDef.Threat.LOW] / sample)
+		. override_failure_message(message)
+		. is_between(44.0, 56.0)
+	)
+	(
+		assert_float(100.0 * counts[WorldDef.Threat.MED] / sample)
+		. override_failure_message(message)
+		. is_between(34.0, 46.0)
+	)
+	(
+		assert_float(100.0 * counts[WorldDef.Threat.HIGH] / sample)
+		. override_failure_message(message)
+		. is_between(5.0, 12.0)
+	)
 
 
 ## The same facts always give the same assessments.
