@@ -87,9 +87,9 @@ Every story address comes from a hand-made puzzle: a document or object, usually
 
 The first address is a tutorial in disguise; the second is the first real puzzle. Full text and solutions: docs/content/m15-puzzles.md (approved 2026-10-23).
 
-- **SILL, the tutorial.** The Gallow Commission's Order No. 1 (1961) says to install the capacitor bank before any attempt, then lists the seven carvings of the sill stone in order; the eighth is the Ring's own mark, which the console sets. Pell's 1958 sketch shows the stone. The one thing to notice is that the order runs down the sketch's columns.
+- **SILL, the start address.** The liaison's excavation photo shows the sill stone's carvings, and the player reads the address from it. This replaces the earlier 1961 order and Pell sketch puzzle. The capacitor bank is still built before the first dial.
 - **LINTEL, the opening puzzle.** Ellery's 1958 survey note and a rubbing of the buried lintel's carvings arrive on SILL's first lock. Neither alone gives the address; read together they do.
-- Both worlds are dead, safe and quiet: SILL answers the Prologue's question, "can the Ring be dialed safely?" MILESTONE and STILLWATER follow as puzzles 3 and 4.
+- Both worlds are thin-air worlds with no living aliens, and the first of the Waste, where danger rises with depth (docs/content/act1-locations.md): SILL answers the Prologue's question, "can the Ring be dialed safely?" MILESTONE and STILLWATER follow as puzzles 3 and 4.
 
 On every first lock the pole camera brings back the horizon record, which carries the next puzzle's pieces.
 
