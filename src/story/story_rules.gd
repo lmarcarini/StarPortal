@@ -7,7 +7,7 @@ extends RefCounted
 ## random.
 ## Bible: docs/content/m4-core-systems.md section 1
 
-## Reason key of a standing change made by a story effect.
+## Reason key of an alignment (or Committee Confidence) change made by a story effect.
 const CAUSE_KEY: StringName = &"STORY_CAUSE"
 
 
@@ -20,10 +20,14 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		return _flag_equals(state.flags.get(flag_is.flag, false), flag_is.value)
 	if condition is StandingAtLeastCondition:
 		var at_least: StandingAtLeastCondition = condition
-		return FactionRules.standing(state, at_least.faction) >= at_least.amount
+		if at_least.faction == FactionRules.COMMITTEE:
+			return FactionRules.confidence(state) >= at_least.amount
+		return FactionRules.attitude(state, at_least.faction) >= at_least.step
 	if condition is StandingBelowCondition:
 		var below: StandingBelowCondition = condition
-		return FactionRules.standing(state, below.faction) < below.amount
+		if below.faction == FactionRules.COMMITTEE:
+			return FactionRules.confidence(state) < below.amount
+		return FactionRules.attitude(state, below.faction) < below.step
 	if condition is FactionMetCondition:
 		return state.factions.met.has((condition as FactionMetCondition).faction)
 	if condition is ResearchDoneCondition:
@@ -37,6 +41,12 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		var request_is: RequestIsCondition = condition
 		var newest: RequestRecord = newest_request(state, request_is.request)
 		return newest != null and int(newest.state) == int(request_is.state)
+	if condition is RecordShowsCondition:
+		var shows: RecordShowsCondition = condition
+		return shows.conditions.any(
+			func(each: KitDef.Condition) -> bool:
+				return ConditionRules.record_shows(state, each, shows.band)
+		)
 	if condition is NoDialSinceCondition:
 		return _no_dial_since(state, (condition as NoDialSinceCondition).flag)
 	return false

@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 faction = &"faction_ossar"
-amount = -9
+step = 2
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")

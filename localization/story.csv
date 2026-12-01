@@ -1,7 +1,10 @@
 keys,en,pt_BR
 STORY_CAUSE,Story event,[EN] Story event
 STORY_HIDDEN,?,?
-STORY_FX_STANDING,{name} standing {amount},[EN] {name} standing {amount}
+STORY_FX_ALIGNMENT_UP,{name} one step warmer,{name}: um passo mais amistoso
+STORY_FX_ALIGNMENT_DOWN,{name} one step colder,{name}: um passo mais hostil
+STORY_FX_ALIGNMENT_UP_MANY,{name} {amount} steps warmer,{name}: {amount} passos mais amistoso
+STORY_FX_ALIGNMENT_DOWN_MANY,{name} {amount} steps colder,{name}: {amount} passos mais hostil
 STORY_FX_CONFIDENCE,Confidence {amount},[EN] Confidence {amount}
 STORY_FX_MONEY,{amount},[EN] {amount}
 STORY_FX_DOCUMENT,A document: {name},[EN] A document: {name}
@@ -16,6 +19,8 @@ STORY_FX_MODIFIER,{key} {amount},[EN] {key} {amount}
 COND_FLAG_IS,Requires an earlier event,[EN] Requires an earlier event
 COND_STANDING_AT_LEAST,Requires {name} standing {amount},[EN] Requires {name} standing {amount}
 COND_STANDING_BELOW,Requires {name} standing below {amount},[EN] Requires {name} standing below {amount}
+COND_ALIGNMENT_AT_LEAST,Requires {name} at {step} or better,Requer {name} em {step} ou melhor
+COND_ALIGNMENT_BELOW,Requires {name} below {step},Requer {name} abaixo de {step}
 COND_FACTION_MET,Requires contact with {name},[EN] Requires contact with {name}
 COND_RESEARCH_DONE,Requires {name},[EN] Requires {name}
 COND_HAS_ARTEFACT,Requires the artefact {name},[EN] Requires the artefact {name}
@@ -48,7 +53,8 @@ REQUEST_PENALTY,Penalty: {effects},[EN] Penalty: {effects}
 REQUEST_ON_DECLINE,If declined: {effects},[EN] If declined: {effects}
 COMMAND_TITLE_NEW,{title} (!),{title} (!)
 COMMAND_SUBTAB_FACTIONS,Factions,[EN] Factions
-FACTION_STANDING_LINE,Standing {value}  {attitude}  Open requests: {requests},[EN] Standing {value}  {attitude}  Open requests: {requests}
+FACTION_ALIGNMENT_LINE,{attitude}  Open requests: {requests},{attitude}  Pedidos abertos: {requests}
+FACTION_CONFIDENCE_LINE,Confidence {value}  {attitude}  Open requests: {requests},Confiança {value}  {attitude}  Pedidos abertos: {requests}
 CAUSE_GIFT,Gift,[EN] Gift
 FACTION_COMMITTEE,The Committee,[EN] The Committee
 FACTION_KINDRED,The Kindred,[EN] The Kindred
@@ -98,3 +104,5 @@ ARTEFACT_KINDRED_LOOM,Kindred Loom,[EN] Kindred Loom
 ARTEFACT_KINDRED_LOOM_TEXT,"A Kindred teaching tool. Scientists near it think faster.","[EN] A Kindred teaching tool. Scientists near it think faster."
 ARTEFACT_OSSAR_EFFIGY,Ossar Effigy,[EN] Ossar Effigy
 ARTEFACT_OSSAR_EFFIGY_TEXT,"An Ossar ward-figure. It eases the Ring's lock but bleeds power when uncontained.","[EN] An Ossar ward-figure. It eases the Ring's lock but bleeds power when uncontained."
+STORY_FX_DEVELOP_KIT,Kit developed: {name},Kit desenvolvido: {name}
+COND_RECORD_SHOWS,Requires a world record that shows the condition,Requer um registro de mundo que mostre a condição

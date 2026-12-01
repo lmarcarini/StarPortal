@@ -29,13 +29,14 @@ func test_current_version_is_pass_through() -> void:
 	assert_dict(result.value).is_equal(data)
 
 
-## The target is 34 (M11-02); v32 (M9-04) is the oldest loadable version: its step turns the
-## expedition into the list of teams (SaveStepV33), and v33's adds the world names
-## (SaveStepV34).
-func test_target_version_is_thirty_four_with_two_steps() -> void:
-	assert_int(SaveMigrator.TARGET_VERSION).is_equal(34)
+## The target is 36 (M13-01); v32 (M9-04) is the oldest loadable version: its step turns the
+## expedition into the list of teams (SaveStepV33), v33's adds the world names (SaveStepV34),
+## v34's turns standings into alignment steps (SaveStepV35) and v35's adds kits and loadouts
+## (SaveStepV36).
+func test_target_version_is_thirty_six_with_four_steps() -> void:
+	assert_int(SaveMigrator.TARGET_VERSION).is_equal(36)
 	assert_int(SaveMigrator.OLDEST_VERSION).is_equal(32)
-	assert_array(SaveMigrator.built_in_steps().keys()).is_equal([32, 33])
+	assert_array(SaveMigrator.built_in_steps().keys()).is_equal([32, 33, 34, 35])
 
 
 ## A v25 save is refused cleanly.

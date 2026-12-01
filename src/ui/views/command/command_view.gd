@@ -234,7 +234,7 @@ func _connect_events(on: bool) -> void:
 		EventBus.research_done,
 		EventBus.request_offered,
 		EventBus.request_changed,
-		EventBus.standing_changed,
+		EventBus.alignment_changed,
 		EventBus.faction_met,
 	]
 	for event: Signal in signals:

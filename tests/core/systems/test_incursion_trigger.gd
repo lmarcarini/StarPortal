@@ -1,6 +1,7 @@
-## Incursion trigger, warning and breach (M4c-06): the daily chance by standing, the 10-day
-## cooldown, the warning countdown with the incursion slow, no dialling and outgoing
-## wormholes closed, the breach into the Gate Room, determinism and save mid-countdown.
+## Incursion trigger, warning and breach (M4c-06): the daily chance by alignment step
+## (M12-05), the 10-day cooldown, the warning countdown with the incursion slow, no dialling
+## and outgoing wormholes closed, the breach into the Gate Room, determinism and save
+## mid-countdown.
 ## Bible: docs/content/m4c-incursions.md section 1
 extends GdUnitTestSuite
 
@@ -31,11 +32,10 @@ func _ticks(count: int) -> void:
 
 
 func test_daily_chance() -> void:
-	assert_float(IncursionRules.daily_chance(-49)).is_equal(0.0)
-	assert_float(IncursionRules.daily_chance(-50)).is_equal_approx(0.02, 0.0001)
-	assert_float(IncursionRules.daily_chance(-75)).is_equal_approx(0.06, 0.0001)
-	assert_float(IncursionRules.daily_chance(-100)).is_equal_approx(0.10, 0.0001)
-	assert_float(IncursionRules.daily_chance(-200)).is_equal_approx(0.10, 0.0001)
+	var hostile: float = IncursionRules.HOSTILE_DAILY_CHANCE
+	assert_float(IncursionRules.daily_chance(FactionRules.Attitude.HOSTILE)).is_equal(hostile)
+	for step: int in range(FactionRules.Attitude.UNFRIENDLY, FactionRules.Attitude.ALLIED + 1):
+		assert_float(IncursionRules.daily_chance(step)).is_equal(0.0)
 
 
 func test_warning_counts_down_slows_and_breaches() -> void:
@@ -74,14 +74,14 @@ func test_no_dialling_and_outgoing_wormholes_close() -> void:
 
 
 func test_daily_roll_respects_cooldown_and_is_deterministic() -> void:
-	_state.factions.standing[OSSAR] = -100
+	_state.factions.alignment[OSSAR] = FactionRules.Attitude.HOSTILE
 	var first: Array[int] = _roll_days(_state, 120)
 	assert_array(first).is_not_empty()
 	var again := GameState.new_game(7, Registry.balance())
 	GameSetup.build_new(again, GameDefs.from_registry(Registry))
 	again.unit_defs = _state.unit_defs
 	again.incursion_defs = _state.incursion_defs
-	again.factions.standing[OSSAR] = -100
+	again.factions.alignment[OSSAR] = FactionRules.Attitude.HOSTILE
 	assert_array(_roll_days(again, 120)).is_equal(first)
 	for index: int in range(1, first.size()):
 		assert_int(first[index] - first[index - 1]).is_greater_equal(IncursionRules.COOLDOWN_DAYS)

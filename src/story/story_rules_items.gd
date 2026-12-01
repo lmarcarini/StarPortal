@@ -1,7 +1,7 @@
 class_name StoryRulesItems
 extends RefCounted
 ## The story effects that create or change saved items: request offers, artefacts arriving,
-## handed over and studied, and research revealed or completed. Called only by
+## handed over and studied, research revealed or completed, and kits developed. Called only by
 ## StoryRules.apply(). Housing and the request lifecycle come in later cards; here the items are
 ## only recorded.
 ## Bible: docs/content/m4-core-systems.md sections 1, 4 and 5
@@ -23,6 +23,8 @@ static func apply(state: GameState, effect: EffectDef) -> bool:
 		return _reveal(state, (effect as UnlockResearchEffect).project)
 	if effect is CompleteResearchEffect:
 		return _complete(state, (effect as CompleteResearchEffect).project)
+	if effect is DevelopKitEffect:
+		return _develop_kit(state, (effect as DevelopKitEffect).kit)
 	return false
 
 
@@ -102,4 +104,12 @@ static func _complete(state: GameState, project: StringName) -> bool:
 	StoryRules.apply_all(state, def.effects, def.id)
 	state.research.done.append(project)
 	state.events.post(&"research_done", [project, &""])
+	return true
+
+
+## Adds [param kit] to the developed kits, once; false for an empty or already developed kit.
+static func _develop_kit(state: GameState, kit: StringName) -> bool:
+	if kit.is_empty() or state.research.kits.has(kit):
+		return false
+	state.research.kits.append(kit)
 	return true

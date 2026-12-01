@@ -93,7 +93,7 @@ func test_conditions_must_hold() -> void:
 	_state.factions.met.append(KINDRED)
 	var gate := StandingAtLeastCondition.new()
 	gate.faction = KINDRED
-	gate.amount = 50
+	gate.step = FactionRules.Attitude.ALLIED
 	_state.conversation_defs[&"conv_high"].conditions.append(gate)
 	_state.conversation_defs[&"conv_low"].conditions.append(gate)
 	_day()

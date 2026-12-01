@@ -10,8 +10,9 @@ extends RefCounted
 ## tick exactly while away, else -1; "day_results" fewer than the purpose's days and only
 ## while away or missing ("missed" only as the last, exactly while missing); "recalled" a bool,
 ## true only while away; "missed_tick" a tick exactly while missing, "signal_tick" -1 or a tick
-## from it, only while missing; "number" (optional) a whole number of at least 0. Documents are
-## checked by document_errors() (ExpeditionsState keeps them).
+## from it, only while missing; "number" (optional) a whole number of at least 0; "loadout" 0 to
+## ExpeditionState.MAX_LOADOUT distinct kit ids, none while idle. Documents are checked by
+## document_errors() (ExpeditionsState keeps them).
 static func errors(data: Dictionary) -> Array[String]:
 	var mode: int = ExpeditionState.MODE_NAMES.find(data.get("mode"))
 	var purpose: int = ExpeditionState.PURPOSE_NAMES.find(data.get("purpose"))
@@ -32,6 +33,7 @@ static func errors(data: Dictionary) -> Array[String]:
 			found.append("'%s' is not -1 or a tick" % key)
 	if not data.get("recalled") is bool:
 		found.append("'recalled' is not a bool")
+	found.append_array(_loadout_errors(data.get("loadout"), mode))
 	if not found.is_empty():
 		return found
 	var number: Variant = data.get("number", 0)
@@ -42,6 +44,20 @@ static func errors(data: Dictionary) -> Array[String]:
 	else:
 		found.append_array(_team_errors(data, purpose))
 		found.append_array(_trip_errors(data, mode, purpose))
+	return found
+
+
+## Errors of the saved [param loadout] of a team in [param mode]: an array of distinct kit ids,
+## at most ExpeditionState.MAX_LOADOUT, and empty while idle.
+static func _loadout_errors(loadout: Variant, mode: int) -> Array[String]:
+	var found: Array[String] = SaveFields.id_list_errors(loadout, "loadout")
+	if not found.is_empty():
+		return found
+	var kits: Array = loadout
+	if kits.size() > ExpeditionState.MAX_LOADOUT:
+		found.append("'loadout' holds more than %d kits" % ExpeditionState.MAX_LOADOUT)
+	if mode == ExpeditionState.Mode.IDLE and not kits.is_empty():
+		found.append("an idle expedition carries kits")
 	return found
 
 

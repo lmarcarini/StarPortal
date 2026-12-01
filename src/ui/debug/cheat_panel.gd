@@ -15,7 +15,7 @@ const _BUTTONS: Array[Array] = [
 	["Finish research", &"finish_research", 0],
 	["Finish sites and digs", &"finish_sites", 0],
 	["Add staff (id = role, value = skill)", &"add_staff", -1],
-	["Set standing (id = faction, value)", &"standing", -1],
+	["Set alignment (id = faction, value = step 0..4)", &"standing", -1],
 	["Grant artefact (id)", &"grant_artefact", 0],
 	["Unlock all research", &"unlock_all_research", 0],
 	["Heal all", &"heal_all", 0],

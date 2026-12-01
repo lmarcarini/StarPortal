@@ -77,17 +77,16 @@ static func channel(state: GameState, active: ActiveConversation) -> String:
 	return _tr(key).format({"world": world.to_upper()})
 
 
-## "STANDING +10  Neutral", or "CONFIDENCE 62" for a faction that uses Confidence; "" when
+## "ALIGNMENT  Neutral", or "CONFIDENCE 62" for a faction that uses Confidence; "" when
 ## [param faction_id] is empty or unknown (the player's side).
 static func standing(state: GameState, faction_id: StringName) -> String:
 	var faction: FactionDef = state.faction_defs.get(faction_id)
 	if faction == null:
 		return ""
-	var value: int = FactionRules.standing(state, faction_id)
 	if faction.uses_confidence:
-		return _tr(&"DIALOG_CONFIDENCE").format({"value": value})
+		return _tr(&"DIALOG_CONFIDENCE").format({"value": FactionRules.confidence(state)})
 	var attitude: String = _tr(FactionRules.attitude_key(FactionRules.attitude(state, faction_id)))
-	return _tr(&"DIALOG_STANDING").format({"value": "%+d" % value, "attitude": attitude})
+	return _tr(&"DIALOG_ALIGNMENT").format({"attitude": attitude})
 
 
 ## The accent of [param faction_id] made readable on [param ground]: the faction's colour

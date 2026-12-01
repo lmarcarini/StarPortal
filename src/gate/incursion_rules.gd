@@ -4,21 +4,18 @@ extends RefCounted
 ## starting the warning and the breach into the Gate Room.
 ## Bible: docs/content/m4c-incursions.md section 1
 
-## Standing at or below which a faction is hostile enough to send one.
-const HOSTILE_STANDING: int = -50
+## The chance a day that a Hostile faction sends one.
+const HOSTILE_DAILY_CHANCE: float = 0.05
 ## Days after a faction's last incursion before it may send another.
 const COOLDOWN_DAYS: int = 10
 ## Why an outgoing wormhole closes when the warning starts.
 const CLOSE_REASON: StringName = &"incursion"
 
 
-## The chance a day of a faction at [param standing]: 0 above −50, 2% at −50 rising
-## linearly to 10% at −100 and below.
-static func daily_chance(standing: int) -> float:
-	if standing > HOSTILE_STANDING:
-		return 0.0
-	var depth: float = clampf(float(HOSTILE_STANDING - standing) / 50.0, 0.0, 1.0)
-	return 0.02 + 0.08 * depth
+## The chance a day of a faction at alignment [param step] (FactionRules.Attitude):
+## [constant HOSTILE_DAILY_CHANCE] at Hostile, 0 at every other step.
+static func daily_chance(step: int) -> float:
+	return HOSTILE_DAILY_CHANCE if step == FactionRules.Attitude.HOSTILE else 0.0
 
 
 ## The IncursionDef ids of [param faction] in [param state], sorted.

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/conditions/record_shows_condition.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/develop_kit_effect.gd" id="3"]
+
+; docs/content/act1-locations.md section 3 (kits): shows once a record shows its condition.
+
+[sub_resource type="Resource" id="rv0"]
+script = ExtResource("2")
+conditions = Array[int]([2, 5])
+band = 2
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("3")
+kit = &"kit_sealed_suits"
+
+[resource]
+script = ExtResource("1")
+order = 33
+discipline = &"engineering"
+tier = 3
+cost_k = 1500
+hours = 108
+needs = Array[StringName]([&"develop_rebreathers"])
+reveal_when = Array[Resource]([SubResource("rv0")])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0")])
+name_key = &"RESEARCH_DEVELOP_SEALED_SUITS_NAME"
+line_key = &"RESEARCH_DEVELOP_SEALED_SUITS_LINE"
+id = &"develop_sealed_suits"

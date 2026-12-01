@@ -24,8 +24,15 @@ var dismissible: bool = false
 var entry: AlertEntry = null
 ## Action keys, left to right.
 var actions: Array[WireAction] = []
+## What tells apart cards of one kind and tick (an alignment move's "faction/step"); "" for
+## none.
+var cause: String = ""
 
 
 ## A key naming this card's cause (dismissal).
 func key() -> String:
-	return entry.key() if entry != null else "%s/%d" % [kind, tick]
+	if entry != null:
+		return entry.key()
+	if not cause.is_empty():
+		return "%s/%d/%s" % [kind, tick, cause]
+	return "%s/%d" % [kind, tick]

@@ -33,7 +33,7 @@ func test_every_fixture_loads() -> void:
 ## Conditions keep their typed fields and name the definitions they point at.
 func test_condition_fields_and_references() -> void:
 	var standing: StandingAtLeastCondition = _entry("standing_at_least_condition")
-	assert_int(standing.amount).is_equal(25)
+	assert_int(standing.step).is_equal(FactionRules.Attitude.FRIENDLY)
 	assert_array(standing.get_references()).is_equal([&"faction_a"])
 	var flag: FlagIsCondition = _entry("flag_is_condition")
 	assert_int(flag.value).is_equal(7)

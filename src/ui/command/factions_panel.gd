@@ -1,10 +1,10 @@
 class_name FactionsPanel
 extends ScrollContainer
 ## The Command tab's Factions sub-tab: every met faction with its name in its accent colour, a
-## standing bar (−100..100; the Committee's Confidence 0..100), the value and attitude, its
-## open requests and its last ten standing causes with dates. Read only; rebuilt on
-## standing_changed and faction_met while shown.
-## Bible: docs/content/m4-core-systems.md section 2
+## bar (the alignment step, Hostile to Allied; the Committee's Confidence 0..100), the step's
+## name (with Confidence for the Committee), its open requests and its last ten causes with
+## dates. Read only; rebuilt on alignment_changed and faction_met while shown.
+## Bible: docs/content/m4-core-systems.md section 2; docs/content/location-record.md section 7
 
 var _simulation: Simulation = null
 var _list := VBoxContainer.new()
@@ -54,7 +54,7 @@ func get_block_text(index: int) -> String:
 	return "\n".join(lines)
 
 
-## Returns the standing bar of block [param index].
+## Returns the alignment (or Confidence) bar of block [param index].
 func get_bar(index: int) -> ProgressBar:
 	for child: Node in _list.get_child(index).get_children():
 		if child is ProgressBar:
@@ -68,22 +68,23 @@ func _block(state: GameState, faction: FactionDef) -> VBoxContainer:
 	name.add_theme_color_override(&"font_color", faction.accent)
 	name.add_theme_font_size_override(&"font_size", 18)
 	block.add_child(name)
-	var value: int = FactionRules.standing(state, faction.id)
+	var step: FactionRules.Attitude = FactionRules.attitude(state, faction.id)
 	var bar := ProgressBar.new()
-	bar.min_value = 0 if faction.uses_confidence else FactionRules.MIN
-	bar.max_value = FactionRules.MAX
-	bar.value = value
+	bar.min_value = 0
+	bar.max_value = 100 if faction.uses_confidence else FactionRules.Attitude.ALLIED
+	bar.value = FactionRules.confidence(state) if faction.uses_confidence else step
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(0, 12)
 	block.add_child(bar)
-	var attitude: String = tr(FactionRules.attitude_key(FactionRules.attitude(state, faction.id)))
-	block.add_child(
-		_label(
-			tr(&"FACTION_STANDING_LINE").format(
-				{"value": value, "attitude": attitude, "requests": _open_requests(state, faction)}
-			)
-		)
-	)
+	var fields: Dictionary = {
+		"value": FactionRules.confidence(state),
+		"attitude": tr(FactionRules.attitude_key(step)),
+		"requests": _open_requests(state, faction),
+	}
+	var key: StringName = &"FACTION_CONFIDENCE_LINE"
+	if not faction.uses_confidence:
+		key = &"FACTION_ALIGNMENT_LINE"
+	block.add_child(_label(tr(key).format(fields)))
 	if faction.uses_confidence:
 		for cause: ConfidenceCause in state.committee.causes:
 			block.add_child(_label(CommitteeText.cause_line(cause, state)))
@@ -94,7 +95,7 @@ func _block(state: GameState, faction: FactionDef) -> VBoxContainer:
 	return block
 
 
-## "2026-01-04  Gift  +5": the date, the reason and the change of a standing cause.
+## "2026-01-04  Gift  +1": the date, the reason and the move (in steps) of an alignment cause.
 static func cause_line(cause: Dictionary) -> String:
 	var date: Dictionary = TimeMath.date_of(SaveFields.read_int(cause["tick"]))
 	var key: StringName = StringName(str(cause["key"]))

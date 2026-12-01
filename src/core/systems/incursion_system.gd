@@ -52,7 +52,7 @@ func on_day(state: GameState) -> void:
 		var defs: Array[StringName] = IncursionRules.defs_of(state, faction)
 		if defs.is_empty() or not IncursionRules.off_cooldown(state, faction, day):
 			continue
-		var chance: float = IncursionRules.daily_chance(FactionRules.standing(state, faction))
+		var chance: float = IncursionRules.daily_chance(FactionRules.attitude(state, faction))
 		if chance <= 0.0 or rng.randf() >= chance:
 			continue
 		IncursionRules.start(state, defs[rng.randi_range(0, defs.size() - 1)])

@@ -39,6 +39,12 @@ static func _unmet(condition: ConditionDef, ids: Dictionary[StringName, bool]) -
 	if condition is PowerUsageAtLeastCondition:
 		var percent: int = (condition as PowerUsageAtLeastCondition).percent
 		return "" if percent > 0 and percent <= 100 else "needs %d%% power" % percent
+	if condition is RecordShowsCondition:
+		var shows: RecordShowsCondition = condition
+		var is_kit_band: bool = shows.band == KitDef.Band.HARSH or shows.band == KitDef.Band.EXTREME
+		if shows.conditions.is_empty() or not is_kit_band:
+			return "shows no condition, or band %d, not Harsh or Extreme" % shows.band
+		return ""
 	for reference: StringName in condition.get_references():
 		if not ids.has(reference):
 			return "references unknown '%s'" % reference

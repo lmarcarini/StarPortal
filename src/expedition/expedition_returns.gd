@@ -8,6 +8,7 @@ extends RefCounted
 ## STILLWATER's anchor sets [constant ANCHOR_FLAG]); with no target it searches. Military,
 ## Archaeological and Contact are PurposeReturns'. A wasted day fails a Salvage with a target
 ## (the target stays recoverable) and an Archaeological trip; the others keep what they found.
+## Every trip first answers to a Territorial faction on the world (AlignmentRules.team_trip).
 ## Call only from SimSystem.tick().
 ## Bible: docs/content/m9-expeditions-first.md section 4
 
@@ -27,6 +28,7 @@ static func apply(
 	state: GameState, rng: RandomNumberGenerator, found: Array[StringName] = []
 ) -> bool:
 	var plan: ExpeditionState = state.expedition
+	AlignmentRules.team_trip(state, plan.world_id, plan.purpose)
 	if plan.day_results.has(ExpeditionState.DAY_WASTED) and fails_on_waste(plan):
 		return false
 	var world: StringName = plan.world_id

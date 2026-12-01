@@ -32,7 +32,7 @@ static func run(
 	return errors
 
 
-## Checks 2, 3, 4, the balance tunables, the rooms, the research, the story conditions and
+## Checks 2, 3, 4, the balance tunables, the rooms, the research, the kits, the story conditions and
 ## effects and the documents:
 ## everything that needs no generated galaxy.
 static func _check_content(registry: RegistryScript) -> Array[String]:
@@ -49,6 +49,7 @@ static func _check_content(registry: RegistryScript) -> Array[String]:
 		rooms.append(def as RoomDef)
 	errors.append_array(ContentCheckRooms.check(rooms))
 	errors.append_array(_check_research(registry))
+	errors.append_array(_check_kits(registry))
 	errors.append_array(ContentCheckStory.check_registry(registry))
 	errors.append_array(_check_factions(registry))
 	errors.append_array(_check_conversations(registry))
@@ -80,6 +81,17 @@ static func _check_research(registry: RegistryScript) -> Array[String]:
 	var errors: Array[String] = ContentCheckResearch.check(research, research_keys)
 	errors.append_array(ContentCheckResearch.check_categories(research, categories, research_keys))
 	return errors
+
+
+## The kits against ConditionRules and their research projects.
+static func _check_kits(registry: RegistryScript) -> Array[String]:
+	var kits: Array[KitDef] = []
+	for def: DefBase in registry.get_all_of(KitDef):
+		kits.append(def as KitDef)
+	var research: Array[ResearchDef] = []
+	for def: DefBase in registry.get_all_of(ResearchDef):
+		research.append(def as ResearchDef)
+	return ContentCheckKits.check(kits, research, ContentSource.read_keys(RESEARCH_TABLE))
 
 
 ## The research tree checks (cycles, never-visible needs, orders per branch).

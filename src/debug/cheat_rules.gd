@@ -94,3 +94,14 @@ static func heal_all(state: GameState) -> void:
 		person.injury = PersonState.Injury.NONE
 		person.recovery_left = 0
 	state.events.post(&"staff_changed", [&"cheat", &"", 0])
+
+
+## Sets [param faction]'s alignment to step [param target] (clamped to 0..4), one step at a
+## time; for the Committee, Committee Confidence to [param target] whole points.
+static func set_standing(state: GameState, faction: StringName, target: int) -> void:
+	if faction == FactionRules.COMMITTEE:
+		var by: int = target - FactionRules.confidence(state)
+		FactionRules.change(state, faction, by, &"DEBUG_CAUSE")
+		return
+	var step: int = clampi(target, FactionRules.Attitude.HOSTILE, FactionRules.Attitude.ALLIED)
+	FactionRules.set_step(state, faction, step, &"DEBUG_CAUSE")

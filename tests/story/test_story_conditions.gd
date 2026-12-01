@@ -32,20 +32,22 @@ func test_flag_is() -> void:
 func test_standing_at_least_and_below() -> void:
 	var at_least := StandingAtLeastCondition.new()
 	at_least.faction = &"faction_kindred"
-	at_least.amount = 25
+	at_least.step = FactionRules.Attitude.FRIENDLY
 	var below := StandingBelowCondition.new()
 	below.faction = &"faction_kindred"
-	below.amount = 25
-	_state.factions.standing[&"faction_kindred"] = 24
+	below.step = FactionRules.Attitude.FRIENDLY
+	_state.factions.alignment[&"faction_kindred"] = FactionRules.Attitude.NEUTRAL
 	assert_bool(_check(at_least)).is_false()
 	assert_bool(_check(below)).is_true()
-	_state.factions.standing[&"faction_kindred"] = 25
+	_state.factions.alignment[&"faction_kindred"] = FactionRules.Attitude.FRIENDLY
 	assert_bool(_check(at_least)).is_true()
 	assert_bool(_check(below)).is_false()
 	at_least.faction = FactionRules.COMMITTEE
 	at_least.amount = 50
 	_state.committee.confidence = 500
 	assert_bool(_check(at_least)).is_true()
+	_state.committee.confidence = 490
+	assert_bool(_check(at_least)).is_false()
 
 
 func test_faction_met() -> void:
@@ -126,8 +128,16 @@ func test_reason_lines() -> void:
 	TranslationServer.set_locale("en")
 	var condition := StandingAtLeastCondition.new()
 	condition.faction = &"faction_kindred"
-	condition.amount = 25
-	assert_str(StoryText.reason(condition)).is_equal("Requires The Kindred standing 25")
+	condition.step = FactionRules.Attitude.FRIENDLY
+	assert_str(StoryText.reason(condition)).is_equal("Requires The Kindred at Friendly or better")
+	var below := StandingBelowCondition.new()
+	below.faction = &"faction_kindred"
+	below.step = FactionRules.Attitude.NEUTRAL
+	assert_str(StoryText.reason(below)).is_equal("Requires The Kindred below Neutral")
+	var committee := StandingAtLeastCondition.new()
+	committee.faction = FactionRules.COMMITTEE
+	committee.amount = 60
+	assert_str(StoryText.reason(committee)).is_equal("Requires The Committee standing 60")
 	var world := WorldStatusAtLeastCondition.new()
 	world.world = &"world_lintel"
 	world.status = WorldStatusAtLeastCondition.WorldStatus.PROBED

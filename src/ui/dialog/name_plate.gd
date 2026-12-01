@@ -1,7 +1,7 @@
 class_name NamePlate
 extends VBoxContainer
 ## Under the portrait window: the speaker's name in the faction's accent, their title, and the
-## faction with its standing (Confidence for the Committee). Presentation only.
+## faction with its alignment (Confidence for the Committee). Presentation only.
 ## Bible: docs/content/dialogue-screen.md section 1
 
 ## Font sizes at UI scale 1: name, then title and standing.

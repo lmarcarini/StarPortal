@@ -167,14 +167,22 @@ func test_origin_tracing_names_the_caller_and_the_objective() -> void:
 	assert_str(OriginText.incoming(_state)).is_equal(" · THE KINDRED")
 
 
-func test_envoys_give_a_daily_favour() -> void:
+## S11 moves its faction one step when it finishes (M12-05: no daily favour any more).
+func test_envoys_move_a_step_once() -> void:
 	_state.faction_defs[&"faction_kindred"] = Registry.get_def(&"faction_kindred") as FactionDef
 	FactionRules.meet(_state, &"faction_kindred")
-	_state.factions.standing[&"faction_kindred"] = 10
-	var before: int = FactionRules.standing(_state, &"faction_kindred")
-	_state.flags[&"envoys_kindred"] = true
+	_state.factions.alignment[&"faction_kindred"] = FactionRules.Attitude.FRIENDLY
+	var def: ResearchDef = Registry.get_def(&"cultural_exchange_kindred") as ResearchDef
+	StoryRules.apply_all(_state, def.effects, def.id)
+	assert_bool(ResearchPerks.has(_state, &"envoys_kindred")).is_true()
+	assert_int(FactionRules.attitude(_state, &"faction_kindred")).is_equal(
+		FactionRules.Attitude.ALLIED
+	)
+	_state.factions.alignment[&"faction_kindred"] = FactionRules.Attitude.FRIENDLY
 	FactionSystem.new().on_day(_state)
-	assert_int(FactionRules.standing(_state, &"faction_kindred")).is_equal(before + 1)
+	assert_int(FactionRules.attitude(_state, &"faction_kindred")).is_equal(
+		FactionRules.Attitude.FRIENDLY
+	)
 
 
 func test_gate_calibration_marks_the_need() -> void:
