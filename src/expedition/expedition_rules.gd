@@ -152,6 +152,9 @@ static func risk_facts(state: GameState) -> WorldFacts:
 		return facts
 	var copy: WorldFacts = _copy(facts)
 	if state.expedition.blind:
+		# The one place the single threat is not the highest threat category (ThreatRules): a
+		# blind trip rolls against a copy raised by blind_threat_steps, without re-deriving the
+		# categories. M11 retires the blind penalty (location-record.md section 1).
 		var steps: int = state.balance.blind_threat_steps
 		copy.threat = mini(facts.threat + steps, WorldDef.Threat.HIGH) as WorldDef.Threat
 	if resistant and facts.biohazard > WorldDef.Biohazard.NONE:

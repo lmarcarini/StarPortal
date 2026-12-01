@@ -5,13 +5,17 @@ extends RefCounted
 ## facts once; every estimate then follows from the list of cues alone, so a range never uses a
 ## fact the picture does not show, and any caller with a list of cues (the Drone's flight, a 3D
 ## photo) gets the same estimates. A category with no cue that raises or lowers it stays
-## Unknown; armed guards at the Ring make Hostile High for certain. Pure static.
+## Unknown; armed guards at the Ring make Hostile High for certain. Each raising cue's bottom is
+## a level its facts always set, so the true level is never below an estimate. The top can be
+## passed only by causes no picture shows (radiation, biohazard, the measured temperature, power
+## in old works, gravity): the Drone's modules measure those. Pure static.
 ## Bible: docs/content/location-record.md section 4 (Step 2: photo cues and estimates)
 
 ## One thing a photo can show, in the cue table's order.
 enum Cue {
 	SNOW_ICE,  ## Snow, ice, frost.
-	HEAT,  ## Dunes, cracked earth, heat haze.
+	HEAT,  ## Dunes or heat haze (an average of ThreatReasons.HEAT_LOW_C or more).
+	CRACKED_EARTH,  ## Cracked, dry earth: an arid world without dunes or heat haze.
 	ROUGH_GROUND,  ## Cliffs, boulders, broken ground.
 	FLAT_GROUND,  ## Flat open ground.
 	STORM,  ## Dark storm sky, lightning, driven rain or snow.
@@ -33,22 +37,29 @@ const _L := ThreatRules.Level
 const _RAISES: Dictionary = {
 	Cue.SNOW_ICE: {_C.ENVIRONMENTAL: [_L.LOW, _L.HIGH]},
 	Cue.HEAT: {_C.ENVIRONMENTAL: [_L.LOW, _L.HIGH]},
+	Cue.CRACKED_EARTH: {_C.ENVIRONMENTAL: [_L.NONE, _L.MODERATE]},
 	Cue.ROUGH_GROUND: {_C.ENVIRONMENTAL: [_L.LOW, _L.HIGH]},
 	Cue.STORM: {_C.ENVIRONMENTAL: [_L.LOW, _L.MODERATE]},
-	Cue.HAZE: {_C.ENVIRONMENTAL: [_L.LOW, _L.HIGH], _C.BIOLOGICAL: [_L.LOW, _L.HIGH]},
+	Cue.HAZE: {_C.ENVIRONMENTAL: [_L.NONE, _L.MODERATE], _C.BIOLOGICAL: [_L.LOW, _L.HIGH]},
 	Cue.DENSE_PLANTS: {_C.BIOLOGICAL: [_L.LOW, _L.MODERATE], _C.HOSTILE: [_L.NONE, _L.LOW]},
 	Cue.ANIMALS: {_C.HOSTILE: [_L.LOW, _L.MODERATE]},
 	Cue.WATER: {_C.BIOLOGICAL: [_L.NONE, _L.LOW]},
 	Cue.RUINS: {_C.TECHNOLOGICAL: [_L.LOW, _L.MODERATE]},
 	Cue.ODD_LIGHTS: {_C.ANOMALOUS: [_L.LOW, _L.HIGH]},
-	Cue.RING_SITE: {_C.OPERATIONAL: [_L.LOW, _L.HIGH]},
+	Cue.RING_SITE: {_C.OPERATIONAL: [_L.LOW, _L.HIGH], _C.ENVIRONMENTAL: [_L.NONE, _L.HIGH]},
 }
-## Per cue, the categories it lowers: alone it gives None–Low; beside a raising cue it brings
-## the top of the range down one step (never below the bottom).
+## Per cue, the categories it lowers: alone it gives None–Low.
 const _LOWERS: Dictionary = {
 	Cue.FLAT_GROUND: [_C.ENVIRONMENTAL],
 	Cue.BARE_GROUND: [_C.BIOLOGICAL, _C.HOSTILE],
 	Cue.WATER: [_C.OPERATIONAL],
+}
+## Per lowering cue, the raising cues it counters: beside one of them it brings that cue's top
+## down one step (never below its bottom). Flat ground tempers snow and heat (no scree, no
+## crevasses); it does nothing to storms or haze, and bare ground or water counter nothing a
+## photo can show beside them (tracks on bare rock, standing water, a Ring in the sea).
+const _COUNTERS: Dictionary = {
+	Cue.FLAT_GROUND: [Cue.SNOW_ICE, Cue.HEAT, Cue.CRACKED_EARTH],
 }
 ## Per cue, the category it settles for certain at High.
 const _CERTAIN_HIGH: Dictionary = {Cue.GUARDS: _C.HOSTILE}
@@ -80,7 +91,8 @@ static func cues_of(facts: WorldFacts) -> Array[Cue]:
 			or facts.terrain == WorldDef.Terrain.ICE
 			or facts.ring_site == WorldDef.RingSite.ICE_CAVE
 		),
-		Cue.HEAT: facts.terrain == WorldDef.Terrain.DUNES or facts.climate == WorldDef.Climate.ARID,
+		Cue.HEAT: _shows_heat(facts),
+		Cue.CRACKED_EARTH: facts.climate == WorldDef.Climate.ARID and not _shows_heat(facts),
 		Cue.ROUGH_GROUND: facts.terrain in [WorldDef.Terrain.BROKEN, WorldDef.Terrain.MOUNTAINOUS],
 		Cue.FLAT_GROUND: facts.terrain == WorldDef.Terrain.FLAT,
 		Cue.STORM: facts.weather != WorldDef.Weather.CALM,
@@ -115,7 +127,8 @@ static func estimate(cues: Array[Cue], category: ThreatRules.Category) -> Estima
 			bears = true
 		var raised: Dictionary = _RAISES.get(cue, {})
 		if raised.has(category):
-			raises.append(raised[category])
+			var bounds: Array = raised[category]
+			raises.append(_countered(bounds, cue, cues))
 			bears = true
 		var lowered: Array = _LOWERS.get(cue, [])
 		if lowered.has(category):
@@ -155,10 +168,26 @@ static func _set_range(result: Estimate, raises: Array[Array], is_lowered: bool)
 		var top: int = bounds[1]
 		low = maxi(low, bottom)
 		high = maxi(high, top)
-	if is_lowered:
-		high = maxi(low, high - 1)
 	result.low = low as ThreatRules.Level
 	result.high = high as ThreatRules.Level
+
+
+## [param bounds] of the raising [param cue], its top one step lower (never below its bottom)
+## when a cue in [param cues] counters it.
+static func _countered(bounds: Array, cue: Cue, cues: Array[Cue]) -> Array:
+	var bottom: int = bounds[0]
+	var top: int = bounds[1]
+	for other: Cue in cues:
+		var countered: Array = _COUNTERS.get(other, [])
+		if countered.has(cue):
+			return [bottom, maxi(bottom, top - 1)]
+	return [bottom, top]
+
+
+static func _shows_heat(facts: WorldFacts) -> bool:
+	return (
+		facts.terrain == WorldDef.Terrain.DUNES or facts.temperature_c >= ThreatReasons.HEAT_LOW_C
+	)
 
 
 static func _shows_ruins(facts: WorldFacts) -> bool:

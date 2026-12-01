@@ -245,6 +245,8 @@ func test_authored_and_galaxy_threats() -> void:
 		&"world_milestone": WorldDef.Threat.MED,
 		&"world_stillwater": WorldDef.Threat.MED,
 		&"world_hearth": WorldDef.Threat.LOW,
+		# MED from mountainous terrain until M13-04 re-authors TOLLGATE with its guards (Hostile
+		# High, act1-locations.md section 4); PO ruling on #664.
 		&"world_tollgate": WorldDef.Threat.MED,
 	}
 	for id: StringName in expected:
