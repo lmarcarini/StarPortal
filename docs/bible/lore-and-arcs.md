@@ -83,14 +83,24 @@ Each arc asks one question, changes at least one rule, and most take something a
 
 | Arc | Question | Gameplay added or changed | Setback | Ends when |
 | --- | --- | --- | --- | --- |
-| Prologue: Cold Ring | Can the Ring be dialed safely? | Tutorial: the 1958 field note and carving rubbing, the dial console, power, dialing, the MOTH | None | The first Threshold team returns |
-| 1: First Light | Who is out there? | Expeditions, research, Kindred contact, the first incursion | No Shutter yet: every incoming wormhole is dangerous | The Shutter is online and five worlds are surveyed |
+| Prologue: Cold Ring | Can the Ring be dialed safely? | Tutorial: the 1958 field note and carving rubbing, the dial console, power, dialing, the Drone | None | The first Threshold team returns |
+| 1: First Light | Who is out there? | Act 1: exploration of the Waste and research. Act 2: Kindred contact (diplomacy) and the first incursion | No Shutter yet: every incoming wormhole is dangerous | Act 1 ends at first contact with the Kindred; the arc ends when the Shutter is online and five worlds are surveyed |
 | 2: The Gallow File | Who is lying? | Source grades, plants among staff, lie detection, Halcyon contracts | The Continuity audit freezes the official budget; the base runs on black funds and Halcyon money | Continuity is exposed, absorbed or bargained with |
 | 3: The Toll | What does the network cost? | Outposts, defence, request ripples, the Unbound | The Ossar seize a Kindred world that supplies anterite; the Shutter can now be breached | The Ossar push is broken, or a truce holds |
 | 4: Ninth Seal | Where did the Halvane go? | The domain glyph, 9-seal dialing, large power projects | The first 9-seal dial blacks out a region, and Exposure spikes | A team reaches the Halvane Refuge |
 | 5: Daylight | What happens when the world knows? | Disclosure: Exposure becomes public opinion; Meridian Accord partners and a bigger budget; Dravian pressure | If disclosure is a leak, not a vote, a month of hearings restricts dialing | A new public mandate is in place |
 | 6: The Murmur | What lives in the network? | Quarantine rules, contaminated staff, limits on dialing; puzzles solved from old logs and Ring memory | Ring lockdown for most of the arc | The Keystone pattern is recovered |
 | 7: Tenth Seal | What was the Ring for? | Keystone crafting, the 10-seal power project, a faction coalition | A final incursion during the dial | The ending |
+
+### Act 1 and Act 2
+
+Arc 1 is played in two acts (design: [content/act1-locations.md](content/act1-locations.md)).
+
+- **Act 1 is exploration of the Waste.** The Waste is a region the Ossar purged about 5,000 years ago, after a Murmur outbreak: they burned, sealed or abandoned its worlds. No living aliens are met there, and danger rises with depth from the start address. Lore lines on each world are evidence that a living civilisation exists elsewhere and hints of why this zone's was destroyed; none of it is ever stated outright, and no line names another location.
+- **Act 1 ends at first contact with the Kindred**, human descendants who still travel the edge of the Waste (HEARTH, or SHEAF at the end of the caller's graph). Their marks, tools and writing look strangely human, and that is the hook.
+- **Act 2 is diplomacy.** Kindred contact and the first incursion move there; first contact is made at the end of Act 1 and now has to be handled.
+- **The start address is thin air, not airless.** SILL and LINTEL are thin-air worlds. SILL's address comes from the liaison's excavation photo, not from the 1961 order and sketch.
+- **Two other entry points** reach the living: the traveller's marks puzzle, which leads straight to HEARTH, and a caller on day 25 if no inhabitants have been reported, whose small graph ends at a second inhabited world.
 
 ## Endings
 

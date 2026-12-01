@@ -19,7 +19,7 @@ The player moves between tabs that share one clock, in the order of the loop (in
 | Research | Analyse artefacts, run the tech tree, decide what each technology becomes |
 | Command | Budget, Committee, faction relations, requests, news |
 
-A typical in-game day: a Committee request arrives, and a dossier appears because the player first met something the Directorate has a file on. The player works a document's puzzle, charges the capacitors, dials, pushes the pole camera and sends the MOTH. A team goes through while research ticks along. Then an unscheduled incoming wormhole forces a decision.
+A typical in-game day: a Committee request arrives, and a dossier appears because the player first met something the Directorate has a file on. The player works a document's puzzle, charges the capacitors, dials and sends the Drone. A team goes through while research ticks along. Then an unscheduled incoming wormhole forces a decision.
 
 ## Time: real time with pause
 
@@ -47,12 +47,12 @@ Money and power are the two hard limits; the political meters decide how much of
 | Personnel | Recruitment pipelines, alien volunteers | Staffing rooms and teams | See Personnel below |
 | Materials (t) | Purchases, salvage, outposts | Construction, prototypes | Ordered with a delivery delay |
 | Anterite (kg) | Expeditions, trade, outposts | Advanced technology, reactors, long-range dialing | The rarest resource |
-| Committee Confidence (0–100) | Results, compliance, quiet operation | Sets the monthly allocation | 0 = shutdown |
+| Committee Confidence (0–100) | Results, compliance, quiet operation | Parked: it no longer sets funding (see the stipend below); to be stripped down or revisited | 0 = shutdown |
 | Exposure (0–100) | Leaks, incidents, declassification, grid taps | Raises scrutiny and helps rivals | 100 before Arc 5 = exposure failure |
-| Faction standing (−100 to +100) | Requests, trade, gifts, combat | Unlocks trade, gifts and joint operations | Low standing invites incursions |
+| Faction alignment (five steps: Hostile to Allied) | Some requests and story choices, one step at a time | Unlocks trade, gifts and joint operations | Low standing invites incursions |
 | Morale (0–100, per person and base) | Rest, wins, quarters, losses | Work speed and loyalty | Low morale causes resignations and leaks |
 
-The monthly allocation is a base amount scaled by Confidence. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
+Funding is the stipend: paid daily, set each month to the base's running costs, so it only keeps the lights on (see the location record section). Growth is paid for by reports. Confidence is parked and does not scale it. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
 
 ## Base building and power
 
@@ -94,11 +94,25 @@ People are the scarcest thing in the base: they take weeks to recruit and clear,
 A Threshold team has four members: a leader, a scientist, a soldier and a specialist. An expedition runs in six steps:
 
 1. **Dial and lock.** The address must be known and the capacitors charged.
-2. **Probe.** The MOTH or a later probe reports on the far side (see the Gate spec).
-3. **Plan.** Choose the objective: survey, contact, recover, rescue, trade or establish an outpost. Then pick the team, loadout, duration and check-in schedule.
+2. **Probe.** The Drone reports on the far side (see the Gate spec and the location record below). Sending it is optional.
+3. **Plan.** Choose the purpose (Survey, Scientific, Salvage, Archaeological or Contact; see below). Then pick the team, loadout, duration and check-in schedule.
 4. **Transit.** The team steps through while the open-wormhole drain runs.
 5. **Field.** Events play out on a timeline. Skill checks resolve most; key moments auto-pause for a decision. News arrives only at check-ins.
 6. **Return.** The team dials home inside its window, or a rescue is mounted.
+
+### The location record, the Drone and reports
+
+Every dialled address gets a **location record**, filled in step by step (design: [content/location-record.md](content/location-record.md)). A new record holds only the address and the name "Unnamed location", which the player can rename; an alien name, once learned, shows beside it. Each field is a decision (it changes the risk of a trip), a value (it pays when reported) or flavour. A field is Unknown, Estimated (from a photo), Measured or Confirmed, and sections such as Civilisation appear only once earned.
+
+- **Through an open Ring** the player can Hail, send the Drone, or send a team. The first trip is scripted and cannot fail.
+- **The Drone** replaces the pole camera, the canister and the MOTH. It is researched first and then upgraded with modules; each module adds what it brings back on every flight. Its main job is the first photo, from which the player judges biome, threats and hazards. It can fail or be lost: a small risk at Moderate threat, a real one at High.
+- **No hidden penalty for going blind.** A team may go anywhere without a Drone flight and faces the location's real threats; not knowing them is a risk the player weighs, nothing more.
+- **Five purposes:** Survey (soldier-led), Scientific, Salvage, Archaeological (analyst-led, the heart of the Stargate feel) and Contact (medic-led, available from the start). Every profession on the team fills its part of the record whatever the purpose; the Engineer leads Technological.
+- **Threat categories:** Environmental, Biological, Hostile, Technological and Anomalous feed field checks from the start; Inhabitants appears with the first people, and Operational (logistics) has no check. Each has a level of None, Low, Moderate or High, led by one profession. Team stars are shown per category against the known level.
+- **Kits** fit a whole team for one condition (cold, heat, thin air, radiation, extreme terrain and so on). They are researched in Engineering, developed once, then available to every team, which carries two (three with a Ready Room upgrade). A Harsh condition without its kit adds +1 difficulty; an Extreme one sends the team home at once with nothing lost; a Beyond one only the Drone can visit. From depth 4 of the Waste some places need a kit the player must research first.
+- **Reports and stipend.** The government stipend is paid daily and equals the base's running costs at the start of each month, so it covers upkeep and nothing more. Growth is paid for by **reports**: the Report button sends every new or newly raised finding and pays at once (10% Estimated, 50% Measured, 100% Confirmed of each finding's value, with bonuses for firsts and reductions for repeats). Prices are placeholders to tune in playtest.
+- **Faction alignment** has five steps (Hostile, Unfriendly, Neutral, Friendly, Allied) that mostly stay put; some requests and story choices move a faction one step, and each faction has temperament traits.
+- **Committee Confidence** feels lifeless and is to be stripped down or revisited.
 
 Results can include artefacts, clues, first contact, resources, injuries, deaths, and Exposure if something follows the team home. A surveyed world can host an **outpost** that produces resources but must be supplied and defended.
 
@@ -139,7 +153,7 @@ The same idea, a thing moving through states, runs through the whole game:
 
 Every faction, the government included, wants something from the player, and helping one usually costs another.
 
-- **Standing** runs from −100 to +100 per faction. Thresholds unlock trade, gifts and joint operations, or trigger incursions and sabotage.
+- **Alignment** is one of five saved steps per faction (Hostile, Unfriendly, Neutral, Friendly, Allied); the number underneath is gone. Thresholds unlock trade, gifts and joint operations, or trigger incursions and sabotage.
 - **Requests** come from the Directorate, the Committee and every faction. Each has a deadline, a reward, a cost and ripples to other factions. The ripples are shown before the player accepts, but hidden ones exist.
 - **Committee reviews** happen each quarter. The player chooses which results to present. Overstating them buys Confidence now and risks a scandal later.
 - **Dossiers** are created when the player first meets something the Directorate has a file on, never on request; they are a main source of clues. Each is a written document about a world or a faction: its history, its dangers, what it is good for, sometimes part of an address. A dossier can lie about motives or about what waits on the far side, never about an address; catching a lie gives the player leverage over whoever told it.
@@ -196,7 +210,7 @@ Difficulty changes how forgiving the base is, never how the puzzle works; access
 
 | Setting | Analyst (easy) | Director (normal) | Black Budget (hard) |
 | --- | --- | --- | --- |
-| Budget allocation | 130% | 100% | 80% |
+| Stipend (running-cost share) | 130% | 100% | 80% |
 | Power and dialing costs | 75% | 100% | 120% |
 | Failed-dial energy cost | 5% | 10% | 20% |
 | Analyst hints | Frequent | On request | Off |
