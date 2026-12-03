@@ -5,19 +5,15 @@ extends RefCounted
 ## Bible: docs/content/interface-rethink.md section 2 (Show it happening)
 
 ## Cues.
-enum Cue {
-	NONE, TEAM_OUT, TEAM_IN, MOTH_OUT, MOTH_IN, CANISTER_OUT, CAMERA_PUSH, CRATE, INTRUDERS, SHUTTER
-}
+enum Cue { NONE, TEAM_OUT, TEAM_IN, DRONE_OUT, DRONE_IN, CRATE, INTRUDERS, SHUTTER }
 
 ## Event name to cue.
 const BY_EVENT: Dictionary[StringName, Cue] = {
 	&"team_sent": Cue.TEAM_OUT,
 	&"team_returned": Cue.TEAM_IN,
 	&"team_rescued": Cue.TEAM_IN,
-	&"drone_launched": Cue.MOTH_OUT,
-	&"drone_landed": Cue.MOTH_IN,
-	&"drone_rebuilt": Cue.MOTH_IN,
-	&"camera_extended": Cue.CAMERA_PUSH,
+	&"drone_launched": Cue.DRONE_OUT,
+	&"drone_landed": Cue.DRONE_IN,
 	&"artefact_arrived": Cue.CRATE,
 	&"incursion_breached": Cue.INTRUDERS,
 	&"shutter_changed": Cue.SHUTTER,
@@ -26,10 +22,8 @@ const BY_EVENT: Dictionary[StringName, Cue] = {
 const SECONDS: Dictionary[Cue, float] = {
 	Cue.TEAM_OUT: 7.0,
 	Cue.TEAM_IN: 7.0,
-	Cue.MOTH_OUT: 2.5,
-	Cue.MOTH_IN: 2.5,
-	Cue.CANISTER_OUT: 3.0,
-	Cue.CAMERA_PUSH: 2.0,
+	Cue.DRONE_OUT: 4.0,
+	Cue.DRONE_IN: 4.0,
 	Cue.CRATE: 3.0,
 	Cue.INTRUDERS: 5.0,
 	Cue.SHUTTER: 1.0,

@@ -75,6 +75,25 @@ MOTH_BATTERY_LEFT,{minutes} min left,{minutes} min restantes
 MOTH_RECALL_NEEDS,Recall needs {minutes} min,Chamar de volta exige {minutes} min
 MOTH_RECALL,RECALL,CHAMAR DE VOLTA
 MOTH_CLOSE,Close,Fechar
+DRONE_READINGS,READINGS,LEITURAS
+DRONE_GROUP_CAMERA,Camera,Câmera
+DRONE_GROUP_SENSOR,Atmospheric sensor,Sensor atmosférico
+DRONE_GROUP_SAMPLER,Sampler arm,Braço coletor
+DRONE_GROUP_LONG_RANGE,Long-range flight,Voo de longo alcance
+DRONE_GROUP_SPECTROMETER,Field spectrometer,Espectrômetro de campo
+DRONE_OUTCOME_OK,Flight complete: the Drone is back in its bay.,Voo concluído: o drone está de volta à baia.
+DRONE_OUTCOME_FAILED,Flight failed: the Drone is back with part of its readings.,Voo falhou: o drone voltou com parte das leituras.
+DRONE_OUTCOME_LOST,"The Drone is lost. Cause unknown; the photo came through.","O drone foi perdido. Causa desconhecida; a foto chegou."
+DRONE_LINE_PHOTO,"{category}: {level}, from photo","{category}: {level}, pela foto"
+DRONE_LINE_CERTAIN,"{category}: {level}, certain","{category}: {level}, certo"
+DRONE_LINE_UNKNOWN,{category}: unknown,{category}: desconhecido
+DRONE_LINE_MEASURED,"{category}: {level}, measured","{category}: {level}, medido"
+DRONE_LINE_VALUE,{name}: {value},{name}: {value}
+DRONE_LINE_NO_READING,No reading: lost when the flight failed.,Sem leitura: perdida quando o voo falhou.
+DRONE_LEVEL_RANGE,{low}–{high},{low}–{high}
+DRONE_VIEW_WIDE,Wide,Amplo
+DRONE_VIEW_SKY,Sky,Céu
+DRONE_VIEW_CLOSE,Close: {target},Perto: {target}
 DRONE_IN_FLIGHT,DRONE IN FLIGHT,DRONE EM VOO
 DRONE_LANDING_IN,Landing in {minutes} min,Pousa em {minutes} min
 DRONE_LOST_HAZARD,"The Drone did not come back. Cause unknown; the photo came through.","O drone não voltou. Causa desconhecida; a foto chegou."

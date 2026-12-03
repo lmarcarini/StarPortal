@@ -1,5 +1,6 @@
-## Tests for the floor actors: events start cues, figures walk the ramp and finish, cues are
-## skipped while the station is hidden, reduced motion fades, CLOSE asks to be held while busy.
+## Tests for the floor actors: events start cues, figures walk the ramp and finish, the Drone
+## crosses the hall from the left door into the horizon and back (M11-05), cues are skipped while
+## the station is hidden, reduced motion fades, CLOSE asks to be held while busy.
 ## Bible: docs/content/interface-rethink.md section 2 (Show it happening)
 extends GdUnitTestSuite
 
@@ -33,6 +34,28 @@ func test_cue_mapping() -> void:
 	assert_int(ActorCues.cue_of(&"team_sent")).is_equal(ActorCues.Cue.TEAM_OUT)
 	assert_int(ActorCues.cue_of(&"nothing")).is_equal(ActorCues.Cue.NONE)
 	assert_int(ActorCues.figures(ActorCues.Cue.TEAM_OUT, 4)).is_equal(4)
+	assert_int(ActorCues.cue_of(&"drone_launched")).is_equal(ActorCues.Cue.DRONE_OUT)
+	assert_int(ActorCues.cue_of(&"drone_landed")).is_equal(ActorCues.Cue.DRONE_IN)
+	for gone: StringName in [&"canister_launched", &"moth_launched", &"camera_extended"]:
+		assert_int(ActorCues.cue_of(gone)).is_equal(ActorCues.Cue.NONE)
+
+
+## The Drone flies out across the hall (left door, ramp, horizon) and back in the other way;
+## nothing walks with it.
+func test_the_drone_crosses_the_hall() -> void:
+	var floor_layer: FloorActors = _view.get_floor()
+	floor_layer.play(ActorCues.Cue.DRONE_OUT)
+	var out: Actor = floor_layer.get_actors()[0]
+	assert_int(out.route).is_equal(Actor.Route.OUT)
+	assert_int(out.prop).is_equal(Props.Kind.DRONE)
+	assert_int(out.figure).is_equal(-1)
+	floor_layer.snap_all()
+	floor_layer.play(ActorCues.Cue.DRONE_IN)
+	assert_int(floor_layer.get_actors()[0].route).is_equal(Actor.Route.IN)
+	floor_layer.snap_all()
+	floor_layer.play(ActorCues.Cue.CRATE)
+	assert_int(floor_layer.get_actors()[0].route).is_equal(Actor.Route.RAMP_DOWN)
+	assert_int(floor_layer.get_actors()[0].prop).is_equal(Props.Kind.CRATE)
 
 
 func test_team_walks_up_and_finishes() -> void:
@@ -50,7 +73,7 @@ func test_team_walks_up_and_finishes() -> void:
 
 func test_hidden_station_skips() -> void:
 	_view.hide()
-	_view.get_floor().play(ActorCues.Cue.MOTH_OUT)
+	_view.get_floor().play(ActorCues.Cue.DRONE_OUT)
 	assert_bool(_view.get_floor().is_busy()).is_false()
 
 

@@ -2,7 +2,7 @@ class_name GateStationView
 extends GameView
 ## The Gate station: the Gate hall plate with the Ring's live layers, and the console along
 ## the bottom. Enter or (A) on the station (not on another control) presses the main key.
-## The Gate tab's view. High on the left, the locker (holding, MOTH order).
+## The Gate tab's view. High on the left, the locker (holding, Drone rebuild).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate)
 
 ## The console asked to build a capacitor bank (open the Base).
@@ -19,7 +19,7 @@ var _ring: RingLayer = null
 var _report: PaperCard = PaperCard.new()
 var _report_panel: WorldReportPanel = WorldReportPanel.new()
 var _rail: SendRail = SendRail.new()
-var _moth: MothScreen = MothScreen.new()
+var _drone: DroneScreen = DroneScreen.new()
 var _floor: FloorActors = FloorActors.new()
 var _sheet: MissionSheet = MissionSheet.new()
 var _team: TeamCard = TeamCard.new()
@@ -60,13 +60,12 @@ func _ready() -> void:
 	_panel.hide()
 	_build_report()
 	_rail.name = "SendRail"
-	_rail.key_used.connect(_on_rail_used)
 	visibility_changed.connect(_on_visibility)
 	add_child(_rail)
 	move_child(_rail, _station.get_index() + 1)
-	add_child(_moth)
-	_moth.z_index = 5
-	_moth.changed.connect(_on_moth_changed)
+	add_child(_drone)
+	_drone.z_index = 5
+	_drone.changed.connect(_on_drone_changed)
 	_rail.team_opens_sheet = true
 	_rail.team_requested.connect(open_mission_sheet)
 	_sheet.name = "MissionSheet"
@@ -98,7 +97,7 @@ func setup(simulation: Simulation) -> void:
 	_rack.setup(simulation)
 	_panel.setup(simulation)
 	_rail.setup(simulation)
-	_moth.setup(simulation)
+	_drone.setup(simulation)
 	_sheet.setup(simulation)
 	_team.setup(simulation)
 	_report_screen.setup(simulation)
@@ -188,9 +187,9 @@ func get_rail() -> SendRail:
 	return _rail
 
 
-## The MOTH scan screen.
-func get_moth_screen() -> MothScreen:
-	return _moth
+## The Drone's flight screen.
+func get_drone_screen() -> DroneScreen:
+	return _drone
 
 
 ## The floor actors layer.
@@ -236,7 +235,7 @@ func get_team_report() -> TeamReportScreen:
 	return _report_screen
 
 
-## The locker (holding, MOTH order).
+## The locker (holding, Drone rebuild).
 func get_locker() -> GateLocker:
 	return _locker
 
@@ -307,9 +306,9 @@ func _save_note() -> void:
 		_simulation.submit(NoteAddressCommand.create(_note_key, _note.text))
 
 
-func _on_moth_changed() -> void:
-	if _moth.is_open() and is_visible_in_tree():
-		_moth.get_default_focus().grab_focus.call_deferred()
+func _on_drone_changed() -> void:
+	if _drone.is_open() and is_visible_in_tree():
+		_drone.get_default_focus().grab_focus.call_deferred()
 
 
 func _add_report_screen() -> void:
@@ -331,11 +330,6 @@ func _on_team_rescued(world: StringName, _survivors: int) -> void:
 func _on_team_lost(world: StringName, _reason: StringName) -> void:
 	if _simulation != null:
 		_show_team_report(DebriefRules.of_end(world, true))
-
-
-func _on_rail_used(id: StringName) -> void:
-	if id == &"camera":
-		_floor.play(ActorCues.Cue.CAMERA_PUSH)
 
 
 func _notification(what: int) -> void:

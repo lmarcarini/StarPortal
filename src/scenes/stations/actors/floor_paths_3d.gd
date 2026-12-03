@@ -6,11 +6,9 @@ extends RefCounted
 ## spots. Also the low-poly props. Pure, apart from reading the markers.
 ## Bible: docs/content/interface-reference.md section 7
 
-## Prop sizes and colours by Props.Kind (MOTH, CANISTER, CAMERA_ARM, CRATE).
+## Prop sizes by Props.Kind (DRONE, CRATE).
 const PROP_SIZES: Dictionary[int, Vector3] = {
-	Props.Kind.MOTH: Vector3(0.9, 0.2, 0.6),
-	Props.Kind.CANISTER: Vector3(0.4, 0.6, 0.4),
-	Props.Kind.CAMERA_ARM: Vector3(0.15, 0.15, 2.2),
+	Props.Kind.DRONE: Vector3(0.7, 0.15, 0.7),
 	Props.Kind.CRATE: Vector3(0.8, 0.6, 0.6),
 }
 

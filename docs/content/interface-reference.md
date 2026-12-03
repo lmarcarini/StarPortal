@@ -155,9 +155,13 @@ action). New cards slide in from the left.
 - `charge_gauge`: a cream analogue dial, red zone at the low end, the needle, MWh, the
   value below in mono 20 and the drain in red while open.
 - `shutter`: a lever in a slot, label below.
-- `send_rail` (open only): five keys 96 × 100, 10 px apart, on the floor right of the
-  ramp: CAMERA, CANISTER, MOTH, TEAM, HAIL. Badges are paper discs at the top right corner.
-  Used keys are off; the key whose sheet is open is lit.
+- `send_rail` (open only): keys 96 × 100, 10 px apart, on the floor right of the ramp:
+  DRONE, TEAM, HAIL (M11-05: one DRONE key replaced CAMERA, CANISTER and MOTH). Badges are
+  paper discs at the top right corner. Used keys are off; the key whose sheet is open is lit.
+- `drone_screen` (a flight; `tools/reference/capture.gd` states `drone_flight` and
+  `drone_report`): below the top bar, the Drone's still on the left with its view keys
+  (Wide, Sky, a close look per target) and the outcome under it; READINGS on the right, 360
+  wide, grouped by module, with Close.
 - `mission_sheet`: paper, above the rail and clear of the Ring: title, three mission keys
   96 × 78, member faces 68 × 68, days, and the GO hazard key 160 × 68.
 

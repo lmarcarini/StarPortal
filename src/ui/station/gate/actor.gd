@@ -14,7 +14,7 @@ var route: Route = Route.OUT
 ## A FigureSprite.Kind, or -1 for a prop.
 var figure: int = FigureSprite.Kind.SOLDIER
 ## A Props.Kind when [member figure] is -1.
-var prop: int = Props.Kind.MOTH
+var prop: int = Props.Kind.DRONE
 ## Seconds before it starts.
 var delay: float = 0.0
 ## Seconds it takes.

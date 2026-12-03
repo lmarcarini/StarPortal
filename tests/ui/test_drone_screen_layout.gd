@@ -1,6 +1,7 @@
-## Tests that the Drone's flight screen (M11-04) fits the minimum window (the 1280 x 600 view
+## Tests that the Drone's flight screen (M11-05) fits the minimum window (the 1280 x 600 view
 ## area under the top bar at 1280 x 720) in en and pt_BR with the real font: no text is clipped
-## and every character has a glyph, both live and at SIGNAL LOST.
+## and every character has a glyph, live, landed with every module's readings, and at SIGNAL
+## LOST.
 ## Bible: docs/content/m3-beyond-the-ring.md section 7 (the scan screen),
 ## technical-architecture.md#input-accessibility-and-localisation
 extends GdUnitTestSuite
@@ -27,6 +28,8 @@ func _build(locale: String) -> void:
 	TranslationServer.set_locale(locale)
 	var game: GameState = ProbeFixture.state()
 	ProbeFixture.set_chances(game, 0, 0)
+	for module: int in DroneRules.MODULE_DEFS.size():
+		ProbeFixture.fit(game, module as DroneRules.Module)
 	_simulation = ProbeFixture.simulation(game)
 	SimClock.start(_simulation)
 	_holder = Fixture.mount_view()
@@ -76,7 +79,7 @@ func _assert_fits(root: Node, locale: String) -> void:
 
 
 func _assert_screen_fits(locale: String) -> void:
-	var screen: MothScreen = _view.get_moth_screen()
+	var screen: DroneScreen = _view.get_drone_screen()
 	assert_bool(screen.is_visible_in_tree()).is_true()
 	var needed: Vector2 = screen.get_combined_minimum_size()
 	assert_float(needed.x).is_less_equal(Fixture.VIEW_SIZE.x)
@@ -86,13 +89,21 @@ func _assert_screen_fits(locale: String) -> void:
 
 
 @warning_ignore("unused_parameter")
-func test_the_screen_fits_live_and_lost(
+func test_the_screen_fits_live_landed_and_lost(
 	locale: String, test_parameters: Array = [["en"], ["pt_BR"]]  # gdlint: ignore=unused-argument
 ) -> void:
 	await _build(locale)
 	_assert_screen_fits(locale)
+	SimClock.step_ticks(DroneRules.FLIGHT_TICKS + DroneRules.LONG_RANGE_TICKS)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(_view.get_drone_screen().get_phase()).is_equal(DroneScreen.Phase.LANDED)
+	assert_int(_view.get_drone_screen().get_readings_text().size()).is_equal(21)
+	_assert_screen_fits(locale)
+	_simulation.submit(LaunchDroneCommand.new())
+	SimClock.step_ticks(1)
 	_simulation.submit(CloseWormholeCommand.new())
 	SimClock.step_ticks(1)
 	await get_tree().process_frame
-	assert_int(_view.get_moth_screen().get_phase()).is_equal(MothScreen.Phase.LOST)
+	assert_int(_view.get_drone_screen().get_phase()).is_equal(DroneScreen.Phase.LOST)
 	_assert_screen_fits(locale)
