@@ -34,6 +34,7 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"charge_low": &"charge",
 	&"team_returned": &"team",
 	&"alignment_changed": &"hail",
+	&"world_reported": &"funds",
 }
 ## Charge below this share of the capacity is low.
 const LOW_CHARGE: float = 0.1
@@ -83,6 +84,7 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 		found.append(low)
 	found.append_array(_returns(state))
 	found.append_array(alignment_moves(state))
+	found.append_array(world_reports(state))
 	var fresh: WireCardData = new_research(state)
 	if fresh != null:
 		found.append(fresh)
@@ -136,6 +138,29 @@ static func alignment_moves(state: GameState) -> Array[WireCardData]:
 				WireAction.go(&"go_to", &"go_to", ViewSwitcher.COMMAND, CommandView.FACTIONS_ID)
 			]
 			found.append(card)
+	return found
+
+
+## One dismissible card per report on a world paid in the last day of the Log (M11-07), its line
+## "SILL · $340k"; its key opens the Archive.
+static func world_reports(state: GameState) -> Array[WireCardData]:
+	var found: Array[WireCardData] = []
+	var since: int = state.clock.tick - AlertRules.EVENT_TICKS
+	var entries: Array[LogEntry] = state.operations_log.entries
+	for index: int in range(entries.size() - 1, -1, -1):
+		var entry: LogEntry = entries[index]
+		if entry.tick < since:
+			break
+		if entry.kind != &"committee" or str(entry.args.get("reason", "")) != "world_report":
+			continue
+		var card: WireCardData = _card(&"world_reported", entry.tick, AlertEntry.INFO)
+		var amount: int = type_convert(entry.args.get("amount_k", 0), TYPE_INT)
+		var world: String = AddressBookText.name_of_world(entry.world_id, state)
+		card.detail = "%s · %s" % [world, MoneyLabel.format_k(amount)]
+		card.cause = "%s/%d" % [entry.world_id, entry.tick]
+		card.dismissible = true
+		card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.ARCHIVE)]
+		found.append(card)
 	return found
 
 

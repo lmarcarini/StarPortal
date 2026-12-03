@@ -114,6 +114,24 @@ func test_name_field_renames() -> void:
 	assert_str(_report().get_title_text()).is_equal("Unnamed location")
 
 
+## REPORT shows what a report pays now; pressing it pays at once and greys it (M11-07).
+func test_report_key_pays() -> void:
+	_worlds().open_world(SILL)
+	var key: Button = _report().get_report_button()
+	var total: int = ReportRules.total_k(ReportRules.due(_player.state(), SILL))
+	assert_int(total).is_greater(0)
+	assert_str(key.text).is_equal("Report · %s" % MoneyLabel.format_k(total))
+	assert_bool(key.disabled).is_false()
+	assert_str(key.tooltip_text).contains("Climate: $")
+	var funds: int = _player.state().budget.funds_k
+	key.pressed.emit()
+	await UiInput.settle(_view)
+	assert_int(_player.state().budget.funds_k).is_equal(funds + total)
+	assert_str(key.text).is_equal("Report")
+	assert_bool(key.disabled).is_true()
+	assert_str(key.tooltip_text).is_equal("Nothing new to report.")
+
+
 ## A world's state and a fact rising while paused show without reopening the Archive.
 func test_refreshes_while_paused() -> void:
 	assert_bool(_player.state().clock.is_paused).is_true()
@@ -145,8 +163,8 @@ func test_mouse_opens_a_record() -> void:
 	assert_str(_report().get_world_id()).is_equal(SILL)
 
 
-## Down from the section tabs reaches the first row, A opens it, Right reaches Dial and then
-## Plan expedition; Left walks back to the row.
+## Down from the section tabs reaches the first row, A opens it, Right reaches Dial, REPORT and
+## then Plan expedition; Left walks back to the row.
 func test_gamepad_path() -> void:
 	var tabs: TabBar = (_view.get_node("%Sections") as TabContainer).get_tab_bar()
 	tabs.grab_focus()
@@ -159,9 +177,14 @@ func test_gamepad_path() -> void:
 	var dial: Button = _report().get_dial_button()
 	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(dial)
 	await UiInput.pad(dial, JOY_BUTTON_DPAD_RIGHT)
+	var report_key: Button = _report().get_report_button()
+	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(report_key)
+	await UiInput.pad(report_key, JOY_BUTTON_DPAD_RIGHT)
 	var plan: Button = _report().get_plan_button()
 	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(plan)
 	await UiInput.pad(plan, JOY_BUTTON_DPAD_LEFT)
+	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(report_key)
+	await UiInput.pad(report_key, JOY_BUTTON_DPAD_LEFT)
 	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(dial)
 	await UiInput.pad(dial, JOY_BUTTON_DPAD_LEFT)
 	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(first)

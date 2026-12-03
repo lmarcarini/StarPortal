@@ -58,4 +58,34 @@ hire_arrival_days = Dictionary[StringName, int]({
 &"role_scientist": 5,
 &"role_soldier": 3
 })
+report_prices_k = Dictionary[StringName, int]({
+&"address": 100,
+&"animals": 180,
+&"atmosphere": 30,
+&"biological_resources": 200,
+&"climate": 30,
+&"day_length": 20,
+&"energy_potential": 350,
+&"gravity": 30,
+&"historical": 250,
+&"inscriptions": 120,
+&"landmark": 60,
+&"minerals": 200,
+&"no_inhabitants": 50,
+&"plants": 120,
+&"radiation": 30,
+&"rare_material": 800,
+&"retrievable_located": 150,
+&"retrievable_recovered": 400,
+&"star_system": 80,
+&"temperature": 30,
+&"terrain": 20,
+&"threat": 40,
+&"water": 100,
+&"weather": 20
+})
+report_state_percent = Array[int]([0, 10, 50, 100])
+report_first_percent = 200
+report_repeat_step_percent = 20
+report_repeat_floor_percent = 40
 id = &"balance"

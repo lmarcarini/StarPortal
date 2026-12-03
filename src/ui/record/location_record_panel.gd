@@ -1,13 +1,14 @@
 class_name LocationRecordPanel
 extends PanelContainer
-## One world's location record, read as an intelligence dossier: the record's name (the
-## player's, else "Unnamed location") with the world's designation and record status, a Name
-## field to rename it (RenameWorldCommand), **Dial** (enabled while the Address Book holds the
-## address; emits [signal dial_requested]) and **Plan expedition** (enabled once Expeditions
-## unlock on a world Probed or beyond; emits [signal plan_requested]). Below, scrolling: the
-## large visual (the Drone's latest photo, or a note that none was taken), then each section of
-## RecordText with its rows (field, value as known, knowledge and source; a Confirmed threat's
-## reasons under it). Reads state only; the rename is the one command it submits.
+## One world's location record, read as an intelligence dossier: the record's name (the player's,
+## else "Unnamed location") with the world's designation and record status, a Name field to rename
+## it (RenameWorldCommand), **Dial** (enabled while the Address Book holds the address; emits
+## [signal dial_requested]), **REPORT** with what a report would pay now (ReportWorldCommand,
+## M11-07; greyed with nothing new) and **Plan expedition** (enabled once Expeditions unlock on a
+## world Probed or beyond; emits [signal plan_requested]). Below, scrolling: the large visual (the
+## Drone's latest photo, or a note that none was taken), then each section of RecordText with its
+## rows (field, value as known, knowledge and source; a Confirmed threat's reasons under it). Reads
+## state only; it submits the rename and the report.
 ## Bible: docs/content/location-record.md section 5 (the record), section 1 (first dial: the
 ## player names it)
 
@@ -34,6 +35,7 @@ var _empty: Label = Label.new()
 var _name_row: HBoxContainer = HBoxContainer.new()
 var _name_field: LineEdit = LineEdit.new()
 var _dial: Button = Button.new()
+var _report: Button = Button.new()
 var _plan: Button = Button.new()
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _frame: MothFrame = MothFrame.new()
@@ -102,6 +104,7 @@ func show_world(world_id: StringName, state: GameState) -> void:
 	_show_visual(state, world_id)
 	_show_sections(RecordText.sections(state, world_id))
 	_show_dial(world_id, state)
+	_show_report(world_id, state)
 	_show_plan(world_id, state)
 	_set_shown(true)
 
@@ -172,6 +175,11 @@ func get_dial_button() -> Button:
 	return _dial
 
 
+## Returns the **REPORT** button.
+func get_report_button() -> Button:
+	return _report
+
+
 ## Returns the **Plan expedition** button.
 func get_plan_button() -> Button:
 	return _plan
@@ -198,6 +206,11 @@ func _build_header() -> Control:
 	_dial.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_dial.pressed.connect(func() -> void: dial_requested.emit(_world_id))
 	header.add_child(_dial)
+	_report.name = "Report"
+	_report.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_report.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_report.pressed.connect(submit_report)
+	header.add_child(_report)
 	_plan.name = "PlanExpedition"
 	_plan.text = &"WORLD_PLAN_EXPEDITION"
 	_plan.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -229,6 +242,13 @@ func submit_name() -> void:
 	if text == _simulation.state.worlds.name_of(_name_world):
 		return
 	_simulation.submit(RenameWorldCommand.create(_name_world, text))
+
+
+## Sends the report on the world shown (what REPORT shows is paid at once).
+func submit_report() -> void:
+	if _simulation == null or _world_id.is_empty():
+		return
+	_simulation.submit(ReportWorldCommand.create(_world_id))
 
 
 func _show_visual(state: GameState, world_id: StringName) -> void:
@@ -299,6 +319,7 @@ func _set_shown(is_shown: bool) -> void:
 	_scroll.visible = is_shown
 	_name_row.visible = is_shown
 	_dial.visible = is_shown
+	_report.visible = is_shown
 	_plan.visible = is_shown
 
 
@@ -307,6 +328,14 @@ func _show_dial(world_id: StringName, state: GameState) -> void:
 	var known: bool = WorldReportText.address_of(world_id, state) != null
 	_dial.disabled = not known
 	_dial.tooltip_text = &"" if known else &"RECORD_DIAL_NO_ADDRESS"
+
+
+## Shows what a report on the world would pay now; greyed with nothing new.
+func _show_report(world_id: StringName, state: GameState) -> void:
+	var lines: Array[ReportRules.Line] = ReportRules.due(state, world_id)
+	_report.text = RecordReportText.key_text(lines)
+	_report.tooltip_text = RecordReportText.hover(lines)
+	_report.disabled = ReportRules.total_k(lines) <= 0
 
 
 ## Enables Plan expedition once Expeditions unlock on a world Probed or beyond; else greys it

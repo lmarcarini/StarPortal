@@ -127,6 +127,8 @@ static func line_for(entry: LogEntry, state: GameState) -> String:
 		&"staff":
 			return staff_line(entry.args)
 		&"committee":
+			if entry.args.get("reason", "") == "world_report":
+				return report_line(entry.args, world)
 			return CommitteeText.log_line(entry.args)
 		&"incursion":
 			return AfterActionText.summary(entry.args, state)
@@ -162,6 +164,16 @@ static func line_for(entry: LogEntry, state: GameState) -> String:
 				return alignment_line(entry.args)
 			return _tr(&"LOG_LINE_FACTION_MET").format({"name": name})
 	return ""
+
+
+## The line of a report on [param world] paid ([param args] "amount_k" and "count"):
+## "Report on SILL: $340k for 9 findings."
+static func report_line(args: Dictionary, world: String) -> String:
+	var amount: int = type_convert(args.get("amount_k", 0), TYPE_INT)
+	var count: int = type_convert(args.get("count", 0), TYPE_INT)
+	return _tr(&"LOG_LINE_WORLD_REPORT").format(
+		{"world": world, "amount": MoneyLabel.format_k(amount), "count": count}
+	)
 
 
 ## The line of an alignment move's [param args]: "The Kindred are now Friendly."
