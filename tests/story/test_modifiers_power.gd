@@ -1,6 +1,6 @@
 ## Tests for the power, Ring and expedition modifiers (M4-24): plant_output_mw,
-## charge_rate_pct, dial_cost_pct (dial and hold), wormhole_minutes, field_check_bonus and
-## moth_battery_pct at 0, positive and negative.
+## charge_rate_pct, dial_cost_pct (dial and hold), wormhole_minutes and field_check_bonus at
+## 0, positive and negative (moth_battery_pct went with the MOTH, M11-04).
 ## Bible: docs/content/m4-core-systems.md section 6
 extends GdUnitTestSuite
 
@@ -94,16 +94,3 @@ func test_field_check_bonus_reaches_the_roll() -> void:
 		assert_int(FieldCheck.chance(2 + ModifierRules.total(_state, &"field_check_bonus"), 2))
 		. is_equal(35)
 	)
-
-
-func test_moth_battery() -> void:
-	assert_int(MothRules.battery_minutes(_state)).is_equal(MothRules.BATTERY_MINUTES)
-	_give(&"moth_battery_pct", 50)
-	assert_int(MothRules.battery_minutes(_state)).is_equal(30)
-	_give(&"moth_battery_pct", -50)
-	assert_int(MothRules.battery_minutes(_state)).is_equal(10)
-	var run: MothRun = MothRun.create(&"world_lintel")
-	run.battery_left = 80
-	assert_array(MothRun.validate_dict(run.to_dict())).is_empty()
-	run.battery_left = 81
-	assert_array(MothRun.validate_dict(run.to_dict())).is_not_empty()

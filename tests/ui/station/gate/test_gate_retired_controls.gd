@@ -1,6 +1,6 @@
 ## Tests for the old Gate Room's controls that moved onto the Gate station (M4.9-14): the main
 ## key answers an incoming wormhole and IGNORE lets it ring out, the rail has no far console key
-## any more (M9-04), the locker hides HOLDING without artefacts and orders a MOTH,
+## any more (M9-04), the locker hides HOLDING without artefacts and rebuilds the Drone,
 ## and a flipped card's note line saves the Address Book note.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate)
 extends GdUnitTestSuite
@@ -65,17 +65,16 @@ func test_no_far_console_key() -> void:
 	assert_object(_view.get_rail().find_child("RailConsole", true, false)).is_null()
 
 
-func test_locker_hides_holding_without_artefacts_and_orders_a_moth() -> void:
+func test_locker_hides_holding_without_artefacts_and_rebuilds_the_drone() -> void:
 	var locker: GateLocker = _view.get_locker()
 	assert_bool(locker.get_holding_key().visible).is_false()
-	DialFixture.give_moth_rack(_simulation.state)
 	_simulation.state.probes.rack = 0
 	locker.refresh()
 	assert_bool(locker.get_order_key().visible).is_true()
-	var owned: int = MothRules.owned(_simulation.state)
+	var owned: int = DroneRules.owned(_simulation.state)
 	if locker.get_order_key().get_state() == IconKey.KeyState.READY:
-		locker.order_moth()
-		assert_int(MothRules.owned(_simulation.state)).is_greater(owned)
+		locker.order_drone()
+		assert_int(DroneRules.owned(_simulation.state)).is_greater(owned)
 
 
 func test_note_line_saves_the_address_note() -> void:

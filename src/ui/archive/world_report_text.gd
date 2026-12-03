@@ -68,6 +68,7 @@ const _SOURCE_KEYS: Dictionary[StringName, StringName] = {
 	&"pole_camera": &"WORLD_SOURCE_POLE_CAMERA",
 	&"canister": &"WORLD_SOURCE_CANISTER",
 	&"moth": &"WORLD_SOURCE_MOTH",
+	&"drone": &"WORLD_SOURCE_DRONE",
 	&"team": &"WORLD_SOURCE_TEAM",
 	&"console": &"WORLD_SOURCE_CONSOLE",
 }

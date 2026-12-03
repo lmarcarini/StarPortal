@@ -38,18 +38,16 @@ func _enter_tree() -> void:
 	_signals = [
 		EventBus.team_sent,
 		EventBus.team_returned,
-		EventBus.moth_launched,
-		EventBus.moth_recalled,
-		EventBus.canister_launched,
+		EventBus.drone_launched,
+		EventBus.drone_landed,
 		EventBus.artefact_arrived,
 		EventBus.incursion_breached,
 	]
 	_calls = [
 		_on_team_sent,
 		_on_team_returned,
-		_on_simple.bind(&"moth_launched").unbind(1),
-		_on_simple.bind(&"moth_recalled").unbind(1),
-		_on_simple.bind(&"canister_launched").unbind(1),
+		_on_simple.bind(&"drone_launched").unbind(1),
+		_on_simple.bind(&"drone_landed").unbind(3),
 		_on_simple.bind(&"artefact_arrived").unbind(1),
 		_on_simple.bind(&"incursion_breached"),
 	]

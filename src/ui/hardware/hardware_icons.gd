@@ -13,6 +13,7 @@ const IDS: Array[StringName] = [
 	&"camera",
 	&"canister",
 	&"moth",
+	&"drone",
 	&"team",
 	&"hail",
 	&"shutter",
@@ -112,6 +113,17 @@ static func _icon_canister(p: _Pen) -> void:
 static func _icon_moth(p: _Pen) -> void:
 	p.poly([0.5, 0.3, 0.12, 0.2, 0.2, 0.6, 0.5, 0.5, 0.8, 0.6, 0.88, 0.2, 0.5, 0.3])
 	p.line(0.5, 0.3, 0.5, 0.8)
+
+
+## The Survey Drone (M11-04): a body, four arms and their rotors, the camera under it.
+static func _icon_drone(p: _Pen) -> void:
+	p.box(0.4, 0.42, 0.6, 0.58)
+	for corner: Vector2 in [
+		Vector2(0.2, 0.22), Vector2(0.8, 0.22), Vector2(0.2, 0.78), Vector2(0.8, 0.78)
+	]:
+		p.line(0.5, 0.5, corner.x, corner.y)
+		p.ring(corner.x, corner.y, 0.12)
+	p.ring(0.5, 0.66, 0.05)
 
 
 static func _icon_team(p: _Pen) -> void:

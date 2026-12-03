@@ -1,12 +1,12 @@
 class_name SendRail
 extends HBoxContainer
 ## The send rail on the floor right of the ramp while a wormhole is open
-## (interface-reference.md section 5, send_rail): CAMERA, CANISTER, MOTH, TEAM and HAIL as
+## (interface-reference.md section 5, send_rail): DRONE, TEAM and HAIL as
 ## 96 x 100 keys 10 px apart, icon over label, badges as paper discs; used keys are off, the
 ## key whose sheet is open is lit (states and hover reasons from [SendRailRules]); a small
 ## STAND BY key after them while the gate operates. Once a team is out TEAM becomes HAIL TEAM
 ## (M9-06). A press operates the gate first if it is standing by, then submits the key's
-## command; a refusal becomes the key's hover reason. Keys 1 to 5 press them.
+## command; a refusal becomes the key's hover reason. Keys 1 to 3 press them.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, With a wormhole open)
 
 ## Key [param id]'s command was accepted.
@@ -128,7 +128,7 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
-	for index: int in RAIL_ACTIONS.size():
+	for index: int in mini(RAIL_ACTIONS.size(), SendRailRules.KEYS.size()):
 		if event.is_action_pressed(RAIL_ACTIONS[index]):
 			press(SendRailRules.KEYS[index])
 			get_viewport().set_input_as_handled()

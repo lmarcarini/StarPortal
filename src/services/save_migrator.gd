@@ -13,12 +13,13 @@ extends RefCounted
 ## leader and a purpose) and v32 (M9-04, far logs copied by teams instead of consoles read) are
 ## clean breaks too. v33 (M10-01, a list of teams) migrates from v32 (SaveStepV33), and v34
 ## (M11-02, the player's names for worlds) from v33 (SaveStepV34), v35 (M12-05, saved faction
-## alignment steps) from v34 (SaveStepV35), and v36 (M13-01, developed kits and team loadouts)
-## from v35 (SaveStepV36). Steps for later versions go in built_in_steps().
+## alignment steps) from v34 (SaveStepV35), v36 (M13-01, developed kits and team loadouts)
+## from v35 (SaveStepV36), and v37 (M11-04, the Drone) from v36 (SaveStepV37). Steps for later
+## versions go in built_in_steps().
 ## Bible: technical-architecture.md#save-system
 
 ## The save format version the game writes and loads.
-const TARGET_VERSION: int = 36
+const TARGET_VERSION: int = 37
 ## The oldest save format the game still loads; older saves fail with &"old_format_version".
 const OLDEST_VERSION: int = 32
 
@@ -31,6 +32,7 @@ static func built_in_steps() -> Dictionary[int, Callable]:
 	built_in[33] = SaveStepV34.migrate
 	built_in[34] = SaveStepV35.migrate
 	built_in[35] = SaveStepV36.migrate
+	built_in[36] = SaveStepV37.migrate
 	return built_in
 
 

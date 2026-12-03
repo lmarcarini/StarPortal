@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="InstallationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/installation_def.gd" id="1"]
+
+; docs/content/location-record.md section 4, Step 3: a Drone module (M11-04), fitted in the Gate
+; Room once its research is done. Placeholder cost and build time.
+[resource]
+script = ExtResource("1")
+name_key = &"INSTALLATION_DRONE_SAMPLER_NAME"
+effect_key = &"INSTALLATION_DRONE_SAMPLER_EFFECT"
+hosts = Array[StringName]([&"room_gate"])
+requires_research = &"sample_canister"
+cost_k = 150
+build_ticks = 360
+max_per_host = 1
+health = 0
+effects = Array[Resource]([])
+id = &"installation_drone_sampler"

@@ -71,8 +71,8 @@ static func simulation() -> Simulation:
 	var documents: Array[DocumentDef] = []
 	for def: DefBase in Registry.get_all_of(DocumentDef):
 		documents.append(def as DocumentDef)
-	DocumentSystem.deliver_start_documents(state, documents)
-	var systems: Array[SimSystem] = [DocumentSystem.new(documents)]
+	DocumentDelivery.deliver_start_documents(state, documents)
+	var systems: Array[SimSystem] = [ProbeSystem.new(documents)]
 	return Simulation.new(state, systems)
 
 

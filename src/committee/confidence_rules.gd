@@ -14,7 +14,7 @@ const MAX: int = 1000
 const TENTHS: int = 10
 ## Event causes, as saved in the cause list.
 const LOCKED: StringName = &"locked"
-## A horizon record taken by the pole camera (+2, "Horizon record taken").
+## A horizon record taken by the Drone's first photo (+2, "Horizon record taken").
 const HORIZON_RECORD: StringName = &"horizon_record"
 ## A team's survey of a new world (+3, "New world surveyed"; m3 section 4).
 const SURVEYED: StringName = &"surveyed"
@@ -138,7 +138,7 @@ static func locked_worlds(state: GameState) -> Array[StringName]:
 	return sorted(ids)
 
 
-## Every world surveyed (horizon record taken by the pole camera), in id order.
+## Every world surveyed (horizon record taken by the Drone), in id order.
 static func surveyed_worlds(state: GameState) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	ids.assign(state.worlds.horizon_records.keys())

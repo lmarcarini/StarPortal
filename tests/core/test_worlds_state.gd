@@ -1,5 +1,5 @@
-## Tests for WorldsState: status lookup, the galaxy seed as a decimal string, the pole camera
-## and horizon records, round trips and validate_dict() errors.
+## Tests for WorldsState: status lookup, the galaxy seed as a decimal string, the horizon
+## records (the Drone's first photos), round trips and validate_dict() errors.
 ## Bible: technical-architecture.md#data-model, technical-architecture.md#save-system
 extends GdUnitTestSuite
 
@@ -15,8 +15,6 @@ func _sample() -> WorldsState:
 	worlds.statuses[&"p3x_118"] = WorldsState.WorldStatus.LOCKED
 	worlds.logs_copied[&"abydos"] = true
 	worlds.horizon_records[&"abydos"] = true
-	worlds.pole_camera_world_id = &"p3x_118"
-	worlds.pole_camera_ticks_left = 3
 	return worlds
 
 
@@ -42,8 +40,6 @@ func test_dict_shape() -> void:
 				"reports": {},
 				"names": {},
 				"targets": {},
-				"pole_camera_world_id": "p3x_118",
-				"pole_camera_ticks_left": 3,
 			}
 		)
 	)
@@ -58,22 +54,15 @@ func test_json_round_trip() -> void:
 	assert_int(restored.galaxy_seed).is_equal(BIG_SEED)
 	assert_int(typeof(restored.generator_version)).is_equal(TYPE_INT)
 	assert_int(typeof(restored.statuses.keys()[0])).is_equal(TYPE_STRING_NAME)
-	assert_int(typeof(restored.pole_camera_ticks_left)).is_equal(TYPE_INT)
 	assert_dict(restored.to_dict()).is_equal(data)
 
 
-## The pole camera is out while it has a world; retracting clears both fields. A new state has
-## it in and no horizon record taken.
-func test_pole_camera_and_horizon_records() -> void:
+## A horizon record is taken per world; a new state has none.
+func test_horizon_records() -> void:
 	var worlds := _sample()
-	assert_bool(worlds.is_pole_camera_out()).is_true()
 	assert_bool(worlds.is_horizon_record_taken(&"abydos")).is_true()
 	assert_bool(worlds.is_horizon_record_taken(&"p3x_118")).is_false()
-	worlds.retract_pole_camera()
-	assert_bool(worlds.is_pole_camera_out()).is_false()
-	assert_int(worlds.pole_camera_ticks_left).is_equal(0)
 	var fresh := WorldsState.new()
-	assert_bool(fresh.is_pole_camera_out()).is_false()
 	assert_dict(fresh.horizon_records).is_empty()
 	assert_array(WorldsState.validate_dict(worlds.to_dict())).is_empty()
 
@@ -102,11 +91,6 @@ func test_validate_errors() -> void:
 		["horizon_records", {"": true}, "empty world id"],
 		["targets", [], "'targets' is not an object"],
 		["targets", {"abydos": {"iron": "lost"}}, "target abydos/iron"],
-		["pole_camera_world_id", 5, "'pole_camera_world_id' is not a string"],
-		["pole_camera_world_id", "", "not both set"],
-		["pole_camera_ticks_left", 0, "not both set"],
-		["pole_camera_ticks_left", -1, "'pole_camera_ticks_left' is not a whole number"],
-		["pole_camera_ticks_left", 1.5, "'pole_camera_ticks_left' is not a whole number"],
 	]
 	for case: Array in cases:
 		var data := good.duplicate(true)

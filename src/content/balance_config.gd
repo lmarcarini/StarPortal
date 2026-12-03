@@ -145,6 +145,14 @@ const BALANCE_ID: StringName = &"balance"
 ## Speed index the clock drops to while a slow reason is active (event-time.md section 2).
 @export var slow_speed_index: int = 1
 
+@export_group("Drone")
+## Percent chance a Drone flight fails (comes back with part of its readings), indexed by the
+## highest real level it rolls against (ThreatRules.Level: None, Low, Moderate, High;
+## location-record.md section 4, Step 3). Starting values to tune.
+@export var drone_failure_percent: Array[int] = [0, 0, 10, 25]
+## Percent chance a Drone flight loses the Drone, indexed the same way.
+@export var drone_loss_percent: Array[int] = [0, 0, 3, 12]
+
 
 func _init() -> void:
 	id = BALANCE_ID

@@ -1,40 +1,35 @@
 class_name MothFrameRules
 extends RefCounted
-## Pure rules of the MOTH's camcorder stills: each frame is generated from the world scene as it
-## stands now (SceneNow, ScenePhotoRules) and framed for what the drone is doing. Hovering (or
-## recalling) shows the scene from the drone's height; Look around pans it; a Close look fills
-## the frame with its target (nothing, when the target is gone); Sky tilts up to the sky and
-## sun; Ring turns back to the far Ring. Cheap: a few dozen shapes, no texture.
-## Bible: docs/content/m3-beyond-the-ring.md section 2 (MOTH: a 2D scan screen) and section 7
+## Pure rules of the Drone's camcorder stills (M11-04; the MOTH's before): each frame is
+## generated from the world scene as it stands now (SceneNow, ScenePhotoRules) and framed for
+## one of the Drone's photos. WIDE shows the scene from the Drone's height; SKY tilts up to the
+## sky and sun; CLOSE_LOOK fills the frame with its target (nothing, when the target is gone).
+## Cheap: a few dozen shapes, no texture.
+## Bible: docs/content/m3-beyond-the-ring.md section 2 (a 2D scan screen) and section 7;
+## location-record.md section 4 (Steps 2 and 3)
 
-## The frame while no scan runs.
-const HOVER: int = -1
-## How far Look around pans the scenery, as a fraction of the frame.
-const PAN: float = 0.35
+## The Drone's views.
+enum View { WIDE, SKY, CLOSE_LOOK }
+
+## How much higher the horizon sits than in the photo from the ground.
+const HEIGHT: float = 0.06
 
 
-## Returns the frame of [param scene] for [param scan] (a MothRules.Scan, or HOVER), of
-## [param target_id] for a Close look.
+## Returns the frame of [param scene] for [param view], of [param target_id] for a close look.
 static func params_for(
-	scene: WorldScene, scan: int, target_id: StringName = &""
+	scene: WorldScene, view: View = View.WIDE, target_id: StringName = &""
 ) -> HorizonPhotoRules.Params:
 	var params: HorizonPhotoRules.Params = ScenePhotoRules.params_for(scene)
-	params.horizon = minf(params.horizon + 0.06, 0.8)
-	match scan:
-		MothRules.Scan.LOOK_AROUND:
-			for index: int in params.silhouette_x.size():
-				params.silhouette_x[index] = fposmod(params.silhouette_x[index] + PAN, 1.0)
-		MothRules.Scan.CLOSE_LOOK:
+	params.horizon = minf(params.horizon + HEIGHT, 0.8)
+	match view:
+		View.CLOSE_LOOK:
 			_frame_target(params, target_id)
-		MothRules.Scan.SKY:
+		View.SKY:
 			params.horizon = 0.94
 			_keep_only(params, -1)
 			for index: int in params.suns.size():
 				var sun: Vector3 = params.suns[index]
 				params.suns[index] = Vector3(sun.x, 0.45, sun.z * 2.0)
-		MothRules.Scan.RING:
-			_keep_only(params, -1)
-			_add_one(params, HorizonPhotoRules.Silhouette.RING, &"", 0.55)
 	return params
 
 

@@ -32,7 +32,7 @@ func before() -> void:
 	var sill: GateAddress = _player.address(M15Player.PUZZLES[0]["glyphs"])
 	_player.wait_for_charge(sill)
 	_player.dial(sill)
-	_player.extend_pole_camera()
+	_player.fly_drone()
 	_player.close_wormhole()
 
 

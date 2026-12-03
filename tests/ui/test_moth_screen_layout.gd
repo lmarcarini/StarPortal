@@ -1,7 +1,7 @@
-## Tests that the MOTH scan screen fits the minimum window (the 1280 x 600 view area under the
-## top bar at 1280 x 720) in en and pt_BR with the real font: no text is clipped and every
-## character has a glyph, both live (with the targets listed) and at SIGNAL LOST.
-## Bible: docs/content/m3-beyond-the-ring.md section 7 (MOTH scan screen),
+## Tests that the Drone's flight screen (M11-04) fits the minimum window (the 1280 x 600 view
+## area under the top bar at 1280 x 720) in en and pt_BR with the real font: no text is clipped
+## and every character has a glyph, both live and at SIGNAL LOST.
+## Bible: docs/content/m3-beyond-the-ring.md section 7 (the scan screen),
 ## technical-architecture.md#input-accessibility-and-localisation
 extends GdUnitTestSuite
 
@@ -26,6 +26,7 @@ func _build(locale: String) -> void:
 	_real_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale(locale)
 	var game: GameState = ProbeFixture.state()
+	ProbeFixture.set_chances(game, 0, 0)
 	_simulation = ProbeFixture.simulation(game)
 	SimClock.start(_simulation)
 	_holder = Fixture.mount_view()
@@ -34,10 +35,8 @@ func _build(locale: String) -> void:
 	_view.setup(_simulation)
 	ProbeFixture.open(_simulation)
 	SimClock.pause()
-	_simulation.submit(LaunchMothCommand.new())
-	_simulation.submit(MothScanCommand.create(MothRules.Scan.LOOK_AROUND))
-	SimClock.step_ticks(5)
-	_simulation.submit(MothScanCommand.create(MothRules.Scan.CLOSE_LOOK, ProbeFixture.ANCHOR_ID))
+	_simulation.submit(LaunchDroneCommand.new())
+	SimClock.step_ticks(1)
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -97,18 +96,3 @@ func test_the_screen_fits_live_and_lost(
 	await get_tree().process_frame
 	assert_int(_view.get_moth_screen().get_phase()).is_equal(MothScreen.Phase.LOST)
 	_assert_screen_fits(locale)
-
-
-## The longest finished-scan text (STILLWATER's Look around) fits under the frame.
-@warning_ignore("unused_parameter")
-func test_the_longest_scan_text_fits(
-	locale: String, test_parameters: Array = [["en"], ["pt_BR"]]  # gdlint: ignore=unused-argument
-) -> void:
-	await _build(locale)
-	var screen: MothScreen = _view.get_moth_screen()
-	assert_str(screen.get_result_label().text).is_not_empty()
-	screen.get_result_label().text = tr(&"MOTH_LOOK_STILLWATER")
-	await get_tree().process_frame
-	await get_tree().process_frame
-	_assert_screen_fits(locale)
-	assert_float(screen.get_frame().size.y).is_greater(200.0)

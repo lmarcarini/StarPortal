@@ -1,15 +1,14 @@
 class_name ProgressCounters
 extends RefCounted
 ## Whole-number progress counters kept in GameState.flags, counted from domain events as the
-## simulation drains them (M7): locks made, canisters sent, MOTH runs, expeditions sent,
+## simulation drains them (M7): locks made, Drone flights, expeditions sent,
 ## incursion warnings and alien conversations. Research "Shows when" conditions read them
 ## (CountAtLeastCondition). Never touches a Node.
 ## Bible: docs/content/research-and-progression.md sections 6 and 10
 
 ## Counter flag of each counted event.
 const COUNTERS: Dictionary[StringName, StringName] = {
-	&"canister_launched": &"count_canisters_sent",
-	&"moth_launched": &"count_moth_runs",
+	&"drone_launched": &"count_drone_flights",
 	&"team_sent": &"count_expeditions_sent",
 	&"incursion_warning": &"count_incursion_warnings",
 }

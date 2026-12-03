@@ -2,14 +2,14 @@ class_name GameSetup
 extends RefCounted
 ## Builds a runnable Simulation around a new or loaded GameState: regenerates the galaxy from
 ## the state's saved seed and generator version, sets the state's transient balance and
-## galaxy, and adds the systems in the bible's fixed tick order (power, gate, documents,
-## probes, expedition, economy, construction, research, recruitment).
+## galaxy, and adds the systems in the bible's fixed tick order (power, gate, probes,
+## expedition, economy, construction, research, recruitment).
 ## Bible: technical-architecture.md#simulation-clock-and-commands,
 ## technical-architecture.md#save-system, technical-architecture.md#data-model
 
 
 ## Returns a Result whose value is a Simulation over [param state] with
-## [PowerSystem, GateSystem, DocumentSystem, ProbeSystem, ExpeditionSystem, EconomySystem,
+## [PowerSystem, GateSystem, ProbeSystem, ExpeditionSystem, EconomySystem,
 ## ConstructionSystem, ResearchSystem, RecruitmentSystem], after setting [code]state.balance[/code],
 ## [code]state.room_defs[/code], [code]state.research_defs[/code] and
 ## [code]state.galaxy[/code] from [param defs]. Fails,
@@ -78,8 +78,7 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 		MissionOrderSystem.new(),
 		ConversationSystem.new(),
 		RequestSystem.new(),
-		DocumentSystem.new(defs.documents),
-		ProbeSystem.new(),
+		ProbeSystem.new(defs.documents),
 		ExpeditionSystem.new(),
 		EconomySystem.new(defs.balance, defs.rooms),
 		ConstructionSystem.new(),
@@ -102,7 +101,7 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 static func build_new(state: GameState, defs: GameDefs) -> Result:
 	var built: Result = build(state, defs)
 	if built.is_ok:
-		DocumentSystem.deliver_start_documents(state, defs.documents)
+		DocumentDelivery.deliver_start_documents(state, defs.documents)
 		state.factions = FactionsState.starting(defs.factions)
 	return built
 

@@ -18,7 +18,6 @@ var _view: GateStationView = null
 
 func before_test() -> void:
 	_simulation = Fixture.simulation()
-	DialFixture.give_moth_rack(_simulation.state)
 	SimClock.start(_simulation)
 	_holder = Control.new()
 	_holder.size = Vector2(1920, 1080)
@@ -51,20 +50,20 @@ func test_rail_follows_the_wormhole() -> void:
 	assert_bool(_view.get_rail().visible).is_false()
 
 
-func test_camera_key_operates_and_extends() -> void:
+## One DRONE key replaces CAMERA, CANISTER and MOTH (M11-04): it operates the gate and sends
+## the Drone, then shows ACTIVE while it is out.
+func test_drone_key_operates_and_launches() -> void:
 	_lock()
-	_view.get_rail().press(&"camera")
+	assert_array(SendRailRules.KEYS).is_equal([&"drone", &"team", &"hail"])
+	_view.get_rail().press(&"drone")
 	assert_bool(_simulation.state.gate.operating).is_true()
-	assert_bool(_simulation.state.worlds.is_pole_camera_out()).is_true()
-	assert_int(_view.get_rail().get_key(&"camera").get_state()).is_equal(IconKey.KeyState.ACTIVE)
-
-
-func test_moth_key_badge_and_launch() -> void:
-	_lock()
-	var key: IconKey = _view.get_rail().get_key(&"moth")
-	assert_str(key.badge_text).is_equal(str(_simulation.state.probes.rack))
-	_view.get_rail().press(&"moth")
-	assert_bool(_simulation.state.probes.is_moth_out()).is_true()
+	assert_bool(_simulation.state.probes.is_flight_out()).is_true()
+	assert_int(_view.get_rail().get_key(&"drone").get_state()).is_equal(IconKey.KeyState.ACTIVE)
+	_simulation.state.probes.flight = null
+	_view.get_rail().refresh()
+	assert_int(_view.get_rail().get_key(&"drone").get_state()).is_equal(
+		IconKey.KeyState.UNAVAILABLE
+	)
 
 
 func test_team_unavailable_with_reason() -> void:
@@ -85,7 +84,7 @@ func test_incoming_shows_only_hail() -> void:
 
 func test_stand_by() -> void:
 	_lock()
-	_view.get_rail().press(&"camera")
+	_view.get_rail().press(&"drone")
 	_view.get_rail().stand_by()
 	assert_bool(_simulation.state.gate.operating).is_false()
 	assert_int(_simulation.state.gate.mode).is_equal(GateState.RingMode.LOCKED)

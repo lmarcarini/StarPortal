@@ -6,8 +6,8 @@ extends RefCounted
 ## on every call with no command waiting: with the Ring idle and no address picked it picks one (a
 ## console's Address Book entry the bank can power sometimes, a real world's true address now and
 ## then, a missing team's world first, otherwise a random well-formed one whose seal 1 the bank can
-## reach) and dials it once charged (one it can never charge is dropped). On a lock it extends the
-## pole camera for a record not taken, works the probes (SoakProbes) and expeditions
+## reach) and dials it once charged (one it can never charge is dropped). On a lock it works the
+## Drone (SoakProbes, which takes a world's first photo, M11-04) and expeditions
 ## (SoakExpeditions, which send Archaeological teams to copy far logs, M9-04), then closes the
 ## wormhole. Once the bank charges it builds a
 ## corridor off the Level 1 spine and a Research Lab, lowers the bank's charge rate by just enough
@@ -81,8 +81,6 @@ var targets: Array[StringName] = []
 var dials: int = 0
 ## Wormholes the bot closed.
 var closes: int = 0
-## Times the bot extended the pole camera.
-var cameras_extended: int = 0
 ## Capacitor Bank builds the bot started.
 var installs: int = 0
 ## Charge rates the bot set.
@@ -180,21 +178,15 @@ func _work_ring(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 		dials += 1
 
 
-## On an open wormhole: operates or stands by (SoakGateOps); extends the camera for a new record,
-## works probes and expeditions, else closes after CLOSE_AFTER_TICKS.
+## On an open wormhole: operates or stands by (SoakGateOps); works the Drone (a new world's first
+## photo first) and expeditions, else closes after CLOSE_AFTER_TICKS.
 func _work_wormhole(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 	SoakGateOps.work(simulation, rng)
 	var state: GameState = simulation.state
 	var gate: GateState = state.gate
-	var worlds: WorldsState = state.worlds
-	if worlds.is_pole_camera_out():
+	if SoakProbes.work(simulation) or expeditions.work(simulation):
 		return
-	if not worlds.is_horizon_record_taken(gate.connected_world_id):
-		simulation.submit(ExtendPoleCameraCommand.new())
-		cameras_extended += 1
-	elif SoakProbes.work(simulation) or expeditions.work(simulation):
-		return
-	elif state.clock.tick - gate.lock_started_tick >= CLOSE_AFTER_TICKS:
+	if state.clock.tick - gate.lock_started_tick >= CLOSE_AFTER_TICKS:
 		if state.conversations.active == null:
 			simulation.submit(CloseWormholeCommand.new())
 			closes += 1

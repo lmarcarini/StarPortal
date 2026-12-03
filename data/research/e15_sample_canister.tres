@@ -4,15 +4,16 @@
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
 [ext_resource type="Script" path="res://src/content/story/conditions/count_at_least_condition.gd" id="3"]
 
-; docs/content/research-and-progression.md section 10 (E15).
+; docs/content/research-and-progression.md section 10 (E15); location-record.md section 4, Step 3:
+; the Drone's Sampler arm (M11-04). The id stays for saves.
 
 [sub_resource type="Resource" id="fx0"]
 script = ExtResource("2")
-flag = &"specimen_canister"
+flag = &"drone_sampler"
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("3")
-counter = &"count_canisters_sent"
+counter = &"count_drone_flights"
 amount = 1
 
 [resource]

@@ -10,16 +10,14 @@ const BLAST_DOOR: StringName = &"plan_blast_door"
 const DOOR_ID: StringName = &"blast_door"
 ## E14: a stopped wave costs no charge.
 const SHUTTER_MK2: StringName = &"shutter_mk2"
-## E17: the MOTH relays a hail.
+## E17: the Drone's relay passes a hail on to a team away.
 const MOTH_RELAY: StringName = &"moth_relay"
 ## E19: teams can stay up to twice as long.
 const FIELD_CAMP: StringName = &"field_camp"
 ## S01: the charge gauge marks what a dial needs.
 const GATE_CALIBRATION: StringName = &"gate_calibration"
-## S02: the pole camera brings a world picture and its sky.
+## S02: the world thumbnail shows the picture and its sky.
 const HORIZON_PHOTOGRAPHY: StringName = &"horizon_photography"
-## S03: a world's hazards are known on lock.
-const ATMOSPHERIC_SAMPLING: StringName = &"atmospheric_sampling"
 ## S04: the alien panel marks glyphs seen in the clipped document.
 const GLYPH_FREQUENCY: StringName = &"glyph_frequency"
 ## S06: incoming wormholes show their origin; warnings show their objective.

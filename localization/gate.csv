@@ -75,6 +75,9 @@ MOTH_BATTERY_LEFT,{minutes} min left,{minutes} min restantes
 MOTH_RECALL_NEEDS,Recall needs {minutes} min,Chamar de volta exige {minutes} min
 MOTH_RECALL,RECALL,CHAMAR DE VOLTA
 MOTH_CLOSE,Close,Fechar
+DRONE_IN_FLIGHT,DRONE IN FLIGHT,DRONE EM VOO
+DRONE_LANDING_IN,Landing in {minutes} min,Pousa em {minutes} min
+DRONE_LOST_HAZARD,"The Drone did not come back. Cause unknown; the photo came through.","O drone não voltou. Causa desconhecida; a foto chegou."
 MOTH_SIGNAL_LOST,SIGNAL LOST,SINAL PERDIDO
 MOTH_LOST_SHOT_DOWN,The drone was brought down. Its finished scans are kept.,O drone foi derrubado. As varreduras concluídas foram mantidas.
 MOTH_LOST_BATTERY,The battery ran out. Its finished scans are kept.,A bateria acabou. As varreduras concluídas foram mantidas.
@@ -465,13 +468,23 @@ INSTALLATION_COLD_STORE_EFFECT,Specimens no longer spoil.,Os espécimes não est
 INSTALLATION_SENTRY_EFFECT,"Fires on intruders in its room while the room is on: 3 a tick, health 15.","Atira em intrusos na sala enquanto ela está ligada: 3 por turno, vida 15."
 INSTALLATION_PLATING_NAME,Door plating,Blindagem de porta
 INSTALLATION_PLATING_EFFECT,The door takes twice as long to breach.,A porta leva o dobro do tempo para ser arrombada.
-INSTALLATION_MOTH_RACK_NAME,MOTH rack,Suporte de MOTH
-INSTALLATION_MOTH_RACK_EFFECT,Holds 2 MOTHs; each is built to order.,Guarda 2 MOTHs; cada um é construído sob encomenda.
+INSTALLATION_MOTH_RACK_NAME,Drone bay,Baia do drone
+INSTALLATION_MOTH_RACK_EFFECT,Holds the Survey Drone; a lost one is rebuilt in the Workshop.,Guarda o drone de reconhecimento; um drone perdido é reconstruído na Oficina.
 GATE_MOTH_ORDER,"Order MOTH · {count}/2","Encomendar MOTH · {count}/2"
-GATE_ERR_NO_RACK,Needs the MOTH rack,Requer o suporte de MOTH
-GATE_ERR_RACK_FULL,The rack is full,O suporte está cheio
+GATE_ERR_NO_BAY,Needs the Drone bay,Requer a baia do drone
+GATE_ERR_BAY_FULL,The Drone is not lost,O drone não está perdido
+GATE_ERR_BAY_EMPTY,The Drone was lost: rebuild it,O drone foi perdido: reconstrua-o
+GATE_ERR_DRONE_BUSY,The Drone is out,O drone está fora
 GATE_ERR_INSUFFICIENT_FUNDS,Not enough money,Dinheiro insuficiente
 GATE_ERR_TEAM_COMING,T-1 is already coming through. Keep the wormhole open.,A T-1 já está atravessando. Mantenha o buraco de minhoca aberto.
 GATE_ERR_CONVERSATION_RUNNING,Finish the conversation first.,Termine a conversa primeiro.
 GATE_ERR_NO_TEAM_THERE,The team is on another world: dial theirs to hail them.,A equipe está em outro mundo: disque o dela para chamá-la.
 GATE_WORMHOLE_MOTH_NO_RACK,No MOTH rack: research Survey drones and install it.,Sem suporte de MOTH: pesquise Drones de reconhecimento e instale.
+INSTALLATION_DRONE_SENSOR_NAME,Drone: atmospheric sensor,Drone: sensor atmosférico
+INSTALLATION_DRONE_SENSOR_EFFECT,"Every flight measures air, temperature, radiation and gravity.","Cada voo mede ar, temperatura, radiação e gravidade."
+INSTALLATION_DRONE_SAMPLER_NAME,Drone: sampler arm,Drone: braço coletor
+INSTALLATION_DRONE_SAMPLER_EFFECT,Every flight measures the biohazard and brings back a sample.,Cada voo mede o risco biológico e traz uma amostra.
+INSTALLATION_DRONE_LONG_RANGE_NAME,Drone: long-range flight,Drone: voo de longo alcance
+INSTALLATION_DRONE_LONG_RANGE_EFFECT,"Every flight circles the Ring site: landmarks, water, animals, close looks.","Cada voo circula o local do Anel: marcos, água, animais, vistas de perto."
+INSTALLATION_DRONE_SPECTROMETER_NAME,Drone: field spectrometer,Drone: espectrômetro de campo
+INSTALLATION_DRONE_SPECTROMETER_EFFECT,Every flight reads energy signatures: odd works and anomalies measured.,Cada voo lê assinaturas de energia: obras estranhas e anomalias medidas.

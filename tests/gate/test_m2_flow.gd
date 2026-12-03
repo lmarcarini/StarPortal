@@ -1,7 +1,7 @@
 ## M2 end to end on the M2.5 lean start, headless, over the real data/ content: a new game opens on
 ## the Gate Room, whose "BUILD BANK" button switches to the Base tab with the bank's
 ## ghost on the nearest valid spot to the Gate Room, and one click builds it. The bank completes
-## after 1 hour and takes the spare 25 MW; SILL then charges and locks, and the pole camera brings
+## after 1 hour and takes the spare 25 MW; SILL then charges and locks, and the Drone brings
 ## its documents. The player paints a corridor and builds a Research Lab against it on Level 1 (it
 ## completes on, taking its 5 MW from charging: "Research Lab on: charging lowered to 20 MW",
 ## m25-lean-start.md section 3), is granted Excavation survey through
@@ -62,7 +62,7 @@ func test_new_game_to_month_end() -> void:
 	player.simulation.event_posted.connect(_on_event)
 	await _build_bank_from_gate_room(player)
 	_assert_bank_completes(player)
-	_lock_sill_and_send_camera(player)
+	_lock_sill_and_fly_drone(player)
 	_build_lab_with_corridor(player)
 	_dig_level_2(player)
 	_assert_daily_settlement(player)
@@ -118,8 +118,8 @@ func _assert_bank_completes(player: M15Player) -> void:
 	assert_float(PowerRules.spare_mw(player.state())).is_equal(0.0)
 
 
-## SILL charges (about 14.7 hours at 25 MW), locks, and the pole camera brings its documents.
-func _lock_sill_and_send_camera(player: M15Player) -> void:
+## SILL charges (about 14.7 hours at 25 MW), locks, and the Drone brings its documents.
+func _lock_sill_and_fly_drone(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	var started: int = player.state().clock.tick
 	assert_bool(player.wait_for_charge(sill)).is_true()
@@ -130,7 +130,7 @@ func _lock_sill_and_send_camera(player: M15Player) -> void:
 	var delivers: Array = M15Player.PUZZLES[0]["delivers"]
 	var expected: Array[StringName] = []
 	expected.assign(delivers)
-	assert_array(player.extend_pole_camera()).contains_exactly_in_any_order(expected)
+	assert_array(player.fly_drone()).contains_exactly_in_any_order(expected)
 	assert_bool(player.close_wormhole()).is_true()
 
 

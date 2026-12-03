@@ -1,8 +1,8 @@
 extends RefCounted
-## Test fixture for the probes: the dial fixture's galaxy with eight more procedural worlds
-## (so a console's older log has entries), the open world given hand-set facts (threat and
-## targets), and a simulation with the power, gate and probe systems.
-## Bible: docs/content/m3-beyond-the-ring.md section 2 (Probes)
+## Test fixture for the Drone (M11-04): the dial fixture's galaxy with eight more procedural
+## worlds, the open world given hand-set facts (threat and targets), modules fitted on demand,
+## the flight's chances set by hand, and a simulation with the power, gate and probe systems.
+## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 
 const DialFixture := preload("res://tests/gate/dial_fixture.gd")
 
@@ -60,6 +60,23 @@ static func facts() -> WorldFacts:
 	anchor.marks_document_id = MARKS_DOCUMENT_ID
 	world_facts.targets = [anchor, WorldTarget.create(FOOTPRINTS_ID, &"TARGET_FOOTPRINTS", false)]
 	return world_facts
+
+
+## Fits Drone [param module] in the Gate Room of [param game], built.
+static func fit(game: GameState, module: DroneRules.Module) -> void:
+	for room: RoomState in game.base.rooms:
+		if room.def_id == StartingBase.GATE_ROOM_DEF:
+			var item := InstallationState.new()
+			item.def = DroneRules.MODULE_DEFS[module]
+			room.installations.append(item)
+			return
+
+
+## Sets the failure and loss chances of every level of [param game]'s balance to
+## [param failure] and [param loss] percent.
+static func set_chances(game: GameState, failure: int, loss: int) -> void:
+	game.balance.drone_failure_percent = [failure, failure, failure, failure]
+	game.balance.drone_loss_percent = [loss, loss, loss, loss]
 
 
 ## Returns a Simulation over [param game] with the power, gate and probe systems.

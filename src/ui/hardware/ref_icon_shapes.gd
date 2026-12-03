@@ -36,6 +36,7 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"camera": camera,
 		&"canister": canister,
 		&"moth": moth,
+		&"drone": moth,
 		&"team": team,
 		&"hail": hail,
 		&"specimen": specimen,

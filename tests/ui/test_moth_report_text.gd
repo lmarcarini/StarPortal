@@ -2,7 +2,7 @@
 ## each M1.5 world's Look around and every target's Close look resolve in en and pt_BR (the fit is
 ## tested in test_moth_screen_layout and test_archive_worlds); procedural texts are stable;
 ## STILLWATER's Look around carries the line that marks the circled Chair as its own mark; the
-## finished-scan text follows the last scan and the report lines show only known facts.
+## report lines show only known facts.
 ## Bible: docs/content/m3-beyond-the-ring.md sections 2 and 3
 extends GdUnitTestSuite
 
@@ -91,16 +91,8 @@ func test_procedural_texts_are_stable() -> void:
 	)
 
 
-func test_finished_text_follows_the_last_scan_and_report_lines_only_known_facts() -> void:
+func test_report_lines_only_known_facts() -> void:
 	TranslationServer.set_locale("en")
 	var facts: WorldFacts = _facts(&"world_stillwater")
-	var run := MothRun.create(&"world_stillwater")
-	assert_str(MothReportText.finished_text(run, facts)).is_empty()
-	run.done.append(MothRun.scan_key(MothRules.Scan.LOOK_AROUND))
-	assert_str(MothReportText.finished_text(run, facts)).contains(CHAIR_LINE)
-	run.done.append(MothRun.scan_key(MothRules.Scan.CLOSE_LOOK, &"iron_object"))
-	assert_str(MothReportText.finished_text(run, facts)).is_equal(
-		tr(&"MOTH_CLOSE_STILLWATER_IRON_OBJECT")
-	)
 	var report := WorldReport.new()
 	assert_str(MothReportText.report_lines(facts, report)).is_empty()

@@ -1,8 +1,9 @@
 ## Tests for the Archive's Worlds section and the World Report: after SILL is locked, its horizon
-## record taken, Worlds lists SILL as LOCKED; its report shows the threat as
-## a range with its confidence and source, the pole camera's readings as values, the rest
-## unknown, and a disabled Plan expedition slot; it refreshes while paused; mouse and gamepad
-## reach it; it fits the minimum window in en and pt_BR with no clipped text or missing glyph.
+## record taken by the Drone, Worlds lists SILL as PROBED; its report shows the threat as
+## a range with its confidence and source, what the Drone's photo shows Estimated, what only
+## its modules measure (temperature, biohazard) unknown, and Plan expedition ready (the flight
+## probed it); it refreshes while paused; mouse and gamepad reach it; it fits the minimum window
+## in en and pt_BR with no clipped text or missing glyph.
 ## Bible: docs/content/m3-beyond-the-ring.md section 2 (World Report fields), section 7
 ## (World Report sketch; gamepad)
 extends GdUnitTestSuite
@@ -31,7 +32,7 @@ func before() -> void:
 	var sill: GateAddress = _player.address(M15Player.PUZZLES[0]["glyphs"])
 	_player.wait_for_charge(sill)
 	_player.dial(sill)
-	_player.extend_pole_camera()
+	_player.fly_drone()
 	_player.close_wormhole()
 
 
@@ -71,7 +72,7 @@ func test_worlds_lists_the_locked_world() -> void:
 	assert_str(sections.tr(sections.get_tab_title(1))).is_equal("Worlds")
 	assert_bool(_worlds().get_world_ids().has(SILL)).is_true()
 	var row: Button = _worlds().get_rows()[_worlds().get_world_ids().find(SILL)]
-	assert_str(row.text).is_equal("SILL  ·  LOCKED")
+	assert_str(row.text).is_equal("SILL  ·  PROBED")
 	assert_str(_report().get_world_id()).is_empty()
 
 
@@ -89,18 +90,15 @@ func test_report_shows_facts_through_the_rules() -> void:
 	var date: Dictionary = TimeMath.date_of(report.entry_of(WorldReport.Fact.THREAT).tick)
 	var month: String = tr(StringName("COMMAND_MONTH_%d" % date["month"]))
 	assert_str(_report().get_note_text(WorldReport.Fact.THREAT)).is_equal(
-		"confidence poor (pole camera %d %s)" % [date["day"], month]
+		"confidence poor (Drone %d %s)" % [date["day"], month]
 	)
-	assert_str(_report().get_value_text(WorldReport.Fact.TEMPERATURE)).is_equal(
-		"%d °C" % facts.temperature_c
-	)
-	assert_str(_report().get_note_text(WorldReport.Fact.ATMOSPHERE)).starts_with("confidence fair")
-	for fact: WorldReport.Fact in [WorldReport.Fact.BIOHAZARD, WorldReport.Fact.LIFE]:
+	assert_str(_report().get_note_text(WorldReport.Fact.ATMOSPHERE)).starts_with("confidence poor")
+	for fact: WorldReport.Fact in [WorldReport.Fact.BIOHAZARD, WorldReport.Fact.TEMPERATURE]:
 		assert_str(_report().get_value_text(fact)).is_equal("unknown")
 		assert_str(_report().get_note_text(fact)).is_empty()
 	var plan: Button = _report().get_plan_button()
 	assert_bool(plan.is_visible_in_tree()).is_true()
-	assert_bool(plan.disabled).is_true()
+	assert_bool(plan.disabled).is_false()
 
 
 ## A world's state and a fact rising while paused show without reopening the Archive.

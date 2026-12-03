@@ -3,7 +3,7 @@ extends RefCounted
 ## What the M9 purposes other than the Scientific survey and the Salvage of a target bring back
 ## (docs/content/m9-expeditions-first.md section 4), applied by ExpeditionReturns:
 ## - Military: the threat raised to GOOD with its reasons, every object on the world marked
-##   recoverable (as a MOTH Close look, with its marks document), and the world counted as Probed
+##   recoverable (as a Drone close look, with its marks document), and the world counted as Probed
 ##   so later trips are not blind.
 ## - Salvage with no target: the team searches; objects are marked recoverable, nothing comes home.
 ## - Archaeological: the far Ring's log copied (copy_far_log, once per world), and on ruins a 30%
@@ -91,13 +91,11 @@ static func copy_far_log(state: GameState, world_id: StringName) -> int:
 	return added
 
 
-## Records the address a trip to ruins found: the next nearest world after those the far log and
-## its older log list. True when one was added.
+## Records the address a trip to ruins found: the next nearest world after those the far log
+## lists (the MOTH's Ring scan of an older log went with M11-04). True when one was added.
 static func find_address(state: GameState, world_id: StringName) -> bool:
 	var galaxy: GalaxyCatalogue = state.galaxy
-	var known: int = (
-		ConsoleLog.entry_count(world_id) + MothRules.older_log_worlds(world_id, galaxy).size()
-	)
+	var known: int = ConsoleLog.entry_count(world_id)
 	var nearest: Array[StringName] = ConsoleLog.nearest_worlds(world_id, galaxy, known + 1)
 	if nearest.size() <= known:
 		return false

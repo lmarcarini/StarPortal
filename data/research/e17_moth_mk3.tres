@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
 
-; docs/content/research-and-progression.md section 10 (E17).
+; docs/content/research-and-progression.md section 10 (E17); location-record.md section 4, Step 3:
+; the Drone's Relay (M11-04), behaviour unchanged. The id stays for saves.
 
 [sub_resource type="Resource" id="fx0"]
 script = ExtResource("2")
