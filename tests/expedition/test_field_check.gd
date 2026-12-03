@@ -1,18 +1,22 @@
-## Tests for FieldCheck and FieldEvents: the check formula, its clamps and difficulty
-## modifiers, a simulated success rate, the roller and its backups (+5% each, M10-07), and the
-## pool of 8 events with texts.
-## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model); m10-many-teams.md section 4
+## Tests for FieldCheck and FieldEvents: the check formula, its clamps, the difficulty (base
+## plus the category's real level), a simulated success rate, the roller and its backups (+5%
+## each, M10-07), and the pool of 19 events by threat category with texts.
+## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model); m10-many-teams.md section 4;
+## location-record.md section 3
 extends GdUnitTestSuite
 
 const TABLE: String = "res://localization/gate.csv"
 
 
-func _facts(threat: WorldDef.Threat, biome: WorldDef.Biome = WorldDef.Biome.FOREST) -> WorldFacts:
+## A calm world: every check category at None.
+func _calm() -> WorldFacts:
 	var facts := WorldFacts.new()
-	facts.threat = threat
-	facts.biome = biome
 	facts.atmosphere = WorldDef.Atmosphere.BREATHABLE
 	facts.temperature_c = 15
+	facts.temperature_coldest_c = 5
+	facts.temperature_hottest_c = 25
+	facts.gravity_percent = 100
+	facts.terrain = WorldDef.Terrain.FLAT
 	return facts
 
 
@@ -33,19 +37,35 @@ func test_chance_formula_and_clamps() -> void:
 	assert_int(FieldCheck.chance(1, 4)).is_equal(10)
 
 
-func test_difficulty_modifiers() -> void:
-	var def: FieldEventDef = FieldEvents.find(&"loose_scree")
-	assert_int(FieldCheck.difficulty(def, _facts(WorldDef.Threat.LOW))).is_equal(2)
-	assert_int(FieldCheck.difficulty(def, _facts(WorldDef.Threat.MED))).is_equal(3)
-	assert_int(FieldCheck.difficulty(def, _facts(WorldDef.Threat.HIGH))).is_equal(4)
-	var airless: WorldFacts = _facts(WorldDef.Threat.HIGH)
-	airless.atmosphere = WorldDef.Atmosphere.NONE
-	assert_int(FieldCheck.difficulty(def, airless)).is_equal(5)
-	var cold: WorldFacts = _facts(WorldDef.Threat.LOW)
-	cold.temperature_c = -21
-	assert_int(FieldCheck.difficulty(def, cold)).is_equal(3)
-	cold.temperature_c = -20
-	assert_int(FieldCheck.difficulty(def, cold)).is_equal(2)
+## Difficulty is the base plus the category's real level (None 0 .. High 3).
+func test_difficulty_is_base_plus_category_level() -> void:
+	var scree: FieldEventDef = FieldEvents.find(&"loose_scree")
+	var facts: WorldFacts = _calm()
+	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(1)
+	facts.terrain = WorldDef.Terrain.BROKEN
+	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(2)
+	facts.terrain = WorldDef.Terrain.MOUNTAINOUS
+	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(3)
+	facts.radiation = WorldDef.Radiation.HIGH
+	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(4)
+	var stalkers: FieldEventDef = FieldEvents.find(&"stalkers")
+	assert_int(FieldCheck.difficulty(stalkers, facts)).is_equal(3)
+	facts.animals = WorldDef.Animals.LARGE
+	assert_int(FieldCheck.difficulty(stalkers, facts)).is_equal(5)
+
+
+## Each category's lead profession rolls its events.
+func test_lead_professions() -> void:
+	var c := ThreatRules.Category
+	assert_str(FieldEventDef.lead_role(c.ENVIRONMENTAL)).is_equal(StartingStaff.ENGINEER)
+	assert_str(FieldEventDef.lead_role(c.TECHNOLOGICAL)).is_equal(StartingStaff.ENGINEER)
+	assert_str(FieldEventDef.lead_role(c.BIOLOGICAL)).is_equal(StartingStaff.MEDIC)
+	assert_str(FieldEventDef.lead_role(c.HOSTILE)).is_equal(StartingStaff.SOLDIER)
+	assert_str(FieldEventDef.lead_role(c.ANOMALOUS)).is_equal(StartingStaff.SCIENTIST)
+	assert_str(FieldEventDef.lead_role(c.INHABITANTS)).is_equal(StartingStaff.ANALYST)
+	assert_int(FieldEventDef.LEAD_ROLES.size()).is_equal(c.size())
+	for def: FieldEventDef in FieldEvents.all():
+		assert_str(def.role).is_equal(FieldEventDef.lead_role(def.category))
 
 
 ## 20000 seeded rolls land within 1.5 points of the formula's chance.
@@ -96,29 +116,73 @@ func test_backups_are_the_others_of_the_role_but_the_seriously_hurt() -> void:
 	assert_int(FieldCheck.backups(members, StartingStaff.MEDIC, members[3])).is_equal(0)
 
 
-func test_eight_events_with_valid_rules() -> void:
+func test_pool_of_events_with_valid_rules() -> void:
 	var events: Array[FieldEventDef] = FieldEvents.all()
-	assert_int(events.size()).is_equal(8)
+	assert_int(events.size()).is_equal(19)
+	var per_category: Dictionary[int, int] = {}
 	for def: FieldEventDef in events:
-		assert_int(def.difficulty).is_between(1, 4)
+		assert_int(def.difficulty).is_between(
+			FieldEventDef.MIN_DIFFICULTY, FieldEventDef.MAX_DIFFICULTY
+		)
+		assert_bool(def.purposes.is_empty()).is_true()
 		if def.setback == FieldEventDef.Setback.SERIOUS:
-			assert_int(def.difficulty).override_failure_message(def.id).is_equal(4)
-	assert_bool(events.any(func(d: FieldEventDef) -> bool: return d.setback == 3)).is_true()
+			assert_int(def.difficulty).override_failure_message(def.id).is_equal(3)
+		per_category[def.category] = per_category.get(def.category, 0) + 1
+	for category: int in [0, 1, 2, 3, 4]:
+		assert_int(per_category.get(category, 0)).is_greater_equal(3)
+	assert_bool(per_category.has(ThreatRules.Category.INHABITANTS)).is_false()
+	assert_bool(events.any(func(d: FieldEventDef) -> bool: return d.is_mild())).is_true()
 
 
-func test_pool_never_empty_and_filters() -> void:
+## Every need is a real reason of the event's category somewhere: a reason key ThreatReasons
+## can give (has a translation).
+func test_needs_are_threat_reasons() -> void:
+	for def: FieldEventDef in FieldEvents.all():
+		for need: StringName in def.needs:
+			assert_str(String(need)).starts_with("THREAT_REASON_")
+			assert_str(TranslationServer.translate(need)).is_not_equal(String(need))
+
+
+## A calm world gets only mild events; a world with a category gets that category's fitting
+## events; a need missing on the world keeps its event out.
+func test_pool_follows_the_world_categories() -> void:
+	var calm: WorldFacts = _calm()
 	for objective: int in ExpeditionState.Purpose.values().slice(1):
-		for biome: int in WorldDef.Biome.values():
-			for threat: int in [WorldDef.Threat.LOW, WorldDef.Threat.MED, WorldDef.Threat.HIGH]:
-				var facts: WorldFacts = _facts(threat, biome)
-				assert_bool(FieldEvents.pool(objective, facts).is_empty()).is_false()
-	var low_ice: Array[FieldEventDef] = FieldEvents.pool(
-		ExpeditionState.Purpose.SCIENTIFIC, _facts(WorldDef.Threat.LOW, WorldDef.Biome.ICE)
+		var pool: Array[FieldEventDef] = FieldEvents.pool(objective, calm)
+		assert_bool(pool.is_empty()).is_false()
+		assert_bool(pool.all(func(d: FieldEventDef) -> bool: return d.is_mild())).is_true()
+	var cold: WorldFacts = _calm()
+	cold.temperature_c = -30
+	var ids: Array = FieldEvents.pool(0, cold).map(
+		func(d: FieldEventDef) -> StringName: return d.id
 	)
-	var ids: Array = low_ice.map(func(d: FieldEventDef) -> StringName: return d.id)
-	assert_array(ids).contains_exactly(
-		[&"dust_front", &"loose_scree", &"thin_ice", &"false_bearings"]
-	)
+	assert_array(ids).contains_exactly_in_any_order([&"rough_going", &"whiteout", &"thin_ice"])
+	cold.anomaly = WorldDef.Anomaly.FAINT
+	ids = FieldEvents.pool(0, cold).map(func(d: FieldEventDef) -> StringName: return d.id)
+	assert_array(ids).contains([&"false_bearings", &"signal_ghost"])
+	assert_array(ids).not_contains([&"time_slip"])
+
+
+## The draw is seeded, never empty, and favours the higher category.
+func test_draw_weights_categories_by_level() -> void:
+	var facts: WorldFacts = _calm()
+	facts.anomaly = WorldDef.Anomaly.FAINT
+	facts.animals = WorldDef.Animals.LARGE
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 634
+	var counts: Dictionary[int, int] = {}
+	for index: int in 3000:
+		var def: FieldEventDef = FieldEvents.draw(0, facts, rng)
+		counts[def.category] = counts.get(def.category, 0) + 1
+	assert_int(counts.size()).is_equal(2)
+	var hostile: int = counts[ThreatRules.Category.HOSTILE]
+	assert_float(hostile / 3000.0).is_between(0.62, 0.71)
+	var first := RandomNumberGenerator.new()
+	first.seed = 9
+	var second := RandomNumberGenerator.new()
+	second.seed = 9
+	for index: int in 20:
+		assert_object(FieldEvents.draw(0, facts, first)).is_same(FieldEvents.draw(0, facts, second))
 
 
 func test_every_event_has_texts_in_en_and_pt_br() -> void:

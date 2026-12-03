@@ -168,10 +168,12 @@ func _play_puzzle(player: M15Player, index: int, target: GateAddress) -> void:
 
 
 ## Sends an Archaeological team to [param world_id]: its far log lists 2 to 4 addresses and,
-## once the team is home, every one is a new far-log entry in the book.
+## once the team is home, every one is a new far-log entry in the book. Field days pass without
+## incident (_quiet_field_days), so the flow does not depend on a field check's roll.
 func _assert_far_log(player: M15Player, world_id: StringName) -> void:
 	var listed: Array[String] = ConsoleLog.listed_keys(player.state(), world_id)
 	assert_int(listed.size()).override_failure_message(world_id).is_between(2, 4)
+	_quiet_field_days(player)
 	var added: Array[AddressEntry] = player.send_archaeologists()
 	assert_bool(player.state().worlds.is_log_copied(world_id)).is_true()
 	for key: String in listed:
@@ -182,6 +184,17 @@ func _assert_far_log(player: M15Player, world_id: StringName) -> void:
 	for entry: AddressEntry in far:
 		assert_str(String(entry.world_id)).is_empty()
 	assert_int(far.size()).is_equal(listed.size())
+
+
+## The game's own ExpeditionSystem passes every field day without incident: a wasted day fails
+## an Archaeological trip, and the roll is not what this flow tests.
+func _quiet_field_days(player: M15Player) -> void:
+	for system: SimSystem in player.simulation._systems:
+		if system is ExpeditionSystem:
+			(system as ExpeditionSystem).resolve_day = (func(
+				_s: GameState, _d: int, _r: RandomNumberGenerator
+			) -> String:
+				return ExpeditionState.DAY_OK)
 
 
 ## Dials, in book order, the far-log addresses the bank can power until one locks: each true

@@ -1,13 +1,15 @@
 class_name FieldCheck
 extends RefCounted
 ## Pure rules of a field event's check (docs/content/m3-beyond-the-ring.md section 4, Risk
-## model): the team's best person in the event's role rolls
-## Success = 50% + 15% x (skill - difficulty), between 10% and 95%, where difficulty is the
-## event's own, +1 on MED worlds, +2 on HIGH, +1 if airless or below -20 °C (true facts).
+## model; location-record.md section 3): the best person of the event category's lead
+## profession rolls Success = 50% + 15% x (skill - difficulty), between 10% and 95%, where
+## difficulty is the event's base plus the location's real level in its category (None 0 to
+## High 3; cold and thin air count in the Environmental level).
 ## A seriously injured person counts as skill 1; with no one of the role on the team, the
 ## check is rolled at skill 0. Each other member of the role (a backup, not seriously injured)
 ## adds BACKUP_PERCENT before the bounds (M10-07).
-## Bible: docs/content/m3-beyond-the-ring.md section 4; m10-many-teams.md section 4
+## Bible: docs/content/m3-beyond-the-ring.md section 4; m10-many-teams.md section 4;
+## location-record.md section 3
 
 ## Chance at skill equal to difficulty, and per point of difference, in percent.
 const BASE_PERCENT: int = 50
@@ -17,11 +19,6 @@ const BACKUP_PERCENT: int = 5
 ## Bounds of the chance, in percent.
 const MIN_PERCENT: int = 10
 const MAX_PERCENT: int = 95
-## Difficulty added by the world's true threat, indexed by WorldDef.Threat (UNKNOWN, LOW, MED,
-## HIGH).
-const THREAT_MODIFIER: Array[int] = [0, 0, 1, 2]
-## Difficulty added on an airless or very cold world (SurvivalRules.is_harsh).
-const HARSH_MODIFIER: int = 1
 
 
 ## The success chance in percent at [param skill] against [param difficulty], with
@@ -32,13 +29,10 @@ static func chance(skill: int, difficulty: int, backups: int = 0) -> int:
 	return clampi(percent, MIN_PERCENT, MAX_PERCENT)
 
 
-## [param def]'s difficulty on a world of [param facts], with the section 4 modifiers.
+## [param def]'s difficulty on a world of [param facts]: its base plus the world's real level in
+## its category (ThreatRules.Level: None 0, Low 1, Moderate 2, High 3).
 static func difficulty(def: FieldEventDef, facts: WorldFacts) -> int:
-	var result: int = def.difficulty
-	result += THREAT_MODIFIER[clampi(facts.threat, 0, THREAT_MODIFIER.size() - 1)]
-	if SurvivalRules.is_harsh(facts):
-		result += HARSH_MODIFIER
-	return result
+	return def.difficulty + ThreatRules.level_of(facts, def.category)
 
 
 ## The member of [param members] of [param role] with the best check skill (the first on a

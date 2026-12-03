@@ -1,17 +1,19 @@
 class_name ExpeditionFieldDay
 extends RefCounted
 ## One field day of the team away (docs/content/m3-beyond-the-ring.md section 4, Risk model):
-## one field event, drawn from FieldEvents by purpose, biome and true threat, resolves at the
-## check-in that ends its day (for the last day, the return). The team's best person in the
-## event's role rolls (FieldCheck), the others of the role backing it up (+5% each, M10-07);
+## one field event, drawn from FieldEvents by the world's real threat categories, resolves at the
+## check-in that ends its day (for the last day, the return). The team's best person of the
+## category's lead profession rolls (FieldCheck), the others of it backing up (+5% each, M10-07);
 ## on a Military trip soldier checks are 1 easier (M9). Success
 ## gives the event's finding or nothing bad; failure its setback: a wasted day, a light or
 ## serious injury to the roller (a medic on the team turns a serious one into a light one; on a
 ## Contact mission every injury is one step lighter again, a light one becoming a lost day), or a
 ## missed check-in. Posts
 ## field_event_resolved(world id, event id, outcome, roller name) with outcome "finding" or a
-## setback name (FieldEventDef.SETBACK_NAMES). Call only from SimSystem.tick().
-## Bible: docs/content/m3-beyond-the-ring.md section 4
+## setback name (FieldEventDef.SETBACK_NAMES). Passed or failed, the event confirms its category
+## in the world's report with the event's reason (WorldProgress.confirm_category). Call only from
+## SimSystem.tick().
+## Bible: docs/content/m3-beyond-the-ring.md section 4; location-record.md sections 3 and 4
 
 ## Event posted for each field event resolved.
 const EVENT: StringName = &"field_event_resolved"
@@ -35,13 +37,17 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var roller: PersonState = FieldCheck.roller(members, def.role)
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
 	var backups: int = FieldCheck.backups(members, def.role, roller)
-	var percent: int = FieldCheck.chance(skill, difficulty(plan, def, facts), backups)
+	var hardness: int = difficulty(plan, def, facts) + blind_steps(state, facts)
+	var percent: int = FieldCheck.chance(skill, hardness, backups)
 	var outcome: String = FINDING
 	if not FieldCheck.succeeds(rng.randi_range(0, 99), percent):
 		var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)
 		outcome = _apply_setback(setback, roller, members, plan.purpose)
 	var person_name: String = "" if roller == null else roller.name
 	state.events.post(EVENT, [plan.world_id, def.id, outcome, person_name])
+	WorldProgress.confirm_category(
+		state, plan.world_id, def.category, StringName(def.text_key("REASON"))
+	)
 	return _day_result(outcome)
 
 
@@ -71,6 +77,15 @@ static func softened(
 		FieldEventDef.Setback.LIGHT:
 			return FieldEventDef.Setback.WASTED
 	return setback
+
+
+## The extra difficulty of a blind trip of [param state] (M4c-22, until M12-02 retires it): the
+## steps [param facts] (ExpeditionRules.risk_facts) raised the single threat by.
+static func blind_steps(state: GameState, facts: WorldFacts) -> int:
+	if not state.expedition.blind:
+		return 0
+	var real: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, state.expedition.world_id)
+	return 0 if real == null else maxi(0, facts.threat - real.threat)
 
 
 ## Applies [param setback] (softened()) to [param roller] (if any); returns the outcome name.

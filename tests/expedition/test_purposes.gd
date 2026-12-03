@@ -201,23 +201,15 @@ func test_blind_rule_by_purpose() -> void:
 	assert_bool(ExpeditionRules.is_blind(_state, plan)).is_false()
 
 
-func test_event_pools_by_purpose() -> void:
+## Since M12-01 the world's threat categories pick the events, not the purpose: every event
+## fits every purpose, and no purpose's pool is empty.
+func test_event_pools_ignore_the_purpose() -> void:
 	var p := ExpeditionState.Purpose
-	var expected: Dictionary[StringName, Array] = {
-		&"false_bearings": [p.SCIENTIFIC, p.ARCHAEOLOGICAL],
-		&"buried_chamber": [p.SALVAGE, p.ARCHAEOLOGICAL],
-	}
 	var facts: WorldFacts = ProbeFixture.facts()
-	for id: StringName in expected:
-		var def: FieldEventDef = FieldEvents.find(id)
-		for purpose: int in p.values().slice(1):
-			(
-				assert_bool(def.fits(purpose, facts))
-				. override_failure_message("%s on %d" % [id, purpose])
-				. is_equal(purpose in expected[id])
-			)
+	var first: Array[FieldEventDef] = FieldEvents.pool(p.MILITARY, facts)
+	assert_bool(first.is_empty()).is_false()
 	for purpose: int in p.values().slice(1):
-		assert_bool(FieldEvents.pool(purpose, facts).is_empty()).is_false()
+		assert_array(FieldEvents.pool(purpose, facts)).is_equal(first)
 
 
 func test_wasted_day_fails_salvage_and_archaeological_only() -> void:

@@ -254,30 +254,82 @@ TEAM_INJURY_LIGHT_ONE,one light injury,um ferimento leve
 TEAM_INJURY_LIGHT,{count} light injuries,{count} ferimentos leves
 TEAM_INJURY_SERIOUS_ONE,one serious injury,um ferimento grave
 TEAM_INJURY_SERIOUS,{count} serious injuries,{count} ferimentos graves
+FIELD_EVENT_ROUGH_GOING_TITLE,Rough going,Caminho difícil
+FIELD_EVENT_ROUGH_GOING_SUCCESS,"The going was slow but steady; the team mapped a fair route.","O avanço foi lento mas firme; a equipe mapeou uma boa rota."
+FIELD_EVENT_ROUGH_GOING_FAILURE,"Ditches and soft ground slowed the team; the day was lost.","Valas e chão mole atrasaram a equipe; o dia foi perdido."
+FIELD_EVENT_ROUGH_GOING_REASON,"Rough ground, nothing worse","Terreno acidentado, nada pior"
 FIELD_EVENT_DUST_FRONT_TITLE,Dust front,Frente de poeira
 FIELD_EVENT_DUST_FRONT_SUCCESS,"The team sheltered and logged the front: wind and dust readings for the report.","A equipe se abrigou e registrou a frente: leituras de vento e poeira para o relatório."
 FIELD_EVENT_DUST_FRONT_FAILURE,"A dust front pinned the team down; the day was lost.","Uma frente de poeira prendeu a equipe; o dia foi perdido."
+FIELD_EVENT_DUST_FRONT_REASON,"Dust storms off the dry ground","Tempestades de poeira do chão seco"
 FIELD_EVENT_LOOSE_SCREE_TITLE,Loose scree,Cascalho solto
 FIELD_EVENT_LOOSE_SCREE_SUCCESS,"The team crossed a scree slope safely and found a better route back to the Ring.","A equipe atravessou uma encosta de cascalho em segurança e achou um caminho melhor de volta ao Anel."
 FIELD_EVENT_LOOSE_SCREE_FAILURE,"The scree gave way under {name}.","O cascalho cedeu sob {name}."
-FIELD_EVENT_SPORE_BLOOM_TITLE,Spore bloom,Nuvem de esporos
-FIELD_EVENT_SPORE_BLOOM_SUCCESS,"Masks on in time: the team sealed spore samples for the lab.","Máscaras a tempo: a equipe lacrou amostras de esporos para o laboratório."
-FIELD_EVENT_SPORE_BLOOM_FAILURE,"{name} breathed in spores before the masks went on.","{name} inalou esporos antes das máscaras."
+FIELD_EVENT_LOOSE_SCREE_REASON,"Loose scree on the slopes","Cascalho solto nas encostas"
+FIELD_EVENT_WHITEOUT_TITLE,Whiteout,Nevasca cegante
+FIELD_EVENT_WHITEOUT_SUCCESS,"Roped together, the team walked out of the whiteout on a compass line.","Amarrada por cordas, a equipe saiu da nevasca seguindo a bússola."
+FIELD_EVENT_WHITEOUT_FAILURE,"A whiteout kept the team in the tents; the day was lost.","Uma nevasca prendeu a equipe nas barracas; o dia foi perdido."
+FIELD_EVENT_WHITEOUT_REASON,"Blowing snow that hides the ground","Neve soprada que esconde o chão"
 FIELD_EVENT_THIN_ICE_TITLE,Thin ice,Gelo fino
 FIELD_EVENT_THIN_ICE_SUCCESS,"The ice was sounded and crossed; a core sample came back with it.","O gelo foi sondado e atravessado; uma amostra de núcleo veio junto."
 FIELD_EVENT_THIN_ICE_FAILURE,"The ice broke under {name}.","O gelo quebrou sob {name}."
-FIELD_EVENT_FALSE_BEARINGS_TITLE,False bearings,Rumos falsos
-FIELD_EVENT_FALSE_BEARINGS_SUCCESS,"The compass drifted, but the stars fixed the team's position: a cleaner survey map.","A bússola desviou, mas as estrelas fixaram a posição da equipe: um mapa de levantamento mais limpo."
-FIELD_EVENT_FALSE_BEARINGS_FAILURE,"The team walked in circles on false bearings; the day was lost.","A equipe andou em círculos com rumos falsos; o dia foi perdido."
-FIELD_EVENT_BURIED_CHAMBER_TITLE,Buried chamber,Câmara soterrada
-FIELD_EVENT_BURIED_CHAMBER_SUCCESS,"The team shored up a buried chamber and mapped its walls on the way to the target.","A equipe escorou uma câmara soterrada e mapeou suas paredes a caminho do alvo."
-FIELD_EVENT_BURIED_CHAMBER_FAILURE,"The chamber roof came down on {name}.","O teto da câmara desabou sobre {name}."
+FIELD_EVENT_THIN_ICE_REASON,"Thin ice over water under the snow","Gelo fino sobre água sob a neve"
+FIELD_EVENT_BAD_AIR_TITLE,Bad air,Ar ruim
+FIELD_EVENT_BAD_AIR_SUCCESS,"The engineers caught a failing seal in time and logged the air readings.","Os engenheiros acharam uma vedação falhando a tempo e registraram o ar."
+FIELD_EVENT_BAD_AIR_FAILURE,"A mask seal failed on {name}.","Uma vedação de máscara falhou com {name}."
+FIELD_EVENT_BAD_AIR_REASON,"Air that fails a loose mask seal","Ar que vence uma vedação frouxa"
+FIELD_EVENT_SPORE_BLOOM_TITLE,Spore bloom,Nuvem de esporos
+FIELD_EVENT_SPORE_BLOOM_SUCCESS,"Masks on in time: the team sealed spore samples for the lab.","Máscaras a tempo: a equipe lacrou amostras de esporos para o laboratório."
+FIELD_EVENT_SPORE_BLOOM_FAILURE,"{name} breathed in spores before the masks went on.","{name} inalou esporos antes das máscaras."
+FIELD_EVENT_SPORE_BLOOM_REASON,"Spores in the undergrowth","Esporos na vegetação rasteira"
+FIELD_EVENT_TAINTED_WATER_TITLE,Tainted water,Água contaminada
+FIELD_EVENT_TAINTED_WATER_SUCCESS,"The medic tested the water first: it was foul, and the team drank its own.","O médico testou a água antes: estava ruim, e a equipe bebeu a sua."
+FIELD_EVENT_TAINTED_WATER_FAILURE,"{name} drank tainted water.","{name} bebeu água contaminada."
+FIELD_EVENT_TAINTED_WATER_REASON,"Water unsafe to drink","Água imprópria para beber"
+FIELD_EVENT_FEVER_TITLE,Fever,Febre
+FIELD_EVENT_FEVER_SUCCESS,"A fever started in camp; the medic caught it early and took samples.","Uma febre começou no acampamento; o médico a pegou cedo e colheu amostras."
+FIELD_EVENT_FEVER_FAILURE,"{name} came down with a local fever.","{name} pegou uma febre local."
+FIELD_EVENT_FEVER_REASON,"A local fever that takes hold fast","Uma febre local que pega rápido"
+FIELD_EVENT_CAMP_RAID_TITLE,Camp raided,Acampamento saqueado
+FIELD_EVENT_CAMP_RAID_SUCCESS,"Something circled the camp at night; the watch kept it off and found its tracks.","Algo rondou o acampamento à noite; a vigia o afastou e achou rastros."
+FIELD_EVENT_CAMP_RAID_FAILURE,"Something tore through the stores at night; the day went to repairs.","Algo destruiu os suprimentos à noite; o dia foi de reparos."
+FIELD_EVENT_CAMP_RAID_REASON,"Something that raids the camp at night","Algo que ataca o acampamento à noite"
+FIELD_EVENT_STAMPEDE_TITLE,Stampede,Estouro de manada
+FIELD_EVENT_STAMPEDE_SUCCESS,"The soldiers heard the herd coming and got the team to high ground.","Os soldados ouviram a manada e levaram a equipe a um ponto alto."
+FIELD_EVENT_STAMPEDE_FAILURE,"A running herd caught {name} in the open.","Uma manada em fuga pegou {name} em campo aberto."
+FIELD_EVENT_STAMPEDE_REASON,"Herds that run without warning","Manadas que disparam sem aviso"
 FIELD_EVENT_STALKERS_TITLE,Stalkers,Perseguidores
 FIELD_EVENT_STALKERS_SUCCESS,"Something large followed the team all day; the soldiers kept it off and noted its tracks.","Algo grande seguiu a equipe o dia todo; os soldados o mantiveram longe e anotaram seus rastros."
 FIELD_EVENT_STALKERS_FAILURE,"Something large came out of cover at {name}.","Algo grande saiu do esconderijo contra {name}."
+FIELD_EVENT_STALKERS_REASON,"Large animals that stalk people","Animais grandes que perseguem pessoas"
 FIELD_EVENT_WATCHERS_TITLE,Watchers,Observadores
 FIELD_EVENT_WATCHERS_SUCCESS,"Armed watchers shadowed the camp; the team slipped past them and saw where they came from.","Observadores armados rondaram o acampamento; a equipe passou por eles e viu de onde vinham."
 FIELD_EVENT_WATCHERS_FAILURE,"Armed watchers cut the team off from the Ring: no check-in.","Observadores armados isolaram a equipe do Anel: sem contato."
+FIELD_EVENT_WATCHERS_REASON,"Armed watchers near the Ring","Observadores armados perto do Anel"
+FIELD_EVENT_SEALED_DOOR_TITLE,Sealed door,Porta selada
+FIELD_EVENT_SEALED_DOOR_SUCCESS,"The engineers found the catch on a sealed stone door and looked inside.","Os engenheiros acharam a trava de uma porta de pedra selada e olharam dentro."
+FIELD_EVENT_SEALED_DOOR_FAILURE,"A sealed stone door would not open; the day was lost on it.","Uma porta de pedra selada não abriu; o dia foi perdido nela."
+FIELD_EVENT_SEALED_DOOR_REASON,"Sealed doors in the old stonework","Portas seladas na cantaria antiga"
+FIELD_EVENT_LIVE_MECHANISM_TITLE,Live mechanism,Mecanismo ativo
+FIELD_EVENT_LIVE_MECHANISM_SUCCESS,"A buried mechanism woke up; the engineers read it and shut it down.","Um mecanismo enterrado despertou; os engenheiros o leram e o desligaram."
+FIELD_EVENT_LIVE_MECHANISM_FAILURE,"A buried mechanism woke up and struck {name}.","Um mecanismo enterrado despertou e atingiu {name}."
+FIELD_EVENT_LIVE_MECHANISM_REASON,"Old machinery that still has power","Máquinas antigas que ainda têm energia"
+FIELD_EVENT_BURIED_CHAMBER_TITLE,Buried chamber,Câmara soterrada
+FIELD_EVENT_BURIED_CHAMBER_SUCCESS,"The team shored up a buried chamber and mapped its walls.","A equipe escorou uma câmara soterrada e mapeou suas paredes."
+FIELD_EVENT_BURIED_CHAMBER_FAILURE,"The chamber roof came down on {name}.","O teto da câmara desabou sobre {name}."
+FIELD_EVENT_BURIED_CHAMBER_REASON,"Buried chambers with weak roofs","Câmaras soterradas com tetos fracos"
+FIELD_EVENT_FALSE_BEARINGS_TITLE,False bearings,Rumos falsos
+FIELD_EVENT_FALSE_BEARINGS_SUCCESS,"The compass drifted, but the stars fixed the team's position: a cleaner survey map.","A bússola desviou, mas as estrelas fixaram a posição da equipe: um mapa de levantamento mais limpo."
+FIELD_EVENT_FALSE_BEARINGS_FAILURE,"The team walked in circles on false bearings; the day was lost.","A equipe andou em círculos com rumos falsos; o dia foi perdido."
+FIELD_EVENT_FALSE_BEARINGS_REASON,"A field that turns the compass","Um campo que desvia a bússola"
+FIELD_EVENT_SIGNAL_GHOST_TITLE,Signal ghost,Sinal fantasma
+FIELD_EVENT_SIGNAL_GHOST_SUCCESS,"A voice on the radio called from nowhere; the scientists recorded it.","Uma voz no rádio chamou do nada; os cientistas a gravaram."
+FIELD_EVENT_SIGNAL_GHOST_FAILURE,"The team followed a ghost signal all day and found nothing.","A equipe seguiu um sinal fantasma o dia todo e não achou nada."
+FIELD_EVENT_SIGNAL_GHOST_REASON,"Radio signals with no source","Sinais de rádio sem origem"
+FIELD_EVENT_TIME_SLIP_TITLE,Time slip,Salto no tempo
+FIELD_EVENT_TIME_SLIP_SUCCESS,"The team's watches fell behind; the scientists caught it and kept to base time.","Os relógios da equipe atrasaram; os cientistas perceberam e mantiveram a hora da base."
+FIELD_EVENT_TIME_SLIP_FAILURE,"The team's watches ran slow: they missed the check-in.","Os relógios da equipe atrasaram: perderam o contato."
+FIELD_EVENT_TIME_SLIP_REASON,"Time that runs slow near the Ring","Tempo que corre devagar perto do Anel"
 TEAM_DAY_FINDING,a finding,uma descoberta
 TEAM_DAY_INJURY,an injury,um ferimento
 TEAM_DAY_WASTED,a wasted day,um dia perdido
