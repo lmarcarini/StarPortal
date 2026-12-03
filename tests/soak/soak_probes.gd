@@ -1,8 +1,9 @@
 class_name SoakProbes
 extends RefCounted
 ## The soak bot's Drone (M11-04): on an open wormhole to a world not yet Probed, or a Probed
-## one whose report shows a MED or HIGH threat while money allows, it sends the Drone, first
-## rebuilding a lost one when the bay is empty. While the Drone is out it reports itself busy,
+## one whose report shows a MED or HIGH threat while money allows and the Drone has flown over
+## it fewer than MAX_FLIGHTS times, it sends the Drone, first rebuilding a lost one when the bay
+## is empty. While the Drone is out it reports itself busy,
 ## so the bot keeps the wormhole open; flights land, fail or are lost, and only the wormhole's
 ## own limits cut one off. Deterministic: no random draws.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
@@ -15,6 +16,9 @@ const OUTCOMES: Array[String] = [
 ]
 ## Funds a Probed world's further flights need, in $k.
 const REPROBE_FUNDS_K: int = 3000
+## Most flights over one world (a flight is free, so the bot would otherwise fly until the
+## wormhole closed on the Drone).
+const MAX_FLIGHTS: int = 2
 
 
 ## Submits at most one Drone command on [param simulation]; true when it did or the Drone is
@@ -38,13 +42,22 @@ static func work(simulation: Simulation) -> bool:
 ## True when a Probed world is worth another flight: its report shows a MED or HIGH threat
 ## (where Drones fail and are lost) and the budget holds REPROBE_FUNDS_K.
 static func _probe_again(state: GameState, world_id: StringName, report: WorldReport) -> bool:
-	if state.budget.funds_k < REPROBE_FUNDS_K:
+	if state.budget.funds_k < REPROBE_FUNDS_K or _flights_over(state, world_id) >= MAX_FLIGHTS:
 		return false
 	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
 	var reading: WorldReportRules.ThreatReading = WorldReportRules.threat_reading(
 		world_id, facts.threat, report.confidence_of(WorldReport.Fact.THREAT)
 	)
 	return reading.low >= WorldDef.Threat.MED
+
+
+## Flights that brought a photo of [param world_id] (landed or lost to the world).
+static func _flights_over(state: GameState, world_id: StringName) -> int:
+	var flights: int = 0
+	for photo: Dictionary in state.probes.photos:
+		if photo["world_id"] == String(world_id) and photo["kind"] == "wide":
+			flights += 1
+	return flights
 
 
 static func _try(simulation: Simulation, command: Command) -> bool:
