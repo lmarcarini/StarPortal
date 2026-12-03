@@ -40,6 +40,7 @@ func test_dict_shape() -> void:
 				"reports": {},
 				"names": {},
 				"targets": {},
+				"reported": {},
 			}
 		)
 	)
