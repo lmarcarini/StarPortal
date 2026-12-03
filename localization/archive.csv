@@ -224,3 +224,33 @@ RECORD_AMOUNT_HIGH,high,alto
 RECORD_GRAVITY,{value} g,{value} g
 RECORD_DAY_LENGTH,{hours} h,{hours} h
 RECORD_TEMPERATURE_RANGE,{cold} to {hot} °C,{cold} a {hot} °C
+RECORD_REPORT,Report,Relatório
+RECORD_REPORT_SUM,Report · {amount},Relatório · {amount}
+RECORD_REPORT_NOTHING,Nothing new to report.,Nada novo para relatar.
+RECORD_REPORT_HEAD,Send the report now; it pays at once:,Envie o relatório agora; ele paga na hora:
+RECORD_REPORT_MORE,…and {n} more,…e mais {n}
+RECORD_REPORT_LINE,{name}: {amount},{name}: {amount}
+REPORT_FINDING_THREAT,Threat category,Categoria de ameaça
+REPORT_FINDING_CLIMATE,Climate,Clima
+REPORT_FINDING_ATMOSPHERE,Atmosphere,Atmosfera
+REPORT_FINDING_TEMPERATURE,Temperature,Temperatura
+REPORT_FINDING_GRAVITY,Gravity,Gravidade
+REPORT_FINDING_RADIATION,Radiation,Radiação
+REPORT_FINDING_TERRAIN,Terrain,Terreno
+REPORT_FINDING_WEATHER,Weather,Tempo
+REPORT_FINDING_DAY_LENGTH,Day/night cycle,Ciclo dia/noite
+REPORT_FINDING_STAR_SYSTEM,Star system,Sistema estelar
+REPORT_FINDING_WATER,Water source,Fonte de água
+REPORT_FINDING_PLANTS,Plant life,Vida vegetal
+REPORT_FINDING_ANIMALS,Animal life,Vida animal
+REPORT_FINDING_LANDMARK,Landmarks,Marcos
+REPORT_FINDING_NO_INHABITANTS,No inhabitants,Sem habitantes
+REPORT_FINDING_INSCRIPTIONS,Inscriptions,Inscrições
+REPORT_FINDING_HISTORICAL,Historical discovery,Descoberta histórica
+REPORT_FINDING_RETRIEVABLE_LOCATED,Retrievable located,Recuperável localizado
+REPORT_FINDING_RETRIEVABLE_RECOVERED,Retrievable recovered,Recuperável trazido
+REPORT_FINDING_ADDRESS,Address found,Endereço encontrado
+REPORT_FINDING_MINERALS,Mineral deposit,Depósito mineral
+REPORT_FINDING_BIOLOGICAL_RESOURCES,Biological resource,Recurso biológico
+REPORT_FINDING_ENERGY_POTENTIAL,Energy potential,Potencial energético
+REPORT_FINDING_RARE_MATERIAL,Rare material,Material raro

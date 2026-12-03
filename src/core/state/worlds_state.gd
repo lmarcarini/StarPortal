@@ -7,7 +7,8 @@ extends RefCounted
 ## Saved shape: {"galaxy_seed": decimal string, "generator_version", "statuses":
 ## {world id: status name}, "logs_copied": {world id: true}, "horizon_records":
 ## {world id: true}, "reports": {world id: WorldReport data}, "names": {world id: the
-## player's name} (WorldNames, v34), "targets": TargetStates data}. The seed is a string
+## player's name} (WorldNames, v34), "targets": TargetStates data, "reported":
+## ReportedFindings data (what each world's reports were paid for, v38)}. The seed is a string
 ## because it can exceed 2^53.
 ## Bible: technical-architecture.md#data-model, technical-architecture.md#save-system,
 ## gate-and-address-spec.md#where-addresses-come-from (far Ring logs),
@@ -54,6 +55,8 @@ var reports: Dictionary[StringName, WorldReport] = {}
 var names: Dictionary[StringName, String] = {}
 ## Targets marked recoverable or recovered (saved here, never on the shared WorldTarget).
 var targets: TargetStates = TargetStates.new()
+## What each world's reports to the government have been paid for (ReportWorldCommand).
+var reported: ReportedFindings = ReportedFindings.new()
 
 
 ## Returns the status of [param world_id]; UNKNOWN when none is stored.
@@ -114,6 +117,7 @@ func to_dict() -> Dictionary:
 		"reports": _reports_to_dict(),
 		"names": WorldNames.to_dict(names),
 		"targets": targets.to_dict(),
+		"reported": reported.to_dict(),
 	}
 
 
@@ -128,6 +132,7 @@ static func from_dict(data: Dictionary) -> WorldsState:
 	worlds.horizon_records = _id_set_from(data.get("horizon_records"))
 	worlds.reports = _reports_from(data.get("reports"))
 	worlds.names = WorldNames.from_dict(data.get("names"))
+	worlds.reported = ReportedFindings.from_dict(data.get("reported"))
 	var target_data: Variant = data.get("targets", {})
 	if target_data is Dictionary:
 		var target_dict: Dictionary = target_data
@@ -148,6 +153,7 @@ static func from_dict(data: Dictionary) -> WorldsState:
 ## a whole number from 0 to 2^53; "statuses" an object mapping non-empty world ids to a
 ## status name other than "unknown"; "reports" an object mapping non-empty world ids to valid
 ## WorldReport data; "names" valid WorldNames data; "targets" valid TargetStates data;
+## "reported" valid ReportedFindings data;
 ## "logs_copied" and "horizon_records" objects mapping non-empty world ids to true.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
@@ -180,6 +186,10 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	else:
 		var target_data: Dictionary = data["targets"]
 		errors.append_array(TargetStates.validate_dict(target_data))
+	if not data.has("reported"):
+		errors.append("missing 'reported'")
+	else:
+		errors.append_array(ReportedFindings.validate_dict(data["reported"]))
 	return errors
 
 

@@ -26,6 +26,8 @@ static func entries_for(
 			return [LogEntry.create(tick, &"console", StringName(_text(args)))]
 		&"horizon_record_taken":
 			return [LogEntry.create(tick, &"horizon", StringName(_text(args)))]
+		&"world_reported":
+			return [_report_entry(args, tick)]
 		&"capacitors_installed":
 			return [_power_entry(args, state, tick)]
 		&"charging_lowered", &"room_finished_off", &"supply_dropped":
@@ -206,6 +208,17 @@ static func _trip_of(state: GameState, world: StringName) -> Dictionary:
 					trip["number"] = entry.args["number"]
 				return trip
 	return {}
+
+
+## The "committee" entry of a report on a world paid (ReportWorldCommand): "reason"
+## "world_report", "amount_k" and "count" (findings), on the world.
+static func _report_entry(args: Array, tick: int) -> LogEntry:
+	var world: StringName = StringName(_text(args))
+	var amount: int = type_convert(args[1], TYPE_INT) if args.size() > 1 else 0
+	var count: int = type_convert(args[2], TYPE_INT) if args.size() > 2 else 0
+	return LogEntry.create(
+		tick, &"committee", world, {"reason": "world_report", "amount_k": amount, "count": count}
+	)
 
 
 ## The "committee" entry of reports filed ("reason" "reports", "count" analysts), the

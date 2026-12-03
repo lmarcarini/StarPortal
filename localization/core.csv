@@ -93,6 +93,7 @@ COMMAND_MONTH_12,Dec,dez
 CONFIDENCE_CAUSE_STORY,{name}  {amount},{name}  {amount}
 LOG_KIND_FACTION,Factions,Facções
 LOG_LINE_FACTION_MET,First contact: {name}.,Primeiro contato: {name}.
+LOG_LINE_WORLD_REPORT,"Report on {world}: {amount} for {count} findings.","Relatório sobre {world}: {amount} por {count} descobertas."
 ATTITUDE_HOSTILE,Hostile,Hostil
 ATTITUDE_UNFRIENDLY,Unfriendly,Pouco amistoso
 ATTITUDE_NEUTRAL,Neutral,Neutro

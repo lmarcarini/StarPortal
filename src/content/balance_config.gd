@@ -153,6 +153,46 @@ const BALANCE_ID: StringName = &"balance"
 ## Percent chance a Drone flight loses the Drone, indexed the same way.
 @export var drone_loss_percent: Array[int] = [0, 0, 3, 12]
 
+@export_group("Reports")
+## Full value ($k) of each kind of finding a report to the government pays, by ReportRules
+## price key (location-record.md section 6). Placeholders to tune in the playtest.
+@export var report_prices_k: Dictionary[StringName, int] = {
+	&"threat": 40,
+	&"climate": 30,
+	&"atmosphere": 30,
+	&"temperature": 30,
+	&"gravity": 30,
+	&"radiation": 30,
+	&"terrain": 20,
+	&"weather": 20,
+	&"day_length": 20,
+	&"star_system": 80,
+	&"water": 100,
+	&"plants": 120,
+	&"animals": 180,
+	&"landmark": 60,
+	&"no_inhabitants": 50,
+	&"inscriptions": 120,
+	&"historical": 250,
+	&"retrievable_located": 150,
+	&"retrievable_recovered": 400,
+	&"address": 100,
+	&"minerals": 200,
+	&"biological_resources": 200,
+	&"energy_potential": 350,
+	&"rare_material": 800,
+}
+## Percent of its full value a finding pays at each state of knowledge, indexed by
+## WorldReport.Confidence (Unknown, Estimated, Measured, Confirmed).
+@export var report_state_percent: Array[int] = [0, 10, 50, 100]
+## Percent of its value the first location with a kind of finding pays (first of its kind: x2).
+@export var report_first_percent: int = 200
+## Each further location with the same kind of finding pays this many percent less than the
+## full value per location before it...
+@export var report_repeat_step_percent: int = 20
+## ...down to this percent of the full value.
+@export var report_repeat_floor_percent: int = 40
+
 
 func _init() -> void:
 	id = BALANCE_ID

@@ -1,12 +1,12 @@
 class_name WorldsSection
 extends HBoxContainer
-## The Archive's Worlds section: every known world (state not UNKNOWN) as a row with its state
-## (and the player's name for it, when named), sorted by name, beside the location record of
-## the chosen world (LocationRecordPanel, M11-06). It refreshes when a world's state or a report
-## fact rises or it is renamed (also while paused) and whenever it is shown. Mouse: click a row.
-## Gamepad: D-pad through the rows, A opens the record, Right reaches **Dial**, then
+## The Archive's Worlds section: every known world (state not UNKNOWN) as a row with its state (and
+## the player's name for it, when named), sorted by name, beside the location record of the chosen
+## world (LocationRecordPanel, M11-06). It refreshes when a world's state or a report fact rises, or
+## it is renamed or reported on (also while paused), and whenever it is shown. Mouse: click a row.
+## Gamepad: D-pad through the rows, A opens the record, Right reaches **Dial**, then REPORT and
 ## **Plan expedition**. **Plan expedition** and **Dial** re-emit as [signal plan_requested] and
-## [signal dial_requested]. Reads state only (the record submits a rename).
+## [signal dial_requested]. Reads state only (the record submits a rename and a report).
 ## Bible: docs/content/m3-beyond-the-ring.md section 7 (gamepad: Worlds),
 ## docs/content/location-record.md section 5 (the record)
 
@@ -56,12 +56,14 @@ func _enter_tree() -> void:
 	EventBus.world_status_changed.connect(_on_world_status_changed)
 	EventBus.world_fact_raised.connect(_on_world_fact_raised)
 	EventBus.world_renamed.connect(_on_world_renamed)
+	EventBus.world_reported.connect(_on_world_reported)
 
 
 func _exit_tree() -> void:
 	EventBus.world_status_changed.disconnect(_on_world_status_changed)
 	EventBus.world_fact_raised.disconnect(_on_world_fact_raised)
 	EventBus.world_renamed.disconnect(_on_world_renamed)
+	EventBus.world_reported.disconnect(_on_world_reported)
 
 
 func _notification(what: int) -> void:
@@ -184,8 +186,11 @@ func _link_rows() -> void:
 		row.focus_neighbor_left = row.get_path_to(row)
 	if open_row != null:
 		dial.focus_neighbor_left = dial.get_path_to(open_row)
-	dial.focus_neighbor_right = dial.get_path_to(plan_key)
-	plan_key.focus_neighbor_left = plan_key.get_path_to(dial)
+	var report_key: Button = _report.get_report_button()
+	dial.focus_neighbor_right = dial.get_path_to(report_key)
+	report_key.focus_neighbor_left = report_key.get_path_to(dial)
+	report_key.focus_neighbor_right = report_key.get_path_to(plan_key)
+	plan_key.focus_neighbor_left = plan_key.get_path_to(report_key)
 	plan_key.focus_neighbor_right = plan_key.get_path_to(plan_key)
 
 
@@ -204,6 +209,10 @@ func _on_world_fact_raised(_world_id: StringName, _fact: int, _confidence: int) 
 
 
 func _on_world_renamed(_world_id: StringName) -> void:
+	_queue_refresh()
+
+
+func _on_world_reported(_world_id: StringName, _amount_k: int, _count: int) -> void:
 	_queue_refresh()
 
 

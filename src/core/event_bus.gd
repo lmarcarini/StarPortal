@@ -58,6 +58,9 @@ signal far_log_copied(world_id: StringName)
 signal world_status_changed(world_id: StringName, status: int)
 ## Emitted when the player renames a world (RenameWorldCommand; posted through the outbox).
 signal world_renamed(world_id: StringName)
+## Emitted when a report on a world is paid (ReportWorldCommand), with the world id, the amount
+## in $k and the number of findings paid (posted through the outbox).
+signal world_reported(world_id: StringName, amount_k: int, count: int)
 ## Emitted when a World Report fact's confidence rises (WorldProgress), with the world id, the
 ## WorldReport.Fact and the new WorldReport.Confidence (posted through the outbox).
 signal world_fact_raised(world_id: StringName, fact: int, confidence: int)
