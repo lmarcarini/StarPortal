@@ -14,8 +14,8 @@ enum Kind { NOTE, IMAGE, DOSSIER, LOG, GIFT, ARTEFACT }
 
 ## When the document reaches the Archive. NEVER: only a scenario or command delivers it.
 ## AT_START: at tick 0 of a new game. ON_FIRST_LOCK: with the first horizon record of
-## [member arrival_world_id], taken when the player extends the pole camera through a wormhole
-## open to it (the name is kept so content is unchanged).
+## [member arrival_world_id], taken by the Drone's first flight through a wormhole open to it
+## (M11-04; the pole camera took it before; the name is kept so content is unchanged).
 enum Arrival { NEVER, AT_START, ON_FIRST_LOCK }
 
 ## Number of glyphs in an answer: the seven coordinate seals. Content depends on nothing, so

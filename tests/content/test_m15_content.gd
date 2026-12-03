@@ -1,9 +1,9 @@
 ## Tests for the M1.5 puzzle content over the real data: the four authored worlds sit at the
 ## approved positions with the approved addresses, every document and image loads and reads in
 ## both locales, the validator passes and fails clearly on a broken answer, and a new game played
-## through dials each answer (waiting for the charge), locks the right world and, with the pole
-## camera's horizon record, receives the next puzzle, while no other ordering of those glyphs
-## within reach locks anything.
+## through dials each answer (waiting for the charge), locks the right world and, with the
+## Drone's first photo (the horizon record), receives the next puzzle, while no other ordering
+## of those glyphs within reach locks anything.
 ## Bible: docs/content/m15-puzzles.md, gate-and-address-spec.md#puzzle-design-rules,
 ## technical-architecture.md#data-model
 extends GdUnitTestSuite
@@ -141,7 +141,7 @@ func test_each_document_arrives_as_the_chain_says() -> void:
 
 ## A new game: build the first bank, then for each puzzle wait for the charge, dial the
 ## answer, lock
-## the right world, extend the pole camera and receive exactly the next documents; close and go
+## the right world, fly the Drone and receive exactly the next documents; close and go
 ## on.
 func test_dialing_each_answer_from_a_new_game_locks_its_world_and_delivers_the_next() -> void:
 	var defs: GameDefs = _defs()
@@ -166,8 +166,8 @@ func test_dialing_each_answer_from_a_new_game_locks_its_world_and_delivers_the_n
 		assert_int(entry.outcome).is_equal(DialOutcome.Kind.LOCK)
 		assert_str(String(entry.world_id)).is_equal(String(WORLDS[index]))
 		assert_int(state.archive.received.size()).is_equal(held)
-		assert_bool(simulation.submit(ExtendPoleCameraCommand.new()).is_ok).is_true()
-		for _tick: int in ExtendPoleCameraCommand.EXTEND_TICKS:
+		assert_bool(simulation.submit(LaunchDroneCommand.new()).is_ok).is_true()
+		for _tick: int in DroneRules.FLIGHT_TICKS:
 			simulation.advance_tick()
 		assert_array(state.archive.received.slice(held)).is_equal(ON_LOCK[index])
 		assert_bool(simulation.submit(CloseWormholeCommand.new()).is_ok).is_true()

@@ -1,5 +1,5 @@
 ## The M4.9 Gate station end to end on the real content, from the "Gate station" scenario:
-## pick a destination card and press DIAL; with the wormhole open, CAMERA and MOTH on the rail;
+## pick a destination card and press DIAL; with the wormhole open, DRONE on the rail;
 ## TEAM opens the mission sheet and GO sends the team; CLOSE. A later dial to the team's world:
 ## HAIL opens the team conversation and Come home is an answer; the team comes home and the
 ## team report opens; CLOSE. Then a mission order from a closed gate (a card's TEAM key, GO:
@@ -94,7 +94,7 @@ func test_gate_station_flow() -> void:
 	_compose_and_dial()
 
 
-## Card, DIAL; CAMERA, MOTH; TEAM, GO; CLOSE.
+## Card, DIAL; DRONE (until it lands); TEAM, GO; CLOSE.
 func _dial_and_send(world: StringName) -> void:
 	assert_int(_view.get_rack().get_cards().size()).is_equal(2)
 	var card: DestinationCard = _card_for(world)
@@ -103,12 +103,10 @@ func _dial_and_send(world: StringName) -> void:
 	_until(_locked)
 	assert_str(String(_state().gate.connected_world_id)).is_equal(String(world))
 	_view.get_rail().refresh()
-	_view.get_rail().press(&"camera")
-	_until(func() -> bool: return _state().worlds.is_horizon_record_taken(world))
-	_view.get_rail().press(&"moth")
-	assert_bool(_state().probes.is_moth_out()).is_true()
-	_simulation.submit(MothScanCommand.create(MothRules.Scan.RECALL))
-	_until(func() -> bool: return not _state().probes.is_moth_out())
+	_view.get_rail().press(&"drone")
+	assert_bool(_state().probes.is_flight_out()).is_true()
+	_until(func() -> bool: return not _state().probes.is_flight_out())
+	assert_bool(_state().worlds.is_horizon_record_taken(world)).is_true()
 	_view.get_rail().press(&"team")
 	var sheet: MissionSheet = _view.get_mission_sheet()
 	assert_bool(sheet.visible).is_true()

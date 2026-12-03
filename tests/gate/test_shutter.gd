@@ -35,7 +35,7 @@ func _install() -> void:
 				. is_true()
 			)
 			InstallCommand.create(room.id, ShutterRules.DEF_ID).apply(_state)
-			room.installations[0].build_ticks_left = 0
+			InstallationRules.find(room.installations, ShutterRules.DEF_ID).build_ticks_left = 0
 
 
 func _ticks(count: int) -> void:

@@ -35,16 +35,20 @@ func test_locked_then_install_then_remove() -> void:
 	assert_bool(list.visible).is_true()
 	var offer: Button = null
 	for child: Node in list.get_children():
-		if child is Button:
+		if child is Button and (child as Button).text.contains("Shutter"):
 			offer = child
+	assert_object(offer).is_not_null()
 	assert_bool(offer.disabled).is_false()
 	offer.pressed.emit()
-	assert_int(_gate.installations.size()).is_equal(1)
+	assert_int(InstallationRules.count(_gate.installations, ShutterRules.DEF_ID)).is_equal(1)
 	var labels: Array[String] = []
 	for child: Node in list.get_children():
 		if child is HBoxContainer:
 			labels.append((child.get_child(0) as Label).text)
-	assert_str(labels[0]).contains("installing 0%")
+	var installing: Array[String] = labels.filter(
+		func(text: String) -> bool: return text.contains("installing 0%")
+	)
+	assert_array(installing).has_size(1)
 	list.free()
 
 

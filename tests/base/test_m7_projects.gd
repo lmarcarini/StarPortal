@@ -44,7 +44,7 @@ func test_the_start_shows_e01_to_e04_and_s01_then_s02_after_a_lock() -> void:
 
 func test_reveal_conditions() -> void:
 	var cases: Array = [
-		[&"canister_launched", &"sample_canister"],
+		[&"drone_launched", &"sample_canister"],
 		[&"team_sent", &"plan_ready_room"],
 		[&"incursion_warning", &"origin_tracing"],
 	]
@@ -94,10 +94,8 @@ func test_plans_and_boosts() -> void:
 	var minutes: int = GateQueries.max_open_ticks(_state)
 	_done(&"wormhole_stabiliser")
 	assert_int(GateQueries.max_open_ticks(_state)).is_equal(minutes * 2)
-	var battery: int = MothRules.battery_minutes(_state)
 	_done(&"moth_mk2")
-	assert_int(MothRules.battery_minutes(_state)).is_equal(battery * 2)
-	assert_bool(_state.flags.get(SpecimenRules.SAMPLER_FLAG, false)).is_true()
+	assert_bool(_state.flags.get(&"drone_long_range", false)).is_true()
 
 
 func test_blast_doors_need_their_plan() -> void:
@@ -143,11 +141,23 @@ func test_moth_relay_hails_through_any_wormhole() -> void:
 	assert_bool(TeamContactRules.can_hail_team(_state)).is_true()
 
 
-func test_atmospheric_sampling_records_hazards() -> void:
-	_done(&"atmospheric_sampling")
-	WorldProgress.record_hazards(_state, &"world_sill")
-	var report: WorldReport = _state.worlds.reports.get(&"world_sill")
-	assert_object(report).is_not_null()
+## The Drone's module projects (M11-04) open their Gate Room installations.
+func test_drone_module_projects_open_their_modules() -> void:
+	var gate: RoomState = null
+	for room: RoomState in _state.base.rooms:
+		if room.def_id == StartingBase.GATE_ROOM_DEF:
+			gate = room
+	for def_id: StringName in DroneRules.MODULE_DEFS:
+		_state.installation_defs[def_id] = Registry.get_def(def_id) as InstallationDef
+		var check: CommandResult = InstallationRules.can_install(_state, def_id, gate)
+		assert_str(String(check.error_code)).is_equal("not_researched")
+	for project: StringName in [
+		&"atmospheric_sampling", &"sample_canister", &"moth_mk2", &"field_spectrometer"
+	]:
+		_done(project)
+	for def_id: StringName in DroneRules.MODULE_DEFS:
+		var check: CommandResult = InstallationRules.can_install(_state, def_id, gate)
+		assert_bool(check.is_ok).override_failure_message(String(def_id)).is_true()
 
 
 func test_glyph_frequency_marks_the_clipped_glyphs() -> void:

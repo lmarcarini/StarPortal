@@ -1,7 +1,8 @@
 ## The M4c loop on the real content through commands (M4c-17): (a) sabotage beaten at a sealed
 ## door; (b) theft succeeds and the artefact is lost; (c) assault holds the Control Room, the
 ## game ends in Overrun and the last save loads; (d) the Shutter stops a wave; (e) Confidence
-## 0 for 7 days warns and play goes on; (f) research, install a rack, order and launch a MOTH;
+## 0 for 7 days warns and play goes on; (f) the Drone (M11-04): a module researched and fitted,
+## the Drone lost, rebuilt and launched;
 ## (g) a sentry gun holds a room (the intruders do not finish the job).
 ## Bible: docs/content/m4c-incursions.md
 extends GdUnitTestSuite
@@ -232,25 +233,29 @@ func test_zero_confidence_for_a_week_only_warns() -> void:
 	assert_array(warned).contains([&"would_close"])
 
 
-func test_a_moth_is_researched_racked_ordered_and_launched() -> void:
-	assert_bool(MothRules.has_rack(_state)).is_false()
+func test_the_drone_is_fitted_lost_rebuilt_and_launched() -> void:
+	assert_bool(DroneRules.has_bay(_state)).is_true()
+	assert_int(DroneRules.owned(_state)).is_equal(1)
 	_submit(DebugCheatCommand.create(&"unlock_all_research"))
 	var gate: RoomState = _room(StartingBase.GATE_ROOM_DEF)
-	_submit(InstallCommand.create(gate.id, MothRules.RACK_DEF))
+	var sensor: StringName = DroneRules.MODULE_DEFS[DroneRules.Module.SENSOR]
+	_submit(InstallCommand.create(gate.id, sensor))
 	for guard: int in 10 * TimeMath.TICKS_PER_DAY:
-		if MothRules.has_rack(_state):
+		if not DroneRules.fitted(_state).is_empty():
 			break
 		_ticks(1)
-	assert_bool(MothRules.has_rack(_state)).is_true()
-	_submit(OrderMothCommand.new())
+	assert_array(DroneRules.fitted(_state)).is_equal([DroneRules.Module.SENSOR])
+	_state.probes.rack = 0
+	_submit(OrderDroneCommand.new())
 	_ticks(TimeMath.TICKS_PER_DAY + 2)
-	assert_int(MothRules.owned(_state)).is_equal(1)
+	assert_int(_state.probes.rack).is_equal(1)
 	_charged_bank()
 	_submit(DialCommand.create(DialFixture.address_of(_state.galaxy, &"world_hearth")))
 	_ticks(_state.balance.dial_duration_ticks + 1)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.LOCKED)
-	_submit(LaunchMothCommand.new())
-	assert_int(MothRules.owned(_state)).is_equal(1)
+	_submit(LaunchDroneCommand.new())
+	assert_bool(_state.probes.is_flight_out()).is_true()
+	assert_int(DroneRules.owned(_state)).is_equal(1)
 
 
 func test_a_sentry_gun_holds_its_room() -> void:

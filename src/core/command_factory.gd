@@ -76,7 +76,7 @@ static func register_defaults() -> void:
 	_types[RepairRoomCommand.TYPE] = RepairRoomCommand
 	_types[InstallCommand.TYPE] = InstallCommand
 	_types[SetShutterCommand.TYPE] = SetShutterCommand
-	_types[OrderMothCommand.TYPE] = OrderMothCommand
+	_types[OrderDroneCommand.TYPE] = OrderDroneCommand
 	_types[RemoveInstallationCommand.TYPE] = RemoveInstallationCommand
 	_types[AcceptRequestCommand.TYPE] = AcceptRequestCommand
 	_types[DeclineRequestCommand.TYPE] = DeclineRequestCommand
@@ -92,7 +92,6 @@ static func register_defaults() -> void:
 	_types[SetAddressDraftCommand.TYPE] = SetAddressDraftCommand
 	_types[SwitchRoomCommand.TYPE] = SwitchRoomCommand
 	_types[SetChargeRateCommand.TYPE] = SetChargeRateCommand
-	_types[ExtendPoleCameraCommand.TYPE] = ExtendPoleCameraCommand
 	_types[PlaceRoomCommand.TYPE] = PlaceRoomCommand
 	_types[PaintCorridorCommand.TYPE] = PaintCorridorCommand
 	_types[CancelBuildCommand.TYPE] = CancelBuildCommand
@@ -107,9 +106,7 @@ static func register_defaults() -> void:
 	_types[DismissCommand.TYPE] = DismissCommand
 	_types[RaiseWorldStatusCommand.TYPE] = RaiseWorldStatusCommand
 	_types[RaiseWorldFactCommand.TYPE] = RaiseWorldFactCommand
-	_types[LaunchCanisterCommand.TYPE] = LaunchCanisterCommand
-	_types[LaunchMothCommand.TYPE] = LaunchMothCommand
-	_types[MothScanCommand.TYPE] = MothScanCommand
+	_types[LaunchDroneCommand.TYPE] = LaunchDroneCommand
 	_types[SendTeamCommand.TYPE] = SendTeamCommand
 	_types[RecallTeamCommand.TYPE] = RecallTeamCommand
 	_types[HailTeamCommand.TYPE] = HailTeamCommand

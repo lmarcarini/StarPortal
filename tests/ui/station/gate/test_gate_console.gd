@@ -1,6 +1,6 @@
 ## Tests for the Gate station's console: a selected destination and DIAL dials (two
 ## actions), the key becomes CLOSE on a lock and closes, refusals become the key's hover
-## reason, CLOSE asks to be held only while a MOTH or canister is out, Enter on the station
+## reason, CLOSE asks to be held only while the Drone is out, Enter on the station
 ## presses the key, and with no bank the gauge gives way to BUILD BANK.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Console)
 extends GdUnitTestSuite
@@ -62,11 +62,13 @@ func test_close_after_lock() -> void:
 	assert_int(_simulation.state.gate.mode).is_equal(GateState.RingMode.IDLE)
 
 
-func test_close_confirms_with_canister_out() -> void:
+func test_close_confirms_with_the_drone_out() -> void:
 	_select(DialOutcome.Kind.LOCK)
 	_console().press_main_key()
 	_run_dial()
-	_simulation.state.probes.canister_ticks_left = 5
+	_simulation.state.probes.flight = DroneFlight.create(
+		_simulation.state.gate.connected_world_id, 5
+	)
 	_console()._process(0.0)
 	assert_bool(_console().get_main_key().hold_to_confirm).is_true()
 

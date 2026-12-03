@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
+
+; docs/content/location-record.md section 4, Step 3: the Drone's Field spectrometer (M11-04).
+; Placeholder cost and time (tier 3, as the Long-range flight).
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("2")
+flag = &"drone_spectrometer"
+
+[resource]
+script = ExtResource("1")
+order = 14
+discipline = &"science"
+tier = 3
+cost_k = 1500
+hours = 108
+needs = Array[StringName]([&"atmospheric_sampling"])
+reveal_when = Array[Resource]([])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0")])
+name_key = &"RESEARCH_FIELD_SPECTROMETER_NAME"
+line_key = &"RESEARCH_FIELD_SPECTROMETER_LINE"
+id = &"field_spectrometer"

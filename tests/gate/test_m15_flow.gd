@@ -2,8 +2,8 @@
 ## the approved answers starts a new game, finds the opening documents in the Archive, cannot
 ## dial until the Capacitor Bank is built as a room, then enters SILL, LINTEL, MILESTONE and
 ## STILLWATER in turn by clicking the alien panel's stone keys (click to fill, a lamp clears)
-## and dials them at 10×; each lock drops the clock to 1×. After each lock it extends the pole
-## camera for the next documents (the lock alone delivers none) and closes the wormhole; at SILL
+## and dials them at 10×; each lock drops the clock to 1×. After each lock it flies the Drone
+## for the next documents (the lock alone delivers none) and closes the wormhole; at SILL
 ## it first sends an Archaeological team, which copies the far Ring's log (2 to 4 addresses,
 ## M9-04); after the puzzles it dials far-log addresses the bank can power until one locks, and
 ## the operations log holds every step. A few other seeds check every new galaxy
@@ -136,8 +136,8 @@ func _assert_dial_refused(player: M15Player, target: GateAddress) -> void:
 
 
 ## Puzzle [param index]: charge, dial [param target] (the answer) at 10×, lock its world at 1×
-## (nothing arrives yet), extend the pole camera and receive exactly the next documents (a
-## second extension is already_taken) and close; at SILL an Archaeological team copies the far
+## (nothing arrives yet), fly the Drone and receive exactly the next documents with its first
+## photo (the horizon record) and close; at SILL an Archaeological team copies the far
 ## Ring's log first (2 to 4 addresses, all then in the book).
 func _play_puzzle(player: M15Player, index: int, target: GateAddress) -> void:
 	var puzzle: Dictionary = M15Player.PUZZLES[index]
@@ -152,10 +152,8 @@ func _play_puzzle(player: M15Player, index: int, target: GateAddress) -> void:
 	assert_int(player.state().gate.mode).is_equal(GateState.RingMode.LOCKED)
 	assert_int(player.state().clock.speed_index).is_equal(FASTEST_SPEED)
 	assert_array(player.state().archive.received).is_equal(held_before)
-	var arrived: Array[StringName] = player.extend_pole_camera()
+	var arrived: Array[StringName] = player.fly_drone()
 	assert_bool(player.state().worlds.is_horizon_record_taken(world_id)).is_true()
-	var again: CommandResult = ExtendPoleCameraCommand.new().validate(player.state())
-	assert_str(String(again.error_code)).is_equal("already_taken")
 	var delivers: Array = puzzle["delivers"]
 	var expected: Array[StringName] = []
 	expected.assign(delivers)

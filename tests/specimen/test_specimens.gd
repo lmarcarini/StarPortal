@@ -68,18 +68,23 @@ func test_projects_spend_specimens_or_refuse() -> void:
 	def.specimen_count = 0
 
 
-func test_canister_and_sampler_bring_specimens_once_researched() -> void:
+## A Drone flight brings a specimen only with the Sampler arm fitted (M11-04).
+func test_sampler_arm_brings_a_specimen_once_fitted() -> void:
 	var world: StringName = _world(&"animals")
-	_state.flags[SpecimenRules.CANISTER_FLAG] = true
-	_state.probes.canister_world_id = world
-	_state.probes.canister_ticks_left = 1
+	_state.balance = _state.balance.duplicate()
+	_state.balance.drone_failure_percent = [0, 0, 0, 0]
+	_state.balance.drone_loss_percent = [0, 0, 0, 0]
 	_state.gate.connected_world_id = world
 	_state.gate.mode = GateState.RingMode.LOCKED
+	_state.probes.flight = DroneFlight.create(world, 1)
 	ProbeSystem.new().tick(_state)
-	assert_int(_state.artefacts.specimens.size()).is_equal(1)
-	_state.flags.erase(SpecimenRules.CANISTER_FLAG)
-	_state.probes.canister_world_id = world
-	_state.probes.canister_ticks_left = 1
+	assert_int(_state.artefacts.specimens.size()).is_equal(0)
+	for room: RoomState in _state.base.rooms:
+		if room.def_id == StartingBase.GATE_ROOM_DEF:
+			var arm := InstallationState.new()
+			arm.def = DroneRules.MODULE_DEFS[DroneRules.Module.SAMPLER]
+			room.installations.append(arm)
+	_state.probes.flight = DroneFlight.create(world, 1)
 	ProbeSystem.new().tick(_state)
 	assert_int(_state.artefacts.specimens.size()).is_equal(1)
 

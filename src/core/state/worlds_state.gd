@@ -2,19 +2,16 @@ class_name WorldsState
 extends RefCounted
 ## Saved progress over the galaxy: the seed and generator version the galaxy is regenerated
 ## from, the status of every world the player has learned something about, the far Ring logs
-## an Archaeological team copied (M9-04), the worlds whose horizon record the pole camera has
-## taken, and the pole camera on its way through the open wormhole.
+## an Archaeological team copied (M9-04) and the worlds the Drone has photographed (their
+## horizon record; the pole camera that took it went with M11-04, v37).
 ## Saved shape: {"galaxy_seed": decimal string, "generator_version", "statuses":
 ## {world id: status name}, "logs_copied": {world id: true}, "horizon_records":
 ## {world id: true}, "reports": {world id: WorldReport data}, "names": {world id: the
-## player's name} (WorldNames, v34), "targets": TargetStates data,
-## "pole_camera_world_id": world id
-## or "", "pole_camera_ticks_left"}. The seed
-## is a string because it can exceed 2^53. The pole camera is out exactly when both its fields
-## are set (a world id and at least 1 tick left); otherwise "" and 0.
+## player's name} (WorldNames, v34), "targets": TargetStates data}. The seed is a string
+## because it can exceed 2^53.
 ## Bible: technical-architecture.md#data-model, technical-architecture.md#save-system,
 ## gate-and-address-spec.md#where-addresses-come-from (far Ring logs),
-## game-design.md#base-building-and-power (the pole camera, horizon record),
+## docs/content/location-record.md section 4 (the Drone's photo),
 ## docs/content/m3-beyond-the-ring.md section 3 (world states) and section 9 (saves)
 
 ## How far the base has come with a world, in order; a world's status never goes down
@@ -46,7 +43,8 @@ var generator_version: int = 0
 var statuses: Dictionary[StringName, WorldStatus] = {}
 ## Worlds whose far Ring's log an Archaeological team copied, by world id; always true.
 var logs_copied: Dictionary[StringName, bool] = {}
-## Worlds whose horizon record the pole camera has taken, by world id; always true.
+## Worlds the Drone has photographed (their horizon record: the first photo, M11-04), by world
+## id; always true.
 var horizon_records: Dictionary[StringName, bool] = {}
 ## What the base knows of each world's report facts, by world id; a world with no entry knows
 ## nothing (every fact at NONE). Read it through report_of().
@@ -56,10 +54,6 @@ var reports: Dictionary[StringName, WorldReport] = {}
 var names: Dictionary[StringName, String] = {}
 ## Targets marked recoverable or recovered (saved here, never on the shared WorldTarget).
 var targets: TargetStates = TargetStates.new()
-## The world the pole camera is extending into, or &"" while it is in.
-var pole_camera_world_id: StringName = &""
-## Ticks until the extending pole camera takes the horizon record; 0 while it is in.
-var pole_camera_ticks_left: int = 0
 
 
 ## Returns the status of [param world_id]; UNKNOWN when none is stored.
@@ -100,20 +94,9 @@ func is_log_copied(world_id: StringName) -> bool:
 	return logs_copied.has(world_id)
 
 
-## True when the horizon record of [param world_id] has been taken.
+## True when the Drone has photographed [param world_id] (its horizon record).
 func is_horizon_record_taken(world_id: StringName) -> bool:
 	return horizon_records.has(world_id)
-
-
-## True while the pole camera is extending through the wormhole.
-func is_pole_camera_out() -> bool:
-	return not pole_camera_world_id.is_empty()
-
-
-## Pulls the pole camera back in, with nothing taken.
-func retract_pole_camera() -> void:
-	pole_camera_world_id = &""
-	pole_camera_ticks_left = 0
 
 
 ## Returns JSON-safe data for saving: the seed as a decimal string, statuses as lowercase
@@ -131,8 +114,6 @@ func to_dict() -> Dictionary:
 		"reports": _reports_to_dict(),
 		"names": WorldNames.to_dict(names),
 		"targets": targets.to_dict(),
-		"pole_camera_world_id": String(pole_camera_world_id),
-		"pole_camera_ticks_left": pole_camera_ticks_left,
 	}
 
 
@@ -151,8 +132,6 @@ static func from_dict(data: Dictionary) -> WorldsState:
 	if target_data is Dictionary:
 		var target_dict: Dictionary = target_data
 		worlds.targets = TargetStates.from_dict(target_dict)
-	worlds.pole_camera_world_id = StringName(str(data.get("pole_camera_world_id", "")))
-	worlds.pole_camera_ticks_left = type_convert(data.get("pole_camera_ticks_left", 0), TYPE_INT)
 	var status_data: Variant = data.get("statuses", {})
 	if not status_data is Dictionary:
 		return worlds
@@ -169,9 +148,7 @@ static func from_dict(data: Dictionary) -> WorldsState:
 ## a whole number from 0 to 2^53; "statuses" an object mapping non-empty world ids to a
 ## status name other than "unknown"; "reports" an object mapping non-empty world ids to valid
 ## WorldReport data; "names" valid WorldNames data; "targets" valid TargetStates data;
-## "logs_copied" and "horizon_records" objects mapping non-empty world ids to true;
-## "pole_camera_world_id" a string and "pole_camera_ticks_left" a whole number from 0 to 2^53,
-## both set or both unset ("" and 0).
+## "logs_copied" and "horizon_records" objects mapping non-empty world ids to true.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if not data.has("galaxy_seed"):
@@ -203,7 +180,6 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	else:
 		var target_data: Dictionary = data["targets"]
 		errors.append_array(TargetStates.validate_dict(target_data))
-	errors.append_array(_validate_pole_camera(data))
 	return errors
 
 
@@ -263,29 +239,6 @@ static func _validate_id_set(data: Dictionary, key: String) -> Array[String]:
 			errors.append("'%s' has an empty world id" % key)
 		elif not _is_true(id_dict[world_id]):
 			errors.append("%s of '%s' is not true" % [key, world_id])
-	return errors
-
-
-## Errors for the pole camera fields of [param data].
-static func _validate_pole_camera(data: Dictionary) -> Array[String]:
-	var errors: Array[String] = []
-	for key: String in ["pole_camera_world_id", "pole_camera_ticks_left"]:
-		if not data.has(key):
-			errors.append("missing '%s'" % key)
-	if not errors.is_empty():
-		return errors
-	var world_id: Variant = data["pole_camera_world_id"]
-	var ticks_left: Variant = data["pole_camera_ticks_left"]
-	if not world_id is String:
-		errors.append("'pole_camera_world_id' is not a string")
-	if not _is_count(ticks_left):
-		errors.append("'pole_camera_ticks_left' is not a whole number from 0 to 2^53")
-	if not errors.is_empty():
-		return errors
-	var is_out: bool = not str(world_id).is_empty()
-	var ticks: float = ticks_left
-	if is_out != (ticks > 0.0):
-		errors.append("'pole_camera_world_id' and 'pole_camera_ticks_left' are not both set")
 	return errors
 
 

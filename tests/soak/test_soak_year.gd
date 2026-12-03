@@ -53,11 +53,10 @@ class SoakRun:
 	## Every command_rejected event: {type, code}.
 	var rejections: Array[Dictionary] = []
 	## Number of times play switched to a freshly loaded Simulation at a month close, and
-	## extra switches taken while a MOTH scan ran.
+	## extra switches taken while the Drone was out.
 	var switches: int = 0
 	var mid_scan_switches: int = 0
-	## Probe outcomes seen (SoakProbes): event name, or "moth_lost:<reason>" and
-	## "moth_scan_finished:<scan name>", to count.
+	## Drone and expedition outcomes seen (SoakProbes, SoakExpeditions), to count.
 	var probe_outcomes: Dictionary[String, int] = {}
 	## Extra reloads at random moments and mid-conversation (counted there, not as switches).
 	var extra := SoakReloads.new(SEED + 1, YEAR_TICKS)
@@ -74,7 +73,6 @@ class SoakRun:
 	func _init(base_seed: int, defs: GameDefs) -> void:
 		var built: Result = GameSetup.build_new(GameState.new_game(base_seed, defs.balance), defs)
 		var first: Simulation = built.value
-		preload("res://tests/gate/dial_fixture.gd").give_moth_rack(first.state)
 		attach(first)
 
 	## Counts the tick just run when stored power was NaN or left 0..capacity.
@@ -181,7 +179,7 @@ func test_year_with_monthly_save_and_load_matches_uninterrupted_run() -> void:
 func _summary(elapsed_msec: int) -> String:
 	var template := "soak: %d ticks x 2 runs in %.2f s; %d day_started, %d month boundaries, "
 	template += "%d reloads, %d commands (%d while paused), %d pauses; %d dials (%d locks), "
-	template += "%d closes, %d far-log digs, %d pole cameras, %d book entries; "
+	template += "%d closes, %d far-log digs, %d Drone flights, %d book entries; "
 	template += "%d picked (%d from the book, %d targets, %d dropped); "
 	template += "%d staff moves, %d assigns; Confidence %d, funds $%dk"
 	var bot: SoakBot = _reloaded.bot
@@ -198,7 +196,7 @@ func _summary(elapsed_msec: int) -> String:
 		_locks(_reloaded),
 		bot.closes,
 		bot.expeditions.digs,
-		bot.cameras_extended,
+		ProgressCounters.value(_reloaded.simulation.state, &"count_drone_flights"),
 		_reloaded.simulation.state.address_book.entries.size(),
 		bot.addresses_picked,
 		bot.book_picked,
@@ -241,12 +239,11 @@ func _play(run: SoakRun, reload_each_month: bool) -> void:
 			_reload(run)
 
 
-## True when a MOTH scan is running and the run has had fewer mid-scan reloads than month
-## closes: about one extra save and load per month, taken mid-scan.
+## True when the Drone is out and the run has had fewer mid-flight reloads than month closes:
+## about one extra save and load per month, taken mid-flight.
 func _wants_mid_scan_reload(run: SoakRun) -> bool:
-	var moth: MothRun = run.simulation.state.probes.moth
-	var is_scanning: bool = moth != null and moth.is_scanning()
-	return is_scanning and run.mid_scan_switches < run.months_closed.size()
+	var is_out: bool = run.simulation.state.probes.is_flight_out()
+	return is_out and run.mid_scan_switches < run.months_closed.size()
 
 
 ## Saves the run's state, loads it into a new Simulation and switches the run to it, then
@@ -327,7 +324,8 @@ func _assert_run_ring(run: SoakRun) -> void:
 	assert_int(bot.closes).is_greater(0)
 	assert_int(bot.expeditions.digs).is_greater(0)
 	assert_int(state.worlds.logs_copied.size()).is_between(1, bot.expeditions.digs)
-	assert_int(state.worlds.horizon_records.size()).is_between(1, bot.cameras_extended)
+	var flights: int = ProgressCounters.value(state, &"count_drone_flights")
+	assert_int(state.worlds.horizon_records.size()).is_between(1, flights)
 	assert_int(bot.book_picked).is_greater(0)
 	var named: Array[StringName] = []
 	for entry: AddressEntry in state.address_book.entries:

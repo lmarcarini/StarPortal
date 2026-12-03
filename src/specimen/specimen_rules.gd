@@ -2,18 +2,14 @@ class_name SpecimenRules
 extends RefCounted
 ## Specimens of alien life (docs/content/research-and-progression.md sections 3 and 10):
 ## what a world gives (plants, or animals where animals or people live; nothing on a dead
-## world), the three ways they come home (a returning team, the sample canister once Sample
-## canister is researched, the MOTH's sampler once MOTH Mk II is), spoiling after SPOIL_DAYS
+## world), the two ways they come home (a returning team, and the Drone's Sampler arm, M11-04:
+## DroneFlightEffects), spoiling after SPOIL_DAYS
 ## unless a Bio Lab's cold store is running, and spending the oldest first. Changes the state
 ## only in add(), spoil() and spend(), called from systems and commands.
 ## Bible: docs/content/research-and-progression.md sections 3, 9 and 10
 
 ## Days a specimen keeps without a cold store.
 const SPOIL_DAYS: int = 10
-## Flag set by Sample canister (E15): the canister brings back a specimen.
-const CANISTER_FLAG: StringName = &"specimen_canister"
-## Flag set by MOTH Mk II (E16): a MOTH scan brings back a specimen.
-const SAMPLER_FLAG: StringName = &"moth_sampler"
 ## The cold store installation (M7-06) and its host.
 const COLD_STORE: StringName = &"installation_cold_store"
 const BIO_LAB: StringName = &"room_bio_lab"

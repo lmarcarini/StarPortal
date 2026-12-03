@@ -54,7 +54,7 @@ static func refusal_key(code: StringName) -> StringName:
 	return REFUSALS.get(code, &"GATE_REASON_REJECTED")
 
 
-## True when closing now would cut something short (a MOTH out, a canister in flight), so
+## True when closing now would cut something short (the Drone out: it would be lost), so
 ## CLOSE asks to be held.
 static func close_needs_confirm(state: GameState) -> bool:
-	return state.probes.moth != null or state.probes.canister_ticks_left > 0
+	return state.probes.is_flight_out()

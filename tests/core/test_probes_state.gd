@@ -1,6 +1,6 @@
-## Tests for the saved probe state, target states and the good threat's reasons: round trips
-## through JSON, validation of bad data, and reasons stored only with a GOOD threat.
-## Bible: docs/content/m3-beyond-the-ring.md section 2 and section 9 (saves)
+## Tests for the saved Drone state (M11-04), target states and the good threat's reasons: round
+## trips through JSON, validation of bad data, and reasons stored only with a GOOD threat.
+## Bible: docs/content/location-record.md section 4; m3-beyond-the-ring.md section 9 (saves)
 extends GdUnitTestSuite
 
 
@@ -11,45 +11,48 @@ func _round_trip(data: Dictionary) -> Dictionary:
 
 func _busy_probes() -> ProbesState:
 	var probes := ProbesState.new()
-	probes.canister_world_id = &"world_a"
-	probes.canister_ticks_left = 4
-	probes.moth = MothRun.create(&"world_a")
-	probes.moth.battery_left = 11
-	probes.moth.scan = MothRules.Scan.CLOSE_LOOK
-	probes.moth.target_id = &"iron_object"
-	probes.moth.scan_ticks_left = 3
-	probes.moth.done.append("look_around")
+	probes.flight = DroneFlight.create(&"world_a", 3)
 	probes.rack = 0
-	probes.reorders.append(1500)
-	probes.add_photo(&"world_a", "sky", &"", 12)
-	probes.ring_scanned[&"world_a"] = true
+	probes.add_photo(&"world_a", "wide", &"", 12)
+	probes.add_photo(&"world_a", "close_look", &"iron_object", 12)
+	probes.add_loss(&"world_b", ThreatRules.Category.HOSTILE)
+	probes.add_loss(&"world_b", ThreatRules.Category.HOSTILE)
+	probes.add_loss(&"world_b", ThreatRules.Category.TECHNOLOGICAL)
 	return probes
 
 
-## A busy probe state survives a JSON round trip and validates.
+## A busy Drone state survives a JSON round trip and validates; losses count by category.
 func test_round_trip() -> void:
 	var data: Dictionary = _round_trip(_busy_probes().to_dict())
 	assert_array(ProbesState.validate_dict(data)).is_empty()
-	assert_dict(ProbesState.from_dict(data).to_dict()).is_equal(_busy_probes().to_dict())
+	var loaded: ProbesState = ProbesState.from_dict(data)
+	assert_dict(loaded.to_dict()).is_equal(_busy_probes().to_dict())
+	assert_int(loaded.losses_of(&"world_b", ThreatRules.Category.HOSTILE)).is_equal(2)
+	assert_int(loaded.total_losses(&"world_b")).is_equal(3)
+	assert_int(loaded.total_losses(&"world_a")).is_equal(0)
+	assert_dict(loaded.to_dict()["losses"]).is_equal(
+		{"world_b": {"hostile": 2, "technological": 1}}
+	)
 	assert_array(ProbesState.validate_dict(ProbesState.new().to_dict())).is_empty()
 
 
-## Bad data is reported: half-set canister, scan ticks with no scan, too many drones.
+## Bad data is reported: a flight with no time left, too many Drones, an unknown photo kind or
+## loss category.
 func test_validation() -> void:
 	var data: Dictionary = _busy_probes().to_dict()
-	data["canister_world_id"] = ""
-	assert_array(ProbesState.validate_dict(data)).is_not_empty()
-	data = _busy_probes().to_dict()
-	data["moth"]["scan"] = ""
+	data["flight"]["ticks_left"] = 0
 	assert_array(ProbesState.validate_dict(data)).is_not_empty()
 	data = _busy_probes().to_dict()
 	data["rack"] = 1
 	assert_array(ProbesState.validate_dict(data)).is_not_empty()
-	data["rack"] = 2
-	data["reorders"] = [5, 6]
+	data["flight"] = null
+	data["reorders"] = [5]
 	assert_array(ProbesState.validate_dict(data)).is_not_empty()
 	data = _busy_probes().to_dict()
 	data["photos"] = [{"world_id": "a", "kind": "selfie", "target_id": "", "tick": 1}]
+	assert_array(ProbesState.validate_dict(data)).is_not_empty()
+	data = _busy_probes().to_dict()
+	data["losses"] = {"world_b": {"weather": 1}}
 	assert_array(ProbesState.validate_dict(data)).is_not_empty()
 
 

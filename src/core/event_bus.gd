@@ -45,8 +45,8 @@ signal capacitors_installed(capacity_mwh: float)
 ## Emitted when the power allocation changes: a room switched, a charge rate set, a new bank
 ## or rooms switched off to fit the supply (posted through the outbox).
 signal power_allocation_changed
-## Emitted when the pole camera takes a world's horizon record, with the world id (posted
-## through the outbox).
+## Emitted when the Drone takes a world's first photo (its horizon record), with the world id
+## (posted through the outbox).
 signal horizon_record_taken(world_id: StringName)
 ## Emitted when the budget changes, with the new balance in $k (posted through the outbox).
 signal budget_changed(budget_k: int)
@@ -64,32 +64,19 @@ signal world_fact_raised(world_id: StringName, fact: int, confidence: int)
 ## Emitted when a target's saved state rises (WorldProgress.raise_target), with the world id,
 ## target id and TargetStates.State (posted through the outbox).
 signal world_target_changed(world_id: StringName, target_id: StringName, state: int)
-## Emitted when a sample canister is thrown through, with the world id (posted through the
+## Emitted when the Drone is sent through (M11-04), with the world id (posted through the
 ## outbox).
-signal canister_launched(world_id: StringName)
-## Emitted when the canister is reeled back, with the world id and its WorldDef.Biohazard
-## (posted through the outbox).
-signal canister_returned(world_id: StringName, biohazard: int)
-## Emitted when the wormhole closes with the canister out, with the world id (posted through
-## the outbox).
-signal canister_lost(world_id: StringName)
-## Emitted when a MOTH is sent through, with the world id (posted through the outbox).
-signal moth_launched(world_id: StringName)
-## Emitted when the MOTH starts a scan, with the MothRules.Scan and the target id (posted
-## through the outbox).
-signal moth_scan_started(scan: int, target_id: StringName)
-## Emitted when the MOTH finishes a scan, with the MothRules.Scan and the target id (posted
-## through the outbox).
-signal moth_scan_finished(scan: int, target_id: StringName)
-## Emitted when a recalled MOTH is back in the rack, with the world id (posted through the
+signal drone_launched(world_id: StringName)
+## Emitted when the Drone is back in the bay, with the world id, the DroneRules.Outcome (OK or
+## FAILED) and the DroneRules.Module values whose readings it brought (posted through the
 ## outbox).
-signal moth_recalled(world_id: StringName)
-## Emitted when the MOTH is lost ("SIGNAL LOST"), with the world id and the reason:
-## &"shot_down", &"battery" or &"wormhole_closed" (posted through the outbox).
-signal moth_lost(world_id: StringName, reason: StringName)
-## Emitted when a replacement MOTH arrives, with the drones now in the rack (posted through
+signal drone_landed(world_id: StringName, outcome: int, modules: Array)
+## Emitted when the Drone is lost, with the world id and the reason: &"hazard" (the flight's
+## roll) or &"wormhole_closed" (posted through the outbox).
+signal drone_lost(world_id: StringName, reason: StringName)
+## Emitted when a rebuilt Drone arrives in the bay, with the Drones now in it (posted through
 ## the outbox).
-signal moth_delivered(rack: int)
+signal drone_rebuilt(rack: int)
 ## Emitted when a team goes through the Ring, with the world id, the purpose
 ## (ExpeditionState.Purpose), the team's names (leader first) and whether it goes in blind
 ## (M4c-22) (posted through the outbox).

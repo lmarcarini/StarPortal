@@ -48,7 +48,6 @@ func test_build_from_real_content_runs_both_systems() -> void:
 			&"mission_order",
 			&"conversations",
 			&"requests",
-			&"documents",
 			&"probes",
 			&"expedition",
 			&"economy",

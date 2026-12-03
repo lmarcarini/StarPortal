@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
 
-; docs/content/research-and-progression.md section 10 (E03).
+; docs/content/research-and-progression.md section 10 (E03); location-record.md section 4, Step 2:
+; the Survey Drone, its bay and camera (M11-04).
 
 [sub_resource type="Resource" id="fx0"]
 script = ExtResource("2")

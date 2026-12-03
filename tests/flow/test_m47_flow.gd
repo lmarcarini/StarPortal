@@ -59,7 +59,7 @@ func test_event_time_flow() -> void:
 	# The lock brings the panel up (the shell sends Operate): slow.
 	_do(OperateGateCommand.new())
 	assert_int(_speed()).is_equal(SLOW)
-	_do(ExtendPoleCameraCommand.new())
+	_do(LaunchDroneCommand.new())
 	assert_int(_speed()).is_equal(SLOW)
 	# Stand by: 10× with the wormhole open.
 	_do(StandByCommand.new())

@@ -73,6 +73,7 @@ WORLD_SOURCE_DATE,{source} {day} {month},{source} {day} {month}
 WORLD_SOURCE_POLE_CAMERA,pole camera,câmera de haste
 WORLD_SOURCE_CANISTER,canister,cápsula
 WORLD_SOURCE_MOTH,MOTH,MOTH
+WORLD_SOURCE_DRONE,Drone,drone
 WORLD_SOURCE_TEAM,team,equipe
 WORLD_SOURCE_CONSOLE,far log,registro distante
 WORLD_VALUE_UNKNOWN,unknown,desconhecido

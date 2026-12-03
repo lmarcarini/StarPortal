@@ -1,13 +1,13 @@
 ## M3a end to end, headless, in the running shell over the real data/ content
 ## (docs/content/m3-beyond-the-ring.md section 1, "The loop in one page"): a new game; the bank
 ## is built from the Gate Room's button and SILL is dialed. On the open wormhole the send
-## rail's keys throw the sample canister and send the MOTH, whose scan screen runs Look around,
-## Close look and Sky and recalls it: SILL is Probed and Expeditions unlock with the two lent
-## soldiers. The World Report (Archive, Worlds) shows the threat and its Plan expedition opens
-## the mission sheet on the Gate station, prefilled for a Survey of SILL; GO sends T-1 through
-## the same lock. The team comes home with SILL Surveyed, ending the Prologue (once). A second
-## Survey, whose first check-in is forced missed, pauses the game and opens the rescue alert;
-## Go to Gate, a new lock and TEAM (signal T-1) bring the team home and close the window.
+## rail's DRONE key sends the Drone (M11-04), whose flight screen shows until it lands: SILL is
+## Probed and Expeditions unlock with the two lent soldiers. The World Report (Archive, Worlds)
+## shows the threat and its Plan expedition opens the mission sheet on the Gate station,
+## prefilled for a Survey of SILL; GO sends T-1 through the same lock. The team comes home
+## with SILL Surveyed, ending the Prologue (once). A second Survey, whose first check-in is
+## forced missed, pauses the game and opens the rescue alert; Go to Gate, a new lock and TEAM
+## (signal T-1) bring the team home and close the window.
 ## Bible: docs/content/m3-beyond-the-ring.md sections 1, 2, 4 and 7,
 ## technical-architecture.md#testing-and-tooling
 extends GdUnitTestSuite
@@ -20,7 +20,6 @@ const SHELL_SCENE: String = "res://src/scenes/shell/shell.tscn"
 ## Seed of the played game, as in test_m27_flow.gd.
 const SEED: int = 20_261_105
 const SILL: StringName = &"world_sill"
-const SLAB: StringName = &"slab"
 ## Most ticks the test waits for anything.
 const MAX_WAIT_TICKS: int = 10 * TimeMath.TICKS_PER_DAY
 
@@ -52,12 +51,10 @@ func after_test() -> void:
 
 func test_first_threshold_team_and_a_rescue() -> void:
 	var player: M15Player = M15Player.new(SimClock.simulation)
-	preload("res://tests/gate/dial_fixture.gd").give_moth_rack(player.state())
 	assert_bool(player.state().clock.is_paused).is_true()
 	await _build_bank_from_gate_room(player)
 	await _lock_sill(player)
-	await _throw_the_canister(player)
-	await _probe_with_the_moth(player)
+	await _probe_with_the_drone(player)
 	await _plan_from_the_world_report()
 	await _send_and_close(player)
 	await _check_in_and_come_home(player)
@@ -91,43 +88,20 @@ func _lock_sill(player: M15Player) -> void:
 	assert_bool(_rail().visible).is_true()
 
 
-## Throw the sample canister costs $10k and is reeled back 10 minutes later with the biohazard.
-func _throw_the_canister(player: M15Player) -> void:
-	var canister: IconKey = _rail().get_key(&"canister")
-	assert_bool(canister.disabled).is_false()
-	var funds: int = player.state().budget.funds_k
-	await UiInput.click(canister)
-	assert_int(player.state().budget.funds_k).is_equal(funds - MothRules.CANISTER_COST_K)
-	assert_bool(player.state().probes.is_canister_out()).is_true()
-
-
-## Send the MOTH opens the scan screen; Look around, Close look at the slab and Sky run, then
-## RECALL flies it home. SILL is Probed, the canister is back and Expeditions unlock.
-func _probe_with_the_moth(player: M15Player) -> void:
-	await UiInput.click(_rail().get_key(&"moth"))
-	var moth: MothScreen = _station().get_moth_screen()
-	assert_bool(moth.is_open()).is_true()
-	await _scan(player, MothRules.Scan.LOOK_AROUND)
-	await _scan(player, MothRules.Scan.CLOSE_LOOK, SLAB)
-	await _scan(player, MothRules.Scan.SKY)
-	await UiInput.click(moth.get_recall_button())
-	_steps(player, MothRules.minutes_of(MothRules.Scan.RECALL) + 1)
-	assert_bool(moth.is_open()).is_false()
+## DRONE opens the flight screen; the Drone lands and the screen hides. SILL is Probed and
+## Expeditions unlock.
+func _probe_with_the_drone(player: M15Player) -> void:
+	await UiInput.click(_rail().get_key(&"drone"))
+	var screen: MothScreen = _station().get_moth_screen()
+	assert_bool(screen.is_open()).is_true()
+	_steps(player, DroneRules.flight_ticks(DroneRules.fitted(player.state())) + 1)
+	screen.refresh()
+	assert_bool(screen.is_open()).is_false()
 	assert_bool(player.state().worlds.has_reached(SILL, WorldsState.WorldStatus.PROBED)).is_true()
-	assert_bool(player.state().probes.is_canister_out()).is_false()
+	assert_bool(player.state().probes.has_photo(SILL, "wide")).is_true()
 	assert_bool(ExpeditionUnlock.is_unlocked(player.state())).is_true()
 	for lent: String in ExpeditionUnlock.FIRST_LENT:
 		assert_bool(player.state().staff.people.any(_named(lent))).is_true()
-
-
-func _scan(player: M15Player, scan: MothRules.Scan, target: StringName = &"") -> void:
-	var moth: MothScreen = _station().get_moth_screen()
-	var button: Button = moth.get_scan_list().get_button(scan, target)
-	assert_object(button).is_not_null()
-	await UiInput.click(button)
-	_steps(player, MothRules.minutes_of(scan))
-	moth.refresh()
-	assert_bool(player.state().gate.mode == GateState.RingMode.LOCKED).is_true()
 
 
 ## Archive (F6), Worlds, SILL: the report shows a threat; Plan expedition opens the Gate's

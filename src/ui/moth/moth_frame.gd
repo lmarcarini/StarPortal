@@ -1,9 +1,9 @@
 class_name MothFrame
 extends Control
-## The MOTH's camcorder still, drawn in code: the generated frame (MothFrameRules) under
-## scanlines, "REC 00:07  <world>" at the top and "[ SCANNING: … ]" below the middle; once the
-## drone is lost, static noise and "SIGNAL LOST" with the reason. Shows what it is given;
-## reads and changes no state.
+## The Drone's camcorder still (the MOTH's before M11-04), drawn in code: the generated frame
+## (MothFrameRules) under scanlines, "REC 00:03  <world>" at the top and a caption below the
+## middle; once the Drone is lost, static noise and "SIGNAL LOST" with the reason. Shows what
+## it is given; reads and changes no state.
 ## Bible: docs/content/m3-beyond-the-ring.md section 2 (MOTH) and section 7 (MOTH scan screen)
 
 const _SCANLINE_STEP: float = 3.0
@@ -51,9 +51,14 @@ func get_params() -> HorizonPhotoRules.Params:
 	return _params
 
 
-## Returns the caption under the middle ("[ SCANNING: … ]"), or the lost title.
+## Returns the caption under the middle ("DRONE IN FLIGHT"), or the lost title.
 func get_caption() -> String:
 	return _lost_title if _params == null else _caption
+
+
+## Returns the reason shown with a lost signal; "" otherwise.
+func get_reason() -> String:
+	return _lost_reason
 
 
 func _draw() -> void:

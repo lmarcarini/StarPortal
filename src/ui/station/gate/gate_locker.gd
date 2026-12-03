@@ -1,9 +1,9 @@
 class_name GateLocker
 extends HBoxContainer
 ## The locker high on the left of the Gate station: HOLDING (a crate, badged with the
-## artefacts held; opens the artefact list on a paper card) and the MOTH order key (badged
-## with the MOTHs owned of two; submits OrderMothCommand). Each key hides while it means
-## nothing (no artefact yet, no MOTH rack); a refusal is the key's hover reason. The paper
+## artefacts held; opens the artefact list on a paper card) and the Drone rebuild key (badged
+## with the Drones owned of one; submits OrderDroneCommand, M11-04). Each key hides while it
+## means nothing (no artefact yet, no Drone bay); a refusal is the key's hover reason. The paper
 ## card is not the locker's child: its host adds it beside the locker (same parent).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate), m4-core-systems.md (artefacts)
 
@@ -22,9 +22,9 @@ func _ready() -> void:
 	_holding.pressed.connect(toggle_holding)
 	_holding.look = IconKey.Look.STEEL
 	add_child(_holding)
-	_order.name = "MothOrderKey"
-	_order.icon_id = &"moth"
-	_order.pressed.connect(order_moth)
+	_order.name = "DroneOrderKey"
+	_order.icon_id = &"drone"
+	_order.pressed.connect(order_drone)
 	_order.look = IconKey.Look.STEEL
 	add_child(_order)
 	for key: IconKey in [_holding, _order]:
@@ -54,12 +54,12 @@ func refresh() -> void:
 	_holding.badge_text = str(ArtefactRules.holding(state).size())
 	if not _holding.visible:
 		_card.visible = false
-	_order.visible = MothRules.has_rack(state)
-	_order.badge_text = "%d/2" % MothRules.owned(state)
-	var check: CommandResult = OrderMothCommand.new().validate(state)
+	_order.visible = DroneRules.has_bay(state)
+	_order.badge_text = "%d/%d" % [DroneRules.owned(state), DroneRules.BAY_SIZE]
+	var check: CommandResult = OrderDroneCommand.new().validate(state)
 	_order.set_state(IconKey.KeyState.READY if check.is_ok else IconKey.KeyState.UNAVAILABLE)
 	var reason: String = "GATE_ERR_" + String(check.error_code).to_upper()
-	_order.set_help("STATION_ORDER_MOTH" if check.is_ok else reason)
+	_order.set_help("STATION_ORDER_DRONE" if check.is_ok else reason)
 
 
 ## Opens or closes the artefact list.
@@ -71,10 +71,10 @@ func toggle_holding() -> void:
 		_card.position = position + Vector2(0, size.y + 8.0)
 
 
-## Orders a MOTH.
-func order_moth() -> void:
+## Rebuilds the lost Drone.
+func order_drone() -> void:
 	if _simulation != null:
-		_simulation.submit(OrderMothCommand.new())
+		_simulation.submit(OrderDroneCommand.new())
 	refresh()
 
 

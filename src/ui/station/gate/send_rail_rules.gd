@@ -1,13 +1,14 @@
 class_name SendRailRules
 extends RefCounted
-## What each key of the send rail shows while a wormhole is open: CAMERA, CANISTER, MOTH,
-## TEAM and HAIL (the far Ring's console key went with M9-04), each READY, ACTIVE (in
-## progress), USED (done this lock) or UNAVAILABLE with the reason as a translation key, plus
-## the command a press submits. An answered incoming wormhole shows only HAIL. Pure.
-## Bible: docs/content/interface-rethink.md section 4 (Gate, With a wormhole open)
+## What each key of the send rail shows while a wormhole is open: DRONE (M11-04: one key for
+## the Drone that replaced the camera, the canister and the MOTH), TEAM and HAIL, each READY,
+## ACTIVE (in progress), USED (done this lock) or UNAVAILABLE with the reason as a translation
+## key, plus the command a press submits. An answered incoming wormhole shows only HAIL. Pure.
+## Bible: docs/content/interface-rethink.md section 4 (Gate, With a wormhole open);
+## location-record.md section 4 (Steps 2 and 3)
 
-## Rail keys, in order (keys 1 to 5).
-const KEYS: Array[StringName] = [&"camera", &"canister", &"moth", &"team", &"hail"]
+## Rail keys, in order (keys 1 to 3).
+const KEYS: Array[StringName] = [&"drone", &"team", &"hail"]
 ## Reason when a command code has no text of its own.
 const FALLBACK_REASON: StringName = &"STATION_REASON_UNAVAILABLE"
 
@@ -37,9 +38,7 @@ static func is_shown(state: GameState) -> bool:
 
 ## The look of every key for [param state].
 static func looks(state: GameState) -> Array[KeyLook]:
-	var out: Array[KeyLook] = [
-		camera(state), canister(state), moth(state), team(state), hail(state)
-	]
+	var out: Array[KeyLook] = [drone(state), team(state), hail(state)]
 	if state.gate.is_incoming_lock():
 		for look: KeyLook in out:
 			look.shown = look.id == &"hail"
@@ -49,12 +48,8 @@ static func looks(state: GameState) -> Array[KeyLook]:
 ## The command a press of [param id] submits, or null when it does nothing now.
 static func command_for(state: GameState, id: StringName) -> Command:
 	match id:
-		&"camera":
-			return ExtendPoleCameraCommand.new()
-		&"canister":
-			return LaunchCanisterCommand.new()
-		&"moth":
-			return LaunchMothCommand.new()
+		&"drone":
+			return LaunchDroneCommand.new()
 		&"team":
 			if team_is_hail(state):
 				return HailTeamCommand.new()
@@ -64,35 +59,16 @@ static func command_for(state: GameState, id: StringName) -> Command:
 	return null
 
 
-## The pole camera key.
-static func camera(state: GameState) -> KeyLook:
-	var look: KeyLook = _look(&"camera", ExtendPoleCameraCommand.new().validate(state))
-	if state.worlds.is_pole_camera_out():
-		look.state = IconKey.KeyState.ACTIVE
-	elif state.worlds.is_horizon_record_taken(state.gate.connected_world_id):
-		look.state = IconKey.KeyState.USED
-	return look
-
-
-## The canister key.
-static func canister(state: GameState) -> KeyLook:
-	var look: KeyLook = _look(&"canister", LaunchCanisterCommand.new().validate(state))
-	if state.probes.is_canister_out():
-		look.state = IconKey.KeyState.ACTIVE
-	return look
-
-
-## The MOTH key; its badge is the MOTHs on the rack.
-static func moth(state: GameState) -> KeyLook:
-	var look: KeyLook = _look(&"moth", LaunchMothCommand.new().validate(state))
-	look.badge = str(state.probes.rack) if MothRules.has_rack(state) else ""
-	if state.probes.is_moth_out():
+## The Drone key: ACTIVE while the Drone is out.
+static func drone(state: GameState) -> KeyLook:
+	var look: KeyLook = _look(&"drone", LaunchDroneCommand.new().validate(state))
+	if state.probes.is_flight_out():
 		look.state = IconKey.KeyState.ACTIVE
 	return look
 
 
 ## True when the team key is HAIL TEAM (M10-03): a team is on the Ring's world; or none is, no
-## team can go through, and a MOTH relay reaches a team away elsewhere. Else it is SEND TEAM.
+## team can go through, and the Drone's relay reaches a team away elsewhere. Else it is SEND TEAM.
 static func team_is_hail(state: GameState) -> bool:
 	if state.expeditions.is_out_at(state.gate.connected_world_id):
 		return true

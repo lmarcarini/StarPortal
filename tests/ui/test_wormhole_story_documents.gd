@@ -1,5 +1,5 @@
 ## Story documents over the real data/ content: each story lock of the M1.5 flow delivers
-## nothing by itself, and its pole camera's horizon record delivers exactly the puzzle's
+## nothing by itself, and its Drone photo's horizon record delivers exactly the puzzle's
 ## documents; a second lock of a story world delivers none.
 ## Bible: gate-and-address-spec.md#the-dialing-sequence-and-an-open-wormhole,
 ## technical-architecture.md#input-accessibility-and-localisation
@@ -30,7 +30,7 @@ func _new_player() -> M15Player:
 
 
 ## Dials puzzle [param index]'s answer, checks nothing arrived with the lock alone, extends the
-## pole camera and returns the documents its horizon record delivered.
+## Drone and returns the documents its horizon record delivered.
 func _lock(player: M15Player, index: int) -> Array[StringName]:
 	var puzzle: Dictionary = M15Player.PUZZLES[index]
 	var glyphs: Array = puzzle["glyphs"]
@@ -40,7 +40,7 @@ func _lock(player: M15Player, index: int) -> Array[StringName]:
 	assert_object(player.dial(target)).is_not_null()
 	assert_int(player.state().gate.mode).is_equal(GateState.RingMode.LOCKED)
 	assert_int(player.state().archive.received.size()).is_equal(held)
-	player.extend_pole_camera()
+	player.fly_drone()
 	return player.state().archive.received.slice(held)
 
 

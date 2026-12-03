@@ -4,7 +4,7 @@ extends RefCounted
 ## applies at once) and ticks run by hand. It knows the approved answers of the four puzzles
 ## (docs/content/m15-puzzles.md) and nothing else about the galaxy; it learns far-log
 ## addresses only from the Address Book (an Archaeological team copies them, M9-04). After
-## each lock it extends the pole camera for the world's horizon record.
+## each lock it flies the Drone for the world's photo (its horizon record).
 ## Bible: roadmap.md (M1.5 check), technical-architecture.md#testing-and-tooling
 
 ## The four puzzles in play order: world id, seals 1 to 7 of the approved answer, and the
@@ -151,18 +151,32 @@ func send_archaeologists() -> Array[AddressEntry]:
 	return added
 
 
-## Extends the pole camera through the open wormhole and runs the clock until it takes the
-## horizon record; returns the documents that arrived, in arrival order, or an empty array when
-## refused or the camera came back with nothing.
-func extend_pole_camera() -> Array[StringName]:
+## Sends the Drone through the open wormhole (rebuilding it first if an earlier flight lost
+## it) and runs the clock until it lands or is lost; returns the documents that arrived with its
+## photo, in arrival order, or an empty array when refused or nothing came.
+func fly_drone() -> Array[StringName]:
 	var arrived: Array[StringName] = []
+	rebuild_drone()
 	var before: int = state().archive.received.size()
-	if not simulation.submit(ExtendPoleCameraCommand.new()).is_ok:
+	if not simulation.submit(LaunchDroneCommand.new()).is_ok:
 		return arrived
-	while state().worlds.is_pole_camera_out():
+	while state().probes.is_flight_out():
 		step()
 	arrived.assign(state().archive.received.slice(before))
 	return arrived
+
+
+## Rebuilds the Drone when none is in the bay, out or being rebuilt, and runs the clock until
+## it is back (the wormhole may close meanwhile); false when the rebuild was refused.
+func rebuild_drone() -> bool:
+	if DroneRules.owned(state()) >= DroneRules.BAY_SIZE and state().probes.rack > 0:
+		return true
+	if DroneRules.owned(state()) < DroneRules.BAY_SIZE:
+		if not simulation.submit(OrderDroneCommand.new()).is_ok:
+			return false
+	while state().probes.rack <= 0 and not state().probes.reorders.is_empty():
+		step()
+	return state().probes.rack > 0
 
 
 ## Closes the open wormhole; false when refused.

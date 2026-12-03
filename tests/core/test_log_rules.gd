@@ -46,7 +46,7 @@ func _play_sill() -> DialLogEntry:
 	var sill: GateAddress = _player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(_player.wait_for_charge(sill)).is_true()
 	assert_int(_player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
-	assert_array(_player.extend_pole_camera()).has_size(3)
+	assert_array(_player.fly_drone()).has_size(3)
 	assert_bool(_player.close_wormhole()).is_true()
 	return missed
 
