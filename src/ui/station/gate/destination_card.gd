@@ -2,11 +2,13 @@ class_name DestinationCard
 extends Button
 ## One known address in the right panel's grid (interface-reference.md section 5): a
 ## 164 x 132 well with the picture, the name (20) or, for an address never reached, its
-## glyphs, and status dots; an amber frame when selected. The TEAM key (a mission order) shows
-## on hover or focus. Click or (A) selects it; right click, F or the right stick's click flips
-## it to its World Report; U or the gamepad's Share button pins it (actions station_flip and
-## station_pin).
-## Bible: docs/content/interface-reference.md section 5
+## glyphs, and status dots; an amber frame when selected. The TEAM key (a mission order) and,
+## for a reached world, the RECORD key (Open record: its location record in the Archive, M11-06)
+## show on hover or focus. Click or (A) selects it; right click, F or the right stick's click
+## flips it to its World Report; U or the gamepad's Share button pins it (actions station_flip
+## and station_pin).
+## Bible: docs/content/interface-reference.md section 5, docs/content/location-record.md
+## section 5
 
 ## The card was chosen.
 signal selected(card: DestinationCard)
@@ -16,6 +18,8 @@ signal flipped(card: DestinationCard)
 signal pin_toggled(card: DestinationCard)
 ## The card's TEAM key asked for a mission order to its world.
 signal order_requested(card: DestinationCard)
+## The card's RECORD key asked for its world's location record.
+signal record_requested(card: DestinationCard)
 
 ## Card size at 100%.
 const CARD_SIZE: Vector2 = Vector2(164, 132)
@@ -27,6 +31,7 @@ var _thumb: WorldThumb = WorldThumb.new()
 var _name: Label = Label.new()
 var _glyphs: HBoxContainer = HBoxContainer.new()
 var _team_key: IconKey = IconKey.new()
+var _record_key: IconKey = IconKey.new()
 
 
 func _init() -> void:
@@ -57,6 +62,15 @@ func _ready() -> void:
 	_team_key.position = Vector2(CARD_SIZE.x - 50.0, 6.0)
 	_team_key.set_help("STATION_ORDER_MISSION")
 	_team_key.pressed.connect(func() -> void: order_requested.emit(self))
+	_record_key.name = "RecordKey"
+	_record_key.icon_id = &"list"
+	_record_key.look = IconKey.Look.STEEL
+	add_child(_record_key)
+	_record_key.custom_minimum_size = Vector2(44, 44)
+	_record_key.size = Vector2(44, 44)
+	_record_key.position = Vector2(CARD_SIZE.x - 100.0, 6.0)
+	_record_key.set_help("STATION_OPEN_RECORD")
+	_record_key.pressed.connect(func() -> void: record_requested.emit(self))
 	pressed.connect(func() -> void: selected.emit(self))
 	for hint: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
 		hint.connect(_show_team_key)
@@ -103,9 +117,16 @@ func _render() -> void:
 	queue_redraw()
 
 
+## The RECORD key (Open record).
+func get_record_key() -> IconKey:
+	return _record_key
+
+
 func _show_team_key() -> void:
-	var near: bool = is_hovered() or has_focus() or _team_key.has_focus()
-	_team_key.visible = near and _destination != null and not _destination.world_id.is_empty()
+	var near: bool = is_hovered() or has_focus() or _team_key.has_focus() or _record_key.has_focus()
+	var reached: bool = _destination != null and not _destination.world_id.is_empty()
+	_team_key.visible = near and reached
+	_record_key.visible = near and reached
 
 
 func _gui_input(event: InputEvent) -> void:

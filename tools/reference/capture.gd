@@ -3,7 +3,8 @@ extends Node
 ## scripts/reference.sh), the clock running at fast speed: gate_idle (SILL selected),
 ## gate_open (SILL dialled and open, send rail and mission sheet), the Drone over SILL with
 ## the Atmospheric sensor and the Long-range flight fitted (drone_flight in flight,
-## drone_report landed with its readings; M11-05), other_station (Base) and
+## drone_report landed with its readings; M11-05), SILL's location record in the Archive
+## (record, then scrolled to its threats: record_threats; M11-06), other_station (Base) and
 ## the Base states base_build, base_power, base_staff and base_security (BaseCapture),
 ## the Lab (LabCapture),
 ## then the pause menu (pause_menu) and its confirm question (pause_confirm)
@@ -52,6 +53,10 @@ func _process(_delta: float) -> void:
 		_to_drone_report,
 		_shoot.bind("drone_report"),
 		_close_drone,
+		_to_record,
+		_shoot.bind("record"),
+		_scroll_record,
+		_shoot.bind("record_threats"),
 		_to_other,
 		_shoot.bind("other_station"),
 		_to_base.bind(BaseSubTabs.BUILD),
@@ -132,6 +137,18 @@ func _to_drone_report() -> void:
 func _close_drone() -> void:
 	_gate().get_drone_screen().close()
 	SimClock.resume()
+
+
+func _to_record() -> void:
+	_switcher().show_view(ViewSwitcher.ARCHIVE)
+	(_switcher().get_view(ViewSwitcher.ARCHIVE) as ArchiveView).open_record(SILL)
+
+
+func _scroll_record() -> void:
+	var archive: ArchiveView = _switcher().get_view(ViewSwitcher.ARCHIVE) as ArchiveView
+	var frame: Control = archive.get_worlds().get_report().get_frame()
+	var scroll: ScrollContainer = frame.get_parent().get_parent() as ScrollContainer
+	scroll.scroll_vertical = int(frame.size.y) + 240
 
 
 func _to_other() -> void:

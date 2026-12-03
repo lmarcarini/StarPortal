@@ -1,11 +1,11 @@
-## Tests for the Archive's Worlds section and the World Report: after SILL is locked, its horizon
-## record taken by the Drone, Worlds lists SILL as PROBED; its report shows the threat as
-## a range with its confidence and source, what the Drone's photo shows Estimated, what only
-## its modules measure (temperature, biohazard) unknown, and Plan expedition ready (the flight
-## probed it); it refreshes while paused; mouse and gamepad reach it; it fits the minimum window
-## in en and pt_BR with no clipped text or missing glyph.
-## Bible: docs/content/m3-beyond-the-ring.md section 2 (World Report fields), section 7
-## (World Report sketch; gamepad)
+## Tests for the Archive's Worlds section and the location record (M11-06): after SILL is
+## locked, its horizon record taken by the Drone, Worlds lists SILL as PROBED; its record shows
+## the photo, "Unnamed location", what the photo shows "(from photo)" with its knowledge and
+## source, what only modules measure (temperature, biohazard) as "—", and Dial and Plan
+## expedition ready; the Name field renames it; it refreshes while paused; mouse and gamepad
+## reach it; it fits the minimum window in en and pt_BR with no clipped text or missing glyph.
+## Bible: docs/content/location-record.md section 5 (the record), m3-beyond-the-ring.md
+## section 7 (gamepad: Worlds)
 extends GdUnitTestSuite
 
 const M15Player := preload("res://tests/gate/m15_player.gd")
@@ -61,7 +61,7 @@ func _worlds() -> WorldsSection:
 	return _view.get_worlds()
 
 
-func _report() -> WorldReportPanel:
+func _report() -> LocationRecordPanel:
 	return _worlds().get_report()
 
 
@@ -76,29 +76,42 @@ func test_worlds_lists_the_locked_world() -> void:
 	assert_str(_report().get_world_id()).is_empty()
 
 
-## The report shows each fact as unknown, a range or a value with confidence and source.
-func test_report_shows_facts_through_the_rules() -> void:
+## The record shows the photo and each field by its state, with knowledge and source.
+func test_record_shows_fields_by_state() -> void:
 	_worlds().open_world(SILL)
+	assert_str(_report().get_title_text()).is_equal("Unnamed location")
+	assert_str(_report().get_subtitle_text()).is_equal("SILL  ·  Imaged")
+	assert_bool(_report().get_frame().is_visible_in_tree()).is_true()
+	assert_bool(_report().get_no_photo_label().is_visible_in_tree()).is_false()
 	var report: WorldReport = _player.state().worlds.report_of(SILL)
-	var facts: WorldFacts = WorldFactRules.facts_for_id(_player.state().galaxy, SILL)
-	var reading: WorldReportRules.ThreatReading = WorldReportRules.threat_reading(
-		SILL, facts.threat, report.confidence_of(WorldReport.Fact.THREAT)
-	)
-	assert_bool(reading.is_exact()).is_false()
-	var threat: String = _report().get_value_text(WorldReport.Fact.THREAT)
-	assert_str(threat).contains("–")
-	var date: Dictionary = TimeMath.date_of(report.entry_of(WorldReport.Fact.THREAT).tick)
+	var date: Dictionary = TimeMath.date_of(report.entry_of(WorldReport.Fact.CLIMATE).tick)
 	var month: String = tr(StringName("COMMAND_MONTH_%d" % date["month"]))
-	assert_str(_report().get_note_text(WorldReport.Fact.THREAT)).is_equal(
-		"confidence poor (Drone %d %s)" % [date["day"], month]
-	)
-	assert_str(_report().get_note_text(WorldReport.Fact.ATMOSPHERE)).starts_with("confidence poor")
-	for fact: WorldReport.Fact in [WorldReport.Fact.BIOHAZARD, WorldReport.Fact.TEMPERATURE]:
-		assert_str(_report().get_value_text(fact)).is_equal("unknown")
-		assert_str(_report().get_note_text(fact)).is_empty()
-	var plan: Button = _report().get_plan_button()
-	assert_bool(plan.is_visible_in_tree()).is_true()
-	assert_bool(plan.disabled).is_false()
+	var climate_row: String = _row_starting("Climate | ")
+	assert_str(climate_row).contains("(from photo)")
+	assert_str(climate_row).ends_with("Estimated · Drone %d %s" % [date["day"], month])
+	assert_str(_report().get_value_of("Temperature")).is_equal("—")
+	assert_str(_report().get_value_of("Biohazard")).is_equal("—")
+	assert_array(Array(_report().get_section_titles())).not_contains(["Civilisation"])
+	for button: Button in [_report().get_dial_button(), _report().get_plan_button()]:
+		assert_bool(button.is_visible_in_tree()).is_true()
+		assert_bool(button.disabled).is_false()
+
+
+## The Name field renames the world; the record and its row show the new name.
+func test_name_field_renames() -> void:
+	_worlds().open_world(SILL)
+	var field: LineEdit = _report().get_name_field()
+	field.text = "  Frost Gate "
+	field.text_submitted.emit(field.text)
+	await UiInput.settle(_view)
+	assert_str(_player.state().worlds.name_of(SILL)).is_equal("Frost Gate")
+	assert_str(_report().get_title_text()).is_equal("Frost Gate")
+	var row: Button = _worlds().get_rows()[_worlds().get_world_ids().find(SILL)]
+	assert_str(row.text).is_equal("Frost Gate (SILL)  ·  PROBED")
+	field.text = ""
+	field.text_submitted.emit(field.text)
+	await UiInput.settle(_view)
+	assert_str(_report().get_title_text()).is_equal("Unnamed location")
 
 
 ## A world's state and a fact rising while paused show without reopening the Archive.
@@ -112,24 +125,28 @@ func test_refreshes_while_paused() -> void:
 	await UiInput.settle(_view)
 	assert_bool(_worlds().get_world_ids().has(LINTEL)).is_true()
 	_worlds().open_world(LINTEL)
-	assert_str(_report().get_value_text(WorldReport.Fact.THREAT)).is_equal("UNKNOWN")
+	assert_str(_report().get_value_of("Climate")).is_equal("—")
+	assert_bool(_report().get_no_photo_label().is_visible_in_tree()).is_true()
 	var change := WorldProgress.FactChange.create(
-		LINTEL, WorldReport.Fact.THREAT, WorldReport.Confidence.FAIR, &"moth"
+		LINTEL, WorldReport.Fact.CLIMATE, WorldReport.Confidence.FAIR, &"drone"
 	)
 	assert_bool(simulation.submit(RaiseWorldFactCommand.create(change)).is_ok).is_true()
 	await UiInput.settle(_view)
-	assert_str(_report().get_value_text(WorldReport.Fact.THREAT)).is_equal("LOW")
-	assert_str(_report().get_note_text(WorldReport.Fact.THREAT)).contains("fair (MOTH ")
+	var facts: WorldFacts = WorldFactRules.facts_for_id(_player.state().galaxy, LINTEL)
+	var climate: String = RecordValues.true_value(facts, WorldReport.Fact.CLIMATE)
+	assert_str(_report().get_value_of("Climate")).is_equal(climate)
+	assert_str(_row_starting("Climate | ")).contains("Measured · Drone ")
 
 
-## Clicking a row opens its report.
-func test_mouse_opens_a_report() -> void:
+## Clicking a row opens its record.
+func test_mouse_opens_a_record() -> void:
 	var index: int = _worlds().get_world_ids().find(SILL)
 	await UiInput.click(_worlds().get_rows()[index])
 	assert_str(_report().get_world_id()).is_equal(SILL)
 
 
-## Down from the section tabs reaches the first row, A opens it, Right reaches Plan expedition.
+## Down from the section tabs reaches the first row, A opens it, Right reaches Dial and then
+## Plan expedition; Left walks back to the row.
 func test_gamepad_path() -> void:
 	var tabs: TabBar = (_view.get_node("%Sections") as TabContainer).get_tab_bar()
 	tabs.grab_focus()
@@ -139,12 +156,25 @@ func test_gamepad_path() -> void:
 	await UiInput.pad(first, JOY_BUTTON_A)
 	assert_str(_report().get_world_id()).is_equal(_worlds().get_world_ids()[0])
 	await UiInput.pad(first, JOY_BUTTON_DPAD_RIGHT)
+	var dial: Button = _report().get_dial_button()
+	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(dial)
+	await UiInput.pad(dial, JOY_BUTTON_DPAD_RIGHT)
 	var plan: Button = _report().get_plan_button()
 	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(plan)
 	await UiInput.pad(plan, JOY_BUTTON_DPAD_LEFT)
+	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(dial)
+	await UiInput.pad(dial, JOY_BUTTON_DPAD_LEFT)
 	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(first)
 	await UiInput.pad(first, JOY_BUTTON_DPAD_UP)
 	assert_object(_view.get_viewport().gui_get_focus_owner()).is_same(tabs)
+
+
+## The first row shown that starts with [param prefix], or "".
+func _row_starting(prefix: String) -> String:
+	for line: String in _report().get_rows_text():
+		if line.begins_with(prefix):
+			return line
+	return ""
 
 
 @warning_ignore("unused_parameter")
@@ -158,31 +188,6 @@ func test_fits_the_minimum_window(
 	assert_float(needed.x).is_less_equal(VIEW_SIZE.x)
 	assert_float(needed.y).is_less_equal(VIEW_SIZE.y)
 	assert_array(_problems(_worlds())).is_empty()
-	_report().get_description_label().text = _longest_description()
-	await UiInput.settle(_view)
-	needed = _worlds().get_combined_minimum_size()
-	assert_float(needed.y).is_less_equal(VIEW_SIZE.y)
-	assert_array(_problems(_worlds())).is_empty()
-
-
-## The longest description the report can show: the longest line of each kind, joined.
-func _longest_description() -> String:
-	var parts: PackedStringArray = []
-	for prefix: String in ["REPORT_BIOME_", "MOTH_SKY_", "MOTH_LIFE_", "MOTH_STRUCTURES_"]:
-		parts.append(_longest_with(prefix))
-	return " ".join(parts)
-
-
-func _longest_with(prefix: String) -> String:
-	var longest: String = ""
-	var translation: Translation = TranslationServer.get_translation_object(
-		TranslationServer.get_locale()
-	)
-	for key: StringName in translation.get_message_list():
-		var text: String = tr(key)
-		if String(key).begins_with(prefix) and text.length() > longest.length():
-			longest = text
-	return longest
 
 
 ## Visible single-line labels and buttons narrower than their text, or with a character the

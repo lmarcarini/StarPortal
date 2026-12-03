@@ -18,6 +18,8 @@ signal order_requested(destination: GateDestination)
 ## A card was flipped: show the report of [param world_id] (&"" for none) with the note of
 ## Address Book entry [param key].
 signal report_requested(world_id: StringName, key: String)
+## A card's RECORD key asked for the location record of [param world_id].
+signal record_requested(world_id: StringName)
 
 const _FILTER_ICONS: Array[StringName] = [&"base", &"team", &"probed"]
 const _FILTER_HELP: Array[String] = [
@@ -99,6 +101,9 @@ func rebuild() -> void:
 		card.order_requested.connect(
 			func(c: DestinationCard) -> void: order_requested.emit(c.get_destination())
 		)
+		card.record_requested.connect(
+			func(c: DestinationCard) -> void: record_requested.emit(c.get_destination().world_id)
+		)
 		_cards.add_child(card)
 
 
@@ -146,6 +151,17 @@ func _on_selected(card: DestinationCard) -> void:
 		other.set_pressed_no_signal(other == card)
 		other.queue_redraw()
 	destination_selected.emit(card.get_destination())
+
+
+## Selects the card of [param world_id] as if it were clicked; returns false when no card
+## shows that world.
+func select_world(world_id: StringName) -> bool:
+	for card: DestinationCard in get_cards():
+		if card.get_destination().world_id == world_id:
+			card.set_pressed_no_signal(true)
+			_on_selected(card)
+			return true
+	return false
 
 
 ## The destination shown large, or null.

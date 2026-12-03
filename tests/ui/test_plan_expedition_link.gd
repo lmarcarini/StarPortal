@@ -31,7 +31,7 @@ func after_test() -> void:
 		_root.free()
 
 
-func _report() -> WorldReportPanel:
+func _report() -> LocationRecordPanel:
 	var archive: ArchiveView = _switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
 	_switcher.show_view(ViewSwitcher.ARCHIVE)
 	archive.show_worlds()

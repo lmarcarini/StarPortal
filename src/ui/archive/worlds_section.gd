@@ -1,14 +1,19 @@
 class_name WorldsSection
 extends HBoxContainer
-## The Archive's Worlds section: every known world (state not UNKNOWN) as a row with its state,
-## sorted by name, beside the World Report of the chosen world. It refreshes when a world's state
-## or a report fact rises (also while paused) and whenever it is shown. Mouse: click a row.
-## Gamepad: D-pad through the rows, A opens the report, Right reaches **Plan expedition**.
-## **Plan expedition** re-emits as [signal plan_requested]. Reads state only.
-## Bible: docs/content/m3-beyond-the-ring.md section 7 (World Report; gamepad: Worlds)
+## The Archive's Worlds section: every known world (state not UNKNOWN) as a row with its state
+## (and the player's name for it, when named), sorted by name, beside the location record of
+## the chosen world (LocationRecordPanel, M11-06). It refreshes when a world's state or a report
+## fact rises or it is renamed (also while paused) and whenever it is shown. Mouse: click a row.
+## Gamepad: D-pad through the rows, A opens the record, Right reaches **Dial**, then
+## **Plan expedition**. **Plan expedition** and **Dial** re-emit as [signal plan_requested] and
+## [signal dial_requested]. Reads state only (the record submits a rename).
+## Bible: docs/content/m3-beyond-the-ring.md section 7 (gamepad: Worlds),
+## docs/content/location-record.md section 5 (the record)
 
-## Emitted when the report's **Plan expedition** is pressed, with its world.
+## Emitted when the record's **Plan expedition** is pressed, with its world.
 signal plan_requested(world_id: StringName)
+## Emitted when the record's **Dial** is pressed, with its world.
+signal dial_requested(world_id: StringName)
 
 const _LIST_WIDTH: float = 300.0
 
@@ -19,7 +24,7 @@ var _refresh_queued: bool = false
 var _above: Control = null
 var _rows_box: VBoxContainer = VBoxContainer.new()
 var _empty: Label = Label.new()
-var _report: WorldReportPanel = WorldReportPanel.new()
+var _report: LocationRecordPanel = LocationRecordPanel.new()
 
 
 func _init() -> void:
@@ -41,17 +46,22 @@ func _init() -> void:
 	_report.plan_requested.connect(
 		func(world_id: StringName) -> void: plan_requested.emit(world_id)
 	)
+	_report.dial_requested.connect(
+		func(world_id: StringName) -> void: dial_requested.emit(world_id)
+	)
 	visibility_changed.connect(_on_visibility_changed)
 
 
 func _enter_tree() -> void:
 	EventBus.world_status_changed.connect(_on_world_status_changed)
 	EventBus.world_fact_raised.connect(_on_world_fact_raised)
+	EventBus.world_renamed.connect(_on_world_renamed)
 
 
 func _exit_tree() -> void:
 	EventBus.world_status_changed.disconnect(_on_world_status_changed)
 	EventBus.world_fact_raised.disconnect(_on_world_fact_raised)
+	EventBus.world_renamed.disconnect(_on_world_renamed)
 
 
 func _notification(what: int) -> void:
@@ -62,7 +72,7 @@ func _notification(what: int) -> void:
 ## Connects the section to [param simulation]; no world is open.
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
-	_report.clear()
+	_report.setup(simulation)
 	refresh()
 
 
@@ -109,8 +119,8 @@ func get_world_ids() -> Array[StringName]:
 	return _ids
 
 
-## Returns the report panel.
-func get_report() -> WorldReportPanel:
+## Returns the location record panel.
+func get_report() -> LocationRecordPanel:
 	return _report
 
 
@@ -143,33 +153,40 @@ func _rebuild(ids: Array[StringName]) -> void:
 
 func _row_text(world_id: StringName) -> String:
 	var state: GameState = _simulation.state
+	var world: String = AddressBookText.name_of_world(world_id, state)
+	var given: String = state.worlds.name_of(world_id)
+	if not given.is_empty():
+		world = tr(&"RECORD_ROW_NAMED").format({"name": given, "world": world})
 	return (
 		tr(&"WORLD_ROW")
 		. format(
 			{
-				"world": AddressBookText.name_of_world(world_id, state),
+				"world": world,
 				"status": WorldReportText.status_name(state.worlds.status_of(world_id)),
 			}
 		)
 	)
 
 
-## Rows step Up/Down; Up from the first reaches the tabs; Right from any row reaches
-## **Plan expedition** while a report is open, and Left from it returns to the open row.
+## Rows step Up/Down; Up from the first reaches the tabs; Right from any row reaches the
+## record's **Dial** while a record is open, and Left from **Dial** returns to the open row.
 func _link_rows() -> void:
-	var plan: Button = _report.get_plan_button()
+	var dial: Control = _report.get_first_focus()
+	var plan_key: Button = _report.get_plan_button()
 	var open_row: Control = get_first_focus()
 	for index: int in _rows.size():
 		var row: Button = _rows[index]
 		row.focus_neighbor_top = NodePath()
 		if index == 0 and _above != null:
 			row.focus_neighbor_top = row.get_path_to(_above)
-		var right: Control = plan if plan.visible else row
+		var right: Control = dial if dial.visible else row
 		row.focus_neighbor_right = row.get_path_to(right)
 		row.focus_neighbor_left = row.get_path_to(row)
 	if open_row != null:
-		plan.focus_neighbor_left = plan.get_path_to(open_row)
-	plan.focus_neighbor_right = plan.get_path_to(plan)
+		dial.focus_neighbor_left = dial.get_path_to(open_row)
+	dial.focus_neighbor_right = dial.get_path_to(plan_key)
+	plan_key.focus_neighbor_left = plan_key.get_path_to(dial)
+	plan_key.focus_neighbor_right = plan_key.get_path_to(plan_key)
 
 
 func _queue_refresh() -> void:
@@ -183,6 +200,10 @@ func _on_world_status_changed(_world_id: StringName, _status: int) -> void:
 
 
 func _on_world_fact_raised(_world_id: StringName, _fact: int, _confidence: int) -> void:
+	_queue_refresh()
+
+
+func _on_world_renamed(_world_id: StringName) -> void:
 	_queue_refresh()
 
 

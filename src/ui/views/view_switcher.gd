@@ -228,6 +228,7 @@ func _connect_view(view: GameView) -> void:
 	if view is ArchiveView:
 		(view as ArchiveView).unread_changed.connect(_refresh_titles)
 		(view as ArchiveView).plan_requested.connect(ViewRequests.plan.bind(self))
+		(view as ArchiveView).dial_requested.connect(ViewRequests.dial.bind(self))
 		(view as ArchiveView).team_report_requested.connect(ViewRequests.team_report.bind(self))
 	elif view is PersonnelView:
 		(view as PersonnelView).show_on_plan.connect(ViewRequests.show_on_plan.bind(self))
@@ -236,6 +237,7 @@ func _connect_view(view: GameView) -> void:
 			ViewRequests.capacitor_bank.bind(self)
 		)
 		(view as GateStationView).report_opened.connect(show_view.bind(GATE_ROOM))
+		(view as GateStationView).record_requested.connect(ViewRequests.record.bind(self))
 
 
 ## Shows [param view_id] and hides the others, without moving focus.
