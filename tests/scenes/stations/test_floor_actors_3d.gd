@@ -57,10 +57,10 @@ func test_the_crossing_mannequin_is_not_shown() -> void:
 
 
 func test_props_show_while_their_cue_plays() -> void:
-	_floor.play(ActorCues.Cue.MOTH_OUT)
+	_floor.play(ActorCues.Cue.DRONE_OUT)
 	_floor.advance(0.5)
 	_floor.get_floor_3d().refresh()
-	assert_array(_floor.get_floor_3d().shown_props()).contains([Props.Kind.MOTH])
+	assert_array(_floor.get_floor_3d().shown_props()).contains([Props.Kind.DRONE])
 
 
 func test_idle_staff_stand_at_their_spots() -> void:

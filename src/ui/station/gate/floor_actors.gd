@@ -1,8 +1,9 @@
 class_name FloorActors
 extends Control
 ## The Gate floor's live layer: plays a short cue for each event from [ActorCues]. Teams walk
-## from the left door up the ramp into the horizon and come back down it; a MOTH flies in or
-## out; a canister rolls; the pole camera arm pushes; a crate lands at the ramp foot;
+## from the left door up the ramp into the horizon and come back down it; the Drone flies
+## across the hall from the left door into the horizon and back (M11-05); a crate lands at the
+## ramp foot;
 ## intruders come out. The hall is lived in: staff on base stand at the console banks and a
 ## soldier at the blast door (nobody when the base has no one), someone walks across the floor
 ## every half minute or so, they step aside while a cue plays and take cover in an incursion.
@@ -191,24 +192,28 @@ func _actor_for(cue: ActorCues.Cue) -> Actor:
 			actor.figure = FigureSprite.Kind.INTRUDER
 		_:
 			actor.figure = -1
-			actor.route = (
-				Actor.Route.RAMP_DOWN
-				if cue in [ActorCues.Cue.MOTH_IN, ActorCues.Cue.CRATE]
-				else Actor.Route.RAMP_UP
-			)
+			actor.route = _route_for(cue)
 			actor.prop = _prop_for(cue)
 	return actor
 
 
-static func _prop_for(cue: ActorCues.Cue) -> Props.Kind:
+## The route of a prop's [param cue]: the Drone crosses the hall (out from the left door, in
+## back to it); a crate comes down the ramp; anything else goes up it.
+static func _route_for(cue: ActorCues.Cue) -> Actor.Route:
 	match cue:
-		ActorCues.Cue.CANISTER_OUT:
-			return Props.Kind.CANISTER
-		ActorCues.Cue.CAMERA_PUSH:
-			return Props.Kind.CAMERA_ARM
+		ActorCues.Cue.DRONE_OUT:
+			return Actor.Route.OUT
+		ActorCues.Cue.DRONE_IN:
+			return Actor.Route.IN
 		ActorCues.Cue.CRATE:
-			return Props.Kind.CRATE
-	return Props.Kind.MOTH
+			return Actor.Route.RAMP_DOWN
+	return Actor.Route.RAMP_UP
+
+
+static func _prop_for(cue: ActorCues.Cue) -> Props.Kind:
+	if cue == ActorCues.Cue.CRATE:
+		return Props.Kind.CRATE
+	return Props.Kind.DRONE
 
 
 func _on_team_sent(_world: StringName, _objective: int, team: Array, _blind: bool) -> void:

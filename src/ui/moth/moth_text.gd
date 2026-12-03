@@ -12,12 +12,13 @@ const LOSS_KEYS: Dictionary[StringName, StringName] = {
 }
 
 
-## The designation of [param world_id], or "Unknown world".
+## The player's name for [param world_id], else the name the destination cards show (the
+## authored world's name, its designation, or "Unknown world").
 static func world_name(state: GameState, world_id: StringName) -> String:
-	var world: WorldRecord = state.galaxy.get_world(world_id) if state.galaxy != null else null
-	if world != null and not world.designation.is_empty():
-		return world.designation
-	return GateRoomFormat.translate(&"GATE_WORMHOLE_UNNAMED")
+	var named: String = state.worlds.name_of(world_id)
+	if not named.is_empty():
+		return named
+	return AddressBookText.name_of_world(world_id, state)
 
 
 ## "REC 00:07": [param minutes] of tape, as hours and minutes.

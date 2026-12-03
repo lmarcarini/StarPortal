@@ -1,7 +1,9 @@
 extends Node
 ## Captures the game in the three reference states at the window size (1920 x 1080 in
 ## scripts/reference.sh), the clock running at fast speed: gate_idle (SILL selected),
-## gate_open (SILL dialled and open, send rail and mission sheet), other_station (Base) and
+## gate_open (SILL dialled and open, send rail and mission sheet), the Drone over SILL with
+## the Atmospheric sensor and the Long-range flight fitted (drone_flight in flight,
+## drone_report landed with its readings; M11-05), other_station (Base) and
 ## the Base states base_build, base_power, base_staff and base_security (BaseCapture),
 ## the Lab (LabCapture),
 ## then the pause menu (pause_menu) and its confirm question (pause_confirm)
@@ -45,6 +47,11 @@ func _process(_delta: float) -> void:
 		_shoot.bind("gate_idle"),
 		_to_open,
 		_shoot.bind("gate_open"),
+		_to_drone_flight,
+		_shoot.bind("drone_flight"),
+		_to_drone_report,
+		_shoot.bind("drone_report"),
+		_close_drone,
 		_to_other,
 		_shoot.bind("other_station"),
 		_to_base.bind(BaseSubTabs.BUILD),
@@ -97,6 +104,34 @@ func _to_open() -> void:
 	sim.submit(DialCommand.create(galaxy.address_of(SILL, galaxy.home().origin_glyph)))
 	SimClock.step_ticks(state.balance.dial_duration_ticks + 1)
 	gate_view.open_mission_sheet()
+
+
+func _to_drone_flight() -> void:
+	var gate_view: GateStationView = _gate()
+	gate_view.get_mission_sheet().close()
+	var state: GameState = SimClock.simulation.state
+	for room: RoomState in state.base.rooms:
+		if room.def_id == StartingBase.GATE_ROOM_DEF:
+			for module: DroneRules.Module in [
+				DroneRules.Module.SENSOR, DroneRules.Module.LONG_RANGE
+			]:
+				var item := InstallationState.new()
+				item.def = DroneRules.MODULE_DEFS[module]
+				room.installations.append(item)
+	state.balance.drone_failure_percent = [0, 0, 0, 0]
+	state.balance.drone_loss_percent = [0, 0, 0, 0]
+	SimClock.pause()
+	gate_view.get_rail().press(&"drone")
+	SimClock.step_ticks(3)
+
+
+func _to_drone_report() -> void:
+	SimClock.step_ticks(DroneRules.flight_ticks(DroneRules.fitted(SimClock.simulation.state)))
+
+
+func _close_drone() -> void:
+	_gate().get_drone_screen().close()
+	SimClock.resume()
 
 
 func _to_other() -> void:

@@ -36,7 +36,7 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"camera": camera,
 		&"canister": canister,
 		&"moth": moth,
-		&"drone": moth,
+		&"drone": drone,
 		&"team": team,
 		&"hail": hail,
 		&"specimen": specimen,
@@ -221,6 +221,17 @@ static func moth(p: RefPen) -> void:
 	p.line([Vector2(0, -0.6), Vector2(0, 0.8)])
 	p.shape([Vector2(0, -0.2), Vector2(-1, -0.7), Vector2(-0.75, 0.35), Vector2(0, 0.15)])
 	p.shape([Vector2(0, -0.2), Vector2(1, -0.7), Vector2(0.75, 0.35), Vector2(0, 0.15)])
+
+
+## The Survey Drone (M11-05): a body, four arms and their rotors, the camera under it.
+static func drone(p: RefPen) -> void:
+	p.shape([Vector2(-0.25, -0.15), Vector2(0.25, -0.15), Vector2(0.25, 0.2), Vector2(-0.25, 0.2)])
+	for corner: Vector2 in [
+		Vector2(-0.7, -0.6), Vector2(0.7, -0.6), Vector2(-0.7, 0.6), Vector2(0.7, 0.6)
+	]:
+		p.line([Vector2.ZERO, corner])
+		p.ellipse(corner - Vector2(0.28, 0.12), corner + Vector2(0.28, 0.12))
+	p.ellipse(Vector2(-0.1, 0.25), Vector2(0.1, 0.45))
 
 
 static func team(p: RefPen) -> void:
