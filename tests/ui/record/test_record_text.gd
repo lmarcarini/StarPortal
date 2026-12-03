@@ -1,0 +1,179 @@
+## Tests for the location record's text (M11-06): each field shows by its state of knowledge
+## ("—", "(from photo)", the exact value); threats show the photo's range, then the real level,
+## then the reasons once Confirmed; the classification follows the highest known threat; the
+## Civilisation section appears only once people are found; the title is the player's name or
+## "Unnamed location"; the history lists the world's Log lines.
+## Bible: docs/content/location-record.md section 2 (states), section 3 (threats) and
+## section 5 (the record)
+extends GdUnitTestSuite
+
+const DialFixture := preload("res://tests/gate/dial_fixture.gd")
+const F := WorldReport.Fact
+const C := WorldReport.Confidence
+const W := DialFixture.OPEN_ID
+
+var _real_locale: String = ""
+var _game: GameState = null
+var _facts: WorldFacts = null
+
+
+func before_test() -> void:
+	_real_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	_game = DialFixture.state()
+	WorldProgress.raise_status(_game, W, WorldsState.WorldStatus.LOCKED)
+	_facts = WorldFactRules.facts_for_id(_game.galaxy, W)
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_real_locale)
+
+
+func _raise(fact: WorldReport.Fact, confidence: WorldReport.Confidence) -> void:
+	WorldProgress.raise_fact(_game, WorldProgress.FactChange.create(W, fact, confidence, &"drone"))
+
+
+func _row(section_title: String, label: String) -> RecordText.Row:
+	for section: RecordText.Section in RecordText.sections(_game, W):
+		if section.title != section_title:
+			continue
+		for row: RecordText.Row in section.rows:
+			if row.label == label:
+				return row
+	return null
+
+
+func _titles() -> PackedStringArray:
+	var titles: PackedStringArray = []
+	for section: RecordText.Section in RecordText.sections(_game, W):
+		titles.append(section.title)
+	return titles
+
+
+## Unknown shows "—" with no note; Estimated the value "(from photo)"; Measured the plain value.
+func test_values_follow_the_state_of_knowledge() -> void:
+	var climate: String = RecordValues.true_value(_facts, F.CLIMATE)
+	assert_str(_row("Environment", "Climate").value).is_equal("—")
+	assert_str(_row("Environment", "Climate").note).is_empty()
+	_raise(F.CLIMATE, C.POOR)
+	assert_str(_row("Environment", "Climate").value).is_equal("%s (from photo)" % climate)
+	assert_str(_row("Environment", "Climate").note).starts_with("Estimated · Drone ")
+	_raise(F.CLIMATE, C.FAIR)
+	assert_str(_row("Environment", "Climate").value).is_equal(climate)
+	assert_str(_row("Environment", "Climate").note).starts_with("Measured · ")
+	_raise(F.MINERALS, C.POOR)
+	var minerals: String = RecordValues.true_value(_facts, F.MINERALS)
+	assert_str(_row("Resources and strategic value", "Mineral deposits").value).is_equal(
+		"%s (estimated)" % minerals
+	)
+
+
+## Every enum value of the record has words, in both languages.
+func test_every_value_has_words() -> void:
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		var facts := WorldFacts.new()
+		for climate: int in WorldDef.Climate.size():
+			facts.climate = climate as WorldDef.Climate
+			assert_bool(RecordValues.true_value(facts, F.CLIMATE).begins_with("RECORD_")).is_false()
+		for site: int in WorldDef.RingSite.size():
+			facts.ring_site = site as WorldDef.RingSite
+			(
+				assert_bool(RecordValues.true_value(facts, F.RING_SITE).begins_with("RECORD_"))
+				. is_false()
+			)
+		for fact: WorldReport.Fact in RecordText.FACT_KEYS:
+			assert_bool(RecordValues.true_value(facts, fact).begins_with("RECORD_")).is_false()
+			var key: StringName = RecordText.FACT_KEYS[fact]
+			var label: String = tr(key)
+			assert_bool(label.begins_with("RECORD_")).is_false()
+
+
+## Numbers are worded with their units.
+func test_numbers_are_worded() -> void:
+	var facts := WorldFacts.new()
+	facts.gravity_percent = 92
+	facts.day_length_hours = 31
+	facts.temperature_coldest_c = -41
+	facts.temperature_hottest_c = -12
+	assert_str(RecordValues.true_value(facts, F.GRAVITY)).is_equal("0.92 g")
+	assert_str(RecordValues.true_value(facts, F.DAY_LENGTH)).is_equal("31 h")
+	assert_str(RecordValues.true_value(facts, F.TEMPERATURE_EXTREMES)).is_equal("-41 to -12 °C")
+
+
+## A threat category: "—", the photo's range "(from photo)", the real level when measured, and
+## its reasons once confirmed.
+func test_threats_by_state() -> void:
+	var category := ThreatRules.Category.ENVIRONMENTAL
+	var label: String = tr(ThreatRules.category_key(category))
+	assert_str(_row("Threat assessment", label).value).is_equal("—")
+	_raise(F.THREAT_ENVIRONMENTAL, C.POOR)
+	var estimate: PhotoCues.Estimate = RecordThreats.photo_estimate(_game, W, _facts, category)
+	var shown: String = _row("Threat assessment", label).value
+	if estimate.is_known:
+		assert_str(shown).ends_with("(from photo)")
+	else:
+		assert_str(shown).is_equal("unclear (estimated)")
+	_raise(F.THREAT_ENVIRONMENTAL, C.FAIR)
+	var level: String = tr(ThreatRules.level_key(ThreatRules.level_of(_facts, category)))
+	assert_str(_row("Threat assessment", label).value).is_equal(level)
+	assert_str(_row("Threat assessment", label).reasons).is_empty()
+	WorldProgress.confirm_category(_game, W, category, &"FIELD_EVENT_THIN_ICE_REASON")
+	assert_str(_row("Threat assessment", label).reasons).is_equal(
+		tr(&"FIELD_EVENT_THIN_ICE_REASON")
+	)
+
+
+## Unclassified while nothing is known; Green, Amber or Red from the highest known level.
+func test_classification() -> void:
+	assert_str(RecordThreats.classification(_game, W, _facts)).is_equal("Unclassified")
+	for category: ThreatRules.Category in ThreatRules.CHECK_CATEGORIES:
+		_raise(WorldProgress.category_fact(category), C.FAIR)
+	var expected: StringName = RecordThreats.CLASS_KEYS[ThreatRules.highest_level(_facts)]
+	assert_str(RecordThreats.classification(_game, W, _facts)).is_equal(tr(expected))
+
+
+## No Civilisation section and no Inhabitants threat until a world is Contacted.
+func test_civilisation_appears_with_people() -> void:
+	assert_bool(_titles().has("Civilisation")).is_false()
+	assert_object(_row("Threat assessment", "Inhabitants")).is_null()
+	WorldProgress.raise_status(_game, DialFixture.GUARDED_ID, WorldsState.WorldStatus.CONTACTED)
+	assert_bool(_titles().has("Civilisation")).is_true()
+	assert_object(_row("Threat assessment", "Inhabitants")).is_not_null()
+	assert_object(_row("Civilisation", "Inhabitants")).is_not_null()
+
+
+## Sections in order; the title is the player's name or "Unnamed location".
+func test_sections_and_title() -> void:
+	(
+		assert_array(Array(_titles()))
+		. is_equal(
+			[
+				"Overview",
+				"Environment",
+				"Threat assessment",
+				"Discoveries",
+				"Resources and strategic value",
+				"Expedition history",
+			]
+		)
+	)
+	assert_str(RecordText.title(_game, W)).is_equal("Unnamed location")
+	_game.worlds.names[W] = "Frost Gate"
+	assert_str(RecordText.title(_game, W)).is_equal("Frost Gate")
+	assert_str(_row("Overview", "Record status").value).is_equal("Preliminary")
+
+
+## The history lists the world's Log lines, newest first; "Nothing yet." with none.
+func test_history_lists_log_lines() -> void:
+	var rows: Array[RecordText.Row] = RecordText.history_rows(_game, W)
+	assert_int(rows.size()).is_equal(1)
+	assert_str(rows[0].label).is_equal("Nothing yet.")
+	_game.operations_log.add(LogEntry.create(10, &"horizon", W))
+	_game.operations_log.add(LogEntry.create(20, &"horizon", DialFixture.GUARDED_ID))
+	_game.operations_log.add(LogEntry.create(30, &"lock", W))
+	rows = RecordText.history_rows(_game, W)
+	assert_int(rows.size()).is_equal(2)
+	var newest: LogEntry = _game.operations_log.entries[2]
+	assert_str(rows[0].value).is_equal(ArchiveLogRow.line_for(newest, _game))
+	assert_int(RecordText.discovered_tick(_game, W)).is_equal(10)

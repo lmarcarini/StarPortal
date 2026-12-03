@@ -119,3 +119,108 @@ RECORD_STATUS_MEASURED,Measured,Medido
 RECORD_STATUS_VISITED,Visited,Visitado
 RECORD_STATUS_SURVEYED,Surveyed,Reconhecido
 RECORD_UNNAMED_LOCATION,Unnamed location,Local sem nome
+RECORD_EMPTY,Choose a world to read its location record.,Escolha um mundo para ler o registro do local.
+RECORD_SUBTITLE,{name}  ·  {status},{name}  ·  {status}
+RECORD_ROW_NAMED,{name} ({world}),{name} ({world})
+RECORD_NAME,Name,Nome
+RECORD_DIAL,Dial,Discar
+RECORD_DIAL_NO_ADDRESS,The Address Book does not hold this address.,O catálogo de endereços não tem este endereço.
+RECORD_NO_PHOTO,No photo yet: send the Drone through to take one.,Ainda sem foto: envie o drone para tirar uma.
+RECORD_NOTE,{knowledge} · {source},{knowledge} · {source}
+RECORD_VALUE_FROM_PHOTO,{value} (from photo),{value} (pela foto)
+RECORD_VALUE_ESTIMATED,{value} (estimated),{value} (estimado)
+RECORD_VALUE_NOTED,noted,anotado
+RECORD_VALUE_PRESENT,present,presente
+RECORD_VALUE_NONE,none,nenhum
+RECORD_INHABITANTS_NONE,none found,nenhum encontrado
+RECORD_STAR_UNIDENTIFIED,unidentified star,estrela não identificada
+RECORD_THREAT_UNCLEAR,unclear (estimated),incerto (estimado)
+RECORD_THREAT_CERTAIN,"{value}, certain","{value}, certo"
+RECORD_CLASS_GREEN,Green,Verde
+RECORD_CLASS_AMBER,Amber,Âmbar
+RECORD_CLASS_RED,Red,Vermelho
+RECORD_CLASS_NONE,Unclassified,Não classificado
+RECORD_HISTORY_EMPTY,Nothing yet.,Nada ainda.
+RECORD_SECTION_OVERVIEW,Overview,Visão geral
+RECORD_SECTION_ENVIRONMENT,Environment,Ambiente
+RECORD_SECTION_THREATS,Threat assessment,Avaliação de ameaças
+RECORD_SECTION_DISCOVERIES,Discoveries,Descobertas
+RECORD_SECTION_CIVILISATION,Civilisation,Civilização
+RECORD_SECTION_RESOURCES,Resources and strategic value,Recursos e valor estratégico
+RECORD_SECTION_HISTORY,Expedition history,Histórico de expedições
+RECORD_FACT_ADDRESS,Address,Endereço
+RECORD_FACT_DISCOVERED,Discovered,Descoberto em
+RECORD_FACT_CLASSIFICATION,Classification,Classificação
+RECORD_FACT_STATUS,Record status,Situação do registro
+RECORD_FACT_UPDATED,Last updated,Última atualização
+RECORD_FACT_HELD_BY,Held by,Controlado por
+RECORD_FACT_LOCATION_TYPE,Location type,Tipo de local
+RECORD_FACT_STAR_SYSTEM,Star system,Sistema estelar
+RECORD_FACT_CLIMATE,Climate,Clima
+RECORD_FACT_TERRAIN,Terrain,Terreno
+RECORD_FACT_WEATHER,Weather,Tempo
+RECORD_FACT_ATMOSPHERE,Atmosphere,Atmosfera
+RECORD_FACT_TEMPERATURE,Temperature,Temperatura
+RECORD_FACT_TEMPERATURE_EXTREMES,Extremes,Extremos
+RECORD_FACT_GRAVITY,Gravity,Gravidade
+RECORD_FACT_RADIATION,Radiation,Radiação
+RECORD_FACT_BIOHAZARD,Biohazard,Risco biológico
+RECORD_FACT_WATER,Water,Água
+RECORD_FACT_DAY_LENGTH,Day/night cycle,Ciclo dia/noite
+RECORD_FACT_RING_SITE,Ring site,Local do Anel
+RECORD_FACT_PLANTS,Plant life,Vida vegetal
+RECORD_FACT_ANIMALS,Animal life,Vida animal
+RECORD_FACT_LANDMARKS,Landmarks,Marcos
+RECORD_FACT_RETRIEVABLES,Retrievables,Recuperáveis
+RECORD_FACT_INSCRIPTIONS,Inscriptions and documents,Inscrições e documentos
+RECORD_FACT_HISTORICAL,Historical discoveries,Descobertas históricas
+RECORD_FACT_INHABITANTS,Inhabitants,Habitantes
+RECORD_FACT_MINERALS,Mineral deposits,Depósitos minerais
+RECORD_FACT_RARE_MATERIAL,Rare materials,Materiais raros
+RECORD_FACT_BIOLOGICAL_RESOURCES,Biological resources,Recursos biológicos
+RECORD_FACT_ENERGY_POTENTIAL,Energy potential,Potencial energético
+RECORD_TYPE_PLANET,planet,planeta
+RECORD_TYPE_MOON,moon,lua
+RECORD_TYPE_OUTPOST,outpost,posto avançado
+RECORD_TYPE_RUINS,ruins,ruínas
+RECORD_CLIMATE_FROZEN,frozen,gelado
+RECORD_CLIMATE_ARID,arid,árido
+RECORD_CLIMATE_TEMPERATE,temperate,temperado
+RECORD_CLIMATE_TROPICAL,tropical,tropical
+RECORD_CLIMATE_TOXIC,toxic,tóxico
+RECORD_TERRAIN_FLAT,flat,plano
+RECORD_TERRAIN_BROKEN,broken,acidentado
+RECORD_TERRAIN_MOUNTAINOUS,mountainous,montanhoso
+RECORD_TERRAIN_MARSH,marsh,pântano
+RECORD_TERRAIN_ICE,ice,gelo
+RECORD_TERRAIN_DUNES,dunes,dunas
+RECORD_WEATHER_CALM,calm,calmo
+RECORD_WEATHER_STORMS,storms,tempestades
+RECORD_WEATHER_EXTREMES,extremes,extremos
+RECORD_WATER_NONE,none,nenhuma
+RECORD_WATER_STANDING,standing water,água parada
+RECORD_WATER_RIVERS,rivers,rios
+RECORD_WATER_LAKE,a lake,um lago
+RECORD_WATER_SEA,a sea,um mar
+RECORD_PLANTS_NONE,none,nenhuma
+RECORD_PLANTS_SPARSE,sparse,esparsa
+RECORD_PLANTS_DENSE,dense,densa
+RECORD_ANIMALS_NONE,none,nenhuma
+RECORD_ANIMALS_SIGNS,signs only,só sinais
+RECORD_ANIMALS_PRESENT,present,presente
+RECORD_ANIMALS_LARGE,large animals,animais grandes
+RECORD_RING_SITE_OPEN,open ground,terreno aberto
+RECORD_RING_SITE_LEDGE,on a ledge,numa saliência
+RECORD_RING_SITE_HALF_BURIED,half-buried,meio enterrado
+RECORD_RING_SITE_CANOPY,under a canopy,sob a copa
+RECORD_RING_SITE_ICE_CAVE,in an ice cave,numa caverna de gelo
+RECORD_RING_SITE_IN_WATER,in water,na água
+RECORD_RING_SITE_SEABED,on the seabed,no fundo do mar
+RECORD_RING_SITE_SEALED_DOME,under a sealed dome,sob uma cúpula selada
+RECORD_AMOUNT_NONE,none,nenhum
+RECORD_AMOUNT_LOW,low,baixo
+RECORD_AMOUNT_MODERATE,moderate,moderado
+RECORD_AMOUNT_HIGH,high,alto
+RECORD_GRAVITY,{value} g,{value} g
+RECORD_DAY_LENGTH,{hours} h,{hours} h
+RECORD_TEMPERATURE_RANGE,{cold} to {hot} °C,{cold} a {hot} °C

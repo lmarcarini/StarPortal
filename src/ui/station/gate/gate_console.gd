@@ -90,6 +90,16 @@ func get_destination() -> GateDestination:
 	return _destination
 
 
+## Presses the main key only when it would dial the selected address (a location record's
+## Dial); while the Ring is busy nothing happens and the key shows why.
+func dial_if_ready() -> void:
+	if _simulation == null:
+		return
+	var address: GateAddress = _destination.address if _destination != null else null
+	if MainKeyRules.mode_of(_simulation.state, address) == MainKeyRules.Mode.DIAL:
+		press_main_key()
+
+
 ## Presses the main key: dials, or closes the wormhole.
 func press_main_key() -> void:
 	if _simulation == null:

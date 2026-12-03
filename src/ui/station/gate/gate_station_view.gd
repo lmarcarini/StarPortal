@@ -9,6 +9,8 @@ extends GameView
 signal capacitor_bank_requested
 ## The team report opened by itself (show the Gate).
 signal report_opened
+## A destination card's RECORD key asked for the location record of [param world_id].
+signal record_requested(world_id: StringName)
 
 ## The station def shown.
 const STATION_ID: StringName = &"station_gate"
@@ -54,6 +56,9 @@ func _ready() -> void:
 	_rack.destination_selected.connect(_console.select_destination)
 	_rack.report_requested.connect(_show_report)
 	_rack.order_requested.connect(_open_order_sheet)
+	_rack.record_requested.connect(
+		func(world_id: StringName) -> void: record_requested.emit(world_id)
+	)
 	_rack.new_address_requested.connect(open_alien_panel)
 	_panel.dial_requested.connect(_on_panel_dial)
 	_panel.closed.connect(func() -> void: _console.get_main_key().grab_focus())

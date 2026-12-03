@@ -15,8 +15,10 @@ extends GameView
 ## The number of unread documents may have changed (a document arrived or was read, or a new
 ## simulation was bound); [method get_tab_title] has the new title.
 signal unread_changed
-## The World Report's **Plan expedition** was pressed, for [param world_id].
+## The location record's **Plan expedition** was pressed, for [param world_id].
 signal plan_requested(world_id: StringName)
+## The location record's **Dial** was pressed, for [param world_id].
+signal dial_requested(world_id: StringName)
 ## A team's return in the Log asked for its team report.
 signal team_report_requested(entry: LogEntry)
 
@@ -78,6 +80,9 @@ func _ready() -> void:
 	_worlds.link_up(_sections.get_tab_bar())
 	_worlds.plan_requested.connect(
 		func(world_id: StringName) -> void: plan_requested.emit(world_id)
+	)
+	_worlds.dial_requested.connect(
+		func(world_id: StringName) -> void: dial_requested.emit(world_id)
 	)
 	_link_sections()
 	_link_filter()
@@ -169,6 +174,13 @@ func show_section(show_log: bool) -> void:
 ## Shows the Worlds section.
 func show_worlds() -> void:
 	_sections.current_tab = _WORLDS_TAB
+
+
+## Shows the Worlds section with the location record of [param world_id] open.
+func open_record(world_id: StringName) -> void:
+	show_worlds()
+	_worlds.refresh()
+	_worlds.open_world(world_id)
 
 
 ## Returns the Worlds section.
