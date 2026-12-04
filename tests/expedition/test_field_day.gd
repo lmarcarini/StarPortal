@@ -102,7 +102,7 @@ func test_military_eases_soldier_checks_only() -> void:
 	var base_soldier: int = FieldCheck.difficulty(soldier_event, facts)
 	var base_other: int = FieldCheck.difficulty(other_event, facts)
 	assert_int(ExpeditionFieldDay.difficulty(plan, soldier_event, facts)).is_equal(base_soldier)
-	plan.purpose = ExpeditionState.Purpose.MILITARY
+	plan.purpose = ExpeditionState.Purpose.SURVEY
 	assert_int(ExpeditionFieldDay.difficulty(plan, soldier_event, facts)).is_equal(base_soldier - 1)
 	assert_int(ExpeditionFieldDay.difficulty(plan, other_event, facts)).is_equal(base_other)
 
@@ -169,13 +169,9 @@ func test_event_confirms_its_category_with_its_reason() -> void:
 	assert_int(outcomes.size()).is_equal(2)
 
 
-## A blind trip (M4c-22, until M12-02) adds the steps its risk facts raised the threat by.
-func test_blind_trip_adds_its_threat_steps() -> void:
+## No trip is blind (M12-02): a world never imaged rolls against its real threat.
+func test_an_unknown_world_rolls_its_real_threat() -> void:
 	var game: GameState = _away()
-	var real: WorldFacts = ExpeditionRules.risk_facts(game)
-	assert_int(ExpeditionFieldDay.blind_steps(game, real)).is_zero()
-	game.expedition.blind = true
-	var raised: WorldFacts = ExpeditionRules.risk_facts(game)
-	var expected: int = mini(game.balance.blind_threat_steps, WorldDef.Threat.HIGH - real.threat)
-	assert_int(ExpeditionFieldDay.blind_steps(game, raised)).is_equal(expected)
-	assert_int(expected).is_greater(0)
+	game.worlds.statuses[game.expedition.world_id] = WorldsState.WorldStatus.LOCKED
+	var real: WorldFacts = WorldFactRules.facts_for_id(game.galaxy, game.expedition.world_id)
+	assert_int(ExpeditionRules.risk_facts(game).threat).is_equal(real.threat)

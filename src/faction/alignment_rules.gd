@@ -2,8 +2,8 @@ class_name AlignmentRules
 extends RefCounted
 ## The faction traits at work (location-record.md section 7): requests' outcomes move factions
 ## a step unless they are Steadfast; a Receptive faction gains one step from the first Contact
-## trip to its world; a Territorial one loses a step to an uninvited Survey (today's Military
-## purpose) or Salvage trip on its world. Each move goes through FactionRules.change(), so an
+## trip to its world; a Territorial one loses a step to an uninvited Survey or Salvage trip
+## on its world. Each move goes through FactionRules.change(), so an
 ## Antagonist never rises above Unfriendly. Call only from Command.apply() or SimSystem.tick().
 ## Bible: docs/content/location-record.md section 7
 
@@ -60,7 +60,7 @@ static func team_trip(state: GameState, world_id: StringName, purpose: int) -> b
 	return FactionRules.change(state, faction, -1, TRESPASS_CAUSE) != 0
 
 
-## True when a trip with [param purpose] intrudes on a Territorial faction: a Survey (today's
-## Military purpose, renamed in M12-02) or a Salvage.
+## True when a trip with [param purpose] intrudes on a Territorial faction: a Survey (the Military
+## purpose until M12-02) or a Salvage.
 static func intrudes(purpose: int) -> bool:
-	return purpose in [ExpeditionState.Purpose.MILITARY, ExpeditionState.Purpose.SALVAGE]
+	return purpose in [ExpeditionState.Purpose.SURVEY, ExpeditionState.Purpose.SALVAGE]

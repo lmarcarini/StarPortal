@@ -75,18 +75,13 @@ func test_squad_doctrine_falls_back_when_losing() -> void:
 	assert_int(squad.order).is_equal(SquadState.Order.FALL_BACK)
 
 
-func test_rapid_response_expedition_training_survival_shift() -> void:
+func test_rapid_response_expedition_training_shift() -> void:
 	var cells: int = OfficePerks.squad_cells_per_tick(_state)
 	_done(&"rapid_response")
 	assert_int(OfficePerks.squad_cells_per_tick(_state)).is_equal(cells * 2)
 	assert_int(OfficePerks.team_size(_state)).is_equal(4)
 	_done(&"expedition_training")
 	assert_int(OfficePerks.team_size(_state)).is_equal(5)
-	var plan := ExpeditionState.new()
-	plan.purpose = ExpeditionState.Purpose.SCIENTIFIC
-	plan.world_id = &"nowhere"
-	assert_bool(ExpeditionRules.is_blind(_state, plan)).is_true()
-	_done(&"survival_training")
-	assert_bool(ExpeditionRules.is_blind(_state, plan)).is_false()
+	assert_bool(_state.research_defs.has(&"survival_training")).is_false()
 	_done(&"shift_system")
 	assert_int(ModifierRules.total(_state, &"research_speed_pct")).is_equal(50)

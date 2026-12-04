@@ -66,8 +66,8 @@ func test_many_teams_flow() -> void:
 	_t2_missing_and_brought_home()
 
 
-## Two soldiers: the Military row is lit at the best rank plus half a star; nobody can roll
-## Science or Salvage. GO sends T-1; CLOSE.
+## Two soldiers: the Hostile row is lit at the best rank plus half a star; nobody rolls the
+## Environmental checks, and every red lamp is a weak spot. GO sends T-1; CLOSE.
 func _stars_then_t1_to_sill() -> void:
 	_dial(SILL)
 	_view.get_rail().press(&"team")
@@ -76,10 +76,14 @@ func _stars_then_t1_to_sill() -> void:
 	sheet.pick(_id("Sgt Owen Hale"))
 	var rows: Array[TeamStars.Row] = sheet.get_stars().get_rows()
 	var best: int = maxi(_person("Maj. Ruth Adair").skill, _person("Sgt Owen Hale").skill)
-	assert_float(rows[0].stars).is_equal(minf(5.0, best + 0.5))
-	assert_bool(rows[0].is_purpose).is_true()
-	assert_bool(rows[1].is_weak()).is_true()
-	assert_array(sheet.get_weak_lines()).is_not_empty()
+	var hostile: TeamStars.Row = rows[ThreatRules.Category.HOSTILE]
+	assert_float(hostile.stars).is_equal(minf(5.0, best + 0.5))
+	assert_bool(hostile.is_purpose).is_true()
+	assert_float(rows[ThreatRules.Category.ENVIRONMENTAL].stars).is_zero()
+	var lamped: Array[TeamStars.Row] = rows.filter(
+		func(row: TeamStars.Row) -> bool: return row.has_lamp()
+	)
+	assert_int(sheet.get_weak_lines().size()).is_equal(lamped.size())
 	sheet.go()
 	assert_int(_state().expedition.number).is_equal(1)
 	_view.get_console().press_main_key()

@@ -162,7 +162,7 @@ func test_the_leader_wears_the_mark_and_walks_first() -> void:
 	var names: Array = []
 	for id: StringName in _ids:
 		names.append(SimClock.simulation.state.staff.find_person(id).name)
-	_ramp._on_team_sent(&"world", ExpeditionState.Purpose.MILITARY, names, false)
+	_ramp._on_team_sent(&"world", ExpeditionState.Purpose.SURVEY, names)
 	_ramp.advance(0.1)
 	assert_str(String(_ramp.leader_marked())).is_equal(String(_ids[0]))
 	assert_bool(_ramp.sprite_of(_ids[1]).has_leader_mark()).is_false()

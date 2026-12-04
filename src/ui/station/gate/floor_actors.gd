@@ -216,7 +216,7 @@ static func _prop_for(cue: ActorCues.Cue) -> Props.Kind:
 	return Props.Kind.DRONE
 
 
-func _on_team_sent(_world: StringName, _objective: int, team: Array, _blind: bool) -> void:
+func _on_team_sent(_world: StringName, _objective: int, team: Array) -> void:
 	play(ActorCues.Cue.TEAM_OUT, team.size())
 
 

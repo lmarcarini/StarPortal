@@ -1,9 +1,9 @@
 ## Tests for the mission sheet (M9-02, M9-05): TEAM opens it empty, the first person picked leads
 ## and sets the purpose, the stamp follows the leader (NO LEADER with nobody), GO sends at once,
-## refusals show beside GO, injured people are not offered, weak spots name the missing roles,
+## refusals show beside GO, injured people are not offered, weak spots are the red-lamp rows,
 ## gamepad Y makes the focused person leader, a Salvage offers its targets and Search, the long
-## stay needs Field camp, Expedition training gives a fifth place, and the team's stars follow the
-## pick (M10-05).
+## stay needs Field camp, Expedition training gives a fifth place, and the team's stars per
+## threat category follow the pick, with the Brings back line (M10-05, M12-03).
 ## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; m10-many-teams.md section 4
 extends GdUnitTestSuite
 
@@ -46,7 +46,7 @@ func test_team_opens_empty_then_pick_and_go_sends() -> void:
 	var scientist: PersonState = Fixture.person_of(state, StartingStaff.SCIENTIST)
 	sheet.pick(soldier.id)
 	sheet.pick(scientist.id)
-	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.SURVEY)
 	sheet.make_leader(scientist.id)
 	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.SCIENTIFIC)
 	assert_str(String(sheet.reason())).is_empty()
@@ -114,7 +114,7 @@ func test_stamp_follows_the_leader() -> void:
 	var sheet: MissionSheet = _sheet_with_team()
 	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.NONE)
 	var expected: Dictionary[StringName, int] = {
-		StartingStaff.SOLDIER: ExpeditionState.Purpose.MILITARY,
+		StartingStaff.SOLDIER: ExpeditionState.Purpose.SURVEY,
 		StartingStaff.SCIENTIST: ExpeditionState.Purpose.SCIENTIFIC,
 		StartingStaff.ENGINEER: ExpeditionState.Purpose.SALVAGE,
 		StartingStaff.ANALYST: ExpeditionState.Purpose.ARCHAEOLOGICAL,
@@ -138,22 +138,33 @@ func test_removing_the_leader_promotes_the_next() -> void:
 	assert_array(sheet.get_draft().people).is_equal([_id(StartingStaff.ANALYST)])
 
 
-func test_weak_spots_name_the_missing_roles() -> void:
+## The weak spots are the rows with a red lamp: with every threat measured, a lone soldier
+## lacks the stars wherever the world's level is above 0 in a category nobody covers.
+func test_weak_spots_are_the_lamped_rows() -> void:
+	var state: GameState = _simulation.state
+	for category: ThreatRules.Category in ThreatRules.visible_categories(false):
+		WorldProgress.raise_fact(
+			state,
+			WorldProgress.FactChange.create(
+				Fixture.WORLD_ID,
+				WorldProgress.category_fact(category),
+				WorldReport.Confidence.FAIR,
+				&"test"
+			)
+		)
 	var sheet: MissionSheet = _sheet_with_team()
-	assert_array(sheet.get_weak_lines()).is_empty()
 	sheet.pick(_id(StartingStaff.SOLDIER))
-	var roles: Array[StringName] = PurposeLook.checked_roles(ExpeditionState.Purpose.MILITARY)
-	assert_array(roles).contains([StartingStaff.SOLDIER, StartingStaff.SCIENTIST])
-	var lines: Array[String] = sheet.get_weak_lines()
-	assert_int(lines.size()).is_equal(roles.size() - 1)
-	for line: String in lines:
-		assert_bool(line.contains("soldier")).is_false()
-	sheet.pick(_id(StartingStaff.SCIENTIST))
-	sheet.pick(_id(StartingStaff.ENGINEER))
-	assert_int(sheet.get_weak_lines().size()).is_equal(roles.size() - 3)
+	var lamped: int = 0
+	for row: TeamStars.Row in sheet.get_stars().get_rows():
+		lamped += 1 if row.has_lamp() else 0
+	assert_int(sheet.get_weak_lines().size()).is_equal(lamped)
+	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, Fixture.WORLD_ID)
+	var biological: int = ThreatRules.level_of(facts, ThreatRules.Category.BIOLOGICAL)
+	if biological > 0:
+		assert_str("\n".join(sheet.get_weak_lines())).contains("medic")
 
 
-func test_stars_follow_the_pick_and_light_the_leader_row() -> void:
+func test_stars_follow_the_pick_and_light_the_leader_rows() -> void:
 	var sheet: MissionSheet = _sheet_with_team()
 	var stars: TeamStarsPanel = sheet.get_stars()
 	assert_float(stars.get_rows()[0].stars).is_equal(0.0)
@@ -161,13 +172,16 @@ func test_stars_follow_the_pick_and_light_the_leader_row() -> void:
 	sheet.pick(_id(StartingStaff.SOLDIER))
 	var rows: Array[TeamStars.Row] = stars.get_rows()
 	var engineer: PersonState = _simulation.state.staff.find_person(_id(StartingStaff.ENGINEER))
-	assert_float(rows[2].stars).is_equal(float(engineer.skill))
-	assert_bool(rows[2].is_purpose).is_true()
-	assert_bool(rows[0].is_purpose).is_false()
-	assert_float(rows[0].stars).is_greater(0.0)
+	assert_float(rows[0].stars).is_equal(float(engineer.skill))
+	assert_bool(rows[0].is_purpose).is_true()
+	assert_bool(rows[3].is_purpose).is_true()
+	assert_bool(rows[2].is_purpose).is_false()
+	assert_float(rows[2].stars).is_greater(0.0)
 	sheet.make_leader(_id(StartingStaff.SOLDIER))
-	assert_bool(stars.get_rows()[0].is_purpose).is_true()
-	assert_str(stars.help_text(rows[2], engineer.name)).contains(engineer.name)
+	assert_bool(stars.get_rows()[2].is_purpose).is_true()
+	assert_str(stars.help_text(rows[0], engineer.name)).contains(engineer.name)
+	assert_str(stars.brings_back()).contains("Threats")
+	assert_str(stars.brings_back()).contains("Environment")
 
 
 func test_gamepad_y_makes_the_focused_person_leader() -> void:

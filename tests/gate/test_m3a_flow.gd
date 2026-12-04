@@ -5,7 +5,8 @@
 ## Probed and Expeditions unlock with the two lent soldiers. The World Report (Archive, Worlds)
 ## shows the threat and its Plan expedition opens the mission sheet on the Gate station,
 ## prefilled for a Survey of SILL; GO sends T-1 through the same lock. The team comes home
-## with SILL Surveyed, ending the Prologue (once). A second Survey, whose first check-in is
+## with SILL Visited (M12-02: only a soldier-led Survey makes it Surveyed), ending the Prologue
+## (once). A second Survey, whose first check-in is
 ## forced missed, pauses the game and opens the rescue alert; Go to Gate, a new lock and TEAM
 ## (signal T-1) bring the team home and close the window.
 ## Bible: docs/content/m3-beyond-the-ring.md sections 1, 2, 4 and 7,
@@ -154,12 +155,12 @@ func _send_and_close(player: M15Player) -> void:
 
 
 ## The Survey works silently (a team talks only through an open gate, M4.9-11) and comes home
-## at +48 h: SILL is Surveyed, the plan clears and the team report opens on the Gate; CLOSE.
+## at +48 h: SILL is Visited, the plan clears and the team report opens on the Gate; CLOSE.
 func _check_in_and_come_home(player: M15Player) -> void:
 	var state: GameState = player.state()
 	_wait(player, func() -> bool: return state.expedition.mode == ExpeditionState.Mode.IDLE)
 	_wait(player, func() -> bool: return state.gate.mode == GateState.RingMode.IDLE)
-	assert_bool(state.worlds.has_reached(SILL, WorldsState.WorldStatus.SURVEYED)).is_true()
+	assert_bool(state.worlds.has_reached(SILL, WorldsState.WorldStatus.VISITED)).is_true()
 	var prologue: String = "Prologue complete: the first Threshold team is home."
 	assert_str(_shell.get_toast_text()).is_equal(prologue)
 	assert_bool(state.flags.get(ExpeditionSystem.PROLOGUE_FLAG, false)).is_true()
