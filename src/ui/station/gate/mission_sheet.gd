@@ -1,7 +1,7 @@
 class_name MissionSheet
 extends PaperCard
 ## The mission sheet (interface-reference.md section 5, mission_sheet; M9-05,
-## docs/content/m9-expeditions-first.md sections 2, 3 and 5): paper, 336 x 540, opened above the
+## docs/content/m9-expeditions-first.md sections 2, 3 and 5): paper, 336 x 620, opened above the
 ## send rail clear of the Ring by TEAM, **empty**. Top: the title and the purpose stamp, a rubber
 ## stamp in the purpose colour with its icon, name and days (NO LEADER while nobody leads; it
 ## re-stamps with a thump when the leader changes), and one line on what the purpose brings back.
@@ -9,17 +9,19 @@ extends PaperCard
 ## (four in all, five with Expedition training); tap a place to take that person off. Below,
 ## everyone free as small faces: tap to add (the first added leads), tap a picked one to make them
 ## leader; gamepad A adds or removes, Y makes the focused person leader. Then the Salvage target
-## or Search, the team's stars (TeamStarsPanel, M10-05: one row per check, a red NONE for a role
-## this purpose checks that nobody on the team has),
+## or Search, the team's stars (TeamStarsPanel, M12-03: one row per threat category next to the
+## threat known on the destination, a red lamp where it is higher than the stars, the Medic's
+## row, and the "Brings back" line),
 ## the long stay (with Field camp), and the GO hazard key, which submits SendTeamCommand (or
 ## OrderMissionCommand from a closed gate). A refusal shows as a warning beside GO.
-## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 5; m10-many-teams.md section 4
+## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 5; m10-many-teams.md section 4;
+## location-record.md section 3
 
 ## GO sent the team (or, from a mission order, was accepted).
 signal sent
 
 ## Sheet size, in pixels.
-const SIZE: Vector2 = Vector2(336, 540)
+const SIZE: Vector2 = Vector2(336, 620)
 ## The stamp, the leader's place and plate, and the other places' area.
 const STAMP_RECT: Rect2 = Rect2(16, 50, 304, 46)
 const LEADER_RECT: Rect2 = Rect2(16, 132, 84, 84)
@@ -320,7 +322,7 @@ func _render_lower() -> void:
 	if salvage:
 		_render_targets()
 	_stars.position.y = LOWER_TOP + (48.0 if salvage else 4.0)
-	_stars.show_team(_simulation.state, _draft.people, get_purpose())
+	_stars.show_team(_simulation.state, _draft.people, _draft.world_id)
 
 
 func _render_targets() -> void:

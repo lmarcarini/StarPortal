@@ -71,9 +71,7 @@ static func reasons(
 static func photo_estimate(
 	state: GameState, world_id: StringName, facts: WorldFacts, category: ThreatRules.Category
 ) -> PhotoCues.Estimate:
-	var estimate: PhotoCues.Estimate = PhotoCues.estimate(PhotoCues.cues_of(facts), category)
-	var losses: int = state.probes.losses_of(world_id, category)
-	return DroneRules.estimate_after_losses(estimate, losses)
+	return KnownThreats.photo_estimate(state, world_id, facts, category)
 
 
 ## The highest level of a check category the base knows of [param world_id] (an estimate at its

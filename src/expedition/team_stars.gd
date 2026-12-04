@@ -1,41 +1,35 @@
 class_name TeamStars
 extends RefCounted
-## The team's stars (M10-05, docs/content/m10-many-teams.md section 4): one row per profession
-## and the check it covers: Military (soldier), Science (scientist), Salvage (engineer),
-## Archaeology (analyst) and Medical (medic). A row's stars are the check skill of its best
-## member (InjuryRules.check_skill: a seriously injured person counts as 1) plus half a star per
-## backup (FieldCheck.backups: the others of the profession, not seriously injured), at most 5;
-## 0 with nobody of the profession. Half a star is the +5% a backup adds to the roll. Pure.
-## Bible: docs/content/m10-many-teams.md section 4
+## The team's stars per threat category (M12-03, docs/content/location-record.md section 3; the
+## stars themselves from M10-05, m10-many-teams.md section 4): one row per check category the
+## player sees (Inhabitants once people have been found anywhere), each rolled by the category's
+## lead profession (FieldEventDef.lead_role: the Engineer leads two), then the Medic's passive row
+## (a medic softens serious injuries). A row's stars are the check skill of its best member
+## (InjuryRules.check_skill: a seriously injured person counts as 1) plus half a star per backup
+## (FieldCheck.backups), at most 5; 0 with nobody of the profession. Half a star is the +5% a
+## backup adds to the roll. Each category row carries what the base knows of that threat on the
+## destination (KnownThreats) and lights a red lamp when the known threat (the top of an estimate)
+## is higher than the stars. Pure.
+## Bible: docs/content/location-record.md section 3; m10-many-teams.md section 4
 
-## The professions, in row order.
-const ROLES: Array[StringName] = [
-	StartingStaff.SOLDIER,
-	StartingStaff.SCIENTIST,
-	StartingStaff.ENGINEER,
-	StartingStaff.ANALYST,
-	StartingStaff.MEDIC,
-]
-## Text key of each row's check, by ROLES index.
-const CHECK_KEYS: Array[String] = [
-	"TEAM_STARS_MILITARY",
-	"TEAM_STARS_SCIENCE",
-	"TEAM_STARS_SALVAGE",
-	"TEAM_STARS_ARCHAEOLOGY",
-	"TEAM_STARS_MEDICAL",
-]
+## Text key of the Medic's passive row.
+const MEDICAL_KEY: String = "TEAM_STARS_MEDICAL"
 ## Most stars a row shows.
 const MAX_STARS: float = 5.0
 ## Stars each backup adds.
 const BACKUP_STARS: float = 0.5
+## Category of the Medic's passive row (no threat category).
+const PASSIVE: int = -1
 
 
 ## One row of the panel.
 class Row:
 	extends RefCounted
-	## The profession (StartingStaff role id).
+	## The threat category (ThreatRules.Category); PASSIVE for the Medic's row.
+	var category: int = PASSIVE
+	## The profession rolling it (StartingStaff role id).
 	var role: StringName = &""
-	## Text key of the check (CHECK_KEYS).
+	## Text key of the row's name.
 	var check_key: String = ""
 	## Stars, 0 to MAX_STARS in halves.
 	var stars: float = 0.0
@@ -47,35 +41,48 @@ class Row:
 	var backups: int = 0
 	## The leader's profession: the trip's own purpose.
 	var is_purpose: bool = false
-	## The trip's field events roll this profession (PurposeLook.checked_roles).
-	var is_checked: bool = false
-	## Some field event rolls this profession at all (none roll analysts yet: Inhabitants has none).
-	var has_checks: bool = false
+	## What the base knows of the category on the destination.
+	var known: KnownThreats.Known = KnownThreats.Known.new()
 
-	## True when the trip checks this profession and nobody on the team has it.
+	## True for the Medic's passive row.
+	func is_passive() -> bool:
+		return category == PASSIVE
+
+	## True when the known threat (the top of its range) is higher than the stars: the red lamp.
+	func has_lamp() -> bool:
+		return not is_passive() and known.is_known() and known.high > stars
+
+	## True when the row shows a red lamp (the sheet lists it as a weak spot).
 	func is_weak() -> bool:
-		return is_checked and roller_id.is_empty()
+		return has_lamp()
 
 
-## The rows for the team of [param people] (person ids, leader first) in [param state], on a
-## trip of [param purpose].
-static func rows(state: GameState, people: Array[StringName], purpose: int) -> Array[Row]:
+## The rows for the team of [param people] (person ids, leader first) in [param state], against
+## what is known of [param world_id] (&"" for no destination: nothing known).
+static func rows(
+	state: GameState, people: Array[StringName], world_id: StringName = &""
+) -> Array[Row]:
 	var members: Array[PersonState] = []
 	for person_id: StringName in people:
 		var person: PersonState = state.staff.find_person(person_id)
 		if person != null:
 			members.append(person)
 	var leader_role: StringName = members[0].role if not members.is_empty() else &""
-	var checked: Array[StringName] = checked_roles(purpose)
-	var rolled: Array[StringName] = rolled_roles()
 	var found: Array[Row] = []
-	for index: int in ROLES.size():
-		var row: Row = row_for(members, ROLES[index])
-		row.check_key = CHECK_KEYS[index]
+	for category: ThreatRules.Category in ThreatRules.visible_categories(
+		state.worlds.people_found()
+	):
+		var row: Row = row_for(members, FieldEventDef.lead_role(category))
+		row.category = category
+		row.check_key = String(ThreatRules.category_key(category))
 		row.is_purpose = row.role == leader_role
-		row.is_checked = row.role in checked
-		row.has_checks = row.role in rolled
+		if not world_id.is_empty():
+			row.known = KnownThreats.of(state, world_id, category)
 		found.append(row)
+	var medic: Row = row_for(members, StartingStaff.MEDIC)
+	medic.check_key = MEDICAL_KEY
+	medic.is_purpose = medic.role == leader_role
+	found.append(medic)
 	return found
 
 
@@ -96,24 +103,3 @@ static func row_for(members: Array[PersonState], role: StringName) -> Row:
 ## Stars for a roller of [param skill] with [param backups].
 static func stars_of(skill: int, backups: int) -> float:
 	return minf(MAX_STARS, skill + BACKUP_STARS * maxi(0, backups))
-
-
-## The roles the field events of [param purpose] roll, in pool order; none for NONE.
-static func checked_roles(purpose: int) -> Array[StringName]:
-	var roles: Array[StringName] = []
-	if purpose == ExpeditionState.Purpose.NONE:
-		return roles
-	for def: FieldEventDef in FieldEvents.all():
-		var fits: bool = def.purposes.is_empty() or purpose in def.purposes
-		if fits and not def.role in roles:
-			roles.append(def.role)
-	return roles
-
-
-## The roles any field event rolls.
-static func rolled_roles() -> Array[StringName]:
-	var roles: Array[StringName] = []
-	for def: FieldEventDef in FieldEvents.all():
-		if not def.role in roles:
-			roles.append(def.role)
-	return roles
