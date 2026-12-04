@@ -1,16 +1,17 @@
 class_name RecordText
 extends RefCounted
 ## The location record as text, section by section: Overview, Environment, Threat assessment,
-## Discoveries, Civilisation (only once people have been found on any world), Resources and
-## strategic value, and Expedition history (the Log's lines about the world, newest first, until
-## M12-04 writes one page per trip). Each row is a label, the value as the base knows it
-## (RecordValues, RecordThreats) and its knowledge and source ("Estimated · Drone 2 Jan"); a
-## Confirmed threat adds its reasons. Values are read only through the report's confidences, so
-## the record never shows more than the base knows. Pure: reads the state, changes nothing;
-## translated with the TranslationServer so it stays static.
+## Discoveries (with "none found" for the inhabitants once a Contact trip has confirmed it, the one
+## mention of people before any are found), Civilisation (only once people have been found on any
+## world), Resources and strategic value, and Expedition history (one page per trip, TripPageText,
+## with the Drone's flights and unanswered hails as one-line entries, newest first; M12-04). Each
+## row is a label, the value as the base knows it (RecordValues, RecordThreats) and its knowledge
+## and source ("Estimated · Drone 2 Jan"); a Confirmed threat adds its reasons. Values are read only
+## through the report's confidences, so the record never shows more than the base knows. Pure: reads
+## the state, changes nothing; translated with the TranslationServer so it stays static.
 ## Bible: docs/content/location-record.md section 2 (principles) and section 5 (the record)
 
-## Most Log lines the Expedition history lists.
+## Most entries (trip pages and one-line entries) the Expedition history lists.
 const HISTORY_LIMIT: int = 12
 
 const _F := WorldReport.Fact
@@ -32,7 +33,7 @@ const DISCOVERY_FACTS: Array[WorldReport.Fact] = [
 	_F.PLANTS, _F.ANIMALS, _F.LANDMARKS, _F.TARGETS, _F.INSCRIPTIONS, _F.STRUCTURES
 ]
 const RESOURCE_FACTS: Array[WorldReport.Fact] = [
-	_F.MINERALS, _F.RARE_MATERIAL, _F.BIOLOGICAL_RESOURCES, _F.ENERGY_POTENTIAL
+	_F.MINERALS, _F.WORKABLE, _F.RARE_MATERIAL, _F.BIOLOGICAL_RESOURCES, _F.ENERGY_POTENTIAL
 ]
 ## Label keys of the record's fields.
 const FACT_KEYS: Dictionary = {
@@ -58,6 +59,7 @@ const FACT_KEYS: Dictionary = {
 	_F.STRUCTURES: &"RECORD_FACT_HISTORICAL",
 	_F.INHABITANTS: &"RECORD_FACT_INHABITANTS",
 	_F.MINERALS: &"RECORD_FACT_MINERALS",
+	_F.WORKABLE: &"RECORD_FACT_WORKABLE",
 	_F.RARE_MATERIAL: &"RECORD_FACT_RARE_MATERIAL",
 	_F.BIOLOGICAL_RESOURCES: &"RECORD_FACT_BIOLOGICAL_RESOURCES",
 	_F.ENERGY_POTENTIAL: &"RECORD_FACT_ENERGY_POTENTIAL",
@@ -97,6 +99,11 @@ static func sections(state: GameState, world_id: StringName) -> Array[Section]:
 		_section(&"RECORD_SECTION_THREATS", threat_rows(state, world_id, facts)),
 		_facts_section(&"RECORD_SECTION_DISCOVERIES", state, world_id, DISCOVERY_FACTS),
 	]
+	var inhabitants_known: bool = WorldReportRules.is_known(
+		state.worlds.report_of(world_id), _F.INHABITANTS
+	)
+	if not people_found(state) and inhabitants_known:
+		result[3].rows.append(fact_row(state, world_id, facts, _F.INHABITANTS))
 	if people_found(state):
 		result.append(_section(&"RECORD_SECTION_CIVILISATION", _civilisation(state, world_id)))
 	result.append(_facts_section(&"RECORD_SECTION_RESOURCES", state, world_id, RESOURCE_FACTS))
@@ -121,7 +128,7 @@ static func status(state: GameState, world_id: StringName) -> String:
 ## True once people have been found on any world (a world Contacted): the Civilisation section
 ## and the Inhabitants threat show from then on.
 static func people_found(state: GameState) -> bool:
-	return state.worlds.statuses.values().has(WorldsState.WorldStatus.CONTACTED)
+	return state.worlds.people_found()
 
 
 ## Overview: address, location type, star system, discovery date, classification, record status
@@ -177,21 +184,28 @@ static func fact_row(
 	return row
 
 
-## Expedition history: the Log's lines about [param world_id], newest first, at most
-## HISTORY_LIMIT; one "Nothing yet" row when there are none.
+## Expedition history of [param world_id], newest first, at most HISTORY_LIMIT entries: each
+## trip's page (TripPageText) and the Drone's flights and unanswered hails as one-line entries
+## from the Log; one "Nothing yet" row when there are none.
 static func history_rows(state: GameState, world_id: StringName) -> Array[Row]:
+	var items: Array[Array] = []
+	for page: TripPage in TripPages.of_world(state, world_id):
+		items.append([page.departed_tick, page])
+	for entry: LogEntry in state.operations_log.entries:
+		if entry.world_id == world_id and TripPageText.is_one_line(entry):
+			items.append([entry.tick, entry])
+	items.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var rows: Array[Row] = []
-	var entries: Array[LogEntry] = state.operations_log.entries
-	for index: int in range(entries.size() - 1, -1, -1):
-		var entry: LogEntry = entries[index]
-		if entry.world_id != world_id:
+	for item: Array in items.slice(0, HISTORY_LIMIT):
+		if item[1] is TripPage:
+			var page: TripPage = item[1]
+			rows.append_array(TripPageText.rows(page, state))
 			continue
+		var entry: LogEntry = item[1]
 		var row := Row.new()
 		row.label = CommandText.short_date(entry.tick)
 		row.value = ArchiveLogRow.line_for(entry, state)
 		rows.append(row)
-		if rows.size() >= HISTORY_LIMIT:
-			break
 	if rows.is_empty():
 		rows.append(_row(&"RECORD_HISTORY_EMPTY", ""))
 	return rows

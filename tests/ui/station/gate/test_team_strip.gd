@@ -15,7 +15,7 @@ var _second: ExpeditionState = null
 
 func before_test() -> void:
 	_state = Fixture.state()
-	Fixture.set_trip(_state, ExpeditionState.Purpose.MILITARY, Fixture.WORLD_ID)
+	Fixture.set_trip(_state, ExpeditionState.Purpose.SURVEY, Fixture.WORLD_ID)
 	_first = _state.expeditions.at_world(Fixture.WORLD_ID)
 	var leader: PersonState = Fixture.person_of(
 		_state, StartingStaff.SCIENTIST, _state.expeditions.away_ids()

@@ -1,0 +1,139 @@
+class_name TripPage
+extends RefCounted
+## The saved page of one trip through the Ring for the location record's Expedition history
+## (M12-04, docs/content/location-record.md section 5): the team number, the world, the
+## purpose, who went (leader first, with their professions), when it left and ended, each field
+## day's event with its check and outcome, what each member added to the record, the injuries
+## and how it ended. Written as the trip goes (TripPages); a page stays "away" until the team
+## is home, rescued or lost.
+## Saved shape: {"number", "world_id", "purpose": PURPOSE_NAMES, "departed_tick", "ended_tick"
+## (-1 while away), "outcome": OUTCOMES, "people": [{"id", "name", "role"}], "days":
+## [{"event_id" ("" for a quiet day), "roller", "outcome"}], "added": {person id: [fact name]},
+## "injuries": {person id: "light" | "serious" | "deceased"}}.
+## Bible: docs/content/location-record.md section 5 (Expedition history)
+
+## How a trip ended; "away" while it runs.
+const OUTCOMES: Array[String] = ["away", "success", "failed", "early", "rescued", "lost"]
+## Injuries a page records.
+const INJURIES: Array[String] = ["light", "serious", "deceased"]
+
+## The team number (T-n).
+var number: int = 0
+## The world.
+var world_id: StringName = &""
+## The purpose (ExpeditionState.Purpose).
+var purpose: int = ExpeditionState.Purpose.NONE
+## Ticks it left and ended (-1 while away).
+var departed_tick: int = 0
+var ended_tick: int = -1
+## One of OUTCOMES.
+var outcome: String = "away"
+## Who went, leader first: {"id", "name", "role"}.
+var people: Array[Dictionary] = []
+## One entry per field day: {"event_id", "roller", "outcome"}.
+var days: Array[Dictionary] = []
+## Saved fact names each member added, by person id.
+var added: Dictionary = {}
+## Injuries by person id (INJURIES).
+var injuries: Dictionary = {}
+
+
+## True while the trip runs.
+func is_open() -> bool:
+	return outcome == "away"
+
+
+## The name of [param person_id] on this page; "" when not on it.
+func name_of(person_id: String) -> String:
+	for person: Dictionary in people:
+		if str(person.get("id", "")) == person_id:
+			return str(person.get("name", ""))
+	return ""
+
+
+## Returns JSON-safe data.
+func to_dict() -> Dictionary:
+	return {
+		"number": number,
+		"world_id": String(world_id),
+		"purpose": PurposeRules.name_of(purpose),
+		"departed_tick": departed_tick,
+		"ended_tick": ended_tick,
+		"outcome": outcome,
+		"people": people.duplicate(true),
+		"days": days.duplicate(true),
+		"added": added.duplicate(true),
+		"injuries": injuries.duplicate(true),
+	}
+
+
+## Builds a page from saved [param data]. Call validate_dict() first.
+static func from_dict(data: Dictionary) -> TripPage:
+	var page := TripPage.new()
+	page.number = type_convert(data.get("number", 0), TYPE_INT)
+	page.world_id = StringName(str(data.get("world_id", "")))
+	page.purpose = PurposeRules.from_name(str(data.get("purpose", "none")))
+	page.departed_tick = type_convert(data.get("departed_tick", 0), TYPE_INT)
+	page.ended_tick = type_convert(data.get("ended_tick", -1), TYPE_INT)
+	page.outcome = str(data.get("outcome", "away"))
+	for key: String in ["people", "days"]:
+		var list: Variant = data.get(key, [])
+		if not list is Array:
+			continue
+		var entries: Array = list
+		for entry: Variant in entries:
+			if entry is Dictionary:
+				var entry_dict: Dictionary = entry
+				var target: Array[Dictionary] = page.people if key == "people" else page.days
+				target.append(entry_dict.duplicate(true))
+	page.added = _dict_copy(data.get("added", {}))
+	page.injuries = _dict_copy(data.get("injuries", {}))
+	return page
+
+
+## Errors for saved [param data], empty when valid: a team number of at least 1, a world id,
+## a known purpose and outcome, ticks, "people" and "days" arrays of objects, "added" and
+## "injuries" objects (injuries among INJURIES).
+static func validate_dict(data: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var number_value: Variant = data.get("number")
+	if not (JsonLimits.is_exact_int(number_value) and number_value >= 1):
+		errors.append("trip 'number' is not a whole number of at least 1")
+	if not data.get("world_id") is String:
+		errors.append("trip 'world_id' is not a string")
+	if not ExpeditionState.PURPOSE_NAMES.has(data.get("purpose")):
+		errors.append("trip 'purpose' is not a purpose")
+	if not OUTCOMES.has(data.get("outcome")):
+		errors.append("trip 'outcome' is not one of %s" % str(OUTCOMES))
+	for key: String in ["departed_tick", "ended_tick"]:
+		if not (JsonLimits.is_exact_int(data.get(key)) and data[key] >= -1):
+			errors.append("trip '%s' is not -1 or a tick" % key)
+	for key: String in ["people", "days"]:
+		if not _is_object_list(data.get(key)):
+			errors.append("trip '%s' is not an array of objects" % key)
+	if not data.get("added") is Dictionary:
+		errors.append("trip 'added' is not an object")
+	var injury_data: Variant = data.get("injuries")
+	if not injury_data is Dictionary:
+		errors.append("trip 'injuries' is not an object")
+		return errors
+	var injury_dict: Dictionary = injury_data
+	for value: Variant in injury_dict.values():
+		if not value in INJURIES:
+			errors.append("trip 'injuries' are not among %s" % str(INJURIES))
+			break
+	return errors
+
+
+static func _dict_copy(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return {}
+	var dict: Dictionary = value
+	return dict.duplicate(true)
+
+
+static func _is_object_list(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	var list: Array = value
+	return list.all(func(entry: Variant) -> bool: return entry is Dictionary)

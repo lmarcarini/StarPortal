@@ -22,6 +22,7 @@ const KINDS: Array[StringName] = [
 	&"expedition",
 	&"faction",
 	&"incursion",
+	&"drone",
 ]
 
 ## Tick the event happened.

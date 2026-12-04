@@ -1,7 +1,7 @@
-## Tests for what each purpose brings back (M9-03, ExpeditionReturns and PurposeReturns), on a
-## world where it finds something and on one where it finds nothing; the blind rule by purpose;
-## the field event pools by purpose; wasted days by purpose.
-## Bible: docs/content/m9-expeditions-first.md section 4
+## Tests for what each purpose brings back (M9-03, M12-02: ExpeditionReturns and PurposeReturns),
+## on a world where it finds something and on one where it finds nothing; the field event pools
+## by purpose; wasted days by purpose. What each member fills is test_profession_returns.gd's.
+## Bible: docs/content/location-record.md section 4 (Step 4); m9-expeditions-first.md section 4
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -62,38 +62,50 @@ func _threat_confidence() -> int:
 	return _state.worlds.report_of(Fixture.WORLD_ID).confidence_of(WorldReport.Fact.THREAT)
 
 
-func test_military_raises_threat_marks_targets_and_probes() -> void:
+func test_survey_confirms_every_category_and_surveys() -> void:
 	_state.worlds.statuses[Fixture.WORLD_ID] = WorldsState.WorldStatus.LOCKED
 	_trip(StartingStaff.SOLDIER)
 	assert_int(_threat_confidence()).is_equal(WorldReport.Confidence.GOOD)
-	assert_bool(_state.worlds.targets.is_recoverable(Fixture.WORLD_ID, Fixture.ANCHOR_ID)).is_true()
-	assert_bool(_state.archive.has_document(ProbeFixture.MARKS_DOCUMENT_ID)).is_true()
-	(
-		assert_bool(_state.worlds.has_reached(Fixture.WORLD_ID, WorldsState.WorldStatus.PROBED))
-		. is_true()
-	)
+	var report: WorldReport = _state.worlds.report_of(Fixture.WORLD_ID)
+	for category: ThreatRules.Category in ThreatRules.CHECK_CATEGORIES:
+		var fact: WorldReport.Fact = WorldProgress.category_fact(category)
+		var expected: WorldReport.Confidence = WorldReport.Confidence.GOOD
+		if category == ThreatRules.Category.INHABITANTS:
+			expected = WorldReport.Confidence.NONE
+		assert_int(report.confidence_of(fact)).override_failure_message(str(category)).is_equal(
+			expected
+		)
+		var assessment: ThreatRules.Assessment = ThreatRules.assess(_facts(), category)
+		if expected == WorldReport.Confidence.GOOD:
+			for reason: StringName in assessment.reasons:
+				assert_array(report.entry_of(fact).reasons).contains([reason])
+	for fact: WorldReport.Fact in [WorldReport.Fact.LANDMARKS, WorldReport.Fact.LOCATION_TYPE]:
+		assert_int(report.confidence_of(fact)).is_equal(WorldReport.Confidence.GOOD)
 	(
 		assert_bool(_state.worlds.has_reached(Fixture.WORLD_ID, WorldsState.WorldStatus.SURVEYED))
-		. is_false()
+		. is_true()
 	)
-	assert_array(_found()).contains([PurposeReturns.FOUND_THREAT, PurposeReturns.FOUND_TARGETS])
+	assert_array(_found()).contains([PurposeReturns.FOUND_THREAT])
 
 
-func test_military_with_nothing_left_to_find() -> void:
+func test_survey_with_nothing_left_to_find() -> void:
 	_trip(StartingStaff.SOLDIER)
 	_debriefs.clear()
 	_trip(StartingStaff.SOLDIER)
 	assert_array(_found()).is_empty()
 
 
-func test_scientific_surveys_and_finds_no_addresses() -> void:
+func test_scientific_confirms_resources_brings_samples_and_finds_no_addresses() -> void:
 	_facts().structures = WorldDef.Structures.RUINS
 	_trip(StartingStaff.SCIENTIST)
-	(
-		assert_bool(_state.worlds.has_reached(Fixture.WORLD_ID, WorldsState.WorldStatus.SURVEYED))
-		. is_true()
-	)
+	var visited: WorldsState.WorldStatus = WorldsState.WorldStatus.VISITED
+	assert_int(_state.worlds.status_of(Fixture.WORLD_ID)).is_equal(visited)
+	var report: WorldReport = _state.worlds.report_of(Fixture.WORLD_ID)
+	for fact: WorldReport.Fact in PurposeReturns.CONFIRMS[ExpeditionState.Purpose.SCIENTIFIC]:
+		assert_int(report.confidence_of(fact)).is_equal(WorldReport.Confidence.GOOD)
 	assert_str(_state.expeditions.documents.back()["kind"]).is_equal("survey_report")
+	var expected: int = 2 if not SpecimenRules.kind_of(_state, Fixture.WORLD_ID).is_empty() else 0
+	assert_int(_state.artefacts.specimens.size()).is_equal(expected)
 	assert_int(_team_addresses()).is_equal(0)
 
 
@@ -188,17 +200,16 @@ func _medic_role() -> StringName:
 	return StartingStaff.MEDIC
 
 
-func test_blind_rule_by_purpose() -> void:
-	_state.worlds.statuses[Fixture.WORLD_ID] = WorldsState.WorldStatus.LOCKED
-	var plan := ExpeditionState.new()
-	plan.world_id = Fixture.WORLD_ID
-	for purpose: int in ExpeditionState.Purpose.values().slice(1):
-		plan.purpose = purpose as ExpeditionState.Purpose
-		var military: bool = purpose == ExpeditionState.Purpose.MILITARY
-		assert_bool(ExpeditionRules.is_blind(_state, plan)).is_equal(not military)
-	_trip(StartingStaff.SOLDIER)
-	plan.purpose = ExpeditionState.Purpose.SCIENTIFIC
-	assert_bool(ExpeditionRules.is_blind(_state, plan)).is_false()
+func test_contact_confirms_no_inhabitants_and_it_is_reportable() -> void:
+	var role: StringName = _medic_role()
+	_trip(role)
+	var report: WorldReport = _state.worlds.report_of(Fixture.WORLD_ID)
+	var inhabitants: WorldReport.Fact = WorldReport.Fact.INHABITANTS
+	assert_int(report.confidence_of(inhabitants)).is_equal(WorldReport.Confidence.GOOD)
+	var ids: Array[String] = []
+	for line: ReportRules.Line in ReportRules.due(_state, Fixture.WORLD_ID):
+		ids.append(line.finding.id)
+	assert_array(ids).contains(["no_inhabitants"])
 
 
 ## Since M12-01 the world's threat categories pick the events, not the purpose: every event
@@ -206,7 +217,7 @@ func test_blind_rule_by_purpose() -> void:
 func test_event_pools_ignore_the_purpose() -> void:
 	var p := ExpeditionState.Purpose
 	var facts: WorldFacts = ProbeFixture.facts()
-	var first: Array[FieldEventDef] = FieldEvents.pool(p.MILITARY, facts)
+	var first: Array[FieldEventDef] = FieldEvents.pool(p.SURVEY, facts)
 	assert_bool(first.is_empty()).is_false()
 	for purpose: int in p.values().slice(1):
 		assert_array(FieldEvents.pool(purpose, facts)).is_equal(first)
@@ -214,7 +225,7 @@ func test_event_pools_ignore_the_purpose() -> void:
 
 func test_wasted_day_fails_salvage_and_archaeological_only() -> void:
 	var expectations: Dictionary[int, bool] = {
-		ExpeditionState.Purpose.MILITARY: true,
+		ExpeditionState.Purpose.SURVEY: true,
 		ExpeditionState.Purpose.SCIENTIFIC: true,
 		ExpeditionState.Purpose.ARCHAEOLOGICAL: false,
 		ExpeditionState.Purpose.CONTACT: true,

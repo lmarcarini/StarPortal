@@ -160,6 +160,9 @@ static func _derived_value(facts: WorldFacts, fact: WorldReport.Fact) -> String:
 			return _present(
 				facts.plants != WorldDef.Plants.NONE or facts.animals != WorldDef.Animals.NONE
 			)
+		_F.WORKABLE:
+			var workable: bool = facts.minerals != WorldDef.Amount.NONE
+			return _tr(&"RECORD_VALUE_YES" if workable else &"RECORD_VALUE_NO")
 		_F.INHABITANTS:
 			if facts.life == WorldDef.Life.PEOPLE:
 				return _tr(&"RECORD_VALUE_PRESENT")

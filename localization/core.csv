@@ -225,3 +225,4 @@ AAR_OBJ_ASSAULT,assault,assalto
 AAR_CLOSE,Close,Fechar
 CAMERA_FIGHT,FIGHT,COMBATE
 FACTION_UNKNOWN,Unknown,Desconhecido
+LOG_KIND_DRONE,Drone flights,Voos do drone

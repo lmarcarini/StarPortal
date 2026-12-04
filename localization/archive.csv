@@ -42,6 +42,9 @@ LOG_LINE_CLOSE_POWER,Wormhole to {world} closed: out of power,Buraco de minhoca 
 LOG_LINE_DOCUMENT,Received: {title},Recebido: {title}
 LOG_LINE_CONSOLE,A team copied the far Ring's log on {world},Uma equipe copiou o registro do Anel distante em {world}
 LOG_LINE_HORIZON,Horizon record taken: {world},Registro do horizonte obtido: {world}
+LOG_LINE_DRONE_OK,Drone flight over {world},Voo do drone sobre {world}
+LOG_LINE_DRONE_FAILED,"Drone flight over {world}: partial readings","Voo do drone sobre {world}: leituras parciais"
+LOG_LINE_DRONE_LOST,"Drone lost over {world}: cause unknown","Drone perdido sobre {world}: causa desconhecida"
 LOG_LINE_POWER,Capacitor bank installed: {capacity},Banco de capacitores instalado: {capacity}
 ARCHIVE_SECTION_WORLDS,Worlds,Mundos
 WORLD_LIST_EMPTY,No world known yet. Lock a world to start its report.,Nenhum mundo conhecido ainda. Conecte-se a um mundo para começar o relatório.
@@ -176,6 +179,9 @@ RECORD_FACT_INSCRIPTIONS,Inscriptions and documents,Inscrições e documentos
 RECORD_FACT_HISTORICAL,Historical discoveries,Descobertas históricas
 RECORD_FACT_INHABITANTS,Inhabitants,Habitantes
 RECORD_FACT_MINERALS,Mineral deposits,Depósitos minerais
+RECORD_FACT_WORKABLE,Minerals workable,Minerais exploráveis
+RECORD_VALUE_YES,yes,sim
+RECORD_VALUE_NO,no,não
 RECORD_FACT_RARE_MATERIAL,Rare materials,Materiais raros
 RECORD_FACT_BIOLOGICAL_RESOURCES,Biological resources,Recursos biológicos
 RECORD_FACT_ENERGY_POTENTIAL,Energy potential,Potencial energético
@@ -251,6 +257,31 @@ REPORT_FINDING_RETRIEVABLE_LOCATED,Retrievable located,Recuperável localizado
 REPORT_FINDING_RETRIEVABLE_RECOVERED,Retrievable recovered,Recuperável trazido
 REPORT_FINDING_ADDRESS,Address found,Endereço encontrado
 REPORT_FINDING_MINERALS,Mineral deposit,Depósito mineral
+REPORT_FINDING_MINERALS_WORKABLE,Workable minerals,Minerais exploráveis
 REPORT_FINDING_BIOLOGICAL_RESOURCES,Biological resource,Recurso biológico
 REPORT_FINDING_ENERGY_POTENTIAL,Energy potential,Potencial energético
 REPORT_FINDING_RARE_MATERIAL,Rare material,Material raro
+RECORD_TRIP_TEAM,Team,Equipe
+RECORD_TRIP_DAY,Day {n},Dia {n}
+RECORD_TRIP_DAYS,{n} days in the field,{n} dias em campo
+RECORD_TRIP_ONE_DAY,1 day in the field,1 dia em campo
+RECORD_TRIP_THREAT,Overall threat,Ameaça geral
+RECORD_TRIP_ADDED,Added,Acrescentou
+RECORD_TRIP_INJURIES,Injuries,Ferimentos
+RECORD_TRIP_PHOTOS,Ground photos,Fotos do solo
+RECORD_TRIP_PHOTOS_NONE,None yet,Nenhuma ainda
+RECORD_TRIP_LEADER,"leader, {role}","líder, {role}"
+RECORD_TRIP_QUIET,A quiet day.,Um dia tranquilo.
+RECORD_TRIP_PASSED,check passed,teste aprovado
+RECORD_TRIP_FAILED,check failed,teste falhou
+RECORD_TRIP_NOTHING,Nothing new,Nada de novo
+RECORD_TRIP_NO_INJURIES,None,Nenhum
+RECORD_TRIP_INJURY_LIGHT,light injury,ferimento leve
+RECORD_TRIP_INJURY_SERIOUS,serious injury,ferimento grave
+RECORD_TRIP_INJURY_DECEASED,did not survive,não sobreviveu
+RECORD_TRIP_OUTCOME_AWAY,Still out,Ainda em campo
+RECORD_TRIP_OUTCOME_SUCCESS,Came home,Voltou
+RECORD_TRIP_OUTCOME_FAILED,Came home empty-handed,Voltou de mãos vazias
+RECORD_TRIP_OUTCOME_EARLY,Called home early,Chamada de volta mais cedo
+RECORD_TRIP_OUTCOME_RESCUED,Rescued,Resgatada
+RECORD_TRIP_OUTCOME_LOST,Lost,Perdida

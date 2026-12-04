@@ -141,23 +141,23 @@ func test_trip_lines_name_purpose_and_leader() -> void:
 	TranslationServer.set_locale("en")
 	var state: GameState = GameState.new_game(1, BalanceConfig.new())
 	var team: Array[String] = [NAME, "Dr Ana Reis"]
-	var military: int = ExpeditionState.Purpose.MILITARY
-	var sent: LogEntry = LogRules.entries_for(&"team_sent", [WORLD, military, team], state, 5)[0]
+	var survey: int = ExpeditionState.Purpose.SURVEY
+	var sent: LogEntry = LogRules.entries_for(&"team_sent", [WORLD, survey, team], state, 5)[0]
 	assert_str(sent.args["leader"]).is_equal(NAME)
 	state.operations_log.entries.append(sent)
 	var missed: LogEntry = LogRules.entries_for(&"team_distress", [WORLD], state, 9)[0]
-	assert_str(missed.args["purpose"]).is_equal("military")
+	assert_str(missed.args["purpose"]).is_equal("survey")
 	assert_str(missed.args["leader"]).is_equal(NAME)
 	assert_str(ExpeditionLogText.line(missed.args, "STILLWATER")).starts_with(
-		"T-1 (Military, %s) missed its check-in from STILLWATER." % NAME
+		"T-1 (Survey, %s) missed its check-in from STILLWATER." % NAME
 	)
 	var lost: LogEntry = LogRules.entries_for(&"team_lost", [WORLD, "window"], state, 12)[0]
 	assert_str(ExpeditionLogText.line(lost.args, "STILLWATER")).is_equal(
-		"T-1 (Military, %s) is lost on STILLWATER: the rescue window closed." % NAME
+		"T-1 (Survey, %s) is lost on STILLWATER: the rescue window closed." % NAME
 	)
 	var bare: LogEntry = LogRules.entries_for(&"team_lost", [&"elsewhere", "window"], state, 13)[0]
 	assert_str(ExpeditionLogText.line(bare.args, "X")).starts_with("T-1 is lost on X")
-	var back: Array = [WORLD, military, true, team]
+	var back: Array = [WORLD, survey, true, team]
 	state.operations_log.entries.append(LogRules.entries_for(&"team_returned", back, state, 20)[0])
 	state.clock.tick = 21
 	var cards: Array = WireRules.extra_cards(state).filter(
@@ -165,4 +165,4 @@ func test_trip_lines_name_purpose_and_leader() -> void:
 	)
 	assert_array(cards).has_size(1)
 	var card: WireCardData = cards[0]
-	assert_str(card.detail).contains("Military expedition under %s came home" % NAME)
+	assert_str(card.detail).contains("Survey expedition under %s came home" % NAME)
