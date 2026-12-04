@@ -176,6 +176,9 @@ RECORD_FACT_INSCRIPTIONS,Inscriptions and documents,Inscrições e documentos
 RECORD_FACT_HISTORICAL,Historical discoveries,Descobertas históricas
 RECORD_FACT_INHABITANTS,Inhabitants,Habitantes
 RECORD_FACT_MINERALS,Mineral deposits,Depósitos minerais
+RECORD_FACT_WORKABLE,Minerals workable,Minerais exploráveis
+RECORD_VALUE_YES,yes,sim
+RECORD_VALUE_NO,no,não
 RECORD_FACT_RARE_MATERIAL,Rare materials,Materiais raros
 RECORD_FACT_BIOLOGICAL_RESOURCES,Biological resources,Recursos biológicos
 RECORD_FACT_ENERGY_POTENTIAL,Energy potential,Potencial energético
@@ -251,6 +254,7 @@ REPORT_FINDING_RETRIEVABLE_LOCATED,Retrievable located,Recuperável localizado
 REPORT_FINDING_RETRIEVABLE_RECOVERED,Retrievable recovered,Recuperável trazido
 REPORT_FINDING_ADDRESS,Address found,Endereço encontrado
 REPORT_FINDING_MINERALS,Mineral deposit,Depósito mineral
+REPORT_FINDING_MINERALS_WORKABLE,Workable minerals,Minerais exploráveis
 REPORT_FINDING_BIOLOGICAL_RESOURCES,Biological resource,Recurso biológico
 REPORT_FINDING_ENERGY_POTENTIAL,Energy potential,Potencial energético
 REPORT_FINDING_RARE_MATERIAL,Rare material,Material raro

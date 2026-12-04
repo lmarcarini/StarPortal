@@ -28,32 +28,26 @@ static func line(args: Dictionary, world: String) -> String:
 	var key: StringName = LINE_KEYS.get(str(args.get("reason", "")), &"")
 	if key.is_empty():
 		return ""
-	var prefix: String = _tr(&"EXPEDITION_BLIND") + " " if args.get("blind", false) == true else ""
 	return (
-		prefix
-		+ (
-			_tr(key)
-			. format(
-				{
-					"world": world,
-					"name": str(args.get("name", "")),
-					"survivors": type_convert(args.get("survivors", 0), TYPE_INT),
-					"injuries": injuries(args),
-					"objective":
-					_tr(StringName("TEAM_PURPOSE_" + str(args.get("purpose", "")).to_upper())),
-					"team": str(args.get("team", "")),
-					"purpose": _purpose_name(args),
-					"leader": str(args.get("leader", "")),
-					"call_sign": call_sign(args),
-					"day":
-					_tr(StringName("TEAM_DAY_" + str(args.get("day", "finding")).to_upper())),
-				}
-			)
+		_tr(key)
+		. format(
+			{
+				"world": world,
+				"name": str(args.get("name", "")),
+				"survivors": type_convert(args.get("survivors", 0), TYPE_INT),
+				"injuries": injuries(args),
+				"objective": _tr(StringName("TEAM_PURPOSE_" + _purpose_id(args).to_upper())),
+				"team": str(args.get("team", "")),
+				"purpose": _purpose_name(args),
+				"leader": str(args.get("leader", "")),
+				"call_sign": call_sign(args),
+				"day": _tr(StringName("TEAM_DAY_" + str(args.get("day", "finding")).to_upper())),
+			}
 		)
 	)
 
 
-## "T-2 (Military, Maj. Ruth Adair)" for an entry that names its trip's purpose and leader
+## "T-2 (Survey, Maj. Ruth Adair)" for an entry that names its trip's purpose and leader
 ## (M9-07) and its team "number" (M10-04; T-1 for entries from before); "T-2" otherwise.
 static func call_sign(args: Dictionary) -> String:
 	var number: int = type_convert(args.get("number", 0), TYPE_INT)
@@ -66,12 +60,18 @@ static func call_sign(args: Dictionary) -> String:
 	)
 
 
-## The capitalised purpose name of [param args] ("Military"); "" when none.
+## The capitalised purpose name of [param args] ("Survey"); "" when none.
 static func _purpose_name(args: Dictionary) -> String:
-	var purpose: String = str(args.get("purpose", ""))
-	if purpose.is_empty() or purpose == "none":
+	var purpose: String = _purpose_id(args)
+	if purpose == "none":
 		return ""
 	return _tr(StringName("EXPEDITION_PURPOSE_" + purpose.to_upper()))
+
+
+## The saved purpose name of [param args], "none" when missing; an old "military" reads as
+## "survey" (PurposeRules.from_name).
+static func _purpose_id(args: Dictionary) -> String:
+	return PurposeRules.name_of(PurposeRules.from_name(str(args.get("purpose", ""))))
 
 
 ## The line of a field event: its title, then its success text (the finding) or its failure

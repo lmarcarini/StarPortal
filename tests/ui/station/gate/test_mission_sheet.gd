@@ -46,7 +46,7 @@ func test_team_opens_empty_then_pick_and_go_sends() -> void:
 	var scientist: PersonState = Fixture.person_of(state, StartingStaff.SCIENTIST)
 	sheet.pick(soldier.id)
 	sheet.pick(scientist.id)
-	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.SURVEY)
 	sheet.make_leader(scientist.id)
 	assert_int(sheet.get_draft().purpose(state)).is_equal(ExpeditionState.Purpose.SCIENTIFIC)
 	assert_str(String(sheet.reason())).is_empty()
@@ -114,7 +114,7 @@ func test_stamp_follows_the_leader() -> void:
 	var sheet: MissionSheet = _sheet_with_team()
 	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.NONE)
 	var expected: Dictionary[StringName, int] = {
-		StartingStaff.SOLDIER: ExpeditionState.Purpose.MILITARY,
+		StartingStaff.SOLDIER: ExpeditionState.Purpose.SURVEY,
 		StartingStaff.SCIENTIST: ExpeditionState.Purpose.SCIENTIFIC,
 		StartingStaff.ENGINEER: ExpeditionState.Purpose.SALVAGE,
 		StartingStaff.ANALYST: ExpeditionState.Purpose.ARCHAEOLOGICAL,
@@ -142,7 +142,7 @@ func test_weak_spots_name_the_missing_roles() -> void:
 	var sheet: MissionSheet = _sheet_with_team()
 	assert_array(sheet.get_weak_lines()).is_empty()
 	sheet.pick(_id(StartingStaff.SOLDIER))
-	var roles: Array[StringName] = PurposeLook.checked_roles(ExpeditionState.Purpose.MILITARY)
+	var roles: Array[StringName] = PurposeLook.checked_roles(ExpeditionState.Purpose.SURVEY)
 	assert_array(roles).contains([StartingStaff.SOLDIER, StartingStaff.SCIENTIST])
 	var lines: Array[String] = sheet.get_weak_lines()
 	assert_int(lines.size()).is_equal(roles.size() - 1)

@@ -114,21 +114,21 @@ func test_contact_trip_to_a_receptive_world() -> void:
 
 func test_territorial_loses_a_step_to_uninvited_survey_or_salvage() -> void:
 	_faction(KINDRED, A.NEUTRAL, [T.TERRITORIAL])
-	assert_bool(AlignmentRules.intrudes(PURPOSE.MILITARY)).is_true()
+	assert_bool(AlignmentRules.intrudes(PURPOSE.SURVEY)).is_true()
 	assert_bool(AlignmentRules.intrudes(PURPOSE.SALVAGE)).is_true()
 	for purpose: int in [PURPOSE.SCIENTIFIC, PURPOSE.ARCHAEOLOGICAL, PURPOSE.CONTACT, PURPOSE.NONE]:
 		assert_bool(AlignmentRules.intrudes(purpose)).is_false()
 		assert_bool(AlignmentRules.team_trip(_state, HEARTH, purpose)).is_false()
-	assert_bool(AlignmentRules.team_trip(_state, HEARTH, PURPOSE.MILITARY)).is_true()
+	assert_bool(AlignmentRules.team_trip(_state, HEARTH, PURPOSE.SURVEY)).is_true()
 	assert_int(_step(KINDRED)).is_equal(A.UNFRIENDLY)
 	assert_bool(AlignmentRules.team_trip(_state, HEARTH, PURPOSE.SALVAGE)).is_true()
 	assert_int(_step(KINDRED)).is_equal(A.HOSTILE)
 	var cause: Dictionary = _state.factions.causes[KINDRED][-1]
 	assert_str(str(cause["key"])).is_equal("CAUSE_TEAM_TRESPASS")
 	_state.factions.alignment[KINDRED] = A.FRIENDLY
-	assert_bool(AlignmentRules.team_trip(_state, HEARTH, PURPOSE.MILITARY)).is_false()
+	assert_bool(AlignmentRules.team_trip(_state, HEARTH, PURPOSE.SURVEY)).is_false()
 	_faction(KINDRED, A.NEUTRAL, [])
-	assert_bool(AlignmentRules.team_trip(_state, HEARTH, PURPOSE.MILITARY)).is_false()
+	assert_bool(AlignmentRules.team_trip(_state, HEARTH, PURPOSE.SURVEY)).is_false()
 
 
 func test_a_returning_survey_answers_to_a_territorial_faction() -> void:
@@ -139,7 +139,7 @@ func test_a_returning_survey_answers_to_a_territorial_faction() -> void:
 	game.faction_defs[def.id] = def
 	game.factions.alignment[def.id] = A.NEUTRAL
 	game.galaxy.get_world(Fixture.WORLD_ID).controller = def.id
-	Fixture.set_trip(game, ExpeditionState.Purpose.MILITARY, Fixture.WORLD_ID)
+	Fixture.set_trip(game, ExpeditionState.Purpose.SURVEY, Fixture.WORLD_ID)
 	ExpeditionReturns.apply(game, RandomNumberGenerator.new())
 	assert_int(FactionRules.attitude(game, def.id)).is_equal(A.UNFRIENDLY)
 

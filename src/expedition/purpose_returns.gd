@@ -1,19 +1,23 @@
 class_name PurposeReturns
 extends RefCounted
-## What the M9 purposes other than the Scientific survey and the Salvage of a target bring back
-## (docs/content/m9-expeditions-first.md section 4), applied by ExpeditionReturns:
-## - Military: the threat raised to GOOD with its reasons, every object on the world marked
-##   recoverable (as a Drone close look, with its marks document), and the world counted as Probed
-##   so later trips are not blind.
+## What each purpose adds on top of the members' own fields (location-record.md section 4, Step
+## 4; m9-expeditions-first.md section 4), applied by ExpeditionReturns. confirm() takes the
+## leader's field (ProfessionReturns.FIELDS) and the purpose's own facts (CONFIRMS) to Confirmed;
+## the special actions:
+## - Survey: every threat category confirmed with its reasons (even with nobody of its field),
+##   landmarks and the Overview; the world Surveyed (Confidence +3 the first time, as "New world
+##   surveyed").
 ## - Salvage with no target: the team searches; objects are marked recoverable, nothing comes home.
 ## - Archaeological: the far Ring's log copied (copy_far_log, once per world), and on ruins a 30%
 ##   chance of one more address; the marks documents of the world's targets.
 ## - Contact: on a world with a controller, its faction is met (a Receptive one gains a step, the
 ##   first time; AlignmentRules); on a world with people, the life and structures facts raised
 ##   to GOOD. Elsewhere nothing.
-## Each appends finding icon ids to [code]found[/code] for the debrief. Call only from
-## SimSystem.tick().
-## Bible: docs/content/m9-expeditions-first.md section 4
+## Scientific and Salvage with a target are ExpeditionReturns'. Each appends finding icon ids to
+## [code]found[/code] for the debrief. Call only from SimSystem.tick().
+## Bible: docs/content/location-record.md section 4 (Step 4); m9-expeditions-first.md section 4
+
+const _F := WorldReport.Fact
 
 ## Source id of every report fact a team raises.
 const SOURCE: StringName = &"team"
@@ -24,15 +28,62 @@ const FOUND_THREAT: StringName = &"threat"
 const FOUND_TARGETS: StringName = &"eye"
 const FOUND_ADDRESS: StringName = &"list"
 const FOUND_CONTACT: StringName = &"hail"
+## What each purpose takes to Confirmed besides its leader's field (location-record.md section 4).
+const CONFIRMS: Dictionary[ExpeditionState.Purpose, Array] = {
+	ExpeditionState.Purpose.SURVEY:
+	[
+		_F.THREAT,
+		_F.THREAT_ENVIRONMENTAL,
+		_F.THREAT_BIOLOGICAL,
+		_F.THREAT_HOSTILE,
+		_F.THREAT_TECHNOLOGICAL,
+		_F.THREAT_ANOMALOUS,
+		_F.THREAT_INHABITANTS,
+		_F.THREAT_OPERATIONAL,
+		_F.LOCATION_TYPE,
+	],
+	ExpeditionState.Purpose.SCIENTIFIC:
+	[
+		_F.MINERALS,
+		_F.WATER,
+		_F.BIOLOGICAL_RESOURCES,
+		_F.RARE_MATERIAL,
+		_F.ENERGY_POTENTIAL,
+		_F.THREAT_ANOMALOUS,
+		_F.STAR_SYSTEM,
+	],
+	ExpeditionState.Purpose.SALVAGE: [_F.THREAT_TECHNOLOGICAL, _F.WORKABLE],
+	ExpeditionState.Purpose.ARCHAEOLOGICAL: [_F.TARGETS, _F.INSCRIPTIONS, _F.STRUCTURES],
+	ExpeditionState.Purpose.CONTACT: [_F.INHABITANTS, _F.THREAT_BIOLOGICAL],
+}
 
 
-## A Military reconnaissance of [param world_id].
-static func military(state: GameState, world_id: StringName, found: Array[StringName]) -> void:
-	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
-	if facts != null and WorldProgress.raise_threat_good(state, world_id, SOURCE, facts):
+## Takes the leader's field of [param purpose] and its CONFIRMS on [param world_id] to Confirmed;
+## returns the saved names of the facts that changed. A Survey that confirms the threat adds
+## FOUND_THREAT to [param found].
+static func confirm(
+	state: GameState, world_id: StringName, purpose: int, found: Array[StringName]
+) -> Array[String]:
+	var field: Array = ProfessionReturns.FIELDS.get(PurposeRules.role_of(purpose), [])
+	var list: Array = field.duplicate()
+	for fact: WorldReport.Fact in CONFIRMS.get(purpose, []):
+		if not fact in list:
+			list.append(fact)
+	var raised: Array[String] = ProfessionReturns.raise_all(
+		state, world_id, list, WorldReport.Confidence.GOOD
+	)
+	if WorldReport.FACT_NAMES[_F.THREAT] in raised:
 		found.append(FOUND_THREAT)
-	WorldProgress.raise_status(state, world_id, WorldsState.WorldStatus.PROBED)
-	mark_targets(state, world_id, found)
+	return raised
+
+
+## A Survey's special action on [param world_id]: the world Surveyed, and Confidence +3 the
+## first time ("New world surveyed").
+static func survey(state: GameState, world_id: StringName) -> void:
+	if WorldProgress.raise_status(state, world_id, WorldsState.WorldStatus.SURVEYED):
+		ConfidenceEvents.raise(
+			state, ConfidenceRules.SURVEYED, world_id, Vector2i(1, ConfidenceRules.SURVEY_CHANGE)
+		)
 
 
 ## Marks every object of [param world_id] recoverable and files the targets' marks documents.

@@ -154,3 +154,17 @@ func test_log_line_and_wire_card() -> void:
 	assert_int(cards.size()).is_equal(1)
 	assert_str(cards[0].detail).ends_with("$340k")
 	TranslationServer.set_locale(real_locale)
+
+
+## Workable minerals (M12-02) pay their +100 by state, only where there are minerals.
+func test_workable_minerals_pay_with_minerals_only() -> void:
+	var facts: WorldFacts = WorldFactRules.facts_for_id(_game.galaxy, W)
+	_raise(F.WORKABLE, C.GOOD)
+	var line: ReportRules.Line = _line("minerals_workable")
+	assert_bool(line != null).is_equal(facts.minerals != WorldDef.Amount.NONE)
+	if line != null:
+		assert_int(line.amount_k).is_equal(ReportRules.value_k(100, 100, line.rate))
+	facts.minerals = WorldDef.Amount.LOW
+	assert_bool(ReportRules.is_present(facts, F.WORKABLE)).is_true()
+	facts.minerals = WorldDef.Amount.NONE
+	assert_bool(ReportRules.is_present(facts, F.WORKABLE)).is_false()

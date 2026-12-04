@@ -25,7 +25,7 @@ func _second_team(game: GameState) -> ExpeditionState:
 	var taken: Array = game.expeditions.away_ids()
 	var leader: PersonState = Fixture.person_of(game, StartingStaff.SOLDIER, taken)
 	var plan: ExpeditionState = game.expeditions.free_slot()
-	var purpose: ExpeditionState.Purpose = ExpeditionState.Purpose.MILITARY
+	var purpose: ExpeditionState.Purpose = ExpeditionState.Purpose.SURVEY
 	plan.depart(TeamPick.create(leader.id), OTHER_WORLD, purpose, game.clock.tick)
 	plan.number = game.expeditions.take_number()
 	return plan

@@ -50,7 +50,7 @@ func test_teams_of_one_to_four_of_any_roles_go_with_no_plan() -> void:
 
 func test_the_leader_sets_the_purpose() -> void:
 	var expected: Dictionary[StringName, ExpeditionState.Purpose] = {
-		StartingStaff.SOLDIER: ExpeditionState.Purpose.MILITARY,
+		StartingStaff.SOLDIER: ExpeditionState.Purpose.SURVEY,
 		StartingStaff.SCIENTIST: ExpeditionState.Purpose.SCIENTIFIC,
 		StartingStaff.ENGINEER: ExpeditionState.Purpose.SALVAGE,
 		StartingStaff.ANALYST: ExpeditionState.Purpose.ARCHAEOLOGICAL,
@@ -62,7 +62,7 @@ func test_the_leader_sets_the_purpose() -> void:
 	assert_bool(
 		_simulation.submit(SendTeamCommand.create(_pick_of(StartingStaff.SOLDIER, 1))).is_ok
 	)
-	assert_int(_state.expedition.purpose).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(_state.expedition.purpose).is_equal(ExpeditionState.Purpose.SURVEY)
 	assert_int(_state.expedition.days()).is_equal(1)
 
 
