@@ -221,4 +221,4 @@ TEAM_STARS_LEVEL_HIGH,HIGH,ALTA
 TEAM_STARS_LEVEL_UNCLEAR,?,?
 TEAM_STARS_HELP_KNOWN,Known threat here: {level} ({knowledge}).,Ameaça conhecida aqui: {level} ({knowledge}).
 TEAM_STARS_HELP_UNKNOWN,Threat here unknown.,Ameaça aqui desconhecida.
-TEAM_STARS_HELP_LAMP,The known threat is higher than the team's stars.,A ameaça conhecida é maior que as estrelas da equipe.
+TEAM_STARS_HELP_LAMP,The team needs a star more than the known threat to be at even odds.,A equipe precisa de uma estrela a mais que a ameaça conhecida para ter chances iguais.

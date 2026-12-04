@@ -1,13 +1,13 @@
 class_name TeamStarsPanel
 extends Control
 ## The team's stars on the mission sheet and the order sheet (M12-03,
-## docs/content/location-record.md section 3; M10-05): one TeamStars row per threat category,
-## then the Medic's passive row. Each row: the category, the threat known on the destination
-## ("—" unknown, "LOW–MOD" from the photo, the level once measured), a red lamp where that threat
-## is higher than the stars, and five stars (half stars for backups). Rows of the leader's
-## profession are lit in its purpose colour. Under the rows, the "Brings back" line: the record
-## sections the team's professions fill (BringsBackText). Each row and the line have a hover card
-## (pointer or focus). Drawn on paper; changes nothing.
+## docs/content/location-record.md section 3; M10-05): one TeamStars row per threat category, then
+## the Medic's passive row. Each row: the category, the threat known on the destination ("—"
+## unknown, "LOW–MOD" from the photo, the level once measured), a red lamp where the stars are not
+## at least one above that threat (TeamStars.LAMP_MARGIN), and five stars (half stars for backups).
+## Rows of the leader's profession are lit in its purpose colour. Under the rows, the "Brings back"
+## line: the record sections the team's professions fill (BringsBackText). Each row and the line
+## have a hover card (pointer or focus). Drawn on paper; changes nothing.
 ## Bible: docs/content/location-record.md section 3; m10-many-teams.md section 4
 
 ## Width of the panel.

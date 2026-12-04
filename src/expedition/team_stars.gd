@@ -8,8 +8,9 @@ extends RefCounted
 ## (InjuryRules.check_skill: a seriously injured person counts as 1) plus half a star per backup
 ## (FieldCheck.backups), at most 5; 0 with nobody of the profession. Half a star is the +5% a
 ## backup adds to the roll. Each category row carries what the base knows of that threat on the
-## destination (KnownThreats) and lights a red lamp when the known threat (the top of an estimate)
-## is higher than the stars. Pure.
+## destination (KnownThreats) and lights a red lamp when there is a known threat (the top of an
+## estimate, above None) and the stars are below its level plus LAMP_MARGIN: a rank equal to the
+## level rolls only about 35-50%, so the lamp asks for one star more (owner, 2026-12-03). Pure.
 ## Bible: docs/content/location-record.md section 3; m10-many-teams.md section 4
 
 ## Text key of the Medic's passive row.
@@ -18,6 +19,8 @@ const MEDICAL_KEY: String = "TEAM_STARS_MEDICAL"
 const MAX_STARS: float = 5.0
 ## Stars each backup adds.
 const BACKUP_STARS: float = 0.5
+## Stars a row needs above the known threat level to keep its lamp off.
+const LAMP_MARGIN: float = 1.0
 ## Category of the Medic's passive row (no threat category).
 const PASSIVE: int = -1
 
@@ -48,9 +51,12 @@ class Row:
 	func is_passive() -> bool:
 		return category == PASSIVE
 
-	## True when the known threat (the top of its range) is higher than the stars: the red lamp.
+	## True when a threat is known (the top of its range above None) and the stars are below
+	## its level plus LAMP_MARGIN: the red lamp.
 	func has_lamp() -> bool:
-		return not is_passive() and known.is_known() and known.high > stars
+		if is_passive() or not known.is_known() or known.high <= ThreatRules.Level.NONE:
+			return false
+		return stars < known.high + LAMP_MARGIN
 
 	## True when the row shows a red lamp (the sheet lists it as a weak spot).
 	func is_weak() -> bool:

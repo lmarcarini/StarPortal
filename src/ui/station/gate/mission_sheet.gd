@@ -10,7 +10,7 @@ extends PaperCard
 ## everyone free as small faces: tap to add (the first added leads), tap a picked one to make them
 ## leader; gamepad A adds or removes, Y makes the focused person leader. Then the Salvage target
 ## or Search, the team's stars (TeamStarsPanel, M12-03: one row per threat category next to the
-## threat known on the destination, a red lamp where it is higher than the stars, the Medic's
+## threat known on the destination, a red lamp where the stars do not beat it by one, the Medic's
 ## row, and the "Brings back" line),
 ## the long stay (with Field camp), and the GO hazard key, which submits SendTeamCommand (or
 ## OrderMissionCommand from a closed gate). A refusal shows as a warning beside GO.

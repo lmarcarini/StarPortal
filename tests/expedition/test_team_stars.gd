@@ -2,7 +2,7 @@
 ## by its lead profession (the Engineer leads two), then the Medic's passive row; Inhabitants once
 ## people are found; stars = the best member's check skill plus half a star per backup (cap 5),
 ## serious injuries counting as rank 1; the leader's rows lit; each row against the threat known
-## on the destination, with a red lamp where that threat is higher than the stars.
+## on the destination, with a red lamp where the stars are below the known level plus one.
 ## Bible: docs/content/location-record.md section 3; m10-many-teams.md section 4
 extends GdUnitTestSuite
 
@@ -113,11 +113,12 @@ func test_lamp_where_the_known_threat_is_above_the_stars() -> void:
 		var level: int = ThreatRules.level_of(facts, row.category as ThreatRules.Category)
 		assert_int(row.known.high).is_equal(level)
 		assert_bool(row.has_lamp()).override_failure_message(row.check_key).is_equal(
-			level > row.stars
+			level > 0 and row.stars < level + TeamStars.LAMP_MARGIN
 		)
 
 
-## An estimate lights the lamp by the top of its range.
+## An estimate lights the lamp by the top of its range; the stars must beat the level by one;
+## a None threat never lights it.
 func test_an_estimate_counts_at_its_top() -> void:
 	var row := TeamStars.Row.new()
 	row.category = C.HOSTILE
@@ -127,6 +128,11 @@ func test_an_estimate_counts_at_its_top() -> void:
 	row.known.high = ThreatRules.Level.HIGH
 	assert_bool(row.has_lamp()).is_true()
 	row.known.high = ThreatRules.Level.MODERATE
+	assert_bool(row.has_lamp()).is_true()
+	row.stars = 3.0
+	assert_bool(row.has_lamp()).is_false()
+	row.stars = 0.0
+	row.known.high = ThreatRules.Level.NONE
 	assert_bool(row.has_lamp()).is_false()
 	row.known.high = -1
 	assert_bool(row.has_lamp()).is_false()
