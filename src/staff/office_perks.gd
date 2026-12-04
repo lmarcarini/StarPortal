@@ -1,17 +1,16 @@
 class_name OfficePerks
 extends RefCounted
-## Office research (O01-O14, docs/content/research-and-progression.md section 10) read by the
-## rules it changes: squads that fall back by themselves when losing (Squad doctrine, O08),
-## faster squads (Rapid response, O09), teams of five (Expedition training, O10), no blind
-## penalty (Survival training, O11) and the Committee's emergency funds (Committee liaison,
-## O07). The HR tiers (O01-O06) only set flags until the recruitment cards read them. Pure,
+## Office research (O01-O14, docs/content/research-and-progression.md section 10) read by the rules
+## it changes: squads that fall back by themselves when losing (Squad doctrine, O08), faster squads
+## (Rapid response, O09), teams of five (Expedition training, O10) and the Committee's emergency
+## funds (Committee liaison, O07). O11 Survival training was retired with the blind penalty
+## (M12-02). The HR tiers (O01-O06) only set flags until the recruitment cards read them. Pure,
 ## except auto_fall_back(), called from SecuritySystem.tick().
 ## Bible: docs/content/research-and-progression.md section 10
 
 const SQUAD_DOCTRINE: StringName = &"squad_doctrine"
 const RAPID_RESPONSE: StringName = &"rapid_response"
 const TEAMS_OF_FIVE: StringName = &"teams_of_five"
-const SURVIVAL_TRAINING: StringName = &"survival_training"
 const COMMITTEE_LIAISON: StringName = &"committee_liaison"
 ## Flag stamped with the tick of the last emergency funds.
 const LAST_FUNDS: StringName = &"emergency_funds_tick"

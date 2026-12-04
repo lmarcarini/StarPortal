@@ -1,7 +1,9 @@
 class_name RecordText
 extends RefCounted
 ## The location record as text, section by section: Overview, Environment, Threat assessment,
-## Discoveries, Civilisation (only once people have been found on any world), Resources and
+## Discoveries (with "none found" for the inhabitants once a Contact trip has confirmed it, the one
+## mention of people before any are found), Civilisation (only once people have been found on any
+## world), Resources and
 ## strategic value, and Expedition history (the Log's lines about the world, newest first, until
 ## M12-04 writes one page per trip). Each row is a label, the value as the base knows it
 ## (RecordValues, RecordThreats) and its knowledge and source ("Estimated · Drone 2 Jan"); a
@@ -32,7 +34,7 @@ const DISCOVERY_FACTS: Array[WorldReport.Fact] = [
 	_F.PLANTS, _F.ANIMALS, _F.LANDMARKS, _F.TARGETS, _F.INSCRIPTIONS, _F.STRUCTURES
 ]
 const RESOURCE_FACTS: Array[WorldReport.Fact] = [
-	_F.MINERALS, _F.RARE_MATERIAL, _F.BIOLOGICAL_RESOURCES, _F.ENERGY_POTENTIAL
+	_F.MINERALS, _F.WORKABLE, _F.RARE_MATERIAL, _F.BIOLOGICAL_RESOURCES, _F.ENERGY_POTENTIAL
 ]
 ## Label keys of the record's fields.
 const FACT_KEYS: Dictionary = {
@@ -58,6 +60,7 @@ const FACT_KEYS: Dictionary = {
 	_F.STRUCTURES: &"RECORD_FACT_HISTORICAL",
 	_F.INHABITANTS: &"RECORD_FACT_INHABITANTS",
 	_F.MINERALS: &"RECORD_FACT_MINERALS",
+	_F.WORKABLE: &"RECORD_FACT_WORKABLE",
 	_F.RARE_MATERIAL: &"RECORD_FACT_RARE_MATERIAL",
 	_F.BIOLOGICAL_RESOURCES: &"RECORD_FACT_BIOLOGICAL_RESOURCES",
 	_F.ENERGY_POTENTIAL: &"RECORD_FACT_ENERGY_POTENTIAL",
@@ -97,6 +100,11 @@ static func sections(state: GameState, world_id: StringName) -> Array[Section]:
 		_section(&"RECORD_SECTION_THREATS", threat_rows(state, world_id, facts)),
 		_facts_section(&"RECORD_SECTION_DISCOVERIES", state, world_id, DISCOVERY_FACTS),
 	]
+	var inhabitants_known: bool = WorldReportRules.is_known(
+		state.worlds.report_of(world_id), _F.INHABITANTS
+	)
+	if not people_found(state) and inhabitants_known:
+		result[3].rows.append(fact_row(state, world_id, facts, _F.INHABITANTS))
 	if people_found(state):
 		result.append(_section(&"RECORD_SECTION_CIVILISATION", _civilisation(state, world_id)))
 	result.append(_facts_section(&"RECORD_SECTION_RESOURCES", state, world_id, RESOURCE_FACTS))
@@ -121,7 +129,7 @@ static func status(state: GameState, world_id: StringName) -> String:
 ## True once people have been found on any world (a world Contacted): the Civilisation section
 ## and the Inhabitants threat show from then on.
 static func people_found(state: GameState) -> bool:
-	return state.worlds.statuses.values().has(WorldsState.WorldStatus.CONTACTED)
+	return state.worlds.people_found()
 
 
 ## Overview: address, location type, star system, discovery date, classification, record status

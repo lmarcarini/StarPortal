@@ -9,7 +9,7 @@ extends RefCounted
 ## Name keys of the purposes, indexed by ExpeditionState.Purpose.
 const PURPOSE_KEYS: Array[StringName] = [
 	&"EXPEDITION_PURPOSE_NONE",
-	&"EXPEDITION_PURPOSE_MILITARY",
+	&"EXPEDITION_PURPOSE_SURVEY",
 	&"EXPEDITION_PURPOSE_SCIENTIFIC",
 	&"EXPEDITION_PURPOSE_SALVAGE",
 	&"EXPEDITION_PURPOSE_ARCHAEOLOGICAL",
@@ -34,7 +34,7 @@ static func date(tick: int) -> String:
 	return "%d %s %02d:%02d" % [parts["day"], month, parts["hour"], parts["minute"]]
 
 
-## The purpose's name ("Military").
+## The purpose's name ("Survey").
 static func purpose_name(purpose: int) -> String:
 	return _tr(PURPOSE_KEYS[clampi(purpose, 0, PURPOSE_KEYS.size() - 1)])
 

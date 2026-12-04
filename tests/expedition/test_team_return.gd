@@ -49,7 +49,7 @@ func test_return_holds_a_friendly_wormhole() -> void:
 	)
 	assert_int(debrief.outcome).is_equal(DebriefRules.Outcome.SUCCESS)
 	assert_int(debrief.people.size()).is_equal(4)
-	assert_array(debrief.findings).contains([&"surveyed"])
+	assert_int(debrief.purpose).is_equal(ExpeditionState.Purpose.SCIENTIFIC)
 
 
 func test_come_home_now_debrief_says_so() -> void:

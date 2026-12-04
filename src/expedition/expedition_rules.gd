@@ -131,34 +131,16 @@ static func open_ticks_left(state: GameState) -> int:
 	return mini(by_time, by_charge)
 
 
-## True when the trip of [param plan] in [param state] goes in blind (M4c-22; M9 section 4): the
-## world was never Probed (by a MOTH or a Military trip). A Military trip is never blind, nor is
-## any trip with Survival training (O11).
-static func is_blind(state: GameState, plan: ExpeditionState) -> bool:
-	if plan.purpose == ExpeditionState.Purpose.MILITARY:
-		return false
-	if ResearchPerks.has(state, OfficePerks.SURVIVAL_TRAINING):
-		return false
-	return not state.worlds.has_reached(plan.world_id, WorldsState.WorldStatus.PROBED)
-
-
-## The facts the run of [param state] rolls its risks against: the world's, with the threat
-## one step higher (capped at HIGH) on a blind run, and the biohazard one step lower with
-## Toxin resistance (B06).
+## The facts the run of [param state] rolls its risks against: the world's, with the biohazard
+## one step lower with Toxin resistance (B06). Knowing less never makes a trip harder (M12-02,
+## location-record.md section 2): the blind run of M4c-22 is gone.
 static func risk_facts(state: GameState) -> WorldFacts:
 	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, state.expedition.world_id)
 	var resistant: bool = ResearchPerks.has(state, XenoPerks.TOXIN_RESISTANCE)
-	if facts == null or not (state.expedition.blind or resistant):
+	if facts == null or not resistant or facts.biohazard == WorldDef.Biohazard.NONE:
 		return facts
 	var copy: WorldFacts = _copy(facts)
-	if state.expedition.blind:
-		# The one place the single threat is not the highest threat category (ThreatRules): a
-		# blind trip rolls against a copy raised by blind_threat_steps, without re-deriving the
-		# categories. M11 retires the blind penalty (location-record.md section 1).
-		var steps: int = state.balance.blind_threat_steps
-		copy.threat = mini(facts.threat + steps, WorldDef.Threat.HIGH) as WorldDef.Threat
-	if resistant and facts.biohazard > WorldDef.Biohazard.NONE:
-		copy.biohazard = (facts.biohazard - 1) as WorldDef.Biohazard
+	copy.biohazard = (facts.biohazard - 1) as WorldDef.Biohazard
 	return copy
 
 

@@ -57,4 +57,4 @@ func test_migration_from_v37() -> void:
 	assert_bool(original_worlds.has("reported")).is_false()
 	worlds["reported"] = {"world_a": {}}
 	assert_dict(SaveStepV38.migrate(migrated)).is_equal(migrated)
-	assert_int(SaveMigrator.TARGET_VERSION).is_equal(38)
+	assert_int(SaveMigrator.TARGET_VERSION).is_greater_equal(38)

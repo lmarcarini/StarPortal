@@ -1,11 +1,12 @@
 ## M9 Expeditions first end to end on the real content, from the "Gate station" scenario
 ## (docs/content/m9-expeditions-first.md): the mission sheet opens empty and the leader sets the
-## purpose. A one-person Military trip to SILL learns its threat; an Archaeological trip copies
-## SILL's far log; a Scientific trip surveys LINTEL; at STILLWATER a Military trip marks the
-## anchor recoverable, a Salvage brings it home and a Contact mission meets its people. A team
-## that goes missing is brought home with HAIL TEAM and Come through. A mission order sends its
-## picked team, and fails when one of them is injured before the send. Field days pass without
-## incident unless a step asks for a missed day, so the flow never depends on the dice.
+## purpose. A one-person Survey to SILL confirms its threat; an Archaeological trip copies SILL's
+## far log; a Scientific trip visits LINTEL; at STILLWATER a Survey with an analyst marks the anchor
+## recoverable (M12-02: the analyst finds retrievables), a Salvage brings it home and a Contact
+## mission meets its people. A team that goes missing is brought home with HAIL TEAM and Come
+## through. A mission order sends its picked team, and fails when one of them is injured before the
+## send. Field days pass without incident unless a step asks for a missed day, so the flow never
+## depends on the dice.
 ## Bible: docs/content/m9-expeditions-first.md sections 2 to 8
 extends GdUnitTestSuite
 
@@ -83,12 +84,11 @@ func _military_to_sill() -> void:
 	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.NONE)
 	assert_str(String(sheet.reason())).is_equal("no_leader")
 	sheet.pick(_id("Maj. Ruth Adair"))
-	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.SURVEY)
 	sheet.go()
 	var trip: ExpeditionState = _state().expedition
-	assert_int(trip.purpose).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(trip.purpose).is_equal(ExpeditionState.Purpose.SURVEY)
 	assert_array(trip.member_ids()).has_size(1)
-	assert_bool(trip.blind).is_false()
 	_close_and_wait_home()
 	var report: WorldReport = _state().worlds.report_of(SILL)
 	assert_int(report.confidence_of(WorldReport.Fact.THREAT)).is_equal(WorldReport.Confidence.GOOD)
@@ -104,17 +104,21 @@ func _archaeology_at_sill() -> void:
 		assert_object(_state().address_book.find(key)).is_not_null()
 
 
-## A scientist leads to LINTEL: surveyed.
+## A scientist leads to LINTEL: visited, its star system confirmed, a survey report filed.
 func _survey_lintel() -> void:
 	_send(LINTEL, ["Dr Tom Okafor", "Sgt Owen Hale"], ExpeditionState.Purpose.SCIENTIFIC)
 	_close_and_wait_home()
-	var surveyed: WorldsState.WorldStatus = WorldsState.WorldStatus.SURVEYED
-	assert_bool(_state().worlds.has_reached(LINTEL, surveyed)).is_true()
+	var visited: WorldsState.WorldStatus = WorldsState.WorldStatus.VISITED
+	assert_bool(_state().worlds.has_reached(LINTEL, visited)).is_true()
+	var report: WorldReport = _state().worlds.report_of(LINTEL)
+	var star: WorldReport.Fact = WorldReport.Fact.STAR_SYSTEM
+	assert_int(report.confidence_of(star)).is_equal(WorldReport.Confidence.GOOD)
 
 
-## Soldiers mark STILLWATER's anchor recoverable; an engineer's Salvage brings it home.
+## A Survey with an analyst marks STILLWATER's anchor recoverable; an engineer's Salvage brings
+## it home.
 func _salvage_the_anchor() -> void:
-	_send(STILLWATER, ["Maj. Ruth Adair"], ExpeditionState.Purpose.MILITARY)
+	_send(STILLWATER, ["Maj. Ruth Adair", "Mira Kovacs"], ExpeditionState.Purpose.SURVEY)
 	_close_and_wait_home()
 	assert_bool(_state().worlds.targets.is_recoverable(STILLWATER, ANCHOR)).is_true()
 	_send(
@@ -166,7 +170,7 @@ func _rescue_a_missing_team() -> void:
 func _mission_orders() -> void:
 	_order(SILL, ["Sgt Owen Hale"])
 	_until(func() -> bool: return _state().expedition.mode == ExpeditionState.Mode.AWAY)
-	assert_int(_state().expedition.purpose).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(_state().expedition.purpose).is_equal(ExpeditionState.Purpose.SURVEY)
 	_until(_idle_gate)
 	_until(func() -> bool: return _state().expedition.mode == ExpeditionState.Mode.IDLE)
 	_close_report()

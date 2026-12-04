@@ -60,7 +60,7 @@ func test_the_drone_crosses_the_hall() -> void:
 
 func test_team_walks_up_and_finishes() -> void:
 	var floor_layer: FloorActors = _view.get_floor()
-	EventBus.team_sent.emit(&"w", 1, [&"a", &"b"], false)
+	EventBus.team_sent.emit(&"w", 1, [&"a", &"b"])
 	assert_int(floor_layer.get_actors().size()).is_equal(2)
 	assert_bool(floor_layer.is_busy()).is_true()
 	var ramp: PackedVector2Array = _view.get_station().shape(&"ramp")
@@ -139,6 +139,6 @@ func test_no_crossing_with_reduced_motion() -> void:
 func test_idle_steps_aside_while_a_team_goes() -> void:
 	var floor_layer: FloorActors = _view.get_floor()
 	var before: Vector2 = floor_layer.path_of(Actor.Route.STAND, &"console_left")[0]
-	EventBus.team_sent.emit(&"w", 1, [&"a"], false)
+	EventBus.team_sent.emit(&"w", 1, [&"a"])
 	var aside: Vector2 = floor_layer.path_of(Actor.Route.STAND, &"console_left")[0]
 	assert_float(aside.x).is_less(before.x)

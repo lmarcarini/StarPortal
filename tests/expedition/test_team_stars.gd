@@ -40,7 +40,7 @@ func test_best_rank_plus_half_a_star_per_backup() -> void:
 	var third: PersonState = _person(game, StartingStaff.SOLDIER, 1)
 	var engineer: PersonState = _person(game, StartingStaff.ENGINEER, 2)
 	var people: Array[StringName] = [leader.id, second.id, third.id, engineer.id]
-	var purpose: int = ExpeditionState.Purpose.MILITARY
+	var purpose: int = ExpeditionState.Purpose.SURVEY
 	var rows: Array[TeamStars.Row] = TeamStars.rows(game, people, purpose)
 	var military: TeamStars.Row = _row(rows, StartingStaff.SOLDIER)
 	assert_str(String(military.roller_id)).is_equal(String(second.id))
@@ -66,7 +66,7 @@ func test_stars_of_caps_at_five() -> void:
 func test_weak_rows_are_checked_professions_nobody_has() -> void:
 	var game: GameState = Fixture.state()
 	var soldier: PersonState = _person(game, StartingStaff.SOLDIER, 2)
-	var purpose: int = ExpeditionState.Purpose.MILITARY
+	var purpose: int = ExpeditionState.Purpose.SURVEY
 	var rows: Array[TeamStars.Row] = TeamStars.rows(game, [soldier.id], purpose)
 	var checked: Array[StringName] = TeamStars.checked_roles(purpose)
 	for row: TeamStars.Row in rows:

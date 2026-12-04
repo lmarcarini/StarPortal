@@ -211,7 +211,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | O08 | Squad doctrine | 2 | Squads hold doorways and fall back by themselves when losing | | Security Post built |
 | O09 | Rapid response | 3 | Squads move twice as fast | O08 | |
 | O10 | Expedition training | 2 | Teams of five | | Ready Room built |
-| O11 | Survival training | 3 | The blind-expedition penalty is removed | O10 | |
+| ~~O11~~ | ~~Survival training~~ | | Retired with the blind penalty (M12-02, location-record.md section 1) | | |
 | O12 | Shift system | 3 | Boost: research and building continue at night at full speed | | |
 | O13 | Halcyon contracts | 3 | *story*: contract income | E22 | *story* |
 | O14 | Black funds, Counter-intelligence | 4 | *story* (Arc 2) | | *story* |

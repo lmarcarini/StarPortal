@@ -127,8 +127,6 @@ static func _trip_entry(
 	}
 	if event_name == &"team_returned":
 		details["success"] = args[2] == true
-	if event_name == &"team_sent" and args.size() > 3 and args[3] == true:
-		details["blind"] = true
 	var world: StringName = StringName(str(args[0]))
 	var number: int = _team_number(state, world, event_name == &"team_sent")
 	if number > 0:

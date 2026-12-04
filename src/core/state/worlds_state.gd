@@ -19,14 +19,16 @@ extends RefCounted
 ## (raise it through WorldProgress). UNKNOWN is never stored. LOCKED: first lock. PROBED: first
 ## finished or lost MOTH run. SURVEYED: a team's Survey returned. CONTACTED: the first
 ## conversation with its people ended.
-enum WorldStatus { UNKNOWN, LOCKED, PROBED, SURVEYED, CONTACTED }
+enum WorldStatus { UNKNOWN, LOCKED, PROBED, VISITED, SURVEYED, CONTACTED }
 
 ## The status a location record shows (docs/content/location-record.md section 5), derived
 ## from WorldStatus by record_status_for(); never saved.
 enum RecordStatus { PRELIMINARY, IMAGED, MEASURED, VISITED, SURVEYED }
 
 ## Saved names of the statuses, indexed by WorldStatus value.
-const STATUS_NAMES: Array[String] = ["unknown", "locked", "probed", "surveyed", "contacted"]
+const STATUS_NAMES: Array[String] = [
+	"unknown", "locked", "probed", "visited", "surveyed", "contacted"
+]
 ## Translation keys of the record statuses, indexed by RecordStatus value.
 const RECORD_STATUS_KEYS: Array[StringName] = [
 	&"RECORD_STATUS_PRELIMINARY",
@@ -81,15 +83,23 @@ func name_of(world_id: StringName) -> String:
 
 
 ## The record status of a world at [param status]: Preliminary until the first MOTH run
-## (UNKNOWN, LOCKED), Imaged after it (PROBED), Surveyed after a Survey (SURVEYED, CONTACTED).
-## MEASURED and VISITED have no WorldStatus yet; later cards raise worlds to them.
+## (UNKNOWN, LOCKED), Imaged after it (PROBED), Visited once a team came home from it (VISITED,
+## M12-02), Surveyed after a Survey (SURVEYED, CONTACTED). MEASURED has no WorldStatus yet.
 static func record_status_for(status: WorldStatus) -> RecordStatus:
 	match status:
 		WorldStatus.PROBED:
 			return RecordStatus.IMAGED
+		WorldStatus.VISITED:
+			return RecordStatus.VISITED
 		WorldStatus.SURVEYED, WorldStatus.CONTACTED:
 			return RecordStatus.SURVEYED
 	return RecordStatus.PRELIMINARY
+
+
+## True once people have been found on any world (a world Contacted): the Inhabitants threat
+## and the Civilisation section exist from then on (location-record.md section 2, principle 4).
+func people_found() -> bool:
+	return statuses.values().has(WorldStatus.CONTACTED)
 
 
 ## True when the far Ring's log of [param world_id] has been copied.
