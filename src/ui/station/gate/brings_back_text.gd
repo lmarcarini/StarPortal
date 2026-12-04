@@ -69,13 +69,16 @@ static func help(roles: Array[StringName]) -> String:
 	return "\n".join(lines) if not lines.is_empty() else _tr(&"TEAM_BRINGS_BACK_NONE")
 
 
-## The record's name of [param fact]: its field label, or the threat category's name.
+## The record's name of [param fact]: its field label, the threat category's name, or "Overall
+## threat" for the single threat; "" for a fact the record does not name.
 static func field_name(fact: WorldReport.Fact) -> String:
+	if fact == _F.THREAT:
+		return _tr(&"RECORD_TRIP_THREAT")
 	if fact >= _F.THREAT_ENVIRONMENTAL and fact <= _F.THREAT_OPERATIONAL:
 		var category := (fact - _F.THREAT_ENVIRONMENTAL) as ThreatRules.Category
 		return _tr(ThreatRules.category_key(category))
 	var key: StringName = RecordText.FACT_KEYS.get(fact, &"")
-	return _tr(key)
+	return "" if key.is_empty() else _tr(key)
 
 
 static func _tr(key: StringName) -> String:

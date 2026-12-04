@@ -10,7 +10,8 @@ extends RefCounted
 ## earliest due; [member caller_number] is the team whose call is on the Ring.
 ## Saved shape: {"teams": [ExpeditionState data, AWAY or MISSING], "next_number" (1 or more),
 ## "caller" (the calling team's number, 0 for none; optional), "documents": [{"world_id",
-## "kind", "target_id", "tick"}], "order": MissionOrder data}.
+## "kind", "target_id", "tick"}], "order": MissionOrder data, "trips": [TripPage data], the
+## pages of the Expedition history, oldest first (M12-04, save v40)}.
 ## Bible: docs/content/m10-many-teams.md section 5
 
 ## The number the next team sent gets.
@@ -21,6 +22,8 @@ var caller_number: int = 0
 var acting: ExpeditionState = null
 ## Documents teams brought back, oldest first.
 var documents: Array[Dictionary] = []
+## One page per trip through the Ring, oldest first (M12-04): the Expedition history.
+var trips: Array[TripPage] = []
 ## The mission order running or last ended (M4.9-12).
 var order: MissionOrder = MissionOrder.new()
 ## Team slots: teams out and cleared (IDLE) slots kept for reuse.
@@ -163,6 +166,7 @@ func to_dict() -> Dictionary:
 		"caller": caller_number,
 		"documents": documents.duplicate(true),
 		"order": order.to_dict(),
+		"trips": trips.map(func(page: TripPage) -> Dictionary: return page.to_dict()),
 	}
 
 
@@ -174,6 +178,10 @@ static func from_dict(data: Dictionary) -> ExpeditionsState:
 	var calling: int = type_convert(data.get("caller", 0), TYPE_INT)
 	state.caller_number = maxi(0, calling)
 	state.order = MissionOrder.from_dict(data.get("order"))
+	for entry: Variant in _array_or_empty(data.get("trips")):
+		if entry is Dictionary:
+			var page_dict: Dictionary = entry
+			state.trips.append(TripPage.from_dict(page_dict))
 	for entry: Variant in _array_or_empty(data.get("teams")):
 		if entry is Dictionary:
 			var team_dict: Dictionary = entry

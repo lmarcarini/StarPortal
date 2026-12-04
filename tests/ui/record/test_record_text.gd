@@ -2,7 +2,7 @@
 ## ("—", "(from photo)", the exact value); threats show the photo's range, then the real level,
 ## then the reasons once Confirmed; the classification follows the highest known threat; the
 ## Civilisation section appears only once people are found; the title is the player's name or
-## "Unnamed location"; the history lists the world's Log lines.
+## "Unnamed location"; the history lists Drone flights and hails.
 ## Bible: docs/content/location-record.md section 2 (states), section 3 (threats) and
 ## section 5 (the record)
 extends GdUnitTestSuite
@@ -182,16 +182,20 @@ func test_sections_and_title() -> void:
 	assert_str(_row("Overview", "Record status").value).is_equal("Preliminary")
 
 
-## The history lists the world's Log lines, newest first; "Nothing yet." with none.
+## The history lists the world's Drone flights and unanswered hails as one-line entries, newest
+## first (M12-04; trips are test_trip_pages.gd's); "Nothing yet." with none.
 func test_history_lists_log_lines() -> void:
 	var rows: Array[RecordText.Row] = RecordText.history_rows(_game, W)
 	assert_int(rows.size()).is_equal(1)
 	assert_str(rows[0].label).is_equal("Nothing yet.")
 	_game.operations_log.add(LogEntry.create(10, &"horizon", W))
-	_game.operations_log.add(LogEntry.create(20, &"horizon", DialFixture.GUARDED_ID))
-	_game.operations_log.add(LogEntry.create(30, &"lock", W))
+	_game.operations_log.add(LogEntry.create(15, &"drone", W, {"result": "ok"}))
+	_game.operations_log.add(LogEntry.create(20, &"drone", DialFixture.GUARDED_ID))
+	_game.operations_log.add(LogEntry.create(30, &"faction", W, {"reason": "no_answer"}))
+	_game.operations_log.add(LogEntry.create(40, &"lock", W))
 	rows = RecordText.history_rows(_game, W)
 	assert_int(rows.size()).is_equal(2)
-	var newest: LogEntry = _game.operations_log.entries[2]
+	var newest: LogEntry = _game.operations_log.entries[3]
 	assert_str(rows[0].value).is_equal(ArchiveLogRow.line_for(newest, _game))
+	assert_str(rows[1].value).is_equal("Drone flight over Unknown world")
 	assert_int(RecordText.discovered_tick(_game, W)).is_equal(10)

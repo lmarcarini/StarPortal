@@ -23,6 +23,7 @@ const KIND_KEYS: Array[StringName] = [
 	&"LOG_KIND_EXPEDITION",
 	&"LOG_KIND_FACTION",
 	&"LOG_KIND_INCURSION",
+	&"LOG_KIND_DRONE",
 ]
 ## Height of a row of one line, and what each extra line adds.
 const _ROW_HEIGHT: float = 52.0
@@ -106,6 +107,9 @@ static func line_for(entry: LogEntry, state: GameState) -> String:
 			return _tr(&"LOG_LINE_CONSOLE").format({"world": world})
 		&"horizon":
 			return _tr(&"LOG_LINE_HORIZON").format({"world": world})
+		&"drone":
+			var result: String = str(entry.args.get("result", "ok")).to_upper()
+			return _tr(StringName("LOG_LINE_DRONE_" + result)).format({"world": world})
 		&"power":
 			if entry.args.has("room"):
 				return finished_room_line(entry.args)

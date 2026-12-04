@@ -3,16 +3,15 @@ extends RefCounted
 ## The location record as text, section by section: Overview, Environment, Threat assessment,
 ## Discoveries (with "none found" for the inhabitants once a Contact trip has confirmed it, the one
 ## mention of people before any are found), Civilisation (only once people have been found on any
-## world), Resources and
-## strategic value, and Expedition history (the Log's lines about the world, newest first, until
-## M12-04 writes one page per trip). Each row is a label, the value as the base knows it
-## (RecordValues, RecordThreats) and its knowledge and source ("Estimated · Drone 2 Jan"); a
-## Confirmed threat adds its reasons. Values are read only through the report's confidences, so
-## the record never shows more than the base knows. Pure: reads the state, changes nothing;
-## translated with the TranslationServer so it stays static.
+## world), Resources and strategic value, and Expedition history (one page per trip, TripPageText,
+## with the Drone's flights and unanswered hails as one-line entries, newest first; M12-04). Each
+## row is a label, the value as the base knows it (RecordValues, RecordThreats) and its knowledge
+## and source ("Estimated · Drone 2 Jan"); a Confirmed threat adds its reasons. Values are read only
+## through the report's confidences, so the record never shows more than the base knows. Pure: reads
+## the state, changes nothing; translated with the TranslationServer so it stays static.
 ## Bible: docs/content/location-record.md section 2 (principles) and section 5 (the record)
 
-## Most Log lines the Expedition history lists.
+## Most entries (trip pages and one-line entries) the Expedition history lists.
 const HISTORY_LIMIT: int = 12
 
 const _F := WorldReport.Fact
@@ -185,21 +184,28 @@ static func fact_row(
 	return row
 
 
-## Expedition history: the Log's lines about [param world_id], newest first, at most
-## HISTORY_LIMIT; one "Nothing yet" row when there are none.
+## Expedition history of [param world_id], newest first, at most HISTORY_LIMIT entries: each
+## trip's page (TripPageText) and the Drone's flights and unanswered hails as one-line entries
+## from the Log; one "Nothing yet" row when there are none.
 static func history_rows(state: GameState, world_id: StringName) -> Array[Row]:
+	var items: Array[Array] = []
+	for page: TripPage in TripPages.of_world(state, world_id):
+		items.append([page.departed_tick, page])
+	for entry: LogEntry in state.operations_log.entries:
+		if entry.world_id == world_id and TripPageText.is_one_line(entry):
+			items.append([entry.tick, entry])
+	items.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var rows: Array[Row] = []
-	var entries: Array[LogEntry] = state.operations_log.entries
-	for index: int in range(entries.size() - 1, -1, -1):
-		var entry: LogEntry = entries[index]
-		if entry.world_id != world_id:
+	for item: Array in items.slice(0, HISTORY_LIMIT):
+		if item[1] is TripPage:
+			var page: TripPage = item[1]
+			rows.append_array(TripPageText.rows(page, state))
 			continue
+		var entry: LogEntry = item[1]
 		var row := Row.new()
 		row.label = CommandText.short_date(entry.tick)
 		row.value = ArchiveLogRow.line_for(entry, state)
 		rows.append(row)
-		if rows.size() >= HISTORY_LIMIT:
-			break
 	if rows.is_empty():
 		rows.append(_row(&"RECORD_HISTORY_EMPTY", ""))
 	return rows

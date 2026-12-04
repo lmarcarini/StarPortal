@@ -12,7 +12,8 @@ extends SimSystem
 ## A day whose result is ExpeditionState.DAY_MISSED (a field event's worst setback) leaves the team
 ## in trouble: it calls the base (ExpeditionRescue.miss) and the rescue window runs until it is home
 ## or lost. On return the team brings back what ExpeditionReturns gives (nothing when recalled
-## before its last day) and goes back to the rooms it kept; the plan clears. Events: team_sent
+## before its last day) and goes back to the rooms it kept; its trip page closes (TripPages) and
+## the plan clears. Events: team_sent
 ## (SendTeamCommand) and team_returned(world id, purpose, success, team names),
 ## prologue_completed(world id) once at the first return (section 1), and ExpeditionRescue's.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
@@ -74,11 +75,13 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	var success: bool = false
 	var specimen: int = -1
 	var found: Array[StringName] = []
+	var added: Dictionary = {}
 	if plan.day_results.size() >= plan.days():
-		success = ExpeditionReturns.apply(state, rng, found)
+		success = ExpeditionReturns.apply(state, rng, found, added)
 		specimen = SpecimenRules.add(state, world_id)
 	var early: bool = plan.coming_home
 	var days: int = plan.day_results.size()
+	TripPages.close(state, plan, _page_outcome(success, early), added)
 	plan.clear()
 	TeamContactRules.open_return(state, world_id)
 	state.events.post(RETURNED_EVENT, [world_id, purpose, success, team])
@@ -95,6 +98,13 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	if state.flags.get(PROLOGUE_FLAG, false) != true:
 		state.flags[PROLOGUE_FLAG] = true
 		state.events.post(PROLOGUE_EVENT, [world_id])
+
+
+## The trip page's outcome of a return: "early" when called home, else "success" or "failed".
+static func _page_outcome(success: bool, early: bool) -> String:
+	if early:
+		return "early"
+	return "success" if success else "failed"
 
 
 ## The names of [param state]'s team, leader first (people no longer on the roster skipped).

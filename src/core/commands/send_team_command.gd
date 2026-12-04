@@ -6,7 +6,8 @@ extends Command
 ## says (with ExpeditionRules.NOT_ENOUGH_TIME_TEXT as the detail of a short wormhole), and a long
 ## stay without Field camp. The team keeps its rooms but is out of them until the return
 ## (StaffRules.working()). The team takes a free slot of ExpeditionsState and the next team
-## number (M10). Posts team_sent(world id, purpose, team names). No trip is blind any more
+## number (M10) and opens its page of the Expedition history (TripPages, M12-04). Posts
+## team_sent(world id, purpose, team names). No trip is blind any more
 ## (M12-02): the team faces the world's real threats whatever the base knew.
 ## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
 
@@ -57,6 +58,7 @@ func apply(state: GameState) -> void:
 	plan.depart(pick, state.gate.connected_world_id, purpose, state.clock.tick)
 	plan.number = state.expeditions.take_number()
 	TeamContactRules.hear(state)
+	TripPages.open(state, plan)
 	state.events.post(
 		&"team_sent", [plan.world_id, plan.purpose, ExpeditionSystem.team_names(state)]
 	)
