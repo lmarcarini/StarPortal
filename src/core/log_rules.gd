@@ -26,6 +26,8 @@ static func entries_for(
 			return [LogEntry.create(tick, &"console", StringName(_text(args)))]
 		&"horizon_record_taken":
 			return [LogEntry.create(tick, &"horizon", StringName(_text(args)))]
+		&"drone_landed", &"drone_lost":
+			return [_drone_entry(event_name, args, tick)]
 		&"world_reported":
 			return [_report_entry(args, tick)]
 		&"capacitors_installed":
@@ -347,3 +349,13 @@ static func _log_safe(report: Dictionary) -> Dictionary:
 		else:
 			out[key] = value
 	return out
+
+
+## A Drone flight's one line (M12-04): its world and "ok", "failed" (partial readings) or
+## "lost".
+static func _drone_entry(event_name: StringName, args: Array, tick: int) -> LogEntry:
+	var result: String = "lost"
+	if event_name == &"drone_landed":
+		var outcome: int = type_convert(args[1], TYPE_INT)
+		result = "failed" if outcome == DroneRules.Outcome.FAILED else "ok"
+	return LogEntry.create(tick, &"drone", StringName(_text(args)), {"result": result})

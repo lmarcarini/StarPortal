@@ -11,8 +11,8 @@ extends RefCounted
 ## missed check-in. Posts
 ## field_event_resolved(world id, event id, outcome, roller name) with outcome "finding" or a
 ## setback name (FieldEventDef.SETBACK_NAMES). Passed or failed, the event confirms its category
-## in the world's report with the event's reason (WorldProgress.confirm_category). Call only from
-## SimSystem.tick().
+## in the world's report with the event's reason (WorldProgress.confirm_category), and the day
+## goes on the trip's page (TripPages). Call only from SimSystem.tick().
 ## Bible: docs/content/m3-beyond-the-ring.md section 4; location-record.md sections 3 and 4
 
 ## Event posted for each field event resolved.
@@ -32,6 +32,7 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 		return ExpeditionState.DAY_OK
 	var def: FieldEventDef = FieldEvents.draw(plan.purpose, facts, rng)
 	if def == null:
+		TripPages.add_day(state, plan, &"", TripPages.QUIET, "")
 		return ExpeditionState.DAY_OK
 	var members: Array[PersonState] = _members(state)
 	var roller: PersonState = FieldCheck.roller(members, def.role)
@@ -45,6 +46,7 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 		outcome = _apply_setback(setback, roller, members, plan.purpose)
 	var person_name: String = "" if roller == null else roller.name
 	state.events.post(EVENT, [plan.world_id, def.id, outcome, person_name])
+	TripPages.add_day(state, plan, def.id, outcome, person_name)
 	WorldProgress.confirm_category(
 		state, plan.world_id, def.category, StringName(def.text_key("REASON"))
 	)

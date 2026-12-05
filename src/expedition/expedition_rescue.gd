@@ -89,6 +89,7 @@ static func is_open_to_team(state: GameState) -> bool:
 static func lose_team(state: GameState, reason: StringName) -> void:
 	var plan: ExpeditionState = state.expedition
 	var world_id: StringName = plan.world_id
+	TripPages.close(state, plan, "lost")
 	for person_id: StringName in plan.member_ids():
 		ExpeditionUnlock.lose_person(state, person_id)
 	ConfidenceEvents.raise(
@@ -124,6 +125,7 @@ static func _arrive(state: GameState, rng: RandomNumberGenerator) -> void:
 		lose_team(state, LOST_NO_ANSWER)
 		return
 	var world_id: StringName = plan.world_id
+	TripPages.close_with(state, plan, "rescued", {}, deceased)
 	for person_id: StringName in deceased:
 		state.events.post(&"member_deceased", [state.staff.find_person(person_id).name, world_id])
 		ExpeditionUnlock.lose_person(state, person_id)
