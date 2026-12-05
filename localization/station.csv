@@ -155,11 +155,11 @@ STATION_MISSION_KEY_SALVAGE,SALVAGE,SALVAMENTO
 STATION_MISSION_KEY_ARCHAEOLOGICAL,ARCHAEOLOGICAL,ARQUEOLÓGICA
 STATION_MISSION_KEY_CONTACT,CONTACT,CONTATO
 STATION_PURPOSE_LINE_NONE,Pick someone to lead: their trade sets the purpose.,Escolha quem lidera: a função define a finalidade.
-STATION_PURPOSE_LINE_SURVEY,"Confirms every threat, names landmarks; the world Surveyed.","Confirma todas as ameaças, nomeia marcos; o mundo Reconhecido."
-STATION_PURPOSE_LINE_SCIENTIFIC,"Confirms resources, the sky and anomalies; brings samples.","Confirma recursos, o céu e anomalias; traz amostras."
-STATION_PURPOSE_LINE_SALVAGE,"Brings home the chosen object, or searches; rates the minerals.","Traz o objeto escolhido, ou procura um; avalia os minerais."
+STATION_PURPOSE_LINE_SURVEY,"Confirms every threat; names the landmarks.","Confirma todas as ameaças; nomeia os marcos."
+STATION_PURPOSE_LINE_SCIENTIFIC,"Confirms resources and the sky; samples.","Confirma recursos e o céu; amostras."
+STATION_PURPOSE_LINE_SALVAGE,"Brings home the chosen object, or searches.","Traz o objeto escolhido, ou procura um."
 STATION_PURPOSE_LINE_ARCHAEOLOGICAL,"Copies the far Ring's log; reads ruins and marks.","Copia o registro do Anel distante; lê ruínas e marcas."
-STATION_PURPOSE_LINE_CONTACT,"Meets whoever lives there, or confirms nobody does; injuries lighter.","Encontra quem vive lá, ou confirma que ninguém vive; ferimentos mais leves."
+STATION_PURPOSE_LINE_CONTACT,"Meets whoever lives there; injuries lighter.","Encontra quem vive lá; ferimentos mais leves."
 STATION_LEADER,LEADER,LÍDER
 STATION_AVAILABLE,AVAILABLE,DISPONÍVEIS
 STATION_WEAK_ROLE,"No {role}: those checks roll at skill 0.","Sem {role}: esses testes rolam com perícia 0."
@@ -202,13 +202,23 @@ SECURITY_DOOR_KEY,BLAST DOOR,PORTA BLINDADA
 SECURITY_DOOR_BY,L{level} · BY {room},N{level} · JUNTO A {room}
 SECURITY_DOOR_CORRIDOR,L{level} · CORRIDOR,N{level} · CORREDOR
 WIRE_NEW_RESEARCH,NEW RESEARCH,NOVA PESQUISA
-TEAM_STARS_MILITARY,MILITARY,MILITAR
-TEAM_STARS_SCIENCE,SCIENCE,CIÊNCIA
-TEAM_STARS_SALVAGE,SALVAGE,SALVAMENTO
-TEAM_STARS_ARCHAEOLOGY,ARCHAEOLOGY,ARQUEOLOGIA
 TEAM_STARS_MEDICAL,MEDICAL,MÉDICO
 TEAM_STARS_NONE,NONE,NENHUM
 TEAM_STARS_HELP_ROLLER,Rolled by {name} (rank {rank}).,Rolado por {name} (nível {rank}).
 TEAM_STARS_HELP_BACKUPS,{count} more of this profession: +5% each.,Mais {count} desta profissão: +5% cada.
 TEAM_STARS_HELP_MEDICAL,A medic softens serious injuries to light ones.,Um médico abranda ferimentos graves para leves.
-TEAM_STARS_HELP_NO_CHECKS,No field checks use this profession yet.,Nenhum teste de campo usa esta profissão ainda.
+TEAM_BRINGS_BACK,Brings back: {sections},Traz de volta: {sections}
+TEAM_BRINGS_BACK_NONE,Pick a team to see what it brings back.,Escolha uma equipe para ver o que ela traz.
+TEAM_BRINGS_OVERVIEW,Overview,Visão geral
+TEAM_BRINGS_ENVIRONMENT,Environment,Ambiente
+TEAM_BRINGS_THREATS,Threats,Ameaças
+TEAM_BRINGS_DISCOVERIES,Discoveries,Descobertas
+TEAM_BRINGS_RESOURCES,Resources,Recursos
+TEAM_STARS_LEVEL_NONE,NONE,NENH.
+TEAM_STARS_LEVEL_LOW,LOW,BAIXA
+TEAM_STARS_LEVEL_MODERATE,MOD,MOD.
+TEAM_STARS_LEVEL_HIGH,HIGH,ALTA
+TEAM_STARS_LEVEL_UNCLEAR,?,?
+TEAM_STARS_HELP_KNOWN,Known threat here: {level} ({knowledge}).,Ameaça conhecida aqui: {level} ({knowledge}).
+TEAM_STARS_HELP_UNKNOWN,Threat here unknown.,Ameaça aqui desconhecida.
+TEAM_STARS_HELP_LAMP,The team needs a star more than the known threat to be at even odds.,A equipe precisa de uma estrela a mais que a ameaça conhecida para ter chances iguais.

@@ -1,10 +1,13 @@
-## Tests for TeamStars (M10-05): one row per profession, stars = the best member's check skill
-## plus half a star per backup (cap 5), serious injuries counting as rank 1 and not backing up,
-## the leader's row lit, the trip's weak spots and the professions no field event rolls.
-## Bible: docs/content/m10-many-teams.md section 4
+## Tests for TeamStars (M12-03; stars from M10-05): one row per visible threat category, rolled
+## by its lead profession (the Engineer leads two), then the Medic's passive row; Inhabitants once
+## people are found; stars = the best member's check skill plus half a star per backup (cap 5),
+## serious injuries counting as rank 1; the leader's rows lit; each row against the threat known
+## on the destination, with a red lamp where the stars are below the known level plus one.
+## Bible: docs/content/location-record.md section 3; m10-many-teams.md section 4
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
+const C := ThreatRules.Category
 
 
 func _person(game: GameState, role: StringName, skill: int) -> PersonState:
@@ -17,20 +20,35 @@ func _person(game: GameState, role: StringName, skill: int) -> PersonState:
 	return person
 
 
-func _row(rows: Array[TeamStars.Row], role: StringName) -> TeamStars.Row:
+func _row(rows: Array[TeamStars.Row], category: int) -> TeamStars.Row:
 	for row: TeamStars.Row in rows:
-		if row.role == role:
+		if row.category == category:
 			return row
 	return null
 
 
-func test_five_rows_in_profession_order() -> void:
-	var rows: Array[TeamStars.Row] = TeamStars.rows(Fixture.state(), [], 0)
-	assert_int(rows.size()).is_equal(5)
+func test_category_rows_then_the_medics() -> void:
+	var game: GameState = Fixture.state()
+	var rows: Array[TeamStars.Row] = TeamStars.rows(game, [])
+	assert_int(rows.size()).is_equal(6)
+	var expected: Array[StringName] = [
+		StartingStaff.ENGINEER,
+		StartingStaff.MEDIC,
+		StartingStaff.SOLDIER,
+		StartingStaff.ENGINEER,
+		StartingStaff.SCIENTIST,
+		StartingStaff.MEDIC,
+	]
 	for index: int in rows.size():
-		assert_str(String(rows[index].role)).is_equal(String(TeamStars.ROLES[index]))
+		assert_str(String(rows[index].role)).is_equal(String(expected[index]))
 		assert_float(rows[index].stars).is_equal(0.0)
 		assert_bool(rows[index].is_weak()).is_false()
+	assert_bool(rows[5].is_passive()).is_true()
+	assert_str(rows[5].check_key).is_equal(TeamStars.MEDICAL_KEY)
+	game.worlds.statuses[&"world_people"] = WorldsState.WorldStatus.CONTACTED
+	rows = TeamStars.rows(game, [])
+	assert_int(rows.size()).is_equal(7)
+	assert_str(String(_row(rows, C.INHABITANTS).role)).is_equal(String(StartingStaff.ANALYST))
 
 
 func test_best_rank_plus_half_a_star_per_backup() -> void:
@@ -40,21 +58,29 @@ func test_best_rank_plus_half_a_star_per_backup() -> void:
 	var third: PersonState = _person(game, StartingStaff.SOLDIER, 1)
 	var engineer: PersonState = _person(game, StartingStaff.ENGINEER, 2)
 	var people: Array[StringName] = [leader.id, second.id, third.id, engineer.id]
-	var purpose: int = ExpeditionState.Purpose.SURVEY
-	var rows: Array[TeamStars.Row] = TeamStars.rows(game, people, purpose)
-	var military: TeamStars.Row = _row(rows, StartingStaff.SOLDIER)
-	assert_str(String(military.roller_id)).is_equal(String(second.id))
-	assert_int(military.skill).is_equal(4)
-	assert_int(military.backups).is_equal(2)
-	assert_float(military.stars).is_equal(5.0)
-	assert_bool(military.is_purpose).is_true()
-	var salvage: TeamStars.Row = _row(rows, StartingStaff.ENGINEER)
-	assert_float(salvage.stars).is_equal(2.0)
-	assert_bool(salvage.is_purpose).is_false()
+	var rows: Array[TeamStars.Row] = TeamStars.rows(game, people)
+	var hostile: TeamStars.Row = _row(rows, C.HOSTILE)
+	assert_str(String(hostile.roller_id)).is_equal(String(second.id))
+	assert_int(hostile.skill).is_equal(4)
+	assert_int(hostile.backups).is_equal(2)
+	assert_float(hostile.stars).is_equal(5.0)
+	assert_bool(hostile.is_purpose).is_true()
+	for category: int in [C.ENVIRONMENTAL, C.TECHNOLOGICAL]:
+		assert_float(_row(rows, category).stars).is_equal(2.0)
+		assert_bool(_row(rows, category).is_purpose).is_false()
 	InjuryRules.injure(second, PersonState.Injury.SERIOUS)
-	military = _row(TeamStars.rows(game, people, purpose), StartingStaff.SOLDIER)
-	assert_str(String(military.roller_id)).is_equal(String(leader.id))
-	assert_float(military.stars).is_equal(3.5)
+	hostile = _row(TeamStars.rows(game, people), C.HOSTILE)
+	assert_str(String(hostile.roller_id)).is_equal(String(leader.id))
+	assert_float(hostile.stars).is_equal(3.5)
+
+
+func test_an_engineer_leader_lights_both_of_their_rows() -> void:
+	var game: GameState = Fixture.state()
+	var engineer: PersonState = _person(game, StartingStaff.ENGINEER, 3)
+	var rows: Array[TeamStars.Row] = TeamStars.rows(game, [engineer.id])
+	assert_bool(_row(rows, C.ENVIRONMENTAL).is_purpose).is_true()
+	assert_bool(_row(rows, C.TECHNOLOGICAL).is_purpose).is_true()
+	assert_bool(_row(rows, C.HOSTILE).is_purpose).is_false()
 
 
 func test_stars_of_caps_at_five() -> void:
@@ -63,22 +89,50 @@ func test_stars_of_caps_at_five() -> void:
 	assert_float(TeamStars.stars_of(1, -1)).is_equal(1.0)
 
 
-func test_weak_rows_are_checked_professions_nobody_has() -> void:
+## Unknown threats light no lamp; a measured one does where it is above the stars.
+func test_lamp_where_the_known_threat_is_above_the_stars() -> void:
 	var game: GameState = Fixture.state()
-	var soldier: PersonState = _person(game, StartingStaff.SOLDIER, 2)
-	var purpose: int = ExpeditionState.Purpose.SURVEY
-	var rows: Array[TeamStars.Row] = TeamStars.rows(game, [soldier.id], purpose)
-	var checked: Array[StringName] = TeamStars.checked_roles(purpose)
+	var world: StringName = Fixture.WORLD_ID
+	var facts: WorldFacts = WorldFactRules.facts_for_id(game.galaxy, world)
+	var soldier: PersonState = _person(game, StartingStaff.SOLDIER, 1)
+	var rows: Array[TeamStars.Row] = TeamStars.rows(game, [soldier.id], world)
 	for row: TeamStars.Row in rows:
-		var expect_weak: bool = row.role in checked and row.role != StartingStaff.SOLDIER
-		assert_bool(row.is_weak()).override_failure_message(String(row.role)).is_equal(expect_weak)
+		assert_bool(row.has_lamp()).is_false()
+	for category: C in ThreatRules.visible_categories(false):
+		WorldProgress.raise_fact(
+			game,
+			WorldProgress.FactChange.create(
+				world, WorldProgress.category_fact(category), WorldReport.Confidence.FAIR, &"t"
+			)
+		)
+	rows = TeamStars.rows(game, [soldier.id], world)
+	for row: TeamStars.Row in rows:
+		if row.is_passive():
+			assert_bool(row.has_lamp()).is_false()
+			continue
+		var level: int = ThreatRules.level_of(facts, row.category as ThreatRules.Category)
+		assert_int(row.known.high).is_equal(level)
+		assert_bool(row.has_lamp()).override_failure_message(row.check_key).is_equal(
+			level > 0 and row.stars < level + TeamStars.LAMP_MARGIN
+		)
 
 
-## Medics lead the Biological checks (M12-01); analysts lead Inhabitants, which has no event yet.
-func test_analysts_have_no_field_checks_yet() -> void:
-	var rolled: Array[StringName] = TeamStars.rolled_roles()
-	assert_bool(StartingStaff.ANALYST in rolled).is_false()
-	assert_bool(StartingStaff.MEDIC in rolled).is_true()
-	var rows: Array[TeamStars.Row] = TeamStars.rows(Fixture.state(), [], 0)
-	assert_bool(_row(rows, StartingStaff.SOLDIER).has_checks).is_true()
-	assert_bool(_row(rows, StartingStaff.ANALYST).has_checks).is_false()
+## An estimate lights the lamp by the top of its range; the stars must beat the level by one;
+## a None threat never lights it.
+func test_an_estimate_counts_at_its_top() -> void:
+	var row := TeamStars.Row.new()
+	row.category = C.HOSTILE
+	row.stars = 2.0
+	row.known.confidence = WorldReport.Confidence.POOR
+	row.known.low = ThreatRules.Level.LOW
+	row.known.high = ThreatRules.Level.HIGH
+	assert_bool(row.has_lamp()).is_true()
+	row.known.high = ThreatRules.Level.MODERATE
+	assert_bool(row.has_lamp()).is_true()
+	row.stars = 3.0
+	assert_bool(row.has_lamp()).is_false()
+	row.stars = 0.0
+	row.known.high = ThreatRules.Level.NONE
+	assert_bool(row.has_lamp()).is_false()
+	row.known.high = -1
+	assert_bool(row.has_lamp()).is_false()
