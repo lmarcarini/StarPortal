@@ -17,7 +17,8 @@ extends RefCounted
 ## INSCRIPTIONS, INHABITANTS and BIOLOGICAL_RESOURCES take their values from later cards.
 ## THREAT_ENVIRONMENTAL to THREAT_OPERATIONAL are the threat categories
 ## (ThreatRules.Category, same order; M12-01): their level is the world's real one, and at GOOD
-## (Confirmed) the entry holds the reasons the team learnt it by.
+## (Confirmed) the entry holds the reasons the team learnt it by. WORKABLE (M12-02) is whether
+## the world's minerals can be worked: an engineer measures it, a Salvage confirms it.
 enum Fact {
 	ATMOSPHERE,
 	TEMPERATURE,
@@ -53,6 +54,7 @@ enum Fact {
 	THREAT_ANOMALOUS,
 	THREAT_INHABITANTS,
 	THREAT_OPERATIONAL,
+	WORKABLE,
 }
 ## How much the base knows about one fact. NONE shows the unknown value; any higher shows the
 ## true value, except the threat: POOR shows a two-step range, FAIR and GOOD the true value.
@@ -95,6 +97,7 @@ const FACT_NAMES: Array[String] = [
 	"threat_anomalous",
 	"threat_inhabitants",
 	"threat_operational",
+	"workable",
 ]
 ## Saved names of the confidences, indexed by Confidence value.
 const CONFIDENCE_NAMES: Array[String] = ["none", "poor", "fair", "good"]

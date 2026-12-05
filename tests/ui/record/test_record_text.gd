@@ -143,6 +143,24 @@ func test_civilisation_appears_with_people() -> void:
 	assert_object(_row("Civilisation", "Inhabitants")).is_not_null()
 
 
+## Before anyone is found, a Contact trip's "none found" shows under Discoveries (M12-02); a
+## visited world reads "Visited"; workable minerals have words.
+func test_no_inhabitants_and_visited() -> void:
+	assert_object(_row("Discoveries", "Inhabitants")).is_null()
+	_raise(F.INHABITANTS, C.GOOD)
+	var row: RecordText.Row = _row("Discoveries", "Inhabitants")
+	assert_object(row).is_not_null()
+	if _facts.life != WorldDef.Life.PEOPLE:
+		assert_str(row.value).is_equal("none found")
+	WorldProgress.raise_status(_game, W, WorldsState.WorldStatus.VISITED)
+	assert_str(_row("Overview", "Record status").value).is_equal("Visited")
+	_raise(F.WORKABLE, C.FAIR)
+	var workable: String = _row("Resources and strategic value", "Minerals workable").value
+	assert_bool(workable in ["yes", "no"]).is_true()
+	WorldProgress.raise_status(_game, DialFixture.GUARDED_ID, WorldsState.WorldStatus.CONTACTED)
+	assert_object(_row("Discoveries", "Inhabitants")).is_null()
+
+
 ## Sections in order; the title is the player's name or "Unnamed location".
 func test_sections_and_title() -> void:
 	(

@@ -1,6 +1,6 @@
 class_name TeamCardText
 extends RefCounted
-## The team card's words (pure): "T-2 · MILITARY · SILL", the time left "1D 6H" and the due date
+## The team card's words (pure): "T-2 · SURVEY · SILL", the time left "1D 6H" and the due date
 ## "DUE 04 JAN", for one team (M10-04: several teams can be out, each with its number).
 ## Bible: docs/content/interface-reference.md section 5 (team_card); m10-many-teams.md section 3
 
@@ -13,7 +13,7 @@ static func call_sign(number: int) -> String:
 	return CALL_SIGN if number <= 0 else "T-%d" % number
 
 
-## "T-2 · MILITARY · SILL" for [param plan] in [param state].
+## "T-2 · SURVEY · SILL" for [param plan] in [param state].
 static func title(state: GameState, plan: ExpeditionState) -> String:
 	var mission: String = "STATION_MISSION_KEY_" + PurposeRules.name_of(plan.purpose).to_upper()
 	var world: String = AddressBookText.name_of_world(plan.world_id, state)

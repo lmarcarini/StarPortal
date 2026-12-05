@@ -282,7 +282,7 @@ func _from_horizon(path: PackedVector3Array) -> bool:
 	return path.size() > 3
 
 
-func _on_team_sent(_world: StringName, purpose: int, team: Array, _blind: bool) -> void:
+func _on_team_sent(_world: StringName, purpose: int, team: Array) -> void:
 	var ids: Array[StringName] = _ids_of(team)
 	if ids.is_empty():
 		ids = _ramp.duplicate()

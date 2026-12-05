@@ -1,14 +1,17 @@
 class_name PurposeRules
 extends RefCounted
-## The expedition purposes of M9 (docs/content/m9-expeditions-first.md section 4): the leader's
-## role sets what the team goes to do. Soldier: Military; scientist: Scientific; engineer:
-## Salvage; analyst: Archaeological; medic: Contact. Field days per purpose are
-## ExpeditionState.PURPOSE_DAYS. Pure static.
-## Bible: docs/content/m9-expeditions-first.md section 4
+## The expedition purposes (docs/content/m9-expeditions-first.md section 4; location-record.md
+## section 4, Step 4): the leader's role sets what the team goes to do. Soldier: Survey (Military
+## until M12-02); scientist: Scientific; engineer: Salvage; analyst: Archaeological; medic:
+## Contact, available from the start. Field days per purpose are ExpeditionState.PURPOSE_DAYS.
+## Pure static.
+## Bible: docs/content/m9-expeditions-first.md section 4; location-record.md section 4
 
+## The saved name of the Survey before M12-02.
+const OLD_SURVEY_NAME: String = "military"
 ## Purpose of each leader role.
 const BY_ROLE: Dictionary[StringName, ExpeditionState.Purpose] = {
-	StartingStaff.SOLDIER: ExpeditionState.Purpose.MILITARY,
+	StartingStaff.SOLDIER: ExpeditionState.Purpose.SURVEY,
 	StartingStaff.SCIENTIST: ExpeditionState.Purpose.SCIENTIFIC,
 	StartingStaff.ENGINEER: ExpeditionState.Purpose.SALVAGE,
 	StartingStaff.ANALYST: ExpeditionState.Purpose.ARCHAEOLOGICAL,
@@ -21,20 +24,31 @@ static func of_role(role: StringName) -> ExpeditionState.Purpose:
 	return BY_ROLE.get(role, ExpeditionState.Purpose.NONE)
 
 
+## The leader's role of [param purpose]; &"" for NONE.
+static func role_of(purpose: int) -> StringName:
+	for role: StringName in BY_ROLE:
+		if BY_ROLE[role] == purpose:
+			return role
+	return &""
+
+
 ## The purpose [param pick]'s leader sets in [param state]; NONE with no leader.
 static func of_pick(state: GameState, pick: TeamPick) -> ExpeditionState.Purpose:
 	var leader: PersonState = state.staff.find_person(pick.leader_id)
 	return ExpeditionState.Purpose.NONE if leader == null else of_role(leader.role)
 
 
-## The saved name of [param purpose] ("military", ...).
+## The saved name of [param purpose] ("survey", ...).
 static func name_of(purpose: int) -> String:
 	var names: Array[String] = ExpeditionState.PURPOSE_NAMES
 	return names[clampi(purpose, 0, names.size() - 1)]
 
 
-## The purpose saved as [param saved_name]; NONE when unknown.
+## The purpose saved as [param saved_name]; NONE when unknown. "military" (Log lines written
+## before M12-02) reads as SURVEY.
 static func from_name(saved_name: String) -> ExpeditionState.Purpose:
+	if saved_name == OLD_SURVEY_NAME:
+		return ExpeditionState.Purpose.SURVEY
 	return maxi(0, ExpeditionState.PURPOSE_NAMES.find(saved_name)) as ExpeditionState.Purpose
 
 

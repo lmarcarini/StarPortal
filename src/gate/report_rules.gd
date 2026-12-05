@@ -1,18 +1,18 @@
 class_name ReportRules
 extends RefCounted
-## What a report on one world to the government pays (docs/content/location-record.md section
-## 6). Each finding has a full value (BalanceConfig.report_prices_k) and pays a share of it by
-## its state of knowledge (report_state_percent: 10% Estimated, 50% Measured, 100% Confirmed),
-## at a rate fixed the first time it is reported: report_first_percent (x2) for the first
-## location with that kind of finding, then report_repeat_step_percent less per location before
-## it, down to report_repeat_floor_percent. A later report pays only the difference between the
-## new share and the share already paid (ReportedFindings). Findings: the visible threat
-## categories; climate, atmosphere, temperature, gravity, radiation, terrain, weather and day
-## length; the star system; water, plants and animals when present; landmarks; inscriptions and
-## historical discoveries where there is carved or cut stone; minerals, rare materials, energy
-## and biological resources when present; "no inhabitants" once known on a world without people;
-## each retrievable located and recovered and the far Ring's log copied (an address), which pay
-## in full. Pure static.
+## What a report on one world to the government pays (docs/content/location-record.md section 6).
+## Each finding has a full value (BalanceConfig.report_prices_k) and pays a share of it by its state
+## of knowledge (report_state_percent: 10% Estimated, 50% Measured, 100% Confirmed), at a rate fixed
+## the first time it is reported: report_first_percent (x2) for the first location with that kind of
+## finding, then report_repeat_step_percent less per location before it, down to
+## report_repeat_floor_percent. A later report pays only the difference between the new share and
+## the share already paid (ReportedFindings). Findings: the visible threat categories; climate,
+## atmosphere, temperature, gravity, radiation, terrain, weather and day length; the star system;
+## water, plants and animals when present; landmarks; inscriptions and historical discoveries where
+## there is carved or cut stone; minerals (and whether they can be worked, +100), rare materials,
+## energy and biological resources when present; "no inhabitants" once known on a world without
+## people; each retrievable located and recovered and the far Ring's log copied (an address), which
+## pay in full. Pure static.
 ## Bible: docs/content/location-record.md section 6 (money: reports)
 
 const _F := WorldReport.Fact
@@ -37,6 +37,7 @@ const _PRESENT_FINDINGS: Dictionary = {
 	_F.INSCRIPTIONS: "inscriptions",
 	_F.STRUCTURES: "historical",
 	_F.MINERALS: "minerals",
+	_F.WORKABLE: "minerals_workable",
 	_F.RARE_MATERIAL: "rare_material",
 	_F.ENERGY_POTENTIAL: "energy_potential",
 	_F.BIOLOGICAL_RESOURCES: "biological_resources",
@@ -163,7 +164,7 @@ static func is_present(facts: WorldFacts, fact: WorldReport.Fact) -> bool:
 				facts.structures in [WorldDef.Structures.RUINS, WorldDef.Structures.WORKED_STONE]
 				or facts.location_type == WorldDef.LocationType.RUINS
 			)
-		_F.MINERALS:
+		_F.MINERALS, _F.WORKABLE:
 			return facts.minerals != WorldDef.Amount.NONE
 		_F.RARE_MATERIAL:
 			return facts.rare_material != WorldDef.Amount.NONE

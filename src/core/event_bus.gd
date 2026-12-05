@@ -81,9 +81,8 @@ signal drone_lost(world_id: StringName, reason: StringName)
 ## the outbox).
 signal drone_rebuilt(rack: int)
 ## Emitted when a team goes through the Ring, with the world id, the purpose
-## (ExpeditionState.Purpose), the team's names (leader first) and whether it goes in blind
-## (M4c-22) (posted through the outbox).
-signal team_sent(world_id: StringName, purpose: int, team: Array, blind: bool)
+## (ExpeditionState.Purpose) and the team's names, leader first (posted through the outbox).
+signal team_sent(world_id: StringName, purpose: int, team: Array)
 ## Emitted when a team comes home, with the world id, its ExpeditionState.Purpose and whether
 ## the trip succeeded, and the team's names, leader first (posted through the outbox).
 signal team_returned(world_id: StringName, purpose: int, success: bool, team: Array)

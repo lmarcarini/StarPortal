@@ -65,7 +65,7 @@ func test_order_refuses_a_bad_team_and_saves_its_pick() -> void:
 	var copy: ExpeditionsState = ExpeditionsState.from_dict(_state.expeditions.to_dict())
 	assert_dict(copy.order.pick.to_dict()).is_equal(small.to_dict())
 	_run(_state.balance.dial_duration_ticks + MissionOrderRules.WALK_TICKS + 3)
-	assert_int(_state.expedition.purpose).is_equal(ExpeditionState.Purpose.MILITARY)
+	assert_int(_state.expedition.purpose).is_equal(ExpeditionState.Purpose.SURVEY)
 	assert_array(_state.expedition.member_ids()).is_equal(small.ids())
 
 

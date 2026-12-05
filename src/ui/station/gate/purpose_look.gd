@@ -29,7 +29,7 @@ static func icon(purpose: int) -> StringName:
 	return ICONS[clampi(purpose, 0, ICONS.size() - 1)]
 
 
-## The stamp text key of [param purpose]: "STATION_MISSION_KEY_MILITARY" (NO LEADER for NONE).
+## The stamp text key of [param purpose]: "STATION_MISSION_KEY_SURVEY" (NO LEADER for NONE).
 static func stamp_key(purpose: int) -> String:
 	return "STATION_MISSION_KEY_" + PurposeRules.name_of(purpose).to_upper()
 

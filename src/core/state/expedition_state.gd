@@ -19,14 +19,15 @@ extends RefCounted
 ## IDLE: no team out. AWAY: the team is through the Ring. MISSING: the team is in trouble; the
 ## rescue window is open.
 enum Mode { IDLE, AWAY, MISSING }
-## What the team goes to do, set by the leader's role (PurposeRules).
-enum Purpose { NONE, MILITARY, SCIENTIFIC, SALVAGE, ARCHAEOLOGICAL, CONTACT }
+## What the team goes to do, set by the leader's role (PurposeRules). SURVEY was Military
+## until M12-02 (saved as "military" before v39).
+enum Purpose { NONE, SURVEY, SCIENTIFIC, SALVAGE, ARCHAEOLOGICAL, CONTACT }
 
 ## Saved names of the modes, indexed by Mode value.
 const MODE_NAMES: Array[String] = ["idle", "away", "missing"]
 ## Saved names of the purposes, indexed by Purpose value.
 const PURPOSE_NAMES: Array[String] = [
-	"none", "military", "scientific", "salvage", "archaeological", "contact"
+	"none", "survey", "scientific", "salvage", "archaeological", "contact"
 ]
 ## Field days of each purpose, indexed by Purpose value.
 const PURPOSE_DAYS: Array[int] = [0, 1, 2, 1, 2, 1]
@@ -68,9 +69,8 @@ var recalled: bool = false
 var missed_tick: int = -1
 ## Tick Signal T-1 was given on an open wormhole; -1 when no Signal is waiting.
 var signal_tick: int = -1
-## Blind run (M4c-22): a Survey sent to a world never probed. Its risk rolls read the threat
-## one step higher and its first check-in comes delay_ticks later. Optional when loading.
-var blind: bool = false
+## Ticks every check-in of the trip comes later: a day per Stay longer order. Optional when
+## loading. (The blind run of M4c-22 went with M12-02.)
 var delay_ticks: int = 0
 ## Talk only through an open gate (M4.9-11, format v23): the tick and the field days done when
 ## the base last heard from the team (departure, a hail or a call); -1 / 0 when never.
@@ -157,7 +157,6 @@ func clear() -> void:
 	departed_tick = -1
 	day_results.clear()
 	recalled = false
-	blind = false
 	long_stay = false
 	delay_ticks = 0
 	missed_tick = -1
@@ -188,7 +187,6 @@ func to_dict() -> Dictionary:
 		"recalled": recalled,
 		"missed_tick": missed_tick,
 		"signal_tick": signal_tick,
-		"blind": blind,
 		"long_stay": long_stay,
 		"delay_ticks": delay_ticks,
 		"heard_tick": heard_tick,
@@ -223,7 +221,6 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 		for result: Variant in result_list:
 			expedition.day_results.append(str(result))
 	expedition.recalled = data.get("recalled", false) == true
-	expedition.blind = data.get("blind", false) == true
 	expedition.long_stay = data.get("long_stay", false) == true
 	var delay: int = type_convert(data.get("delay_ticks", 0), TYPE_INT)
 	expedition.delay_ticks = maxi(0, delay)

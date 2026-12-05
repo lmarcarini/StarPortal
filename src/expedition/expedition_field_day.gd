@@ -4,7 +4,7 @@ extends RefCounted
 ## one field event, drawn from FieldEvents by the world's real threat categories, resolves at the
 ## check-in that ends its day (for the last day, the return). The team's best person of the
 ## category's lead profession rolls (FieldCheck), the others of it backing up (+5% each, M10-07);
-## on a Military trip soldier checks are 1 easier (M9). Success
+## on a Survey trip soldier checks are 1 easier (M9). Success
 ## gives the event's finding or nothing bad; failure its setback: a wasted day, a light or
 ## serious injury to the roller (a medic on the team turns a serious one into a light one; on a
 ## Contact mission every injury is one step lighter again, a light one becoming a lost day), or a
@@ -19,8 +19,8 @@ extends RefCounted
 const EVENT: StringName = &"field_event_resolved"
 ## Outcome of a passed check.
 const FINDING: String = "finding"
-## Difficulty taken off soldier checks on a Military trip.
-const MILITARY_EASE: int = 1
+## Difficulty taken off soldier checks on a Survey trip.
+const SURVEY_EASE: int = 1
 
 
 ## The result (an ExpeditionState.DAY_RESULTS entry) of field day [param _day] (0-based) of
@@ -37,7 +37,7 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var roller: PersonState = FieldCheck.roller(members, def.role)
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
 	var backups: int = FieldCheck.backups(members, def.role, roller)
-	var hardness: int = difficulty(plan, def, facts) + blind_steps(state, facts)
+	var hardness: int = difficulty(plan, def, facts)
 	var percent: int = FieldCheck.chance(skill, hardness, backups)
 	var outcome: String = FINDING
 	if not FieldCheck.succeeds(rng.randi_range(0, 99), percent):
@@ -52,12 +52,12 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 
 
 ## The difficulty of [param def] on a world of [param facts] for [param plan]'s trip: the
-## section 4 difficulty, 1 easier for a soldier check on a Military trip.
+## section 4 difficulty, 1 easier for a soldier check on a Survey trip.
 static func difficulty(plan: ExpeditionState, def: FieldEventDef, facts: WorldFacts) -> int:
 	var result: int = FieldCheck.difficulty(def, facts)
-	var military: bool = plan.purpose == ExpeditionState.Purpose.MILITARY
-	if military and def.role == StartingStaff.SOLDIER:
-		result -= MILITARY_EASE
+	var survey: bool = plan.purpose == ExpeditionState.Purpose.SURVEY
+	if survey and def.role == StartingStaff.SOLDIER:
+		result -= SURVEY_EASE
 	return result
 
 
@@ -77,15 +77,6 @@ static func softened(
 		FieldEventDef.Setback.LIGHT:
 			return FieldEventDef.Setback.WASTED
 	return setback
-
-
-## The extra difficulty of a blind trip of [param state] (M4c-22, until M12-02 retires it): the
-## steps [param facts] (ExpeditionRules.risk_facts) raised the single threat by.
-static func blind_steps(state: GameState, facts: WorldFacts) -> int:
-	if not state.expedition.blind:
-		return 0
-	var real: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, state.expedition.world_id)
-	return 0 if real == null else maxi(0, facts.threat - real.threat)
 
 
 ## Applies [param setback] (softened()) to [param roller] (if any); returns the outcome name.
