@@ -56,7 +56,6 @@ static func cards(state: GameState, entries: Array[AlertEntry]) -> Array[WireCar
 static func from_alert(state: GameState, entry: AlertEntry) -> WireCardData:
 	var card: WireCardData = _card(entry.kind, entry.tick, entry.severity)
 	card.entry = entry
-	card.dismissible = entry.dismissible
 	card.detail = AlertText.line(entry, state)
 	card.actions = WireActions.for_alert(state, entry)
 	return card
@@ -71,15 +70,19 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 		if record.state == RequestRecord.RequestState.OFFERED:
 			found.append(_request_card(state, record))
 	if state.gate.has_incoming():
-		var call: WireCardData = _card(&"incoming_call", state.clock.tick, AlertEntry.WARN)
+		var call: WireCardData = _condition(&"incoming_call", state, AlertEntry.WARN)
+		call.cause = "%s/%d" % [state.gate.incoming_faction, state.gate.incoming_until_tick]
 		call.actions = WireActions.incoming()
 		found.append(call)
-	if ContactRules.next_pending(state, &"phone") >= 0:
-		var phone: WireCardData = _card(&"phone_call", state.clock.tick, AlertEntry.INFO)
+	var pending: int = ContactRules.next_pending(state, &"phone")
+	if pending >= 0:
+		var phone: WireCardData = _condition(&"phone_call", state, AlertEntry.INFO)
+		var contact: PendingContact = state.factions.pending[pending]
+		phone.cause = "%s/%d" % [contact.faction, contact.since_tick]
 		phone.actions = WireActions.phone()
 		found.append(phone)
 	if _charge_low(state):
-		var low: WireCardData = _card(&"charge_low", state.clock.tick, AlertEntry.WARN)
+		var low: WireCardData = _condition(&"charge_low", state, AlertEntry.WARN)
 		low.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
 		found.append(low)
 	found.append_array(_returns(state))
@@ -93,7 +96,8 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 
 ## The NEW RESEARCH card while visible projects wait unopened: its line names the discipline
 ## of the newest one and how many there are ("Xenotech · 1"); its key opens that discipline
-## in the Lab. Null when there are none.
+## in the Lab (the Lab opens as soon as a project is visible). Dismissed, it comes back only
+## when another project is revealed. Null when there are none.
 static func new_research(state: GameState) -> WireCardData:
 	var fresh: Array[StringName] = []
 	for id: StringName in state.research.revealed:
@@ -103,7 +107,8 @@ static func new_research(state: GameState) -> WireCardData:
 	if fresh.is_empty():
 		return null
 	var newest: ResearchDef = state.research_defs.get(fresh[-1])
-	var card: WireCardData = _card(&"new_research", state.clock.tick, AlertEntry.INFO)
+	var card: WireCardData = _condition(&"new_research", state, AlertEntry.INFO)
+	card.cause = String(state.research.revealed[-1])
 	card.detail = "%s · %d" % [LabText.discipline_name(newest.discipline), fresh.size()]
 	card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.RESEARCH, newest.discipline)]
 	return card
@@ -111,6 +116,7 @@ static func new_research(state: GameState) -> WireCardData:
 
 static func _request_card(state: GameState, record: RequestRecord) -> WireCardData:
 	var card: WireCardData = _card(&"request_offered", record.offered_tick, AlertEntry.INFO)
+	card.cause = str(record.uid)
 	var def: RequestDef = state.request_defs.get(record.request)
 	card.detail = "" if def == null else TranslationServer.translate(def.title_key)
 	card.actions = WireActions.request(record.uid)
@@ -133,7 +139,6 @@ static func alignment_moves(state: GameState) -> Array[WireCardData]:
 			var step: int = type_convert(entry.args.get("step", 0), TYPE_INT)
 			card.detail = StoryText.alignment_line(faction, step)
 			card.cause = "%s/%d" % [faction, step]
-			card.dismissible = true
 			card.actions = [
 				WireAction.go(&"go_to", &"go_to", ViewSwitcher.COMMAND, CommandView.FACTIONS_ID)
 			]
@@ -158,7 +163,6 @@ static func world_reports(state: GameState) -> Array[WireCardData]:
 		var world: String = AddressBookText.name_of_world(entry.world_id, state)
 		card.detail = "%s · %s" % [world, MoneyLabel.format_k(amount)]
 		card.cause = "%s/%d" % [entry.world_id, entry.tick]
-		card.dismissible = true
 		card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.ARCHIVE)]
 		found.append(card)
 	return found
@@ -176,7 +180,6 @@ static func _returns(state: GameState) -> Array[WireCardData]:
 			var card: WireCardData = _card(&"team_returned", entry.tick, AlertEntry.INFO)
 			var world: String = AddressBookText.name_of_world(entry.world_id, state)
 			card.detail = ExpeditionLogText.line(entry.args, world.to_upper())
-			card.dismissible = true
 			card.actions = [WireAction.step(&"report", &"report", &"report")]
 			found.append(card)
 	return found
@@ -185,6 +188,13 @@ static func _returns(state: GameState) -> Array[WireCardData]:
 static func _charge_low(state: GameState) -> bool:
 	var capacity: float = PowerRules.capacity_mwh(state)
 	return capacity > 0.0 and state.power.stored_mwh < capacity * LOW_CHARGE
+
+
+## A condition card of [param kind] (now, gone with its cause).
+static func _condition(kind: StringName, state: GameState, severity: StringName) -> WireCardData:
+	var card: WireCardData = _card(kind, state.clock.tick, severity)
+	card.condition = true
+	return card
 
 
 static func _card(kind: StringName, tick: int, severity: StringName) -> WireCardData:

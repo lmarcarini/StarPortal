@@ -2,10 +2,11 @@ class_name AlertList
 extends PanelContainer
 ## The top bar's alert list: a drop-down under the alerts button, newest first. Each row has
 ## a status lamp (shape and colour by severity) and the alert's line; choosing it emits
-## [signal alert_chosen]; event-style rows have a dismiss key. Opening it never pauses the
+## [signal alert_chosen]; every row has a dismiss key. Opening it never pauses the
 ## game. Alerts come from AlertRules, plus site_finished from this session's room_built
 ## events (no Log entry exists for it, so it does not survive a load). Dismissed alerts are
-## remembered for the session only.
+## remembered for the session only; a dismissed condition comes back once it has cleared and
+## holds again.
 ## Bible: docs/content/interface-pass.md section 3 (Alerts)
 
 ## The player chose [param entry].
@@ -91,10 +92,8 @@ func first_row() -> Button:
 	return null
 
 
-## Hides [param entry] for the rest of the session (event-style alerts only).
+## Hides [param entry]: an event for the rest of the session, a condition while it holds.
 func dismiss(entry: AlertEntry) -> void:
-	if not entry.dismissible:
-		return
 	_dismissed[entry.key()] = true
 	refresh()
 
@@ -115,9 +114,14 @@ func refresh() -> void:
 		rescue.args = {"line": _rescue.stack_entry()}
 		found.append(rescue)
 	_entries = []
+	var live: Dictionary[String, bool] = {}
 	for entry: AlertEntry in found:
+		live[entry.key()] = true
 		if not _dismissed.has(entry.key()):
 			_entries.append(entry)
+	for key: String in _dismissed.keys():
+		if not live.has(key):
+			_dismissed.erase(key)
 	AlertRules.sort_newest_first(_entries)
 	if visible:
 		_draw_rows()
@@ -148,11 +152,10 @@ func _row(entry: AlertEntry) -> HBoxContainer:
 	choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choose.pressed.connect(_choose.bind(entry))
 	row.add_child(choose)
-	if entry.dismissible:
-		var dismiss_button := Button.new()
-		dismiss_button.text = &"ALERT_DISMISS"
-		dismiss_button.pressed.connect(dismiss.bind(entry))
-		row.add_child(dismiss_button)
+	var dismiss_button := Button.new()
+	dismiss_button.text = &"ALERT_DISMISS"
+	dismiss_button.pressed.connect(dismiss.bind(entry))
+	row.add_child(dismiss_button)
 	return row
 
 

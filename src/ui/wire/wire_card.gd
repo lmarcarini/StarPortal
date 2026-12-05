@@ -3,7 +3,8 @@ extends Control
 ## One card on the wire (interface-reference.md section 4): 368 x 96 of dark steel, a 6 px
 ## strip on the left (amber attention, green good news, red danger), a 34 px icon in the
 ## strip colour, the title (22) and one dim line (17), and up to two 46 x 52 action keys on
-## the right, the primary one amber. The full sentence is on the hover card. A key whose
+## the right, the primary one amber, and a small dismiss key in the top right corner (every
+## card may be dismissed). The full sentence is on the hover card. A key whose
 ## command would be refused is off with the refusal as its hover reason. A new card slides in
 ## from the left. Presses go out as [signal action_pressed]; the wire acts on them.
 ## Bible: docs/content/interface-reference.md section 4
@@ -16,6 +17,8 @@ const SIZE: Vector2 = Vector2(368, 96)
 ## Action key size and the most keys a card carries.
 const KEY: Vector2 = Vector2(46, 52)
 const MAX_KEYS: int = 2
+## The corner dismiss key's size.
+const CLOSE: Vector2 = Vector2(20, 18)
 ## Seconds of the slide-in.
 const SLIDE_SECONDS: float = 0.25
 ## Kinds that are good news (green strip).
@@ -50,22 +53,29 @@ func show_card(data: WireCardData, state: GameState, fresh: bool) -> void:
 		var key: RefKey = _key(shown[i], state, i == 0)
 		key.position = Vector2(x, 22)
 		_keys.push_front(key)
+	if data.dismissible:
+		var close: RefKey = _key(dismiss_action(), state, false)
+		close.size = CLOSE
+		close.position = Vector2(SIZE.x - CLOSE.x - 3.0, 2)
+		_keys.append(close)
 	if fresh:
 		_arrive()
 	queue_redraw()
 
 
-## The actions shown as keys: at most two, dismiss last; a card with more actions than
-## fit shows its last (go to the screen) action.
+## The actions shown as keys: at most two; a card with more actions than fit shows its
+## last (go to the screen) action. The dismiss key is apart, in the corner.
 static func shown_actions(data: WireCardData) -> Array[WireAction]:
-	var slots: int = MAX_KEYS - (1 if data.dismissible else 0)
-	var actions: Array[WireAction] = data.actions.slice(0, slots)
+	var actions: Array[WireAction] = data.actions.slice(0, MAX_KEYS)
 	var last: WireAction = null if data.actions.is_empty() else data.actions.back()
-	if data.actions.size() > slots and not last.view_id.is_empty():
+	if data.actions.size() > MAX_KEYS and not last.view_id.is_empty():
 		actions = [last]
-	if data.dismissible:
-		actions.append(WireAction.step(&"dismiss", &"dismiss", &"dismiss"))
 	return actions
+
+
+## The corner key's action: dismiss the card.
+static func dismiss_action() -> WireAction:
+	return WireAction.step(&"dismiss", &"dismiss", &"dismiss")
 
 
 ## The card's data.
@@ -73,7 +83,7 @@ func get_data() -> WireCardData:
 	return _data
 
 
-## The action keys, in order (dismiss last).
+## The action keys, in order (the corner dismiss key last).
 func get_keys() -> Array[RefKey]:
 	return _keys.duplicate()
 

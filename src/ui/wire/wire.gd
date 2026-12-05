@@ -4,7 +4,9 @@ extends Control
 ## event cards top left, 368 px wide, cards 96 high and 10 px apart. Each card carries its own
 ## action keys; at most [constant VISIBLE] show, then a +N key (the older cards) that opens
 ## the full log.
-## Event cards can be dismissed; condition cards go when their cause does. It never pauses
+## Every card can be dismissed: an event card for the session, a condition card while its cause
+## holds (it comes back once the cause has cleared and returns); condition cards also go when
+## their cause does. It never pauses
 ## the game. A key's command is submitted here (the UI builds commands, never mutates);
 ## screens and the shell's own steps (rescue, report) go out as signals.
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
@@ -94,6 +96,7 @@ func refresh() -> void:
 		return
 	var state: GameState = _simulation.state
 	var all: Array[WireCardData] = WireRules.cards(state, alerts.entries())
+	_forget_cleared(all)
 	_cards = all.filter(func(c: WireCardData) -> bool: return not _dismissed.has(c.key()))
 	var signature: String = _signature_of(state)
 	if signature == _signature:
@@ -161,6 +164,16 @@ func press(card: WireCardData, action: WireAction) -> void:
 		entry_chosen.emit(card.entry)
 		return
 	open_view.emit(action.view_id, action.sub_tab)
+
+
+## Drops the dismissals whose cards are gone (so a condition that returns shows again).
+func _forget_cleared(all: Array[WireCardData]) -> void:
+	var live: Dictionary[String, bool] = {}
+	for data: WireCardData in all:
+		live[data.key()] = true
+	for key: String in _dismissed.keys():
+		if not live.has(key):
+			_dismissed.erase(key)
 
 
 func _rebuild(state: GameState) -> void:
