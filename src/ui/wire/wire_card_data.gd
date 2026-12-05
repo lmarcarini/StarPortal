@@ -1,8 +1,9 @@
 class_name WireCardData
 extends RefCounted
 ## One card on the wire: what happened (kind, icon, a two-word title, the detail sentence for
-## the hover card), how bad it is, when, whether the player may dismiss it (event cards) or it
-## goes with its cause (condition cards), and its action keys. Built by WireRules; never saved.
+## the hover card), how bad it is, when, whether it is an event or a condition (it goes with
+## its cause), and its action keys. Every card may be dismissed. Built by WireRules; never
+## saved.
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
 
 ## Kind (an old alert kind, or request_offered, incoming_call, phone_call, charge_low,
@@ -18,8 +19,11 @@ var detail: String = ""
 var severity: StringName = AlertEntry.INFO
 ## Tick of the cause.
 var tick: int = 0
-## Event cards may be dismissed; condition cards go when their cause does.
-var dismissible: bool = false
+## Every card may be dismissed (owner, 2026-12-05).
+var dismissible: bool = true
+## A condition card (its tick is "now"): its key leaves the tick out, so a dismissed one stays
+## hidden while its cause holds.
+var condition: bool = false
 ## The alert the card came from (for the shell's select step), or null.
 var entry: AlertEntry = null
 ## Action keys, left to right.
@@ -33,6 +37,8 @@ var cause: String = ""
 func key() -> String:
 	if entry != null:
 		return entry.key()
+	if condition:
+		return "%s/%s" % [kind, cause]
 	if not cause.is_empty():
 		return "%s/%d/%s" % [kind, tick, cause]
 	return "%s/%d" % [kind, tick]

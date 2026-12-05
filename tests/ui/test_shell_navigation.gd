@@ -60,11 +60,12 @@ func test_view_actions_switch_views_in_the_shell() -> void:
 	assert_object(_focus_owner()).is_same(switcher.get_view(&"base").get_default_focus())
 	await _press_action(&"time_toggle_pause")
 	assert_bool(SimClock.simulation.state.clock.is_paused).is_false()
-	# On the Base the shoulders step its sub-tabs (Build, Energy, Staff) before the tabs.
+	# On the Base the shoulders step its sub-tabs (Build, Energy, Staff) before the tabs; the
+	# Lab is open from the start (projects are visible).
 	await _press_joypad(JOY_BUTTON_RIGHT_SHOULDER)
 	await _press_joypad(JOY_BUTTON_RIGHT_SHOULDER)
 	await _press_joypad(JOY_BUTTON_RIGHT_SHOULDER)
-	assert_str(String(switcher.current_station())).is_equal("office")
+	assert_str(String(switcher.current_station())).is_equal("lab")
 	assert_int(SimClock.simulation.state.clock.speed_index).is_equal(1)
 
 

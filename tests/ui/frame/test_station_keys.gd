@@ -1,6 +1,6 @@
 ## The four station keys (M4.10-03): Gate, Base, Lab and Office reach every screen; the
-## current key is lit; lamps follow the hosted views' needs_attention(); Lab is off until a
-## Research Lab exists; F1-F4 and the mouse.
+## current key is lit; lamps follow the hosted views' needs_attention(); Lab is off while
+## nothing can be researched (no Research Lab, no visible project); F1-F4 and the mouse.
 ## Bible: docs/content/interface-rethink.md section 3
 extends GdUnitTestSuite
 
@@ -41,6 +41,7 @@ func test_every_old_screen_is_reachable_from_a_station() -> void:
 
 
 func test_keys_light_the_current_station_and_the_lab_is_off() -> void:
+	_no_research(_shell.view_switcher)
 	_keys().refresh()
 	assert_bool(_keys().is_current(&"gate")).is_true()
 	assert_bool(_keys().get_key(&"lab").disabled).is_true()
@@ -66,3 +67,11 @@ func test_f_keys_reach_the_stations() -> void:
 	assert_str(String(_shell.view_switcher.current_station())).is_equal("base")
 	await _runner.simulate_key_pressed(KEY_F1)
 	assert_str(String(_shell.view_switcher.current_station())).is_equal("gate")
+
+
+## A game with nothing to research: no projects at all, so only a finished lab opens the Lab.
+func _no_research(switcher: ViewSwitcher) -> void:
+	var simulation: Simulation = SimClock.simulation
+	simulation.state.research_defs.clear()
+	simulation.state.research.revealed.clear()
+	switcher.setup(simulation)

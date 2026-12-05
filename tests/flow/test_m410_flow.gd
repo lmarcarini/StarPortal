@@ -73,7 +73,8 @@ func _hire_from_the_base() -> void:
 	assert_int(view.get_board().get_page()).is_equal(PersonnelBoard.Page.CANDIDATES)
 
 
-## A finished, powered lab with nothing to do: the lab idle card's one key opens the Lab.
+## A finished, powered lab with nothing to do: the lab idle card's TREE key (the one before
+## the corner dismiss key) opens the Lab.
 func _start_research_from_the_wire() -> void:
 	var state: GameState = _sim().state
 	var lab: RoomState = PowerFixture.lab(state)
@@ -85,8 +86,8 @@ func _start_research_from_the_wire() -> void:
 	await _runner.simulate_frames(1)
 	var card: WireCard = _wire().card_of(&"lab_idle")
 	assert_object(card).is_not_null()
-	assert_int(card.get_keys().size()).is_greater_equal(1)
-	var first: RefKey = card.get_keys().back()
+	assert_int(card.get_keys().size()).is_greater_equal(2)
+	var first: RefKey = card.get_keys()[-2]
 	assert_bool(first.disabled).is_false()
 	first.pressed.emit()
 	await _runner.simulate_frames(1)

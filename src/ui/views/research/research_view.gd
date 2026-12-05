@@ -73,8 +73,8 @@ func get_title_key() -> StringName:
 	return &"RESEARCH_TITLE"
 
 
-## True once research is possible in this game (a research building stands, or research
-## has begun).
+## True once research is possible in this game: a research building stands, research has
+## begun, or a project is visible (so a NEW RESEARCH card always leads somewhere).
 func is_available() -> bool:
 	return _available
 
@@ -231,7 +231,8 @@ func _check_available() -> void:
 	if _available or _simulation == null:
 		return
 	var state: GameState = _simulation.state
-	if state.research.is_running() or not state.research.done.is_empty() or _has_building(state):
+	var started: bool = state.research.is_running() or not state.research.done.is_empty()
+	if started or _has_building(state) or not ResearchRules.visible_projects(state).is_empty():
 		_available = true
 		availability_changed.emit()
 
