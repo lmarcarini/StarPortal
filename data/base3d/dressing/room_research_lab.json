@@ -1,0 +1,33 @@
+{
+ "room": "room_research_lab",
+ "props": [
+  {"piece": "prop_shelves_thintall", "cell": [0, 0], "at": [0.5, -1.05]},
+  {"piece": "prop_shelves_thintall", "cell": [1, 0], "at": [-1.4, -1.05]},
+  {"piece": "prop_shelves_thintall", "cell": [1, 0], "at": [-0.3, -1.05]},
+  {"piece": "prop_shelves_thintall", "cell": [2, 0], "at": [0.3, -1.05]},
+  {"piece": "prop_shelves_thintall", "cell": [2, 0], "at": [1.4, -1.05]},
+  {"piece": "prop_shelves_thintall", "cell": [3, 0], "at": [-0.5, -1.05]},
+  {"piece": "prop_desk_medium", "cell": [1, 1], "at": [-0.9, -0.9]},
+  {"piece": "prop_computer", "cell": [1, 1], "at": [-1.45, -0.95], "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [1, 1], "at": [-1.45, 0.1], "yaw": 180},
+  {"piece": "prop_computer", "cell": [1, 1], "at": [-0.35, -0.95], "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [1, 1], "at": [-0.35, 0.1], "yaw": 180},
+  {"piece": "prop_desk_medium", "cell": [2, 1], "at": [0.9, -0.9]},
+  {"piece": "prop_computer", "cell": [2, 1], "at": [0.35, -0.95], "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [2, 1], "at": [0.35, 0.1], "yaw": 180},
+  {"piece": "prop_computer", "cell": [2, 1], "at": [1.45, -0.95], "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [2, 1], "at": [1.45, 0.1], "yaw": 180},
+  {"piece": "prop_shelves_wideshort", "cell": [1, 2], "at": [-1.5, 1.05], "yaw": 180},
+  {"piece": "prop_shelves_wideshort", "cell": [2, 2], "at": [-1.5, 1.05], "yaw": 180},
+  {"piece": "prop_locker", "cell": [3, 2], "at": [1.0, -1.5], "yaw": -90},
+  {"piece": "prop_locker", "cell": [3, 2], "at": [1.0, -0.5], "yaw": -90},
+  {"piece": "prop_crate3", "cell": [3, 2], "at": [-1.5, 0.5], "yaw": 20, "scale": 1.0},
+  {"piece": "prop_itemholder", "cell": [3, 2], "at": [-1.5, 0.5], "y": 1.0, "scale": 0.8}
+ ],
+ "spots": [
+  {"cell": [1, 1], "at": [-1.45, 0.1], "yaw": 180},
+  {"cell": [1, 1], "at": [-0.35, 0.1], "yaw": 180},
+  {"cell": [2, 1], "at": [0.35, 0.1], "yaw": 180},
+  {"cell": [2, 1], "at": [1.45, 0.1], "yaw": 180}
+ ]
+}
