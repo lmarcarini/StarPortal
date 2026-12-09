@@ -38,7 +38,9 @@ static func apply(
 	WorldProgress.raise_status(state, world, WorldsState.WorldStatus.VISITED)
 	var people: Array[PersonState] = ProfessionReturns.team(state)
 	_merge(added, ProfessionReturns.fill(state, world, people, found))
-	if plan.day_results.has(ExpeditionState.DAY_WASTED) and fails_on_waste(plan):
+	if plan.scripted:
+		ScriptedTrip.complete(state, world)
+	elif plan.day_results.has(ExpeditionState.DAY_WASTED) and fails_on_waste(plan):
 		return false
 	var confirmed: Array[String] = PurposeReturns.confirm(state, world, plan.purpose, found)
 	if not people.is_empty():
