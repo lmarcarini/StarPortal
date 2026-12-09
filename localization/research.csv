@@ -130,7 +130,7 @@ RESEARCH_PREFAB_MODULES_LINE,"Building time halved.","Tempo de construção pela
 RESEARCH_PLAN_SECURITY_POST_NAME,"Security Post","Posto de Segurança"
 RESEARCH_PLAN_SECURITY_POST_LINE,"Plan: the Security Post.","Planta: o Posto de Segurança."
 RESEARCH_BLAST_DOORS_NAME,"Blast doors","Portas blindadas"
-RESEARCH_BLAST_DOORS_LINE,"Plan: blast doors on corridors.","Planta: portas blindadas nos corredores."
+RESEARCH_BLAST_DOORS_LINE,"Plan: bulkheads on corridors, and blast doors for room doors.",Planta: anteparas nos corredores e portas blindadas nas portas das salas.
 RESEARCH_SENTRY_GUN_NAME,"Sentry gun","Torre de sentinela"
 RESEARCH_SENTRY_GUN_LINE,"Installation: the sentry gun.","Instalação: a torre de sentinela."
 RESEARCH_DOOR_PLATING_NAME,"Door plating","Blindagem de portas"

@@ -66,6 +66,18 @@ func _init() -> void:
 	tray.person_chosen.connect(_choose_person)
 
 
+func _enter_tree() -> void:
+	EventBus.room_doors_changed.connect(_on_doors_changed)
+
+
+func _exit_tree() -> void:
+	EventBus.room_doors_changed.disconnect(_on_doors_changed)
+
+
+func _on_doors_changed(_room_uid: StringName) -> void:
+	queue_redraw()
+
+
 func _ready() -> void:
 	focus_mode = FOCUS_ALL
 	clip_contents = true
@@ -168,6 +180,7 @@ func _draw() -> void:
 	for door: DoorState in _base.doors:
 		if door.level == level:
 			BasePlanPainter.draw_door(self, door)
+	RoomDoorPainter.draw_level(self, _base, level)
 	draw_set_transform(Vector2.ZERO)
 	var chosen: Rect2i = _selected_cells()
 	if chosen.size != Vector2i.ZERO:

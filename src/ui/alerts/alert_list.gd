@@ -39,12 +39,14 @@ func _enter_tree() -> void:
 	EventBus.tick_advanced.connect(_on_tick)
 	EventBus.room_built.connect(_on_room_built)
 	EventBus.game_loaded.connect(_on_loaded)
+	EventBus.room_doors_changed.connect(_on_doors_changed)
 
 
 func _exit_tree() -> void:
 	EventBus.tick_advanced.disconnect(_on_tick)
 	EventBus.room_built.disconnect(_on_room_built)
 	EventBus.game_loaded.disconnect(_on_loaded)
+	EventBus.room_doors_changed.disconnect(_on_doors_changed)
 
 
 func _notification(what: int) -> void:
@@ -182,6 +184,11 @@ func _on_room_built(site_id: StringName) -> void:
 	entry.args = {"name": "" if def == null else tr(def.name_key)}
 	_sites.append(entry)
 	refresh()
+
+
+func _on_doors_changed(_room_uid: StringName) -> void:
+	if _state != null:
+		refresh()
 
 
 func _on_loaded(_slot: StringName) -> void:

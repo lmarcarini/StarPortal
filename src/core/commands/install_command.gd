@@ -24,6 +24,19 @@ static func create(room: StringName, def: StringName) -> InstallCommand:
 	return command
 
 
+## A command fitting [param def] to the blast door of room [param room] at [param cell] on
+## [param side] (M16-03).
+static func create_room_door(
+	room: StringName, cell: Vector2i, side: int, def: StringName
+) -> InstallCommand:
+	var command := InstallCommand.new()
+	command.room_id = room
+	command.door_level = InstallationHost.room_door_level(side)
+	command.door_cell = cell
+	command.def_id = def
+	return command
+
+
 ## A command fitting [param def] to the door at [param cell] on [param level].
 static func create_door(level: int, cell: Vector2i, def: StringName) -> InstallCommand:
 	var command := InstallCommand.new()
@@ -54,6 +67,9 @@ func get_type() -> StringName:
 
 ## InstallationRules.can_install() on the host; a missing room or door is &"wrong_host".
 func validate(state: GameState) -> CommandResult:
+	var plated: RoomDoorState = InstallationHost.room_door(state, room_id, door_level, door_cell)
+	if plated != null:
+		return InstallationRules.can_install_room_door(state, def_id, plated)
 	var room: RoomState = state.base.find_room(room_id) if not room_id.is_empty() else null
 	var door: DoorState = (
 		DoorRules.find(state.base, door_level, door_cell) if room_id.is_empty() else null

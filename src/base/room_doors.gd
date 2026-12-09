@@ -95,6 +95,31 @@ static func add_error(
 	return &""
 
 
+## Removes the doors of [param state]'s rooms whose outside cell is no longer a hall (a hall or
+## room was demolished or cancelled), posting room_doors_changed for each room that lost one.
+## A room left with no door shows NO WAY IN; nothing is re-assigned.
+static func drop_dead(state: GameState) -> void:
+	var halls: Dictionary[Vector3i, bool] = hall_cells(state.base, state.room_defs)
+	for room: RoomState in state.base.rooms:
+		var lost: bool = false
+		for door: RoomDoorState in room.doors.duplicate():
+			var out: Vector2i = door.outside()
+			if not halls.has(Vector3i(out.x, out.y, room.level)):
+				room.doors.erase(door)
+				lost = true
+		if lost:
+			state.events.post(&"room_doors_changed", [room.id])
+
+
+## The built rooms of [param base] with no door (NO WAY IN), in base order.
+static func rooms_without_way_in(base: BaseState) -> Array[RoomState]:
+	var found: Array[RoomState] = []
+	for room: RoomState in base.rooms:
+		if room.is_built() and has_no_way_in(room):
+			found.append(room)
+	return found
+
+
 ## True when [param room] has no door (the NO WAY IN case), for a non-hall room.
 static func has_no_way_in(room: RoomState) -> bool:
 	return not is_hall(room.def_id) and room.doors.is_empty()

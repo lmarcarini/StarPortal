@@ -24,8 +24,11 @@ signal message_shown(text: String)
 
 ## Buildable rooms, in palette order. The Infirmary shows only from the Expeditions unlock
 ## (m3-beyond-the-ring.md section 9): no research unlocks it.
-## The palette entry for a blast door (M4c-04): not a RoomDef; the ghost places one cell.
+## The palette entry for a bulkhead (M4c-04, called BULKHEAD in the interface): not a RoomDef;
+## the ghost places one cell.
 const DOOR_ID: StringName = &"blast_door"
+## The DOOR card (M16-03): not a RoomDef; click an edge between a room and a hall.
+const ROOM_DOOR_ID: StringName = &"room_door"
 
 const ROOMS: Array[StringName] = [
 	&"room_quarters",
@@ -138,7 +141,8 @@ func show_rooms(
 		_rooms.add_child(button)
 		_buttons[def_id] = button
 	if DOOR_ID in unlocked:
-		_add_door_button()
+		_add_door_button(DOOR_ID, &"BASE_DOOR_NAME", &"BASE_DOOR_SUMMARY", "1×1")
+	_add_door_button(ROOM_DOOR_ID, &"BASE_ROOM_DOOR_NAME", &"BASE_ROOM_DOOR_SUMMARY", "")
 	_refresh_hint()
 
 
@@ -153,20 +157,22 @@ func _card(def_id: StringName, def: RoomDef) -> RoomCardKey:
 	return card
 
 
-func _add_door_button() -> void:
+func _add_door_button(
+	id: StringName, name_key: StringName, summary: StringName, size: String
+) -> void:
 	var button := RoomCardKey.new()
-	button.text = &"BASE_DOOR_NAME"
-	button.title = tr(&"BASE_DOOR_NAME").to_upper()
-	button.def_id = DOOR_ID
-	button.cells = "1×1"
-	button.set_help(tr(&"BASE_DOOR_SUMMARY"))
-	button.set_pressed_no_signal(_picked == DOOR_ID)
-	button.pressed.connect(room_picked.emit.bind(DOOR_ID))
-	button.mouse_entered.connect(show_message.bind(tr(&"BASE_DOOR_SUMMARY")))
-	button.focus_entered.connect(show_message.bind(tr(&"BASE_DOOR_SUMMARY")))
+	button.text = name_key
+	button.title = tr(name_key).to_upper()
+	button.def_id = id
+	button.cells = size
+	button.set_help(tr(summary))
+	button.set_pressed_no_signal(_picked == id)
+	button.pressed.connect(room_picked.emit.bind(id))
+	button.mouse_entered.connect(show_message.bind(tr(summary)))
+	button.focus_entered.connect(show_message.bind(tr(summary)))
 	button.gui_input.connect(_on_button_input)
 	_rooms.add_child(button)
-	_buttons[DOOR_ID] = button
+	_buttons[id] = button
 
 
 ## The line under the hint for [param def_id]: its "now" line, or "Unlock: <project>" while

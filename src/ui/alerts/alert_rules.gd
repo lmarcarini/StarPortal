@@ -47,6 +47,12 @@ static func _base_alerts(state: GameState) -> Array[AlertEntry]:
 		found.append(red)
 	if _lab_idle(state):
 		found.append(AlertEntry.create(&"lab_idle", AlertEntry.WARN, ViewSwitcher.RESEARCH, now))
+	var shut_in: Array[RoomState] = RoomDoors.rooms_without_way_in(state.base)
+	if not shut_in.is_empty():
+		var lost := AlertEntry.create(&"no_way_in", AlertEntry.WARN, ViewSwitcher.BASE, now)
+		lost.target = shut_in[0].id
+		lost.args = {"count": shut_in.size()}
+		found.append(lost)
 	return found
 
 

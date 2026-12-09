@@ -81,6 +81,7 @@ static func join_shaft(base: BaseState, rooms: Array[RoomState]) -> void:
 ## a paid segment site, or is refused when funds are short.
 static func extend(state: GameState, level: int) -> void:
 	var seen: Array[Vector2i] = []
+	var before: int = state.base.rooms.size()
 	for room: RoomState in state.base.rooms.duplicate():
 		if room.def_id != StartingBase.LIFT_DEF or room.is_demolishing():
 			continue
@@ -94,6 +95,8 @@ static func extend(state: GameState, level: int) -> void:
 			copy.build_ticks_left = building.build_ticks_left
 			continue
 		_start_segment(state, level, room.origin)
+	var added: Array[RoomState] = state.base.rooms.slice(before)
+	RoomDoors.post_assigned(state, RoomDoors.assign_placed(state.base, state.room_defs, added))
 
 
 ## Starts a paid lift segment at [param origin] on [param level], or posts the refusal.

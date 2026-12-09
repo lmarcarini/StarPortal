@@ -76,6 +76,7 @@ func apply(state: GameState) -> void:
 		for room: RoomState in rooms:
 			state.base.remove_room(room.id)
 		state.budget.credit(refund)
+		RoomDoors.drop_dead(state)
 	state.events.post(&"budget_changed", [state.budget.funds_k])
 
 

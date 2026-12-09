@@ -12,6 +12,8 @@ signal action_held(command: Command)
 
 ## The INSTALLATIONS section (M4c-19).
 var install_list := InstallList.new()
+## The DOORS section (M16-03).
+var door_list := RoomDoorList.new()
 
 var _heading: Label = _add_label(16)
 var _name: Label = _add_label(22)
@@ -27,6 +29,8 @@ var _command: Command = null
 
 
 func _ready() -> void:
+	add_child(door_list)
+	move_child(door_list, _action.get_index() - 1)
 	add_child(install_list)
 	move_child(install_list, _action.get_index() - 1)
 
@@ -34,6 +38,7 @@ func _ready() -> void:
 ## Shows nothing selected.
 func show_nothing() -> void:
 	install_list.show_room(null)
+	door_list.show_room(null)
 	_set_lines([tr(&"BASE_PANEL_SELECTED"), "", "", "", "", "", tr(&"BASE_PANEL_NONE"), ""])
 
 
@@ -55,6 +60,7 @@ func show_room(
 		]
 	)
 	install_list.show_room(room)
+	door_list.show_room(room)
 
 
 ## Returns the panel's lines, top to bottom, as shown.
