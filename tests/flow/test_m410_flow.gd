@@ -1,8 +1,8 @@
 ## The M4.10 frame end to end on the real content, from the "Gate station" scenario in the
 ## full shell: from the Base, a candidate on the wire and REVIEW; a lab idle card starts a
-## project; the phone call card ANSWERs and the briefing's request is accepted inside the
-## conversation; the gate monitor lights during a dial from another station; the station keys
-## reach every old screen.
+## project; the phone call card ANSWERs and the liaison's briefing is read;
+## the gate monitor lights during a dial from another station; the station keys reach every
+## old screen.
 ## Bible: docs/content/interface-rethink.md sections 3, 5 and 6
 extends GdUnitTestSuite
 
@@ -56,7 +56,7 @@ func _press(kind: StringName, key_id: StringName) -> void:
 func test_the_frame_end_to_end() -> void:
 	await _hire_from_the_base()
 	await _start_research_from_the_wire()
-	await _answer_and_accept_in_the_conversation()
+	await _answer_the_briefing()
 	await _monitor_lights_during_a_dial()
 	await _station_keys_reach_every_screen()
 
@@ -98,23 +98,18 @@ func _start_research_from_the_wire() -> void:
 	await _runner.simulate_frames(1)
 
 
-## The phone card's ANSWER starts the briefing; ACCEPT at its offer step takes the request.
-func _answer_and_accept_in_the_conversation() -> void:
+## The phone card's ANSWER starts the liaison's briefing, which has no offer any more
+## (M14-02); it is read to the end and the checklist card is on the wire.
+func _answer_the_briefing() -> void:
 	await _press(&"phone_call", &"answer")
 	var state: GameState = _sim().state
 	assert_object(state.conversations.active).is_not_null()
 	for guard: int in 20:
-		var node: ConversationNodeDef = ConversationRules.current_node(state)
-		if node != null and node.is_offer():
+		if state.conversations.active == null:
 			break
 		_sim().submit(AdvanceConversationCommand.new())
-	assert_bool(ConversationRules.current_node(state).is_offer()).is_true()
-	assert_bool(_shell.get_dialogue_screen().terms.visible).is_true()
-	_sim().submit(ChooseOptionCommand.new(OfferStep.Answer.ACCEPT))
-	var record: RequestRecord = RequestRules.open_instance(state, &"request_survey_hearth")
-	assert_int(record.state).is_equal(RequestRecord.RequestState.ACTIVE)
-	while state.conversations.active != null:
-		_sim().submit(AdvanceConversationCommand.new())
+	assert_object(state.conversations.active).is_null()
+	assert_bool(OpeningChecklist.is_issued(state)).is_true()
 	await _runner.simulate_frames(1)
 
 

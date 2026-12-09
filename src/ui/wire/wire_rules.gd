@@ -35,6 +35,7 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"team_returned": &"team",
 	&"alignment_changed": &"hail",
 	&"world_reported": &"funds",
+	&"opening_checklist": &"base",
 }
 ## Charge below this share of the capacity is low.
 const LOW_CHARGE: float = 0.1
@@ -85,6 +86,8 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 		var low: WireCardData = _condition(&"charge_low", state, AlertEntry.WARN)
 		low.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
 		found.append(low)
+	if OpeningChecklist.is_open(state):
+		found.append(checklist(state))
 	found.append_array(_returns(state))
 	found.append_array(alignment_moves(state))
 	found.append_array(world_reports(state))
@@ -92,6 +95,16 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 	if fresh != null:
 		found.append(fresh)
 	return found
+
+
+## The opening checklist card (M14-02): "Ring running · 1 of 3", its hover text the three
+## lines with a tick on each that holds; its key opens the Base. A condition card: it goes
+## when the last line is done.
+static func checklist(state: GameState) -> WireCardData:
+	var card: WireCardData = _condition(&"opening_checklist", state, AlertEntry.INFO)
+	card.detail = OpeningChecklist.text(state)
+	card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
+	return card
 
 
 ## The NEW RESEARCH card while visible projects wait unopened: its line names the discipline

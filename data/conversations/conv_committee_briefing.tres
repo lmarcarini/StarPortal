@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://src/content/conversation_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="2"]
-[ext_resource type="Script" path="res://src/content/story/effects/add_address_effect.gd" id="3"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
@@ -11,20 +10,11 @@ speaker = &"speaker_liaison"
 text_key = &"CONV_BRIEFING_1"
 next = &"l2"
 
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("3")
-world = &"world_hearth"
-
-[sub_resource type="Resource" id="r3"]
-script = ExtResource("3")
-world = &"world_tollgate"
-
 [sub_resource type="Resource" id="r4"]
 script = ExtResource("2")
 id = &"l2"
 speaker = &"speaker_liaison"
 text_key = &"CONV_BRIEFING_2"
-effects = Array[Resource]([SubResource("r2"), SubResource("r3")])
 next = &"l3"
 
 [sub_resource type="Resource" id="r6"]
@@ -32,19 +22,12 @@ script = ExtResource("2")
 id = &"l3"
 speaker = &"speaker_liaison"
 text_key = &"CONV_BRIEFING_3"
-next = &"offer"
+next = &"end"
 
 [sub_resource type="Resource" id="r7"]
 script = ExtResource("2")
 id = &"end"
 kind = 2
-
-[sub_resource type="Resource" id="offer0"]
-script = ExtResource("2")
-id = &"offer"
-kind = 1
-offer_request = &"request_survey_hearth"
-next = &"end"
 
 [resource]
 script = ExtResource("1")
@@ -52,6 +35,6 @@ faction = &"faction_committee"
 channels = Array[StringName]([&"phone"])
 priority = 10
 start = &"l1"
-nodes = Array[Resource]([SubResource("r1"), SubResource("r4"), SubResource("r6"), SubResource("r7"), SubResource("offer0")])
+nodes = Array[Resource]([SubResource("r1"), SubResource("r4"), SubResource("r6"), SubResource("r7")])
 id = &"conv_committee_briefing"
 once = true

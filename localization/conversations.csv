@@ -11,9 +11,9 @@ SPEAKER_TITLE_LIAISON,"Committee liaison, secure line","Elo de ligação do Comi
 SPEAKER_TITLE_KINDRED_ELDER,Speaker for the Kindred,Porta-voz dos Kindred
 SPEAKER_TITLE_OSSAR,Warden of TOLLGATE,Guardião de TOLLGATE
 SPEAKER_TITLE_PLAYER,Site CAIRN command,Comando do Sítio CAIRN
-CONV_BRIEFING_1,"Director, the Committee has two addresses for you.","[EN] Director, the Committee has two addresses for you."
-CONV_BRIEFING_2,Both worlds show signs of people. Filing them in your Address Book now.,[EN] Both worlds show signs of people. Filing them in your Address Book now.
-CONV_BRIEFING_3,We want a survey of HEARTH within ten days.,[EN] We want a survey of HEARTH within ten days.
+CONV_BRIEFING_1,"Director, this is the Committee liaison. Welcome to Site CAIRN. The Ring is yours, and it is cold.","Diretor, aqui é o elo de ligação do Comitê. Bem-vindo ao Sítio CAIRN. O Anel é seu, e está frio."
+CONV_BRIEFING_2,"Your first job is to get the Ring running: switch the Power Plant on, build a Capacitor Bank, and put someone in the Control Room.","Sua primeira tarefa é pôr o Anel para funcionar: ligue a Usina, construa um Banco de Capacitores e coloque alguém na Sala de Controle."
+CONV_BRIEFING_3,"There are candidates waiting to be hired. I will check the list on the wire, and call again when it is done.","Há candidatos esperando para serem contratados. Vou acompanhar a lista no painel de avisos e ligo de novo quando estiver pronta."
 CONV_CHECKIN_1,"Good work on HEARTH, Director. The Committee noticed.","[EN] Good work on HEARTH, Director. The Committee noticed."
 CONV_KINDRED_FIRST_1,"Travellers through the ring. We are the Kindred. Why do you come?","[EN] Travellers through the ring. We are the Kindred. Why do you come?"
 CONV_KINDRED_FIRST_PEACE,We come in peace and want to learn.,[EN] We come in peace and want to learn.

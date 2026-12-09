@@ -202,6 +202,8 @@ func _signature_of(state: GameState) -> String:
 	var parts: PackedStringArray = []
 	for data: WireCardData in _cards.slice(0, VISIBLE):
 		parts.append(data.key())
+		if data.kind == &"opening_checklist":
+			parts.append(data.detail)
 		for action: WireAction in data.actions:
 			parts.append("%s:%s" % [action.id, action.refusal(state)])
 	parts.append(str(_cards.size()))
@@ -226,6 +228,7 @@ static func _signals() -> Array[StringName]:
 		&"candidates_changed",
 		&"staff_changed",
 		&"power_allocation_changed",
+		&"room_built",
 		&"budget_changed",
 		&"game_loaded",
 	]

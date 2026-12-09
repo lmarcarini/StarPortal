@@ -222,3 +222,8 @@ TEAM_STARS_LEVEL_UNCLEAR,?,?
 TEAM_STARS_HELP_KNOWN,Known threat here: {level} ({knowledge}).,Ameaça conhecida aqui: {level} ({knowledge}).
 TEAM_STARS_HELP_UNKNOWN,Threat here unknown.,Ameaça aqui desconhecida.
 TEAM_STARS_HELP_LAMP,The team needs a star more than the known threat to be at even odds.,A equipe precisa de uma estrela a mais que a ameaça conhecida para ter chances iguais.
+WIRE_OPENING_CHECKLIST,RING CHECKLIST,LISTA DO ANEL
+WIRE_LINE_CHECKLIST,Ring running · {n} of {total},Anel em operação · {n} de {total}
+CHECKLIST_PLANT,Switch the Power Plant on,Ligar a Usina de energia
+CHECKLIST_BANK,Build a Capacitor Bank,Construir um Banco de Capacitores
+CHECKLIST_STAFF,Staff the Control Room,Designar alguém para a Sala de Controle
