@@ -39,7 +39,7 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
 	var backups: int = FieldCheck.backups(members, def.role, roller)
 	var hardness: int = difficulty(plan, def, facts)
-	var percent: int = FieldCheck.chance(skill, hardness, backups)
+	var percent: int = FieldCheck.for_trip(plan, FieldCheck.chance(skill, hardness, backups))
 	var outcome: String = FINDING
 	if not FieldCheck.succeeds(rng.randi_range(0, 99), percent):
 		var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)

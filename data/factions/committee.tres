@@ -8,5 +8,5 @@ kind = &"earth"
 name_key = &"FACTION_COMMITTEE"
 accent = Color(0.85, 0.75, 0.45, 1)
 uses_confidence = true
-contacts = Array[StringName]([&"conv_committee_briefing", &"conv_committee_excavation", &"conv_committee_checkin"])
+contacts = Array[StringName]([&"conv_committee_briefing", &"conv_committee_excavation", &"conv_committee_reports", &"conv_committee_checkin"])
 id = &"faction_committee"

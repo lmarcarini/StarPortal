@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/conditions/flag_is_condition.gd" id="3"]
+[ext_resource type="Script" path="res://src/content/story/conditions/flag_is_condition.gd" id="4"]
+[ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("3")
+flag = &"first_trip_done"
+value = true
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("4")
+flag = &"reports_call_made"
+value = false
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("5")
+flag = &"reports_call_made"
+value = true
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+id = &"l1"
+speaker = &"speaker_liaison"
+text_key = &"CONV_REPORTS_1"
+next = &"l2"
+effects = Array[Resource]([SubResource("e1")])
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+id = &"l2"
+speaker = &"speaker_liaison"
+text_key = &"CONV_REPORTS_2"
+next = &"l3"
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("2")
+id = &"l3"
+speaker = &"speaker_liaison"
+text_key = &"CONV_REPORTS_3"
+next = &"end"
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("2")
+id = &"end"
+kind = 2
+
+[resource]
+script = ExtResource("1")
+faction = &"faction_committee"
+channels = Array[StringName]([&"phone"])
+conditions = Array[Resource]([SubResource("c1"), SubResource("c2")])
+priority = 20
+start = &"l1"
+nodes = Array[Resource]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4")])
+id = &"conv_committee_reports"
+once = true

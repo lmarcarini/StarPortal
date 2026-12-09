@@ -19,6 +19,8 @@ const BACKUP_PERCENT: int = 5
 ## Bounds of the chance, in percent.
 const MIN_PERCENT: int = 10
 const MAX_PERCENT: int = 95
+## Chance of every check on the scripted first trip (M14-04): the roll (0 to 99) always passes.
+const SCRIPTED_PERCENT: int = 100
 
 
 ## The success chance in percent at [param skill] against [param difficulty], with
@@ -27,6 +29,12 @@ static func chance(skill: int, difficulty: int, backups: int = 0) -> int:
 	var percent: int = BASE_PERCENT + STEP_PERCENT * (skill - difficulty)
 	percent += BACKUP_PERCENT * maxi(0, backups)
 	return clampi(percent, MIN_PERCENT, MAX_PERCENT)
+
+
+## [param percent] as it stands on [param plan]'s trip: forced to 100 on the scripted first
+## trip (M14-04), which cannot fail.
+static func for_trip(plan: ExpeditionState, percent: int) -> int:
+	return SCRIPTED_PERCENT if plan.scripted else percent
 
 
 ## [param def]'s difficulty on a world of [param facts]: its base plus the world's real level in

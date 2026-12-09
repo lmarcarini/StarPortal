@@ -86,6 +86,9 @@ var coming_home: bool = false
 var long_stay: bool = false
 ## The kits the team carries (KitDef ids, developed ones), each at most once; empty while IDLE.
 var loadout: Array[StringName] = []
+## The scripted first trip to SILL (M14-04, ScriptedTrip): every check succeeds and the far log
+## is copied whatever the purpose. Optional when loading.
+var scripted: bool = false
 
 
 ## Field days of the purpose (twice as many on a long stay).
@@ -154,6 +157,7 @@ func clear() -> void:
 	leader_id = &""
 	members.clear()
 	loadout.clear()
+	scripted = false
 	departed_tick = -1
 	day_results.clear()
 	recalled = false
@@ -194,6 +198,7 @@ func to_dict() -> Dictionary:
 		"calling": calling,
 		"overdue": overdue,
 		"coming_home": coming_home,
+		"scripted": scripted,
 	}
 
 
@@ -230,6 +235,7 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 	expedition.calling = data.get("calling", false) == true
 	expedition.overdue = data.get("overdue", false) == true
 	expedition.coming_home = data.get("coming_home", false) == true
+	expedition.scripted = data.get("scripted", false) == true
 	expedition.signal_tick = type_convert(data.get("signal_tick", -1), TYPE_INT)
 	return expedition
 

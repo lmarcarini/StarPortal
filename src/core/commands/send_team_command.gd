@@ -57,6 +57,7 @@ func apply(state: GameState) -> void:
 	var purpose: ExpeditionState.Purpose = PurposeRules.of_pick(state, pick)
 	plan.depart(pick, state.gate.connected_world_id, purpose, state.clock.tick)
 	plan.number = state.expeditions.take_number()
+	plan.scripted = ScriptedTrip.applies(state, plan.world_id)
 	TeamContactRules.hear(state)
 	TripPages.open(state, plan)
 	state.events.post(
