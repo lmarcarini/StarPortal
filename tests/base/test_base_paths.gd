@@ -21,6 +21,7 @@ func _base(rooms: Array) -> BaseState:
 		var origin: Vector2i = entry[2]
 		var room: RoomState = base.add_room(def_id, level, origin)
 		room.build_ticks_left = 0
+	RoomDoors.assign_placed(base, _defs, base.rooms)
 	return base
 
 
@@ -38,6 +39,7 @@ func test_two_rooms_side_by_side_connect_only_through_the_corridor() -> void:
 	assert_int(BasePaths.find(base, from, to, _defs).size()).is_equal(0)
 	for x: int in range(0, lab.x + quarters.x):
 		base.add_room(&"room_corridor", 1, Vector2i(x, row)).build_ticks_left = 0
+	RoomDoors.assign_placed(base, _defs, base.rooms)
 	var path: PackedVector3Array = BasePaths.find(base, from, to, _defs)
 	assert_int(path.size()).is_greater(0)
 	var used_corridor: bool = false

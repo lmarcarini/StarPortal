@@ -125,14 +125,17 @@ func apply(state: GameState) -> void:
 	var cost_k: int = cost_of(state)
 	state.budget.spend(cost_k)
 	var site_id: StringName = &""
+	var added: Array[RoomState] = []
 	for planned: RoomState in _planned(state.base):
 		var room: RoomState = state.base.add_room(def_id, planned.level, origin)
+		added.append(room)
 		room.rotated = rotated
 		room.build_ticks_left = maxi(1, ticks)
 		room.paid_k = cost_k if site_id.is_empty() else 0
 		if site_id.is_empty():
 			site_id = room.id
 		room.site = site_id if def_id in MULTI_LEVEL_DEFS else &""
+	RoomDoors.post_assigned(state, RoomDoors.assign_placed(state.base, state.room_defs, added))
 	state.events.post(&"room_build_started", [site_id])
 	state.events.post(&"budget_changed", [state.budget.funds_k])
 

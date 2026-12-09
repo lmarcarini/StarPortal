@@ -5,7 +5,10 @@ extends RefCounted
 ## a step between two rooms needs one of them to be a corridor, lift or stairs (doors open
 ## onto those), so paths never cross a wall between two rooms. Lifts and stairs join the same
 ## cell on the levels above and below. A sealed blast door's cell cannot be entered unless
-## doors are ignored. Neighbours are tried in a fixed order, so results are deterministic.
+## doors are ignored. A step between a (non-hall) room cell and a hall cell is allowed only
+## through a RoomDoorState on that edge (M16-02); a sealed BLAST room door blocks it, unless
+## doors are ignored (the edge then still needs the door: ignoring doors ignores seals only).
+## Neighbours are tried in a fixed order, so results are deterministic.
 ## Points are Vector3(cell x + 0.5, cell y + 0.5, level): cell centres, with the level.
 ## Bible: docs/content/m4c-incursions.md sections 3 and 4,
 ## docs/content/interface-pass.md section 5 (Staff walk)
@@ -15,7 +18,7 @@ const HALLS: Array[StringName] = [&"room_corridor", &"room_lift", &"room_stairs"
 const SHAFTS: Array[StringName] = [&"room_lift", &"room_stairs"]
 ## No door, as returned by first_sealed_door().
 const NO_DOOR: Vector3i = Vector3i(-1, -1, -1)
-const _STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
+const _STEPS: Array[Vector2i] = RoomDoorState.STEPS
 
 # Occupancy cache: rebuilt when the base, its room count or RoomState.revision changes.
 static var _cached_base_id: int = 0
@@ -89,6 +92,7 @@ static func _search(
 	base: BaseState, from: Vector3i, to: Vector3i, defs: Dictionary, ignore_doors: bool
 ) -> Array[Vector3i]:
 	var cells: Dictionary[Vector3i, RoomState] = occupancy(base, defs)
+	var gates: Dictionary[Vector4i, bool] = room_door_edges(base, defs)
 	var blocked: Dictionary[Vector3i, bool] = {}
 	if not ignore_doors:
 		blocked = sealed_cells(base)
@@ -102,23 +106,42 @@ static func _search(
 		head += 1
 		if cell == to:
 			return _trace(came, from, to)
-		for next: Vector3i in _neighbours(cells, cell):
+		for next: Vector3i in _neighbours(cells, cell, gates, ignore_doors):
 			if not came.has(next) and not blocked.has(next):
 				came[next] = cell
 				frontier.append(next)
 	return []
 
 
-static func _neighbours(cells: Dictionary[Vector3i, RoomState], cell: Vector3i) -> Array[Vector3i]:
+## The room doors of [param base] as Vector4i(room cell x, y, level, side) -> true when the
+## door blocks (a sealed, built BLAST door). Not cached: doors change without a room revision.
+static func room_door_edges(base: BaseState, _defs: Dictionary) -> Dictionary[Vector4i, bool]:
+	var edges: Dictionary[Vector4i, bool] = {}
+	for room: RoomState in base.rooms:
+		for door: RoomDoorState in room.doors:
+			edges[Vector4i(door.cell.x, door.cell.y, room.level, door.side)] = door.blocks()
+	return edges
+
+
+static func _neighbours(
+	cells: Dictionary[Vector3i, RoomState],
+	cell: Vector3i,
+	gates: Dictionary[Vector4i, bool],
+	ignore_doors: bool
+) -> Array[Vector3i]:
 	var found: Array[Vector3i] = []
 	var room: RoomState = cells[cell]
-	for step: Vector2i in _STEPS:
+	for side: int in _STEPS.size():
+		var step: Vector2i = _STEPS[side]
 		var next := Vector3i(cell.x + step.x, cell.y + step.y, cell.z)
 		var other: RoomState = cells.get(next)
 		if other == null:
 			continue
-		if other == room or HALLS.has(room.def_id) or HALLS.has(other.def_id):
+		if other == room or (HALLS.has(room.def_id) and HALLS.has(other.def_id)):
 			found.append(next)
+		elif HALLS.has(room.def_id) or HALLS.has(other.def_id):
+			if _door_open(gates, cell, side, room, ignore_doors):
+				found.append(next)
 	if SHAFTS.has(room.def_id):
 		for dz: int in [-1, 1]:
 			var next := Vector3i(cell.x, cell.y, cell.z + dz)
@@ -126,6 +149,26 @@ static func _neighbours(cells: Dictionary[Vector3i, RoomState], cell: Vector3i) 
 			if other != null and SHAFTS.has(other.def_id):
 				found.append(next)
 	return found
+
+
+## True when the step from [param cell] by [param side] between a room and a hall goes through
+## a door that lets it pass; [param room] is the room on [param cell].
+static func _door_open(
+	gates: Dictionary[Vector4i, bool],
+	cell: Vector3i,
+	side: int,
+	room: RoomState,
+	ignore_doors: bool
+) -> bool:
+	var key := Vector4i(cell.x, cell.y, cell.z, side)
+	if HALLS.has(room.def_id):
+		# From the hall into the room: the door is on the room cell, looking back.
+		var back: int = side ^ 1
+		var step: Vector2i = _STEPS[side]
+		key = Vector4i(cell.x + step.x, cell.y + step.y, cell.z, back)
+	if not gates.has(key):
+		return false
+	return ignore_doors or not gates[key]
 
 
 static func _trace(

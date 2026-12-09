@@ -51,4 +51,6 @@ static func build(balance: BalanceConfig) -> BaseState:
 		room.powered_on = def_id != PLANT_DEF
 	for column: int in base.grid_size.x:
 		base.add_room(CORRIDOR_DEF, START_LEVEL, Vector2i(column, SPINE_ROW))
+	for room: RoomState in base.rooms:
+		room.doors_pending = true  # GameSetup.build() gives them doors (RoomDoors.settle_loaded).
 	return base
