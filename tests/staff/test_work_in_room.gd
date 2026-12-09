@@ -5,6 +5,9 @@
 ## Bible: docs/content/base-3d.md section 6
 extends GdUnitTestSuite
 
+## Noon: by day nobody rests (M16-06 shifts), so walkers head for their room.
+const NOON: int = 12 * 60
+
 var _state: GameState
 var _lab: RoomState
 var _walk: WalkSystem
@@ -14,6 +17,7 @@ func before_test() -> void:
 	_state = ConstructionFixture.grown()
 	_lab = _state.base.add_room(&"room_research_lab", 3, Vector2i(20, 16))
 	_walk = WalkSystem.new()
+	_state.clock.tick = NOON
 
 
 func _scientist() -> PersonState:
@@ -51,6 +55,7 @@ func test_a_scientist_walking_from_another_level_works_only_on_arrival() -> void
 	person.place(WalkRules.first_cell(_state, quarters))
 	_walk.tick(_state)
 	for index: int in 200:
+		_state.clock.tick += 1
 		_walk.tick(_state)
 		if StaffRules.is_present(_state, person, _lab):
 			break

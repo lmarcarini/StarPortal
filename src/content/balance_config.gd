@@ -61,6 +61,12 @@ const BALANCE_ID: StringName = &"balance"
 ## Squads (M4c): cells walked per tick, and ticks to change level in a lift or stairs.
 @export var squad_cells_per_tick: int = 2
 @export var squad_level_ticks: int = 1
+## Breaks (M16-06): chance a worker at work takes a break in each hour of the day (owner
+## decision 2026-12-09: about one every two days over 16 working hours), and a break's stay in
+## ticks, low and high.
+@export var break_chance_per_hour: float = 0.03
+@export var break_min_ticks: int = 10
+@export var break_max_ticks: int = 30
 ## Combat (M4c): a soldier's health; the seeded roll on each side's damage; the share the
 ## side defending a room (there first) does not take; walking cells within which squads and
 ## intruders in corridors fight.
