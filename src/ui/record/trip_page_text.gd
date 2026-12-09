@@ -54,6 +54,8 @@ static func team(page: TripPage) -> String:
 ## A field day [param entry]: the event with its check's outcome, or a quiet day.
 static func day(entry: Dictionary) -> String:
 	var outcome: String = str(entry.get("outcome", ""))
+	if outcome == TripPages.TURNED_BACK:
+		return _tr(&"RECORD_TRIP_TURNED_BACK")
 	if outcome == TripPages.QUIET or str(entry.get("event_id", "")).is_empty():
 		return _tr(&"RECORD_TRIP_QUIET")
 	var line: String = ExpeditionLogText.field_event_line(

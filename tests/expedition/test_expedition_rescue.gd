@@ -99,6 +99,8 @@ func test_deceased_leave_with_confidence_and_a_log_line_each() -> void:
 
 func test_nobody_surviving_is_no_answer_and_a_lost_team() -> void:
 	var team: Array[StringName] = _team()
+	# A cold world: survival is harsher than in the fixture's mild air.
+	_state.galaxy.get_world(Fixture.WORLD_ID).authored_facts.temperature_c = -40
 	_state.random.stream(ExpeditionSystem.ID).seed = RescueFixture.seed_for(_state, 0, 4)
 	RescueFixture.signal_team(_simulation)
 	Fixture.advance(_simulation, ExpeditionRescue.SIGNAL_TICKS + 1)

@@ -2,7 +2,8 @@ class_name ExpeditionPlanDraft
 extends RefCounted
 ## The team the player is putting together on the mission sheet (M9,
 ## docs/content/m9-expeditions-first.md section 3): the world, up to four people of any roles
-## (the first is the leader, whose role sets the purpose) and a Salvage target. It starts empty
+## (the first is the leader, whose role sets the purpose), a Salvage target and the kits. It
+## starts empty
 ## and is UI state only; the reason it cannot go is read from the game state through
 ## ExpeditionRules, and [method to_pick] gives SendTeamCommand or OrderMissionCommand its team.
 ## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
@@ -15,6 +16,8 @@ var people: Array[StringName] = []
 var target_id: StringName = &""
 ## Twice the field days (Field camp).
 var long_stay: bool = false
+## The kits chosen (M13-02), in the order chosen.
+var loadout: Array[StringName] = []
 
 
 ## An empty draft for [param world].
@@ -70,10 +73,21 @@ func choose_target(target: StringName) -> void:
 	target_id = target
 
 
+## Takes [param kit_id] into the loadout, or out when chosen. Does nothing with [param limit] kits
+## chosen already.
+func toggle_kit(kit_id: StringName, limit: int) -> void:
+	if kit_id in loadout:
+		loadout.erase(kit_id)
+	elif loadout.size() < limit:
+		loadout.append(kit_id)
+
+
 ## The team to send.
 func to_pick() -> TeamPick:
 	var others: Array[StringName] = people.slice(1)
-	return TeamPick.create(leader_id(), others, target_id, long_stay)
+	var pick: TeamPick = TeamPick.create(leader_id(), others, target_id, long_stay)
+	pick.loadout = loadout.duplicate()
+	return pick
 
 
 ## Why the team cannot be picked as it is in [param state], or &"" (the people only).
@@ -81,4 +95,6 @@ func error(state: GameState) -> StringName:
 	var error_code: StringName = ExpeditionRules.team_error(state, to_pick())
 	if error_code.is_empty():
 		error_code = ExpeditionRules.target_error(state, world_id, to_pick())
+	if error_code.is_empty():
+		error_code = LoadoutRules.beyond_error(state, world_id)
 	return error_code

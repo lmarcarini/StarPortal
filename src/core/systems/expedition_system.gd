@@ -13,7 +13,8 @@ extends SimSystem
 ## in trouble: it calls the base (ExpeditionRescue.miss) and the rescue window runs until it is home
 ## or lost. On return the team brings back what ExpeditionReturns gives (nothing when recalled
 ## before its last day) and goes back to the rooms it kept; its trip page closes (TripPages) and
-## the plan clears. Events: team_sent
+## the plan clears. A team met by an Extreme condition its kits do not cover turns back in the tick
+## after it departs (ExpeditionFieldDay.turn_back; M13-02). Events: team_sent
 ## (SendTeamCommand) and team_returned(world id, purpose, success, team names),
 ## prologue_completed(world id) once at the first return (section 1), and ExpeditionRescue's.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
@@ -54,6 +55,9 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 	if plan.mode == ExpeditionState.Mode.AWAY and plan.coming_home:
 		_return(state, state.random.stream(ID))
 		return
+	if _turned_back(state, plan):
+		_return(state, state.random.stream(ID))
+		return
 	if plan.mode != ExpeditionState.Mode.AWAY or state.clock.tick < plan.next_day_end_tick():
 		return
 	if state.gate.mode == GateState.RingMode.LOCKED or state.gate.has_incoming():
@@ -65,6 +69,16 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 		ExpeditionRescue.miss(state)
 	elif plan.day_results.size() >= plan.days() or plan.recalled:
 		_return(state, rng)
+
+
+## True when the team just through the Ring met an Extreme condition its kits do not cover and
+## turns back at once (ExpeditionFieldDay.turn_back; checked in the tick after it departs).
+func _turned_back(state: GameState, plan: ExpeditionState) -> bool:
+	if plan.mode != ExpeditionState.Mode.AWAY or not plan.day_results.is_empty():
+		return false
+	if state.clock.tick - plan.departed_tick > 1:
+		return false
+	return ExpeditionFieldDay.turn_back(state)
 
 
 func _return(state: GameState, rng: RandomNumberGenerator) -> void:

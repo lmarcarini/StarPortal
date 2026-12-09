@@ -227,3 +227,17 @@ WIRE_LINE_CHECKLIST,Ring running · {n} of {total},Anel em operação · {n} de 
 CHECKLIST_PLANT,Switch the Power Plant on,Ligar a Usina de energia
 CHECKLIST_BANK,Build a Capacitor Bank,Construir um Banco de Capacitores
 CHECKLIST_STAFF,Staff the Control Room,Designar alguém para a Sala de Controle
+LOADOUT_TITLE,LOADOUT,EQUIPAMENTO
+LOADOUT_COLD,Cold,Frio
+LOADOUT_HEAT,Heat,Calor
+LOADOUT_AIR,Air,Ar
+LOADOUT_RADIATION,Radiation,Radiação
+LOADOUT_TERRAIN,Ring site,Local do Anel
+LOADOUT_BIOHAZARD,Biohazard,Risco biológico
+LOADOUT_BAND_NORMAL,Normal,Normal
+LOADOUT_BAND_HARSH,Harsh,Severo
+LOADOUT_BAND_EXTREME,Extreme,Extremo
+LOADOUT_BAND_BEYOND,Beyond,Além
+LOADOUT_NEEDS,Needs {kit},Precisa de {kit}
+LOADOUT_BEYOND,Only the Drone can go,Só o Drone pode ir
+LOADOUT_WARN,{needs}. Without it the team steps through and comes straight home. Press GO again to send anyway.,{needs}. Sem isso a equipe atravessa e volta direto. Aperte GO de novo para enviar mesmo assim.

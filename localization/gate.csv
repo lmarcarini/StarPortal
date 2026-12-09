@@ -543,3 +543,7 @@ TARGET_MIRE_MARK,the carved mark on the black post,a marca entalhada no poste es
 TARGET_LANTERN_MARK,the carved mark in the lamp niche,a marca entalhada no nicho da lamparina
 TARGET_SHRINE_MARK,the carved mark on the plinth,a marca entalhada no pedestal
 TARGET_CARAVAN_MARK,the carved mark on the first road marker,a marca entalhada no primeiro marco da estrada
+EXPEDITION_ERR_TOO_MANY_KITS,The team carries too many kits.,A equipe leva equipamentos demais.
+EXPEDITION_ERR_KIT_NOT_DEVELOPED,That kit has not been developed.,Esse equipamento ainda não foi desenvolvido.
+EXPEDITION_ERR_DUPLICATE_KIT,A kit is taken once.,Cada equipamento é levado uma vez.
+EXPEDITION_ERR_BEYOND_ANY_TEAM,Conditions there are beyond any team. Only the Drone can go.,As condições lá estão além de qualquer equipe. Só o Drone pode ir.

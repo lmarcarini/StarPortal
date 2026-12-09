@@ -18,6 +18,7 @@ var _missed_world: StringName = &""
 
 func before_test() -> void:
 	_state = Fixture.state()
+	_state.galaxy.get_world(OTHER).authored_facts = ProbeFixture.mild_facts(OTHER)
 	_state.worlds.statuses[OTHER] = WorldsState.WorldStatus.PROBED
 	_simulation = Fixture.simulation(_state)
 	_missed_world = &""

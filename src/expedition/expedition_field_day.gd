@@ -13,7 +13,11 @@ extends RefCounted
 ## setback name (FieldEventDef.SETBACK_NAMES). Passed or failed, the event confirms its category
 ## in the world's report with the event's reason (WorldProgress.confirm_category), and the day
 ## goes on the trip's page (TripPages). Call only from SimSystem.tick().
-## Bible: docs/content/m3-beyond-the-ring.md section 4; location-record.md sections 3 and 4
+## The conditions of the world (M13-02, LoadoutRules): a Harsh one the team's kits do not cover
+## makes the checks of its category 1 harder; turn_back() sends a team home at once, unhurt, from a
+## world with an Extreme one it is not covered for, confirming the condition in the record.
+## Bible: docs/content/m3-beyond-the-ring.md section 4; location-record.md sections 3 and 4;
+## act1-locations.md section 3
 
 ## Event posted for each field event resolved.
 const EVENT: StringName = &"field_event_resolved"
@@ -60,7 +64,33 @@ static func difficulty(plan: ExpeditionState, def: FieldEventDef, facts: WorldFa
 	var survey: bool = plan.purpose == ExpeditionState.Purpose.SURVEY
 	if survey and def.role == StartingStaff.SOLDIER:
 		result -= SURVEY_EASE
-	return result
+	return result + LoadoutRules.harsh_penalty(facts, plan.loadout, def.category)
+
+
+## Turns the team of [param state] back when its world has an Extreme condition its kits do not
+## cover (LoadoutRules.turned_back_by): each such condition is confirmed in the record, the trip
+## page notes it, and the team is ordered home (a wasted day, nobody hurt). Returns true when it
+## did. Call only from SimSystem.tick().
+static func turn_back(state: GameState) -> bool:
+	var plan: ExpeditionState = state.expedition
+	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, plan.world_id)
+	if facts == null:
+		return false
+	var stopped: Array[KitDef.Condition] = LoadoutRules.turned_back_by(facts, plan.loadout)
+	for condition: KitDef.Condition in stopped:
+		var change := WorldProgress.FactChange.create(
+			plan.world_id,
+			ConditionRules.FACTS[condition],
+			WorldReport.Confidence.GOOD,
+			LoadoutRules.SOURCE
+		)
+		WorldProgress.raise_fact(state, change)
+	if stopped.is_empty():
+		return false
+	TripPages.add_day(state, plan, &"", TripPages.TURNED_BACK, "")
+	plan.day_results.append(ExpeditionState.DAY_WASTED)
+	plan.coming_home = true
+	return true
 
 
 ## [param setback] as it lands on a trip of [param purpose] with [param members]: a medic turns a

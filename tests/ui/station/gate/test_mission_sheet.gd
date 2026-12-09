@@ -224,3 +224,80 @@ func test_long_stay_needs_field_camp_and_training_adds_a_place() -> void:
 	assert_object(sheet.find_child("Face_4", true, false)).is_not_null()
 	sheet.go()
 	assert_int(state.expedition.days()).is_equal(4)
+
+
+func _cold_world() -> WorldFacts:
+	var facts: WorldFacts = _simulation.state.galaxy.get_world(Fixture.WORLD_ID).authored_facts
+	facts.temperature_coldest_c = -80
+	return facts
+
+
+func _know_cold() -> void:
+	var change := WorldProgress.FactChange.create(
+		Fixture.WORLD_ID,
+		WorldReport.Fact.TEMPERATURE_EXTREMES,
+		WorldReport.Confidence.GOOD,
+		&"test"
+	)
+	WorldProgress.raise_fact(_simulation.state, change)
+
+
+func test_loadout_slip_hides_with_no_kits_and_no_known_condition() -> void:
+	_cold_world()
+	_view.get_rail().press(&"team")
+	assert_bool(_view.get_mission_sheet().get_loadout().visible).is_false()
+
+
+func test_loadout_slip_lists_known_conditions_and_the_missing_kit() -> void:
+	_cold_world()
+	_know_cold()
+	_view.get_rail().press(&"team")
+	var slip: LoadoutPanel = _view.get_mission_sheet().get_loadout()
+	assert_bool(slip.visible).is_true()
+	assert_int(slip.get_lines().size()).is_equal(1)
+	assert_str(slip.needs_text(slip.get_lines()[0])).contains("Arctic habitat")
+
+
+func test_kit_keys_toggle_up_to_the_limit_and_cover_the_condition() -> void:
+	_cold_world()
+	_know_cold()
+	var state: GameState = _simulation.state
+	state.research.kits.append_array(
+		[ConditionRules.ARCTIC_HABITAT, ConditionRules.DESERT_GEAR, ConditionRules.REBREATHERS]
+	)
+	_view.get_rail().press(&"team")
+	var sheet: MissionSheet = _view.get_mission_sheet()
+	assert_int(sheet.get_loadout().get_kit_keys().size()).is_equal(3)
+	sheet.toggle_kit(ConditionRules.ARCTIC_HABITAT)
+	sheet.toggle_kit(ConditionRules.DESERT_GEAR)
+	sheet.toggle_kit(ConditionRules.REBREATHERS)
+	assert_array(sheet.get_draft().loadout).is_equal(
+		[ConditionRules.ARCTIC_HABITAT, ConditionRules.DESERT_GEAR]
+	)
+	assert_str(sheet.get_loadout().needs_text(sheet.get_loadout().get_lines()[0])).is_empty()
+	sheet.toggle_kit(ConditionRules.DESERT_GEAR)
+	assert_array(sheet.get_draft().loadout).is_equal([ConditionRules.ARCTIC_HABITAT])
+
+
+func test_go_warns_once_of_an_extreme_condition_then_sends() -> void:
+	_cold_world()
+	_know_cold()
+	_view.get_rail().press(&"team")
+	var sheet: MissionSheet = _view.get_mission_sheet()
+	sheet.pick(Fixture.person_of(_simulation.state, StartingStaff.SCIENTIST).id)
+	sheet.go()
+	assert_bool(sheet.visible).is_true()
+	assert_int(_simulation.state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
+	var warning: Label = sheet.get_loadout().find_child("Warning", true, false) as Label
+	assert_bool(warning.visible).is_true()
+	sheet.go()
+	assert_int(_simulation.state.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
+
+
+func test_go_does_not_warn_of_a_condition_the_record_does_not_show() -> void:
+	_cold_world()
+	_view.get_rail().press(&"team")
+	var sheet: MissionSheet = _view.get_mission_sheet()
+	sheet.pick(Fixture.person_of(_simulation.state, StartingStaff.SCIENTIST).id)
+	sheet.go()
+	assert_int(_simulation.state.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
