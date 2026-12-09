@@ -24,4 +24,5 @@ water = 4
 ring_site = 6
 anomaly = 1
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
+set_piece = &"threshold_deep"
 id = &"world_threshold"

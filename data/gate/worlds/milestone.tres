@@ -39,4 +39,5 @@ weather = 1
 gravity_percent = 90
 out_links = Array[StringName]([&"world_cistern", &"world_hollow", &"world_weir"])
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
+set_piece = &"milestone_pegs"
 id = &"world_milestone"

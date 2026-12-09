@@ -69,6 +69,8 @@ var rare_material: WorldDef.Amount = WorldDef.Amount.NONE
 var energy_potential: WorldDef.Amount = WorldDef.Amount.NONE
 ## Lore findings of an authored world, in order; procedural worlds have none.
 var lore: Array[WorldLoreDef] = []
+## Id of the hand-placed set piece of the Drone's picture; &"" for none (procedural worlds).
+var set_piece: StringName = &""
 
 
 ## Returns the facts of the authored world [param def].
@@ -139,3 +141,4 @@ static func _copy_record_facts(def: WorldDef, facts: WorldFacts) -> void:
 	facts.minerals = def.minerals
 	facts.rare_material = def.rare_material
 	facts.energy_potential = def.energy_potential
+	facts.set_piece = def.set_piece

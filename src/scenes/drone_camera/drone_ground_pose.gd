@@ -32,9 +32,16 @@ const _BLOCKERS: Array[StringName] = [
 	&"ice_arch",
 	&"dome",
 	&"ledge",
+	&"sill_slab",
+	&"shrine_figure",
+	&"lantern_platform",
+	&"stone_heap",
+	&"hedge",
 ]
 ## What a landmark close-up looks at, best first.
-const _LANDMARKS: Array[StringName] = [&"carved_slab", &"ruin_wall", &"ruin_column"]
+const _LANDMARKS: Array[StringName] = [
+	&"sill_slab", &"shrine_figure", &"carved_slab", &"ruin_wall", &"ruin_column"
+]
 
 
 ## The set of [param facts] with the camera of trip photo [param index].
@@ -58,9 +65,10 @@ static func aim_trip(spec: DroneSetSpec, index: int) -> void:
 	var target: Vector3 = ring_target(spec)
 	var eye: Vector3 = Vector3.ZERO
 	var limits: Vector2 = _turn_limits(spec)
+	var reach: float = _reach(spec)
 	for _try: int in TRIES:
 		var turn: float = rng.randf_range(limits.x, limits.y) * (1.0 if rng.randf() < 0.5 else -1.0)
-		eye = _eye(spec, spec.ring_position, base + turn, rng.randf_range(7.5, 12.0))
+		eye = _eye(spec, spec.ring_position, base + turn, rng.randf_range(7.5, 12.0) * reach)
 		if is_open(spec, eye, target, 3.0):
 			break
 	_place(spec, eye, target)
@@ -130,6 +138,12 @@ static func _turn_limits(spec: DroneSetSpec) -> Vector2:
 		if prop.kind == &"ice_arch":
 			return Vector2(0.2, 0.55)
 	return Vector2(MIN_TURN, MAX_TURN)
+
+
+## How far back a trip photo stands: the Ring on a high platform is seen over its edge from afar.
+static func _reach(spec: DroneSetSpec) -> float:
+	var lift: float = spec.ring_position.y
+	return 1.0 + lift / 6.0 if lift > 3.0 else 1.0
 
 
 static func _eye(spec: DroneSetSpec, centre: Vector3, angle: float, distance: float) -> Vector3:

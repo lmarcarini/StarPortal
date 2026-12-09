@@ -139,6 +139,9 @@ const MAX_OUT_LINKS: int = 3
 @export var rare_material: Amount = Amount.NONE
 ## Energy potential.
 @export var energy_potential: Amount = Amount.NONE
+## Id of the hand-placed set piece of the Drone's picture (DroneSetPieceLayer; e.g. &"sill_slab");
+## &"" for none.
+@export var set_piece: StringName = &""
 
 
 ## The controller faction and the artefacts of the targets, when set.
