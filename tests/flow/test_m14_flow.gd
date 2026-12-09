@@ -97,11 +97,10 @@ func _third_call_and_the_first_report() -> void:
 	assert_bool(_simulation.submit(ReportWorldCommand.create(SILL)).is_ok).is_false()
 
 
-## The plant may already run: the power system restarts a stopped plant when the base draws
-## more than its supply, which it does from the first tick. Switching on a running plant is
-## still a valid command.
+## The plant waits for the player (PlantHold.FLAG): it is still off here.
 func _switch_plant_on() -> void:
 	var plant: RoomState = _room(StartingBase.PLANT_DEF)
+	assert_bool(plant.powered_on).is_false()
 	assert_bool(_submit(SwitchRoomCommand.create(plant.id, true))).is_true()
 
 
