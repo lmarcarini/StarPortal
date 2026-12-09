@@ -72,9 +72,8 @@ demolishing and digging update the view at once.
 - **Kit:** the Quaternius MegaKit and Sci-Fi Essentials already in `art/3d/` (CC0). The
   MegaKit's pieces are 4 m modules (floors 4 × 4 m, walls about 5 m tall, double doors
   about 4.2 m wide).
-- **Scale:** one grid cell is 3 m, and the kit is drawn at 0.75 scale (walls 3.75 m,
-  doors 3.15 m wide). This is a starting value: card M16-08 compares 3 m and 4 m cells in
-  screenshots and the owner picks.
+- **Scale (owner decision 2026-12-09):** one grid cell is 3 m, and the kit is drawn at
+  0.75 scale (walls 3.75 m, doors 3.15 m wide).
 - **Tint:** the kit's clean sci-fi materials are tinted to the industrial palette the same
   way the Gate hall does (`gate_hall.gd`), with the hall's concrete and metal textures.
 - **Shell:** one floor tile per cell; a wall piece on every cell edge where a room meets
@@ -172,11 +171,12 @@ their own seeded random stream (`walk`).
   there. Lent soldiers have no bed and rest in their own room. With no Quarters, people
   rest where they are.
 - **Drifting:** a person at work rolls once an hour; with a small chance (starting value
-  8%) they go on a short break: a walk to another room or to a corridor cell where
+  3%) they go on a short break: a walk to another room or to a corridor cell where
   another person on a break is, a stay of 10 to 30 ticks, and back. Two people on a break
   in the same corridor cell are chatting. A room never loses its last worker to a break.
-- **Cost:** a break takes about half an hour of work roughly once a day; this is the small
-  price of a living base, and the numbers are in `balance_config` for the playtest.
+- **Cost (owner decision 2026-12-09):** about one break every two days per person (3% an
+  hour over 16 working hours), each about 20 minutes of work; the numbers are in
+  `balance_config` for the playtest.
 
 ## 8. Teams to and from the Gate
 
@@ -229,9 +229,8 @@ drawn open), lights that follow the day and night cycle.
 
 ## 12. Questions for the owner
 
-1. Cell size: 3 m with the kit at 0.75 scale (proposed), or 4 m with the kit at full size
-   (wider corridors, taller doors)? Card M16-08 shows both.
-2. Is the drift chance of about one break a day per person right for a start?
+None open. Settled on 2026-12-09: 3 m cells with the kit at 0.75 scale; about one break
+every two days per person.
 
 ## 13. Cards (milestone M16)
 
