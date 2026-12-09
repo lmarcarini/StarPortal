@@ -24,7 +24,7 @@ func test_readout_shows_whole_confidence_and_drift() -> void:
 
 
 func test_tooltip_lists_drift_and_newest_causes() -> void:
-	var game: GameState = ConstructionFixture.grown()
+	var game: GameState = ConstructionFixture.with_confidence(ConstructionFixture.grown())
 	game.committee.confidence = 614
 	for index: int in 4:
 		game.research.done.append(StringName("project_%d" % index))
@@ -41,7 +41,7 @@ func test_tooltip_lists_drift_and_newest_causes() -> void:
 
 
 func test_log_lines_of_committee_entries() -> void:
-	var game: GameState = ConstructionFixture.grown()
+	var game: GameState = ConstructionFixture.with_confidence(ConstructionFixture.grown())
 	game.committee.days_in_red = 14
 	var lines: Array[String] = []
 	for item: Array in [

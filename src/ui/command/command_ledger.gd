@@ -41,13 +41,10 @@ static func lines(state: GameState) -> Array[CommandLine]:
 	return out
 
 
-## Today's allocation in $k, from Confidence's whole part.
+## Today's funding in $k: the fixed stipend while Confidence is parked (M11-08), else the
+## allocation from Confidence's whole part (FundingRules.daily_k()).
 static func allocation_k(state: GameState) -> int:
-	if state.balance == null:
-		return 0
-	return ConfidenceRules.daily_allocation_k(
-		state.balance.daily_allocation_k, state.committee.whole()
-	)
+	return FundingRules.daily_k(state)
 
 
 ## Room upkeep plus salaries per 30 days, in $k (what the settlement charges ÷ 30), with no

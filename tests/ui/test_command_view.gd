@@ -52,19 +52,19 @@ func test_shows_figures_from_the_state() -> void:
 	var texts: Array[String] = _board().texts()
 	assert_str(texts[0]).is_equal("COMMAND")
 	assert_str(texts[1]).is_equal(CommandText.funds_line(_state()))
-	assert_str(texts[2]).is_equal("Conf. 50.0")
 	var rows: Array[CommandRow] = _board().line_rows()
 	assert_int(rows.size()).is_equal(_board().lines().size())
-	assert_array(rows[0].texts()).is_equal(["Allocation (Conf. 50)", "+100", "+3,000"])
+	assert_array(rows[0].texts()).is_equal(["Stipend", "+15", "+450"])
 	assert_str(rows[rows.size() - 1].texts()[0]).is_equal("Net")
 	assert_array(_board().warning_texts()).is_equal(["none"])
 	assert_array(_board().cause_rows()).is_empty()
 	assert_array(_view.get_panel().texts()).is_equal(
-		["COMMITTEE", "Confidence 50.0", "Today 0: steady at 50", "Commendation", "At 70: $1,000k"]
+		["FUNDING", "Stipend: $15k a day", "Reports, last 30 days: $0k", "", ""]
 	)
 
 
 func test_refreshes_while_paused_on_events_and_on_showing() -> void:
+	ConstructionFixture.with_confidence(_state())
 	_state().budget.funds_k = 4125
 	_state().committee.confidence = 614
 	EventBus.confidence_changed.emit(614)
@@ -102,6 +102,7 @@ func test_a_opens_breakdown_b_closes_and_click_and_hover_do_the_same() -> void:
 
 
 func test_d_pad_moves_along_rows_and_causes_scroll() -> void:
+	ConstructionFixture.with_confidence(_state())
 	_add_causes(10)
 	_view.refresh()
 	await _runner.simulate_frames(2)

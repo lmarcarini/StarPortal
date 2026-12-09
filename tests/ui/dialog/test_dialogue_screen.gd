@@ -118,7 +118,8 @@ func test_a_click_on_the_transcript_continues() -> void:
 func test_the_phone_channel_and_a_committee_still() -> void:
 	_fixture.start(&"conv_committee_briefing", &"phone")
 	assert_str(_screen.get_strip_texts()[2]).is_equal("SECURE LINE · EARTH")
-	assert_str(_screen.name_plate.get_texts()[2]).starts_with("CONFIDENCE ")
+	# Confidence is parked in the game's balance (M11-08): the Committee shows no standing.
+	assert_str(_screen.name_plate.get_texts()[2]).is_empty()
 
 
 func test_a_load_shows_the_conversation_at_its_phase() -> void:

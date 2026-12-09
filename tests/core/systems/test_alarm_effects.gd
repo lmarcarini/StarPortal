@@ -11,6 +11,8 @@ var _simulation: Simulation
 func before_test() -> void:
 	_state = ClassicStart.new_game(3, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
+	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
+	ConstructionFixture.with_confidence(_state)
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"
 	unit.health = 8

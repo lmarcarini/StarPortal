@@ -1,8 +1,11 @@
 ## Tests for the daily settlement, simulated day by day on a real new game through
 ## EconomySystem.on_day(): the start's $335k of costs over 30 settlements with the carry (and
 ## the carry across a save and load), the section 6 standing-still and in-the-red cases, the
-## commendation at a settlement (before the drift) and the warnings.
-## Bible: docs/content/m27-daily-rhythm.md sections 1, 2, 6 and 7
+## commendation at a settlement (before the drift) and the warnings, all with Confidence not
+## parked; and, with the game's balance (Confidence parked, M11-08), the fixed stipend, no
+## Confidence change and the report history.
+## Bible: docs/content/m27-daily-rhythm.md sections 1, 2, 6 and 7,
+## docs/content/location-record.md section 6
 extends GdUnitTestSuite
 
 const SEED: int = 20260101
@@ -14,10 +17,22 @@ func before() -> void:
 	_defs = GameDefs.from_registry(Registry)
 
 
+## A new game with Confidence not parked (the Confidence tests).
 func _new_game() -> GameState:
+	return _unparked(_parked_game())
+
+
+## A new game with the game's balance: Confidence parked.
+func _parked_game() -> GameState:
 	var state := ClassicStart.new_game(SEED, _defs.balance)
 	assert_bool(GameSetup.build(state, _defs).is_ok).is_true()
 	state.events.drain()
+	return state
+
+
+func _unparked(state: GameState) -> GameState:
+	state.balance = state.balance.duplicate() as BalanceConfig
+	state.balance.confidence_parked = false
 	return state
 
 
@@ -38,7 +53,7 @@ func _reloaded(state: GameState) -> GameState:
 	assert_array(GameState.validate_dict(data)).is_empty()
 	var loaded := GameState.from_dict(data)
 	assert_bool(GameSetup.build(loaded, _defs).is_ok).is_true()
-	return loaded
+	return _unparked(loaded) if not state.balance.confidence_parked else loaded
 
 
 func _warnings(state: GameState, only: StringName = &"") -> Array[StringName]:
@@ -151,3 +166,35 @@ func test_settlement_posts_one_budget_changed_and_no_log_line() -> void:
 			budget_events += 1
 	assert_int(budget_events).is_equal(1)
 	assert_int(state.operations_log.entries.size()).is_equal(log_size)
+
+
+func test_parked_pays_the_fixed_stipend_and_confidence_stays() -> void:
+	var state := _parked_game()
+	assert_bool(FundingRules.is_parked(state)).is_true()
+	assert_int(FundingRules.daily_k(state)).is_equal(15)
+	state.committee.confidence = 700
+	var funds: int = state.budget.funds_k
+	_settle_days(state, 1, 30)
+	assert_int(state.budget.funds_k).is_equal(funds + 30 * 15 - 335)
+	assert_int(state.committee.confidence).is_equal(700)
+	assert_bool(state.committee.commendation_paid).is_false()
+	assert_array(state.committee.causes).is_empty()
+	state.budget.funds_k = -100000
+	state.committee.confidence = 0
+	_settle_days(state, 31, 44)
+	assert_array(_warnings(state)).is_equal([&"red_days", &"red_days"])
+
+
+func test_report_payments_close_into_the_history_and_reload() -> void:
+	var state := _parked_game()
+	state.committee.add_report_payment(400)
+	_settle_days(state, 1, 1)
+	state.committee.add_report_payment(250)
+	assert_int(FundingRules.reports_last_period_k(state.committee)).is_equal(650)
+	_settle_days(state, 2, 30)
+	assert_int(FundingRules.reports_last_period_k(state.committee)).is_equal(250)
+	var loaded := _reloaded(state)
+	assert_array(loaded.committee.reports_history).is_equal(state.committee.reports_history)
+	_settle_days(state, 31, 31)
+	assert_int(FundingRules.reports_last_period_k(state.committee)).is_equal(0)
+	assert_int(state.committee.reports_history.size()).is_equal(30)

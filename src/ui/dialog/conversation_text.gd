@@ -83,10 +83,13 @@ static func channel(state: GameState, active: ActiveConversation) -> String:
 
 
 ## "ALIGNMENT  Neutral", or "CONFIDENCE 62" for a faction that uses Confidence; "" when
-## [param faction_id] is empty or unknown (the player's side).
+## [param faction_id] is empty or unknown (the player's side), or for the Committee while
+## Confidence is parked (M11-08).
 static func standing(state: GameState, faction_id: StringName) -> String:
 	var faction: FactionDef = state.faction_defs.get(faction_id)
 	if faction == null:
+		return ""
+	if faction.uses_confidence and FundingRules.is_parked(state):
 		return ""
 	if faction.uses_confidence:
 		return _tr(&"DIALOG_CONFIDENCE").format({"value": FactionRules.confidence(state)})

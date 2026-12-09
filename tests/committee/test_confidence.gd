@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 
 
 func _game() -> GameState:
-	var game: GameState = ConstructionFixture.grown()
+	var game: GameState = ConstructionFixture.with_confidence(ConstructionFixture.grown())
 	game.clock.tick = 3 * TimeMath.TICKS_PER_DAY
 	game.events.drain()
 	return game

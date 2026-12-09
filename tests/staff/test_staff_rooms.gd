@@ -88,7 +88,7 @@ func test_quarters_needed_for_beds_stay_up() -> void:
 ## The daily settlement charges room upkeep and the $145k of salaries per 30 days, with the
 ## carry (m27-daily-rhythm.md section 1).
 func test_settlement_pays_salaries() -> void:
-	var game: GameState = ConstructionFixture.state()
+	var game: GameState = ConstructionFixture.with_confidence(ConstructionFixture.state())
 	var defs: Array[RoomDef] = []
 	defs.assign(game.room_defs.values())
 	var funds: int = game.budget.funds_k

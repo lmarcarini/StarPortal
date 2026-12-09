@@ -30,14 +30,17 @@ func after_test() -> void:
 func test_readouts_are_in_the_focus_ring() -> void:
 	var buttons: Array[Button] = _shell.get_focus_order()
 	assert_bool(buttons.has(_shell.money_label)).is_true()
-	assert_bool(buttons.has(_shell.confidence_readout)).is_true()
+	# Confidence is parked in the game's balance (M11-08): its readout is hidden.
+	assert_bool(_shell.confidence_readout.visible).is_false()
+	assert_bool(buttons.has(_shell.confidence_readout)).is_false()
 	assert_int(_shell.money_label.focus_mode).is_equal(Control.FOCUS_ALL)
 
 
-## The funds and Conf. readouts open the Command tab by gamepad (A) and by mouse click.
+## The funds readout opens the Command tab by gamepad (A) and by mouse click (the Conf.
+## readout is hidden while Confidence is parked, M11-08).
 func test_funds_and_confidence_open_command_by_gamepad_and_mouse() -> void:
 	var switcher: ViewSwitcher = _shell.view_switcher
-	for button: Button in [_shell.money_label, _shell.confidence_readout]:
+	for button: Button in [_shell.money_label]:
 		switcher.show_view(ViewSwitcher.GATE_ROOM)
 		await _runner.simulate_frames(2)
 		button.grab_focus()

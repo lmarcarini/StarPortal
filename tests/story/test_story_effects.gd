@@ -8,6 +8,8 @@ var _state: GameState
 
 func before_test() -> void:
 	_state = StoryFixture.state()
+	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
+	ConstructionFixture.with_confidence(_state)
 	TranslationServer.set_locale("en")
 
 

@@ -34,6 +34,8 @@ func _faction(id: StringName, kind: StringName, contacts: Array[StringName]) -> 
 
 func before_test() -> void:
 	_state = StoryFixture.state()
+	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
+	ConstructionFixture.with_confidence(_state)
 	_state.faction_defs.clear()
 	_conversation(&"conv_low", KINDRED, &"incoming", 1)
 	_conversation(&"conv_high", KINDRED, &"incoming", 5).once = true

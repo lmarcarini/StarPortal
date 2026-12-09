@@ -12,6 +12,8 @@ func before_test() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
 	_state = ClassicStart.new_game(3, defs.balance)
 	_simulation = GameSetup.build_new(_state, defs).value
+	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
+	ConstructionFixture.with_confidence(_state)
 
 
 func after_test() -> void:

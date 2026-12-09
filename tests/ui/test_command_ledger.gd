@@ -35,12 +35,12 @@ func test_lines_add_up_to_what_the_settlement_charges() -> void:
 	var economy := EconomySystem.new(_defs.balance, _defs.rooms)
 	var lines: Array[CommandLine] = CommandLedger.lines(state)
 	assert_int(lines[0].kind).is_equal(CommandLine.Kind.ALLOCATION)
-	assert_int(lines[0].per_day_tenths).is_equal(1000)
-	assert_str(CommandText.per_day(lines[0])).is_equal("+100")
-	assert_str(CommandText.signed_number(lines[0].per_period_k)).is_equal("+3,000")
+	assert_int(lines[0].per_day_tenths).is_equal(150)
+	assert_str(CommandText.per_day(lines[0])).is_equal("+15")
+	assert_str(CommandText.signed_number(lines[0].per_period_k)).is_equal("+450")
 	var net: CommandLine = lines.back()
 	assert_int(net.kind).is_equal(CommandLine.Kind.NET)
-	assert_int(net.per_period_k).is_equal(3000 - economy.costs_k(state))
+	assert_int(net.per_period_k).is_equal(450 - economy.costs_k(state))
 	var rooms: int = 0
 	var salaries: int = 0
 	for line: CommandLine in lines:
@@ -105,7 +105,7 @@ func test_trend_uses_starting_balance_then_history() -> void:
 ## The settlement pays the allocation and charges today's costs before it checks the red: a
 ## small positive balance that today's costs will sink already drifts -0.2.
 func test_drift_follows_the_settlement_order() -> void:
-	var state: GameState = _new_game()
+	var state: GameState = ConstructionFixture.with_confidence(_new_game())
 	state.committee.confidence = 0
 	state.budget.funds_k = 10
 	state.staff.people[0].salary_k = 30000

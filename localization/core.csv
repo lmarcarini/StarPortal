@@ -58,6 +58,7 @@ COMMAND_MONEY,MONEY,DINHEIRO
 COMMAND_PER_DAY,per day,por dia
 COMMAND_PER_PERIOD,per 30 days,por 30 dias
 COMMAND_LINE_ALLOCATION,Allocation (Conf. {value}),Verba (Conf. {value})
+COMMAND_LINE_STIPEND,Stipend,Repasse
 COMMAND_LINE_ROOM,{name} ×{count},{name} ×{count}
 COMMAND_LINE_OTHER,Other rooms ×{count},Outras salas ×{count}
 COMMAND_LINE_SALARIES,Salaries ({count} people),Salários ({count} pessoas)
@@ -71,6 +72,10 @@ COMMAND_WARNINGS_NONE,none,nenhum
 COMMAND_COMMITTEE,COMMITTEE,COMITÊ
 COMMAND_CONFIDENCE,Confidence {value},Confiança {value}
 COMMAND_TODAY,Today {drift}: {why},Hoje {drift}: {why}
+COMMAND_FUNDING,FUNDING,FINANCIAMENTO
+COMMAND_STIPEND,Stipend: {amount} a day,Repasse: {amount} por dia
+COMMAND_REPORTS_PERIOD,"Reports, last 30 days: {amount}","Relatórios, últimos 30 dias: {amount}"
+COMMAND_STIPEND_DETAIL,Fixed government stipend: {amount} a day,Repasse fixo do governo: {amount} por dia
 COMMAND_COMMENDATION,Commendation,Elogio
 COMMAND_COMMENDATION_AT,At {at}: {amount},Aos {at}: {amount}
 COMMAND_COMMENDATION_PAID,Paid. Re-arms below {below}.,Pago. Rearma abaixo de {below}.

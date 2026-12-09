@@ -8,7 +8,8 @@ extends RefCounted
 ## Saved shape: {"confidence" (tenths), "cost_carry", "days_in_red", "commendation_paid",
 ## "zero_warned", "funds_history": [int...], "causes": [ConfidenceCause...],
 ## "credited_locks": [world id...], "credited_surveys": [world id...],
-## "credited_research": [project id...]}.
+## "credited_research": [project id...], "reports_today_k" and "reports_history": [int...]
+## (optional, M11-08: missing = none)}.
 ## Bible: docs/content/m27-daily-rhythm.md sections 1, 2 and 7
 
 ## Saved id-list keys.
@@ -38,6 +39,10 @@ var credited_locks: Array[StringName] = []
 var credited_surveys: Array[StringName] = []
 ## Research projects whose completion already counted.
 var credited_research: Array[StringName] = []
+## Report payments since today's settlement, in $k (M11-08).
+var reports_today_k: int = 0
+## Report payments of each of the last 30 settled days, oldest first, in $k (M11-08).
+var reports_history: Array[int] = []
 
 
 ## A fresh Committee for [param state]: Confidence at the start value, and everything the
@@ -69,6 +74,19 @@ func add_funds_record(funds_k: int) -> void:
 		funds_history.pop_front()
 
 
+## Adds [param amount_k] to today's report payments.
+func add_report_payment(amount_k: int) -> void:
+	reports_today_k += maxi(0, amount_k)
+
+
+## Closes today's report payments into the history at the settlement, keeping the last 30.
+func close_report_day() -> void:
+	reports_history.append(reports_today_k)
+	reports_today_k = 0
+	while reports_history.size() > ConfidenceRules.FUNDS_HISTORY_KEPT:
+		reports_history.pop_front()
+
+
 ## Returns JSON-safe data for saving.
 func to_dict() -> Dictionary:
 	var cause_data: Array = []
@@ -85,6 +103,8 @@ func to_dict() -> Dictionary:
 		"credited_locks": _strings(credited_locks),
 		"credited_surveys": _strings(credited_surveys),
 		"credited_research": _strings(credited_research),
+		"reports_today_k": reports_today_k,
+		"reports_history": reports_history.duplicate(),
 	}
 
 
@@ -115,6 +135,15 @@ static func from_dict(data: Dictionary) -> CommitteeState:
 	committee.credited_locks = _ids(data.get("credited_locks"))
 	committee.credited_surveys = _ids(data.get("credited_surveys"))
 	committee.credited_research = _ids(data.get("credited_research"))
+	committee.reports_today_k = RoomState.read_count(data.get("reports_today_k"))
+	var reports_data: Variant = data.get("reports_history")
+	if reports_data is Array:
+		var reports_list: Array = reports_data
+		for item: Variant in reports_list:
+			if JsonLimits.is_exact_int(item):
+				committee.reports_history.append(type_convert(item, TYPE_INT))
+	while committee.reports_history.size() > ConfidenceRules.FUNDS_HISTORY_KEPT:
+		committee.reports_history.pop_front()
 	return committee
 
 
@@ -138,6 +167,11 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	if not _is_int_list(data.get("funds_history"), ConfidenceRules.FUNDS_HISTORY_KEPT):
 		errors.append("'funds_history' is not at most 30 whole numbers")
 	errors.append_array(_cause_errors(data.get("causes")))
+	if data.has("reports_today_k") and not RoomState.is_count(data["reports_today_k"]):
+		errors.append("'reports_today_k' is not a whole number of at least 0")
+	var reports: Variant = data.get("reports_history", [])
+	if not _is_int_list(reports, ConfidenceRules.FUNDS_HISTORY_KEPT):
+		errors.append("'reports_history' is not at most 30 whole numbers")
 	return errors
 
 

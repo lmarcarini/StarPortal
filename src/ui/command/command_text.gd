@@ -2,7 +2,7 @@ class_name CommandText
 extends RefCounted
 ## Words and figures of the Command tab (docs/content/m27-daily-rhythm.md section 4) in the
 ## current locale: the header, money line names and amounts, the trend, cause rows with their
-## date, the commendation and each line's breakdown.
+## date, the commendation, the funding summary (M11-08) and each line's breakdown.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
 
@@ -16,11 +16,14 @@ static func funds_line(state: GameState) -> String:
 	)
 
 
-## The name of [param line]: "Allocation (Conf. 61)", "Power Plant ×2", "Other rooms ×3",
+## The name of [param line]: "Stipend" (or "Allocation (Conf. 61)" without parking),
+## "Power Plant ×2", "Other rooms ×3",
 ## "Salaries (7 people)", "Net".
 static func line_name(state: GameState, line: CommandLine) -> String:
 	match line.kind:
 		CommandLine.Kind.ALLOCATION:
+			if FundingRules.is_parked(state):
+				return _tr(&"COMMAND_LINE_STIPEND")
 			return _tr(&"COMMAND_LINE_ALLOCATION").format({"value": state.committee.whole()})
 		CommandLine.Kind.ROOM_TYPE:
 			var def: RoomDef = state.room_defs.get(line.def_id)
@@ -50,6 +53,20 @@ static func per_day(line: CommandLine) -> String:
 		return signed_number(tenths / 10)
 	var sign: String = "+" if tenths > 0 else "-"
 	return "%s%s.%d" % [sign, group(absi(tenths) / 10), absi(tenths) % 10]
+
+
+## "Stipend: $15k a day" while Confidence is parked (M11-08).
+static func stipend_line(state: GameState) -> String:
+	return _tr(&"COMMAND_STIPEND").format(
+		{"amount": MoneyLabel.format_k(FundingRules.daily_k(state))}
+	)
+
+
+## "Reports, last 30 days: $1,240k" (M11-08).
+static func reports_line(state: GameState) -> String:
+	return _tr(&"COMMAND_REPORTS_PERIOD").format(
+		{"amount": MoneyLabel.format_k(FundingRules.reports_last_period_k(state.committee))}
+	)
 
 
 ## [param amount] with its sign and thousands grouped: "+3,330", "-150", "0".
@@ -143,6 +160,10 @@ static func breakdown(state: GameState, line: CommandLine) -> PackedStringArray:
 
 
 static func _allocation_detail(state: GameState) -> String:
+	if FundingRules.is_parked(state):
+		return _tr(&"COMMAND_STIPEND_DETAIL").format(
+			{"amount": MoneyLabel.format_k(FundingRules.daily_k(state))}
+		)
 	var base: int = 0 if state.balance == null else state.balance.daily_allocation_k
 	return (
 		_tr(&"COMMAND_ALLOCATION_DETAIL")

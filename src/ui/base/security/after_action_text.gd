@@ -27,6 +27,8 @@ static func lines(report: Dictionary, state: GameState) -> Array[String]:
 	var hurt: Array = _list(report, "hurt")
 	if injured.size() + hurt.size() > 0:
 		found.append(_tr(&"AAR_INJURED").format({"count": injured.size() + hurt.size()}))
+	if FundingRules.is_parked(state):
+		return found
 	var change: int = type_convert(report.get("confidence", 0), TYPE_INT)
 	found.append(_tr(&"AAR_CONFIDENCE").format({"change": "%+d" % change}))
 	return found

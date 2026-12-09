@@ -4,7 +4,8 @@ extends VBoxContainer
 ## COMMITTEE summary: Confidence with one decimal, today's drift and why, and the next
 ## commendation ("At 70: $1,000k" with a bar, or "Paid. Re-arms below 60."); the lower half is
 ## left for Committee requests and factions. A money line's breakdown (each room or person)
-## replaces it until closed.
+## replaces it until closed. While Confidence is parked (M11-08) the summary is FUNDING instead:
+## the stipend and the report income of the last 30 days, with no commendation.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
 var _title: Label = _label(18)
@@ -47,9 +48,21 @@ func _init() -> void:
 	_show_mode(false)
 
 
-## Shows the COMMITTEE summary for [param state].
+## Shows the COMMITTEE summary for [param state] (FUNDING while Confidence is parked).
 func show_summary(state: GameState) -> void:
 	_show_mode(false)
+	_later.text = _tr(&"COMMAND_LATER")
+	var parked: bool = FundingRules.is_parked(state)
+	for part: Control in [_commendation_title, _commendation]:
+		part.visible = not parked
+	if parked:
+		_title.text = _tr(&"COMMAND_FUNDING")
+		_confidence.text = CommandText.stipend_line(state)
+		_today.text = CommandText.reports_line(state)
+		_commendation_title.text = ""
+		_commendation.text = ""
+		_bar.visible = false
+		return
 	_title.text = _tr(&"COMMAND_COMMITTEE")
 	var committee: CommitteeState = state.committee
 	_confidence.text = _tr(&"COMMAND_CONFIDENCE").format(
@@ -68,7 +81,6 @@ func show_summary(state: GameState) -> void:
 	_commendation.text = CommandText.commendation(state)
 	_bar.visible = not committee.commendation_paid
 	_bar.value = mini(committee.whole(), int(_bar.max_value))
-	_later.text = _tr(&"COMMAND_LATER")
 
 
 ## Shows the breakdown titled [param title], one row per item of [param items].
