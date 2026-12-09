@@ -27,7 +27,12 @@ const NAMES: Array[StringName] = [
 	PropGenFurniture.CABINET,
 	PropGenFurniture.NOTICEBOARD,
 	PropGenFurniture.KITRACK,
-	PropGenFurniture.BENCH
+	PropGenFurniture.BENCH,
+	PropGenPower.GENERATOR,
+	PropGenPower.GENERATOR_ON,
+	PropGenPower.CAPACITORS,
+	PropGenPower.CAPACITORS_ON,
+	PropGenPower.SWITCHBOARD
 ]
 
 
@@ -44,7 +49,8 @@ static func make(piece: StringName) -> Mesh:
 			return _ramp(_ramp_mat())
 		RING:
 			return _ring()
-	return PropGenFurniture.make(piece)
+	var furniture: Mesh = PropGenFurniture.make(piece)
+	return furniture if furniture != null else PropGenPower.make(piece)
 
 
 static func _mat(color: Color, rough: float, metal: float) -> StandardMaterial3D:

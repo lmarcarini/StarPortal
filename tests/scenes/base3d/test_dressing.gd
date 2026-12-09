@@ -90,6 +90,54 @@ func test_batch_b_rooms_are_furnished_to_about_a_third_of_the_floor() -> void:
 		)
 
 
+func test_the_batch_c_rooms_are_furnished_to_about_a_third_of_the_floor() -> void:
+	for id: StringName in [&"room_power_plant", &"room_capacitor_bank"]:
+		var area: float = _area(_room(id)).get_area()
+		var covered: float = 0.0
+		for rect: Rect2 in _rects(_room(id), Dressing.load_for(id)):
+			covered += rect.get_area()
+		(
+			assert_float(covered / area)
+			. override_failure_message("%s: %s of the floor" % [id, covered / area])
+			. is_between(0.25, 0.38)
+		)
+
+
+func test_the_power_props_light_up_only_in_a_running_room() -> void:
+	var base := BaseState.new()
+	base.grid_size = Vector2i(12, 10)
+	base.levels.append(LevelState.new())
+	var plant: RoomState = base.add_room(&"room_power_plant", 1, Vector2i(1, 1))
+	plant.build_ticks_left = 0
+	plant.powered_on = false
+	var node: BaseDressing3D = auto_free(BaseDressing3D.new())
+	add_child(node)
+	node.setup(base, _defs, 1)
+	assert_int(node.count(PropGenPower.GENERATOR)).is_equal(8)
+	assert_int(node.count(PropGenPower.GENERATOR_ON)).is_equal(0)
+	plant.powered_on = true
+	node.rebuild()
+	assert_int(node.count(PropGenPower.GENERATOR)).is_equal(0)
+	assert_int(node.count(PropGenPower.GENERATOR_ON)).is_equal(8)
+	assert_int(node.count(PropGenPower.SWITCHBOARD)).is_equal(4)
+	plant.damaged = true
+	node.rebuild()
+	assert_int(node.count(PropGenPower.GENERATOR_ON)).is_equal(0)
+	assert_int(node.count(PropGenPower.GENERATOR)).is_equal(8)
+
+
+func test_the_lit_variant_differs_from_the_dark_one() -> void:
+	var dark: Mesh = _kit.mesh(PropGenPower.CAPACITORS)
+	var lit: Mesh = _kit.mesh(PropGenPower.CAPACITORS_ON)
+	var emits: int = 0
+	for mesh: Mesh in [dark, lit]:
+		for i: int in mesh.get_surface_count():
+			var mat: StandardMaterial3D = mesh.surface_get_material(i)
+			emits += int(mat.emission_enabled) * (1 if mesh == lit else 100)
+	assert_int(emits).is_equal(1)
+	assert_vector(lit.get_aabb().size).is_equal_approx(dark.get_aabb().size, Vector3.ONE * 0.001)
+
+
 func test_every_dressing_file_is_well_formed() -> void:
 	for id: StringName in Dressing.ids():
 		var dressing: Dressing = Dressing.load_for(id)

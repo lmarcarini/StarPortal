@@ -1,6 +1,7 @@
 extends Node3D
 ## Captures one dressed room (M16-14). Run with xvfb-run --rendering-driver opengl3, after `--`:
-## `--room=room_control --quarter=N [--rotated] --shot=path.png`.
+## `--room=room_control --quarter=N [--rotated] [--on] --shot=path.png` (--on switches the room on,
+## which lights the power props).
 
 var _shot: String = ""
 
@@ -9,6 +10,7 @@ func _ready() -> void:
 	var room_id: StringName = &"room_control"
 	var quarter: int = 0
 	var rotated: bool = false
+	var on: bool = false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--room="):
 			room_id = StringName(arg.get_slice("=", 1))
@@ -18,6 +20,8 @@ func _ready() -> void:
 			_shot = arg.get_slice("=", 1)
 		elif arg == "--rotated":
 			rotated = true
+		elif arg == "--on":
+			on = true
 	var defs: Dictionary = {}
 	for def: DefBase in Registry.get_all_of(RoomDef):
 		defs[def.id] = def
@@ -28,6 +32,7 @@ func _ready() -> void:
 	base.levels.append(LevelState.new())
 	var room: RoomState = base.add_room(room_id, 1, Vector2i(1, 1))
 	room.rotated = rotated
+	room.powered_on = on
 	var shell := BaseShell3D.new()
 	add_child(shell)
 	shell.setup(base, defs, 1)
