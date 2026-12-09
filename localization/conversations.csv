@@ -63,3 +63,13 @@ CONV_TEAM_ORDER_HOLD_ON,Hold on,Aguentem
 CONV_OFFER_ACCEPT,Accept.,Aceito.
 CONV_OFFER_DECLINE,Decline.,Recuso.
 CONV_OFFER_THINK,I will think about it.,Vou pensar.
+CONV_SPEAKER_CALLER,Unknown voice,Voz desconhecida
+SPEAKER_TITLE_CALLER,"No number, no name","Sem número, sem nome"
+DIALOG_CHANNEL_CALLER,UNKNOWN LINE · NO NUMBER,LINHA DESCONHECIDA · SEM NÚMERO
+CONV_CALLER_1,"Site CAIRN. Do not speak yet. Write down what I read.","Sítio CAIRN. Não fale ainda. Anote o que vou ler."
+CONV_CALLER_2,"Seven glyphs. Your console will keep them for you. Dial them when you are ready, not before.","Sete glifos. O seu console os guardará para você. Disque quando estiver pronto, não antes."
+CONV_CALLER_3,"They are expecting no one.","Eles não esperam ninguém."
+CONV_CALLER_WHO,Who is this?,Quem está falando?
+CONV_CALLER_WHERE,Where does it lead?,Aonde isso leva?
+CONV_CALLER_WHO_ANSWER,"Someone who would rather you came on your own feet than on someone else's word. That is all, for now.","Alguém que prefere que você vá com os próprios pés, e não pela palavra de outra pessoa. É só isso, por enquanto."
+CONV_CALLER_WHERE_ANSWER,"To a place where someone keeps the beds made and the grain dry. Go carefully. Go kindly.","A um lugar onde alguém mantém as camas arrumadas e o grão seco. Vá com cuidado. Vá com gentileza."

@@ -116,6 +116,8 @@ func _show_call(state: GameState) -> void:
 	var faction_id: StringName = state.factions.pending[index].faction
 	var faction: FactionDef = state.faction_defs.get(faction_id)
 	var name: String = String(faction_id) if faction == null else tr(faction.name_key)
+	if faction == null and not CallerRules.name_of(faction_id).is_empty():
+		name = CallerRules.name_of(faction_id)
 	_call_button.text = name
 	_call_button.tooltip_text = tr(&"UI_CALL_WAITING").format({"name": name})
 	_call_button.disabled = state.conversations.active != null

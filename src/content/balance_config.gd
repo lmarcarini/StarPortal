@@ -133,6 +133,9 @@ const BALANCE_ID: StringName = &"balance"
 @export var faction_contact_days: int = 4
 @export var phone_expiry_days: int = 2
 @export var incoming_answer_minutes: int = 5
+## The day (0 = the first) the unknown caller rings if no inhabitants have been reported by then
+## (act1-locations.md section 5, The caller).
+@export var caller_day: int = 25
 ## Artefacts Gate Room holding can keep (m4-core-systems.md section 5).
 @export var holding_capacity: int = 2
 ## Research projects the player may queue (m4-core-systems.md section 7).
