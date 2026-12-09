@@ -37,7 +37,24 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 	elif facts.terrain == WorldDef.Terrain.MARSH:
 		colour = colour.lerp(Color(0.22, 0.28, 0.17), 0.5)
 	spec.ground_color = colour.darkened(rng.randf_range(0.0, 0.15))
+	spec.terrain = facts.terrain
+	spec.ground_accent = _accent(facts, spec.ground_color)
 	var relief: Vector2 = _RELIEF[facts.terrain]
 	spec.relief_height = relief.x
 	spec.relief_scale = relief.y
 	spec.relief_offset = Vector2(rng.randf_range(0.0, 50.0), rng.randf_range(0.0, 50.0))
+
+
+## Peaks and crests (snow on high ground when frozen, bare rock otherwise, bright sand on dunes),
+## dark water in marsh pools, dark cracks in ice.
+func _accent(facts: WorldFacts, colour: Color) -> Color:
+	match facts.terrain:
+		WorldDef.Terrain.DUNES:
+			return colour.lightened(0.25)
+		WorldDef.Terrain.MARSH:
+			return Color(0.08, 0.14, 0.15)
+		WorldDef.Terrain.ICE:
+			return Color(0.45, 0.6, 0.72)
+	if facts.climate == WorldDef.Climate.FROZEN:
+		return Color(0.82, 0.86, 0.92)
+	return colour.lerp(Color(0.5, 0.48, 0.46), 0.6).lightened(0.1)

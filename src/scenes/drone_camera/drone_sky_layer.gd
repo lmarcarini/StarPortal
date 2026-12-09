@@ -43,6 +43,8 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 	spec.fog_color = spec.sky_horizon
 	if facts.location_type == WorldDef.LocationType.MOON:
 		spec.sky_body_size = rng.randf_range(0.25, 0.4)
+		spec.sky_body_yaw = rng.randf_range(0.3, 0.7) * (1.0 if rng.randf() < 0.5 else -1.0)
+		spec.sky_body_height = rng.randf_range(0.2, 0.45)
 		spec.sky_body_color = spec.sky_horizon.lerp(Color(0.6, 0.45, 0.35), 0.5)
 
 
