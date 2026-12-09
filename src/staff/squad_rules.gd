@@ -86,17 +86,8 @@ static func walk(state: GameState, squad: SquadState) -> bool:
 		return false
 	var budget: int = OfficePerks.squad_cells_per_tick(state)
 	var level_cost: int = state.balance.squad_level_ticks * budget
-	var index: int = 1
-	while index < path.size():
-		var step := Vector3i(int(path[index].x), int(path[index].y), int(path[index].z))
-		var cost: int = level_cost if step.z != squad.pos.z else 1
-		if cost > budget and index > 1:
-			break
-		budget -= cost
-		squad.pos = step
-		index += 1
-		if budget <= 0:
-			break
+	var reached: int = PathStepper.advance(path, 0, budget, level_cost)
+	squad.pos = PathStepper.cell_at(path, reached)
 	if squad.pos == squad.target:
 		squad.order = SquadState.Order.HOLD
 	return true

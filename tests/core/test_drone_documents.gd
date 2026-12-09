@@ -321,6 +321,7 @@ func test_probes_run_after_gate() -> void:
 			&"factions",
 			&"artefacts",
 			&"security",
+			&"walk",
 			&"incursion",
 			&"outcome"
 		]

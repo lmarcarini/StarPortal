@@ -45,8 +45,8 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Pays the fee, adds the person (on base from this tick) and takes the candidate off the
-## list.
+## Pays the fee, adds the person (on base from this tick, at the base entrance) and takes the
+## candidate off the list.
 func apply(state: GameState) -> void:
 	var candidate: CandidateState = state.recruitment.find_candidate(candidate_id)
 	state.budget.spend(RecruitmentRules.fee_k(candidate))
@@ -57,6 +57,9 @@ func apply(state: GameState) -> void:
 	person.salary_k = candidate.salary_k
 	person.appearance = candidate.appearance.duplicate()
 	person.arrives_tick = state.clock.tick
+	var entrance: Vector3i = WalkRules.entrance(state)
+	if entrance.z != PersonState.NO_LEVEL:
+		person.place(entrance)
 	state.staff.add_person(person)
 	state.recruitment.remove_candidate(candidate_id)
 	state.events.post(&"budget_changed", [state.budget.funds_k])

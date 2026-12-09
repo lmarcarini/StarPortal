@@ -89,6 +89,7 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 		FactionSystem.new(),
 		ArtefactSystem.new(),
 		SecuritySystem.new(),
+		WalkSystem.new(),
 		IncursionSystem.new(),
 		OutcomeSystem.new(),
 	]
