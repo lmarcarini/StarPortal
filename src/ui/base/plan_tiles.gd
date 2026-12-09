@@ -111,8 +111,9 @@ static func _slots(canvas: CanvasItem, area: Rect2, tile: PlanTile) -> void:
 	for k: int in tile.slots:
 		var c: Vector2 = Vector2(area.position.x + 24 + k * SLOT_PITCH, area.end.y - 22)
 		if k < tile.letters.size():
-			canvas.draw_circle(c, 13.0, RefPaint.EDGE)
-			canvas.draw_circle(c, 11.0, RefPaint.TEXT)
+			var tint: Color = Color.WHITE if k < tile.here else Color(1, 1, 1, 0.45)
+			canvas.draw_circle(c, 13.0, RefPaint.EDGE * tint)
+			canvas.draw_circle(c, 11.0, RefPaint.TEXT * tint)
 			letter.draw(canvas, c, tile.letters[k], "mm")
 		else:
 			canvas.draw_arc(c, 10.0, 0.0, TAU, 24, RefPaint.DIM, 2.0, true)

@@ -2,7 +2,8 @@ class_name SquadRules
 extends RefCounted
 ## Squads, pure (M4c-05): the soldiers of each Security Post form one squad, named by its
 ## post's room id and numbered by build order. Members are soldiers assigned to the post, on
-## base, not lent, not injured and not out through the Ring.
+## base, inside the post or with their squad (not still walking to it), not lent, not injured
+## and not out through the Ring.
 ## Bible: docs/content/m4c-incursions.md sections 2 and 3
 
 ## The Security Post room type.
@@ -15,14 +16,28 @@ const SOLDIER: StringName = &"role_soldier"
 static func members(state: GameState, squad_id: StringName) -> Array[StringName]:
 	var found: Array[StringName] = []
 	var away: Array[StringName] = state.expeditions.away_ids()
+	var room: RoomState = state.base.find_room(squad_id)
 	for person: PersonState in state.staff.people:
 		if person.room_id != squad_id or person.role != SOLDIER or person.lent:
+			continue
+		if room == null or not _here(state, person, room):
 			continue
 		if person.is_injured() or not person.is_on_base(state.clock.tick):
 			continue
 		if not away.has(person.id):
 			found.append(person.id)
 	return found
+
+
+# True when [param person] is in the post (StaffRules.is_present) or standing (not walking)
+# somewhere else while their post has a squad: they went out with it (WalkSystem moves them
+# to the squad's cell each tick, a tick behind it).
+static func _here(state: GameState, person: PersonState, room: RoomState) -> bool:
+	if StaffRules.is_present(state, person, room):
+		return true
+	var squad: SquadState = state.security.squad_of(room.id)
+	var standing: bool = person.walk_state == PersonState.WalkState.AT_ROOM
+	return squad != null and standing and person.has_position()
 
 
 ## Every built Security Post of [param state], in build order.

@@ -29,11 +29,12 @@ static func power(room: RoomState, def: RoomDef) -> String:
 	return "%s · %d MW" % [on, roundi(def.power_draw_mw)]
 
 
-## The people working in [param room].
+## The people assigned to [param room]: those inside it first (StaffRules.present), then the
+## ones still walking there.
 static func people(state: GameState, room: RoomState) -> Array[PersonState]:
-	var out: Array[PersonState] = []
-	for person: PersonState in state.staff.people:
-		if person.room_id == room.id:
+	var out: Array[PersonState] = StaffRules.present(state, room)
+	for person: PersonState in StaffRules.assigned(state, room):
+		if not out.has(person):
 			out.append(person)
 	return out
 
@@ -43,7 +44,7 @@ static func staff(state: GameState, room: RoomState, def: RoomDef) -> String:
 	if def.staff_slots <= 0:
 		return ""
 	var line: String = _tr(&"BASE_STAFF_LINE").format(
-		{"n": people(state, room).size(), "of": def.staff_slots}
+		{"n": StaffRules.present(state, room).size(), "of": def.staff_slots}
 	)
 	if not def.research_discipline.is_empty():
 		line += " · " + _tr(&"BASE_SPEED").format({"pct": ResearchSpeed.percent(state, room)})

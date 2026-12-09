@@ -44,13 +44,40 @@ static func assigned(state: GameState, room: RoomState) -> Array[PersonState]:
 	return found
 
 
-## The people of [param room] at work: assigned() less the injured, who are off work until
+## True when [param person] is inside [param room] now: no position yet counts as inside
+## (fresh load, or before the first walk tick), else AT_ROOM on a cell of the room's footprint
+## (docs/content/base-3d.md section 6: an assignment counts when the person arrives).
+static func is_present(state: GameState, person: PersonState, room: RoomState) -> bool:
+	if person.room_id != room.id:
+		return false
+	if not person.has_position():
+		return true
+	if person.walk_state != PersonState.WalkState.AT_ROOM:
+		return false
+	var def: RoomDef = state.room_defs.get(room.def_id)
+	if def == null or person.level != room.level:
+		return false
+	return BaseRules.footprint(room, def).has_point(person.cell)
+
+
+## The people assigned to [param room] and inside it: the one answer to "who works in this
+## room now". Walkers on the way are assigned but not present.
+static func present(state: GameState, room: RoomState) -> Array[PersonState]:
+	var found: Array[PersonState] = []
+	for person: PersonState in assigned(state, room):
+		if is_present(state, person, room):
+			found.append(person)
+	return found
+
+
+## The people of [param room] at work: present() less the injured, who are off work until
 ## healed, and the team away, who keep the room until they return
-## (docs/content/m3-beyond-the-ring.md section 4).
+## (docs/content/m3-beyond-the-ring.md section 4). Every rule that counts a room's staff
+## (research, workshop, infirmary, confidence) goes through this.
 static func working(state: GameState, room: RoomState) -> Array[PersonState]:
 	var found: Array[PersonState] = []
 	var away: Array[StringName] = state.expeditions.away_ids()
-	for person: PersonState in assigned(state, room):
+	for person: PersonState in present(state, room):
 		if not person.is_injured() and not person.id in away:
 			found.append(person)
 	return found

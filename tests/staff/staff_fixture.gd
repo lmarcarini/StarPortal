@@ -31,3 +31,13 @@ static func engineers(state: GameState, workshop: RoomState, skills: Array[int])
 ## Assigns scientists of [param skills] to [param lab].
 static func scientists(state: GameState, lab: RoomState, skills: Array[int]) -> void:
 	assign(state, lab, StartingStaff.SCIENTIST, skills)
+
+
+## Puts everyone assigned to [param room] on its first cell, as if they had arrived (fixtures
+## that make a room appear out of reach of the base's paths).
+static func seat(state: GameState, room: RoomState) -> void:
+	var at: Vector3i = WalkRules.first_cell(state, room)
+	for person: PersonState in StaffRules.assigned(state, room):
+		if person.has_position():
+			person.place(at)
+			person.walk_state = PersonState.WalkState.AT_ROOM

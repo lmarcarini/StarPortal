@@ -9,6 +9,9 @@ extends VBoxContainer
 ## rereads the room on every staff event, so it stays right while paused.
 ## Bible: docs/content/m26-staff-and-money.md section 6
 
+## Tint of a slot whose person is still on the way to the room.
+const DIM: Color = Color(1, 1, 1, 0.5)
+
 var _simulation: Simulation = null
 var _room_id: StringName = &""
 var _picking: bool = false
@@ -54,11 +57,14 @@ func show_room(room_id: StringName) -> void:
 	var state: GameState = _simulation.state
 	var people: Array[PersonState] = StaffRules.assigned(state, room)
 	var slots: int = StaffRules.slots(state, room)
-	_heading.text = tr(&"STAFF_SLOTS").format({"used": people.size(), "slots": slots})
+	var here: int = StaffRules.present(state, room).size()
+	_heading.text = tr(&"STAFF_SLOTS").format({"used": here, "slots": slots})
 	for person: PersonState in people:
 		var person_id: StringName = person.id
 		var text: String = tr(&"STAFF_SLOT_REMOVE").format({"name": person.name})
-		_add_button(text, func() -> void: unassign(person_id))
+		var button: Button = _add_button(text, func() -> void: unassign(person_id))
+		if not StaffRules.is_present(state, person, room):
+			button.modulate = DIM
 	if slots > people.size():
 		_add_empty(state, room)
 
@@ -169,7 +175,7 @@ func _on_arrived(_person_id: StringName) -> void:
 		show_room(_room_id)
 
 
-func _add_button(text: String, action: Callable) -> void:
+func _add_button(text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -177,6 +183,7 @@ func _add_button(text: String, action: Callable) -> void:
 	button.text = text
 	button.pressed.connect(action)
 	_list.add_child(button)
+	return button
 
 
 func _add_label(font_size: int) -> Label:
