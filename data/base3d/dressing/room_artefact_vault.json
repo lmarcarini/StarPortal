@@ -1,0 +1,24 @@
+{
+ "room": "room_artefact_vault",
+ "props": [
+  {"piece": "gen_vaultshelf", "cell": [0, 0], "at": [-0.05, -0.9]},
+  {"piece": "gen_vaultshelf", "cell": [0, 0], "at": [-0.05, 1.2]},
+  {"piece": "gen_vaultshelf", "cell": [0, 2], "at": [-0.05, 0.9], "yaw": 180},
+  {"piece": "gen_vaultshelf", "cell": [0, 2], "at": [-0.05, -1.2], "yaw": 180},
+  {"piece": "gen_vaultshelf", "cell": [1, 0], "at": [-0.55, -0.9]},
+  {"piece": "gen_vaultshelf", "cell": [1, 0], "at": [-0.55, 1.2]},
+  {"piece": "gen_vaultshelf", "cell": [1, 2], "at": [-0.55, 0.9], "yaw": 180},
+  {"piece": "gen_vaultshelf", "cell": [1, 2], "at": [-0.55, -1.2], "yaw": 180},
+  {"piece": "gen_vaultshelf", "cell": [2, 0], "at": [0.55, -0.9]},
+  {"piece": "gen_vaultshelf", "cell": [2, 0], "at": [0.55, 1.2]},
+  {"piece": "gen_vaultshelf", "cell": [2, 2], "at": [0.55, 0.9], "yaw": 180},
+  {"piece": "gen_vaultshelf", "cell": [2, 2], "at": [0.55, -1.2], "yaw": 180},
+  {"piece": "gen_vaultshelf", "cell": [3, 0], "at": [0.05, -0.9]},
+  {"piece": "gen_vaultshelf", "cell": [3, 0], "at": [0.05, 1.2]},
+  {"piece": "gen_vaultshelf", "cell": [3, 2], "at": [0.05, 0.9], "yaw": 180},
+  {"piece": "gen_vaultshelf", "cell": [3, 2], "at": [0.05, -1.2], "yaw": 180},
+  {"piece": "gen_artefact_crate", "cell": [0, 0], "at": [-0.05, -0.9], "y": 0.84, "slot": 0},
+  {"piece": "gen_artefact_crate", "cell": [1, 0], "at": [-0.55, -0.9], "y": 0.84, "slot": 1}
+ ],
+ "spots": []
+}

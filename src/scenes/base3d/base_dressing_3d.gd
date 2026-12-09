@@ -2,7 +2,7 @@ class_name BaseDressing3D
 extends Node3D
 ## The props of the built rooms of one level (M16-14): one MultiMeshInstance3D per prop piece,
 ## filled from each room's Dressing through DressingRules and rebuilt like BaseShell3D (on the
-## EventBus base events and the power switches, and on request). Rooms still being built, and room
+## EventBus base, power and artefact events, and on request). Rooms still being built, and room
 ## types without a dressing, get nothing. The glowing power props draw their lit variant in a
 ## running room (PowerRules.is_running). Also the way to ask where a room's people work
 ## (work_spots).
@@ -12,6 +12,7 @@ var _kit: PropKit = PropKit.new()
 var _base: BaseState
 var _defs: Dictionary = {}
 var _level: int = 1
+var _artefacts: ArtefactsState
 var _nodes: Dictionary[StringName, MultiMeshInstance3D] = {}
 
 
@@ -31,6 +32,13 @@ func setup(base: BaseState, defs: Dictionary, level: int = 1) -> void:
 	_base = base
 	_defs = defs
 	_level = level
+	rebuild()
+
+
+## Shows the artefacts housed in rooms as crates on the dressing's slots (the held ones, up to
+## the room's slots); rebuilt when artefacts arrive or move. Without it no crate is drawn.
+func set_artefacts(artefacts: ArtefactsState) -> void:
+	_artefacts = artefacts
 	rebuild()
 
 
@@ -83,7 +91,10 @@ func _plan() -> Dictionary[StringName, Array]:
 		return out
 	for room: RoomState in BaseRules.rooms_on_level(_base, _level):
 		var placed: Dictionary[StringName, Array] = DressingRules.place(
-			room, _def_of(room), Dressing.load_for(room.def_id)
+			room,
+			_def_of(room),
+			Dressing.load_for(room.def_id),
+			DressingRules.held(_artefacts, room, _def_of(room))
 		)
 		var running: bool = PowerRules.is_running(room, _def_of(room))
 		for piece: StringName in placed:
@@ -137,5 +148,7 @@ func _events() -> Array[Signal]:
 		EventBus.room_demolished,
 		EventBus.level_dug,
 		EventBus.power_allocation_changed,
+		EventBus.artefact_arrived,
+		EventBus.artefact_moved,
 		EventBus.game_loaded,
 	]

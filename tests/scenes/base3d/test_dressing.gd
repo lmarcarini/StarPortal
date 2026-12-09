@@ -103,6 +103,65 @@ func test_the_batch_c_rooms_are_furnished_to_about_a_third_of_the_floor() -> voi
 		)
 
 
+func test_the_batch_d_rooms_are_furnished_to_about_a_third_of_the_floor() -> void:
+	for id: StringName in [&"room_security_post", &"room_artefact_vault", &"room_containment"]:
+		var area: float = _area(_room(id)).get_area()
+		var covered: float = 0.0
+		for rect: Rect2 in _rects(_room(id), Dressing.load_for(id)):
+			covered += rect.get_area()
+		(
+			assert_float(covered / area)
+			. override_failure_message("%s: %s of the floor" % [id, covered / area])
+			. is_between(0.25, 0.38)
+		)
+
+
+func test_held_artefacts_show_as_crates_up_to_the_rooms_slots() -> void:
+	var def: RoomDef = _def(&"room_artefact_vault")
+	var room: RoomState = _room(&"room_artefact_vault")
+	room.id = &"room_7"
+	var dressing: Dressing = Dressing.load_for(&"room_artefact_vault")
+	var items := ArtefactsState.new()
+	assert_int(DressingRules.held(items, room, def)).is_equal(0)
+	for uid: int in 3:
+		var record := ArtefactRecord.new()
+		record.uid = uid
+		record.room_uid = 7
+		items.items.append(record)
+	var other := ArtefactRecord.new()
+	other.room_uid = 8
+	items.items.append(other)
+	assert_int(DressingRules.held(items, room, def)).is_equal(def.artefact_slots)
+	for held: int in 3:
+		var placed: Dictionary[StringName, Array] = DressingRules.place(room, def, dressing, held)
+		var crates: Array = placed.get(PropGenVault.CRATE, [])
+		assert_int(crates.size()).is_equal(mini(held, 2))
+	var all: Dictionary[StringName, Array] = DressingRules.place(room, def, dressing)
+	assert_int(all[PropGenVault.CRATE].size()).is_equal(2)
+
+
+func test_the_node_draws_crates_for_housed_artefacts() -> void:
+	var base := BaseState.new()
+	base.grid_size = Vector2i(16, 12)
+	base.levels.append(LevelState.new())
+	var vault: RoomState = base.add_room(&"room_artefact_vault", 1, Vector2i(1, 1))
+	vault.build_ticks_left = 0
+	var node: BaseDressing3D = auto_free(BaseDressing3D.new())
+	add_child(node)
+	node.setup(base, _defs, 1)
+	assert_int(node.count(PropGenVault.CRATE)).is_equal(0)
+	var items := ArtefactsState.new()
+	var record := ArtefactRecord.new()
+	record.uid = 1
+	record.room_uid = ArtefactRules.room_uid_of(vault.id)
+	items.items.append(record)
+	node.set_artefacts(items)
+	assert_int(node.count(PropGenVault.CRATE)).is_equal(1)
+	record.room_uid = ArtefactRecord.IN_HOLDING
+	node.rebuild()
+	assert_int(node.count(PropGenVault.CRATE)).is_equal(0)
+
+
 func test_the_power_props_light_up_only_in_a_running_room() -> void:
 	var base := BaseState.new()
 	base.grid_size = Vector2i(12, 10)

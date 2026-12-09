@@ -18,14 +18,17 @@ static func corner(room: RoomState) -> Vector3:
 
 
 ## The world transform of every prop of [param dressing] on [param room], piece name ->
-## Array[Transform3D]. Empty when the room is not built.
+## Array[Transform3D]. Empty when the room is not built. A prop with an artefact slot is placed
+## only when [param held] (artefacts the room holds) is above it; -1 places every prop.
 static func place(
-	room: RoomState, def: RoomDef, dressing: Dressing
+	room: RoomState, def: RoomDef, dressing: Dressing, held: int = -1
 ) -> Dictionary[StringName, Array]:
 	var out: Dictionary[StringName, Array] = {}
 	if room == null or def == null or dressing == null or not room.is_built():
 		return out
 	for prop: Dressing.Prop in dressing.props:
+		if held >= 0 and prop.slot >= held:
+			continue
 		var at: Vector3 = to_world(room, def, prop.cell, prop.at)
 		at.y = prop.y
 		var basis: Basis = Basis(Vector3.UP, world_yaw(room, prop.yaw))
@@ -72,6 +75,18 @@ static func world_yaw(room: RoomState, yaw: float) -> float:
 ## The world cell a floor point is in.
 static func world_cell(_room: RoomState, point: Vector3) -> Vector2i:
 	return Vector2i(roundi(point.x / BaseKit.CELL_M), roundi(point.z / BaseKit.CELL_M))
+
+
+## Artefacts housed in [param room] (its uid is the number of its id), at most the def's slots.
+static func held(artefacts: ArtefactsState, room: RoomState, def: RoomDef) -> int:
+	if artefacts == null or def == null:
+		return 0
+	var uid: int = ArtefactRules.room_uid_of(room.id)
+	var count: int = 0
+	for record: ArtefactRecord in artefacts.items:
+		if record.room_uid == uid and uid >= 0:
+			count += 1
+	return mini(count, def.artefact_slots)
 
 
 ## The footprint of a transformed box on the floor plane (x, z in metres), for overlap checks.

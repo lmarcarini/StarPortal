@@ -6,9 +6,10 @@ extends RefCounted
 ## in degrees (0 faces south, +z; positive turns to the left seen from above). DressingRules turns
 ## them with the room. Design: docs/content/base-3d.md section 3
 ##
-## JSON: {"room": def id, "props": [{"piece", "cell": [c, r], "at": [x, z], "y", "yaw", "scale"}],
-## "spots": [{"cell": [c, r], "at": [x, z], "yaw"}]}. "at", "y", "yaw" and "scale" (a number or
-## [x, y, z]; for the unit pieces it is the size in metres) are optional.
+## JSON: {"room": def id, "props": [{"piece", "cell": [c, r], "at": [x, z], "y", "yaw", "scale",
+## "slot"}], "spots": [{"cell": [c, r], "at": [x, z], "yaw"}]}. "at", "y", "yaw", "scale" (a number
+## or [x, y, z]; for the unit pieces it is the size in metres) and "slot" (the artefact slot a
+## crate shows, see Prop.slot) are optional.
 
 
 ## One prop: [member piece] at [member cell] + [member at], [member y] up, turned [member yaw]
@@ -21,6 +22,9 @@ class Prop:
 	var y: float = 0.0
 	var yaw: float = 0.0
 	var scale: Vector3 = Vector3.ONE
+	## Artefact slot this prop shows (-1 for a fixed prop): drawn only while the room holds more
+	## artefacts than this number.
+	var slot: int = -1
 
 
 ## One work spot: where a person stands or sits, facing [member yaw] (radians).
@@ -97,6 +101,7 @@ func _add_prop(entry: Variant) -> void:
 	prop.y = _num(d.get("y", 0.0))
 	prop.yaw = deg_to_rad(_num(d.get("yaw", 0.0)))
 	prop.scale = _scale(d.get("scale", 1.0))
+	prop.slot = int(_num(d.get("slot", -1)))
 	if prop.piece == &"" or not d.has("cell"):
 		errors.append("prop needs a piece and a cell: %s" % str(entry))
 		return
