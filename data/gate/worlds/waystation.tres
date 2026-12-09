@@ -17,4 +17,5 @@ temperature_coldest_c = 3
 temperature_hottest_c = 27
 water = 2
 plants = 1
+out_links = Array[StringName]([&"world_ford", &"world_kiln"])
 id = &"world_waystation"

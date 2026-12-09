@@ -29,4 +29,5 @@ climate = 0
 terrain = 0
 day_length_hours = 30
 minerals = 1
+out_links = Array[StringName]([&"world_lintel", &"world_milestone", &"world_quarry"])
 id = &"world_sill"

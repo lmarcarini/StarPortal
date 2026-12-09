@@ -19,4 +19,5 @@ temperature_hottest_c = 52
 climate = 1
 terrain = 5
 location_type = 3
+out_links = Array[StringName]([&"world_echo", &"world_caravan"])
 id = &"world_bellworks"

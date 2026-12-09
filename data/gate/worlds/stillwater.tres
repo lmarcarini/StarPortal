@@ -37,4 +37,5 @@ water = 3
 plants = 2
 animals = 3
 day_length_hours = 26
+out_links = Array[StringName]([&"world_shrine", &"world_mire"])
 id = &"world_stillwater"

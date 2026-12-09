@@ -30,4 +30,5 @@ terrain = 4
 water = 3
 weather = 1
 gravity_percent = 90
+out_links = Array[StringName]([&"world_cistern", &"world_hollow", &"world_weir"])
 id = &"world_milestone"

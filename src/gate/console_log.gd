@@ -1,9 +1,10 @@
 class_name ConsoleLog
 extends RefCounted
-## What a far Ring lists in its log of recent dials: the procedural worlds nearest to it. Story
-## puzzles open new regions; the far logs fill them in, so a log never lists CAIRN or an
-## authored (story) world. An Archaeological expedition copies it (M9-04, PurposeReturns); the
-## MOTH Ring scan reads deeper. Pure static over the derived galaxy; nothing is saved.
+## What a far Ring lists in its log of recent dials. An authored world's log lists exactly its
+## out-links in the Act 1 graph (WorldDef.out_links, 0 to 3), never a procedural world. A
+## procedural world's log lists the procedural worlds nearest to it, never CAIRN or an authored
+## (story) world. An Archaeological expedition copies it (M9-04, PurposeReturns). Pure static
+## over the derived galaxy; nothing is saved.
 ## Bible: gate-and-address-spec.md#where-addresses-come-from (far Ring logs);
 ## docs/content/m9-expeditions-first.md section 6
 
@@ -18,10 +19,14 @@ const _FNV_OFFSET: int = -3750763034362895579
 const _FNV_PRIME: int = 1099511628211
 
 
-## The worlds a far Ring's console lists: the nearest procedural worlds to [param world_id] by
-## distance (ties by id), excluding CAIRN and authored worlds; the count (2..4) comes from a stable
-## hash of the world id, so it never changes between runs. Empty when the world is unknown.
+## The worlds a far Ring's console lists. An authored world lists its out-links, in order (ids
+## the galaxy does not hold are skipped). A procedural world lists the nearest procedural worlds
+## by distance (ties by id), excluding CAIRN and authored worlds; the count (2..4) comes from a
+## stable hash of the world id, so it never changes between runs. Empty when the world is unknown.
 static func listed_worlds(world_id: StringName, galaxy: GalaxyCatalogue) -> Array[StringName]:
+	var origin: WorldRecord = galaxy.get_world(world_id)
+	if origin != null and origin.is_authored:
+		return _linked_worlds(origin, galaxy)
 	return nearest_worlds(world_id, galaxy, entry_count(world_id))
 
 
@@ -54,6 +59,16 @@ static func nearest_worlds(
 	candidates.sort_custom(_nearer_first)
 	for index: int in mini(count, candidates.size()):
 		listed.append(StringName(str(candidates[index][1])))
+	return listed
+
+
+## The out-links of the authored [param origin] that the galaxy holds, never CAIRN.
+static func _linked_worlds(origin: WorldRecord, galaxy: GalaxyCatalogue) -> Array[StringName]:
+	var listed: Array[StringName] = []
+	for link: StringName in origin.out_links:
+		var record: WorldRecord = galaxy.get_world(link)
+		if record != null and not record.is_home:
+			listed.append(link)
 	return listed
 
 

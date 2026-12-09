@@ -165,12 +165,13 @@ func _play_puzzle(player: M15Player, index: int, target: GateAddress) -> void:
 	assert_int(player.state().gate.mode).is_equal(GateState.RingMode.IDLE)
 
 
-## Sends an Archaeological team to [param world_id]: its far log lists 2 to 4 addresses and,
+## Sends an Archaeological team to [param world_id]: its far log lists 1 to 3 addresses (its
+## out-links in the Act 1 graph) and,
 ## once the team is home, every one is a new far-log entry in the book. Field days pass without
 ## incident (_quiet_field_days), so the flow does not depend on a field check's roll.
 func _assert_far_log(player: M15Player, world_id: StringName) -> void:
 	var listed: Array[String] = ConsoleLog.listed_keys(player.state(), world_id)
-	assert_int(listed.size()).override_failure_message(world_id).is_between(2, 4)
+	assert_int(listed.size()).override_failure_message(world_id).is_between(1, 3)
 	_quiet_field_days(player)
 	var added: Array[AddressEntry] = player.send_archaeologists()
 	assert_bool(player.state().worlds.is_log_copied(world_id)).is_true()

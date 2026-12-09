@@ -143,9 +143,13 @@ static func copy_far_log(state: GameState, world_id: StringName) -> int:
 
 
 ## Records the address a trip to ruins found: the next nearest world after those the far log
-## lists (the MOTH's Ring scan of an older log went with M11-04). True when one was added.
+## lists (the MOTH's Ring scan of an older log went with M11-04). An authored world has no
+## world beyond its log: its out-links are the graph. True when one was added.
 static func find_address(state: GameState, world_id: StringName) -> bool:
 	var galaxy: GalaxyCatalogue = state.galaxy
+	var origin: WorldRecord = galaxy.get_world(world_id)
+	if origin == null or origin.is_authored:
+		return false
 	var known: int = ConsoleLog.entry_count(world_id)
 	var nearest: Array[StringName] = ConsoleLog.nearest_worlds(world_id, galaxy, known + 1)
 	if nearest.size() <= known:

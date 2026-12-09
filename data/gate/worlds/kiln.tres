@@ -15,4 +15,5 @@ temperature_coldest_c = 24
 temperature_hottest_c = 50
 climate = 1
 terrain = 1
+out_links = Array[StringName]([&"world_market"])
 id = &"world_kiln"

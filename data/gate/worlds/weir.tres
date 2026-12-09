@@ -20,4 +20,5 @@ climate = 2
 terrain = 0
 water = 2
 plants = 2
+out_links = Array[StringName]([&"world_mire"])
 id = &"world_weir"

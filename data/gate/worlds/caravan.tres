@@ -15,4 +15,5 @@ temperature_coldest_c = 55
 temperature_hottest_c = 85
 climate = 1
 terrain = 5
+out_links = Array[StringName]([&"world_harbour"])
 id = &"world_caravan"

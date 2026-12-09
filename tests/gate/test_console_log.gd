@@ -67,14 +67,15 @@ func test_unknown_world_lists_nothing() -> void:
 	assert_array(ConsoleLog.listed_worlds(&"nowhere", _small_galaxy())).is_empty()
 
 
-## On the real galaxy: same seed, same lists; 2..4 entries, never CAIRN, an authored world or
-## the reader, and an authored world's console lists procedural worlds too.
+## On the real galaxy, procedural readers: same seed, same lists; 2..4 entries, never CAIRN, an
+## authored world or the reader.
 func test_real_galaxy_lists_are_stable_and_procedural() -> void:
 	var first: GalaxyCatalogue = _real_galaxy()
 	var second: GalaxyCatalogue = _real_galaxy()
-	var readers: Array[StringName] = [first.home().id]
-	for record: WorldRecord in first.all_worlds().slice(0, 40):
-		readers.append(record.id)
+	var readers: Array[StringName] = []
+	for record: WorldRecord in first.all_worlds():
+		if not record.is_authored and readers.size() < 40:
+			readers.append(record.id)
 	for reader: StringName in readers:
 		var listed := ConsoleLog.listed_worlds(reader, first)
 		assert_array(listed).is_equal(ConsoleLog.listed_worlds(reader, second))
@@ -83,3 +84,47 @@ func test_real_galaxy_lists_are_stable_and_procedural() -> void:
 		for id: StringName in listed:
 			var record: WorldRecord = first.get_world(id)
 			assert_bool(record.is_home or record.is_authored).is_false()
+
+
+## An authored world's log lists exactly its out-links, in order, skipping ids the galaxy lacks
+## and CAIRN; never a procedural world, even a nearer one.
+func test_authored_world_lists_its_out_links() -> void:
+	var anchors: Array[Vector3i] = GalaxyFixture.anchors()
+	var home: WorldRecord = WorldRecord.from_def(GalaxyFixture.home(anchors))
+	var reader: WorldRecord = _record(&"story", Vector3i.ZERO, true)
+	reader.out_links = [&"far_b", &"missing", home.id, &"far_a"]
+	var worlds: Array[WorldRecord] = [home, reader]
+	worlds.append(_record(&"far_a", Vector3i(500, 0, 0), true))
+	worlds.append(_record(&"far_b", Vector3i(900, 0, 0), true))
+	worlds.append(_record(&"world_near", Vector3i(5, 0, 0)))
+	var galaxy: GalaxyCatalogue = GalaxyCatalogue.build(worlds, anchors)
+	var expected: Array[StringName] = [&"far_b", &"far_a"]
+	assert_array(ConsoleLog.listed_worlds(&"story", galaxy)).is_equal(expected)
+	assert_array(ConsoleLog.listed_worlds(home.id, galaxy)).is_empty()
+
+
+## On the real galaxy every authored world lists exactly the out-links of the Act 1 graph.
+func test_real_authored_logs_follow_the_graph() -> void:
+	var galaxy: GalaxyCatalogue = _real_galaxy()
+	var sill: Array[StringName] = [&"world_lintel", &"world_milestone", &"world_quarry"]
+	assert_array(ConsoleLog.listed_worlds(&"world_sill", galaxy)).is_equal(sill)
+	var waystation: Array[StringName] = [&"world_ford", &"world_kiln"]
+	assert_array(ConsoleLog.listed_worlds(&"world_waystation", galaxy)).is_equal(waystation)
+	assert_array(ConsoleLog.listed_worlds(&"world_sheaf", galaxy)).is_empty()
+	for record: WorldRecord in galaxy.all_worlds():
+		if record.is_authored:
+			var listed: Array[StringName] = ConsoleLog.listed_worlds(record.id, galaxy)
+			assert_array(listed).is_equal(record.out_links)
+
+
+## WorldDef.out_links is checked: at most 3, no repeat, no self, no CAIRN, no unknown id.
+func test_out_link_content_errors() -> void:
+	var all: Dictionary[StringName, DefBase] = {}
+	for def: DefBase in Registry.get_all_of(WorldDef):
+		all[def.id] = def
+	var sill: WorldDef = all[&"world_sill"]
+	assert_array(sill.get_content_errors(all)).is_empty()
+	var bad: WorldDef = sill.duplicate()
+	bad.out_links = [&"world_lintel", &"world_lintel", &"world_sill", &"world_cairn", &"nope"]
+	var errors: Array[String] = bad.get_content_errors(all)
+	assert_int(errors.size()).is_equal(5)
