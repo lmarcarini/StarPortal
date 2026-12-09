@@ -151,6 +151,10 @@ func _pick_team(state: GameState) -> Array[PersonState]:
 func _send_and_close(player: M15Player) -> void:
 	_station().get_mission_sheet().go()
 	await _runner.await_input_processed()
+	# The team walks to the Gate Room first and leaves when the last one arrives (M16-07).
+	_wait(
+		player, func() -> bool: return player.state().expedition.mode != ExpeditionState.Mode.IDLE
+	)
 	assert_int(player.state().expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
 	assert_bool(player.close_wormhole()).is_true()
 

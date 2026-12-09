@@ -223,6 +223,8 @@ func _send(world: StringName, names: Array, purpose: int, target: StringName = &
 		sheet.choose_target(target)
 	assert_str(String(sheet.reason())).is_empty()
 	sheet.go()
+	# The team walks to the Gate Room first and leaves when the last arrives (M16-07).
+	_until(func() -> bool: return _state().expedition.is_out())
 	assert_int(_state().expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
 	assert_int(_state().expedition.purpose).is_equal(purpose)
 

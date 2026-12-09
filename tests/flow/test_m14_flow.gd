@@ -79,6 +79,8 @@ func _dial_sill_and_send_the_scripted_trip() -> void:
 	_dial(SILL)
 	var leader: PersonState = state.staff.people[0]
 	assert_bool(_submit(SendTeamCommand.create(TeamPick.create(leader.id, [])))).is_true()
+	# The team walks to the Gate Room first and leaves when the last arrives (M16-07).
+	_until(func() -> bool: return state.expedition.is_out())
 	assert_bool(state.expedition.scripted).is_true()
 	_until(
 		func() -> bool:

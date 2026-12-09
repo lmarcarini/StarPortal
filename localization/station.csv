@@ -257,3 +257,4 @@ SAVED_TEAM_FREE,free,livre
 SAVED_TEAM_ON_TEAM,on Team {n},na Equipe {n}
 SAVED_TEAM_INJURED,injured,ferido
 SAVED_TEAM_OFF_BASE,off base,fora da base
+STATION_GO_WAY,{n} ON THE WAY · {m} min,{n} A CAMINHO · {m} min

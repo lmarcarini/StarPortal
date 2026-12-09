@@ -5,8 +5,9 @@ extends RefCounted
 ## Bible: docs/content/interface-reference.md section 7
 
 
-## Post marker to the id who stands there in [param state]: staff on base in roster order,
-## leaving out [param busy] and the expedition team;
+## Post marker to the id who stands there in [param state]: staff in the Gate hall (in the Gate
+## Room, M16-07: MusterRules.in_hall) in roster order, leaving out [param busy] and the expedition
+## team;
 ## [param posts] maps a post to [role, pose, facing]. Empty during an incursion.
 static func post_crew(
 	state: GameState, busy: Array[StringName], posts: Dictionary[StringName, Array]
@@ -20,7 +21,10 @@ static func post_crew(
 		for person: PersonState in state.staff.people:
 			if person.role != posts[spot][0] or person.id in used:
 				continue
-			if person.is_on_base(state.clock.tick) and not person.appearance.is_empty():
+			var shown: bool = (
+				person.is_on_base(state.clock.tick) and not person.appearance.is_empty()
+			)
+			if shown and MusterRules.in_hall(state, person):
 				crew[spot] = person.id
 				used.append(person.id)
 				break
@@ -44,3 +48,16 @@ static func along(path: PackedVector3Array, distance: float) -> Vector3:
 			return path[i - 1].lerp(path[i], left / seg)
 		left -= seg
 	return path[path.size() - 1]
+
+
+## Ids of the people named in [param team] (events carry names or ids), in that order.
+static func ids_of(state: GameState, team: Array) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	if state == null:
+		return ids
+	for entry: Variant in team:
+		for person: PersonState in state.staff.people:
+			if person.name == str(entry) or person.id == StringName(str(entry)):
+				ids.append(person.id)
+				break
+	return ids

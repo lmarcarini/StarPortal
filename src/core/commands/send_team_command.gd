@@ -9,7 +9,10 @@ extends Command
 ## number (M10) and opens its page of the Expedition history (TripPages, M12-04). Posts
 ## team_sent(world id, purpose, team names). No trip is blind any more
 ## (M12-02): the team faces the world's real threats whatever the base knew.
-## Bible: docs/content/m9-expeditions-first.md sections 2 and 3
+## M16-07: a team that has not all reached the Gate Room does not go at once: it is marked to leave
+## (ExpeditionsState.mustering), the members are called there (MusterRules) and it departs in the
+## tick the last arrives.
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; docs/content/base-3d.md section 8
 
 ## The command's stable type id.
 const TYPE: StringName = &"send_team"
@@ -51,11 +54,21 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Sends the team through.
+## Sends the team through, or marks it to leave when everyone has gathered at the Gate Room.
 func apply(state: GameState) -> void:
+	if MusterRules.gathered(state, pick.ids()):
+		depart_now(state, pick)
+		return
+	MusterRules.call_team(state, pick.ids())
+	state.expeditions.mustering.start(pick, state.gate.connected_world_id, state.clock.tick)
+
+
+## Sends [param team] through the open wormhole now, whoever is where.
+static func depart_now(state: GameState, team: TeamPick) -> void:
+	state.expeditions.mustering.clear()
 	var plan: ExpeditionState = state.expeditions.free_slot()
-	var purpose: ExpeditionState.Purpose = PurposeRules.of_pick(state, pick)
-	plan.depart(pick, state.gate.connected_world_id, purpose, state.clock.tick)
+	var purpose: ExpeditionState.Purpose = PurposeRules.of_pick(state, team)
+	plan.depart(team, state.gate.connected_world_id, purpose, state.clock.tick)
 	plan.number = state.expeditions.take_number()
 	plan.scripted = ScriptedTrip.applies(state, plan.world_id)
 	TeamContactRules.hear(state)

@@ -113,6 +113,8 @@ func _dial_and_send(world: StringName) -> void:
 	_pick_a_team(sheet)
 	assert_str(String(sheet.reason())).is_empty()
 	sheet.go()
+	# The team walks to the Gate Room first and leaves when the last arrives (M16-07).
+	_until(func() -> bool: return _state().expedition.is_out())
 	assert_int(_state().expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
 	_view.get_console().press_main_key()
 	_until(_idle)

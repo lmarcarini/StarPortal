@@ -30,6 +30,11 @@ const _CAPS: Dictionary[KeyStyle, Color] = {
 @export var hold_to_confirm: bool = false
 ## Size of the word, in pixels (DIAL 50, CLOSE 46, GO 36).
 @export var label_size: int = 36
+## A small line under the word (the GO key's "2 ON THE WAY"); the word moves up. Empty for none.
+var caption: String = "":
+	set(value):
+		caption = value
+		queue_redraw()
 
 var _held: float = 0.0
 var _holding: bool = false
@@ -115,7 +120,11 @@ func _draw() -> void:
 	if is_hovered() and not disabled:
 		draw_polygon(RefPaint.rounded(rect, 6.0), [Color(1, 1, 1, 0.06)])
 	var word: RefText = RefText.make(RefText.LABEL, label_size, ink, 3.0)
-	word.draw(self, Vector2(size.x * 0.5, size.y * 0.5 + 2.0), tr(text), "mm")
+	var lift: float = 8.0 if not caption.is_empty() else 0.0
+	word.draw(self, Vector2(size.x * 0.5, size.y * 0.5 + 2.0 - lift), tr(text), "mm")
+	if not caption.is_empty():
+		var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 13, ink, 1.0)
+		small.draw(self, Vector2(size.x * 0.5, size.y - 11.0), caption, "mm")
 	if has_focus():
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 	if _holding:

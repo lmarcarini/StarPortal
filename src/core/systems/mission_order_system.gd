@@ -5,7 +5,9 @@ extends SimSystem
 ## with the order; CLOSING closes the wormhole a few ticks later, once the team is through. A
 ## refusal mid-order stops it (mission_order_failed with the reason). The slow reasons are those of
 ## a manual dial; the gate is never operated by an order, so they end with the dial.
-## Bible: docs/content/interface-rethink.md section 4 (Gate, A mission order)
+## M16-07: the team is called to the Gate Room with the order and the gate is dialled only once
+## all of them are there (MusterRules.gathered); a failed order releases the team.
+## Bible: docs/content/interface-rethink.md section 4 (Gate, A mission order); base-3d.md section 8
 
 
 ## Returns &"mission_order".
@@ -34,6 +36,8 @@ static func try_dial(state: GameState) -> void:
 		return
 	if state.power.stored_mwh < MissionOrderRules.charge_needed(state, order.address):
 		return
+	if not MusterRules.gathered(state, order.pick.ids()):
+		return
 	var dial: DialCommand = DialCommand.create(order.address)
 	var check: CommandResult = dial.validate(state)
 	if not check.is_ok:
@@ -50,6 +54,8 @@ static func fail(state: GameState, why: StringName) -> void:
 	if order.phase in [MissionOrder.Phase.SENDING, MissionOrder.Phase.DIALLING]:
 		if state.gate.connected_world_id == order.world_id:
 			_close_wormhole(state)
+	if order.phase != MissionOrder.Phase.CLOSING:
+		MusterRules.release(state, order.pick.ids())
 	order.reason = why
 	order.enter(MissionOrder.Phase.FAILED, state.clock.tick)
 	state.events.post(&"mission_order_failed", [order.world_id, String(why)])
@@ -76,7 +82,7 @@ static func _send(state: GameState) -> void:
 		_close_wormhole(state)
 		fail(state, check.error_code)
 		return
-	send.apply(state)
+	SendTeamCommand.depart_now(state, send.pick)
 	state.expeditions.order.enter(MissionOrder.Phase.CLOSING, state.clock.tick)
 
 

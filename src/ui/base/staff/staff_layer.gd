@@ -4,7 +4,10 @@ extends Control
 ## outside Quarters when unassigned. Draws with the plan's zoom and pan and only the plan's
 ## level. Never takes the mouse: the plan asks it which token is under a point. Reads the
 ## running simulation's state; updates on staff events, ticks (arrivals) and loads.
-## Bible: docs/content/interface-pass.md section 5 (Staff tokens)
+## M16-07: a placed person's token is drawn where the simulation has put them, moved smoothly
+## between ticks (TokenWalker.observe and follow), on every level at every speed; the room spot
+## ("home") is where people the simulation has not placed (lent soldiers) stand.
+## Bible: docs/content/interface-pass.md section 5 (Staff tokens); docs/content/base-3d.md section 4
 
 ## The selected token changed: a person id or &"".
 signal token_selected(person_id: StringName)
@@ -28,9 +31,9 @@ var tint: bool = false:
 
 var _plan: BasePlan = null
 var _tokens: Dictionary[StringName, StaffToken] = {}
-var _arriving: Dictionary[StringName, bool] = {}
 var _selected: StringName = &""
 var _hovered: StringName = &""
+var _was_moving: bool = false
 
 
 func _init() -> void:
@@ -50,37 +53,35 @@ func _notification(what: int) -> void:
 func _enter_tree() -> void:
 	for signal_name: StringName in [&"staff_changed", &"day_started"]:
 		EventBus.connect(signal_name, _on_event)
-	EventBus.staff_arrived.connect(_on_arrived)
+	EventBus.staff_arrived.connect(_on_event)
+	EventBus.tick_advanced.connect(_on_tick)
 	EventBus.game_loaded.connect(_on_loaded)
 
 
 func _exit_tree() -> void:
 	for signal_name: StringName in [&"staff_changed", &"day_started"]:
 		EventBus.disconnect(signal_name, _on_event)
-	EventBus.staff_arrived.disconnect(_on_arrived)
+	EventBus.staff_arrived.disconnect(_on_event)
+	EventBus.tick_advanced.disconnect(_on_tick)
 	EventBus.game_loaded.disconnect(_on_loaded)
 
 
 ## Rebuilds every token from [param state]; called by the plan with the running state.
 func rebuild(state: GameState) -> void:
 	var kept: Dictionary[StringName, StaffToken] = {}
-	var before: Dictionary[StringName, Vector3] = {}
 	for person: PersonState in on_base(state):
-		var known: bool = _tokens.has(person.id)
 		var token: StaffToken = _tokens.get(person.id, StaffToken.new())
-		if known:
-			before[person.id] = Vector3(token.home.x, token.home.y, token.home_level)
 		token.person_id = person.id
 		token.name = person.name
 		token.role = person.role
 		token.room_id = person.room_id
 		kept[person.id] = token
 	for id: StringName in _tokens:
-		if not kept.has(id):
+		if not kept.has(id) and state.staff.find_person(id) == null:
 			_send_out(state, _tokens[id])
 	_tokens = kept
 	_place_all(state)
-	_start_walks(state, before)
+	_seat(state)
 	if _plan != null:
 		_plan.tray.show_tokens(unassigned(state))
 	if not _tokens.has(_selected):
@@ -183,45 +184,17 @@ func _place_all(state: GameState) -> void:
 			token.home = _room_spot(state, room, index)
 
 
-## Walks every token whose place changed; new tokens appear at home, or walk in from the
-## lift when the person just arrived.
-func _start_walks(state: GameState, before: Dictionary[StringName, Vector3]) -> void:
-	for id: StringName in _tokens:
-		var token: StaffToken = _tokens[id]
-		if before.has(id):
-			var was: Vector3 = before[id]
-			if Vector2(was.x, was.y) == token.home and int(was.z) == token.home_level:
-				continue
-			_walk(state, token, token.home_level)
-		elif _arriving.has(id):
-			_arriving.erase(id)
-			var lift: Vector3i = entrance(state)
-			token.position = (Vector2(lift.x, lift.y) + Vector2(0.5, 0.5)) * BasePlanPainter.CELL
-			token.level = lift.z
-			_walk(state, token, token.home_level)
-		else:
-			token.position = token.home
-			token.level = token.home_level
+## Puts every token where the simulation has put its person, or at its room spot when it has not
+## placed them.
+func _seat(state: GameState) -> void:
+	walker.observe(state)
+	for token: StaffToken in _tokens.values():
+		token.position = token.home
+		token.level = token.home_level
+	walker.follow(_tokens, SimClock.tick_fraction())
 
 
-func _walk(state: GameState, token: StaffToken, to_level: int) -> void:
-	var from := Vector3i(
-		floori(token.position.x / BasePlanPainter.CELL),
-		floori(token.position.y / BasePlanPainter.CELL),
-		token.level
-	)
-	var to := Vector3i(
-		floori(token.home.x / BasePlanPainter.CELL),
-		floori(token.home.y / BasePlanPainter.CELL),
-		to_level
-	)
-	var path: PackedVector3Array = BasePaths.find(state.base, from, to, state.room_defs)
-	if path.is_empty():
-		token.level = to_level
-	walker.walk(token, path)
-
-
-## A dismissed or departing person walks to the lift and vanishes.
+## A dismissed person walks to the lift and vanishes.
 func _send_out(state: GameState, token: StaffToken) -> void:
 	var from := Vector3i(
 		floori(token.position.x / BasePlanPainter.CELL),
@@ -247,8 +220,9 @@ static func entrance(state: GameState) -> Vector3i:
 ## Puts every token at its place at once (tab or level change).
 func snap() -> void:
 	walker.snap_all(tokens())
-	for token: StaffToken in _tokens.values():
-		token.level = token.home_level
+	var simulation: Simulation = SimClock.simulation
+	if simulation != null:
+		_seat(simulation.state)
 	queue_redraw()
 
 
@@ -257,8 +231,11 @@ func _process(delta: float) -> void:
 	if simulation == null:
 		return
 	var clock: ClockState = simulation.state.clock
-	if walker.step(_tokens, delta, clock.speed_index, clock.is_paused):
+	var stepped: bool = walker.step(_tokens, delta, clock.speed_index, clock.is_paused)
+	var moving: bool = walker.follow(_tokens, SimClock.tick_fraction())
+	if stepped or moving or _was_moving:
 		queue_redraw()
+	_was_moving = moving
 
 
 func _room_spot(state: GameState, room: RoomState, index: int) -> Vector2:
@@ -342,9 +319,11 @@ func _draw_name(token: StaffToken, font: Font) -> void:
 	draw_string(font, at, text, 0, -1, size, UiPalette.TEXT)
 
 
-func _on_arrived(person_id: StringName) -> void:
-	_arriving[person_id] = true
-	_on_event()
+# Keeps each person's previous and current cell (once a tick) while the plan is shown.
+func _on_tick(_tick: int) -> void:
+	var simulation: Simulation = SimClock.simulation
+	if simulation != null and is_visible_in_tree():
+		walker.observe(simulation.state)
 
 
 func _on_loaded(_slot: StringName) -> void:

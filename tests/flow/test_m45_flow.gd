@@ -99,14 +99,17 @@ func _place_a_person(state: GameState) -> void:
 	await _runner.simulate_action_pressed(&"ui_accept")
 	SimClock.step_ticks(1)
 	assert_str(String(state.staff.find_person(person.id).room_id)).is_equal(String(room_id))
-	assert_bool(plan.staff_layer.walker.is_moving(person.id)).is_true()
-	SimClock.resume()
-	for _frame: int in 600:
-		if not plan.staff_layer.walker.is_moving(person.id):
+	# The simulation walks the person to the room; the token follows it (M16-07).
+	assert_bool(plan.staff_layer.walker.is_placed(person.id)).is_true()
+	for _tick: int in 200:
+		if state.staff.find_person(person.id).walk_state != PersonState.WalkState.WALKING:
 			break
-		await _runner.simulate_frames(1, 100)
-	SimClock.pause()
-	assert_bool(plan.staff_layer.walker.is_moving(person.id)).is_false()
+		SimClock.step_ticks(1)
+	plan.staff_layer.snap()
+	var arrived: PersonState = state.staff.find_person(person.id)
+	assert_int(arrived.walk_state).is_equal(PersonState.WalkState.AT_ROOM)
+	var token: StaffToken = plan.staff_layer.token_for(person.id)
+	assert_int(floori(token.position.x / BasePlanPainter.CELL)).is_equal(arrived.cell.x)
 
 
 func _camera(state: GameState) -> void:
