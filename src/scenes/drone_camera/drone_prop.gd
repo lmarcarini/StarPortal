@@ -29,6 +29,12 @@ static func create(
 	return prop
 
 
+## Sets the turn about the vertical axis and returns the prop (for chaining).
+func with_yaw(angle: float) -> DronePropSpec:
+	yaw = angle
+	return self
+
+
 ## The prop as plain values, for comparing two sets.
 func to_array() -> Array:
 	return [kind, position, snappedf(yaw, 0.0001), size, color.to_html()]

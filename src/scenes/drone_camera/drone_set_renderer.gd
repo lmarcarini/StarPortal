@@ -3,7 +3,7 @@ extends RefCounted
 ## Turns a DroneSetSpec into nodes: the ground mesh, the Ring, the props, the sun, the sky and
 ## fog, the weather (DroneWeatherRenderer) and the Drone's
 ## camera. Flat-coloured primitives (SetKit) keep import time and memory small; the CC0 kits in
-## art/3d/ are for props later cards place. Props are built by kind in
+## art/3d/ stay unused here. Props are built by kind in
 ## [method _prop_mesh]; a kind it does not know shows as a box.
 ## Bible: docs/content/act1-locations.md section 6 (way 1)
 
@@ -102,14 +102,20 @@ static func _camera(spec: DroneSetSpec) -> Camera3D:
 	return camera
 
 
-static func _prop(prop: DronePropSpec) -> MeshInstance3D:
-	var node: MeshInstance3D = _prop_mesh(prop)
+static func _prop(prop: DronePropSpec) -> Node3D:
+	var node: Node3D = _prop_mesh(prop)
 	node.name = prop.kind
 	node.position = prop.position
 	node.rotation.y = prop.yaw
 	return node
 
 
-## One mesh node for [param prop]; later layers add kinds here.
-static func _prop_mesh(prop: DronePropSpec) -> MeshInstance3D:
-	return SetKit.box(prop.size, Vector3(0, prop.size.y / 2.0, 0), prop.color)
+## One node for [param prop], from the nature meshes, then the site meshes; a kind neither knows
+## shows as a box.
+static func _prop_mesh(prop: DronePropSpec) -> Node3D:
+	var built: Node3D = DroneNatureMeshes.build(prop)
+	if built == null:
+		built = DroneSiteMeshes.build(prop)
+	if built == null:
+		built = SetKit.box(prop.size, Vector3(0, prop.size.y / 2.0, 0), prop.color)
+	return built
