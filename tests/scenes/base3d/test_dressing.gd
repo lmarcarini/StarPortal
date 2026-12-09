@@ -59,6 +59,37 @@ func test_the_four_rooms_have_dressing() -> void:
 		assert_bool(Dressing.ids().has(id)).is_true()
 
 
+func test_the_batch_b_rooms_have_dressing() -> void:
+	for id: StringName in [
+		&"room_quarters", &"room_infirmary", &"room_personnel_office", &"room_ready_room"
+	]:
+		assert_bool(Dressing.ids().has(id)).is_true()
+
+
+func test_quarters_has_one_bunk_per_two_beds() -> void:
+	var bunks: int = 0
+	for prop: Dressing.Prop in Dressing.load_for(&"room_quarters").props:
+		if prop.piece == PropGenFurniture.BUNK:
+			bunks += 1
+	assert_int(bunks).is_equal(ceili(_def(&"room_quarters").beds / 2.0))
+
+
+func test_batch_b_rooms_are_furnished_to_about_a_third_of_the_floor() -> void:
+	for id: StringName in [
+		&"room_quarters", &"room_infirmary", &"room_personnel_office", &"room_ready_room"
+	]:
+		var room: RoomState = _room(id)
+		var area: float = _area(room).get_area()
+		var covered: float = 0.0
+		for rect: Rect2 in _rects(room, Dressing.load_for(id)):
+			covered += rect.get_area()
+		(
+			assert_float(covered / area)
+			. override_failure_message("%s: %s of the floor" % [id, covered / area])
+			. is_greater(0.25)
+		)
+
+
 func test_every_dressing_file_is_well_formed() -> void:
 	for id: StringName in Dressing.ids():
 		var dressing: Dressing = Dressing.load_for(id)

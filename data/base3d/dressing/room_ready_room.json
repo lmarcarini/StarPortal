@@ -1,0 +1,32 @@
+{
+ "room": "room_ready_room",
+ "props": [
+  {"piece": "gen_kitrack", "cell": [0, 0], "at": [-0.3, -1.03]},
+  {"piece": "gen_kitrack", "cell": [0, 1], "at": [-0.3, 1.03], "yaw": 180},
+  {"piece": "gen_kitrack", "cell": [1, 0], "at": [-1.5, -1.03]},
+  {"piece": "gen_kitrack", "cell": [1, 1], "at": [-1.5, 1.03], "yaw": 180},
+  {"piece": "gen_kitrack", "cell": [2, 0], "at": [-1.5, -1.03]},
+  {"piece": "gen_kitrack", "cell": [2, 1], "at": [-1.5, 1.03], "yaw": 180},
+  {"piece": "gen_kitrack", "cell": [2, 0], "at": [0.3, -1.03]},
+  {"piece": "gen_kitrack", "cell": [2, 1], "at": [0.3, 1.03], "yaw": 180},
+  {"piece": "prop_locker", "cell": [0, 0], "at": [-1.08, 0.2], "yaw": 90},
+  {"piece": "prop_locker", "cell": [2, 0], "at": [1.08, 0.2], "yaw": -90},
+  {"piece": "prop_locker", "cell": [0, 0], "at": [-1.08, 1], "yaw": 90},
+  {"piece": "prop_locker", "cell": [2, 0], "at": [1.08, 1], "yaw": -90},
+  {"piece": "prop_locker", "cell": [0, 1], "at": [-1.08, -0.7], "yaw": 90},
+  {"piece": "prop_locker", "cell": [2, 1], "at": [1.08, -0.7], "yaw": -90},
+  {"piece": "prop_locker", "cell": [0, 1], "at": [-1.08, 0.1], "yaw": 90},
+  {"piece": "prop_locker", "cell": [2, 1], "at": [1.08, 0.1], "yaw": -90},
+  {"piece": "prop_desk_medium", "cell": [1, 0], "at": [0, 1]},
+  {"piece": "prop_desk_medium", "cell": [1, 1], "at": [0, -1.2]},
+  {"piece": "prop_itemholder", "cell": [1, 0], "at": [-0.6, 1.4], "y": 0.705},
+  {"piece": "gen_bench", "cell": [1, 0], "at": [0, 0.3]},
+  {"piece": "gen_bench", "cell": [1, 1], "at": [0, -0.5], "yaw": 180},
+  {"piece": "gen_bench", "cell": [0, 1], "at": [0.6, 0.3], "yaw": 180},
+  {"piece": "gen_bench", "cell": [2, 1], "at": [-0.6, 0.3], "yaw": 180},
+  {"piece": "gen_screen", "cell": [1, 1], "at": [0, 1.2], "yaw": 180, "y": 1.2, "scale": [3, 1.6, 0.12]}
+ ],
+ "spots": [
+
+ ]
+}

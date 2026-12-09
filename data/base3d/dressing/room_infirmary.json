@@ -1,0 +1,36 @@
+{
+ "room": "room_infirmary",
+ "props": [
+  {"piece": "gen_medbed", "cell": [0, 0], "at": [0, -0.72]},
+  {"piece": "gen_medbed", "cell": [0, 2], "at": [0, 0.72], "yaw": 180},
+  {"piece": "gen_medbed", "cell": [1, 0], "at": [-0.5, -0.72]},
+  {"piece": "gen_medbed", "cell": [1, 2], "at": [-0.5, 0.72], "yaw": 180},
+  {"piece": "gen_medbed", "cell": [2, 0], "at": [0.5, -0.72]},
+  {"piece": "gen_medbed", "cell": [2, 2], "at": [0.5, 0.72], "yaw": 180},
+  {"piece": "gen_medbed", "cell": [3, 0], "at": [0, -0.72]},
+  {"piece": "gen_medbed", "cell": [3, 2], "at": [0, 0.72], "yaw": 180},
+  {"piece": "prop_desk_medium", "cell": [1, 1], "at": [-1.5, -0.7]},
+  {"piece": "prop_computer", "cell": [1, 1], "at": [-1.5, -0.75], "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [1, 1], "at": [-1.5, 0.3], "yaw": 180},
+  {"piece": "prop_desk_medium", "cell": [3, 1], "at": [-1.5, -0.7]},
+  {"piece": "prop_computer", "cell": [3, 1], "at": [-1.5, -0.75], "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [3, 1], "at": [-1.5, 0.3], "yaw": 180},
+  {"piece": "gen_cabinet", "cell": [0, 0], "at": [-1, 0.9], "yaw": 90},
+  {"piece": "gen_cabinet", "cell": [3, 0], "at": [1, 0.9], "yaw": -90},
+  {"piece": "gen_cabinet", "cell": [0, 1], "at": [-1, -1.5], "yaw": 90},
+  {"piece": "gen_cabinet", "cell": [3, 1], "at": [1, -1.5], "yaw": -90},
+  {"piece": "gen_cabinet", "cell": [0, 1], "at": [-1, -0.9], "yaw": 90},
+  {"piece": "gen_cabinet", "cell": [3, 1], "at": [1, -0.9], "yaw": -90},
+  {"piece": "gen_cabinet", "cell": [0, 1], "at": [-1, 0.9], "yaw": 90},
+  {"piece": "gen_cabinet", "cell": [3, 1], "at": [1, 0.9], "yaw": -90},
+  {"piece": "gen_cabinet", "cell": [0, 2], "at": [-1, -1.5], "yaw": 90},
+  {"piece": "gen_cabinet", "cell": [3, 2], "at": [1, -1.5], "yaw": -90},
+  {"piece": "gen_cabinet", "cell": [0, 2], "at": [-1, -0.9], "yaw": 90},
+  {"piece": "gen_cabinet", "cell": [3, 2], "at": [1, -0.9], "yaw": -90},
+  {"piece": "prop_shelves_thintall", "cell": [2, 1], "at": [-1.5, 1]}
+ ],
+ "spots": [
+  {"cell": [1, 1], "at": [-1.5, 0.3], "yaw": 180},
+  {"cell": [3, 1], "at": [-1.5, 0.3], "yaw": 180}
+ ]
+}

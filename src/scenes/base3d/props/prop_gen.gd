@@ -16,7 +16,19 @@ const SCREEN: StringName = &"gen_screen"
 const RING: StringName = &"gen_ring"
 
 ## Every generated piece name.
-const NAMES: Array[StringName] = [BOX, PLATE, RAMP, SCREEN, RING]
+const NAMES: Array[StringName] = [
+	BOX,
+	PLATE,
+	RAMP,
+	SCREEN,
+	RING,
+	PropGenFurniture.BUNK,
+	PropGenFurniture.MEDBED,
+	PropGenFurniture.CABINET,
+	PropGenFurniture.NOTICEBOARD,
+	PropGenFurniture.KITRACK,
+	PropGenFurniture.BENCH
+]
 
 
 ## The mesh of a generated piece, or null for another name.
@@ -32,7 +44,7 @@ static func make(piece: StringName) -> Mesh:
 			return _ramp(_ramp_mat())
 		RING:
 			return _ring()
-	return null
+	return PropGenFurniture.make(piece)
 
 
 static func _mat(color: Color, rough: float, metal: float) -> StandardMaterial3D:
