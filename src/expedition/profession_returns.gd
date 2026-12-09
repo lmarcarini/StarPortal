@@ -13,6 +13,8 @@ extends RefCounted
 const _F := WorldReport.Fact
 ## Source id of every fact a team raises.
 const SOURCE: StringName = &"team"
+## Finding icon id of lore uncovered.
+const FOUND_LORE: StringName = &"eye"
 ## The facts each profession fills to Measured on any trip.
 const FIELDS: Dictionary[StringName, Array] = {
 	StartingStaff.SOLDIER: [_F.THREAT_HOSTILE, _F.LANDMARKS, _F.RING_SITE, _F.THREAT_OPERATIONAL],
@@ -62,6 +64,8 @@ static func fill(
 		var raised: Array[String] = raise_all(state, world_id, list, WorldReport.Confidence.FAIR)
 		if person.role == StartingStaff.ANALYST:
 			PurposeReturns.mark_targets(state, world_id, found)
+		if not LoreRules.reveal_role(state, world_id, person.role).is_empty():
+			found.append(FOUND_LORE)
 		_note(added, person.id, raised)
 	var team: Array[String] = raise_all(state, world_id, ANY_TEAM, WorldReport.Confidence.GOOD)
 	_note(added, people[0].id, team)

@@ -41,6 +41,7 @@ func test_dict_shape() -> void:
 				"names": {},
 				"targets": {},
 				"reported": {},
+				"lore": {},
 			}
 		)
 	)
@@ -99,6 +100,8 @@ func test_validate_errors() -> void:
 		var errors := "\n".join(WorldsState.validate_dict(data))
 		assert_str(errors).override_failure_message(str(case)).contains(str(case[2]))
 	for key: String in good:
+		if key == "lore":
+			continue  # optional since M13-06: an old save without it loads
 		var missing := good.duplicate(true)
 		missing.erase(key)
 		assert_array(WorldsState.validate_dict(missing)).contains(["missing '%s'" % key])

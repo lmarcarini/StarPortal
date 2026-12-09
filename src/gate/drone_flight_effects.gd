@@ -77,6 +77,7 @@ static func photograph(
 		for estimate: PhotoCues.Estimate in PhotoCues.estimates(cues, false):
 			if estimate.is_known:
 				_raise_category(state, world_id, estimate.category, _POOR)
+	LoreRules.reveal_drone(state, world_id)
 	if not state.worlds.is_horizon_record_taken(world_id):
 		state.worlds.horizon_records[world_id] = true
 		state.events.post(&"horizon_record_taken", [world_id])
