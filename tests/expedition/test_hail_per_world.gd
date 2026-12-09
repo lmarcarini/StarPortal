@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
 const DialFixture := preload("res://tests/gate/dial_fixture.gd")
+const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
 const OTHER: StringName = &"world_extra_0"
 const EMPTY: StringName = &"world_extra_1"
 
@@ -18,6 +19,7 @@ var _second: ExpeditionState = null
 
 func before_test() -> void:
 	_state = Fixture.state()
+	_state.galaxy.get_world(OTHER).authored_facts = ProbeFixture.mild_facts(OTHER)
 	_state.worlds.statuses[OTHER] = WorldsState.WorldStatus.PROBED
 	_simulation = Fixture.simulation(_state)
 	_first = _send(Fixture.WORLD_ID, StartingStaff.SOLDIER)

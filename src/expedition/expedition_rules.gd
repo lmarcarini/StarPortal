@@ -47,7 +47,8 @@ static func gate_error(state: GameState) -> StringName:
 
 ## Why [param pick] cannot go as a team in [param state], or &"": a leader, at most
 ## OfficePerks.team_size() people (four, five with Expedition training), nobody twice, everyone
-## known, on base and not injured. Roles do not matter.
+## known, on base and not injured, and a loadout of developed kits (LoadoutRules.error). Roles do
+## not matter.
 static func team_error(state: GameState, pick: TeamPick) -> StringName:
 	if pick == null or pick.leader_id.is_empty():
 		return NO_LEADER
@@ -62,7 +63,7 @@ static func team_error(state: GameState, pick: TeamPick) -> StringName:
 		var error: StringName = person_error(state, person_id)
 		if not error.is_empty():
 			return error
-	return &""
+	return LoadoutRules.error(state, pick.loadout)
 
 
 ## Why [param person_id] cannot go in [param state], or &"": known, on base, not out with
@@ -95,8 +96,9 @@ static func free_people(state: GameState) -> Array[PersonState]:
 
 
 ## Why [param pick] cannot go through the open wormhole of [param state] now, or &"": the gate
-## rules, the team rules, and a Salvage target that is recoverable on the world
-## (a Salvage with no target searches).
+## rules, the team rules, a Salvage target that is recoverable on the world
+## (a Salvage with no target searches), and a world with no Beyond condition (M13-02: only the
+## Drone can go).
 static func send_error(state: GameState, pick: TeamPick) -> StringName:
 	var error: StringName = gate_error(state)
 	if not error.is_empty():
@@ -104,7 +106,10 @@ static func send_error(state: GameState, pick: TeamPick) -> StringName:
 	error = team_error(state, pick)
 	if not error.is_empty():
 		return error
-	return target_error(state, state.gate.connected_world_id, pick)
+	error = target_error(state, state.gate.connected_world_id, pick)
+	if not error.is_empty():
+		return error
+	return LoadoutRules.beyond_error(state, state.gate.connected_world_id)
 
 
 ## Why the Salvage target of [param pick] on [param world] is refused in [param state], or &"".

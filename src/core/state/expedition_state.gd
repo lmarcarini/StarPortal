@@ -144,6 +144,7 @@ func depart(pick: TeamPick, world: StringName, trip_purpose: Purpose, tick: int)
 	leader_id = pick.leader_id
 	members = pick.member_ids.duplicate()
 	long_stay = pick.long_stay
+	loadout = pick.loadout.duplicate()
 	departed_tick = tick
 
 

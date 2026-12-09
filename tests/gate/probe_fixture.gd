@@ -49,10 +49,20 @@ static func galaxy() -> GalaxyCatalogue:
 	return GalaxyCatalogue.build(worlds, base.anchors_ly())
 
 
+## Mild, breathable facts for the procedural world [param world_id] (a team sent to a derived world
+## may meet an Extreme condition and turn back, M13-02): give it to WorldRecord.authored_facts.
+static func mild_facts(world_id: StringName) -> WorldFacts:
+	var world_facts := WorldFacts.new()
+	world_facts.world_id = world_id
+	world_facts.atmosphere = WorldDef.Atmosphere.BREATHABLE
+	return world_facts
+
+
 ## The open world's facts: LOW, with an anchor (object, with marks) and footprints.
 static func facts() -> WorldFacts:
 	var world_facts := WorldFacts.new()
 	world_facts.world_id = WORLD_ID
+	world_facts.atmosphere = WorldDef.Atmosphere.BREATHABLE
 	world_facts.biohazard = WorldDef.Biohazard.LOW
 	world_facts.life = WorldDef.Life.ANIMALS
 	world_facts.structures = WorldDef.Structures.WORKED_STONE

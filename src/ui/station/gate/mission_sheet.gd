@@ -12,7 +12,10 @@ extends PaperCard
 ## or Search, the team's stars (TeamStarsPanel, M12-03: one row per threat category next to the
 ## threat known on the destination, a red lamp where the stars do not beat it by one, the Medic's
 ## row, and the "Brings back" line),
-## the long stay (with Field camp), and the GO hazard key, which submits SendTeamCommand (or
+## the long stay (with Field camp), the loadout slip on the sheet's left edge (LoadoutPanel,
+## M13-02: known conditions with their bands, "Needs <kit>" in red, the kit keys; GO warns once
+## before sending a team that an Extreme condition would turn back), and the GO hazard key, which
+## submits SendTeamCommand (or
 ## OrderMissionCommand from a closed gate). A refusal shows as a warning beside GO.
 ## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 5; m10-many-teams.md section 4;
 ## location-record.md section 3
@@ -45,6 +48,8 @@ var _stars: TeamStarsPanel = TeamStarsPanel.new()
 var _long_stay: IconKey = IconKey.new()
 var _warning: IconKey = IconKey.new()
 var _go: BigKey = BigKey.new()
+var _loadout: LoadoutPanel = LoadoutPanel.new()
+var _warned: bool = false
 var _body: Control = Control.new()
 
 
@@ -69,6 +74,10 @@ func _ready() -> void:
 	_stars.name = "TeamStars"
 	_stars.position = Vector2(16, LOWER_TOP + 4.0)
 	_body.add_child(_stars)
+	_loadout.name = "Loadout"
+	_loadout.position = Vector2(-LoadoutPanel.WIDTH - 6.0, 40.0)
+	_loadout.kit_toggled.connect(toggle_kit)
+	_body.add_child(_loadout)
 	_build_keys()
 	hide()
 
@@ -211,6 +220,18 @@ func choose_target(target: StringName) -> void:
 	_render()
 
 
+## The loadout slip.
+func get_loadout() -> LoadoutPanel:
+	return _loadout
+
+
+## Takes the kit [param kit_id] into the loadout, or out when chosen (at most
+## LoadoutRules.max_kits()).
+func toggle_kit(kit_id: StringName) -> void:
+	_draft.toggle_kit(kit_id, LoadoutRules.max_kits(_simulation.state))
+	_render()
+
+
 ## Turns the long stay (twice the days, Field camp) on or off.
 func toggle_long_stay() -> void:
 	if ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP):
@@ -237,6 +258,11 @@ func reason() -> StringName:
 func go() -> void:
 	if _simulation == null or _draft == null:
 		return
+	if not _warned and reason().is_empty() and _loadout.has_extreme_warning():
+		_render()
+		_warned = true
+		_loadout.show_loadout(_simulation.state, _draft, true)
+		return
 	var result: CommandResult = null
 	if _order_address != null:
 		result = _simulation.submit(
@@ -257,6 +283,8 @@ func _render() -> void:
 	_render_places()
 	_render_free()
 	_render_lower()
+	_warned = false
+	_loadout.show_loadout(_simulation.state, _draft, false)
 	_long_stay.visible = ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP)
 	_long_stay.set_state(IconKey.KeyState.ACTIVE if _draft.long_stay else IconKey.KeyState.READY)
 	_show_reason(reason())

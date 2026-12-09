@@ -10,6 +10,8 @@ extends RefCounted
 
 ## Outcome of a field day with no event.
 const QUIET: String = "quiet"
+## Outcome of the day of a team that found an Extreme condition and came straight home (M13-02).
+const TURNED_BACK: String = "turned_back"
 
 
 ## Opens the page of [param plan] (just departed) in [param state].

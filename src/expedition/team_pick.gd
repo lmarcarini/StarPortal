@@ -3,7 +3,9 @@ extends RefCounted
 ## The team the player picked to send (M9): a leader, up to three other members of any roles
 ## (four with Expedition training),
 ## the Salvage target and a long stay. Carried by SendTeamCommand and held by a mission order.
-## Saved shape: {"leader_id", "member_ids": [person id], "target_id", "long_stay"}.
+## The loadout (M13-02) is the kits the team takes (LoadoutRules), saved only when not empty.
+## Saved shape: {"leader_id", "member_ids": [person id], "target_id", "long_stay", "loadout"
+## (optional): [kit id]}.
 ## Bible: docs/content/m9-expeditions-first.md sections 3 and 9
 
 ## The leader's person id; &"" when none was picked.
@@ -14,6 +16,8 @@ var member_ids: Array[StringName] = []
 var target_id: StringName = &""
 ## Twice the field days (needs Field camp, E19).
 var long_stay: bool = false
+## The kits the team takes (KitDef ids; LoadoutRules.error() says what is allowed).
+var loadout: Array[StringName] = []
 
 
 ## A pick led by [param leader] with [param others], going for [param target].
@@ -42,7 +46,9 @@ func ids() -> Array[StringName]:
 
 ## A copy.
 func duplicate() -> TeamPick:
-	return create(leader_id, member_ids, target_id, long_stay)
+	var copy: TeamPick = create(leader_id, member_ids, target_id, long_stay)
+	copy.loadout = loadout.duplicate()
+	return copy
 
 
 ## JSON-safe data.
@@ -50,12 +56,15 @@ func to_dict() -> Dictionary:
 	var others: Array[String] = []
 	for person_id: StringName in member_ids:
 		others.append(String(person_id))
-	return {
+	var data: Dictionary = {
 		"leader_id": String(leader_id),
 		"member_ids": others,
 		"target_id": String(target_id),
 		"long_stay": long_stay,
 	}
+	if not loadout.is_empty():
+		data["loadout"] = SaveFields.write_ids(loadout)
+	return data
 
 
 ## Reads [method to_dict] data; a missing or malformed field fails with &"malformed_command".
@@ -77,4 +86,5 @@ static func from_dict(data: Variant) -> Result:
 		ids_read.append(StringName(str(person_id)))
 	var pick: TeamPick = create(StringName(str(d["leader_id"])), ids_read, StringName(str(target)))
 	pick.long_stay = d.get("long_stay", false) == true
+	pick.loadout = SaveFields.read_ids(d.get("loadout"))
 	return Result.ok(pick)
