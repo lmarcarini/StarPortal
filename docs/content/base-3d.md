@@ -47,7 +47,7 @@ The 2D plan stays in the game until the 3D view does everything it does (section
 
 - **Camera:** a fixed three-quarter view from above, about 50° down, as in the mock-up.
   It turns in 90° steps (Q and E when nothing is being placed; placement keeps Q and E for
-  turning the room), zooms between a whole level and about four rooms, and pans with the
+  turning the room), zooms between a whole level and about two rooms, and pans with the
   edge of the screen, the arrow keys or the right stick.
 - **One level at a time.** The level keys choose it. The level below shows through
   nothing: levels are separate, and a lift or stairs is marked with an arrow to the level
@@ -205,9 +205,12 @@ their own seeded random stream (`walk`).
 - `BaseState.doors` keeps today's blast doors, shown as bulkheads.
 - Expeditions gain a `MUSTERING` phase before departure.
 - New balance values: drift chance, break length, injured speed share.
-- **Save version 41**, with a migration: every person on base is put in their assigned
-  room (or a Quarters, or the Control Room) and AT_ROOM; every room gets one door by the
-  placing rule in section 5; expeditions in progress are unchanged.
+- **No save version bump.** Every new saved field is optional and its default is worked out
+  on load: a person with no position is put in their assigned room, a Quarters or the
+  Control Room by `WalkSystem` the first tick it runs (people are placed lazily, so old
+  saves load as they were); a room with no `doors` key gets its doors by the placing rule
+  in section 5 (`RoomDoors.assign_placed`, called by `GameSetup`); an expedition with no
+  `mustering` key has none; expeditions in progress are unchanged.
 - The new `walk` random stream is seeded like the others.
 
 ## 10. Order of work and switching over

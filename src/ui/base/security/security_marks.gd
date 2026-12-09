@@ -54,23 +54,6 @@ static func faded(canvas: CanvasItem, at: Vector2, alpha: float) -> void:
 	canvas.draw_polyline(points, Color(UiPalette.ALARM, alpha), 2.0)
 
 
-## The objective room: corner brackets in red round [param cells].
-static func target(canvas: CanvasItem, cells: Rect2i) -> void:
-	var cell: float = BasePlanPainter.CELL
-	var area := Rect2(Vector2(cells.position) * cell, Vector2(cells.size) * cell).grow(-2.0)
-	var arm: float = cell * 0.6
-	for corner: Vector2 in [
-		area.position,
-		Vector2(area.end.x, area.position.y),
-		area.end,
-		Vector2(area.position.x, area.end.y)
-	]:
-		var dx: float = arm if corner.x == area.position.x else -arm
-		var dy: float = arm if corner.y == area.position.y else -arm
-		canvas.draw_line(corner, corner + Vector2(dx, 0), UiPalette.ALARM, 3.0)
-		canvas.draw_line(corner, corner + Vector2(0, dy), UiPalette.ALARM, 3.0)
-
-
 static func _diamond_points(at: Vector2) -> PackedVector2Array:
 	return PackedVector2Array(
 		[

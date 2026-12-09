@@ -79,7 +79,6 @@ func stop(by_player: bool = false) -> void:
 	_painting = false
 	_start = _NO_START
 	_set_placing(false)
-	queue_redraw()
 	if by_player:
 		cancelled.emit()
 
@@ -222,7 +221,6 @@ func follow(cell: Vector2i) -> void:
 	_plan.cursor = cell
 	_cursor = cell
 	move_to(cell)
-	_plan.queue_redraw()
 
 
 func _notification(what: int) -> void:
@@ -284,7 +282,8 @@ static func _l_path(from: Vector2i, to: Vector2i, column_first: bool) -> Array[V
 func _check() -> void:
 	var result: CommandResult = command().validate(_state)
 	_reason = _reason_of(result)
-	queue_redraw()
+	if _plan != null and is_placing():
+		_plan.tooltip_text = _reason
 	checked.emit(_reason)
 
 
@@ -296,37 +295,6 @@ func _reason_of(result: CommandResult) -> String:
 		var on: int = level if level > 0 else _plan.level
 		return BuildText.overlap_reason(_state, on, area(), on != _plan.level)
 	return BuildText.reason(result, _state, cost_k())
-
-
-func _draw() -> void:
-	if not is_placing() or _plan == null:
-		return
-	var color: Color = RefPaint.GREEN if _reason.is_empty() else RefPaint.RED
-	_plan.tooltip_text = _reason
-	if is_corridor():
-		for cell: Vector2i in run:
-			_draw_box(PlanTiles.rect_of(_plan, Rect2i(cell, Vector2i.ONE), 2.0), color, "")
-		return
-	var def: RoomDef = _def()
-	var title: String = "" if def == null else BuildCardText.title(def)
-	_draw_box(PlanTiles.rect_of(_plan, area(), 2.0), color, title)
-
-
-## The reference ghost: a tinted box with a 3 px outline, ticks along the top and the name.
-func _draw_box(box: Rect2, color: Color, title: String) -> void:
-	draw_rect(box, Color(color, 0.12))
-	draw_rect(box, color, false, 3.0)
-	var x: float = box.position.x
-	while x < box.end.x:
-		draw_line(Vector2(x, box.position.y), Vector2(x, box.position.y + 6), color, 2.0)
-		x += 14.0
-	RefText.make(RefText.LABEL, 16, color, 2.0).draw(self, box.get_center(), title, "mm")
-
-
-static func _pixels(cells: Rect2i) -> Rect2:
-	return Rect2(
-		Vector2(cells.position) * BasePlanPainter.CELL, Vector2(cells.size) * BasePlanPainter.CELL
-	)
 
 
 func _set_placing(on: bool) -> void:

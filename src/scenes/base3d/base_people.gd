@@ -14,7 +14,11 @@ extends Node3D
 ## Pixels from a figure (feet to head) within which a point picks it.
 const PICK_PX: float = 16.0
 ## Height of a person's head, in metres.
-const HEAD_M: float = 1.8
+## Scale of a figure against the sprite's natural size, so a person reads at the base's zoom.
+const FIGURE_SCALE: float = 1.3
+const HEAD_M: float = 1.8 * FIGURE_SCALE
+## Radius, metres, of the dark disc under a figure's feet (before the figure's scale).
+const BLOB_RADIUS: float = 0.34
 
 var _level: int = 1
 var _dressing: BaseDressing3D = null
@@ -222,6 +226,8 @@ func _show(figure: PersonFigure, id: StringName, on: bool) -> bool:
 			return false
 		figure.sprite = StaffSprite3D.new()
 		figure.sprite.name = "Person_%s" % id
+		figure.sprite.scale = Vector3.ONE * FIGURE_SCALE
+		figure.sprite.add_child(_blob())
 		add_child(figure.sprite)
 		figure.sprite.show_person(id, person.appearance)
 	if not figure.visible:
@@ -237,3 +243,36 @@ func _mark_dirty(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> 
 
 func _on_loaded(_slot: StringName) -> void:
 	_state = null
+
+
+# A small dark disc on the floor under a figure's feet (its shadow blob).
+static func _blob() -> MeshInstance3D:
+	var disc := QuadMesh.new()
+	disc.size = Vector2.ONE * BLOB_RADIUS * 2.0
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0.0, 0.0, 0.0, 0.42)
+	material.albedo_texture = _blob_texture()
+	disc.material = material
+	var node := MeshInstance3D.new()
+	node.name = "Blob"
+	node.mesh = disc
+	node.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	node.position = Vector3(0.0, 0.03, 0.0)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+static func _blob_texture() -> Texture2D:
+	var fill := Gradient.new()
+	fill.set_color(0, Color.WHITE)
+	fill.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = fill
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 32
+	texture.height = 32
+	return texture

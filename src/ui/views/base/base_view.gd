@@ -177,7 +177,6 @@ func _refresh() -> void:
 	_show_progress()
 	_levels.refresh()
 	_heading.text = tr(&"BASE_LEVEL_HEADING").format({"n": _plan.level})
-	_plan.queue_redraw()
 	_on_selection_changed(_plan.selected())
 	_refresh_build()
 	_power.refresh()

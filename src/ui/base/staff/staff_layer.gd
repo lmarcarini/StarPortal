@@ -27,16 +27,11 @@ var drag := TokenDrag.new()
 ## 3D view draws the people (M16-13). Empty: by the tokens.
 var person_picker: Callable = Callable()
 ## Tints rooms by filled slots (the Staff sub-tab).
-var tint: bool = false:
-	set(value):
-		tint = value
-		queue_redraw()
+var tint: bool = false
 
 var _plan: BasePlan = null
 var _tokens: Dictionary[StringName, StaffToken] = {}
 var _selected: StringName = &""
-var _hovered: StringName = &""
-var _was_moving: bool = false
 
 
 func _init() -> void:
@@ -89,7 +84,6 @@ func rebuild(state: GameState) -> void:
 		_plan.tray.show_tokens(unassigned(state))
 	if not _tokens.has(_selected):
 		_selected = &""
-	queue_redraw()
 
 
 ## The people of [param state] shown on the plan: arrived and not away on a team.
@@ -130,7 +124,6 @@ func select(person_id: StringName) -> void:
 	if person_id != &"" and not _tokens.has(person_id):
 		return
 	_selected = person_id
-	queue_redraw()
 	token_selected.emit(person_id)
 
 
@@ -161,14 +154,6 @@ func token_at(point: Vector2) -> StringName:
 			best = token.person_id
 			best_distance = distance
 	return best
-
-
-## Shows [param person_id]'s name and role by the token (hover), or none with &"".
-func set_hovered(person_id: StringName) -> void:
-	if person_id == _hovered:
-		return
-	_hovered = person_id
-	queue_redraw()
 
 
 func _place_all(state: GameState) -> void:
@@ -228,7 +213,6 @@ func snap() -> void:
 	var simulation: Simulation = SimClock.simulation
 	if simulation != null:
 		_seat(simulation.state)
-	queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -236,11 +220,8 @@ func _process(delta: float) -> void:
 	if simulation == null:
 		return
 	var clock: ClockState = simulation.state.clock
-	var stepped: bool = walker.step(_tokens, delta, clock.speed_index, clock.is_paused)
-	var moving: bool = walker.follow(_tokens, SimClock.tick_fraction())
-	if stepped or moving or _was_moving:
-		queue_redraw()
-	_was_moving = moving
+	walker.step(_tokens, delta, clock.speed_index, clock.is_paused)
+	walker.follow(_tokens, SimClock.tick_fraction())
 
 
 func _room_spot(state: GameState, room: RoomState, index: int) -> Vector2:
@@ -282,46 +263,6 @@ static func _first_quarters(state: GameState) -> RoomState:
 		if room.def_id == &"room_quarters" and room.is_built():
 			return room
 	return null
-
-
-func _draw() -> void:
-	if _plan == null:
-		return
-	draw_set_transform(_plan.view.offset, 0.0, Vector2.ONE * _plan.view.scale())
-	StaffOverlay.draw_rooms(self, _plan.level, assign, tint)
-	var font: Font = UiThemeBuilder.data_font()
-	for token: StaffToken in _tokens.values() + walker.leaving():
-		if token.level == _plan.level:
-			var alpha: float = walker.alpha_of(token.person_id)
-			StaffToken.draw(self, token, font, token.person_id == _selected, alpha)
-	for id: StringName in [_hovered, _selected]:
-		var token: StaffToken = _tokens.get(id)
-		if token != null and token.level == _plan.level:
-			_draw_name(token, font)
-	draw_set_transform(Vector2.ZERO)
-	if drag.is_dragging():
-		var ghost: StaffToken = token_for(drag.person_id)
-		if ghost != null:
-			var copy := StaffToken.new()
-			copy.role = ghost.role
-			copy.position = drag.at
-			StaffToken.draw(self, copy, UiThemeBuilder.data_font(), true, 0.8)
-
-
-func _draw_name(token: StaffToken, font: Font) -> void:
-	var role_def: DefBase = Registry.get_def(token.role) if Registry.has_def(token.role) else null
-	var role_key: Variant = null if role_def == null else role_def.get(&"name_key")
-	var role_name: String = (
-		String(token.role) if role_key == null else tr(StringName(str(role_key)))
-	)
-	var text: String = "%s · %s" % [token.name, role_name]
-	var size: int = 9
-	var at: Vector2 = token.position + Vector2(StaffToken.RADIUS + 3.0, -StaffToken.RADIUS - 2.0)
-	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	draw_rect(
-		Rect2(at - Vector2(2, size), Vector2(width + 4, size + 4)), Color(UiPalette.GROUND, 0.85)
-	)
-	draw_string(font, at, text, 0, -1, size, UiPalette.TEXT)
 
 
 # Keeps each person's previous and current cell (once a tick) while the plan is shown.

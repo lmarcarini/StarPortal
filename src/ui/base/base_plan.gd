@@ -1,12 +1,13 @@
 class_name BasePlan
 extends Control
-## The plan of one base level, straight from above (docs/content/m2-base.md section 6). Read
-## only: it shows the rooms at their cells, sites hatched, a progress bar on each site and
-## demolition (SiteBar), and the selection. No cell is
-## reserved. The mouse wheel or the right stick zooms; a right
-## or middle drag or the left stick pans; a click or (A) on the cursor cell selects what is
-## there; the arrow keys or the D-pad move the cell cursor. Staff tokens stand on the plan
-## (StaffLayer) and the unassigned are listed in a tray along its bottom
+## The plan of one base level, straight from above (docs/content/m2-base.md section 6): the
+## interaction layer under the 3D picture (M16-19). It paints nothing itself: the 3D view
+## (BaseView3D with PlanOverlay3D and PlanTags) draws the rooms, the selection, the cursor and
+## the tags, and this control keeps the rules and the input they run on. The mouse wheel or
+## the right stick zooms; a right or middle drag or the left stick pans; a click or (A) on
+## the cursor cell selects what is there; the arrow keys or the D-pad move the cell cursor.
+## Staff tokens stand on the plan (StaffLayer) and the unassigned are listed in a tray along
+## its bottom
 ## (docs/content/interface-pass.md section 5).
 ## Bible: docs/content/m2-base.md section 6, game-design.md#base-building-and-power
 
@@ -29,10 +30,7 @@ const CELL_PX: float = 80.0
 const GRID_ORIGIN: Vector2 = Vector2(16, 40)
 
 ## POWER mode: rooms tinted amber or grey with their MW (M6-04).
-var power_view: bool = false:
-	set(value):
-		power_view = value
-		queue_redraw()
+var power_view: bool = false
 ## Level shown, 1 the top one.
 var level: int = 1
 ## Cell under the keyboard and gamepad cursor.
@@ -55,7 +53,7 @@ var _base: BaseState = null
 var _defs: Dictionary = {}
 var _selected: StringName = &""
 var _dragging: bool = false
-## SiteProgress by room id, for the sites' and demolitions' bars (SiteBar).
+## SiteProgress by room id, for the sites' and demolitions' bars.
 var _progress: Dictionary = {}
 
 
@@ -66,18 +64,6 @@ func _init() -> void:
 	tray.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	tray.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	tray.person_chosen.connect(_choose_person)
-
-
-func _enter_tree() -> void:
-	EventBus.room_doors_changed.connect(_on_doors_changed)
-
-
-func _exit_tree() -> void:
-	EventBus.room_doors_changed.disconnect(_on_doors_changed)
-
-
-func _on_doors_changed(_room_uid: StringName) -> void:
-	queue_redraw()
 
 
 func _ready() -> void:
@@ -99,7 +85,6 @@ func show_base(base: BaseState, defs: Dictionary) -> void:
 	var simulation: Simulation = SimClock.simulation
 	if simulation != null and simulation.state.base == base:
 		staff_layer.rebuild(simulation.state)
-	queue_redraw()
 
 
 ## Zooms to the table's 80 px cells and centres the shown level's rooms (corridors left out).
@@ -117,7 +102,6 @@ func centre_on(id: StringName) -> void:
 ## Shows the bars of [param progress] (SiteProgress by room id, SiteProgress.for_rooms).
 func show_progress(progress: Dictionary) -> void:
 	_progress = progress
-	queue_redraw()
 
 
 ## Returns the progress shown for room [param id], or null.
@@ -136,7 +120,6 @@ func show_level(number: int) -> void:
 	level = clamped
 	select(&"")
 	staff_layer.snap()
-	queue_redraw()
 
 
 ## Returns the selection: a room id or [code]&""[/code].
@@ -149,7 +132,6 @@ func select(id: StringName) -> void:
 	if id == _selected:
 		return
 	_selected = id
-	queue_redraw()
 	selection_changed.emit(id)
 
 
@@ -177,62 +159,6 @@ func spot_at(point: Vector2) -> Vector2:
 	return (point - view.offset) / view.scale() / BasePlanPainter.CELL
 
 
-func _draw() -> void:
-	if _base == null:
-		return
-	draw_set_transform(view.offset, 0.0, Vector2.ONE * view.scale())
-	BasePlanPainter.draw_ground(self, _base.grid_size)
-	draw_set_transform(Vector2.ZERO)
-	for room: RoomState in BaseRules.rooms_on_level(_base, level):
-		_draw_room(room)
-	draw_set_transform(view.offset, 0.0, Vector2.ONE * view.scale())
-	for door: DoorState in _base.doors:
-		if door.level == level:
-			BasePlanPainter.draw_door(self, door)
-	RoomDoorPainter.draw_level(self, _base, level)
-	draw_set_transform(Vector2.ZERO)
-	var chosen: Rect2i = _selected_cells()
-	if chosen.size != Vector2i.ZERO:
-		PlanTiles.selection(self, PlanTiles.rect_of(self, chosen, 4.0))
-	if has_focus():
-		draw_rect(
-			PlanTiles.rect_of(self, Rect2i(cursor, Vector2i.ONE), 1.0), RefPaint.DIM, false, 1.5
-		)
-	staff_layer.queue_redraw()
-
-
-func _draw_room(room: RoomState) -> void:
-	var def: RoomDef = _def(room.def_id)
-	if def == null:
-		return
-	var cells: Rect2i = BaseRules.footprint(room, def)
-	if room.def_id == StartingBase.CORRIDOR_DEF and room.is_built():
-		var open: Array[bool] = []
-		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			open.append(_is_corridor(cells.position + step))
-		PlanTiles.corridor(self, PlanTiles.rect_of(self, cells, 0.0), open)
-		return
-	var state: GameState = SimClock.simulation.state if SimClock.simulation != null else null
-	var tile: PlanTile = PlanTile.of(room, def, state, progress_of(room.id))
-	tile.power_view = power_view
-	if staff_layer.assign.is_active():
-		tile.assign = &"ok" if staff_layer.assign.allows(room.id) else &"no"
-	PlanTiles.room(self, PlanTiles.rect_of(self, cells, 4.0), tile)
-
-
-func _is_corridor(cell: Vector2i) -> bool:
-	var room: RoomState = _base.find_room(item_at(cell))
-	return room != null and room.def_id == StartingBase.CORRIDOR_DEF
-
-
-func _selected_cells() -> Rect2i:
-	var room: RoomState = _base.find_room(_selected)
-	if room == null or room.level != level:
-		return Rect2i()
-	var def: RoomDef = _def(room.def_id)
-	return BaseRules.footprint(room, def) if def != null else Rect2i()
-
-
 func _gui_input(event: InputEvent) -> void:
 	if _placing_input(event) or _drag_input(event):
 		accept_event()
@@ -254,7 +180,6 @@ func start_placing(person_id: StringName) -> void:
 		if room != null:
 			show_level(room.level)
 			cursor = room.origin
-	staff_layer.queue_redraw()
 	grab_focus()
 	placement_message.emit(tr(&"STAFF_PLACE_HINT"))
 
@@ -279,7 +204,6 @@ func drop_in(room_id: StringName, point: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 		var reason: String = staff_layer.assign.last_reason
 		placement_message.emit(reason if not reason.is_empty() else tr(&"STAFF_PLACE_NOWHERE"))
 	staff_layer.assign.cancel()
-	staff_layer.queue_redraw()
 	return true
 
 
@@ -301,7 +225,6 @@ func _placing_input(event: InputEvent) -> bool:
 		return false
 	if event.is_action_pressed(&"ui_cancel"):
 		staff_layer.assign.cancel()
-		staff_layer.queue_redraw()
 		placement_message.emit("")
 		return true
 	if event.is_action_pressed(&"ui_accept"):
@@ -351,7 +274,6 @@ func move_cursor(step: Vector2i) -> void:
 	if _base == null:
 		return
 	cursor = (cursor + step).clamp(Vector2i.ZERO, _base.grid_size - Vector2i.ONE)
-	queue_redraw()
 
 
 ## Selects what stands at the cursor cell; on a built blast door, toggles it instead.
@@ -377,11 +299,8 @@ func set_dragging(on: bool) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_FOCUS_ENTER or what == NOTIFICATION_FOCUS_EXIT:
-		queue_redraw()
-	elif what == NOTIFICATION_DRAG_END and not get_viewport().gui_is_drag_successful():
+	if what == NOTIFICATION_DRAG_END and not get_viewport().gui_is_drag_successful():
 		staff_layer.assign.cancel()
-		queue_redraw()
 
 
 func _on_resized() -> void:

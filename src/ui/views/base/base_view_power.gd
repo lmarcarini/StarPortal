@@ -104,9 +104,6 @@ func refresh() -> void:
 		return
 	var state: GameState = _simulation.state
 	strip.show_state(state, layer.visible)
-	layer.queue_redraw()
-	if _plan != null:
-		_plan.queue_redraw()
 	_show_selection()
 	_signature = _power_signature(state)
 

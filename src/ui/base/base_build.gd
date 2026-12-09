@@ -104,7 +104,6 @@ func place_at(def_id: StringName, cell: Vector2i) -> void:
 		return
 	var wanted: Vector2 = _plan.size * 0.5 - centre * _plan.view.scale()
 	_plan.view.pan(wanted - _plan.view.offset)
-	_plan.queue_redraw()
 
 
 ## Rereads the state: the Dig button, the ghost's check and the panel's action.
@@ -208,7 +207,6 @@ func _toggle_door(level: int, cell: Vector2i) -> void:
 	_palette.show_message(
 		_t(key) if result.is_ok else BuildText.reason(result, _simulation.state, 0)
 	)
-	_plan.queue_redraw()
 
 
 ## A click of the DOOR tool: adds or removes a room door, free and at once.
@@ -220,7 +218,6 @@ func _submit_room_door(command: Command) -> void:
 	_palette.show_message(
 		_t(key) if result.is_ok else BuildText.reason(result, _simulation.state, 0)
 	)
-	_plan.queue_redraw()
 	_door_tool.point_to(_plan.get_local_mouse_position())
 
 

@@ -51,7 +51,7 @@ func test_the_tool_removes_and_adds_a_door_on_the_hovered_edge() -> void:
 	assert_bool(tool.is_active()).is_true()
 	var plan: BasePlan = build.get_plan()
 	var cell: Rect2 = PlanTiles.rect_of(plan, Rect2i(door.cell, Vector2i.ONE), 0.0)
-	var edge: Array[Vector2] = RoomDoorPainter.edge_points(cell, door.side)
+	var edge: Array[Vector2] = _edge_points(cell, door.side)
 	var middle: Vector2 = (edge[0] + edge[1]) * 0.5
 	tool.point_to(middle - (edge[1] - edge[0]).orthogonal().normalized() * 3.0)
 	assert_object(tool.hover).is_equal(Vector3i(door.cell.x, door.cell.y, door.side))
@@ -82,3 +82,17 @@ func test_the_row_text_names_side_and_state() -> void:
 	door.kind = RoomDoorState.Kind.BLAST
 	door.mode = RoomDoorState.Mode.SEALED
 	assert_str(RoomDoorList.row_text(door, 2, 120)).is_equal("Door 2, south: blast door, SEALED")
+
+
+# The two ends of the edge of [param cell] on [param side] (RoomDoorState.STEPS order).
+func _edge_points(cell: Rect2, side: int) -> Array[Vector2]:
+	var top_right := Vector2(cell.end.x, cell.position.y)
+	var bottom_left := Vector2(cell.position.x, cell.end.y)
+	match side:
+		0:
+			return [top_right, cell.end]
+		1:
+			return [cell.position, bottom_left]
+		2:
+			return [bottom_left, cell.end]
+	return [cell.position, top_right]

@@ -75,10 +75,10 @@ static func _mat(color: Color, rough: float, metal: float) -> StandardMaterial3D
 
 
 static func _screen_mat() -> StandardMaterial3D:
-	var mat: StandardMaterial3D = _mat(Color(0.05, 0.08, 0.1), 0.4, 0.1)
+	var mat: StandardMaterial3D = _mat(Color(0.05, 0.07, 0.06), 0.4, 0.1)
 	mat.emission_enabled = true
-	mat.emission = Color(0.2, 0.5, 0.6)
-	mat.emission_energy_multiplier = 0.9
+	mat.emission = Color(0.3, 0.4, 0.34)
+	mat.emission_energy_multiplier = 0.55
 	return mat
 
 

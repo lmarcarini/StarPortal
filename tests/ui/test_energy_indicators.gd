@@ -29,34 +29,6 @@ func after_test() -> void:
 	Settings.set_value(&"accessibility", &"reduced_flashing", _real_flashing)
 
 
-## The Oficina bug: in both languages every room type's whole name fits its floor as built
-## (and turned, when 3 or more cells wide), never dropped; a turned 2-cell-wide room is cut
-## with "…" at worst, never blank.
-func test_every_room_name_label_fits_in_both_languages() -> void:
-	for locale: String in LOCALES:
-		TranslationServer.set_locale(locale)
-		for def: RoomDef in _state.room_defs.values():
-			if def.id == StartingBase.CORRIDOR_DEF:
-				continue
-			var name: String = TranslationServer.translate(def.name_key).to_upper()
-			for cells: Vector2i in _orientations(def):
-				var lines: Array = (
-					PlanLabel.fit(name, Vector2(cells) * BasePlanPainter.CELL, _font)["lines"]
-				)
-				var shown: String = " ".join(PackedStringArray(lines))
-				(
-					assert_str(shown)
-					. override_failure_message("%s %s %s" % [locale, def.id, cells])
-					. is_not_empty()
-				)
-				if mini(cells.x, cells.y) >= 3 or cells == def.size_cells:
-					(
-						assert_str(shown)
-						. override_failure_message("%s %s %s" % [locale, def.id, cells])
-						. is_equal(name)
-					)
-
-
 ## Every built room type with a power role gets a tag on the energy layer in both languages.
 func test_every_built_room_type_has_an_overlay_tag_in_both_languages() -> void:
 	for locale: String in LOCALES:

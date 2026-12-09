@@ -1,7 +1,7 @@
 class_name BaseCamera
 extends Camera3D
 ## The Base view's camera (M16-10): orthographic, 50 degrees down, turned in 90 degree steps
-## (tweened), zoomed between a whole level and about four rooms, panned over the level and kept
+## (tweened), zoomed between a whole level and about two rooms, panned over the level and kept
 ## inside its bounds. Orthographic because the owner's mock-up reads as a near-orthographic
 ## three-quarter view: rooms keep their size across the screen, so a plan reads like a plan.
 ## Quarter 0 looks from the south-east; quarter q turns the camera by -90 degrees times q about
@@ -16,8 +16,8 @@ signal turn_finished(quarter: int)
 const PITCH_DEG: float = 50.0
 ## Distance from the target along the view axis, metres (ortho: only clipping depends on it).
 const DISTANCE: float = 120.0
-## Width, metres, of the ground seen at the closest zoom (about four rooms).
-const CLOSE_WIDTH_M: float = 42.0
+## Width, metres, of the ground seen at the closest zoom (about two rooms).
+const CLOSE_WIDTH_M: float = 21.0
 ## Seconds a 90 degree turn takes.
 const TURN_SECONDS: float = 0.35
 ## Fraction of the zoom range one wheel notch moves.
@@ -59,7 +59,7 @@ func is_turning() -> bool:
 	return _tween != null and _tween.is_running()
 
 
-## Zoom: 0 shows the whole level, 1 about four rooms.
+## Zoom: 0 shows the whole level, 1 about two rooms.
 func zoom() -> float:
 	return _zoom
 

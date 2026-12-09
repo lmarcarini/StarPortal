@@ -9,7 +9,6 @@ extends VBoxContainer
 ## Toggle keys: setting key, label key; reduced motion is the inverse of ambient_movement.
 const TOGGLES: Dictionary[StringName, StringName] = {
 	&"stations_3d": &"GRAPHICS_3D",
-	&"base_3d": &"GRAPHICS_BASE_3D",
 	&"screen_grain": &"GRAPHICS_GRAIN",
 	&"ambient_movement": &"GRAPHICS_REDUCED_MOTION",
 }

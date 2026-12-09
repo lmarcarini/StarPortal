@@ -73,7 +73,7 @@ func edge_at(point: Vector2) -> Vector3i:
 	return found[0]
 
 
-## Moves the hover to the edge under [param point] and redraws.
+## Moves the hover to the edge under [param point]
 func point_to(point: Vector2) -> void:
 	hover_room = &""
 	hover = edge_at(point)
@@ -84,7 +84,6 @@ func point_to(point: Vector2) -> void:
 			room != null and room.find_door(Vector2i(hover.x, hover.y), hover.z) != null
 		)
 	hint_changed.emit(hint())
-	queue_redraw()
 
 
 ## The hint for the hovered edge.
@@ -161,29 +160,10 @@ func _right_click(button: InputEventMouseButton) -> void:
 		stop(true)
 
 
-func _draw() -> void:
-	if not _active or _plan == null or hover == NO_EDGE:
-		return
-	var cell: Rect2 = PlanTiles.rect_of(
-		_plan, Rect2i(Vector2i(hover.x, hover.y), Vector2i.ONE), 0.0
-	)
-	var edge: Array[Vector2] = RoomDoorPainter.edge_points(cell, hover.z)
-	var span: Vector2 = edge[1] - edge[0]
-	var from: Vector2 = edge[0] + span * 0.2
-	var to: Vector2 = edge[0] + span * 0.8
-	var ink: Color = RefPaint.AMBER if hover_has_door else RefPaint.GREEN
-	var across: Vector2 = Vector2(-span.y, span.x).normalized() * 6.0
-	draw_line(from, to, Color(ink, 0.35), 14.0)
-	draw_line(from, to, ink, 4.0)
-	draw_line(from - across, from + across, ink, 4.0)
-	draw_line(to - across, to + across, ink, 4.0)
-
-
 func _set_active(on: bool) -> void:
 	_active = on
 	mouse_filter = MOUSE_FILTER_PASS if on else MOUSE_FILTER_IGNORE
 	set_process(on)
-	queue_redraw()
 
 
 func _clear_hover() -> void:
