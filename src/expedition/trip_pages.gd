@@ -4,8 +4,9 @@ extends RefCounted
 ## a page opens when a team goes through (SendTeamCommand), each field day adds its event, check
 ## and outcome (ExpeditionFieldDay), and the page closes when the team is home (ExpeditionSystem:
 ## with what each member added and the injuries), rescued (with those who did not survive) or
-## lost. Pages are kept in ExpeditionsState.trips, oldest first. Call only from Command.apply()
-## or SimSystem.tick().
+## lost. A page's photo_pose is its place among the world's trips (the ground photos' camera
+## angles, DroneGroundPose). Pages are kept in ExpeditionsState.trips, oldest first. Call only
+## from Command.apply() or SimSystem.tick().
 ## Bible: docs/content/location-record.md section 5 (Expedition history)
 
 ## Outcome of a field day with no event.
@@ -21,6 +22,7 @@ static func open(state: GameState, plan: ExpeditionState) -> TripPage:
 	page.world_id = plan.world_id
 	page.purpose = plan.purpose
 	page.departed_tick = plan.departed_tick
+	page.photo_pose = of_world(state, plan.world_id).size()
 	for person_id: StringName in plan.member_ids():
 		var person: PersonState = state.staff.find_person(person_id)
 		if person != null:

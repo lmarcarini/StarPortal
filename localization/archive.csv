@@ -270,6 +270,11 @@ RECORD_TRIP_ADDED,Added,Acrescentou
 RECORD_TRIP_INJURIES,Injuries,Ferimentos
 RECORD_TRIP_PHOTOS,Ground photos,Fotos do solo
 RECORD_TRIP_PHOTOS_NONE,None yet,Nenhuma ainda
+RECORD_TRIP_PHOTOS_COUNT,"2: the trip and a landmark, below","2: a viagem e um marco, abaixo"
+RECORD_GROUND_PHOTOS,Ground photos,Fotos do solo
+RECORD_GROUND_TRIP,Team T-{n} · trip,Equipe T-{n} · viagem
+RECORD_GROUND_LANDMARK,Team T-{n} · landmark,Equipe T-{n} · marco
+RECORD_GROUND_PENDING,"Team T-{n}: 2 photos on file (the camera needs a display to draw them)","Equipe T-{n}: 2 fotos arquivadas (a câmera precisa de uma tela para desenhá-las)"
 RECORD_TRIP_LEADER,"leader, {role}","líder, {role}"
 RECORD_TRIP_QUIET,A quiet day.,Um dia tranquilo.
 RECORD_TRIP_PASSED,check passed,teste aprovado

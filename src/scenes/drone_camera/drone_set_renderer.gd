@@ -52,6 +52,7 @@ static func environment_of(spec: DroneSetSpec) -> Environment:
 	environment.fog_light_color = spec.fog_color
 	environment.fog_density = spec.fog_density
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 0.85
 	return environment
 
 

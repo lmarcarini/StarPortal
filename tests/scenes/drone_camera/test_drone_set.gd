@@ -215,7 +215,7 @@ func test_the_saved_photo_path_is_per_world() -> void:
 
 
 func test_the_saved_photo_cache_is_the_third_look() -> void:
-	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v3.png")
+	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v4.png")
 
 
 func test_the_stamp_names_the_world_and_the_time() -> void:

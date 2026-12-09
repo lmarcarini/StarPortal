@@ -9,13 +9,17 @@ extends RefCounted
 ## Saved shape: {"number", "world_id", "purpose": PURPOSE_NAMES, "departed_tick", "ended_tick"
 ## (-1 while away), "outcome": OUTCOMES, "people": [{"id", "name", "role"}], "days":
 ## [{"event_id" ("" for a quiet day), "roller", "outcome"}], "added": {person id: [fact name]},
-## "injuries": {person id: "light" | "serious" | "deceased"}}.
+## "injuries": {person id: "light" | "serious" | "deceased"}, "photo_pose" (optional, written
+## when >= 0)}.
 ## Bible: docs/content/location-record.md section 5 (Expedition history)
 
 ## How a trip ended; "away" while it runs.
 const OUTCOMES: Array[String] = ["away", "success", "failed", "early", "rescued", "lost"]
 ## Injuries a page records.
 const INJURIES: Array[String] = ["light", "serious", "deceased"]
+
+## The outcomes with photos: not away, and not lost with the camera.
+const PHOTO_OUTCOMES: Array[String] = ["success", "failed", "early", "rescued"]
 
 ## The team number (T-n).
 var number: int = 0
@@ -36,11 +40,21 @@ var days: Array[Dictionary] = []
 var added: Dictionary = {}
 ## Injuries by person id (INJURIES).
 var injuries: Dictionary = {}
+## The index of this trip among the world's trips: the seed of the camera angles of its ground
+## photos (DroneGroundPose), so the photos are drawn again, never stored. -1 for a page saved
+## before ground photos: it has none.
+var photo_pose: int = -1
 
 
 ## True while the trip runs.
 func is_open() -> bool:
 	return outcome == "away"
+
+
+## True when the team brought ground photos home: it came back (or was rescued) and the page
+## has a pose index.
+func has_photos() -> bool:
+	return photo_pose >= 0 and outcome in PHOTO_OUTCOMES
 
 
 ## The name of [param person_id] on this page; "" when not on it.
@@ -53,7 +67,7 @@ func name_of(person_id: String) -> String:
 
 ## Returns JSON-safe data.
 func to_dict() -> Dictionary:
-	return {
+	var data: Dictionary = {
 		"number": number,
 		"world_id": String(world_id),
 		"purpose": PurposeRules.name_of(purpose),
@@ -65,6 +79,9 @@ func to_dict() -> Dictionary:
 		"added": added.duplicate(true),
 		"injuries": injuries.duplicate(true),
 	}
+	if photo_pose >= 0:
+		data["photo_pose"] = photo_pose
+	return data
 
 
 ## Builds a page from saved [param data]. Call validate_dict() first.
@@ -88,12 +105,13 @@ static func from_dict(data: Dictionary) -> TripPage:
 				target.append(entry_dict.duplicate(true))
 	page.added = _dict_copy(data.get("added", {}))
 	page.injuries = _dict_copy(data.get("injuries", {}))
+	page.photo_pose = type_convert(data.get("photo_pose", -1), TYPE_INT)
 	return page
 
 
 ## Errors for saved [param data], empty when valid: a team number of at least 1, a world id,
 ## a known purpose and outcome, ticks, "people" and "days" arrays of objects, "added" and
-## "injuries" objects (injuries among INJURIES).
+## "injuries" objects (injuries among INJURIES), an optional "photo_pose" of at least 0.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	var number_value: Variant = data.get("number")
@@ -111,6 +129,11 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	for key: String in ["people", "days"]:
 		if not _is_object_list(data.get(key)):
 			errors.append("trip '%s' is not an array of objects" % key)
+	if (
+		data.has("photo_pose")
+		and not (JsonLimits.is_exact_int(data["photo_pose"]) and data["photo_pose"] >= 0)
+	):
+		errors.append("trip 'photo_pose' is not a whole number of at least 0")
 	if not data.get("added") is Dictionary:
 		errors.append("trip 'added' is not an object")
 	var injury_data: Variant = data.get("injuries")

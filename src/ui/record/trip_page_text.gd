@@ -3,8 +3,8 @@ extends RefCounted
 ## One trip's page in the location record's Expedition history, as record rows (M12-04,
 ## docs/content/location-record.md section 5): a heading row (date, team number, purpose, days
 ## and how it ended), then the team (leader first, with professions), each field day's event with
-## its check and outcome, what each member added to the record, the injuries, and the ground
-## photos (placeholders until M15-05). Also the one-line entries of Drone flights and hails.
+## its check and outcome, what each member added to the record, the injuries, and a line on the
+## ground photos (shown in GroundPhotoStrip). Also the one-line entries of Drone flights and hails.
 ## Pure; translated with the TranslationServer so it stays static.
 ## Bible: docs/content/location-record.md section 5 (Expedition history)
 
@@ -24,8 +24,16 @@ static func rows(page: TripPage, state: GameState) -> Array[RecordText.Row]:
 	if not page.is_open():
 		result.append(_row(_indent(&"RECORD_TRIP_ADDED"), added(page, state)))
 		result.append(_row(_indent(&"RECORD_TRIP_INJURIES"), injuries(page)))
-	result.append(_row(_indent(&"RECORD_TRIP_PHOTOS"), _tr(&"RECORD_TRIP_PHOTOS_NONE")))
+	result.append(_row(_indent(&"RECORD_TRIP_PHOTOS"), photos(page)))
 	return result
+
+
+## The ground photos of [param page]: "2 (one of the trip, one of a landmark), below" when
+## the team brought them home, else "None yet".
+static func photos(page: TripPage) -> String:
+	if not page.has_photos():
+		return _tr(&"RECORD_TRIP_PHOTOS_NONE")
+	return _tr(&"RECORD_TRIP_PHOTOS_COUNT")
 
 
 ## "T-3 · Survey · 2 days · Came home" for [param page].

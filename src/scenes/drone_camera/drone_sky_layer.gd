@@ -57,9 +57,9 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 ## A bright ground (snow, ice, sand) throws back most of the light, so the sun and the sky
 ## light are turned down by how bright it is, or the picture burns out.
 func _tame_bright_ground(spec: DroneSetSpec) -> void:
-	var brightness: float = smoothstep(0.35, 0.8, spec.ground_color.get_luminance())
-	spec.ambient_energy *= lerpf(1.0, 0.6, brightness)
-	spec.sun_energy *= lerpf(1.0, 0.55, brightness)
+	var brightness: float = smoothstep(0.25, 0.7, spec.ground_color.get_luminance())
+	spec.ambient_energy *= lerpf(1.0, 0.45, brightness)
+	spec.sun_energy *= lerpf(1.0, 0.3, brightness)
 
 
 ## The colour of the haze: ochre under an ochre sky, otherwise a murky green.

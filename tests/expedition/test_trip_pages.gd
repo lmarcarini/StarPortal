@@ -124,3 +124,41 @@ func test_the_record_shows_pages_and_drone_lines_newest_first() -> void:
 	for row: RecordText.Row in rows:
 		lines.append(row.value)
 	assert_str("\n".join(lines)).contains("None yet")
+
+
+func test_a_page_keeps_its_place_among_the_worlds_trips_as_the_photo_pose() -> void:
+	var world: StringName = Fixture.WORLD_ID
+	Fixture.set_trip(_state, ExpeditionState.Purpose.SURVEY, world)
+	var first: TripPage = TripPages.open(_state, _state.expedition)
+	var second: TripPage = TripPages.open(_state, _state.expedition)
+	assert_int(first.photo_pose).is_equal(0)
+	assert_int(second.photo_pose).is_equal(1)
+	var round_trip: TripPage = TripPage.from_dict(second.to_dict())
+	assert_int(round_trip.photo_pose).is_equal(1)
+
+
+func test_the_photo_pose_is_optional_in_a_save() -> void:
+	Fixture.set_trip(_state, ExpeditionState.Purpose.SURVEY, Fixture.WORLD_ID)
+	var data: Dictionary = TripPages.open(_state, _state.expedition).to_dict()
+	assert_array(TripPage.validate_dict(data)).is_empty()
+	data.erase("photo_pose")
+	assert_array(TripPage.validate_dict(data)).is_empty()
+	assert_int(TripPage.from_dict(data).photo_pose).is_equal(-1)
+	assert_bool(TripPage.from_dict(data).has_photos()).is_false()
+	data["photo_pose"] = -3
+	assert_array(TripPage.validate_dict(data)).is_not_empty()
+	data["photo_pose"] = "a"
+	assert_array(TripPage.validate_dict(data)).is_not_empty()
+
+
+func test_only_a_team_that_came_back_has_photos() -> void:
+	Fixture.set_trip(_state, ExpeditionState.Purpose.SURVEY, Fixture.WORLD_ID)
+	var page: TripPage = TripPages.open(_state, _state.expedition)
+	assert_bool(page.has_photos()).is_false()
+	assert_str(TripPageText.photos(page)).is_equal("None yet")
+	for outcome: String in ["success", "failed", "early", "rescued"]:
+		page.outcome = outcome
+		assert_bool(page.has_photos()).is_true()
+	assert_str(TripPageText.photos(page)).contains("landmark")
+	page.outcome = "lost"
+	assert_bool(page.has_photos()).is_false()
