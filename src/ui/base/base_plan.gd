@@ -262,6 +262,11 @@ func start_placing(person_id: StringName) -> void:
 ## Places the person being placed in the room at [param point] (or on the tray), and says
 ## why when the command refuses. Returns true when it handled the drop.
 func drop_at(point: Vector2) -> bool:
+	return drop_in(item_at(cell_at(point)), point)
+
+
+## As [method drop_at], on [param room_id] (&"" for none) unless [param point] is on the tray.
+func drop_in(room_id: StringName, point: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 	var simulation: Simulation = SimClock.simulation
 	if simulation == null or not staff_layer.assign.is_active():
 		return false
@@ -269,7 +274,6 @@ func drop_at(point: Vector2) -> bool:
 	if tray.visible and tray.get_global_rect().has_point(get_global_transform() * point):
 		done = staff_layer.assign.unassign(simulation)
 	else:
-		var room_id: StringName = item_at(cell_at(point))
 		done = room_id != &"" and staff_layer.assign.place(simulation, room_id)
 	if not done:
 		var reason: String = staff_layer.assign.last_reason
@@ -301,8 +305,7 @@ func _placing_input(event: InputEvent) -> bool:
 		placement_message.emit("")
 		return true
 	if event.is_action_pressed(&"ui_accept"):
-		var point: Vector2 = (Vector2(cursor) + Vector2(0.5, 0.5)) * BasePlanPainter.CELL
-		return drop_at(point * view.scale() + view.offset)
+		return drop_in(item_at(cursor))
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		return drop_at(click.position)

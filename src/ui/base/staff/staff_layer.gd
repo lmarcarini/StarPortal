@@ -23,6 +23,9 @@ var walker := TokenWalker.new()
 var assign := AssignMode.new()
 ## A mouse drag of a token.
 var drag := TokenDrag.new()
+## Finds the person under a point (this control's coordinates) instead of the token: set when the
+## 3D view draws the people (M16-13). Empty: by the tokens.
+var person_picker: Callable = Callable()
 ## Tints rooms by filled slots (the Staff sub-tab).
 var tint: bool = false:
 	set(value):
@@ -147,6 +150,8 @@ func focus_person(person_id: StringName) -> void:
 func token_at(point: Vector2) -> StringName:
 	if _plan == null:
 		return &""
+	if person_picker.is_valid():
+		return person_picker.call(point)
 	var plan_point: Vector2 = (point - _plan.view.offset) / _plan.view.scale()
 	var best: StringName = &""
 	var best_distance: float = HIT_RADIUS

@@ -18,31 +18,13 @@ const SPEED_FACTORS: Array[float] = [0.75, 1.0, 1.6, 2.5]
 ## Seconds a fade out (and the fade in after it) lasts.
 const FADE_SECONDS: float = 0.35
 
-## Longest walk between two ticks drawn along a path; a longer jump (a person put somewhere new)
-## snaps.
-const MAX_ROUTE: int = 8
-## Offsets in a cell for people sharing it, in cell widths from its centre.
-const SHARE_SPOTS: Array[Vector2] = [
-	Vector2(0, 0),
-	Vector2(-0.25, -0.25),
-	Vector2(0.25, 0.25),
-	Vector2(0.25, -0.25),
-	Vector2(-0.25, 0.25),
-	Vector2(0, -0.32),
-	Vector2(0, 0.32),
-	Vector2(-0.32, 0),
-	Vector2(0.32, 0)
-]
+## The cells people stand in, moved between ticks (shared with the 3D view).
+var motion := CellMotion.new()
 
 ## Remaining path per person id: Vector3 points in plan pixels x, y and the level in z.
 var _paths: Dictionary[StringName, PackedVector3Array] = {}
 var _fading: Dictionary[StringName, float] = {}
 var _leaving: Dictionary[StringName, StaffToken] = {}
-var _route: Dictionary[StringName, PackedVector3Array] = {}
-var _current: Dictionary[StringName, Vector3i] = {}
-var _spread: Dictionary[StringName, Vector2] = {}
-var _spread_before: Dictionary[StringName, Vector2] = {}
-var _seen: Dictionary[StringName, int] = {}
 
 
 ## Starts [param token] along [param path] (cell centres with levels, from BasePaths). An
@@ -91,94 +73,40 @@ func alpha_of(person_id: StringName) -> float:
 	return absf(1.0 - t)
 
 
-## Records where the simulation has put everyone placed on the base at the clock's tick: the cell
-## each was in before it and the one now, and the path between them. Once a tick per person, so
-## it may be called as often as needed. People off the base or not placed are forgotten.
+## Records where the simulation has put everyone placed on the base at the clock's tick (see
+## [method CellMotion.observe]). Once a tick per person, so it may be called as often as needed.
 func observe(state: GameState) -> void:
-	var here: Dictionary[Vector3i, int] = {}
-	var fresh: Dictionary[StringName, Vector2] = {}
-	for person: PersonState in state.staff.people:
-		var id: StringName = person.id
-		var placed: bool = person.has_position() and person.walk_state != PersonState.WalkState.AWAY
-		if not placed:
-			_forget(id)
-			continue
-		var at: Vector3i = person.pos()
-		var index: int = here.get(at, 0)
-		here[at] = index + 1
-		fresh[id] = SHARE_SPOTS[mini(index, SHARE_SPOTS.size() - 1)] * BasePlanPainter.CELL
-		if _seen.get(id, -1) == state.clock.tick and _current.get(id) == at:
-			continue
-		var before: Vector3i = _current.get(id, at)
-		_seen[id] = state.clock.tick
-		_current[id] = at
-		_spread_before[id] = _spread.get(id, fresh[id])
-		_route[id] = _route_between(state, before, at)
-	_spread = fresh
+	motion.observe(state)
 
 
 ## Puts every token of a placed person between their previous and current cell, [param fraction]
 ## (0 to 1) of the way along; returns true when any token is between two cells.
 func follow(tokens: Dictionary[StringName, StaffToken], fraction: float) -> bool:
 	var moving: bool = false
-	for id: StringName in _route.keys():
+	for id: StringName in motion.ids():
 		var token: StaffToken = tokens.get(id)
-		var route: PackedVector3Array = _route[id]
-		if token == null or route.is_empty() or _fading.has(id):
+		if token == null or _fading.has(id):
 			continue
-		var steps: int = route.size() - 1
-		var along: float = clampf(fraction, 0.0, 1.0) * steps
-		var index: int = mini(floori(along), maxi(steps - 1, 0))
-		var from: Vector3 = route[index]
-		var to: Vector3 = route[mini(index + 1, steps)]
-		var local: float = along - index
-		var cell: Vector2 = Vector2(from.x, from.y).lerp(Vector2(to.x, to.y), local)
-		var from_offset: Vector2 = _spread_before.get(id, Vector2.ZERO)
-		var to_offset: Vector2 = _spread.get(id, Vector2.ZERO)
-		var offset: Vector2 = from_offset.lerp(to_offset, clampf(fraction, 0.0, 1.0))
-		token.position = (cell + Vector2(0.5, 0.5)) * BasePlanPainter.CELL + offset
-		token.level = int(from.z if local < 0.5 else to.z)
-		moving = moving or (steps > 0 and fraction < 1.0)
+		var at: Vector3 = motion.sample(id, fraction)
+		token.position = Vector2(at.x, at.y) * BasePlanPainter.CELL
+		token.level = int(at.z)
+		moving = moving or (motion.steps_of(id) > 0 and fraction < 1.0)
 	return moving
 
 
 ## True when the simulation places [param person_id]'s token.
 func is_placed(person_id: StringName) -> bool:
-	return _current.has(person_id)
+	return motion.is_placed(person_id)
 
 
 ## True when [param person_id] is between two cells (or walking out or fading).
 func is_stepping(person_id: StringName) -> bool:
-	var route: PackedVector3Array = _route.get(person_id, PackedVector3Array())
-	return is_moving(person_id) or route.size() > 1
+	return is_moving(person_id) or motion.steps_of(person_id) > 0
 
 
 ## Forgets every observed cell (a load, a tab or level change); the next observe starts there.
 func reset() -> void:
-	_route.clear()
-	_current.clear()
-	_spread.clear()
-	_spread_before.clear()
-	_seen.clear()
-
-
-func _forget(id: StringName) -> void:
-	_route.erase(id)
-	_current.erase(id)
-	_spread.erase(id)
-	_spread_before.erase(id)
-	_seen.erase(id)
-
-
-# The cells from [param from] to [param to] along the base's paths: just [to] when they are the
-# same, or when there is no short path.
-func _route_between(state: GameState, from: Vector3i, to: Vector3i) -> PackedVector3Array:
-	if from == to:
-		return PackedVector3Array([Vector3(to)])
-	var path: PackedVector3Array = BasePaths.find(state.base, from, to, state.room_defs)
-	if path.size() < 2 or path.size() > MAX_ROUTE:
-		return PackedVector3Array([Vector3(to)])
-	return path
+	motion.reset()
 
 
 ## Puts every token at its home and drops every walk, fade and leaver.

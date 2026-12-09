@@ -8,7 +8,7 @@ extends SubViewportContainer
 ## arrow keys and the right stick pan. The shell's cut-away follows the camera when a turn ends.
 ## The wheel and a right drag are the plan's (it moves this camera through CameraZoomPan);
 ## selecting, placing and tags are the plan's too, over this view (M16-12): the view lets the
-## mouse through.
+## mouse through. The people on the level are drawn by [BasePeople3D] (M16-13).
 ## Design: docs/content/base-3d.md section 2
 
 ## Pixels from the view's edge that pan with the mouse.
@@ -27,12 +27,14 @@ var turn_blocked: Callable = Callable()
 @onready var camera: BaseCamera = %Camera
 @onready var dressing: BaseDressing3D = %Dressing
 @onready var markers: BaseMarkers3D = %Markers
+@onready var people: BasePeople3D = %People
 @onready var _lights: BaseLights = %Lights
 @onready var _viewport: SubViewport = %Viewport
 
 
 func _ready() -> void:
 	resized.connect(_on_resized)
+	people.bind(dressing, camera)
 	camera.turn_finished.connect(shell.set_quarter)
 	_on_resized()
 
@@ -41,6 +43,9 @@ func _process(delta: float) -> void:
 	_lights.follow(camera.yaw())
 	if not is_visible_in_tree():
 		return
+	var simulation: Simulation = SimClock.simulation
+	if simulation != null:
+		people.step(simulation.state, delta, SimClock.tick_fraction())
 	var pan: Vector2 = pan_input()
 	if pan != Vector2.ZERO:
 		camera.pan(pan * camera.size * PAN_SPEED * delta)
@@ -71,6 +76,7 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	dressing.setup(base, defs, level)
 	shell.set_quarter(0)
 	markers.setup(base, defs, level)
+	people.show_level(level)
 
 
 ## Shows another level (the level keys call this through the Base host).
@@ -78,6 +84,7 @@ func show_level(level: int) -> void:
 	shell.show_level(level)
 	dressing.show_level(level)
 	markers.show_level(level)
+	people.show_level(level)
 
 
 ## Puts [param world] in the 3D world (the plan's floor shapes) and [param screen] over the
