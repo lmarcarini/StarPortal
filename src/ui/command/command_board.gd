@@ -3,6 +3,7 @@ extends VBoxContainer
 ## The left column of the Command tab (docs/content/m27-daily-rhythm.md section 4), in 32 px
 ## rows: the header (funds, today's net, Confidence), the money lines, the trend and its
 ## sparkline, the recent causes (two visible, scrolling with the focus) and the warnings.
+## While Confidence is parked (M11-08) the Confidence figure and the causes are hidden.
 ## Money lines and causes are focusable rows; the D-pad moves along them.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
@@ -76,6 +77,9 @@ func show_state(state: GameState) -> void:
 	_show_lines(state)
 	_trend.show_texts(CommandText.trend_line(state), "", "")
 	_sparkline.show_balances(state.committee.funds_history)
+	var parked: bool = FundingRules.is_parked(state)
+	for part: Control in [_confidence, _causes_header, _causes_scroll]:
+		part.visible = not parked
 	_causes_header.show_texts(_tr(&"COMMAND_CAUSES"), "", "")
 	_show_causes(state)
 	_show_warnings(state)
@@ -143,7 +147,7 @@ func _show_lines(state: GameState) -> void:
 
 func _show_causes(state: GameState) -> void:
 	var causes: Array[ConfidenceCause] = state.committee.causes
-	if causes.is_empty():
+	if causes.is_empty() or FundingRules.is_parked(state):
 		_resize(_causes, 0, true)
 		_resize(_causes, 1, false)
 		_rows_of(_causes)[0].show_texts(_tr(&"COMMAND_CAUSES_NONE"), "", "")

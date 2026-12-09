@@ -4,7 +4,8 @@ extends Control
 ## cells of 240, 180, 160 and 180 px split by 2 px dark rules, each an icon, the value in mono
 ## 24 and the delta or unit in mono 16 (green rising, red falling, dim for units): funds,
 ## power used/supply, charge, Confidence. Each cell is a button (the old readouts, their own
-## text hidden): hover gives the breakdown, a click opens the owning station.
+## text hidden): hover gives the breakdown, a click opens the owning station. While
+## Confidence is parked (M11-08) its cell and button are hidden.
 ## Bible: docs/content/interface-reference.md section 4
 
 ## Asks to show [param view_id], on [param sub_tab] when not empty.
@@ -58,6 +59,7 @@ func _ready() -> void:
 func bind(state: GameState) -> void:
 	_state = state
 	confidence_readout.setup(state)
+	confidence_readout.visible = not FundingRules.is_parked(state)
 	show_state(state)
 
 

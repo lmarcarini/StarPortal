@@ -8,6 +8,7 @@ extends RefCounted
 ## $1,000k the first time Confidence reaches 70, re-armed below 60. Called only from
 ## EconomySystem, DailySettlement and ExpeditionSystem (through ExpeditionReturns and
 ## ExpeditionRescue: a team lost -10, a member deceased in a rescue -3 each).
+## While Confidence is parked (FundingRules.is_parked(), M11-08) nothing here changes it.
 ## Bible: docs/content/m27-daily-rhythm.md section 2
 
 ## committee_warning reasons.
@@ -18,6 +19,8 @@ const WARN_CONFIDENCE_ZERO: StringName = &"confidence_zero"
 ## Credits every lock, survey and finished project in [param state] that has not counted yet,
 ## in that order and in id order within each.
 static func credit_new(state: GameState) -> void:
+	if FundingRules.is_parked(state):
+		return
 	var committee: CommitteeState = state.committee
 	var locks: Array[StringName] = ConfidenceRules.new_ids(
 		ConfidenceRules.locked_worlds(state), committee.credited_locks
@@ -38,6 +41,8 @@ static func credit_new(state: GameState) -> void:
 ## Files the reports of every analyst in an active Control Room (+1 each); nothing without
 ## analysts. Posts reports_filed.
 static func file_reports(state: GameState) -> void:
+	if FundingRules.is_parked(state):
+		return
 	var analysts: int = ConfidenceRules.reporting_analysts(state)
 	if analysts <= 0:
 		return
@@ -52,6 +57,8 @@ static func file_reports(state: GameState) -> void:
 static func raise(
 	state: GameState, cause: StringName, subject: StringName, amounts: Vector2i
 ) -> void:
+	if FundingRules.is_parked(state):
+		return
 	var committee: CommitteeState = state.committee
 	committee.confidence = ConfidenceRules.changed(committee.confidence, amounts.y)
 	committee.add_cause(ConfidenceCause.create(state.clock.tick, cause, subject, amounts))

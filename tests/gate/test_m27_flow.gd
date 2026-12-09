@@ -47,6 +47,9 @@ func before_test() -> void:
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 	ClassicStart.restore_beds(SimClock.simulation.state)
+	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
+	ConstructionFixture.with_confidence(SimClock.simulation.state)
+	_shell.frame.resources_plate.bind(SimClock.simulation.state)
 
 
 func after_test() -> void:

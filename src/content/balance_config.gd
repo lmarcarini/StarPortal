@@ -112,6 +112,14 @@ const BALANCE_ID: StringName = &"balance"
 ## Allocation paid at each daily settlement at Committee Confidence 50, in thousands of
 ## dollars; the paid amount scales with Confidence (m27-daily-rhythm.md section 1).
 @export var daily_allocation_k: int = 100
+## The fixed government stipend paid at each daily settlement while Committee Confidence is
+## parked, in $k a day (owner decision 2026-12-09, location-record.md section 6): a minimal
+## portal costs about $12.3k a day, so it leaves a small margin and growth is paid by reports.
+@export var daily_stipend_k: int = 15
+## True parks Committee Confidence (M11-08): the stipend replaces the allocation and Confidence
+## no longer moves, pays the commendation or shows. Kept in the code for a later revisit. The
+## game's balance file sets it; the script default leaves it off for the Confidence tests.
+@export var confidence_parked: bool = false
 ## Salary of a skill-0 person, in $k per 30 days: salary = base + per skill × skill
 ## (m26-staff-and-money.md section 1: skill 1 = $20k, skill 3 = $30k, skill 5 = $40k).
 @export var salary_base_k: int = 15

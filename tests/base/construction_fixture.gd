@@ -33,6 +33,14 @@ static func state() -> GameState:
 	return game
 
 
+## [param game] with Committee Confidence not parked (M11-08): a copy of its balance with
+## confidence_parked off, so the Confidence and allocation tests keep testing that code.
+static func with_confidence(game: GameState) -> GameState:
+	game.balance = game.balance.duplicate() as BalanceConfig
+	game.balance.confidence_parked = false
+	return game
+
+
 ## [param game] after every M2.5 project (UnlockFixture.projects()): every room but the
 ## staff-locked ones (and the M4 storage rooms), digging down to Level 4, three banks and the
 ## fuel contract.

@@ -3,8 +3,9 @@ extends Command
 ## The player sends a report on one world to the government (the record's REPORT key, M11-07):
 ## every finding new, or newly raised in state, since the last report is paid at once
 ## (ReportRules.due), and the world's reported record keeps what was paid, so the next report
-## pays only the difference. Posts world_reported(world id, amount $k, findings) for the Log
-## line and the wire card, and budget_changed.
+## pays only the difference. The payment also counts in today's report income (M11-08).
+## Posts world_reported(world id, amount $k, findings) for the Log line and the wire card, and
+## budget_changed.
 ## Bible: docs/content/location-record.md section 6 (money: reports),
 ## technical-architecture.md#simulation-clock-and-commands
 
@@ -59,6 +60,7 @@ func apply(state: GameState) -> void:
 		state.worlds.reported.record(world_id, line.finding.id, paid)
 	var total: int = ReportRules.total_k(lines)
 	state.budget.credit(total)
+	state.committee.add_report_payment(total)
 	state.events.post(&"world_reported", [world_id, total, lines.size()])
 	state.events.post(&"budget_changed", [state.budget.funds_k])
 

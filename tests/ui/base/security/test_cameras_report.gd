@@ -12,6 +12,8 @@ func before_test() -> void:
 	TranslationServer.set_locale("en")
 	_state = ClassicStart.new_game(9, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
+	# The report's Confidence line is tested with Confidence not parked (M11-08).
+	ConstructionFixture.with_confidence(_state)
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"
 	unit.health = 8

@@ -58,6 +58,8 @@ func test_new_game_to_month_end() -> void:
 	var built: Result = GameSetup.build_new(ClassicStart.new_game(SEED, _defs.balance), _defs)
 	assert_bool(built.is_ok).override_failure_message(str(built.error_code)).is_true()
 	var simulation: Simulation = built.value
+	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
+	ConstructionFixture.with_confidence(simulation.state)
 	var player: M15Player = M15Player.new(simulation)
 	player.simulation.event_posted.connect(_on_event)
 	await _build_bank_from_gate_room(player)
