@@ -18,4 +18,5 @@ temperature_hottest_c = 22
 terrain = 1
 plants = 1
 anomaly = 2
+out_links = Array[StringName]([&"world_harbour", &"world_vigil"])
 id = &"world_shrine"

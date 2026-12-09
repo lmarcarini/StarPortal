@@ -20,4 +20,5 @@ temperature_hottest_c = 38
 climate = 1
 terrain = 0
 weather = 2
+out_links = Array[StringName]([&"world_spire", &"world_echo"])
 id = &"world_glassfield"

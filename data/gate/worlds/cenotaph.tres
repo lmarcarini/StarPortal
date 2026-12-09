@@ -15,4 +15,5 @@ temperature_coldest_c = -8
 temperature_hottest_c = 20
 ring_site = 2
 anomaly = 2
+out_links = Array[StringName]([&"world_tollgate"])
 id = &"world_cenotaph"

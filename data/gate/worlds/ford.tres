@@ -18,4 +18,5 @@ temperature_hottest_c = 24
 water = 2
 plants = 1
 animals = 3
+out_links = Array[StringName]([&"world_market"])
 id = &"world_ford"

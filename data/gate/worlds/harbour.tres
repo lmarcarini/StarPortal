@@ -18,4 +18,5 @@ temperature_hottest_c = 17
 water = 4
 plants = 1
 animals = 2
+out_links = Array[StringName]([&"world_hearth", &"world_threshold"])
 id = &"world_harbour"

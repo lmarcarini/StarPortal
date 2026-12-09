@@ -29,4 +29,5 @@ climate = 0
 terrain = 0
 anomaly = 1
 day_length_hours = 19
+out_links = Array[StringName]([&"world_furrow", &"world_cistern"])
 id = &"world_lintel"

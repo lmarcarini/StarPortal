@@ -27,6 +27,9 @@ var is_home: bool = false
 var authored_facts: WorldFacts = null
 ## Id of the faction that holds this authored world; &"" when none (procedural worlds).
 var controller: StringName = &""
+## The worlds this authored world's far log lists, in log order (WorldDef.out_links); empty for
+## procedural worlds, whose logs list their nearest neighbours.
+var out_links: Array[StringName] = []
 
 
 ## Returns a record copying the authored world [param def].
@@ -41,4 +44,5 @@ static func from_def(def: WorldDef) -> WorldRecord:
 	record.is_home = def.is_home
 	record.authored_facts = WorldFacts.from_def(def)
 	record.controller = def.controller
+	record.out_links = def.out_links.duplicate()
 	return record

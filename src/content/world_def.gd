@@ -53,6 +53,9 @@ enum Anomaly { NONE, FAINT, STRONG }
 ## How much of a resource there is: minerals, rare material, energy potential.
 enum Amount { NONE, LOW, MODERATE, HIGH }
 
+## Most worlds one far log lists.
+const MAX_OUT_LINKS: int = 3
+
 ## Translation key of the world's name.
 @export var name_key: StringName
 ## Position in light years, in the same space as the anchors.
@@ -96,6 +99,9 @@ enum Amount { NONE, LOW, MODERATE, HIGH }
 @export var targets: Array[WorldTargetDef] = []
 ## Id of the FactionDef that holds this world; &"" when no faction does.
 @export var controller: StringName = &""
+## The worlds this world's far log lists, in log order: its out-links in the Act 1 graph
+## (docs/content/act1-locations.md section 4), 0 to MAX_OUT_LINKS ids of other authored worlds.
+@export var out_links: Array[StringName] = []
 
 ## The location record's hidden facts (docs/content/location-record.md sections 4 and 5;
 ## WorldRecordFactRules.consistency_errors() says which go together).
@@ -159,6 +165,7 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	if unknowns.has(true):
 		errors.append("a true fact is UNKNOWN")
 	errors.append_array(_record_errors())
+	errors.append_array(_out_link_errors(defs))
 	var seen: Dictionary[StringName, bool] = {}
 	for target: WorldTargetDef in targets:
 		if target == null or target.id.is_empty() or target.name_key.is_empty():
@@ -172,6 +179,25 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 				errors.append(
 					"target %s: '%s' is not an artefact" % [target.id, target.artefact_id]
 				)
+	return errors
+
+
+## Errors of the out-links: more than MAX_OUT_LINKS, a repeat, this world itself, CAIRN, or an id
+## that is not an authored world.
+func _out_link_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
+	var errors: Array[String] = []
+	if out_links.size() > MAX_OUT_LINKS:
+		errors.append("a far log lists at most %d worlds" % MAX_OUT_LINKS)
+	var seen: Dictionary[StringName, bool] = {}
+	for link: StringName in out_links:
+		var other: WorldDef = null
+		if defs.has(link) and defs[link] is WorldDef:
+			other = defs[link]
+		if seen.has(link):
+			errors.append("out-link %s is repeated" % link)
+		elif link == id or other == null or other.is_home:
+			errors.append("out-link '%s' is not another authored world" % link)
+		seen[link] = true
 	return errors
 
 

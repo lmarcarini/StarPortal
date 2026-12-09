@@ -17,4 +17,5 @@ climate = 0
 terrain = 4
 weather = 1
 anomaly = 2
+out_links = Array[StringName]([&"world_vigil", &"world_brink"])
 id = &"world_echo"

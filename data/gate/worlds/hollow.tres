@@ -19,4 +19,5 @@ temperature_hottest_c = -30
 climate = 0
 terrain = 4
 ring_site = 4
+out_links = Array[StringName]([&"world_glassfield"])
 id = &"world_hollow"

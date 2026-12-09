@@ -21,4 +21,5 @@ terrain = 3
 water = 1
 plants = 2
 swamp_gas = true
+out_links = Array[StringName]([&"world_lantern"])
 id = &"world_mire"

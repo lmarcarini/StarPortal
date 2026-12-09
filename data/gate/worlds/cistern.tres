@@ -19,4 +19,5 @@ temperature_hottest_c = 32
 climate = 2
 terrain = 0
 plants = 1
+out_links = Array[StringName]([&"world_orchard", &"world_stillwater"])
 id = &"world_cistern"

@@ -16,4 +16,5 @@ structures = 3
 temperature_coldest_c = 4
 temperature_hottest_c = 25
 plants = 1
+out_links = Array[StringName]([&"world_sheaf"])
 id = &"world_market"

@@ -20,4 +20,5 @@ terrain = 1
 plants = 1
 animals = 3
 energy_potential = 3
+out_links = Array[StringName]([&"world_hearth", &"world_cenotaph"])
 id = &"world_vigil"

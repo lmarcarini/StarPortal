@@ -14,4 +14,5 @@ temperature_coldest_c = -12
 temperature_hottest_c = 18
 terrain = 2
 ring_site = 1
+out_links = Array[StringName]([&"world_brink", &"world_crown"])
 id = &"world_spire"

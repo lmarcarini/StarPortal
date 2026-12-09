@@ -20,4 +20,5 @@ climate = 3
 terrain = 0
 water = 2
 plants = 2
+out_links = Array[StringName]([&"world_lantern", &"world_shrine"])
 id = &"world_orchard"

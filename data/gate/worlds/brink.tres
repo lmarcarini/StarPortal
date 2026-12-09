@@ -15,4 +15,5 @@ temperature_coldest_c = -78
 temperature_hottest_c = -44
 climate = 0
 terrain = 4
+out_links = Array[StringName]([&"world_cenotaph"])
 id = &"world_brink"

@@ -19,4 +19,5 @@ temperature_coldest_c = 28
 temperature_hottest_c = 60
 climate = 1
 terrain = 0
+out_links = Array[StringName]([&"world_glassfield", &"world_bellworks"])
 id = &"world_ashfall"

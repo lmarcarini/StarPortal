@@ -20,4 +20,5 @@ water = 2
 plants = 2
 animals = 3
 ring_site = 3
+out_links = Array[StringName]([&"world_harbour"])
 id = &"world_lantern"
