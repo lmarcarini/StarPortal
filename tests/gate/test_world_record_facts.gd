@@ -156,10 +156,12 @@ func test_authored_worlds_set_record_facts() -> void:
 ## Every shipped authored world is consistent and passes its content checks.
 func test_shipped_worlds_are_consistent() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
+	var by_id: Dictionary[StringName, DefBase] = {}
+	for other: WorldDef in defs.authored_worlds:
+		by_id[other.id] = other
 	for def: WorldDef in defs.authored_worlds:
-		var no_defs: Dictionary[StringName, DefBase] = {}
 		(
-			assert_array(def.get_content_errors(no_defs))
+			assert_array(def.get_content_errors(by_id))
 			. override_failure_message(String(def.id))
 			. is_empty()
 		)
