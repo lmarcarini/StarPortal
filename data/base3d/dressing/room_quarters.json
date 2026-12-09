@@ -1,0 +1,33 @@
+{
+ "room": "room_quarters",
+ "props": [
+  {"piece": "gen_bunk", "cell": [0, 0], "at": [-0.05, -0.75]},
+  {"piece": "gen_bunk", "cell": [2, 0], "at": [0.05, -0.75]},
+  {"piece": "prop_locker", "cell": [0, 0], "at": [1.45, -1.08]},
+  {"piece": "prop_locker", "cell": [1, 0], "at": [-0.8, -1.08]},
+  {"piece": "prop_locker", "cell": [1, 0], "at": [0.8, -1.08]},
+  {"piece": "prop_locker", "cell": [2, 0], "at": [-1.45, -1.08]},
+  {"piece": "gen_noticeboard", "cell": [1, 0], "at": [0, -1.25], "y": 1.1},
+  {"piece": "prop_desk_medium", "cell": [1, 1], "at": [-1.1, -1.5]},
+  {"piece": "prop_desk_medium", "cell": [1, 1], "at": [1.1, -1.5]},
+  {"piece": "prop_itemholder", "cell": [1, 1], "at": [-1.5, -1.5], "y": 0.705},
+  {"piece": "prop_itemholder", "cell": [1, 1], "at": [1.4, -1.5], "yaw": 20, "y": 0.705},
+  {"piece": "gen_bench", "cell": [1, 0], "at": [-1.1, 0.8]},
+  {"piece": "gen_bench", "cell": [1, 0], "at": [1.1, 0.8]},
+  {"piece": "gen_bench", "cell": [1, 1], "at": [-1.1, -0.8], "yaw": 180},
+  {"piece": "gen_bench", "cell": [1, 1], "at": [1.1, -0.8], "yaw": 180},
+  {"piece": "prop_shelves_wideshort", "cell": [0, 1], "at": [0.2, 1.08], "yaw": 180},
+  {"piece": "prop_shelves_wideshort", "cell": [2, 1], "at": [-0.2, 1.08], "yaw": 180},
+  {"piece": "prop_chest", "cell": [0, 1], "at": [-0.5, 0.1]},
+  {"piece": "prop_chest", "cell": [2, 1], "at": [0.5, 0.1]},
+  {"piece": "prop_locker", "cell": [0, 0], "at": [-1.08, 0.1], "yaw": 90},
+  {"piece": "prop_locker", "cell": [0, 0], "at": [-1.08, 0.9], "yaw": 90},
+  {"piece": "prop_locker", "cell": [2, 0], "at": [1.08, 0.1], "yaw": -90},
+  {"piece": "prop_locker", "cell": [2, 0], "at": [1.08, 0.9], "yaw": -90},
+  {"piece": "prop_crate", "cell": [0, 1], "at": [-0.55, 0.5], "yaw": 8},
+  {"piece": "prop_crate_tarp", "cell": [2, 1], "at": [0.55, 0.5], "yaw": -8}
+ ],
+ "spots": [
+
+ ]
+}
