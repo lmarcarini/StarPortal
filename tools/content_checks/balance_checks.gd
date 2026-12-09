@@ -26,6 +26,7 @@ const POSITIVE: Array[StringName] = [
 	&"faction_contact_days",
 	&"phone_expiry_days",
 	&"incoming_answer_minutes",
+	&"caller_day",
 	&"holding_capacity",
 	&"research_queue_max",
 ]

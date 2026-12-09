@@ -1,7 +1,8 @@
 class_name FactionSystem
 extends SimSystem
-## Once a day: drops expired phone calls, then lets each met faction (in id order) with nothing
-## pending and past its cooldown queue the best of its own contacts.
+## Once a day: drops expired phone calls, rings the caller when due (CallerRules), then lets each
+## met faction (in id order) with nothing pending and past its cooldown queue the best of its own
+## contacts.
 ## Bible: docs/content/m4-core-systems.md section 2 (Faction-initiated contact)
 
 
@@ -21,6 +22,7 @@ func tick(state: GameState) -> void:  # gdlint: ignore=unused-argument
 ## section 7.)
 func on_day(state: GameState) -> void:
 	ContactRules.expire_calls(state)
+	CallerRules.on_day(state)
 	var ids: Array = state.faction_defs.keys()
 	IdOrder.sort(ids)
 	for id: StringName in ids:

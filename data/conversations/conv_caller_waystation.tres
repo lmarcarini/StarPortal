@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/conversation_choice_def.gd" id="3"]
+[ext_resource type="Script" path="res://src/content/story/effects/add_address_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="n1"]
+script = ExtResource("2")
+id = &"l1"
+speaker = &"speaker_caller"
+text_key = &"CONV_CALLER_1"
+next = &"l2"
+
+[sub_resource type="Resource" id="n2"]
+script = ExtResource("2")
+id = &"l2"
+speaker = &"speaker_caller"
+text_key = &"CONV_CALLER_2"
+next = &"l3"
+
+[sub_resource type="Resource" id="n3"]
+script = ExtResource("2")
+id = &"l3"
+speaker = &"speaker_caller"
+text_key = &"CONV_CALLER_3"
+next = &"ask"
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("3")
+text_key = &"CONV_CALLER_WHO"
+next = &"who"
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("3")
+text_key = &"CONV_CALLER_WHERE"
+next = &"where"
+
+[sub_resource type="Resource" id="n4"]
+script = ExtResource("2")
+id = &"ask"
+kind = 1
+choices = Array[Resource]([SubResource("c1"), SubResource("c2")])
+
+[sub_resource type="Resource" id="n5"]
+script = ExtResource("2")
+id = &"who"
+speaker = &"speaker_caller"
+text_key = &"CONV_CALLER_WHO_ANSWER"
+mood = &"wary"
+next = &"end"
+
+[sub_resource type="Resource" id="n6"]
+script = ExtResource("2")
+id = &"where"
+speaker = &"speaker_caller"
+text_key = &"CONV_CALLER_WHERE_ANSWER"
+next = &"end"
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("4")
+world = &"world_waystation"
+
+[sub_resource type="Resource" id="n7"]
+script = ExtResource("2")
+id = &"end"
+kind = 2
+effects = Array[Resource]([SubResource("e1")])
+
+[resource]
+script = ExtResource("1")
+channels = Array[StringName]([&"phone"])
+priority = 5
+start = &"l1"
+nodes = Array[Resource]([SubResource("n1"), SubResource("n2"), SubResource("n3"), SubResource("n4"), SubResource("n5"), SubResource("n6"), SubResource("n7")])
+id = &"conv_caller_waystation"
+once = true

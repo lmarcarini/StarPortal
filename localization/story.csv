@@ -106,3 +106,4 @@ ARTEFACT_OSSAR_EFFIGY,Ossar Effigy,[EN] Ossar Effigy
 ARTEFACT_OSSAR_EFFIGY_TEXT,"An Ossar ward-figure. It eases the Ring's lock but bleeds power when uncontained.","[EN] An Ossar ward-figure. It eases the Ring's lock but bleeds power when uncontained."
 STORY_FX_DEVELOP_KIT,Kit developed: {name},Kit desenvolvido: {name}
 COND_RECORD_SHOWS,Requires a world record that shows the condition,Requer um registro de mundo que mostre a condição
+FACTION_CALLER_UNKNOWN,No number,Sem número

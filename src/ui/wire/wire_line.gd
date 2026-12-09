@@ -39,6 +39,8 @@ static func _caller(state: GameState) -> String:
 		return ""
 	var faction_id: StringName = state.factions.pending[index].faction
 	var faction: FactionDef = state.faction_defs.get(faction_id)
+	if faction == null and not CallerRules.name_of(faction_id).is_empty():
+		return CallerRules.name_of(faction_id)
 	return String(faction_id) if faction == null else _tr(faction.name_key)
 
 

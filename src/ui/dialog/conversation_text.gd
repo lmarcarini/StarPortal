@@ -63,6 +63,8 @@ static func choice(choice: Dictionary, number: int) -> String:
 static func header(state: GameState, conversation: ConversationDef) -> String:
 	if conversation == null:
 		return ""
+	if CallerRules.is_nameless(conversation):
+		return _tr(CallerRules.NAME_KEY)
 	var faction: FactionDef = state.faction_defs.get(conversation.faction)
 	return String(conversation.faction) if faction == null else _tr(faction.name_key)
 
@@ -74,6 +76,9 @@ static func channel(state: GameState, active: ActiveConversation) -> String:
 		"" if active.world.is_empty() else AddressBookText.name_of_world(active.world, state)
 	)
 	var key: StringName = CHANNEL_KEYS.get(active.channel, &"DIALOG_CHANNEL_RING")
+	var def: ConversationDef = state.conversation_defs.get(active.conversation)
+	if CallerRules.is_nameless(def):
+		key = &"DIALOG_CHANNEL_CALLER"
 	return _tr(key).format({"world": world.to_upper()})
 
 
