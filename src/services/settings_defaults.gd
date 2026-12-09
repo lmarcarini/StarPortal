@@ -20,6 +20,8 @@ const VALUES: Dictionary = {
 		&"quality": "medium",
 		# 3D stations (M5): the Gate hall in 3D; off falls back to the 2D plate (low-end machines).
 		&"stations_3d": true,
+		# The Base station's centre in 3D (M16-10); off keeps the 2D plan.
+		&"base_3d": false,
 	},
 	&"audio":
 	{
