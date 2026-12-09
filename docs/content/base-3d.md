@@ -235,27 +235,27 @@ drawn open), lights that follow the day and night cycle.
 
 ## 13. Cards (milestone M16)
 
-| Card | Title | Type | Blocked by |
-| --- | --- | --- | --- |
-| M16-01 | This design (#542) | design | none |
-| M16-02 | Room doors: state, placing rule, paths through doors, save | contract | 01 |
-| M16-03 | Doors on the 2D plan: DOOR card, NO WAY IN, blast door upgrade | feature | 02 |
-| M16-04 | Walking in the simulation: positions, states, paths, save | contract | 02 |
-| M16-05 | Work counts only in the room | feature | 04 |
-| M16-06 | Shifts, rest and drifting in the simulation | feature | 04 |
-| M16-07 | Teams muster at the Gate Room and walk home; the 2D plan and Gate hall follow the simulation | feature | 04 |
-| M16-08 | 3D kit set-up: scale, tint, piece loading | tooling | 01 |
-| M16-09 | Shell builder: floors, walls, cut-away, rock, sites | feature | 08 |
-| M16-10 | Camera and levels | feature | 09 |
-| M16-11 | Halls, lifts, stairs and doors in 3D | feature | 09, 02 |
-| M16-12 | Using the plan in 3D: select, place, doors, dig, tags, power tint | feature | 10, 11 |
-| M16-13 | People in 3D and drag to assign | feature | 10, 04 |
-| M16-14 | Dressing A: Control, Gate Room, Research Lab, Workshop | content | 09 |
-| M16-15 | Dressing B: Quarters, Infirmary, Personnel Office, Ready Room | content | 09 |
-| M16-16 | Dressing C: Power Plant, Capacitor Bank | content | 09 |
-| M16-17 | Dressing D: Security Post, Artefact Vault, Containment | content | 09 |
-| M16-18 | Dressing E: Bio Lab, Xenotech Lab | content | 09 |
-| M16-19 | Switch over: 3D becomes the Base view, 2D plan removed, flow test, performance, playtest guide | test | all |
+| Card | Issue | Title | Type | Blocked by |
+| --- | --- | --- | --- | --- |
+| M16-01 | #542 | This design (#542) | design | none |
+| M16-02 | #697 | Room doors: state, placing rule, paths through doors, save | contract | 01 |
+| M16-03 | #698 | Doors on the 2D plan: DOOR card, NO WAY IN, blast door upgrade | feature | 02 |
+| M16-04 | #699 | Walking in the simulation: positions, states, paths, save | contract | 02 |
+| M16-05 | #700 | Work counts only in the room | feature | 04 |
+| M16-06 | #701 | Shifts, rest and drifting in the simulation | feature | 04 |
+| M16-07 | #702 | Teams muster at the Gate Room and walk home; the 2D plan and Gate hall follow the simulation | feature | 04 |
+| M16-08 | #703 | 3D kit set-up: scale, tint, piece loading | tooling | 01 |
+| M16-09 | #704 | Shell builder: floors, walls, cut-away, rock, sites | feature | 08 |
+| M16-10 | #705 | Camera and levels | feature | 09 |
+| M16-11 | #706 | Halls, lifts, stairs and doors in 3D | feature | 09, 02 |
+| M16-12 | #707 | Using the plan in 3D: select, place, doors, dig, tags, power tint | feature | 10, 11 |
+| M16-13 | #708 | People in 3D and drag to assign | feature | 10, 04 |
+| M16-14 | #709 | Dressing A: Control, Gate Room, Research Lab, Workshop | content | 09 |
+| M16-15 | #710 | Dressing B: Quarters, Infirmary, Personnel Office, Ready Room | content | 09 |
+| M16-16 | #711 | Dressing C: Power Plant, Capacitor Bank | content | 09 |
+| M16-17 | #712 | Dressing D: Security Post, Artefact Vault, Containment | content | 09 |
+| M16-18 | #713 | Dressing E: Bio Lab, Xenotech Lab | content | 09 |
+| M16-19 | #714 | Switch over: 3D becomes the Base view, 2D plan removed, flow test, performance, playtest guide | test | all |
 
 Dressing cards are reviewed by the owner from a screenshot beside the mock-up, as UI cards
 are (interface-reference.md).
