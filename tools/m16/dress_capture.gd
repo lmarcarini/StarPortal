@@ -1,7 +1,7 @@
 extends Node3D
 ## Captures one dressed room (M16-14). Run with xvfb-run --rendering-driver opengl3, after `--`:
-## `--room=room_control --quarter=N [--rotated] [--on] --shot=path.png` (--on switches the room on,
-## which lights the power props).
+## `--room=room_control --quarter=N [--rotated] [--on] [--held=N] --shot=path.png`
+## (--on switches the room on and lights the power props; --held=N houses N artefacts in it).
 
 var _shot: String = ""
 
@@ -11,6 +11,7 @@ func _ready() -> void:
 	var quarter: int = 0
 	var rotated: bool = false
 	var on: bool = false
+	var held: int = 0
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--room="):
 			room_id = StringName(arg.get_slice("=", 1))
@@ -20,6 +21,8 @@ func _ready() -> void:
 			_shot = arg.get_slice("=", 1)
 		elif arg == "--rotated":
 			rotated = true
+		elif arg.begins_with("--held="):
+			held = int(arg.get_slice("=", 1))
 		elif arg == "--on":
 			on = true
 	var defs: Dictionary = {}
@@ -40,8 +43,19 @@ func _ready() -> void:
 	var dressing := BaseDressing3D.new()
 	add_child(dressing)
 	dressing.setup(base, defs, 1)
+	dressing.set_artefacts(_artefacts(room, held))
 	_stage(quarter, size)
 	await _capture()
+
+
+func _artefacts(room: RoomState, held: int) -> ArtefactsState:
+	var out := ArtefactsState.new()
+	for uid: int in held:
+		var record := ArtefactRecord.new()
+		record.uid = uid
+		record.room_uid = ArtefactRules.room_uid_of(room.id)
+		out.items.append(record)
+	return out
 
 
 func _stage(quarter: int, size: Vector2i) -> void:
