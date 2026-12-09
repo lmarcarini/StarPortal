@@ -1,8 +1,9 @@
 ## The wire (M4.10-02): every old alert kind has a card; cards carry the command the old
 ## screens sent and show a refusal as the key's hover reason; at most five show and the rest
-## stack (the stack opens the log); event cards can be dismissed, condition cards go with
-## their cause; it never pauses; keys are in the focus ring; two alignment moves in one tick
-## are two cards, dismissed one at a time (M12-05).
+## stack (the stack opens the log); every card can be dismissed from its corner key (a
+## condition card stays hidden while its cause holds and returns once it has cleared),
+## condition cards go with their cause; it never pauses; keys are in the focus ring; two
+## alignment moves in one tick are two cards, dismissed one at a time (M12-05).
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
 extends GdUnitTestSuite
 
@@ -124,6 +125,51 @@ func test_event_cards_dismiss_and_condition_cards_follow_their_cause() -> void:
 	assert_object(_wire().card_of(&"funds_red")).is_null()
 
 
+func test_every_card_has_a_corner_dismiss_key() -> void:
+	SimClock.simulation.state.budget.funds_k = -50
+	_shell.frame.alert_list.refresh()
+	assert_array(_wire().get_card_nodes()).is_not_empty()
+	for card: WireCard in _wire().get_card_nodes():
+		var close: RefKey = card.get_keys().back()
+		assert_str(String(close.name)).is_equal("dismiss")
+		assert_vector(close.size).is_equal(WireCard.CLOSE)
+
+
+func test_a_dismissed_condition_stays_hidden_while_it_holds() -> void:
+	var state: GameState = SimClock.simulation.state
+	state.budget.funds_k = -50
+	_shell.frame.alert_list.refresh()
+	var close: RefKey = _wire().card_of(&"funds_red").get_keys().back()
+	close.pressed.emit()
+	await _runner.simulate_frames(1)
+	assert_object(_wire().card_of(&"funds_red")).is_null()
+	state.clock.tick += 120
+	_shell.frame.alert_list.refresh()
+	assert_object(_wire().card_of(&"funds_red")).is_null()
+	state.budget.funds_k = 100
+	_shell.frame.alert_list.refresh()
+	state.budget.funds_k = -50
+	_shell.frame.alert_list.refresh()
+	assert_object(_wire().card_of(&"funds_red")).is_not_null()
+
+
+func test_new_research_dismissed_comes_back_with_a_new_project() -> void:
+	var state: GameState = SimClock.simulation.state
+	var reveal: Array[ResearchDef] = ResearchRules.newly_visible(state)
+	assert_int(reveal.size()).is_greater(1)
+	for def: ResearchDef in reveal.slice(0, -1):
+		state.research.revealed.append(def.id)
+	var fresh: WireCardData = WireRules.new_research(state)
+	assert_object(fresh).is_not_null()
+	_wire().press(fresh, WireCard.dismiss_action())
+	state.clock.tick += 120
+	_wire().refresh()
+	assert_bool(_has_kind(&"new_research")).is_false()
+	state.research.revealed.append(reveal[-1].id)
+	_wire().refresh()
+	assert_bool(_has_kind(&"new_research")).is_true()
+
+
 func test_it_never_pauses_and_keys_are_in_the_focus_ring() -> void:
 	SimClock.resume()
 	SimClock.simulation.state.budget.funds_k = -50
@@ -173,3 +219,10 @@ func _alignment_cards() -> Array[WireCardData]:
 		if card.kind == &"alignment_changed":
 			found.append(card)
 	return found
+
+
+func _has_kind(kind: StringName) -> bool:
+	for card: WireCardData in _wire().get_cards():
+		if card.kind == kind:
+			return true
+	return false

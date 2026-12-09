@@ -1,6 +1,8 @@
-## Tests for reaching the Research tab: hidden, skipped and deaf to F4 until a Research Lab
-## has finished, then reached with F4 and the tab cycle; and the palette's note on a second
-## Research Lab. Saves go to a temporary user:// folder, never user://saves.
+## Tests for reaching the Research tab: open from the start while a project is visible (a
+## NEW RESEARCH card always leads somewhere); with nothing to research, hidden, skipped and
+## deaf to F3 until a Research Lab has finished, then reached with F3 and the tab cycle; and
+## the palette's note on a second Research Lab. Saves go to a temporary user:// folder,
+## never user://saves.
 ## Bible: docs/content/m25-lean-start.md section 3
 extends GdUnitTestSuite
 
@@ -33,8 +35,18 @@ func after_test() -> void:
 	TranslationServer.set_locale(_real_locale)
 
 
+func test_tab_is_open_while_a_project_is_visible() -> void:
+	var state: GameState = SimClock.simulation.state
+	assert_array(ResearchRules.visible_projects(state)).is_not_empty()
+	var switcher: ViewSwitcher = _shell.view_switcher
+	assert_bool(switcher.is_station_available(&"lab")).is_true()
+	await _press(&"view_research")
+	assert_str(String(switcher.current_view_id())).is_equal("research")
+
+
 func test_tab_appears_once_a_lab_has_finished() -> void:
 	var switcher: ViewSwitcher = _shell.view_switcher
+	_no_research(switcher)
 	var tabs: TabBar = switcher.get_tab_bar()
 	var index: int = switcher.get_view_ids().find(ViewSwitcher.RESEARCH)
 	assert_int(index).is_equal(2)
@@ -80,3 +92,11 @@ func test_palette_notes_a_second_lab() -> void:
 func _press(action: StringName) -> void:
 	_runner.simulate_action_pressed(String(action))
 	await _runner.await_input_processed()
+
+
+## A game with nothing to research: no projects at all, so only a finished lab opens the Lab.
+func _no_research(switcher: ViewSwitcher) -> void:
+	var simulation: Simulation = SimClock.simulation
+	simulation.state.research_defs.clear()
+	simulation.state.research.revealed.clear()
+	switcher.setup(simulation)

@@ -25,7 +25,8 @@ var sub_tab: StringName = &""
 var target: StringName = &""
 ## Tick of the cause, for newest-first order.
 var tick: int = 0
-## True for event-style alerts the player may dismiss.
+## True for event-style alerts (they last a while, then go); false for conditions (they go
+## when their cause does). Both may be dismissed.
 var dismissible: bool = false
 
 
@@ -41,8 +42,12 @@ static func create(
 	return entry
 
 
-## A key that names this alert's cause, for dismissing it: kind, target and tick.
+## A key that names this alert's cause, for dismissing it: kind, target and tick for an
+## event; kind and target for a condition (its tick is "now", so a dismissed condition stays
+## hidden while it holds).
 func key() -> String:
+	if not dismissible:
+		return "%s/%s" % [kind, target]
 	return "%s/%s/%d" % [kind, target, tick]
 
 
