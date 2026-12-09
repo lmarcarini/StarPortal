@@ -38,6 +38,7 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 	state.room_defs.clear()
 	for def: RoomDef in defs.rooms:
 		state.room_defs[def.id] = def
+	RoomDoors.settle_loaded(state.base, state.room_defs)
 	state.artefact_defs.clear()
 	for artefact: ArtefactDef in defs.artefacts:
 		state.artefact_defs[artefact.id] = artefact

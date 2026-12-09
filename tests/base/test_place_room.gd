@@ -18,7 +18,7 @@ func test_places_a_lab_against_the_spine_and_pays() -> void:
 	assert_int(room.build_ticks_left).is_equal(game.room_defs[&"room_research_lab"].build_ticks)
 	assert_int(game.budget.funds_k).is_equal(12000 - 800)
 	assert_array(ConstructionFixture.event_names(game)).is_equal(
-		[&"room_build_started", &"budget_changed"]
+		[&"room_doors_changed", &"room_build_started", &"budget_changed"]
 	)
 
 

@@ -278,6 +278,8 @@ signal incursion_ended(report: Dictionary)
 signal squad_changed(squad_id: StringName)
 ## The blast door at [param cell] on [param level] changed.
 signal door_changed(level: int, cell: Vector2i)
+## The doors of room [param room_uid] changed (added, removed, assigned).
+signal room_doors_changed(room_uid: StringName)
 ## A room was damaged or repaired.
 signal room_damaged(room_uid: StringName)
 signal room_repaired(room_uid: StringName)

@@ -40,7 +40,9 @@ static func lab(state: GameState) -> RoomState:
 	var found: RoomState = first_room(state, &"room_research_lab")
 	if found != null:
 		return found
-	return state.base.add_room(&"room_research_lab", 1, LAB_ORIGIN)
+	var lab_room: RoomState = state.base.add_room(&"room_research_lab", 1, LAB_ORIGIN)
+	RoomDoors.assign_placed(state.base, state.room_defs, [lab_room])
+	return lab_room
 
 
 ## Returns the first room of [param def_id] in [param state]'s base, or null.

@@ -29,6 +29,7 @@ static func state() -> GameState:
 				def.beds = 6
 			game.room_defs[def.id] = def
 	game.research_defs = UnlockFixture.research()
+	RoomDoors.settle_loaded(game.base, game.room_defs)
 	return game
 
 
@@ -68,6 +69,7 @@ static func grown() -> GameState:
 	for level: int in [1, 2, 3]:
 		game.base.add_room(StartingBase.LIFT_DEF, level, GROWN_LIFT)
 	game.base.add_room(&"room_quarters", 2, GROWN_QUARTERS)
+	RoomDoors.assign_placed(game.base, game.room_defs, game.base.rooms)
 	return game
 
 

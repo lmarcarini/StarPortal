@@ -61,6 +61,11 @@ var damaged: bool = false:
 var repair_ticks_left: int = 0
 ## Installations fitted to it (M4c-18); optional when loading.
 var installations: Array[InstallationState] = []
+## Doors between this room and the halls next to it (M16-02); optional when loading.
+var doors: Array[RoomDoorState] = []
+## Transient, not saved: true for a room loaded without a "doors" key (or made by the starting
+## base), which RoomDoors.settle_loaded() gives doors by the placing rule once.
+var doors_pending: bool = false
 
 
 ## Returns a room of [param def_id] with instance [param room_id] at [param origin] on
@@ -107,6 +112,7 @@ func to_dict() -> Dictionary:
 		"damaged": damaged,
 		"repair_ticks_left": repair_ticks_left,
 		"installations": InstallationState.write_all(installations),
+		"doors": _doors_to_array(),
 	}
 
 
@@ -127,7 +133,25 @@ static func from_dict(data: Dictionary) -> RoomState:
 	room.damaged = data.get("damaged") is bool and data["damaged"]
 	room.repair_ticks_left = read_count(data.get("repair_ticks_left"))
 	room.installations = InstallationState.read_all(data.get("installations"))
+	room.doors_pending = not data.has("doors")
+	for item: Dictionary in SaveFields.dicts_in(data.get("doors")):
+		room.doors.append(RoomDoorState.from_dict(item))
 	return room
+
+
+## The room's door on [param side] of [param at], or null.
+func find_door(at: Vector2i, on_side: int) -> RoomDoorState:
+	for door: RoomDoorState in doors:
+		if door.cell == at and door.side == on_side:
+			return door
+	return null
+
+
+func _doors_to_array() -> Array:
+	var found: Array = []
+	for door: RoomDoorState in doors:
+		found.append(door.to_dict())
+	return found
 
 
 ## Returns human-readable errors for saved [param data], empty when it is valid: "id" and
@@ -135,7 +159,7 @@ static func from_dict(data: Dictionary) -> RoomState:
 ## at least 0,
 ## "origin" a cell of two whole numbers of at least 0, "rotated" and "powered_on" bools; when
 ## present, "demolish_ticks_left" a whole number of at least 0, "site" a String and
-## "damaged" a bool.
+## "damaged" a bool; "doors", when present, an array of valid room doors.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	for key: String in ["id", "def_id"]:
@@ -161,6 +185,10 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 		errors.append("'damaged' is not a bool")
 	if data.has("repair_ticks_left") and not is_count(data["repair_ticks_left"]):
 		errors.append("'repair_ticks_left' is not a whole number of at least 0")
+	if data.has("doors"):
+		errors.append_array(
+			SaveFields.record_list_errors(data["doors"], "doors", RoomDoorState.validate_dict)
+		)
 	if data.has("installations"):
 		errors.append_array(
 			SaveFields.record_list_errors(
