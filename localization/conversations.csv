@@ -73,3 +73,6 @@ CONV_CALLER_WHO,Who is this?,Quem está falando?
 CONV_CALLER_WHERE,Where does it lead?,Aonde isso leva?
 CONV_CALLER_WHO_ANSWER,"Someone who would rather you came on your own feet than on someone else's word. That is all, for now.","Alguém que prefere que você vá com os próprios pés, e não pela palavra de outra pessoa. É só isso, por enquanto."
 CONV_CALLER_WHERE_ANSWER,"To a place where someone keeps the beds made and the grain dry. Go carefully. Go kindly.","A um lugar onde alguém mantém as camas arrumadas e o grão seco. Vá com cuidado. Vá com gentileza."
+CONV_EXCAVATION_1,"Director, the checklist is done. The Ring has power, a bank and a crew. Well done.","Diretor, a lista está concluída. O Anel tem energia, um banco e uma equipe. Bom trabalho."
+CONV_EXCAVATION_2,"The dig at Gallow has found something at the foot of the Ring. A photograph of the sill stone is in your Archive now. Seven glyphs, cut plainly, in the order they are to be entered.","A escavação em Gallow encontrou algo ao pé do Anel. Uma fotografia da pedra da soleira já está no seu Arquivo. Sete glifos, entalhados com clareza, na ordem em que devem ser inseridos."
+CONV_EXCAVATION_3,"Dial it, Director, and send a team through. The Committee wants eyes on that world.","Disque-o, Diretor, e envie uma equipe. O Comitê quer olhos naquele mundo."

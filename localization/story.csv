@@ -107,3 +107,4 @@ ARTEFACT_OSSAR_EFFIGY_TEXT,"An Ossar ward-figure. It eases the Ring's lock but b
 STORY_FX_DEVELOP_KIT,Kit developed: {name},Kit desenvolvido: {name}
 COND_RECORD_SHOWS,Requires a world record that shows the condition,Requer um registro de mundo que mostre a condição
 FACTION_CALLER_UNKNOWN,No number,Sem número
+COND_OPENING_COMPLETE,Requires the opening checklist to be done,Requer que a lista de abertura esteja concluída

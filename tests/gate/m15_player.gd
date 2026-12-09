@@ -38,8 +38,9 @@ const PUZZLES: Array[Dictionary] = [
 		"delivers": [&"doc_stillwater_dossier"],
 	},
 ]
-## The documents of a new game, in id order.
-const START_DOCUMENTS: Array[StringName] = [&"doc_sill_order", &"doc_sill_sketch"]
+## The documents of a new game, in id order: none (the excavation photo comes with the
+## liaison's second call, M14-03).
+const START_DOCUMENTS: Array[StringName] = []
 ## Most ticks the player waits for anything (an install, a charge, a dial) before giving up.
 const MAX_WAIT_TICKS: int = 5000
 

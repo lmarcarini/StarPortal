@@ -83,7 +83,7 @@ func test_log_lists_every_entry_newest_first() -> void:
 	)
 	assert_bool(lines.has("Horizon record taken: SILL")).is_true()
 	assert_bool(lines.has("Dialed: Lock")).is_true()
-	assert_str(lines.back()).is_equal("Received: Gallow Commission, Order No. 1")
+	assert_str(lines.back()).starts_with("Capacitor bank installed")
 	assert_str(_list().get_count_text()).is_equal("%d entries" % entries.size())
 	var newest: ArchiveLogRow = _list().get_rows()[0]
 	assert_str(newest.tooltip_text).is_equal("Closes")
@@ -109,7 +109,7 @@ func test_filter_and_search() -> void:
 	_list().set_kind_filter(&"document")
 	assert_int(_list().get_visible_rows().size()).is_equal(documents)
 	assert_str(_list().get_count_text()).is_equal("%d entries" % documents)
-	_list().set_search("order")
+	_list().set_search("dossier")
 	assert_int(_list().get_visible_rows().size()).is_equal(1)
 	assert_str(_list().get_count_text()).is_equal("1 entry")
 	_list().set_kind_filter(&"lock")

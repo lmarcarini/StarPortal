@@ -12,5 +12,5 @@ source_key = &"DOC_SILL_SKETCH_SOURCE"
 world_id = &"world_sill"
 answer_glyphs = PackedInt32Array(35, 24, 29, 10, 19, 22, 8)
 pair_id = &"doc_sill_order"
-arrival = 1
+arrival = 0
 id = &"doc_sill_sketch"

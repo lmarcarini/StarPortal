@@ -27,7 +27,9 @@ const ANSWERS: Array[Array] = [
 	[35, 10, 24, 19, 29, 8, 15],
 ]
 ## Documents at the start, then those each world's first horizon record delivers, in id order.
-const AT_START: Array[StringName] = [&"doc_sill_order", &"doc_sill_sketch"]
+const AT_START: Array[StringName] = []
+## Documents only a story effect (or a scenario) delivers.
+const BY_STORY: Array[StringName] = [&"doc_sill_order", &"doc_sill_sketch", &"doc_excavation_photo"]
 const ON_LOCK: Array[Array] = [
 	[&"doc_lintel_note", &"doc_lintel_rubbing", &"doc_sill_dossier"],
 	[
@@ -42,6 +44,7 @@ const ON_LOCK: Array[Array] = [
 ]
 const IMAGE_DOCUMENTS: Array[StringName] = [
 	&"doc_sill_sketch",
+	&"doc_excavation_photo",
 	&"doc_lintel_rubbing",
 	&"doc_milestone_frame_1",
 	&"doc_milestone_frame_2",
@@ -89,7 +92,7 @@ func test_the_four_worlds_sit_at_their_positions_with_their_addresses() -> void:
 
 func test_every_document_loads_with_its_image_and_texts_in_both_locales() -> void:
 	var documents: Array[DocumentDef] = _defs().documents
-	assert_int(documents.size()).is_equal(21)
+	assert_int(documents.size()).is_equal(22)
 	for document: DocumentDef in documents:
 		assert_bool(document.image != null).is_equal(IMAGE_DOCUMENTS.has(document.id))
 		for locale: String in ["en", "pt_BR"]:
@@ -137,8 +140,8 @@ func test_the_validator_passes_and_reports_a_broken_answer() -> void:
 
 func test_each_document_arrives_as_the_chain_says() -> void:
 	for document: DocumentDef in _defs().documents:
-		if AT_START.has(document.id):
-			assert_int(document.arrival).is_equal(DocumentDef.Arrival.AT_START)
+		if BY_STORY.has(document.id):
+			assert_int(document.arrival).is_equal(DocumentDef.Arrival.NEVER)
 			continue
 		if String(document.id).begins_with("doc_mark_"):
 			assert_int(document.arrival).is_equal(DocumentDef.Arrival.NEVER)

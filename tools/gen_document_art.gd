@@ -15,6 +15,7 @@ extends SceneTree
 const Canvas := preload("res://tools/document_art/art_canvas.gd")
 const FrameArt := preload("res://tools/document_art/frame_art.gd")
 const MarkArt := preload("res://tools/document_art/mark_art.gd")
+const PhotoArt := preload("res://tools/document_art/photo_art.gd")
 
 const GLYPH_DIR: String = "res://data/gate/glyphs"
 const OUT_DIR: String = "res://art/documents"
@@ -44,6 +45,7 @@ func _init() -> void:
 		"lintel_rubbing.png": lintel_rubbing(glyphs),
 		"lintel_frame_1.png": FrameArt.disc_frame(glyphs),
 		"lintel_frame_2.png": FrameArt.fragment_frame(glyphs),
+		"excavation_photo.png": PhotoArt.excavation_photo(glyphs),
 	}
 	images.merge(mark_images(glyphs))
 	var failed: bool = glyphs.size() != GateAddress.GLYPH_COUNT
