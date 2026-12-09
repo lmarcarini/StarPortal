@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/content/world_def.gd" id="1_world"]
+
+[resource]
+script = ExtResource("1_world")
+position_ly = Vector3i(-718, -3434, -1304)
+origin_glyph = 22
+biome = 1
+sky = 1
+sun = 4
+atmosphere = 2
+temperature_c = -75
+temperature_coldest_c = -88
+temperature_hottest_c = -62
+climate = 0
+terrain = 4
+weather = 1
+anomaly = 2
+id = &"world_echo"
