@@ -12,7 +12,8 @@ extends RefCounted
 ## every edge shared with a room or a site are short; an edge to rock or bare floor is short on
 ## the two sides facing the camera and full on the far two (see [method facing]). Where two
 ## different rooms meet there is one wall, owned by the cell with the east or south side.
-## M16-11 will cut door frames into these walls.
+## Door frames replace the walls on their edges (see ShellDoors); halls get trays, lifts and
+## stairs their pieces (ShellHalls). Floors: room tile, hall grating, bare dark concrete.
 
 ## Full-wall height in metres (kit wall after scaling), also the rock height.
 const WALL_HEIGHT_M: float = 2.25
@@ -37,7 +38,10 @@ static func build(base: BaseState, level: int, defs: Dictionary, quarter: int) -
 	var cells: ShellCells = ShellCells.from_base(base, level, defs)
 	_floors(plan, cells)
 	_rock(plan, cells)
-	_walls(plan, cells, posmod(quarter, 4))
+	var doors: Array[Dictionary] = ShellDoors.collect(base, level, cells)
+	_walls(plan, cells, posmod(quarter, 4), doors)
+	ShellDoors.place(plan, doors)
+	ShellHalls.links(plan, base, level, defs)
 	_sites(plan, cells, defs)
 	return plan
 
@@ -61,7 +65,11 @@ static func _floors(plan: ShellPlan, cells: ShellCells) -> void:
 	for y: int in cells.grid.y:
 		for x: int in cells.grid.x:
 			var cell := Vector2i(x, y)
-			var piece: StringName = BaseKit.HALL_FLOOR if cells.hall.get(cell) else BaseKit.FLOOR
+			var piece: StringName = BaseKit.FLOOR
+			if cells.hall.get(cell):
+				piece = BaseKit.HALL_FLOOR
+			elif cells.region_of(cell) == ShellCells.BARE:
+				piece = ShellPlan.BARE_FLOOR
 			plan.add(piece, BaseKit.floor_transform(cell))
 
 
@@ -77,16 +85,28 @@ static func _rock(plan: ShellPlan, cells: ShellCells) -> void:
 
 ## Walls and then corners. A wall is stored by its edge key: (x, y, 0) the edge on the north of
 ## cell (x, y), (x, y, 1) the edge on its west; value [cell, side, short].
-static func _walls(plan: ShellPlan, cells: ShellCells, quarter: int) -> void:
+static func _walls(
+	plan: ShellPlan, cells: ShellCells, quarter: int, doors: Array[Dictionary]
+) -> void:
 	var edges: Dictionary[Vector3i, Wall] = {}
 	for y: int in cells.grid.y:
 		for x: int in cells.grid.x:
 			for side: int in 4:
 				_edge(edges, cells, Vector2i(x, y), side, quarter)
-	for wall: Wall in edges.values():
-		var piece: StringName = BaseKit.SHORT_WALL if wall.short else BaseKit.WALL
-		plan.add(piece, BaseKit.wall_transform(wall.cell, wall.side))
+	var cut: Dictionary[Vector3i, bool] = {}
+	for rec: Dictionary in doors:
+		cut[rec["key"]] = true
+	for key: Vector3i in edges:
+		if not cut.has(key):
+			_place_wall(plan, cells, edges[key])
 	_corners(plan, cells, edges)
+
+
+static func _place_wall(plan: ShellPlan, cells: ShellCells, wall: Wall) -> void:
+	var piece: StringName = BaseKit.SHORT_WALL if wall.short else BaseKit.WALL
+	plan.add(piece, BaseKit.wall_transform(wall.cell, wall.side))
+	if wall.short:
+		ShellHalls.tray(plan, cells, wall.cell, wall.side, wall.cell + _DIRS[wall.side])
 
 
 static func _edge(

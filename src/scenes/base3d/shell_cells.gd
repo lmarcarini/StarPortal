@@ -16,6 +16,8 @@ var grid: Vector2i = Vector2i.ONE
 var region: Dictionary[Vector2i, StringName] = {}
 ## Cell -> true for cells whose floor is hall floor (built or under construction).
 var hall: Dictionary[Vector2i, bool] = {}
+## Cell -> true for corridor cells (built or under construction).
+var corridor: Dictionary[Vector2i, bool] = {}
 ## Cell -> true for cells of a room under construction.
 var site: Dictionary[Vector2i, bool] = {}
 ## The rooms under construction on the level.
@@ -55,6 +57,8 @@ func _add(room: RoomState, def: RoomDef) -> void:
 		for x: int in range(area.position.x, area.end.x):
 			var cell := Vector2i(x, y)
 			hall[cell] = is_hall
+			if room.def_id == &"room_corridor":
+				corridor[cell] = true
 			if room.is_built():
 				region[cell] = key
 			else:

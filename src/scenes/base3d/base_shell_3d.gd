@@ -1,10 +1,10 @@
 class_name BaseShell3D
 extends Node3D
-## The 3D shell of one level of the base (M16-09): one MultiMeshInstance3D per piece (floors, hall
-## floors, walls, short walls, corners, rock, site outline), filled from ShellRules and rebuilt
-## on request. It rebuilds by itself, in the same frame, when the EventBus reports that a room
-## was started, built or demolished or a level was dug or a game loaded. The base state is held
-## by reference, so a plain rebuild() shows its current state.
+## The 3D shell of one level of the base (M16-09, M16-11): one MultiMeshInstance3D per piece
+## (floors, bare floors, walls, corners, rock, site outline, door frames and slabs, hall furniture),
+## filled from ShellRules and rebuilt on request. It rebuilds by itself, in the same frame, when the
+## EventBus reports that a room was started, built, demolished or had its doors changed, a level was
+## dug or a game loaded. The base state is held by reference, so rebuild() shows its current state.
 ## Design: docs/content/base-3d.md sections 2 and 3
 
 ## Every piece this node draws, in draw order.
@@ -19,6 +19,15 @@ const PIECES: Array[StringName] = [
 	BaseKit.SHORT_CORNER_OUTER,
 	ShellPlan.ROCK,
 	ShellPlan.SITE_OUTLINE,
+	ShellPlan.BARE_FLOOR,
+	BaseKit.DOOR_FRAME,
+	BaseKit.DOOR_FRAME_BLAST,
+	ShellPlan.DOOR_SLAB,
+	ShellPlan.CABLE_TRAY,
+	ShellPlan.LIFT_POST,
+	ShellPlan.LIFT_PLATFORM,
+	ShellPlan.STAIR_LANDING,
+	BaseKit.STAIRS,
 ]
 
 var _kit: BaseKit = BaseKit.new()
@@ -121,6 +130,8 @@ func _events() -> Array[Signal]:
 		EventBus.room_demolished,
 		EventBus.level_dug,
 		EventBus.game_loaded,
+		EventBus.room_doors_changed,
+		EventBus.door_changed,
 	]
 
 
@@ -156,4 +167,6 @@ func _mesh_of(piece: StringName) -> Mesh:
 		return ShellMeshes.rock()
 	if piece == ShellPlan.SITE_OUTLINE:
 		return ShellMeshes.outline()
+	if ShellPlan.OWN_PIECES.has(piece):
+		return ShellMeshes.of(piece)
 	return _kit.mesh(piece)
