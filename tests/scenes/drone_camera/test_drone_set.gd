@@ -58,7 +58,23 @@ func test_the_ring_stands_on_level_ground_and_the_eye_is_above_ground() -> void:
 
 func test_the_layers_listed_run_in_order() -> void:
 	var spec: DroneSetSpec = DroneSetBuilder.build(_facts())
-	assert_array(spec.layer_ids).is_equal([&"ground", &"ring", &"sky", &"weather"])
+	(
+		assert_array(spec.layer_ids)
+		. contains_exactly(
+			[
+				&"ground",
+				&"ring",
+				&"sky",
+				&"weather",
+				&"surface",
+				&"water",
+				&"animals",
+				&"ruins",
+				&"anomaly",
+				&"ring_site",
+			]
+		)
+	)
 
 
 class _RocksLayer:
@@ -78,7 +94,7 @@ func test_a_new_layer_adds_to_the_set_without_moving_the_others() -> void:
 	var before: DroneSetSpec = DroneSetBuilder.build(_facts(), layers)
 	layers.append(_RocksLayer.new())
 	var after: DroneSetSpec = DroneSetBuilder.build(_facts(), layers)
-	assert_int(after.props.size()).is_equal(1)
+	assert_int(after.props.size()).is_equal(before.props.size() + 1)
 	assert_array(after.layer_ids).contains([&"rocks"])
 	assert_bool(before.camera_position == after.camera_position).is_true()
 	assert_bool(before.sky_top == after.sky_top).is_true()
@@ -198,8 +214,8 @@ func test_the_saved_photo_path_is_per_world() -> void:
 	assert_bool(DronePhotoRules.save(&"x", null)).is_false()
 
 
-func test_the_saved_photo_cache_is_the_second_look() -> void:
-	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v2.png")
+func test_the_saved_photo_cache_is_the_third_look() -> void:
+	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v3.png")
 
 
 func test_the_stamp_names_the_world_and_the_time() -> void:

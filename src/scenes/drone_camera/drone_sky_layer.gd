@@ -21,6 +21,8 @@ const _SUN_HS: Array[Vector2] = [
 ]
 ## Fog density per WorldDef.Atmosphere.
 const _HAZE: Array[float] = [0.0, 0.004, 0.01, 0.03]
+## The least fog of a world whose photo shows haze.
+const HAZE_FOG: float = 0.025
 
 
 func layer_id() -> StringName:
@@ -36,16 +38,35 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 	_set_sun(facts, rng, spec)
 	spec.ambient_color = spec.sky_horizon.lerp(Color.WHITE, 0.3)
 	spec.ambient_energy = 0.5 if facts.sun != WorldDef.Sun.HIDDEN else 0.35
+	_tame_bright_ground(spec)
 	var haze: float = _HAZE[facts.atmosphere]
 	if facts.swamp_gas or ThreatReasons.has_haze(facts):
 		haze = maxf(haze, 0.02)
 	spec.fog_density = haze
 	spec.fog_color = spec.sky_horizon
+	if spec.cues.has(PhotoCues.Cue.HAZE):
+		spec.fog_density = maxf(spec.fog_density, HAZE_FOG)
+		spec.fog_color = spec.fog_color.lerp(_haze_tint(facts), 0.55)
 	if facts.location_type == WorldDef.LocationType.MOON:
 		spec.sky_body_size = rng.randf_range(0.25, 0.4)
 		spec.sky_body_yaw = rng.randf_range(0.3, 0.7) * (1.0 if rng.randf() < 0.5 else -1.0)
 		spec.sky_body_height = rng.randf_range(0.2, 0.45)
 		spec.sky_body_color = spec.sky_horizon.lerp(Color(0.6, 0.45, 0.35), 0.5)
+
+
+## A bright ground (snow, ice, sand) throws back most of the light, so the sun and the sky
+## light are turned down by how bright it is, or the picture burns out.
+func _tame_bright_ground(spec: DroneSetSpec) -> void:
+	var brightness: float = smoothstep(0.35, 0.8, spec.ground_color.get_luminance())
+	spec.ambient_energy *= lerpf(1.0, 0.6, brightness)
+	spec.sun_energy *= lerpf(1.0, 0.55, brightness)
+
+
+## The colour of the haze: ochre under an ochre sky, otherwise a murky green.
+func _haze_tint(facts: WorldFacts) -> Color:
+	if facts.sky == WorldDef.SkyColour.OCHRE:
+		return Color(0.62, 0.5, 0.26)
+	return Color(0.34, 0.5, 0.24)
 
 
 func _set_sun(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
