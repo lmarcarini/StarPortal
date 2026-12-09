@@ -52,6 +52,7 @@ const IDS: Array[StringName] = [
 	&"report",
 	&"tree",
 	&"dismiss",
+	&"save_team",
 ]
 
 ## Draws icon [param id] in [param rect] with [param colour] on [param ci]. Unknown ids draw a

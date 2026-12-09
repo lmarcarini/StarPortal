@@ -6,7 +6,7 @@ extends RefCounted
 ## AssignStaffCommand, UnassignStaffCommand, DemolishRoomCommand and StaffAutoAssign.
 ## M3 adds the ticks lent-soldier replacements are due (m3-beyond-the-ring.md section 4).
 ## Saved shape: {"people": [PersonState...], "next_person_number", "auto_assign": [def id...],
-## "lent_due": [tick...]}.
+## "lent_due": [tick...], "saved_teams" (optional): [SavedTeam...]}.
 ## Bible: docs/content/m26-staff-and-money.md sections 1, 3, 7 and 8,
 ## technical-architecture.md#data-model
 
@@ -24,6 +24,9 @@ var auto_assign: Array[StringName] = []
 ## Ticks on which the Directorate lends a replacement soldier, one entry per lost lent soldier,
 ## in the order they were lost (ExpeditionUnlock.lose_person()).
 var lent_due: Array[int] = []
+## The teams saved as favourites (card #587), at most SavedTeamRules.MAX_SAVED, one per leader,
+## oldest first. Saved only when not empty (optional key, no version bump).
+var saved_teams: Array[SavedTeam] = []
 
 
 ## Adds [param person] with the next free id and returns it. A person with no appearance
@@ -39,12 +42,20 @@ func add_person(person: PersonState) -> PersonState:
 	return person
 
 
-## Removes the person with id [param person_id], if any (used by dismissal, card M2.6-06).
+## Removes the person with id [param person_id], if any (used by dismissal, card M2.6-06), from
+## every saved team too; a saved team whose leader goes is forgotten (card #587).
 func remove_person(person_id: StringName) -> void:
 	for index: int in people.size():
 		if people[index].id == person_id:
 			people.remove_at(index)
-			return
+			break
+	var kept: Array[SavedTeam] = []
+	for saved: SavedTeam in saved_teams:
+		if saved.leader_id == person_id:
+			continue
+		saved.remove_member(person_id)
+		kept.append(saved)
+	saved_teams = kept
 
 
 ## Returns the person with id [param person_id], or null.
@@ -63,12 +74,17 @@ func to_dict() -> Dictionary:
 	var auto_data: Array = []
 	for def_id: StringName in auto_assign:
 		auto_data.append(String(def_id))
-	return {
+	var data: Dictionary = {
 		"people": people_data,
 		"next_person_number": next_person_number,
 		"auto_assign": auto_data,
 		"lent_due": lent_due.duplicate(),
 	}
+	if not saved_teams.is_empty():
+		data["saved_teams"] = saved_teams.map(
+			func(saved: SavedTeam) -> Dictionary: return saved.to_dict()
+		)
+	return data
 
 
 ## Builds a StaffState from saved [param data]; entries that are not objects or strings are
@@ -86,6 +102,10 @@ static func from_dict(data: Dictionary) -> StaffState:
 	for entry: Variant in _array_or_empty(data.get("lent_due")):
 		if RoomState.is_count(entry):
 			staff.lent_due.append(RoomState.read_count(entry))
+	for entry: Variant in _array_or_empty(data.get("saved_teams")):
+		if entry is Dictionary:
+			var team_data: Dictionary = entry
+			staff.saved_teams.append(SavedTeam.from_dict(team_data))
 	return staff
 
 
@@ -109,8 +129,30 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	var due: Array = _array_or_empty(data["lent_due"])
 	if not data["lent_due"] is Array or not due.all(RoomState.is_count):
 		errors.append("'lent_due' is not an array of whole numbers of at least 0")
+	errors.append_array(_saved_team_errors(data.get("saved_teams", [])))
 	if errors.is_empty():
 		errors.append_array(_id_errors(from_dict(data)))
+	return errors
+
+
+## Errors of the optional "saved_teams": an array of valid saved teams, one per leader.
+static func _saved_team_errors(value: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if not value is Array:
+		errors.append("'saved_teams' is not an array")
+		return errors
+	var entries: Array = value
+	var leaders: Dictionary[String, bool] = {}
+	for index: int in entries.size():
+		if not entries[index] is Dictionary:
+			errors.append("saved_teams %d is not an object" % index)
+			continue
+		var team_data: Dictionary = entries[index]
+		for error: String in SavedTeam.validate_dict(team_data):
+			errors.append("saved_teams %d: %s" % [index, error])
+		if leaders.has(str(team_data.get("leader_id"))):
+			errors.append("saved_teams %d: leader leads another saved team" % index)
+		leaders[str(team_data.get("leader_id"))] = true
 	return errors
 
 

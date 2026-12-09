@@ -241,3 +241,19 @@ LOADOUT_BAND_BEYOND,Beyond,Além
 LOADOUT_NEEDS,Needs {kit},Precisa de {kit}
 LOADOUT_BEYOND,Only the Drone can go,Só o Drone pode ir
 LOADOUT_WARN,{needs}. Without it the team steps through and comes straight home. Press GO again to send anyway.,{needs}. Sem isso a equipe atravessa e volta direto. Aperte GO de novo para enviar mesmo assim.
+SAVED_TEAM_SAVE,SAVE TEAM,SALVAR EQUIPE
+SAVED_TEAM_SAVED,SAVED,SALVA
+SAVED_TEAM_UPDATE,UPDATE TEAM,ATUALIZAR EQUIPE
+SAVED_TEAM_SAVE_HELP,Save these people and kits as a tab.,Salva estas pessoas e kits como uma aba.
+SAVED_TEAM_SAVED_HELP,This team is saved.,Esta equipe está salva.
+SAVED_TEAM_UPDATE_HELP,Replace the saved team of this leader with these people and kits.,Substitui a equipe salva deste líder por estas pessoas e kits.
+SAVED_TEAM_FULL,Five teams saved: forget one first,Cinco equipes salvas: esqueça uma antes
+SAVED_TEAM_LOAD_HELP,Load this team,Carregar esta equipe
+SAVED_TEAM_FORGET,FORGET?,ESQUECER?
+SAVED_TEAM_LEFT_OUT,Left out: {names},Ficaram de fora: {names}
+SAVED_TEAM_MORE,+{count} more,+{count}
+SAVED_TEAM_LEADER,LEADER,LÍDER
+SAVED_TEAM_FREE,free,livre
+SAVED_TEAM_ON_TEAM,on Team {n},na Equipe {n}
+SAVED_TEAM_INJURED,injured,ferido
+SAVED_TEAM_OFF_BASE,off base,fora da base

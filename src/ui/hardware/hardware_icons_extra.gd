@@ -27,6 +27,7 @@ const IDS: Array[StringName] = [
 	&"report",
 	&"tree",
 	&"dismiss",
+	&"save_team",
 ]
 
 
@@ -152,6 +153,13 @@ static func _icon_tree(p: HardwareIcons._Pen) -> void:
 static func _icon_dismiss(p: HardwareIcons._Pen) -> void:
 	p.line(0.3, 0.3, 0.7, 0.7)
 	p.line(0.7, 0.3, 0.3, 0.7)
+
+
+static func _icon_save_team(p: HardwareIcons._Pen) -> void:
+	p.poly([0.3, 0.12, 0.7, 0.12, 0.7, 0.88, 0.3, 0.88, 0.3, 0.12])
+	p.ring(0.5, 0.26, 0.06)
+	p.line(0.4, 0.5, 0.6, 0.5)
+	p.line(0.4, 0.66, 0.6, 0.66)
 
 
 static func _person(p: HardwareIcons._Pen) -> void:

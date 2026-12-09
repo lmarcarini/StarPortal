@@ -1,24 +1,20 @@
 class_name MissionSheet
 extends PaperCard
-## The mission sheet (interface-reference.md section 5, mission_sheet; M9-05,
-## docs/content/m9-expeditions-first.md sections 2, 3 and 5): paper, 336 x 620, opened above the
-## send rail clear of the Ring by TEAM, **empty**. Top: the title and the purpose stamp, a rubber
-## stamp in the purpose colour with its icon, name and days (NO LEADER while nobody leads; it
-## re-stamps with a thump when the leader changes), and one line on what the purpose brings back.
-## The team: the leader's place first, larger, over the brass LEADER plate, then the other places
-## (four in all, five with Expedition training); tap a place to take that person off. Below,
-## everyone free as small faces: tap to add (the first added leads), tap a picked one to make them
-## leader; gamepad A adds or removes, Y makes the focused person leader. Then the Salvage target
-## or Search, the team's stars (TeamStarsPanel, M12-03: one row per threat category next to the
-## threat known on the destination, a red lamp where the stars do not beat it by one, the Medic's
-## row, and the "Brings back" line),
-## the long stay (with Field camp), the loadout slip on the sheet's left edge (LoadoutPanel,
-## M13-02: known conditions with their bands, "Needs <kit>" in red, the kit keys; GO warns once
-## before sending a team that an Extreme condition would turn back), and the GO hazard key, which
-## submits SendTeamCommand (or
-## OrderMissionCommand from a closed gate). A refusal shows as a warning beside GO.
-## Bible: docs/content/m9-expeditions-first.md sections 2, 3 and 5; m10-many-teams.md section 4;
-## location-record.md section 3
+## The mission sheet (interface-reference.md section 5; M9-05, docs/content/m9-expeditions-first.md
+## sections 2, 3 and 5): paper, 336 x 620, opened above the send rail clear of the Ring by TEAM,
+## **empty**. Top: the title and the purpose stamp (it re-stamps with a thump when the leader
+## changes), and what the purpose brings back. The team: the leader's place over the brass LEADER
+## plate, then the other places (four, five with Expedition training); tap a place to take that
+## person off. Below, everyone free as small faces: tap to add (the first added leads), tap a
+## picked one to make them leader; gamepad A adds or removes, Y makes the focused person leader.
+## Folder tabs above the paper hold the saved teams, and the SAVE TEAM key beside the places saves
+## one (card #587: SavedTeamTabs, SavedTeamKey; a load fills the draft, never sends). Then the
+## Salvage target row (SalvageTargetRow) or Search, the team's stars (TeamStarsPanel), the long
+## stay (Field camp), the loadout slip on the left edge (LoadoutPanel, M13-02; GO warns once
+## before an Extreme condition would turn the team back), and the GO hazard key, which submits
+## SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows beside GO.
+## Bible: docs/content/m9-expeditions-first.md sections 2, 3, 5 and 10; m10-many-teams.md
+## section 4; location-record.md section 3
 
 ## GO sent the team (or, from a mission order, was accepted).
 signal sent
@@ -32,8 +28,10 @@ const PLATE_RECT: Rect2 = Rect2(16, 222, 84, 20)
 const OTHERS_RECT: Rect2 = Rect2(112, 142, 208, 64)
 ## Top of the free people's strip, of the target row and of the weak-spot lines.
 const FREE_TOP: float = 262.0
+## The saved-team tabs (they stand above the paper) and the SAVE TEAM key.
+const TABS_POS: Vector2 = Vector2(10, -28)
+const SAVE_KEY_POS: Vector2 = Vector2(112, 214)
 const LOWER_TOP: float = 362.0
-## Most weak-spot lines shown, without and with the Salvage target row.
 
 var _simulation: Simulation = null
 var _draft: ExpeditionPlanDraft = null
@@ -42,13 +40,15 @@ var _purpose_shown: int = -1
 var _stamp_scale: float = 1.0
 var _stamp_tween: Tween = null
 var _free: HFlowContainer = HFlowContainer.new()
-var _targets: HBoxContainer = HBoxContainer.new()
+var _targets: SalvageTargetRow = SalvageTargetRow.new()
 var _places: Control = Control.new()
 var _stars: TeamStarsPanel = TeamStarsPanel.new()
 var _long_stay: IconKey = IconKey.new()
 var _warning: IconKey = IconKey.new()
 var _go: BigKey = BigKey.new()
 var _loadout: LoadoutPanel = LoadoutPanel.new()
+var _tabs: SavedTeamTabs = SavedTeamTabs.new()
+var _save_key: SavedTeamKey = SavedTeamKey.new()
 var _warned: bool = false
 var _body: Control = Control.new()
 
@@ -69,7 +69,7 @@ func _ready() -> void:
 	_free.add_theme_constant_override(&"v_separation", 6)
 	_body.add_child(_free)
 	_targets.position = Vector2(16, LOWER_TOP)
-	_targets.add_theme_constant_override(&"separation", 8)
+	_targets.target_chosen.connect(choose_target)
 	_body.add_child(_targets)
 	_stars.name = "TeamStars"
 	_stars.position = Vector2(16, LOWER_TOP + 4.0)
@@ -78,6 +78,15 @@ func _ready() -> void:
 	_loadout.position = Vector2(-LoadoutPanel.WIDTH - 6.0, 40.0)
 	_loadout.kit_toggled.connect(toggle_kit)
 	_body.add_child(_loadout)
+	_tabs.name = "SavedTeams"
+	_tabs.position = TABS_POS
+	_tabs.load_requested.connect(_load_saved_team)
+	_tabs.forget_requested.connect(_forget_saved_team)
+	_body.add_child(_tabs)
+	_save_key.name = "SaveTeam"
+	_save_key.position = SAVE_KEY_POS
+	_save_key.save_pressed.connect(_save_team)
+	_body.add_child(_save_key)
 	_build_keys()
 	hide()
 
@@ -112,28 +121,8 @@ func _build_keys() -> void:
 
 func _draw_paper() -> void:
 	RefPaint.paper(_body, Rect2(Vector2.ZERO, SIZE), Color(0, 0, 0, 0))
-	if _draft == null or _simulation == null:
-		return
-	var state: GameState = _simulation.state
-	var world: String = AddressBookText.name_of_world(_draft.world_id, state)
-	var title: String = tr(&"STATION_MISSION_TITLE").format({"world": world.to_upper()})
-	var heading: RefText = MissionSheetPaint.fitted(
-		RefText.LABEL, 26, RefPaint.INK, 3.0, title, SIZE.x - 32
-	)
-	heading.draw(_body, Vector2(16, 14), title)
-	var purpose: int = get_purpose()
-	var days: String = ""
-	if purpose != ExpeditionState.Purpose.NONE:
-		var count: int = PurposeRules.days(purpose, _draft.long_stay)
-		days = "%d %s" % [count, tr(&"STATION_DAY" if count == 1 else &"STATION_DAYS")]
-	var words: PackedStringArray = [tr(PurposeLook.stamp_key(purpose)), days]
-	MissionSheetPaint.stamp(_body, STAMP_RECT, purpose, words, _stamp_scale)
-	var line: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, Color8(70, 66, 52))
-	line.draw(_body, Vector2(16, 106), tr(PurposeLook.line_key(purpose)))
-	_body.draw_rect(LEADER_RECT.grow(3.0), PurposeLook.colour(purpose), false, 2.0)
-	MissionSheetPaint.leader_plate(_body, PLATE_RECT, tr(&"STATION_LEADER"))
-	var small: RefText = RefText.make(RefText.LABEL, 14, Color8(90, 84, 66), 2.0)
-	small.draw(_body, Vector2(16, FREE_TOP), tr(&"STATION_AVAILABLE"))
+	if _draft != null and _simulation != null:
+		MissionSheetPaint.page(_body, _simulation.state, _draft, _stamp_scale)
 
 
 ## Reads [param simulation].
@@ -214,6 +203,30 @@ func make_leader(person_id: StringName) -> void:
 	_render()
 
 
+## Saves the picked people and kits as a tab (or updates the team their leader leads).
+func _save_team() -> void:
+	_simulation.submit(SaveTeamCommand.create(_draft.to_pick()))
+	_render()
+
+
+## Forgets the saved team led by [param leader_id].
+func _forget_saved_team(leader_id: StringName) -> void:
+	_simulation.submit(ForgetTeamCommand.create(leader_id))
+	_render()
+
+
+## Loads the saved team led by [param leader_id] into the draft: the people free now and the kits
+## (the target and the long stay stay), and names who was left out. Nothing is sent.
+func _load_saved_team(leader_id: StringName) -> void:
+	var saved: SavedTeam = SavedTeamRules.find(_simulation.state, leader_id)
+	if saved == null:
+		return
+	var loaded: SavedTeamRules.Loaded = SavedTeamRules.load_team(_simulation.state, saved)
+	_draft.load_team(loaded)
+	_render()
+	_save_key.show_left_out(_simulation.state, loaded)
+
+
 ## Chooses the Salvage target [param target] (&"" to search).
 func choose_target(target: StringName) -> void:
 	_draft.choose_target(target)
@@ -283,6 +296,8 @@ func _render() -> void:
 	_render_places()
 	_render_free()
 	_render_lower()
+	_tabs.show_teams(_simulation.state, _draft.to_pick())
+	_save_key.show_pick(_simulation.state, _draft.to_pick())
 	_warned = false
 	_loadout.show_loadout(_simulation.state, _draft, false)
 	_long_stay.visible = ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP)
@@ -344,25 +359,13 @@ func _render_free() -> void:
 
 
 func _render_lower() -> void:
-	_clear(_targets)
+	_targets.clear()
 	var salvage: bool = get_purpose() == ExpeditionState.Purpose.SALVAGE
 	_targets.visible = salvage
 	if salvage:
-		_render_targets()
+		_targets.show_targets(_simulation.state, _draft)
 	_stars.position.y = LOWER_TOP + (48.0 if salvage else 4.0)
 	_stars.show_team(_simulation.state, _draft.people, _draft.world_id)
-
-
-func _render_targets() -> void:
-	var search: IconKey = _key(_targets, &"eye", "STATION_MISSION_SEARCH")
-	var searching: bool = _draft.target_id.is_empty()
-	search.set_state(IconKey.KeyState.ACTIVE if searching else IconKey.KeyState.READY)
-	search.pressed.connect(choose_target.bind(&""))
-	for target: WorldTarget in ExpeditionPlanDraft.targets(_simulation.state, _draft.world_id):
-		var key: IconKey = _key(_targets, &"crate", String(target.name_key))
-		var chosen: bool = target.id == _draft.target_id
-		key.set_state(IconKey.KeyState.ACTIVE if chosen else IconKey.KeyState.READY)
-		key.pressed.connect(choose_target.bind(target.id))
 
 
 func _face(node_name: String, side: Vector2, person_id: StringName) -> FaceTile:
@@ -381,17 +384,6 @@ func _show_reason(code: StringName) -> void:
 	_go.disabled = code != &""
 	if code != &"":
 		_warning.set_help(String(SendRailRules.reason_key(code)))
-
-
-func _key(row: HBoxContainer, icon: StringName, help: String) -> IconKey:
-	var key: IconKey = IconKey.new()
-	key.icon_id = icon
-	key.look = IconKey.Look.PAPER
-	key.label_size = 16
-	row.add_child(key)
-	key.custom_minimum_size = Vector2(44, 44)
-	key.set_help(help)
-	return key
 
 
 static func _clear(row: Control) -> void:

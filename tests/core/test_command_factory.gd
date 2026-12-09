@@ -16,6 +16,8 @@ const DEFAULT_TYPES: Array[StringName] = [
 	&"charge_at_maximum",
 	&"order_mission",
 	&"cancel_mission_order",
+	&"save_team",
+	&"forget_team",
 	&"choose_option",
 	&"close_wormhole",
 	&"debug_cheat",
@@ -168,6 +170,8 @@ func _samples() -> Array[Command]:
 			GateAddress.create([0, 1, 2, 3, 4, 5, 6], 7), &"w", TeamPick.create(&"person_1")
 		),
 		CancelMissionOrderCommand.new(),
+		SaveTeamCommand.create(TeamPick.create(&"person_1", [&"person_2"])),
+		ForgetTeamCommand.create(&"person_1"),
 		ChargeAtMaximumCommand.new(),
 	]
 
