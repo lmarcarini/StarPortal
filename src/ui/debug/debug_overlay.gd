@@ -31,6 +31,8 @@ var _story_action := OptionButton.new()
 var _story_id := LineEdit.new()
 var _story_value := LineEdit.new()
 var _story_run := Button.new()
+var _graph_toggle := Button.new()
+var _graph_page := ActGraphPage.new()
 
 @onready var _speed_label: Label = %SpeedIndexLabel
 @onready var _rate_label: Label = %TicksPerSecondLabel
@@ -45,6 +47,7 @@ func _ready() -> void:
 	_window_usec.resize(WINDOWS_PER_SECOND)
 	_tree.create_item()
 	_add_story_row()
+	_add_graph_page()
 	_refresh_timer.timeout.connect(_on_refresh_timeout)
 	_refresh_timer.start(REFRESH_SECONDS)
 
@@ -124,6 +127,8 @@ func _on_refresh_timeout() -> void:
 	if visible:
 		_show_labels()
 		_refresh_tree()
+	if _graph_page.visible:
+		show_graph()
 
 
 ## Updates the state tree in place, so collapsed branches stay collapsed.
@@ -216,3 +221,39 @@ func set_story(action_index: int, id: String, value: String) -> void:
 	_story_action.select(action_index)
 	_story_id.text = id
 	_story_value.text = value
+
+
+## Shows the Act graph page in place of the state tree, or the tree again.
+func toggle_graph() -> void:
+	_graph_page.visible = not _graph_page.visible
+	_tree.visible = not _graph_page.visible
+	if _graph_page.visible:
+		show_graph()
+
+
+## Redraws the Act graph page from the loaded worlds and the current save.
+func show_graph() -> void:
+	var worlds: Array[WorldDef] = []
+	for def: DefBase in Registry.get_all_of(WorldDef):
+		worlds.append(def as WorldDef)
+	var state: WorldsState = WorldsState.new()
+	if SimClock.simulation != null:
+		state = SimClock.simulation.state.worlds
+	_graph_page.show_graph(worlds, state)
+
+
+## True while the Act graph page is shown (for tests).
+func is_graph_shown() -> bool:
+	return _graph_page.visible
+
+
+func _add_graph_page() -> void:
+	_graph_toggle.text = "Act graph"
+	_graph_toggle.toggle_mode = true
+	_graph_toggle.toggled.connect(func(_on: bool) -> void: toggle_graph())
+	_graph_page.visible = false
+	var rows: Node = _tree.get_parent()
+	rows.add_child(_graph_toggle)
+	rows.move_child(_graph_toggle, _tree.get_index())
+	rows.add_child(_graph_page)
+	rows.move_child(_graph_page, _tree.get_index() + 1)
