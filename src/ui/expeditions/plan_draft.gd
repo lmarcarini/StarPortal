@@ -82,6 +82,13 @@ func toggle_kit(kit_id: StringName, limit: int) -> void:
 		loadout.append(kit_id)
 
 
+## Replaces the people and the kits with those of [param loaded] (SavedTeamRules.load_team());
+## the target and the long stay stay.
+func load_team(loaded: SavedTeamRules.Loaded) -> void:
+	people = loaded.people.duplicate()
+	loadout = loaded.loadout.duplicate()
+
+
 ## The team to send.
 func to_pick() -> TeamPick:
 	var others: Array[StringName] = people.slice(1)

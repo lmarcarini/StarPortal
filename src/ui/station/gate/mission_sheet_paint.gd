@@ -79,3 +79,37 @@ static func chevron(item: CanvasItem, at: Vector2, half: float, ink: Color) -> v
 			at + Vector2(half, dy - half * 0.5),
 		]
 		item.draw_polyline(points, ink, 2.0, true)
+
+
+## Draws the printed page of a mission sheet on [param item]: the title, the purpose stamp
+## (scaled by [param stamp_scale]), what the purpose brings back, the leader's frame and plate
+## and the AVAILABLE caption, for [param draft] in [param state].
+static func page(
+	item: CanvasItem, state: GameState, draft: ExpeditionPlanDraft, stamp_scale: float
+) -> void:
+	var world: String = AddressBookText.name_of_world(draft.world_id, state)
+	var title: String = TranslationServer.translate(&"STATION_MISSION_TITLE").format(
+		{"world": world.to_upper()}
+	)
+	var heading: RefText = fitted(
+		RefText.LABEL, 26, RefPaint.INK, 3.0, title, MissionSheet.SIZE.x - 32
+	)
+	heading.draw(item, Vector2(16, 14), title)
+	var purpose: int = draft.purpose(state)
+	var days: String = ""
+	if purpose != ExpeditionState.Purpose.NONE:
+		var count: int = PurposeRules.days(purpose, draft.long_stay)
+		var unit: StringName = &"STATION_DAY" if count == 1 else &"STATION_DAYS"
+		days = "%d %s" % [count, TranslationServer.translate(unit)]
+	var words: PackedStringArray = [
+		TranslationServer.translate(PurposeLook.stamp_key(purpose)), days
+	]
+	stamp(item, MissionSheet.STAMP_RECT, purpose, words, stamp_scale)
+	var line: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, Color8(70, 66, 52))
+	line.draw(item, Vector2(16, 106), TranslationServer.translate(PurposeLook.line_key(purpose)))
+	item.draw_rect(MissionSheet.LEADER_RECT.grow(3.0), PurposeLook.colour(purpose), false, 2.0)
+	leader_plate(item, MissionSheet.PLATE_RECT, TranslationServer.translate(&"STATION_LEADER"))
+	var small: RefText = RefText.make(RefText.LABEL, 14, Color8(90, 84, 66), 2.0)
+	small.draw(
+		item, Vector2(16, MissionSheet.FREE_TOP), TranslationServer.translate(&"STATION_AVAILABLE")
+	)

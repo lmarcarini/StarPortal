@@ -114,6 +114,8 @@ static func register_defaults() -> void:
 	_types[OrderTeamCommand.TYPE] = OrderTeamCommand
 	_types[OrderMissionCommand.TYPE] = OrderMissionCommand
 	_types[CancelMissionOrderCommand.TYPE] = CancelMissionOrderCommand
+	_types[SaveTeamCommand.TYPE] = SaveTeamCommand
+	_types[ForgetTeamCommand.TYPE] = ForgetTeamCommand
 	_types[ChargeAtMaximumCommand.TYPE] = ChargeAtMaximumCommand
 
 
