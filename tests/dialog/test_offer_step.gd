@@ -6,8 +6,8 @@
 ## Bible: docs/content/interface-rethink.md section 6
 extends GdUnitTestSuite
 
-const BRIEFING: StringName = &"conv_committee_briefing"
-const REQUEST: StringName = &"request_survey_hearth"
+const BRIEFING: StringName = &"conv_ossar_demand"
+const REQUEST: StringName = &"request_ossar_closed"
 
 var _defs: GameDefs
 
@@ -19,7 +19,7 @@ func before() -> void:
 func _at_offer() -> GameState:
 	var state := ClassicStart.new_game(5, _defs.balance)
 	GameSetup.build_new(state, _defs)
-	ConversationRules.start(state, BRIEFING, &"phone", &"")
+	ConversationRules.start(state, BRIEFING, &"incoming", &"")
 	ConversationDriver.play(state)
 	return state
 

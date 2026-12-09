@@ -17,6 +17,10 @@ static func of(card: WireCardData, state: GameState) -> String:
 			return _caller(state)
 		&"request_offered", &"new_research", &"alignment_changed", &"world_reported":
 			return card.detail
+		&"opening_checklist":
+			return _tr(&"WIRE_LINE_CHECKLIST").format(
+				{"n": OpeningChecklist.done_count(state), "total": OpeningChecklist.LINES.size()}
+			)
 		&"incoming_call":
 			return _tr(&"WIRE_LINE_INCOMING")
 	return ""

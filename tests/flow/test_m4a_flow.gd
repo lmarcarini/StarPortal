@@ -1,5 +1,6 @@
 ## The M4a loop through commands on the real content (M4-20): the Committee's call on day 2
-## files both addresses and offers the HEARTH survey; dial HEARTH, hail the Kindred and answer;
+## (the liaison's briefing; the addresses and the HEARTH survey are given by the test);
+## dial HEARTH, hail the Kindred and answer;
 ## accept and fulfil the survey and see the reward; an Ossar incoming wormhole answered and one
 ## ignored; the wormhole cannot be closed during a hail (M4.8-02); transcripts in the Archive.
 ## Bible: docs/content/m4-core-systems.md sections 2 to 4 and 8
@@ -71,9 +72,17 @@ func test_m4a_loop() -> void:
 	var books: int = _state.address_book.entries.size()
 	_submit(AnswerCallCommand.new())
 	_talk_to_the_end()
-	assert_int(_state.address_book.entries.size()).is_equal(books + 2)
-	# Accepted inside the briefing (its offer step's first answer, M4.10-05).
-	var survey: RequestRecord = _state.requests.items[0]
+	# The briefing no longer files addresses or offers a survey (M14-02): give both here.
+	assert_int(_state.address_book.entries.size()).is_equal(books)
+	for world: StringName in [&"world_hearth", &"world_tollgate"]:
+		var file := AddAddressEffect.new()
+		file.world = world
+		StoryRules.apply(_state, file, &"test")
+	var offer := OfferRequestEffect.new()
+	offer.request = &"request_survey_hearth"
+	StoryRules.apply(_state, offer, &"test")
+	var survey: RequestRecord = RequestRules.open_instance(_state, &"request_survey_hearth")
+	_submit(AcceptRequestCommand.new(survey.uid))
 	assert_int(survey.state).is_equal(RequestRecord.RequestState.ACTIVE)
 	_build_bank()
 	_dial(&"world_hearth")

@@ -57,14 +57,15 @@ func test_briefing_calls_on_day_two() -> void:
 	assert_str(String(state.factions.pending[0].channel)).is_equal("phone")
 
 
-## The briefing files both addresses and offers the HEARTH survey.
+## The briefing files no address and offers no request (M14-02); it hands over the checklist.
 func test_briefing_effects() -> void:
 	var state: GameState = _new_game()
 	var books: int = state.address_book.entries.size()
 	ConversationRules.start(state, &"conv_committee_briefing", &"phone", &"")
 	ConversationDriver.play(state)
-	assert_int(state.address_book.entries.size()).is_equal(books + 2)
-	assert_str(String(state.requests.items[0].request)).is_equal("request_survey_hearth")
+	assert_int(state.address_book.entries.size()).is_equal(books)
+	assert_int(state.requests.items.size()).is_equal(0)
+	assert_bool(OpeningChecklist.is_issued(state)).is_true()
 
 
 func _paths(def: ConversationDef, node_id: StringName, prefix: Array[int]) -> Array[Array]:
