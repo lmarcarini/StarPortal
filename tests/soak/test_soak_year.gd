@@ -1,14 +1,11 @@
-## Soak test: a seeded bot plays one full in-game year headless, driving
-## Simulation.advance_tick() directly. One run is uninterrupted; the other saves at every
-## month close, loads the save into a new Simulation and carries on with the loaded copy.
-## Both must end with the same to_dict(), which catches any state to_dict() forgets.
-## Both runs are built by GameSetup from the real data/ content, so PowerSystem and
-## GateSystem tick all year (and are rebuilt with the galaxy after every load); stored power
-## must stay within 0..capacity, and never NaN, and allocation within supply, on every tick.
-## The bot builds the first Capacitor Bank and sets its charge rate, then dials directly all
-## year: Address Book entries, random addresses and
-## now and then a real world's true address; it sends Archaeological teams to copy far logs when a
-## wormhole opens, which fills the book, and closes the wormhole.
+## Soak test: a seeded bot plays one full in-game year headless, driving Simulation.advance_tick()
+## directly. One run is uninterrupted; the other saves at every month close, loads the save into a
+## new Simulation and carries on. Both must end with the same to_dict(). Both are built by
+## GameSetup from the real data/ content, so PowerSystem and GateSystem tick all year (rebuilt
+## with the galaxy after every load); stored power stays within 0..capacity, never NaN, and
+## allocation within supply, on every tick.
+## The bot builds the first Bank, then dials all year (book entries, random addresses, real
+## worlds'), sends Archaeological teams, closes and reports (income by 30 days in the summary).
 ## Run with scripts/soak.sh; scripts/test.sh skips this folder.
 ## Bible: technical-architecture.md#testing-and-tooling (Soak test),
 ## technical-architecture.md#save-system, gate-and-address-spec.md#the-dial-console
@@ -56,6 +53,8 @@ class SoakRun:
 	## extra switches taken while the Drone was out.
 	var switches: int = 0
 	var mid_scan_switches: int = 0
+	## Report payments in $k by 30-day block (SoakReports.count(), M11-09).
+	var report_income: Array[int] = []
 	## Drone and expedition outcomes seen (SoakProbes, SoakExpeditions), to count.
 	var probe_outcomes: Dictionary[String, int] = {}
 	## Extra reloads at random moments and mid-conversation (counted there, not as switches).
@@ -100,6 +99,7 @@ class SoakRun:
 			balance.starting_budget_k
 			+ YEAR_DAYS * top_k
 			+ YEAR_MONTHS * ConfidenceRules.COMMENDATION_K
+			+ SoakReports.total(report_income)
 		)
 		var funds: int = state.budget.funds_k
 		if funds < 0 or funds > most:
@@ -126,6 +126,7 @@ class SoakRun:
 		simulation.event_posted.connect(_on_event_posted)
 
 	func _on_event_posted(event_name: StringName, args: Array) -> void:
+		SoakReports.count(report_income, simulation.state.clock.tick, event_name, args)
 		var key: String = (
 			SoakProbes.outcome_key(event_name, args) + SoakExpeditions.outcome_key(event_name, args)
 		)
@@ -149,6 +150,9 @@ func before_test() -> void:
 	_service = SaveServiceScript.new()
 	_service.saves_dir = "user://soak_saves_%d_%d" % [Time.get_ticks_usec(), get_instance_id()]
 	_defs = GameDefs.from_registry(Registry)
+	# The bot's spending checks are tuned to the allocation: Confidence not parked (M11-09).
+	_defs.balance = _defs.balance.duplicate() as BalanceConfig
+	_defs.balance.confidence_parked = false
 
 
 func after_test() -> void:
@@ -167,6 +171,8 @@ func test_year_with_monthly_save_and_load_matches_uninterrupted_run() -> void:
 	var expected_closes := _expected_month_closes()
 	for run: SoakRun in [_uninterrupted, _reloaded]:
 		_assert_run_events(run, expected_days, expected_closes)
+	assert_int(_reloaded.bot.reports_sent).is_greater(0)
+	assert_array(_reloaded.report_income).is_equal(_uninterrupted.report_income)
 	assert_int(_reloaded.switches).is_equal(YEAR_MONTHS)
 	assert_int(_reloaded.mid_scan_switches).is_greater(0)
 	assert_int(_reloaded.extra.random_switches).is_equal(SoakReloads.RANDOM_MOMENTS)
@@ -183,7 +189,7 @@ func _summary(elapsed_msec: int) -> String:
 	template += "%d reloads, %d commands (%d while paused), %d pauses; %d dials (%d locks), "
 	template += "%d closes, %d far-log digs, %d Drone flights, %d book entries; "
 	template += "%d picked (%d from the book, %d targets, %d dropped); "
-	template += "%d staff moves, %d assigns; Confidence %d, funds $%dk"
+	template += "%d staff moves, %d assigns; Confidence %d, funds $%dk; %d reports, $%dk: %s"
 	var bot: SoakBot = _reloaded.bot
 	var values: Array = [
 		YEAR_TICKS,
@@ -208,6 +214,9 @@ func _summary(elapsed_msec: int) -> String:
 		bot.staff_assigns,
 		_reloaded.simulation.state.committee.confidence,
 		_reloaded.simulation.state.budget.funds_k,
+		bot.reports_sent,
+		SoakReports.total(_reloaded.report_income),
+		str(_reloaded.report_income),
 	]
 	return template % values
 
