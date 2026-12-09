@@ -9,7 +9,8 @@ extends RefCounted
 ## reach) and dials it once charged (one it can never charge is dropped). On a lock it works the
 ## Drone (SoakProbes, which takes a world's first photo, M11-04) and expeditions
 ## (SoakExpeditions, which send Archaeological teams to copy far logs, M9-04), then closes the
-## wormhole. Once the bank charges it builds a
+## wormhole. Once a day it reports the first world with something new to pay (SoakReports,
+## M11-09). Once the bank charges it builds a
 ## corridor off the Level 1 spine and a Research Lab, lowers the bank's charge rate by just enough
 ## to switch the lab on, researches R1-R6 in list order as each may start, and digs each extra level
 ## as research and money allow, one at a time. Every random draw comes from the run's own GameState
@@ -96,6 +97,8 @@ var research_started: int = 0
 var staff_moves: int = 0
 var staff_assigns: int = 0
 var security_moves: int = 0
+## Reports sent (SoakReports).
+var reports_sent: int = 0
 ## Teams sent and rescues worked (SoakExpeditions; it also dials a missing team's world).
 var expeditions := SoakExpeditions.new()
 
@@ -121,6 +124,7 @@ func act(simulation: Simulation) -> void:
 	if simulation.commands.pending_count() == 0 and SoakStaff.work(simulation):
 		staff_moves += 1
 	staff_assigns += int(simulation.commands.pending_count() == 0 and SoakStaff.assign(simulation))
+	reports_sent += int(simulation.commands.pending_count() == 0 and SoakReports.work(simulation))
 	SoakStory.work(simulation)
 	security_moves += int(SoakSecurity.work(simulation, rng))
 	if not clock.is_paused and clock.tick < _next_action_tick:
