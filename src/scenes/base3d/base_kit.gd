@@ -18,6 +18,9 @@ const CELL_M: float = 3.0
 const KIT_SCALE: float = 0.75
 ## The kit's native module size, metres.
 const MODULE_M: float = 4.0
+## Most metallic a base piece may be, and the hall floor's metalness (lighter, worn metal).
+const MAX_METAL: float = 0.25
+const HALL_METAL: float = 0.4
 
 const FLOOR: StringName = &"floor"
 const HALL_FLOOR: StringName = &"hall_floor"
@@ -54,7 +57,8 @@ func load_all() -> void:
 	if not _meshes.is_empty():
 		return
 	for piece: StringName in PIECES:
-		_meshes[piece] = _build(_DIR + PIECES[piece])
+		var mesh: Mesh = _build(_DIR + PIECES[piece])
+		_meshes[piece] = _lit(mesh, piece == HALL_FLOOR)
 
 
 ## The scaled, tinted Mesh of a piece name (a constant above); null for an unknown name.
@@ -130,6 +134,27 @@ func _append(out: ArrayMesh, inst: MeshInstance3D, root: Node) -> void:
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var source: Material = inst.get_active_material(i)
 		out.surface_set_material(out.get_surface_count() - 1, KitTint.tint_material(source, _cache))
+
+
+## The kit's metal is fully metallic, which has no diffuse light and reads black without a
+## reflection probe. Takes each surface down to a mostly matte worn metal (a lighter one for the
+## hall floor) so the scene lights can model it.
+static func _lit(mesh: Mesh, hall: bool) -> Mesh:
+	if mesh == null:
+		return null
+	for i: int in mesh.get_surface_count():
+		var source: BaseMaterial3D = mesh.surface_get_material(i) as BaseMaterial3D
+		if source == null:
+			continue
+		var copy: BaseMaterial3D = source.duplicate() as BaseMaterial3D
+		copy.metallic = minf(copy.metallic, HALL_METAL if hall else MAX_METAL)
+		if hall:
+			copy.albedo_color = Color(
+				copy.albedo_color.r * 2.8, copy.albedo_color.g * 2.8, copy.albedo_color.b * 2.8
+			)
+			copy.roughness = 0.7
+		mesh.surface_set_material(i, copy)
+	return mesh
 
 
 static func _relative(node: Node3D, root: Node) -> Transform3D:

@@ -36,10 +36,9 @@ func _ready() -> void:
 
 
 func _add_light_and_camera(quarter: int) -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55.0, -35.0 - 90.0 * quarter, 0.0)
-	sun.shadow_enabled = true
-	add_child(sun)
+	var lights := BaseLights.new()
+	add_child(lights)
+	lights.follow(-PI * 0.5 * quarter)
 	var world := WorldEnvironment.new()
 	world.environment = load("res://src/scenes/base3d/base_environment.tres")
 	add_child(world)
