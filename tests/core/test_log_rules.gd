@@ -56,24 +56,23 @@ func _play_sill() -> DialLogEntry:
 ## (no far console since M9-04), in that order, with the right details and non-decreasing ticks.
 func test_scripted_session_writes_entries_in_order() -> void:
 	var missed: DialLogEntry = _play_sill()
-	var expected: Array[StringName] = [&"document", &"document", &"power", &"dial", &"dial"]
+	var expected: Array[StringName] = [&"power", &"dial", &"dial"]
 	expected.append_array([&"lock", &"horizon", &"document", &"document", &"document"])
 	expected.append_array([&"drone", &"close"])
 	assert_array(_kinds(0)).is_equal(expected)
 	var entries: Array[LogEntry] = _log()
-	assert_str(entries[0].args["document_id"]).is_equal("doc_sill_order")
-	assert_int(entries[2].args["banks"]).is_equal(1)
-	assert_str(entries[3].args["address"]).is_equal(missed.address.key())
-	assert_str(entries[3].args["outcome"]).is_equal(String(DialOutcome.to_key(missed.outcome)))
+	assert_int(entries[0].args["banks"]).is_equal(1)
+	assert_str(entries[1].args["address"]).is_equal(missed.address.key())
+	assert_str(entries[1].args["outcome"]).is_equal(String(DialOutcome.to_key(missed.outcome)))
 	if not DialOutcome.is_lock(missed.outcome):
-		assert_str(String(entries[3].world_id)).is_empty()
-	assert_str(entries[4].args["outcome"]).is_equal("lock")
-	for index: int in range(4, 12):
+		assert_str(String(entries[1].world_id)).is_empty()
+	assert_str(entries[2].args["outcome"]).is_equal("lock")
+	for index: int in range(2, 10):
 		if entries[index].kind != &"document":
 			assert_str(String(entries[index].world_id)).is_equal("world_sill")
-	assert_bool(entries[5].args["hostile"]).is_false()
-	assert_bool(str(entries[10].args["result"]) in ["ok", "failed"]).is_true()
-	assert_str(entries[11].args["reason"]).is_equal("player")
+	assert_bool(entries[3].args["hostile"]).is_false()
+	assert_bool(str(entries[8].args["result"]) in ["ok", "failed"]).is_true()
+	assert_str(entries[9].args["reason"]).is_equal("player")
 	for index: int in range(1, entries.size()):
 		assert_int(entries[index].tick).is_greater_equal(entries[index - 1].tick)
 	var newest: LogEntry = entries.back()

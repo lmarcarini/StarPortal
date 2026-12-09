@@ -2,7 +2,8 @@ class_name ProgressConditions
 extends RefCounted
 ## The M7 progress conditions, read only: counters (CountAtLeastCondition), what the player
 ## holds (HeldAtLeastCondition), the share of power drawn (PowerUsageAtLeastCondition) and a
-## built room (RoomBuiltCondition). StoryRules.check() hands them here.
+## built room (RoomBuiltCondition) and the finished opening checklist
+## (OpeningCompleteCondition, M14-03). StoryRules.check() hands them here.
 ## Bible: docs/content/research-and-progression.md sections 6 and 10
 
 
@@ -13,6 +14,7 @@ static func handles(condition: ConditionDef) -> bool:
 		or condition is HeldAtLeastCondition
 		or condition is PowerUsageAtLeastCondition
 		or condition is RoomBuiltCondition
+		or condition is OpeningCompleteCondition
 	)
 
 
@@ -28,6 +30,8 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		var supply: float = PowerRules.supply_mw(state)
 		var share: float = 0.0 if supply <= 0.0 else PowerRules.allocated_mw(state) / supply
 		return share * 100.0 >= float((condition as PowerUsageAtLeastCondition).percent)
+	if condition is OpeningCompleteCondition:
+		return OpeningChecklist.is_issued(state) and OpeningChecklist.is_complete(state)
 	if condition is RoomBuiltCondition:
 		var def_id: StringName = (condition as RoomBuiltCondition).room
 		for room: RoomState in state.base.rooms:
