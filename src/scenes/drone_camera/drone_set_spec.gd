@@ -1,0 +1,108 @@
+class_name DroneSetSpec
+extends RefCounted
+## The description of a Drone camera set: everything the renderer needs to build the 3D picture
+## of a world, as plain data. Built by DroneSetBuilder from the world's facts and nothing else,
+## so the same world always gives the same description (tests compare descriptions, not pixels).
+## Each layer (DroneSetLayer) fills its own part: sky, ground, the Ring, later weather, photo
+## cues, set pieces and ground photos.
+## Bible: docs/content/act1-locations.md section 6 (way 1)
+
+## The world pictured.
+var world_id: StringName = &""
+## Seed of the set's variation (ConsoleLog.stable_hash of the world id).
+var seed_value: int = 0
+## The ids of the layers that built this description, in order.
+var layer_ids: Array[StringName] = []
+## The photo cues the picture must show (PhotoCues), kept so a test can check every one is drawn.
+var cues: Array[PhotoCues.Cue] = []
+
+## Sky colour at the top and at the horizon.
+var sky_top: Color = Color.BLACK
+var sky_horizon: Color = Color.BLACK
+## Direction the light travels (from the sun), its colour and strength; strength 0 is no sun.
+var sun_direction: Vector3 = Vector3(-0.4, -0.7, -0.5)
+var sun_color: Color = Color.WHITE
+var sun_energy: float = 0.0
+## Ambient light colour and strength.
+var ambient_color: Color = Color.WHITE
+var ambient_energy: float = 0.4
+## Fog colour and density (0 is clear).
+var fog_color: Color = Color.GRAY
+var fog_density: float = 0.0
+## A giant planet in the sky (a moon's view): size as a fraction of the view, 0 for none.
+var sky_body_size: float = 0.0
+var sky_body_color: Color = Color.WHITE
+
+## Ground colour, and the ground's side length in metres.
+var ground_color: Color = Color.GRAY
+var ground_size: float = 120.0
+## Relief: tallest hump in metres, and the horizontal size of one hump.
+var relief_height: float = 0.0
+var relief_scale: float = 30.0
+## Ground cells per side (the mesh resolution).
+var ground_cells: int = 40
+## Offsets that give each world its own relief.
+var relief_offset: Vector2 = Vector2.ZERO
+
+## Where the Ring stands (on the ground), its outer radius and the way it faces.
+var ring_position: Vector3 = Vector3.ZERO
+var ring_radius: float = 2.6
+var ring_yaw: float = 0.0
+## Everything else placed in the set, in layer order.
+var props: Array[DronePropSpec] = []
+
+## The Drone's eye: where it hovers and the point it looks at.
+var camera_position: Vector3 = Vector3(0, 3, 12)
+var camera_target: Vector3 = Vector3(0, 2, 0)
+var camera_fov: float = 60.0
+
+
+## Height of the ground at ([param x], [param z]): value noise from the set's offsets, held flat
+## around the Ring so it stands on level ground.
+func ground_height(x: float, z: float) -> float:
+	if relief_height <= 0.0:
+		return 0.0
+	var at := Vector2(x, z) / relief_scale + relief_offset
+	var raw: float = _noise(at) * 0.7 + _noise(at * 2.3) * 0.3
+	var flat_from: float = ring_radius * 2.0
+	var distance: float = Vector2(x - ring_position.x, z - ring_position.z).length()
+	var blend: float = smoothstep(flat_from, flat_from * 3.0, distance)
+	return raw * relief_height * blend
+
+
+## The description as plain values, in a fixed order: two sets are the same when these are equal.
+func to_array() -> Array:
+	var prop_values: Array = []
+	for prop: DronePropSpec in props:
+		prop_values.append(prop.to_array())
+	return [
+		world_id,
+		seed_value,
+		layer_ids,
+		cues,
+		[sky_top.to_html(), sky_horizon.to_html(), sky_body_size, sky_body_color.to_html()],
+		[snappedf(sun_energy, 0.001), sun_color.to_html(), sun_direction.snappedf(0.001)],
+		[ambient_color.to_html(), snappedf(ambient_energy, 0.001)],
+		[fog_color.to_html(), snappedf(fog_density, 0.00001)],
+		[ground_color.to_html(), ground_size, relief_height, relief_scale, ground_cells],
+		[relief_offset.snappedf(0.001), ring_position.snappedf(0.001), ring_radius, ring_yaw],
+		[camera_position.snappedf(0.001), camera_target.snappedf(0.001), camera_fov],
+		prop_values,
+	]
+
+
+## Smooth value noise in 0..1 at [param at] (hash of the lattice corners, no global randomness).
+func _noise(at: Vector2) -> float:
+	var cell := at.floor()
+	var local := at - cell
+	var smooth := local * local * (Vector2(3, 3) - 2.0 * local)
+	var a: float = _corner(cell)
+	var b: float = _corner(cell + Vector2(1, 0))
+	var c: float = _corner(cell + Vector2(0, 1))
+	var d: float = _corner(cell + Vector2(1, 1))
+	return lerpf(lerpf(a, b, smooth.x), lerpf(c, d, smooth.x), smooth.y)
+
+
+func _corner(cell: Vector2) -> float:
+	var mixed: int = (int(cell.x) * 73856093) ^ (int(cell.y) * 19349663) ^ (seed_value & 0x7fffffff)
+	return float(posmod(mixed * 2654435761, 65536)) / 65535.0
