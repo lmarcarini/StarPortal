@@ -18,3 +18,27 @@ func test_the_capture_is_a_picture_of_the_set() -> void:
 	assert_int(image.get_width()).is_equal(DronePhotoRules.SIZE.x)
 	assert_int(image.get_height()).is_equal(DronePhotoRules.SIZE.y)
 	assert_bool(image.get_pixel(160, 10) != image.get_pixel(160, 230)).is_true()
+
+
+func test_every_terrain_and_weather_renders_a_picture() -> void:
+	if not DroneCamera.can_render():
+		return
+	var cases: Array[Array] = [
+		[WorldDef.Terrain.DUNES, WorldDef.Climate.ARID, WorldDef.Weather.EXTREMES],
+		[WorldDef.Terrain.MOUNTAINOUS, WorldDef.Climate.FROZEN, WorldDef.Weather.STORMS],
+		[WorldDef.Terrain.MARSH, WorldDef.Climate.TROPICAL, WorldDef.Weather.STORMS],
+		[WorldDef.Terrain.ICE, WorldDef.Climate.FROZEN, WorldDef.Weather.CALM],
+		[WorldDef.Terrain.BROKEN, WorldDef.Climate.TEMPERATE, WorldDef.Weather.CALM],
+	]
+	for index: int in cases.size():
+		var facts := WorldFacts.new()
+		facts.world_id = StringName("capture_t%d" % index)
+		facts.terrain = cases[index][0]
+		facts.climate = cases[index][1]
+		facts.weather = cases[index][2]
+		facts.sun = WorldDef.Sun.WHITE
+		var camera: DroneCamera = auto_free(DroneCamera.new())
+		add_child(camera)
+		var image: Image = await camera.capture(DroneSetBuilder.build(facts), "TEST")
+		assert_int(image.get_width()).is_equal(DronePhotoRules.SIZE.x)
+		assert_bool(image.get_pixel(160, 10) != image.get_pixel(160, 230)).is_true()

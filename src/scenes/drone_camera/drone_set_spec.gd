@@ -7,6 +7,9 @@ extends RefCounted
 ## cues, set pieces and ground photos.
 ## Bible: docs/content/act1-locations.md section 6 (way 1)
 
+## What falls from the sky.
+enum Precip { NONE, SNOW, RAIN, DUST }
+
 ## The world pictured.
 var world_id: StringName = &""
 ## Seed of the set's variation (ConsoleLog.stable_hash of the world id).
@@ -32,9 +35,24 @@ var fog_density: float = 0.0
 ## A giant planet in the sky (a moon's view): size as a fraction of the view, 0 for none.
 var sky_body_size: float = 0.0
 var sky_body_color: Color = Color.WHITE
+## Where the giant planet hangs: turn from the view direction and height over the horizon (rad).
+var sky_body_yaw: float = 0.6
+var sky_body_height: float = 0.35
+## What falls, and how hard (0 to 1).
+var precip: Precip = Precip.NONE
+var precip_amount: float = 0.0
+## Cloud deck: cover (0 clear to 1 solid) and colour.
+var cloud_cover: float = 0.0
+var cloud_color: Color = Color.WHITE
+## Heat shimmer strength (0 none, 1 full).
+var shimmer: float = 0.0
 
 ## Ground colour, and the ground's side length in metres.
 var ground_color: Color = Color.GRAY
+## The colour of peaks, dune crests, marsh pools and ice cracks (see DroneTerrainRules).
+var ground_accent: Color = Color.GRAY
+## The ground's shape (WorldDef.Terrain).
+var terrain: int = WorldDef.Terrain.FLAT
 var ground_size: float = 120.0
 ## Relief: tallest hump in metres, and the horizontal size of one hump.
 var relief_height: float = 0.0
@@ -64,6 +82,7 @@ func ground_height(x: float, z: float) -> float:
 		return 0.0
 	var at := Vector2(x, z) / relief_scale + relief_offset
 	var raw: float = _noise(at) * 0.7 + _noise(at * 2.3) * 0.3
+	raw = DroneTerrainRules.shape(raw, at, terrain)
 	var flat_from: float = ring_radius * 2.0
 	var distance: float = Vector2(x - ring_position.x, z - ring_position.z).length()
 	var blend: float = smoothstep(flat_from, flat_from * 3.0, distance)
@@ -81,10 +100,26 @@ func to_array() -> Array:
 		layer_ids,
 		cues,
 		[sky_top.to_html(), sky_horizon.to_html(), sky_body_size, sky_body_color.to_html()],
+		[snappedf(sky_body_yaw, 0.001), snappedf(sky_body_height, 0.001)],
+		[
+			precip,
+			snappedf(precip_amount, 0.001),
+			snappedf(cloud_cover, 0.001),
+			cloud_color.to_html()
+		],
+		snappedf(shimmer, 0.001),
 		[snappedf(sun_energy, 0.001), sun_color.to_html(), sun_direction.snappedf(0.001)],
 		[ambient_color.to_html(), snappedf(ambient_energy, 0.001)],
 		[fog_color.to_html(), snappedf(fog_density, 0.00001)],
-		[ground_color.to_html(), ground_size, relief_height, relief_scale, ground_cells],
+		[
+			ground_color.to_html(),
+			ground_accent.to_html(),
+			terrain,
+			ground_size,
+			relief_height,
+			relief_scale,
+			ground_cells
+		],
 		[relief_offset.snappedf(0.001), ring_position.snappedf(0.001), ring_radius, ring_yaw],
 		[camera_position.snappedf(0.001), camera_target.snappedf(0.001), camera_fov],
 		prop_values,

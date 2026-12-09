@@ -58,7 +58,7 @@ func test_the_ring_stands_on_level_ground_and_the_eye_is_above_ground() -> void:
 
 func test_the_layers_listed_run_in_order() -> void:
 	var spec: DroneSetSpec = DroneSetBuilder.build(_facts())
-	assert_array(spec.layer_ids).is_equal([&"ground", &"ring", &"sky"])
+	assert_array(spec.layer_ids).is_equal([&"ground", &"ring", &"sky", &"weather"])
 
 
 class _RocksLayer:
@@ -102,9 +102,104 @@ func test_the_set_builds_nodes_with_a_camera_and_a_ring() -> void:
 	root.free()
 
 
+func test_each_terrain_has_its_own_shape() -> void:
+	var shapes: Dictionary[int, Array] = {}
+	for terrain: int in WorldDef.Terrain.values():
+		var facts: WorldFacts = _facts()
+		facts.terrain = terrain
+		var spec: DroneSetSpec = DroneSetBuilder.build(facts)
+		var heights: Array = []
+		for step: int in 12:
+			heights.append(snappedf(spec.ground_height(20.0 + step * 3.0, -25.0 + step), 0.01))
+		shapes[terrain] = heights
+		if terrain == WorldDef.Terrain.FLAT:
+			assert_float(spec.relief_height).is_equal(0.0)
+		assert_int(spec.terrain).is_equal(terrain)
+	for first: int in shapes:
+		for second: int in shapes:
+			if first < second:
+				assert_bool(shapes[first] == shapes[second]).is_false()
+
+
+func test_mountains_are_taller_than_marsh_and_marsh_has_pools() -> void:
+	var mountain: WorldFacts = _facts()
+	mountain.terrain = WorldDef.Terrain.MOUNTAINOUS
+	var marsh: WorldFacts = _facts()
+	marsh.terrain = WorldDef.Terrain.MARSH
+	var peak: float = 0.0
+	var marsh_peak: float = 0.0
+	var high: DroneSetSpec = DroneSetBuilder.build(mountain)
+	var low: DroneSetSpec = DroneSetBuilder.build(marsh)
+	for x: int in range(-50, 50, 4):
+		for z: int in range(-50, 50, 4):
+			peak = maxf(peak, high.ground_height(x, z))
+			marsh_peak = maxf(marsh_peak, low.ground_height(x, z))
+	assert_float(peak).is_greater(8.0)
+	assert_float(marsh_peak).is_less(1.0)
+	var pool: Color = DroneTerrainRules.vertex_color(low, 0.0)
+	assert_bool(pool == low.ground_color).is_false()
+
+
+func test_storms_bring_weather_by_climate() -> void:
+	var snow: WorldFacts = _facts()
+	snow.climate = WorldDef.Climate.FROZEN
+	snow.weather = WorldDef.Weather.STORMS
+	assert_int(DroneSetBuilder.build(snow).precip).is_equal(DroneSetSpec.Precip.SNOW)
+	var dust: WorldFacts = _facts()
+	dust.climate = WorldDef.Climate.ARID
+	dust.weather = WorldDef.Weather.EXTREMES
+	var dusty: DroneSetSpec = DroneSetBuilder.build(dust)
+	assert_int(dusty.precip).is_equal(DroneSetSpec.Precip.DUST)
+	assert_float(dusty.fog_density).is_greater_equal(0.018)
+	var rain: WorldFacts = _facts()
+	rain.climate = WorldDef.Climate.TROPICAL
+	rain.atmosphere = WorldDef.Atmosphere.BREATHABLE
+	rain.sky = WorldDef.SkyColour.BLUE
+	rain.weather = WorldDef.Weather.STORMS
+	var wet: DroneSetSpec = DroneSetBuilder.build(rain)
+	assert_int(wet.precip).is_equal(DroneSetSpec.Precip.RAIN)
+	assert_float(wet.cloud_cover).is_greater(0.85)
+	var calm: DroneSetSpec = DroneSetBuilder.build(_facts())
+	assert_int(calm.precip).is_equal(DroneSetSpec.Precip.NONE)
+
+
+func test_heat_shows_shimmer_only_under_a_sun() -> void:
+	var hot: WorldFacts = _facts()
+	hot.terrain = WorldDef.Terrain.DUNES
+	hot.sun = WorldDef.Sun.WHITE
+	assert_float(DroneSetBuilder.build(hot).shimmer).is_greater(0.5)
+	hot.sun = WorldDef.Sun.HIDDEN
+	assert_float(DroneSetBuilder.build(hot).shimmer).is_equal(0.0)
+	assert_float(DroneSetBuilder.build(_facts()).shimmer).is_equal(0.0)
+
+
+func test_the_weather_nodes_follow_the_description() -> void:
+	var facts: WorldFacts = _facts()
+	facts.climate = WorldDef.Climate.FROZEN
+	facts.weather = WorldDef.Weather.STORMS
+	facts.terrain = WorldDef.Terrain.DUNES
+	facts.sun = WorldDef.Sun.WHITE
+	facts.location_type = WorldDef.LocationType.MOON
+	facts.atmosphere = WorldDef.Atmosphere.THIN
+	facts.sky = WorldDef.SkyColour.PALE
+	var root: Node3D = DroneSetRenderer.build(DroneSetBuilder.build(facts))
+	for node_name: String in ["Precipitation", "Clouds", "SkyBody"]:
+		assert_object(root.get_node_or_null(node_name)).is_not_null()
+	assert_object(root.get_node("Camera").get_node_or_null("Shimmer")).is_not_null()
+	root.free()
+	var plain: Node3D = DroneSetRenderer.build(DroneSetBuilder.build(_facts()))
+	assert_object(plain.get_node_or_null("Precipitation")).is_null()
+	assert_object(plain.get_node_or_null("SkyBody")).is_null()
+	plain.free()
+
+
 func test_the_saved_photo_path_is_per_world() -> void:
 	assert_str(DronePhotoRules.path_of(&"a")).is_not_equal(DronePhotoRules.path_of(&"b"))
 	assert_bool(DronePhotoRules.save(&"x", null)).is_false()
+
+
+func test_the_saved_photo_cache_is_the_second_look() -> void:
+	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v2.png")
 
 
 func test_the_stamp_names_the_world_and_the_time() -> void:
