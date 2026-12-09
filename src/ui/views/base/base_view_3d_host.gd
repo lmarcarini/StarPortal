@@ -50,6 +50,8 @@ func _exit_tree() -> void:
 func _process(_delta: float) -> void:
 	if _view != null and _view.visible:
 		_sync()
+		var drag: TokenDrag = _plan.staff_layer.drag
+		_view.people.set_lifted(drag.person_id if drag.is_dragging() else &"")
 
 
 ## The 3D view, or null while it was never shown.
@@ -87,9 +89,11 @@ func _link(on: bool) -> void:
 		_flat_view = _plan.view
 		_plan.view = CameraZoomPan.new(_view.camera, func() -> float: return _view.size.y)
 		_plan.cell_picker = _pick
+		_plan.staff_layer.person_picker = _pick_person
 	elif not on and _flat_view != null:
 		_plan.view = _flat_view
 		_plan.cell_picker = Callable()
+		_plan.staff_layer.person_picker = Callable()
 		_flat_view = null
 		_plan.view.resize(_plan.size)
 		_plan.frame_rooms()
@@ -99,6 +103,12 @@ func _link(on: bool) -> void:
 func _pick(point: Vector2) -> Vector2:
 	var global: Vector2 = _plan.get_global_transform() * point
 	return PlanPicker.spot(_view.camera, _view.get_global_transform().affine_inverse() * global)
+
+
+## The person whose figure is under [param point] (plan coordinates), or &"".
+func _pick_person(point: Vector2) -> StringName:
+	var global: Vector2 = _plan.get_global_transform() * point
+	return _view.people.person_at(_view.get_global_transform().affine_inverse() * global)
 
 
 func _sync() -> void:
