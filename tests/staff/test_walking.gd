@@ -5,6 +5,9 @@
 ## Bible: docs/content/base-3d.md sections 6 and 9
 extends GdUnitTestSuite
 
+## Noon: the day shift, so nobody rests for the night.
+const NOON: int = 12 * 60
+
 var _state: GameState
 var _system: WalkSystem
 var _control: RoomState
@@ -17,6 +20,7 @@ func before_test() -> void:
 	_system = WalkSystem.new()
 	_control = WalkRules.first_room(_state, &"room_control")
 	_upper_quarters = _quarters_on(2)
+	_state.clock.tick = NOON
 
 
 # The grown base's lift stands off Level 1's spine: three corridor cells join them.
@@ -47,6 +51,7 @@ func _person(room: RoomState = null) -> PersonState:
 func _run(ticks: int) -> void:
 	for index: int in ticks:
 		_system.tick(_state)
+		_state.clock.tick += 1
 
 
 func _room_at(person: PersonState) -> RoomState:
@@ -226,6 +231,7 @@ func _scenario() -> Array[Vector3i]:
 	_system = WalkSystem.new()
 	_control = WalkRules.first_room(_state, &"room_control")
 	_upper_quarters = _quarters_on(2)
+	_state.clock.tick = NOON
 	var people: Array[PersonState] = [_person(_control), _person(), _person(_upper_quarters)]
 	_run(5)
 	people[0].room_id = _upper_quarters.id

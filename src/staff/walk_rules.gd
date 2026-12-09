@@ -10,6 +10,7 @@ extends RefCounted
 ## Bible: docs/content/base-3d.md sections 6 and 9, docs/content/m4c-incursions.md section 3
 
 const QUARTERS_DEF: StringName = &"room_quarters"
+const CORRIDOR_DEF: StringName = &"room_corridor"
 const CONTROL_DEF: StringName = &"room_control"
 const GATE_DEF: StringName = &"room_gate"
 ## Ticks a person with no path waits before trying again (one hour).

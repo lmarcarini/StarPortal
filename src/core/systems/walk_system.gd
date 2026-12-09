@@ -8,8 +8,15 @@ extends SimSystem
 ## Paths are not saved: they are found again, from where each person stands, on load and when
 ## WalkRules.base_key() changes (the simulation's own change detection, so no EventBus). A person
 ## with no path waits and retries each hour. Soldiers who have arrived at their Security Post
-## follow their squad's position. Uses no randomness yet (the `walk` stream is for DRIFT).
-## Bible: docs/content/base-3d.md sections 6 and 9
+## follow their squad's position (they are never shifted).
+## M16-06: ShiftRules decide the shifts. At night off-shift people, and unassigned people, REST in
+## the nearest Quarters with a free bed (in place when there is none); by day each worker AT_ROOM
+## rolls once an hour on the `walk` stream (balance break_chance_per_hour) for a DRIFT break to
+## another room or corridor cell, stays break_min_ticks to break_max_ticks and walks back.
+## Bible: docs/content/base-3d.md sections 6, 7 and 9
+
+## The random stream of breaks.
+const STREAM: StringName = &"walk"
 
 # Memory only: each walker's path (index 0 is where the walk was found), the base key it was
 # found at, and the soldiers following their squad.
@@ -104,8 +111,12 @@ func _squad_cells(state: GameState) -> Dictionary[StringName, Vector3i]:
 # Decides where [param person] should be, and starts, keeps or ends the walk.
 func _head(state: GameState, person: PersonState) -> void:
 	var walking: bool = person.walk_state == PersonState.WalkState.WALKING
+	if walking and person.purpose == PersonState.Purpose.DRIFT:
+		return
 	if not walking and person.stay_ticks > 0:
 		person.stay_ticks -= 1
+		return
+	if not walking and _start_break(state, person):
 		return
 	var wanted: Vector3i = _wanted(state, person)
 	if wanted.z == PersonState.NO_LEVEL:
@@ -114,39 +125,64 @@ func _head(state: GameState, person: PersonState) -> void:
 		return
 	if wanted == person.pos():
 		_arrive(person)
+		person.purpose = _purpose_of(state, person)
 		return
 	if walking and wanted == person.dest_pos():
 		return
 	person.dest = Vector2i(wanted.x, wanted.y)
 	person.dest_level = wanted.z
-	person.purpose = _purpose_of(person)
+	person.purpose = _purpose_of(state, person)
 	person.walk_state = PersonState.WalkState.WALKING
 	person.stay_ticks = 0
 	_paths.erase(person.id)
 
 
-func _purpose_of(person: PersonState) -> PersonState.Purpose:
-	return PersonState.Purpose.WORK if person.is_assigned() else PersonState.Purpose.REST
+func _purpose_of(state: GameState, person: PersonState) -> PersonState.Purpose:
+	var rests: bool = ShiftRules.resting(state, person)
+	return PersonState.Purpose.REST if rests else PersonState.Purpose.WORK
 
 
-# The cell [param person] should be heading for: their room's first cell, or a Quarters; their
-# own cell when already inside the right room; NO_CELL when there is nowhere to go.
+# The cell [param person] should be heading for: their room's first cell when working, else a
+# bed (see ShiftRules.bed_cell); their own cell when already there; NO_CELL when the person
+# works in a room with no place to stand (never, once placed).
 func _wanted(state: GameState, person: PersonState) -> Vector3i:
-	var cells: Dictionary[Vector3i, RoomState] = BasePaths.occupancy(state.base, state.room_defs)
-	var here: RoomState = cells.get(person.pos())
+	var here: RoomState = ShiftRules.room_at(state, person)
 	var room: RoomState = state.base.find_room(person.room_id)
-	if room != null and room.is_built():
-		if here == room:
-			return person.pos()
-		return WalkRules.first_cell(state, room)
+	var working: bool = not ShiftRules.resting(state, person)
+	if working and room != null and room.is_built():
+		return person.pos() if here == room else WalkRules.first_cell(state, room)
 	if here != null and here.def_id == WalkRules.QUARTERS_DEF:
 		return person.pos()
-	var walking: bool = person.walk_state == PersonState.WalkState.WALKING
-	var kept: RoomState = cells.get(person.dest_pos())
-	if walking and person.purpose == PersonState.Purpose.REST and kept != null:
-		if kept.def_id == WalkRules.QUARTERS_DEF:
-			return person.dest_pos()
-	return WalkRules.nearest_quarters(state, person.pos())
+	return ShiftRules.bed_cell(state, person)
+
+
+# Once an hour, rolls the break chance for a worker who may take one (ShiftRules.may_break) and
+# sends them on a DRIFT walk. True when the person set off.
+func _start_break(state: GameState, person: PersonState) -> bool:
+	if not ShiftRules.is_roll_tick(state) or not ShiftRules.may_break(state, person):
+		return false
+	var rng: RandomNumberGenerator = state.random.stream(STREAM)
+	if rng.randf() >= state.balance.break_chance_per_hour:
+		return false
+	var targets: Array[Vector3i] = ShiftRules.break_targets(state, person)
+	if targets.is_empty():
+		return false
+	var goal: Vector3i = targets[rng.randi_range(0, targets.size() - 1)]
+	person.dest = Vector2i(goal.x, goal.y)
+	person.dest_level = goal.z
+	person.purpose = PersonState.Purpose.DRIFT
+	person.walk_state = PersonState.WalkState.WALKING
+	person.stay_ticks = 0
+	_paths.erase(person.id)
+	return true
+
+
+# A break ends on arrival with a stay of break_min_ticks to break_max_ticks.
+func _arrive_break(state: GameState, person: PersonState) -> void:
+	var rng: RandomNumberGenerator = state.random.stream(STREAM)
+	person.stay_ticks = rng.randi_range(
+		state.balance.break_min_ticks, state.balance.break_max_ticks
+	)
 
 
 func _walk(state: GameState, person: PersonState) -> void:
@@ -158,6 +194,9 @@ func _walk(state: GameState, person: PersonState) -> void:
 	var path: PackedVector3Array = _path_of(state, person)
 	if path.size() < 2:
 		_paths.erase(person.id)
+		if person.purpose == PersonState.Purpose.DRIFT:
+			_arrive(person)
+			return
 		person.stay_ticks = WalkRules.RETRY_TICKS
 		return
 	var budget: int = WalkRules.cells_per_tick(state, person)
@@ -168,6 +207,8 @@ func _walk(state: GameState, person: PersonState) -> void:
 	person.place(PathStepper.cell_at(path, reached))
 	if person.pos() == person.dest_pos():
 		_arrive(person)
+		if person.purpose == PersonState.Purpose.DRIFT:
+			_arrive_break(state, person)
 
 
 # The cached path, or one found from where the person stands (path_index back to 0).
