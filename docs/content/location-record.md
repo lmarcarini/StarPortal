@@ -299,10 +299,33 @@ photos. Drone flights (and losses) and hails get one-line entries.
 ## 6. Money: funding and reports
 
 ### Funding
-A government stipend, paid daily, equal to the base's **running costs at the start of
-each month** (salaries and upkeep). It keeps the lights on and nothing more: a new hire or
-room raises the stipend only from the next month, so growth is always paid by reports
-first.
+A government stipend of a **fixed $15k a day** (owner decision, 2026-12-09), paid at the
+daily settlement. It is set here, at design time, and the game never recalculates it from
+the base's costs. Everything is daily: there are no monthly or quarterly reviews.
+
+It runs a minimal portal with a small margin. That minimum, per 30 days:
+
+| Item | $k |
+| --- | --- |
+| Gate Room | 0 |
+| Control Room | 40 |
+| Power plant (on) | 150 |
+| One capacitor bank | 10 |
+| One Quarters (4 beds) | 10 |
+| One Research Lab (the Drone is the first research) | 60 |
+| One team of four, skill 2 (15 + 5 × 2 = 25 each) | 100 |
+| **Total** | **370**, about $12.3k a day |
+
+$15k a day is $450k per 30 days, about $80k above that minimum. Anything beyond it is paid
+by reports: a player who builds too much goes past the stipend and lives on reports.
+Difficulty scales the stipend (`game-design.md`, difficulty table). Story and other
+conditions may later add to it or take from it as separate daily lines.
+
+**Reports must compensate.** The old allocation paid $100k a day at Confidence 50, so the
+stipend takes away about $2.55M per 30 days. Report income has to make up that gap for a
+player who explores steadily. Balance target: the soak bot, with one team and the Drone,
+earns about $2–3M per 30 days from reports over the first 60 days. If it lands well outside
+that, scale the price table below, not the stipend.
 
 ### Reports
 A **Report** button in the record sends every finding that is new, or newly raised in
@@ -418,7 +441,7 @@ exactly the same way; the player just wouldn't have known to bring the engineers
 - The blind-expedition rule is removed (M4c-22's threat step and late first check-in).
   **O11 Survival training is retired** from the research list.
 - `WorldsState.WorldStatus` maps to the record statuses.
-- Funding becomes the stipend; reports become the main income (`ReportRules`, new, with
+- Funding becomes the fixed stipend (`BalanceConfig.daily_stipend_k`); reports become the main income (`ReportRules`, new, with
   the price table in `BalanceConfig`). The automatic Confidence causes for the horizon
   record and the survey go.
 - `FactionRules`: the attitude step is saved directly; `FactionDef` gains its traits;

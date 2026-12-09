@@ -52,7 +52,7 @@ Money and power are the two hard limits; the political meters decide how much of
 | Faction alignment (five steps: Hostile to Allied) | Some requests and story choices, one step at a time | Unlocks trade, gifts and joint operations | Low standing invites incursions |
 | Morale (0–100, per person and base) | Rest, wins, quarters, losses | Work speed and loyalty | Low morale causes resignations and leaks |
 
-Funding is the stipend: paid daily, set each month to the base's running costs, so it only keeps the lights on (see the location record section). Growth is paid for by reports. Confidence is parked and does not scale it. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
+Funding is the stipend: a fixed $15k a day, enough to run a minimal portal (see the location record section). Growth is paid for by reports. Confidence is parked and does not scale it. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
 
 ## Base building and power
 
@@ -110,7 +110,7 @@ Every dialled address gets a **location record**, filled in step by step (design
 - **Five purposes:** Survey (soldier-led), Scientific, Salvage, Archaeological (analyst-led, the heart of the Stargate feel) and Contact (medic-led, available from the start). Every profession on the team fills its part of the record whatever the purpose; the Engineer leads Technological.
 - **Threat categories:** Environmental, Biological, Hostile, Technological and Anomalous feed field checks from the start; Inhabitants appears with the first people, and Operational (logistics) has no check. Each has a level of None, Low, Moderate or High, led by one profession. Team stars are shown per category against the known level.
 - **Kits** fit a whole team for one condition (cold, heat, thin air, radiation, extreme terrain and so on). They are researched in Engineering, developed once, then available to every team, which carries two (three with a Ready Room upgrade). A Harsh condition without its kit adds +1 difficulty; an Extreme one sends the team home at once with nothing lost; a Beyond one only the Drone can visit. From depth 4 of the Waste some places need a kit the player must research first.
-- **Reports and stipend.** The government stipend is paid daily and equals the base's running costs at the start of each month, so it covers upkeep and nothing more. Growth is paid for by **reports**: the Report button sends every new or newly raised finding and pays at once (10% Estimated, 50% Measured, 100% Confirmed of each finding's value, with bonuses for firsts and reductions for repeats). Prices are placeholders to tune in playtest.
+- **Reports and stipend.** The government stipend is a fixed $15k a day, set at design time: enough to run a minimal portal (one team, one lab, one bank), and nothing more. Growth is paid for by **reports**: the Report button sends every new or newly raised finding and pays at once (10% Estimated, 50% Measured, 100% Confirmed of each finding's value, with bonuses for firsts and reductions for repeats). Prices are placeholders to tune in playtest.
 - **Faction alignment** has five steps (Hostile, Unfriendly, Neutral, Friendly, Allied) that mostly stay put; some requests and story choices move a faction one step, and each faction has temperament traits.
 - **Committee Confidence** feels lifeless and is to be stripped down or revisited.
 
@@ -210,7 +210,7 @@ Difficulty changes how forgiving the base is, never how the puzzle works; access
 
 | Setting | Analyst (easy) | Director (normal) | Black Budget (hard) |
 | --- | --- | --- | --- |
-| Stipend (running-cost share) | 130% | 100% | 80% |
+| Stipend ($15k a day) | 130% | 100% | 80% |
 | Power and dialing costs | 75% | 100% | 120% |
 | Failed-dial energy cost | 5% | 10% | 20% |
 | Analyst hints | Frequent | On request | Off |
