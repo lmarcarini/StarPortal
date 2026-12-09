@@ -80,6 +80,9 @@ signal drone_lost(world_id: StringName, reason: StringName)
 ## Emitted when a rebuilt Drone arrives in the bay, with the Drones now in it (posted through
 ## the outbox).
 signal drone_rebuilt(rack: int)
+## Emitted when a lore line of a world is uncovered (M13-06), with the world id and the lore id
+## (posted through the outbox).
+signal world_lore_found(world_id: StringName, lore_id: StringName)
 ## Emitted when a team goes through the Ring, with the world id, the purpose
 ## (ExpeditionState.Purpose) and the team's names, leader first (posted through the outbox).
 signal team_sent(world_id: StringName, purpose: int, team: Array)
