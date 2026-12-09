@@ -1,0 +1,34 @@
+{
+ "room": "room_bio_lab",
+ "props": [
+  {"piece": "gen_labbench", "cell": [0, 0], "at": [0.0, -0.9]},
+  {"piece": "gen_labbench", "cell": [0, 0], "at": [0.0, 1.1], "yaw": 180},
+  {"piece": "gen_labbench", "cell": [0, 1], "at": [0.0, 1.4]},
+  {"piece": "gen_labbench", "cell": [1, 0], "at": [-0.55, -0.9]},
+  {"piece": "gen_labbench", "cell": [1, 0], "at": [-0.55, 1.1], "yaw": 180},
+  {"piece": "gen_labbench", "cell": [1, 1], "at": [-0.55, 1.4]},
+  {"piece": "gen_labbench", "cell": [2, 0], "at": [0.55, -0.9]},
+  {"piece": "gen_labbench", "cell": [2, 0], "at": [0.55, 1.1], "yaw": 180},
+  {"piece": "gen_labbench", "cell": [2, 1], "at": [0.55, 1.4]},
+  {"piece": "gen_labbench", "cell": [3, 0], "at": [0.05, -0.9]},
+  {"piece": "gen_labbench", "cell": [3, 0], "at": [0.05, 1.1], "yaw": 180},
+  {"piece": "gen_labbench", "cell": [3, 1], "at": [0.05, 1.4]},
+  {"piece": "prop_desk_medium", "cell": [0, 2], "at": [0.5, 0.8], "yaw": 180},
+  {"piece": "prop_computer", "cell": [0, 2], "at": [0.5, 0.85], "yaw": 180, "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [0, 2], "at": [0.5, -0.15]},
+  {"piece": "prop_desk_medium", "cell": [1, 2], "at": [-0.3, 0.8], "yaw": 180},
+  {"piece": "prop_computer", "cell": [1, 2], "at": [-0.3, 0.85], "yaw": 180, "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [1, 2], "at": [-0.3, -0.15]},
+  {"piece": "prop_desk_medium", "cell": [3, 2], "at": [-0.9, 0.8], "yaw": 180},
+  {"piece": "prop_computer", "cell": [3, 2], "at": [-0.9, 0.85], "yaw": 180, "y": 0.705, "scale": 0.8},
+  {"piece": "prop_chair", "cell": [3, 2], "at": [-0.9, -0.15]},
+  {"piece": "gen_samplecabinet", "cell": [3, 2], "at": [0.8, -0.6], "yaw": -90},
+  {"piece": "gen_samplecabinet", "cell": [3, 2], "at": [0.8, 0.4], "yaw": -90},
+  {"piece": "gen_samplecabinet", "cell": [0, 2], "at": [-0.8, -0.5], "yaw": 90}
+ ],
+ "spots": [
+  {"cell": [0, 2], "at": [0.5, -0.15]},
+  {"cell": [1, 2], "at": [-0.3, -0.15]},
+  {"cell": [3, 2], "at": [-0.9, -0.15]}
+ ]
+}

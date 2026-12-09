@@ -36,7 +36,10 @@ const NAMES: Array[StringName] = [
 	PropGenVault.WEAPONRACK,
 	PropGenVault.VAULTSHELF,
 	PropGenVault.CONTAINMENT,
-	PropGenVault.CRATE
+	PropGenVault.CRATE,
+	PropGenLab.BENCH,
+	PropGenLab.CABINET,
+	PropGenLab.RIG
 ]
 
 
@@ -57,7 +60,10 @@ static func make(piece: StringName) -> Mesh:
 	if furniture != null:
 		return furniture
 	var power: Mesh = PropGenPower.make(piece)
-	return power if power != null else PropGenVault.make(piece)
+	if power != null:
+		return power
+	var vault: Mesh = PropGenVault.make(piece)
+	return vault if vault != null else PropGenLab.make(piece)
 
 
 static func _mat(color: Color, rough: float, metal: float) -> StandardMaterial3D:
