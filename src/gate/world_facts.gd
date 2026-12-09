@@ -116,6 +116,7 @@ func scene() -> WorldScene:
 	world_scene.life = life
 	world_scene.structures = structures
 	world_scene.targets = targets.duplicate()
+	world_scene.facts = self
 	return world_scene
 
 

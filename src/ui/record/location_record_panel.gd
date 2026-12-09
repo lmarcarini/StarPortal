@@ -40,6 +40,7 @@ var _plan: Button = Button.new()
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _frame: MothFrame = MothFrame.new()
 var _no_photo: Label = Label.new()
+var _drone_photo: DroneRecordPhoto = DroneRecordPhoto.new()
 var _body: VBoxContainer = VBoxContainer.new()
 var _rows: PackedStringArray = []
 var _titles: PackedStringArray = []
@@ -65,6 +66,9 @@ func _init() -> void:
 	inner.add_theme_constant_override(&"separation", 10)
 	_frame.custom_minimum_size = VISUAL_SIZE
 	_frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_drone_photo.custom_minimum_size = VISUAL_SIZE
+	_drone_photo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	inner.add_child(_drone_photo)
 	inner.add_child(_frame)
 	_no_photo.text = &"RECORD_NO_PHOTO"
 	_no_photo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -165,6 +169,11 @@ func get_frame() -> MothFrame:
 	return _frame
 
 
+## Returns the Drone's 3D photo view (hidden unless a photo is showing).
+func get_drone_photo() -> DroneRecordPhoto:
+	return _drone_photo
+
+
 ## Returns the "no photo yet" note.
 func get_no_photo_label() -> Label:
 	return _no_photo
@@ -254,12 +263,28 @@ func submit_report() -> void:
 func _show_visual(state: GameState, world_id: StringName) -> void:
 	var has_photo: bool = state.probes.has_photo(world_id, "wide")
 	var scene: WorldScene = SceneNow.of(state, world_id) if has_photo else null
+	_drone_photo.visible = false
 	_frame.visible = scene != null
 	_no_photo.visible = scene == null
 	if scene == null:
 		return
+	var stamp: String = DronePhotoRules.stamp(
+		AddressBookText.name_of_world(world_id, state),
+		ClockPlate.time_text(_wide_photo_tick(state, world_id))
+	)
+	if _drone_photo.show_photo(scene, stamp):
+		_frame.visible = false
+		return
 	var header: String = AddressBookText.name_of_world(world_id, state)
 	_frame.show_frame(MothFrameRules.params_for(scene), header, "")
+
+
+## The tick the Drone's wide photo of [param world_id] was taken.
+func _wide_photo_tick(state: GameState, world_id: StringName) -> int:
+	for photo: Dictionary in state.probes.photos:
+		if photo["world_id"] == String(world_id) and photo["kind"] == "wide":
+			return type_convert(photo["tick"], TYPE_INT)
+	return state.clock.tick
 
 
 func _show_sections(sections: Array[RecordText.Section]) -> void:

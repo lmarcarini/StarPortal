@@ -26,3 +26,6 @@ var life: WorldDef.Life = WorldDef.Life.NONE
 var structures: WorldDef.Structures = WorldDef.Structures.NONE
 ## The named things in view, in listing order.
 var targets: Array[WorldTarget] = []
+## The world's full facts, for generators that read more than the fields above (the Drone's 3D
+## set reads terrain, weather, water and the Ring's site). Null for a hand-made scene.
+var facts: WorldFacts = null
