@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/content/world_def.gd" id="1_world"]
+
+[resource]
+script = ExtResource("1_world")
+position_ly = Vector3i(-2418, 1805, -113)
+origin_glyph = 13
+biome = 1
+sky = 2
+atmosphere = 2
+temperature_c = -60
+radiation = 2
+temperature_coldest_c = -78
+temperature_hottest_c = -44
+climate = 0
+terrain = 4
+id = &"world_brink"

@@ -467,6 +467,8 @@ CAUSE_TEAM_TRESPASS,A team on their world uninvited,Uma equipe no mundo deles se
 CAUSE_REQUEST,A request's outcome,Resultado de um pedido
 WORLD_HEARTH_NAME,HEARTH,HEARTH
 WORLD_TOLLGATE_NAME,TOLLGATE,TOLLGATE
+WORLD_SHEAF_NAME,SHEAF,SHEAF
+TARGET_SHEAF_GRANARY,the granary,o celeiro
 TARGET_HEARTH_LONGHOUSE,the longhouse,a casa comprida
 TARGET_TOLLGATE_WATCHPOST,the watchpost,o posto de vigia
 TARGET_TOLLGATE_EFFIGY,the effigy,a efígie

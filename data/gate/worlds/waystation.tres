@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/content/world_def.gd" id="1_world"]
+
+[resource]
+script = ExtResource("1_world")
+position_ly = Vector3i(-266, -1536, -1254)
+origin_glyph = 10
+biome = 3
+sky = 3
+sun = 2
+atmosphere = 2
+temperature_c = 15
+life = 2
+structures = 3
+temperature_coldest_c = 3
+temperature_hottest_c = 27
+water = 2
+plants = 1
+id = &"world_waystation"
