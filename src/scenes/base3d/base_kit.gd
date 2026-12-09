@@ -79,6 +79,13 @@ func mesh(piece: StringName) -> Mesh:
 	return _meshes.get(piece)
 
 
+## A prop from any glTF file at the kit scale, tinted and matted like the pieces above (the dressing
+## props, M16-14); [param key] only picks the finish, so any name that is not a piece gives the
+## plain one. Null when the file does not load.
+func prop_mesh(path: String, key: StringName = &"prop") -> Mesh:
+	return _lit(_build(path, Vector3.ONE), key)
+
+
 ## Bounds of a piece at base scale (metres), for tests and placement checks.
 func bounds(piece: StringName) -> AABB:
 	var m: Mesh = mesh(piece)

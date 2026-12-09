@@ -25,6 +25,7 @@ var turn_blocked: Callable = Callable()
 
 @onready var shell: BaseShell3D = %Shell
 @onready var camera: BaseCamera = %Camera
+@onready var dressing: BaseDressing3D = %Dressing
 @onready var markers: BaseMarkers3D = %Markers
 @onready var _lights: BaseLights = %Lights
 @onready var _viewport: SubViewport = %Viewport
@@ -67,6 +68,7 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	camera.snap_to(0)
 	camera.zoom_by(START_ZOOM)
 	shell.setup(base, defs, level)
+	dressing.setup(base, defs, level)
 	shell.set_quarter(0)
 	markers.setup(base, defs, level)
 
@@ -74,6 +76,7 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 ## Shows another level (the level keys call this through the Base host).
 func show_level(level: int) -> void:
 	shell.show_level(level)
+	dressing.show_level(level)
 	markers.show_level(level)
 
 

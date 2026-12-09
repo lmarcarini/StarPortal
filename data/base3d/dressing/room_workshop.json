@@ -1,0 +1,35 @@
+{
+ "room": "room_workshop",
+ "props": [
+  {"piece": "gen_box", "cell": [3, 0], "at": [-1.5, -0.3], "scale": [6.0, 0.9, 1.1]},
+  {"piece": "prop_itemholder", "cell": [2, 0], "at": [-0.3, -0.3], "y": 0.9, "scale": 1.0},
+  {"piece": "prop_chest", "cell": [3, 0], "at": [-1.5, -0.3], "y": 0.9, "scale": 0.7},
+  {"piece": "prop_itemholder", "cell": [3, 0], "at": [0.3, -0.3], "yaw": 10, "y": 0.9, "scale": 0.9},
+  {"piece": "prop_computer", "cell": [2, 0], "at": [0.5, -0.35], "y": 0.9, "scale": 0.8},
+  {"piece": "prop_shelves_wideshort", "cell": [0, 0], "at": [-1.0, 1.2], "yaw": 90},
+  {"piece": "prop_shelves_wideshort", "cell": [0, 1], "at": [-1.0, -0.3], "yaw": 90},
+  {"piece": "prop_shelves_wideshort", "cell": [0, 1], "at": [-1.0, 1.2], "yaw": 90},
+  {"piece": "prop_desk_medium", "cell": [1, 2], "at": [0.0, -1.0]},
+  {"piece": "prop_chair", "cell": [1, 2], "at": [0.0, 0.0], "yaw": 180},
+  {"piece": "prop_desk_medium", "cell": [3, 2], "at": [0.0, -1.0]},
+  {"piece": "prop_chair", "cell": [3, 2], "at": [0.0, 0.0], "yaw": 180},
+  {"piece": "prop_itemholder", "cell": [1, 2], "at": [-0.5, -1.0], "y": 0.705, "scale": 1.0},
+  {"piece": "prop_computer", "cell": [3, 2], "at": [0.0, -1.05], "y": 0.705, "scale": 0.8},
+  {"piece": "prop_locker", "cell": [4, 1], "at": [0.9, 0.5], "yaw": -90},
+  {"piece": "prop_locker", "cell": [4, 2], "at": [0.9, -1.4], "yaw": -90},
+  {"piece": "prop_locker", "cell": [4, 2], "at": [0.9, -0.3], "yaw": -90},
+  {"piece": "prop_crate_large", "cell": [3, 3], "at": [0.5, 0.5]},
+  {"piece": "prop_crate_tarp", "cell": [4, 3], "at": [0.1, 0.1], "yaw": 12},
+  {"piece": "prop_crate", "cell": [4, 2], "at": [0.4, 1.1], "yaw": -8},
+  {"piece": "prop_crate", "cell": [3, 3], "at": [0.5, 0.5], "yaw": 5, "y": 1.125, "scale": 0.9},
+  {"piece": "prop_barrel1", "cell": [0, 3], "at": [-0.5, 0.4]},
+  {"piece": "prop_barrel1", "cell": [0, 3], "at": [0.4, 0.6]},
+  {"piece": "prop_barrel_large", "cell": [0, 3], "at": [-0.4, -0.6]},
+  {"piece": "prop_barrel2_closed", "cell": [0, 3], "at": [0.9, -0.3]},
+  {"piece": "prop_barrel_large", "cell": [0, 3], "at": [0.6, -1.5]}
+ ],
+ "spots": [
+  {"cell": [1, 2], "at": [0.0, 0.0], "yaw": 180},
+  {"cell": [3, 2], "at": [0.0, 0.0], "yaw": 180}
+ ]
+}
