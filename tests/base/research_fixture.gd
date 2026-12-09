@@ -42,6 +42,7 @@ static func workshop(game: GameState) -> RoomState:
 	if found == null:
 		found = game.base.add_room(&"room_workshop", 1, WORKSHOP_ORIGIN)
 		StaffChanges.auto_assign(game, found)
+		StaffFixture.seat(game, found)
 		game.events.drain()
 	return found
 

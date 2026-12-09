@@ -13,6 +13,8 @@ var progress: float = 0.0
 var caption: String = ""
 var slots: int = 0
 var letters: Array[String] = []
+## How many of the letters are people inside the room; the rest are still on the way (dim).
+var here: int = 0
 ## While a person is being placed (STAFF drag): &"ok" when this room takes them, &"no" when
 ## not, &"" otherwise.
 var assign: StringName = &""
@@ -44,9 +46,10 @@ static func of(room: RoomState, def: RoomDef, state_now: GameState, site: SitePr
 	tile.mw_value = def.power_output_mw if tile.produces else maxf(def.power_draw_mw, 0.0)
 	tile.slots = def.staff_slots
 	if state_now != null:
-		for person: PersonState in state_now.staff.people:
-			if person.room_id == room.id and tile.letters.size() < tile.slots:
-				tile.letters.append(_letter(person.role))
+		var people: Array[PersonState] = RoomCardText.people(state_now, room)
+		tile.here = StaffRules.present(state_now, room).size()
+		for person: PersonState in people.slice(0, tile.slots):
+			tile.letters.append(_letter(person.role))
 	return tile
 
 

@@ -107,7 +107,10 @@ func _draw_faces(state: GameState) -> void:
 	for k: int in _def.staff_slots:
 		var at: Rect2 = Rect2(18 + k * FACE_PITCH, STAFF_Y + 28, FACE, FACE)
 		if k < people.size():
+			var arrived: bool = StaffRules.is_present(state, people[k], _room)
 			FaceTile.draw_face(self, at, people[k])
+			if not arrived:
+				draw_rect(at, Color(0, 0, 0, 0.55))
 		else:
 			draw_rect(at, RefPaint.DIM, false, 2.0)
 			RefIcons.draw(

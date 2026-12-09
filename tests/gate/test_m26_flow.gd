@@ -137,6 +137,8 @@ func _build_lab_on_a_painted_corridor(player: M15Player) -> void:
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
 	assert_int(_wait(player, lab.is_built)).is_equal(8 * 60)
 	assert_bool(lab.powered_on).is_true()
+	var staffed: Callable = func() -> bool: return ResearchSpeed.percent(player.state(), lab) > 0
+	_wait(player, staffed)
 	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(100)
 
 
@@ -191,6 +193,8 @@ func _assign_to_the_lab(player: M15Player, person_id: StringName) -> void:
 	_free_ui()
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
 	assert_str(player.state().staff.find_person(person_id).room_id).is_equal(lab.id)
+	var arrived: Callable = func() -> bool: return ResearchSpeed.percent(player.state(), lab) > 100
+	_wait(player, arrived)
 	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(150)
 
 
