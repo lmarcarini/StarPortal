@@ -100,6 +100,8 @@ func place_at(def_id: StringName, cell: Vector2i) -> void:
 	start_placing(def_id)
 	var centre: Vector2 = (Vector2(_ghost.area().get_center())) * BasePlanPainter.CELL
 	_plan.frame_rooms()
+	if _plan.view.drives_camera():
+		return
 	var wanted: Vector2 = _plan.size * 0.5 - centre * _plan.view.scale()
 	_plan.view.pan(wanted - _plan.view.offset)
 	_plan.queue_redraw()

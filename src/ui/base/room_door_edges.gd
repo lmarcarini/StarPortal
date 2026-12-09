@@ -8,7 +8,7 @@ extends RefCounted
 ## The edge nearest [param point] (plan control coordinates) between a room cell and a hall
 ## cell, as [Vector3i(room cell x, y, side), room id], or [] when the nearest edge is not one.
 static func at(plan: BasePlan, state: GameState, point: Vector2) -> Array:
-	var spot: Vector2 = (point - plan.view.offset) / plan.view.scale() / BasePlanPainter.CELL
+	var spot: Vector2 = plan.spot_at(point)
 	var cell := Vector2i(spot.floor())
 	var local: Vector2 = spot - Vector2(cell)
 	var gaps: Array[float] = [1.0 - local.x, local.x, 1.0 - local.y, local.y]

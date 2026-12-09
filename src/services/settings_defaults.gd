@@ -80,5 +80,9 @@ const VALUES: Dictionary = {
 		&"station_flip": {},
 		&"station_pin": {},
 		&"station_rail_5": {},
+		&"base_pan_left": {},
+		&"base_pan_right": {},
+		&"base_pan_up": {},
+		&"base_pan_down": {},
 	},
 }

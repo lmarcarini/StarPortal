@@ -69,6 +69,16 @@ func pan(delta: Vector2) -> Vector2:
 	return offset - before
 
 
+## True when this view moves a 3D camera instead of an image (CameraZoomPan).
+func drives_camera() -> bool:
+	return false
+
+
+## The cursor step for the arrow [param step]: a camera that turns re-aims it.
+func cursor_step(step: Vector2i) -> Vector2i:
+	return step
+
+
 ## Keeps the image covering the frame on each axis where it is larger, centred where smaller.
 func _clamp() -> void:
 	var drawn: Vector2 = drawn_size()

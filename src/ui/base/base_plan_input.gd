@@ -33,7 +33,8 @@ static func handle(plan: BasePlan, event: InputEvent) -> bool:
 		return true
 	for action: StringName in _DIRECTIONS:
 		if event.is_action_pressed(action, true):
-			var step: Vector2i = _DIRECTIONS[action]
+			var arrow: Vector2i = _DIRECTIONS[action]
+			var step: Vector2i = plan.view.cursor_step(arrow)
 			plan.move_cursor(step)
 			return true
 	return false
@@ -42,7 +43,9 @@ static func handle(plan: BasePlan, event: InputEvent) -> bool:
 ## Pans with the left stick and zooms with the right stick of any pad, scaled by
 ## [param delta] seconds. Only while [param plan] has focus.
 static func apply_sticks(plan: BasePlan, delta: float) -> void:
-	if not plan.has_focus() or Input.get_connected_joypads().is_empty():
+	if plan.view.drives_camera() or not plan.has_focus():
+		return
+	if Input.get_connected_joypads().is_empty():
 		return
 	var device: int = Input.get_connected_joypads()[0]
 	var pan := Vector2(
