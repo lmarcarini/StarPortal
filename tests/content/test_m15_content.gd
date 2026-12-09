@@ -158,7 +158,7 @@ func test_each_document_arrives_as_the_chain_says() -> void:
 ## on.
 func test_dialing_each_answer_from_a_new_game_locks_its_world_and_delivers_the_next() -> void:
 	var defs: GameDefs = _defs()
-	var built: Result = GameSetup.build_new(GameState.new_game(TEST_SEED, defs.balance), defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(TEST_SEED, defs.balance), defs)
 	assert_bool(built.is_ok).is_true()
 	var simulation: Simulation = built.value
 	var state: GameState = simulation.state
@@ -202,7 +202,7 @@ func _wait_for_charge(simulation: Simulation, address: GateAddress) -> void:
 ## procedural worlds in the same neighbourhood (see the PR).
 func test_the_answers_find_their_worlds_and_no_decoy_locks_anything() -> void:
 	var defs: GameDefs = _defs()
-	var state := GameState.new_game(TEST_SEED, defs.balance)
+	var state := ClassicStart.new_game(TEST_SEED, defs.balance)
 	assert_bool(GameSetup.build(state, defs).is_ok).is_true()
 	var origin: int = state.galaxy.home().origin_glyph
 	for index: int in ANSWERS.size():

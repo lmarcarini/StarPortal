@@ -259,7 +259,7 @@ func _setup_defs() -> GameDefs:
 ## A new game holds its AT_START documents at tick 0 in id order, each posted once.
 func test_build_new_delivers_start_documents() -> void:
 	var defs: GameDefs = _setup_defs()
-	var state: GameState = GameState.new_game(11, defs.balance)
+	var state: GameState = ClassicStart.new_game(11, defs.balance)
 	var built: Result = GameSetup.build_new(state, defs)
 	assert_bool(built.is_ok).is_true()
 	assert_array(state.archive.received).is_equal([&"doc_start_a", &"doc_start_b"])
@@ -274,10 +274,10 @@ func test_build_new_delivers_start_documents() -> void:
 ## was built with build_new() keeps its Archive unchanged.
 func test_build_and_load_never_deliver_start_documents() -> void:
 	var defs: GameDefs = _setup_defs()
-	var fresh: GameState = GameState.new_game(11, defs.balance)
+	var fresh: GameState = ClassicStart.new_game(11, defs.balance)
 	assert_bool(GameSetup.build(fresh, defs).is_ok).is_true()
 	assert_array(fresh.archive.received).is_empty()
-	var original: GameState = GameState.new_game(11, defs.balance)
+	var original: GameState = ClassicStart.new_game(11, defs.balance)
 	GameSetup.build_new(original, defs)
 	var data: Dictionary = JSON.parse_string(JSON.stringify(original.to_dict()))
 	var loaded: GameState = GameState.from_dict(data)
@@ -290,7 +290,7 @@ func test_build_and_load_never_deliver_start_documents() -> void:
 func test_failed_build_new_delivers_nothing() -> void:
 	var defs: GameDefs = _setup_defs()
 	defs.anchors = null
-	var state: GameState = GameState.new_game(11, defs.balance)
+	var state: GameState = ClassicStart.new_game(11, defs.balance)
 	assert_bool(GameSetup.build_new(state, defs).is_ok).is_false()
 	assert_array(state.archive.received).is_empty()
 
@@ -299,7 +299,7 @@ func test_failed_build_new_delivers_nothing() -> void:
 ## M11-04: the Drone's photo delivers).
 func test_probes_run_after_gate() -> void:
 	var defs: GameDefs = _setup_defs()
-	var state: GameState = GameState.new_game(11, defs.balance)
+	var state: GameState = ClassicStart.new_game(11, defs.balance)
 	var simulation: Simulation = GameSetup.build(state, defs).value
 	var ids: Array[StringName] = []
 	for system: SimSystem in simulation._systems:

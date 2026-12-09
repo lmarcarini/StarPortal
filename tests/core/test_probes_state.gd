@@ -72,7 +72,7 @@ func test_target_states() -> void:
 ## A team survey's GOOD threat stores its reasons in the world report, which survive saving;
 ## reasons on any other entry are refused by validation.
 func test_good_threat_carries_reasons() -> void:
-	var state := GameState.new_game(1)
+	var state := ClassicStart.new_game(1)
 	var facts := WorldFacts.new()
 	facts.threat = WorldDef.Threat.HIGH
 	facts.is_guarded = true

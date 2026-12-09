@@ -231,7 +231,7 @@ func test_from_dict_keeps_fractional_float_for_validation() -> void:
 	var result := CommandFactory.from_dict({"type": "set_flag", "key": "a", "value": 1.5})
 	assert_bool(result.is_ok).is_true()
 	var command: Command = result.value
-	assert_that(command.validate(GameState.new_game(1)).error_code).is_equal(&"invalid_value")
+	assert_that(command.validate(ClassicStart.new_game(1)).error_code).is_equal(&"invalid_value")
 
 
 ## A whole-number float outside the int64 range stays a float, so validate() rejects it
@@ -243,7 +243,7 @@ func test_from_dict_keeps_out_of_range_float_for_validation() -> void:
 		assert_bool(result.is_ok).is_true()
 		var command: Command = result.value
 		assert_int(typeof(command.get("value"))).is_equal(TYPE_FLOAT)
-		var check := command.validate(GameState.new_game(1))
+		var check := command.validate(ClassicStart.new_game(1))
 		assert_that(check.error_code).is_equal(&"invalid_value")
 
 

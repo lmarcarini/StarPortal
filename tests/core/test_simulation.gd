@@ -69,7 +69,7 @@ func before_test() -> void:
 
 
 func _make_simulation(start_tick: int) -> Simulation:
-	var state := GameState.new_game(1)
+	var state := ClassicStart.new_game(1)
 	state.clock.tick = start_tick
 	var systems: Array[SimSystem] = [FakeSystem.new(&"a", _log), FakeSystem.new(&"b", _log)]
 	var simulation := Simulation.new(state, systems)
@@ -127,7 +127,7 @@ func test_month_boundary_order() -> void:
 
 ## day_started fires once per 1440 ticks with consecutive day indexes.
 func test_day_started_fires_once_per_day() -> void:
-	var simulation := Simulation.new(GameState.new_game(1))
+	var simulation := Simulation.new(ClassicStart.new_game(1))
 	simulation.day_started.connect(_on_day_started)
 	for i: int in 3 * DAY:
 		simulation.advance_tick()
@@ -136,7 +136,7 @@ func test_day_started_fires_once_per_day() -> void:
 
 ## A Simulation with no systems runs in isolation: no scene tree, no autoloads.
 func test_runs_in_isolation_without_systems() -> void:
-	var simulation := Simulation.new(GameState.new_game(7))
+	var simulation := Simulation.new(ClassicStart.new_game(7))
 	for i: int in DAY:
 		simulation.advance_tick()
 	assert_int(simulation.state.clock.tick).is_equal(DAY)
@@ -152,7 +152,7 @@ func test_source_has_no_autoload_or_node_reference() -> void:
 
 ## Command rejections from the queue are forwarded by the Simulation.
 func test_forwards_command_rejected() -> void:
-	var simulation := Simulation.new(GameState.new_game(1))
+	var simulation := Simulation.new(ClassicStart.new_game(1))
 	simulation.command_rejected.connect(_on_command_rejected)
 	simulation.commands.command_rejected.emit(&"fake", &"ring_busy")
 	assert_array(_log).contains_exactly(["command_rejected(fake,ring_busy)"])
@@ -172,7 +172,7 @@ func test_submitted_command_applies_once() -> void:
 ## Replacing the command queue forwards rejections from the new queue only; the old queue
 ## is disconnected.
 func test_replaced_queue_keeps_forwarding_rejections() -> void:
-	var simulation := Simulation.new(GameState.new_game(1))
+	var simulation := Simulation.new(ClassicStart.new_game(1))
 	simulation.command_rejected.connect(_on_command_rejected)
 	var old_queue := simulation.commands
 	var new_queue := CommandQueue.new()
@@ -188,7 +188,7 @@ func test_replaced_queue_keeps_forwarding_rejections() -> void:
 
 ## Assigning the same queue again is a no-op: each rejection is still forwarded once.
 func test_reassigning_same_queue_forwards_once() -> void:
-	var simulation := Simulation.new(GameState.new_game(1))
+	var simulation := Simulation.new(ClassicStart.new_game(1))
 	simulation.command_rejected.connect(_on_command_rejected)
 	var queue := simulation.commands
 	simulation.commands = queue

@@ -12,7 +12,7 @@ func _json(data: Dictionary) -> Dictionary:
 
 ## A v36 save's state from a new game, with [param probes] as its old probes data.
 func _v36_state(probes: Dictionary) -> Dictionary:
-	var state: Dictionary = _json(GameState.new_game(5, BalanceConfig.new()).to_dict())
+	var state: Dictionary = _json(ClassicStart.new_game(5, BalanceConfig.new()).to_dict())
 	state["probes"] = probes
 	var worlds: Dictionary = state["worlds"]
 	worlds["pole_camera_world_id"] = "world_a"

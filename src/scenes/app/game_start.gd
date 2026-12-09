@@ -19,6 +19,10 @@ static var slot: StringName = &""
 static var scenario_id: StringName = &""
 ## The state the menu already loaded for SLOT or SCENARIO; null for NEW.
 static var loaded: GameState = null
+## Builds the state of a NEW start in place of GameState.new_game(), as a function of
+## (seed, balance); unset by default. Tests set it to start from an older base (ClassicStart);
+## [method reset] clears it.
+static var new_game_factory: Callable = Callable()
 ## Why the last start failed in the shell (the menu shows it, then clears it); &"" when none.
 ## Not cleared by [method reset].
 static var failure: StringName = &""
@@ -64,7 +68,11 @@ static func take_state(fallback_seed: int, balance: BalanceConfig) -> GameState:
 		reset()
 		return state
 	var use_seed: int = seed if seed >= 0 else fallback_seed
+	var factory: Callable = new_game_factory
 	reset()
+	if factory.is_valid():
+		var made: GameState = factory.call(use_seed, balance)
+		return made
 	return GameState.new_game(use_seed, balance)
 
 
@@ -75,3 +83,4 @@ static func reset() -> void:
 	slot = &""
 	scenario_id = &""
 	loaded = null
+	new_game_factory = Callable()

@@ -10,7 +10,7 @@ var _state: GameState = null
 func before_test() -> void:
 	DebugCheatCommand.force_enabled = 1
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	_state = GameState.new_game(3, defs.balance)
+	_state = ClassicStart.new_game(3, defs.balance)
 	_simulation = GameSetup.build_new(_state, defs).value
 
 

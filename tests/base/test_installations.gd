@@ -10,7 +10,7 @@ var _def: InstallationDef
 
 
 func before_test() -> void:
-	_state = GameState.new_game(4, Registry.balance())
+	_state = ClassicStart.new_game(4, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
 	_def = InstallationDef.new()
 	_def.id = &"installation_test"

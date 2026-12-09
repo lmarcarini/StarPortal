@@ -22,7 +22,7 @@ func before_test() -> void:
 	_received = []
 	_bus = TestBus.new()
 	add_child(_bus)
-	_simulation = Simulation.new(GameState.new_game(1))
+	_simulation = Simulation.new(ClassicStart.new_game(1))
 	_bus.bind_simulation(_simulation)
 	_bus.test_pinged.connect(_on_test_pinged)
 
@@ -141,7 +141,7 @@ func test_unbinding_disconnects_event_posted() -> void:
 
 ## Binding another simulation moves event forwarding to it.
 func test_rebinding_moves_event_forwarding() -> void:
-	var other := Simulation.new(GameState.new_game(2))
+	var other := Simulation.new(ClassicStart.new_game(2))
 	_bus.bind_simulation(other)
 	_simulation.event_posted.emit(&"test_pinged", [&"old", 1])
 	other.event_posted.emit(&"test_pinged", [&"new", 2])

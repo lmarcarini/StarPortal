@@ -30,7 +30,7 @@ func _entry(key: String, source: AddressEntry.Source, source_id: StringName) -> 
 
 ## Three documents (two read) and four book entries of every source, at clock tick 2000.
 func _sample_state() -> GameState:
-	var state := GameState.new_game(20261023, BalanceConfig.new())
+	var state := ClassicStart.new_game(20261023, BalanceConfig.new())
 	state.clock.tick = 2000
 	state.archive.add(&"doc_survey_note", 0)
 	state.archive.add(&"doc_survey_rubbing", 0)

@@ -21,6 +21,7 @@ func before_test() -> void:
 	DirAccess.make_dir_recursive_absolute(SaveService.saves_dir)
 	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = 12
+	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 

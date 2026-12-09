@@ -14,7 +14,7 @@ var _simulation: Simulation = null
 
 func before_test() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	_simulation = GameSetup.build_new(GameState.new_game(1, defs.balance), defs).value
+	_simulation = GameSetup.build_new(ClassicStart.new_game(1, defs.balance), defs).value
 	_root = Control.new()
 	_root.size = VIEW_SIZE
 	_view = (load(VIEW_SCENE) as PackedScene).instantiate() as BaseView

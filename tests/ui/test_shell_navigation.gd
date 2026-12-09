@@ -25,6 +25,7 @@ func before_test() -> void:
 	TranslationServer.set_locale("en")
 	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = TEST_SEED
+	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 
@@ -88,6 +89,7 @@ func _restart_with_spy_view() -> SpyView:
 	_shell.free()
 	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = TEST_SEED
+	ClassicStart.use_in_shell()
 	var spy: SpyView = SpyView.new()
 	spy.name = "Spy"
 	_shell.get_node("%ViewSwitcher").get_node("%Views").add_child(spy)

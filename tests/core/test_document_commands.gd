@@ -12,7 +12,7 @@ var _state: GameState
 
 
 func before_test() -> void:
-	_state = GameState.new_game(7)
+	_state = ClassicStart.new_game(7)
 	_state.clock.tick = 500
 	var entry := AddressEntry.create(KEY, AddressEntry.Source.DIALED, &"")
 	_state.address_book.entries.append(entry)

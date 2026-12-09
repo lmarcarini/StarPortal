@@ -42,7 +42,7 @@ func _log_entry(kind: DialOutcome.Kind, energy: float, world_id: StringName) -> 
 ## A LOCKED Ring with a log of three, fractional energy and two world
 ## statuses, at clock tick 1000.
 func _sample_state() -> GameState:
-	var state := GameState.new_game(9007199254740993, BalanceConfig.new())
+	var state := ClassicStart.new_game(9007199254740993, BalanceConfig.new())
 	state.clock.tick = 1000
 	state.gate.mode = GateState.RingMode.LOCKED
 	state.gate.current_address = _address(30)

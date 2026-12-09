@@ -10,7 +10,7 @@ var _post: RoomState
 
 
 func _setup(seed_value: int) -> void:
-	_state = GameState.new_game(seed_value, Registry.balance())
+	_state = ClassicStart.new_game(seed_value, Registry.balance())
 	UnlockFixture.defence_plans(_state)
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
 	_post = null

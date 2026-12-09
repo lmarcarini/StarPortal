@@ -21,7 +21,7 @@ func _defs() -> Array[RoomDef]:
 
 
 func _state() -> GameState:
-	var state := GameState.new_game(1, BalanceConfig.new())
+	var state := ClassicStart.new_game(1, BalanceConfig.new())
 	state.base.rooms.clear()
 	state.base.add_room(&"room_lab", 1, Vector2i(0, 0))
 	state.base.add_room(&"room_plant", 1, Vector2i(10, 0))
@@ -98,5 +98,5 @@ func test_starting_base_upkeep_is_190k() -> void:
 	var by_id: Dictionary[StringName, RoomDef] = {}
 	for def: RoomDef in defs.rooms:
 		by_id[def.id] = def
-	var state := GameState.new_game(1, defs.balance)
+	var state := ClassicStart.new_game(1, defs.balance)
 	assert_int(EconomySystem.upkeep_k(state.base, by_id, state.unlocks)).is_equal(190)

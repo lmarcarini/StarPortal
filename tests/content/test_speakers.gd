@@ -72,7 +72,7 @@ func test_pixel_params_must_be_known_text() -> void:
 
 func test_game_state_holds_the_defs() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var state := GameState.new_game(1, defs.balance)
+	var state := ClassicStart.new_game(1, defs.balance)
 	GameSetup.build_new(state, defs)
 	assert_object(state.speaker_defs.get(&"speaker_kindred_elder")).is_not_null()
 	assert_object(state.portrait_defs.get(&"portrait_liaison")).is_not_null()
@@ -81,7 +81,7 @@ func test_game_state_holds_the_defs() -> void:
 func test_lines_read_as_before() -> void:
 	TranslationServer.set_locale("en")
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var state := GameState.new_game(1, defs.balance)
+	var state := ClassicStart.new_game(1, defs.balance)
 	GameSetup.build_new(state, defs)
 	var hail: ConversationDef = state.conversation_defs[&"conv_kindred_first_hail"]
 	assert_str(ConversationText.line(state, hail.node(&"l1"))).starts_with("Kindred Elder: ")

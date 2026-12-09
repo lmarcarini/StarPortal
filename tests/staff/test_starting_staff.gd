@@ -4,7 +4,15 @@
 extends GdUnitTestSuite
 
 
-## Five people with the section 7 names, roles, skills and salaries, $145k per 30 days; the
+## A fresh game has nobody hired (M14-01).
+func test_fresh_game_has_no_staff() -> void:
+	var game: GameState = GameState.new_game(3, BalanceConfig.new())
+	assert_int(game.staff.people.size()).is_equal(0)
+	assert_array(game.staff.auto_assign).is_equal([&"room_research_lab", &"room_workshop"])
+
+
+## The classic crew (ClassicStart): five people with the section 7 names, roles, skills and
+## salaries, $145k per 30 days; the
 ## analyst in the Control Room, everyone else Unassigned and on base.
 func test_new_game_has_the_section_7_crew() -> void:
 	var game: GameState = ConstructionFixture.state()

@@ -24,7 +24,7 @@ func after_test() -> void:
 
 
 func _new_game() -> GameState:
-	var state := GameState.new_game(SEED, _defs.balance)
+	var state := ClassicStart.new_game(SEED, _defs.balance)
 	assert_bool(GameSetup.build(state, _defs).is_ok).is_true()
 	state.events.drain()
 	return state

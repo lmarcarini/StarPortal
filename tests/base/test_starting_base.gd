@@ -30,24 +30,50 @@ func _area(room: RoomState) -> Rect2i:
 	return BaseRules.footprint(room, def)
 
 
-## One level on the balance's grid, with exactly the rooms of m25-lean-start.md section 1:
-## Gate Room, Control Room, Power Plant and a 36-cell corridor spine, all built and on, and
-## 585 free cells.
+## One level on the balance's grid, with exactly the rooms of location-record.md section 1:
+## Gate Room, Control Room, Quarters, Power Plant (switched off) and a 36-cell corridor spine,
+## all built, no Drone bay, and 579 free cells.
 func test_layout() -> void:
 	var base := StartingBase.build(_balance)
 	assert_int(base.level_count).is_equal(1)
 	assert_that(base.grid_size).is_equal(Vector2i(36, 20))
 	var wanted: Dictionary = {
-		&"room_gate": 1, &"room_control": 1, &"room_power_plant": 1, &"room_corridor": 36
+		&"room_gate": 1,
+		&"room_control": 1,
+		&"room_power_plant": 1,
+		&"room_quarters": 1,
+		&"room_corridor": 36,
 	}
-	assert_int(base.rooms.size()).is_equal(39)
+	assert_int(base.rooms.size()).is_equal(40)
 	for def_id: StringName in wanted:
 		assert_int(_count(base, 1, def_id)).is_equal(wanted[def_id])
 	var used: int = 0
 	for room: RoomState in base.rooms:
-		assert_bool(room.is_built() and room.powered_on).is_true()
+		assert_bool(room.is_built()).is_true()
+		assert_bool(room.powered_on).is_equal(room.def_id != &"room_power_plant")
+		assert_bool(room.installations.is_empty()).is_true()
 		used += _area(room).get_area()
-	assert_int(36 * 20 - used).is_equal(585)
+	assert_int(36 * 20 - used).is_equal(579)
+
+
+## The Control Room has no beds and the Quarters' beds match the first candidate list.
+func test_beds_and_candidates() -> void:
+	var control: RoomDef = Registry.get_def(&"room_control") as RoomDef
+	var quarters: RoomDef = Registry.get_def(&"room_quarters") as RoomDef
+	assert_int(control.beds).is_equal(0)
+	var beds: int = quarters.beds
+	var state := GameState.new_game(7, _balance)
+	assert_int(state.recruitment.candidates.size()).is_equal(beds)
+	assert_int(state.staff.people.size()).is_equal(0)
+	assert_bool(state.power.stored_mwh == 0.0).is_true()
+
+
+## The classic start (kept for older tests) has the bay, the plant on and no Quarters.
+func test_classic_start() -> void:
+	var base := ClassicStart.base(_balance)
+	assert_int(base.rooms.size()).is_equal(39)
+	for room: RoomState in base.rooms:
+		assert_bool(room.powered_on).is_true()
 
 
 ## Every room's def exists, every room fits, and every non-connector room touches a corridor
@@ -93,7 +119,7 @@ func test_new_game_has_it() -> void:
 ## Starting draw with everything on is 5 MW of the plant's 30 (25 MW spare), and upkeep is
 ## $190k per 30 days (section 1).
 func test_starting_power_and_upkeep() -> void:
-	var state := GameState.new_game(7, _balance)
+	var state := ClassicStart.new_game(7, _balance)
 	state.balance = _balance
 	for def_id: StringName in _defs:
 		state.room_defs[def_id] = _defs[def_id]
@@ -106,12 +132,12 @@ func test_starting_power_and_upkeep() -> void:
 ## The power cache built over the starting base agrees with a fresh sum (rooms come from
 ## add_room(), so RoomState.revision moved).
 func test_power_cache_matches_fresh_sum() -> void:
-	var state := GameState.new_game(7, _balance)
+	var state := ClassicStart.new_game(7, _balance)
 	for def_id: StringName in _defs:
 		state.room_defs[def_id] = _defs[def_id]
 	var cached: PackedFloat64Array = PowerRules.totals(state)
-	var fresh := GameState.new_game(7, _balance)
+	var fresh := ClassicStart.new_game(7, _balance)
 	fresh.room_defs = state.room_defs
 	assert_array(Array(PowerRules.totals(fresh))).is_equal(Array(cached))
-	state.base = StartingBase.build(_balance)
+	state.base = ClassicStart.base(_balance)
 	assert_array(Array(PowerRules.totals(state))).is_equal(Array(cached))

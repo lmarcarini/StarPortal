@@ -71,7 +71,9 @@ class SoakRun:
 	## Starts a run on a new game seeded with [param base_seed], built by GameSetup from
 	## [param defs].
 	func _init(base_seed: int, defs: GameDefs) -> void:
-		var built: Result = GameSetup.build_new(GameState.new_game(base_seed, defs.balance), defs)
+		var built: Result = GameSetup.build_new(
+			ClassicStart.new_game(base_seed, defs.balance), defs
+		)
 		var first: Simulation = built.value
 		attach(first)
 

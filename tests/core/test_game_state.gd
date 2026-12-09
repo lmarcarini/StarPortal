@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 
 
 func _sample_state() -> GameState:
-	var state := GameState.new_game(123456789)
+	var state := ClassicStart.new_game(123456789)
 	state.clock.tick = 44641
 	state.clock.speed_index = 3
 	state.clock.is_paused = false
@@ -38,7 +38,7 @@ func _is_json_safe(value: Variant) -> bool:
 
 ## new_game() stores the seed and starts a paused clock at tick 0 with no flags.
 func test_new_game_defaults() -> void:
-	var state := GameState.new_game(42)
+	var state := ClassicStart.new_game(42)
 	assert_int(state.random.base_seed).is_equal(42)
 	assert_int(state.clock.tick).is_equal(0)
 	assert_int(state.clock.speed_index).is_equal(1)
@@ -124,7 +124,7 @@ func test_validate_rejects_flags_beyond_two_pow_53() -> void:
 ## A state with a LOCKED Ring, a log of three, fractional energy and two
 ## world statuses, at clock tick 500.
 func _gate_power_worlds_state() -> GameState:
-	var state := GameState.new_game(987654321, BalanceConfig.new())
+	var state := ClassicStart.new_game(987654321, BalanceConfig.new())
 	state.clock.tick = 500
 	var coordinates: Array[int] = [1, 2, 3, 4, 5, 6, 7]
 	var address := GateAddress.create(coordinates, 30)
@@ -154,7 +154,7 @@ func _gate_power_worlds_state() -> GameState:
 ## new_game() derives the galaxy seed from the base seed, sets the generator version and,
 ## without a balance, leaves power at zero; the Ring starts idle with nothing queued.
 func test_new_game_gate_power_worlds_defaults() -> void:
-	var state := GameState.new_game(42)
+	var state := ClassicStart.new_game(42)
 	assert_int(state.worlds.galaxy_seed).is_equal(RandomState.derive_seed(42, &"galaxy"))
 	assert_int(state.worlds.generator_version).is_equal(WorldGenerator.GENERATOR_VERSION)
 	assert_dict(state.worlds.statuses).is_empty()
@@ -166,7 +166,7 @@ func test_new_game_gate_power_worlds_defaults() -> void:
 ## new_game() with a balance starts power from it.
 func test_new_game_with_balance_starts_power() -> void:
 	var balance := BalanceConfig.new()
-	var state := GameState.new_game(42, balance)
+	var state := ClassicStart.new_game(42, balance)
 	assert_dict(state.power.to_dict()).is_equal(PowerState.starting(balance).to_dict())
 
 
@@ -269,7 +269,7 @@ func test_old_intel_and_workbench_sections_are_ignored() -> void:
 ## Archive and Address Book ticks may not be later than the clock, and both sections are
 ## required and checked with their own validate_dict().
 func test_validate_archive_and_address_book() -> void:
-	var state := GameState.new_game(3)
+	var state := ClassicStart.new_game(3)
 	state.clock.tick = 100
 	state.archive.add(&"doc_note", 100)
 	var entry := AddressEntry.create("3-17-0-22-9-14-30-5", AddressEntry.Source.DIALED, &"")

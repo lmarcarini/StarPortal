@@ -10,7 +10,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	TranslationServer.set_locale("en")
-	_state = GameState.new_game(9, Registry.balance())
+	_state = ClassicStart.new_game(9, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"

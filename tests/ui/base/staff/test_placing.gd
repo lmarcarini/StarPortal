@@ -13,6 +13,7 @@ var _runner: GdUnitSceneRunner = null
 func before_test() -> void:
 	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = 31
+	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 	_shell.view_switcher.show_view(ViewSwitcher.BASE)

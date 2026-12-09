@@ -30,7 +30,7 @@ func test_band_edges_map_both_ways() -> void:
 
 
 func _v34_save() -> Dictionary:
-	var game := GameState.new_game(3)
+	var game := ClassicStart.new_game(3)
 	var state: Dictionary = JSON.parse_string(JSON.stringify(game.to_dict()))
 	var factions: Dictionary = state["factions"]
 	factions.erase("alignment")
@@ -92,7 +92,7 @@ func test_step_without_factions_is_left_alone() -> void:
 
 
 func test_saved_step_is_validated() -> void:
-	var game := GameState.new_game(3)
+	var game := ClassicStart.new_game(3)
 	game.factions.alignment[&"faction_kindred"] = A.ALLIED
 	var data: Dictionary = JSON.parse_string(JSON.stringify(game.to_dict()))
 	assert_array(GameState.validate_dict(data)).is_empty()

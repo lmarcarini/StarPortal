@@ -24,7 +24,7 @@ func after_test() -> void:
 
 
 func _state() -> GameState:
-	var state: GameState = GameState.new_game(5, Registry.balance())
+	var state: GameState = ClassicStart.new_game(5, Registry.balance())
 	var arriving := PersonState.new()
 	arriving.name = "Dr Clara Novak"
 	arriving.role = &"role_scientist"

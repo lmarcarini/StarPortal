@@ -10,7 +10,7 @@ var _gate: RoomState
 func before_test() -> void:
 	TranslationServer.set_locale("en")
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	_simulation = GameSetup.build_new(GameState.new_game(2, defs.balance), defs).value
+	_simulation = GameSetup.build_new(ClassicStart.new_game(2, defs.balance), defs).value
 	SimClock.start(_simulation)
 	SimClock.pause()
 	for room: RoomState in _simulation.state.base.rooms:

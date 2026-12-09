@@ -49,7 +49,7 @@ static func state(balance: BalanceConfig = null, paused: bool = true) -> GameSta
 	if config == null:
 		config = BalanceConfig.new()
 		config.capacitor_bank_capacity_mwh = CAPACITY_MWH
-	var game: GameState = GameState.new_game(1, config)
+	var game: GameState = ClassicStart.new_game(1, config)
 	game.balance = config
 	game.galaxy = galaxy()
 	PowerFixture.add_bank(game, CHARGE_RATE_MW)

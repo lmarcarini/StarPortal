@@ -55,7 +55,7 @@ func test_new_game_sets_a_new_start() -> void:
 
 
 func test_continue_opens_the_newest_save() -> void:
-	var state := GameState.new_game(5, Registry.balance())
+	var state := ClassicStart.new_game(5, Registry.balance())
 	var built: Result = GameSetup.build_new(state, GameDefs.from_registry(Registry))
 	assert_bool(built.is_ok).is_true()
 	assert_bool(SaveService.save_game(state, &"older").is_ok).is_true()
@@ -82,7 +82,7 @@ func test_a_failed_load_stays_with_its_reason() -> void:
 
 
 func test_take_state_uses_the_loaded_state_once() -> void:
-	var state := GameState.new_game(9, Registry.balance())
+	var state := ClassicStart.new_game(9, Registry.balance())
 	GameStart.start_slot(&"slot_a", state)
 	assert_bool(GameStart.is_new()).is_false()
 	assert_object(GameStart.take_state(1, Registry.balance())).is_same(state)
@@ -92,7 +92,7 @@ func test_take_state_uses_the_loaded_state_once() -> void:
 
 
 func test_the_shell_starts_from_a_loaded_slot() -> void:
-	var state := GameState.new_game(5, Registry.balance())
+	var state := ClassicStart.new_game(5, Registry.balance())
 	GameSetup.build_new(state, GameDefs.from_registry(Registry))
 	state.budget.funds_k = 1234
 	GameStart.start_slot(&"slot_b", state)

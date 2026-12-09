@@ -23,6 +23,7 @@ func before_test() -> void:
 	TranslationServer.set_locale("en")
 	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = TEST_SEED
+	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 
@@ -38,7 +39,7 @@ func after_test() -> void:
 func test_starts_paused_with_new_game_and_minimum_window_size() -> void:
 	var simulation: Simulation = SimClock.simulation
 	assert_object(simulation).is_not_null()
-	var expected: GameState = GameState.new_game(TEST_SEED, Registry.balance())
+	var expected: GameState = ClassicStart.new_game(TEST_SEED, Registry.balance())
 	GameSetup.build_new(expected, GameDefs.from_registry(Registry))
 	assert_dict(simulation.state.to_dict()).is_equal(expected.to_dict())
 	assert_object(simulation.state.balance).is_same(Registry.balance())

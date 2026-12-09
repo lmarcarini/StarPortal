@@ -17,7 +17,7 @@ func before() -> void:
 
 
 func _at_offer() -> GameState:
-	var state := GameState.new_game(5, _defs.balance)
+	var state := ClassicStart.new_game(5, _defs.balance)
 	GameSetup.build_new(state, _defs)
 	ConversationRules.start(state, BRIEFING, &"phone", &"")
 	ConversationDriver.play(state)

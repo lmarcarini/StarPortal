@@ -72,7 +72,7 @@ func test_save_round_trip() -> void:
 
 func test_override_command() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var state := GameState.new_game(2, defs.balance)
+	var state := ClassicStart.new_game(2, defs.balance)
 	var simulation: Simulation = GameSetup.build_new(state, defs).value
 	assert_str(String(simulation.submit(OverrideSlowCommand.create()).error_code)).is_equal(
 		"nothing_to_override"

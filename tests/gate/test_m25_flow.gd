@@ -49,7 +49,7 @@ func after_test() -> void:
 
 
 func test_new_game_to_second_bank() -> void:
-	var built: Result = GameSetup.build_new(GameState.new_game(SEED, _defs.balance), _defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(SEED, _defs.balance), _defs)
 	assert_bool(built.is_ok).override_failure_message(str(built.error_code)).is_true()
 	var simulation: Simulation = built.value
 	var player: M15Player = M15Player.new(simulation)

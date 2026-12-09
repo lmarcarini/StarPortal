@@ -21,7 +21,7 @@ func after_test() -> void:
 
 func _new_player() -> M15Player:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var built: Result = GameSetup.build_new(GameState.new_game(SEED, defs.balance), defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(SEED, defs.balance), defs)
 	assert_bool(built.is_ok).is_true()
 	var simulation: Simulation = built.value
 	var player := M15Player.new(simulation)

@@ -9,7 +9,7 @@ var _plant: RoomState
 
 
 func before_test() -> void:
-	_state = GameState.new_game(5, Registry.balance())
+	_state = ClassicStart.new_game(5, Registry.balance())
 	GameSetup.build_new(_state, GameDefs.from_registry(Registry))
 	var unit: UnitDef = Registry.get_def(&"unit_raider")
 	_state.unit_defs[unit.id] = unit

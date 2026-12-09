@@ -1,7 +1,7 @@
 {
-	"format_version": 34,
+	"format_version": 40,
 	"game_version": "0.0.0",
-	"saved_at_unix": 1794671887.0,
+	"saved_at_unix": 1796786623,
 	"state": {
 		"address_book": {
 			"draft": {
@@ -33,641 +33,753 @@
 				"doc_sill_sketch"
 			],
 			"received_tick": {
-				"doc_sill_order": 0.0,
-				"doc_sill_sketch": 0.0
+				"doc_sill_order": 0,
+				"doc_sill_sketch": 0
 			}
 		},
 		"artefacts": {
 			"items": [],
-			"next_uid": 0.0,
-			"specimens": [],
-			"next_specimen_uid": 0
+			"next_specimen_uid": 0,
+			"next_uid": 0,
+			"specimens": []
 		},
 		"base": {
 			"doors": [],
 			"grid_size": [
-				36.0,
-				20.0
+				36,
+				20
 			],
 			"levels": [
 				{
-					"dig_ticks_left": 0.0
+					"dig_ticks_left": 0
 				}
 			],
-			"next_room_number": 41.0,
+			"next_room_number": 41,
 			"rooms": [
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_gate",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_1",
-					"installations": [
-						{
-							"build_ticks_left": 0,
-							"def": "installation_moth_rack",
-							"health": 0,
-							"paid_k": 0
-						}
-					],
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						14.0,
-						2.0
+						14,
+						2
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_control",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_2",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						15.0,
-						11.0
+						15,
+						11
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_power_plant",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_3",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						6.0,
-						11.0
+						6,
+						11
 					],
-					"paid_k": 0.0,
-					"powered_on": true,
+					"paid_k": 0,
+					"powered_on": false,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
+					"def_id": "room_quarters",
+					"demolish_ticks_left": 0,
 					"id": "room_4",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						0.0,
-						10.0
+						24,
+						11
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_5",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						1.0,
-						10.0
+						0,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_6",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						2.0,
-						10.0
+						1,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_7",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						3.0,
-						10.0
+						2,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_8",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						4.0,
-						10.0
+						3,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_9",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						5.0,
-						10.0
+						4,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_10",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						6.0,
-						10.0
+						5,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_11",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						7.0,
-						10.0
+						6,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_12",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						8.0,
-						10.0
+						7,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_13",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						9.0,
-						10.0
+						8,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_14",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						10.0,
-						10.0
+						9,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_15",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						11.0,
-						10.0
+						10,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_16",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						12.0,
-						10.0
+						11,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_17",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						13.0,
-						10.0
+						12,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_18",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						14.0,
-						10.0
+						13,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_19",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						15.0,
-						10.0
+						14,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_20",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						16.0,
-						10.0
+						15,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_21",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						17.0,
-						10.0
+						16,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_22",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						18.0,
-						10.0
+						17,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_23",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						19.0,
-						10.0
+						18,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_24",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						20.0,
-						10.0
+						19,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_25",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						21.0,
-						10.0
+						20,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_26",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						22.0,
-						10.0
+						21,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_27",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						23.0,
-						10.0
+						22,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_28",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						24.0,
-						10.0
+						23,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_29",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						25.0,
-						10.0
+						24,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_30",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						26.0,
-						10.0
+						25,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_31",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						27.0,
-						10.0
+						26,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_32",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						28.0,
-						10.0
+						27,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_33",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						29.0,
-						10.0
+						28,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_34",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						30.0,
-						10.0
+						29,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_35",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						31.0,
-						10.0
+						30,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_36",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						32.0,
-						10.0
+						31,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_37",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						33.0,
-						10.0
+						32,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_38",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						34.0,
-						10.0
+						33,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
 					"def_id": "room_corridor",
-					"demolish_ticks_left": 0.0,
+					"demolish_ticks_left": 0,
 					"id": "room_39",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						35.0,
-						10.0
+						34,
+						10
 					],
-					"paid_k": 0.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				},
 				{
-					"build_ticks_left": 0.0,
-					"def_id": "room_capacitor_bank",
-					"demolish_ticks_left": 0.0,
+					"build_ticks_left": 0,
+					"damaged": false,
+					"def_id": "room_corridor",
+					"demolish_ticks_left": 0,
 					"id": "room_40",
-					"level": 1.0,
+					"installations": [],
+					"level": 1,
 					"origin": [
-						11.0,
-						8.0
+						35,
+						10
 					],
-					"paid_k": 600.0,
+					"paid_k": 0,
 					"powered_on": true,
+					"repair_ticks_left": 0,
 					"rotated": false,
 					"site": ""
 				}
 			]
 		},
 		"budget": {
-			"funds_k": 5400.0
+			"funds_k": 6000
 		},
 		"clock": {
 			"holds": [],
@@ -675,56 +787,59 @@
 			"mode_after_hold": "paused",
 			"overridden": [],
 			"slows": [],
-			"speed_index": 1.0,
-			"tick": 60.0
+			"speed_index": 1,
+			"tick": 0
 		},
 		"committee": {
 			"causes": [],
 			"commendation_paid": false,
-			"confidence": 500.0,
-			"cost_carry": 0.0,
+			"confidence": 500,
+			"cost_carry": 0,
 			"credited_locks": [],
 			"credited_research": [],
 			"credited_surveys": [],
-			"days_in_red": 0.0,
+			"days_in_red": 0,
 			"funds_history": [],
 			"zero_warned": false
 		},
 		"conversations": {
 			"active": {},
 			"count": {},
-			"next_uid": 0.0,
+			"next_uid": 0,
 			"transcripts": []
 		},
 		"expeditions": {
+			"caller": 0,
 			"documents": [],
 			"next_number": 1,
 			"order": {
 				"address": null,
 				"phase": "none",
+				"phase_tick": -1,
 				"pick": {
 					"leader_id": "",
 					"long_stay": false,
 					"member_ids": [],
 					"target_id": ""
 				},
-				"phase_tick": -1,
 				"reason": "",
 				"world_id": ""
 			},
-			"teams": []
+			"teams": [],
+			"trips": []
 		},
 		"factions": {
+			"alignment": {
+				"faction_kindred": 2,
+				"faction_ossar": 1
+			},
 			"causes": {},
+			"contact_gained": [],
 			"last_contact_tick": {},
 			"met": [
 				"faction_committee"
 			],
 			"pending": [],
-			"standing": {
-				"faction_kindred": 10.0,
-				"faction_ossar": -40.0
-			},
 			"used": []
 		},
 		"flags": {},
@@ -732,11 +847,11 @@
 			"connected_world_id": "",
 			"current_address": null,
 			"dial_log": [],
-			"dial_started_tick": -1.0,
+			"dial_started_tick": -1,
 			"incoming": {},
 			"is_hostile": false,
 			"lock_energy_mwh": "0000000000000000",
-			"lock_started_tick": -1.0,
+			"lock_started_tick": -1,
 			"mode": "idle",
 			"operating": false,
 			"shutter": "open"
@@ -750,33 +865,7 @@
 			"report": {}
 		},
 		"operations_log": {
-			"entries": [
-				{
-					"args": {
-						"document_id": "doc_sill_order"
-					},
-					"kind": "document",
-					"tick": 1.0,
-					"world_id": ""
-				},
-				{
-					"args": {
-						"document_id": "doc_sill_sketch"
-					},
-					"kind": "document",
-					"tick": 1.0,
-					"world_id": ""
-				},
-				{
-					"args": {
-						"banks": 1.0,
-						"capacity_mwh": 400.0
-					},
-					"kind": "power",
-					"tick": 60.0,
-					"world_id": ""
-				}
-			]
+			"entries": []
 		},
 		"outcome": {
 			"cause": "",
@@ -788,19 +877,15 @@
 			"zero_confidence_days": 0
 		},
 		"power": {
-			"charge_rates": {
-				"room_40": 25.0
-			},
+			"charge_rates": {},
 			"stored_mwh": "0000000000000000"
 		},
 		"probes": {
-			"canister_ticks_left": 0.0,
-			"canister_world_id": "",
-			"moth": null,
+			"flight": null,
+			"losses": {},
 			"photos": [],
-			"rack": 2.0,
-			"reorders": [],
-			"ring_scanned": {}
+			"rack": 1,
+			"reorders": []
 		},
 		"random": {
 			"base_seed": "20261101",
@@ -809,137 +894,136 @@
 		"recruitment": {
 			"candidates": [
 				{
-					"arrival_ticks": 7200.0,
-					"id": "candidate_1",
-					"leaves_day": 3.0,
-					"name": "Dr Ines Moreau",
-					"role": "role_scientist",
-					"salary_k": 30.0,
-					"skill": 3.0,
 					"appearance": {
-						"sex": "female",
-						"age": "young",
-						"skin": 3,
-						"hair_colour": 5,
-						"eye_colour": 2,
-						"head": "long",
-						"face_width": 0,
-						"jaw": "angular",
-						"eyes": "small",
-						"brows": "straight",
-						"nose": "long",
-						"mouth": "thin",
 						"accessory": "none",
+						"age": "young",
+						"brows": "straight",
+						"build": "broad",
+						"eye_colour": 2,
+						"eyes": "small",
+						"face_width": 0,
+						"facial_hair": "none",
 						"field": "science",
 						"hair": "messy",
-						"facial_hair": "none",
-						"variant": "labcoat",
-						"build": "broad",
-						"height": 0
-					}
+						"hair_colour": 5,
+						"head": "long",
+						"height": 0,
+						"jaw": "angular",
+						"mouth": "thin",
+						"nose": "long",
+						"sex": "female",
+						"skin": 3,
+						"variant": "labcoat"
+					},
+					"arrival_ticks": 7200,
+					"id": "candidate_1",
+					"leaves_day": 3,
+					"name": "Dr Ines Moreau",
+					"role": "role_scientist",
+					"salary_k": 30,
+					"skill": 3
 				},
 				{
-					"arrival_ticks": 7200.0,
-					"id": "candidate_2",
-					"leaves_day": 6.0,
-					"name": "Dr Kenji Arai",
-					"role": "role_scientist",
-					"salary_k": 30.0,
-					"skill": 3.0,
 					"appearance": {
-						"sex": "male",
-						"age": "older",
-						"skin": 2,
-						"hair_colour": 9,
-						"eye_colour": 3,
-						"head": "square",
-						"face_width": 1,
-						"jaw": "broad",
-						"eyes": "small",
-						"brows": "thick",
-						"nose": "long",
-						"mouth": "wide",
 						"accessory": "none",
+						"age": "older",
+						"brows": "thick",
+						"build": "average",
+						"eye_colour": 3,
+						"eyes": "small",
+						"face_width": 1,
+						"facial_hair": "beard",
 						"field": "science",
 						"hair": "receding",
-						"facial_hair": "beard",
-						"variant": "overalls",
-						"build": "average",
-						"height": 1
-					}
+						"hair_colour": 9,
+						"head": "square",
+						"height": 1,
+						"jaw": "broad",
+						"mouth": "wide",
+						"nose": "long",
+						"sex": "male",
+						"skin": 2,
+						"variant": "overalls"
+					},
+					"arrival_ticks": 7200,
+					"id": "candidate_2",
+					"leaves_day": 6,
+					"name": "Dr Kenji Arai",
+					"role": "role_scientist",
+					"salary_k": 30,
+					"skill": 3
 				},
 				{
-					"arrival_ticks": 4320.0,
-					"id": "candidate_3",
-					"leaves_day": 9.0,
-					"name": "Sgt Dan Kowalski",
-					"role": "role_engineer",
-					"salary_k": 30.0,
-					"skill": 3.0,
 					"appearance": {
-						"sex": "male",
-						"age": "adult",
-						"skin": 2,
-						"hair_colour": 2,
-						"eye_colour": 4,
-						"head": "round",
-						"face_width": -1,
-						"jaw": "broad",
-						"eyes": "small",
-						"brows": "thick",
-						"nose": "short",
-						"mouth": "thin",
 						"accessory": "glasses",
+						"age": "adult",
+						"brows": "thick",
+						"build": "broad",
+						"eye_colour": 4,
+						"eyes": "small",
+						"face_width": -1,
+						"facial_hair": "none",
 						"field": "engineering",
 						"hair": "military",
-						"facial_hair": "none",
-						"variant": "casual",
-						"build": "broad",
-						"height": 0
-					}
+						"hair_colour": 2,
+						"head": "round",
+						"height": 0,
+						"jaw": "broad",
+						"mouth": "thin",
+						"nose": "short",
+						"sex": "male",
+						"skin": 2,
+						"variant": "casual"
+					},
+					"arrival_ticks": 4320,
+					"id": "candidate_3",
+					"leaves_day": 9,
+					"name": "Sgt Dan Kowalski",
+					"role": "role_engineer",
+					"salary_k": 30,
+					"skill": 3
 				},
 				{
-					"arrival_ticks": 4320.0,
-					"id": "candidate_4",
-					"leaves_day": 12.0,
-					"name": "Cpl Sara Lind",
-					"role": "role_engineer",
-					"salary_k": 30.0,
-					"skill": 3.0,
 					"appearance": {
-						"sex": "female",
-						"age": "adult",
-						"skin": 2,
-						"hair_colour": 2,
-						"eye_colour": 4,
-						"head": "round",
-						"face_width": 0,
-						"jaw": "narrow",
-						"eyes": "small",
-						"brows": "angled",
-						"nose": "short",
-						"mouth": "thin",
 						"accessory": "none",
+						"age": "adult",
+						"brows": "angled",
+						"build": "broad",
+						"eye_colour": 4,
+						"eyes": "small",
+						"face_width": 0,
+						"facial_hair": "none",
 						"field": "engineering",
 						"hair": "ponytail",
-						"facial_hair": "none",
-						"variant": "vest",
-						"build": "broad",
-						"height": -3
-					}
+						"hair_colour": 2,
+						"head": "round",
+						"height": -3,
+						"jaw": "narrow",
+						"mouth": "thin",
+						"nose": "short",
+						"sex": "female",
+						"skin": 2,
+						"variant": "vest"
+					},
+					"arrival_ticks": 4320,
+					"id": "candidate_4",
+					"leaves_day": 12,
+					"name": "Cpl Sara Lind",
+					"role": "role_engineer",
+					"salary_k": 30,
+					"skill": 3
 				}
 			],
-			"next_candidate_number": 5.0
+			"next_candidate_number": 5
 		},
 		"requests": {
 			"items": [],
-			"next_uid": 0.0
+			"next_uid": 0
 		},
 		"research": {
 			"benches": {},
-			"done": [
-				"survey_drones"
-			],
+			"done": [],
+			"kits": [],
 			"opened": [],
 			"revealed": []
 		},
@@ -953,198 +1037,32 @@
 				"room_workshop"
 			],
 			"lent_due": [],
-			"next_person_number": 6.0,
-			"people": [
-				{
-					"arrives_tick": 0.0,
-					"id": "person_1",
-					"injury": "none",
-					"lent": false,
-					"name": "Dr Ana Ferreira",
-					"recovery_left": 0.0,
-					"role": "role_scientist",
-					"room_id": "",
-					"salary_k": 30.0,
-					"skill": 3.0,
-					"appearance": {
-						"sex": "female",
-						"age": "adult",
-						"skin": 0,
-						"hair_colour": 7,
-						"eye_colour": 2,
-						"head": "long",
-						"face_width": -1,
-						"jaw": "broad",
-						"eyes": "round",
-						"brows": "angled",
-						"nose": "wide",
-						"mouth": "thin",
-						"accessory": "glasses",
-						"field": "science",
-						"hair": "ponytail",
-						"facial_hair": "none",
-						"variant": "labcoat",
-						"build": "slim",
-						"height": -3
-					}
-				},
-				{
-					"arrives_tick": 0.0,
-					"id": "person_2",
-					"injury": "none",
-					"lent": false,
-					"name": "Dr Tom Okafor",
-					"recovery_left": 0.0,
-					"role": "role_scientist",
-					"room_id": "",
-					"salary_k": 30.0,
-					"skill": 3.0,
-					"appearance": {
-						"sex": "male",
-						"age": "adult",
-						"skin": 5,
-						"hair_colour": 2,
-						"eye_colour": 2,
-						"head": "oval",
-						"face_width": 0,
-						"jaw": "broad",
-						"eyes": "narrow",
-						"brows": "straight",
-						"nose": "long",
-						"mouth": "thin",
-						"accessory": "none",
-						"field": "science",
-						"hair": "military",
-						"facial_hair": "none",
-						"variant": "shirt_tie",
-						"build": "average",
-						"height": -1
-					}
-				},
-				{
-					"arrives_tick": 0.0,
-					"id": "person_3",
-					"injury": "none",
-					"lent": false,
-					"name": "Sgt Lena Brandt",
-					"recovery_left": 0.0,
-					"role": "role_engineer",
-					"room_id": "",
-					"salary_k": 30.0,
-					"skill": 3.0,
-					"appearance": {
-						"sex": "female",
-						"age": "older",
-						"skin": 4,
-						"hair_colour": 9,
-						"eye_colour": 1,
-						"head": "oval",
-						"face_width": 0,
-						"jaw": "angular",
-						"eyes": "narrow",
-						"brows": "straight",
-						"nose": "wide",
-						"mouth": "thin",
-						"accessory": "scar",
-						"field": "engineering",
-						"hair": "side",
-						"facial_hair": "none",
-						"variant": "jacket",
-						"build": "broad",
-						"height": -3
-					}
-				},
-				{
-					"arrives_tick": 0.0,
-					"id": "person_4",
-					"injury": "none",
-					"lent": false,
-					"name": "Cpl Raul Mendes",
-					"recovery_left": 0.0,
-					"role": "role_engineer",
-					"room_id": "",
-					"salary_k": 25.0,
-					"skill": 2.0,
-					"appearance": {
-						"sex": "male",
-						"age": "older",
-						"skin": 5,
-						"hair_colour": 10,
-						"eye_colour": 3,
-						"head": "oval",
-						"face_width": 1,
-						"jaw": "broad",
-						"eyes": "narrow",
-						"brows": "angled",
-						"nose": "long",
-						"mouth": "wide",
-						"accessory": "scar",
-						"field": "engineering",
-						"hair": "receding",
-						"facial_hair": "stubble",
-						"variant": "casual",
-						"build": "slim",
-						"height": -1
-					}
-				},
-				{
-					"arrives_tick": 0.0,
-					"id": "person_5",
-					"injury": "none",
-					"lent": false,
-					"name": "Mira Kovacs",
-					"recovery_left": 0.0,
-					"role": "role_analyst",
-					"room_id": "room_2",
-					"salary_k": 30.0,
-					"skill": 3.0,
-					"appearance": {
-						"sex": "female",
-						"age": "adult",
-						"skin": 2,
-						"hair_colour": 1,
-						"eye_colour": 0,
-						"head": "long",
-						"face_width": 0,
-						"jaw": "broad",
-						"eyes": "small",
-						"brows": "angled",
-						"nose": "short",
-						"mouth": "neutral",
-						"accessory": "scar",
-						"field": "office",
-						"hair": "messy",
-						"facial_hair": "none",
-						"variant": "blazer",
-						"build": "average",
-						"height": -3
-					}
-				}
-			]
+			"next_person_number": 1,
+			"people": []
 		},
 		"unlocks": {
-			"bank_cap": 1.0,
-			"dig_depth": 1.0,
+			"bank_cap": 1,
+			"dig_depth": 1,
 			"rooms": [
 				"room_capacitor_bank",
 				"room_research_lab",
+				"room_workshop",
 				"room_corridor",
 				"room_quarters"
 			],
 			"upkeep_overrides": {}
 		},
 		"worlds": {
-			"names": {},
-			"logs_copied": {},
 			"galaxy_seed": "232688384838963622",
-			"generator_version": 1.0,
+			"generator_version": 1,
 			"horizon_records": {},
-			"pole_camera_ticks_left": 0.0,
-			"pole_camera_world_id": "",
+			"logs_copied": {},
+			"names": {},
+			"reported": {},
 			"reports": {},
 			"statuses": {},
 			"targets": {}
 		}
 	},
-	"tick": 60.0
+	"tick": 0
 }

@@ -79,7 +79,7 @@ func before_test() -> void:
 
 
 func _make_simulation(systems: Array[SimSystem] = [], is_paused: bool = false) -> Simulation:
-	var simulation := Simulation.new(GameState.new_game(1), systems)
+	var simulation := Simulation.new(ClassicStart.new_game(1), systems)
 	simulation.state.clock.is_paused = is_paused
 	simulation.day_started.connect(_on_day_started)
 	simulation.event_posted.connect(_on_event_posted)

@@ -118,6 +118,7 @@ func test_f5_opens_personnel_from_the_start() -> void:
 	SaveService.saves_dir = "user://test_staff_slots_%d" % Time.get_ticks_usec()
 	var shell: ShellScript = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	shell.new_game_seed = 12345
+	ClassicStart.use_in_shell()
 	var runner: GdUnitSceneRunner = scene_runner(shell)
 	await runner.await_input_processed()
 	shell.view_switcher.show_view(ViewSwitcher.PERSONNEL)

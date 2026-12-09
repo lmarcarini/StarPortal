@@ -67,7 +67,7 @@ static func long_body() -> String:
 ## Returns a paused simulation over the fixture documents with the AT_START ones delivered at
 ## tick 0, as GameSetup.build_new() does: their document_received events wait in the outbox.
 static func simulation() -> Simulation:
-	var state := GameState.new_game(20261023, BalanceConfig.new())
+	var state := ClassicStart.new_game(20261023, BalanceConfig.new())
 	var documents: Array[DocumentDef] = []
 	for def: DefBase in Registry.get_all_of(DocumentDef):
 		documents.append(def as DocumentDef)

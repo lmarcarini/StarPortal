@@ -51,7 +51,7 @@ func after_test() -> void:
 
 
 func _new_player(base_seed: int) -> M15Player:
-	var built: Result = GameSetup.build_new(GameState.new_game(base_seed, _defs.balance), _defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(base_seed, _defs.balance), _defs)
 	assert_bool(built.is_ok).override_failure_message(str(built.error_code)).is_true()
 	var simulation: Simulation = built.value
 	assert_bool(simulation.state.clock.is_paused).is_true()

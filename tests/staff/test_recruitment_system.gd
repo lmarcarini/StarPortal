@@ -123,7 +123,7 @@ func test_the_draw_is_deterministic_across_save_and_load() -> void:
 		_system.on_day(_game)
 		_system.on_day(loaded)
 	assert_dict(loaded.recruitment.to_dict()).is_equal(_game.recruitment.to_dict())
-	var other: GameState = GameState.new_game(2, _defs.balance)
+	var other: GameState = ClassicStart.new_game(2, _defs.balance)
 	_run_days(other, 30)
 	assert_array(_names(other)).is_not_equal(_names(_game))
 

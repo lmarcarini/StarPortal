@@ -20,6 +20,7 @@ func before_test() -> void:
 	SaveService.saves_dir = "user://test_m6_flow_%d" % Time.get_ticks_usec()
 	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = 12345
+	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 	_shell.view_switcher.show_view(ViewSwitcher.BASE)

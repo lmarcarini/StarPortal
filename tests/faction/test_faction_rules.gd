@@ -10,7 +10,7 @@ var _state: GameState
 
 
 func before_test() -> void:
-	_state = GameState.new_game(1)
+	_state = ClassicStart.new_game(1)
 	_state.factions.alignment[KINDRED] = A.NEUTRAL
 
 
