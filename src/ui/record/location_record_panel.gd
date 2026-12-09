@@ -42,6 +42,7 @@ var _frame: MothFrame = MothFrame.new()
 var _no_photo: Label = Label.new()
 var _drone_photo: DroneRecordPhoto = DroneRecordPhoto.new()
 var _body: VBoxContainer = VBoxContainer.new()
+var _ground_photos: GroundPhotoStrip = GroundPhotoStrip.new()
 var _rows: PackedStringArray = []
 var _titles: PackedStringArray = []
 
@@ -75,6 +76,7 @@ func _init() -> void:
 	inner.add_child(_no_photo)
 	_body.add_theme_constant_override(&"separation", 6)
 	inner.add_child(_body)
+	inner.add_child(_ground_photos)
 	_scroll.add_child(inner)
 	_set_shown(false)
 
@@ -107,6 +109,7 @@ func show_world(world_id: StringName, state: GameState) -> void:
 		_name_world = world_id
 	_show_visual(state, world_id)
 	_show_sections(RecordText.sections(state, world_id))
+	_ground_photos.show_world(state, world_id)
 	_show_dial(world_id, state)
 	_show_report(world_id, state)
 	_show_plan(world_id, state)
@@ -121,6 +124,7 @@ func clear() -> void:
 	_name_field.text = ""
 	_name_world = &""
 	_show_sections([])
+	_ground_photos.visible = false
 	_set_shown(false)
 
 
@@ -172,6 +176,11 @@ func get_frame() -> MothFrame:
 ## Returns the Drone's 3D photo view (hidden unless a photo is showing).
 func get_drone_photo() -> DroneRecordPhoto:
 	return _drone_photo
+
+
+## Returns the ground photos of the teams' trips (hidden with none).
+func get_ground_photos() -> GroundPhotoStrip:
+	return _ground_photos
 
 
 ## Returns the "no photo yet" note.

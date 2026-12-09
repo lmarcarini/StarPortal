@@ -10,7 +10,7 @@ const SIZE: Vector2i = Vector2i(320, 240)
 ## Folder of saved photos.
 const FOLDER: String = "user://drone_photos"
 ## Changes when the set's look changes, so older saved photos are drawn again.
-const LOOK_VERSION: int = 3
+const LOOK_VERSION: int = 4
 
 
 ## The text stamped on a photo: "DRONE  <world name>  REC <time>".
@@ -18,9 +18,38 @@ static func stamp(world_name: String, time_text: String) -> String:
 	return "DRONE  %s\nREC %s" % [world_name, time_text]
 
 
+## The text stamped on a team's ground photo: "T-<team>  <world name>\nREC <time>".
+static func ground_stamp(world_name: String, team: int, time_text: String) -> String:
+	return "T-%d  %s\nREC %s" % [team, world_name, time_text]
+
+
 ## Path of the saved photo of [param world_id].
 static func path_of(world_id: StringName) -> String:
 	return "%s/%s_v%d.png" % [FOLDER, String(world_id).validate_filename(), LOOK_VERSION]
+
+
+## Path of the saved ground photo of [param world_id]: the one of trip [param pose] ([param
+## close_up] false) or the landmark close-up of that trip.
+static func ground_path(world_id: StringName, pose: int, close_up: bool) -> String:
+	var kind: String = "land" if close_up else "trip"
+	var name: String = String(world_id).validate_filename()
+	return "%s/%s_g%d_%s_v%d.png" % [FOLDER, name, pose, kind, LOOK_VERSION]
+
+
+## Saves [param image] at [param path]; true on success.
+static func save_at(path: String, image: Image) -> bool:
+	if image == null or image.is_empty():
+		return false
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	return image.save_png(path) == OK
+
+
+## Loads the saved picture at [param path] as a texture; null when there is none.
+static func load_at(path: String) -> Texture2D:
+	if not FileAccess.file_exists(path):
+		return null
+	var image: Image = Image.load_from_file(path)
+	return ImageTexture.create_from_image(image) if image != null else null
 
 
 ## True when a photo of [param world_id] has been saved.
