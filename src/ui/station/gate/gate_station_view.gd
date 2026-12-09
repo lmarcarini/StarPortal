@@ -23,7 +23,7 @@ var _report_panel: WorldReportPanel = WorldReportPanel.new()
 var _rail: SendRail = SendRail.new()
 var _drone: DroneScreen = DroneScreen.new()
 var _floor: FloorActors = FloorActors.new()
-var _hall_dim: HallDimLayer = HallDimLayer.new()
+var _hall_dim: HallDimLayer = null
 var _sheet: MissionSheet = MissionSheet.new()
 var _team: TeamCard = TeamCard.new()
 var _report_screen: TeamReportScreen = TeamReportScreen.new()
@@ -97,6 +97,7 @@ func setup(simulation: Simulation) -> void:
 		_station.add_layer(_floor, 35)
 		_floor.bind(_station)
 		_console.set_close_busy_check(_floor.is_busy)
+		_hall_dim = HallDimLayer.new()
 		_hall_dim.name = "HallDim"
 		_station.add_layer(_hall_dim, 50)
 	else:

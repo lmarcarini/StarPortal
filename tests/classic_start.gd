@@ -36,6 +36,7 @@ static func new_game(base_seed: int, balance: BalanceConfig = null) -> GameState
 	var rules: BalanceConfig = balance if balance != null else BalanceConfig.new()
 	state.base = base(rules)
 	state.staff = StartingStaff.build(state.base, rules, CREW)
+	state.flags.erase(PlantHold.FLAG)
 	return state
 
 

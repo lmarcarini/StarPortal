@@ -125,9 +125,8 @@ var installation_defs: Dictionary[StringName, InstallationDef] = {}
 ## WorldGenerator.GENERATOR_VERSION. With a [param balance], power starts at
 ## PowerState.starting(balance) and the budget at BudgetState.starting(balance); without one
 ## they are all zero. The base is StartingBase.build() over [param balance], or over the
-## BalanceConfig defaults without one, and so are the unlocks (UnlockState.starting()) and
-## the starting crew (StartingStaff.build()) and the first candidate list
-## (RecruitmentRules.first_list()).
+## BalanceConfig defaults without one, as are the unlocks, the crew, the first candidate list
+## and the held plant (PlantHold.FLAG).
 static func new_game(base_seed: int, balance: BalanceConfig = null) -> GameState:
 	var state := GameState.new()
 	state.random.base_seed = base_seed
@@ -139,6 +138,7 @@ static func new_game(base_seed: int, balance: BalanceConfig = null) -> GameState
 	state.staff = StartingStaff.build(state.base, rules)
 	state.committee = CommitteeState.starting(state)
 	state.recruitment.replace_list(RecruitmentRules.first_list(rules))
+	state.flags[PlantHold.FLAG] = true
 	if balance != null:
 		state.power = PowerState.starting(balance)
 		state.budget = BudgetState.starting(balance)
