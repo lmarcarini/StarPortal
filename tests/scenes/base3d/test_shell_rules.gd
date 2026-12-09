@@ -38,7 +38,7 @@ func test_one_floor_per_cell_and_halls_are_darker() -> void:
 	base.add_room(&"room_corridor", 1, Vector2i(1, 0))
 	var plan: ShellPlan = _plan(base)
 	assert_int(plan.count(BaseKit.HALL_FLOOR)).is_equal(2)
-	assert_int(plan.count(BaseKit.FLOOR)).is_equal(8 * 6 - 2)
+	assert_int(plan.count(ShellPlan.BARE_FLOOR)).is_equal(8 * 6 - 2)
 
 
 func test_undug_or_missing_level_shows_nothing() -> void:
@@ -134,7 +134,7 @@ func test_site_is_floor_with_outline_and_progress_and_no_walls() -> void:
 	assert_int(plan.count(ShellPlan.SITE_OUTLINE)).is_equal(4)
 	assert_int(plan.sites.size()).is_equal(1)
 	assert_float(plan.sites[0]["fraction"]).is_equal_approx(0.6, 0.001)
-	assert_int(plan.count(BaseKit.FLOOR)).is_equal(8 * 6)
+	assert_int(plan.count(ShellPlan.BARE_FLOOR)).is_equal(8 * 6)
 
 
 func test_full_level_stays_under_the_draw_call_budget() -> void:
@@ -148,7 +148,8 @@ func test_full_level_stays_under_the_draw_call_budget() -> void:
 	shell.setup(base, _defs, 1)
 	assert_int(shell.multimesh_count()).is_equal(BaseShell3D.PIECES.size())
 	assert_int(shell.draw_calls()).is_less(60)
-	assert_int(shell.node_of(BaseKit.FLOOR).multimesh.instance_count).is_equal(36 * 20 - 36)
+	assert_int(shell.node_of(BaseKit.FLOOR).multimesh.instance_count).is_equal(4)
+	assert_int(shell.node_of(ShellPlan.BARE_FLOOR).multimesh.instance_count).is_equal(680)
 
 
 func test_shell_rebuilds_when_the_base_changes() -> void:

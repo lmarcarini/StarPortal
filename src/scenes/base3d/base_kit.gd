@@ -32,6 +32,16 @@ const SHORT_CORNER_INNER: StringName = &"short_corner_inner"
 const SHORT_CORNER_OUTER: StringName = &"short_corner_outer"
 const DOOR_FRAME: StringName = &"door_frame"
 const DOOR: StringName = &"door"
+## The same frame, heavier and darker steel, for blast doors and bulkheads.
+const DOOR_FRAME_BLAST: StringName = &"door_frame_blast"
+## Door frames are squeezed to fit a cell edge (3 m) and the wall height (2.25 m); the blast one
+## is also thicker.
+const FRAME_SCALE: Vector3 = Vector3(0.824, 0.6, 1.0)
+const BLAST_FRAME_SCALE: Vector3 = Vector3(0.824, 0.6, 1.8)
+## Stairs piece (a 1.5 m wide ramp rising 1.5 m over 3 m, climbing along +z).
+const STAIRS: StringName = &"stairs"
+## How much lighter a room's floor tile is drawn than the kit's own colour.
+const ROOM_FLOOR_LIGHTEN: float = 1.3
 
 const _DIR: String = "res://art/3d/megakit/"
 ## Piece name -> glTF file.
@@ -46,6 +56,8 @@ const PIECES: Dictionary[StringName, String] = {
 	SHORT_CORNER_OUTER: "ShortWall_Simple1_Corner_Outer.gltf",
 	DOOR_FRAME: "Door_Frame_Square.gltf",
 	DOOR: "Door_Metal.gltf",
+	DOOR_FRAME_BLAST: "Door_Frame_Square.gltf",
+	STAIRS: "Platform_Stairs_4.gltf",
 }
 
 var _meshes: Dictionary[StringName, Mesh] = {}
@@ -57,8 +69,8 @@ func load_all() -> void:
 	if not _meshes.is_empty():
 		return
 	for piece: StringName in PIECES:
-		var mesh: Mesh = _build(_DIR + PIECES[piece])
-		_meshes[piece] = _lit(mesh, piece == HALL_FLOOR)
+		var mesh: Mesh = _build(_DIR + PIECES[piece], _extra_scale(piece))
+		_meshes[piece] = _lit(mesh, piece)
 
 
 ## The scaled, tinted Mesh of a piece name (a constant above); null for an unknown name.
@@ -111,23 +123,31 @@ static func _yaw(angle: float) -> Basis:
 	return Basis(Vector3.UP, angle)
 
 
-func _build(path: String) -> Mesh:
+static func _extra_scale(piece: StringName) -> Vector3:
+	if piece == DOOR_FRAME:
+		return FRAME_SCALE
+	if piece == DOOR_FRAME_BLAST:
+		return BLAST_FRAME_SCALE
+	return Vector3.ONE
+
+
+func _build(path: String, extra: Vector3) -> Mesh:
 	var scene: PackedScene = load(path) as PackedScene
 	if scene == null:
 		return null
 	var root: Node = scene.instantiate()
 	var out: ArrayMesh = ArrayMesh.new()
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
-		_append(out, node as MeshInstance3D, root)
+		_append(out, node as MeshInstance3D, root, extra)
 	root.free()
 	return out if out.get_surface_count() > 0 else null
 
 
-func _append(out: ArrayMesh, inst: MeshInstance3D, root: Node) -> void:
+func _append(out: ArrayMesh, inst: MeshInstance3D, root: Node, extra: Vector3) -> void:
 	if inst.mesh == null:
 		return
 	var xf: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * KIT_SCALE), Vector3.ZERO)
-	xf = xf * _relative(inst, root)
+	xf = Transform3D(Basis.from_scale(extra), Vector3.ZERO) * xf * _relative(inst, root)
 	for i: int in inst.mesh.get_surface_count():
 		var arrays: Array = inst.mesh.surface_get_arrays(i)
 		_transform_arrays(arrays, xf)
@@ -137,24 +157,36 @@ func _append(out: ArrayMesh, inst: MeshInstance3D, root: Node) -> void:
 
 
 ## The kit's metal is fully metallic, which has no diffuse light and reads black without a
-## reflection probe. Takes each surface down to a mostly matte worn metal (a lighter one for the
-## hall floor) so the scene lights can model it.
-static func _lit(mesh: Mesh, hall: bool) -> Mesh:
+## reflection probe. Takes each surface down to a mostly matte worn metal so the scene lights
+## can model it; the hall floor is a lighter worn metal, the room floor a light tile and the
+## blast frame a dark heavy steel.
+static func _lit(mesh: Mesh, piece: StringName) -> Mesh:
 	if mesh == null:
 		return null
 	for i: int in mesh.get_surface_count():
 		var source: BaseMaterial3D = mesh.surface_get_material(i) as BaseMaterial3D
 		if source == null:
 			continue
-		var copy: BaseMaterial3D = source.duplicate() as BaseMaterial3D
-		copy.metallic = minf(copy.metallic, HALL_METAL if hall else MAX_METAL)
-		if hall:
-			copy.albedo_color = Color(
-				copy.albedo_color.r * 2.8, copy.albedo_color.g * 2.8, copy.albedo_color.b * 2.8
-			)
-			copy.roughness = 0.7
-		mesh.surface_set_material(i, copy)
+		mesh.surface_set_material(i, _finish(source, piece))
 	return mesh
+
+
+static func _finish(source: BaseMaterial3D, piece: StringName) -> BaseMaterial3D:
+	var copy: BaseMaterial3D = source.duplicate() as BaseMaterial3D
+	var hall: bool = piece == HALL_FLOOR
+	copy.metallic = minf(copy.metallic, HALL_METAL if hall else MAX_METAL)
+	var gain: float = 1.0
+	if hall:
+		gain = 2.8
+		copy.roughness = 0.7
+	elif piece == FLOOR:
+		gain = ROOM_FLOOR_LIGHTEN
+	elif piece == DOOR_FRAME_BLAST:
+		gain = 0.45
+	if gain != 1.0:
+		var c: Color = copy.albedo_color
+		copy.albedo_color = Color(c.r * gain, c.g * gain, c.b * gain)
+	return copy
 
 
 static func _relative(node: Node3D, root: Node) -> Transform3D:
