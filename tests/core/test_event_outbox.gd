@@ -59,14 +59,14 @@ func test_sim_event_defaults() -> void:
 
 ## A new game starts with an empty outbox.
 func test_new_game_has_empty_outbox() -> void:
-	var state := GameState.new_game(1)
+	var state := ClassicStart.new_game(1)
 	assert_object(state.events).is_not_null()
 	assert_int(state.events.size()).is_equal(0)
 
 
 ## Waiting events are not saved, and loading gives an empty outbox.
 func test_outbox_is_transient() -> void:
-	var state := GameState.new_game(5)
+	var state := ClassicStart.new_game(5)
 	var before: Dictionary = state.to_dict()
 	state.events.post(&"gate_locked", [&"p3x"])
 	var data: Dictionary = state.to_dict()

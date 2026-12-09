@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 
 
 func _filled() -> GameState:
-	var state := GameState.new_game(7)
+	var state := ClassicStart.new_game(7)
 	state.clock.tick = 5000
 	state.factions.alignment[&"faction_kindred"] = FactionRules.Attitude.FRIENDLY
 	state.factions.contact_gained.append(&"faction_kindred")
@@ -82,7 +82,7 @@ func test_round_trip_is_identical() -> void:
 
 ## A new game has empty sections that validate.
 func test_new_game_sections_are_empty() -> void:
-	var state := GameState.new_game(1)
+	var state := ClassicStart.new_game(1)
 	assert_array(GameState.validate_dict(_json(state))).is_empty()
 	assert_object(state.conversations.active).is_null()
 	assert_bool(state.gate.has_incoming()).is_false()

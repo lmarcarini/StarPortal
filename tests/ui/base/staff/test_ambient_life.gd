@@ -38,6 +38,7 @@ func test_next_move_never_picks_a_taken_spot() -> void:
 func _run(ambient_on: bool) -> Dictionary:
 	var shell := (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	shell.new_game_seed = 21
+	ClassicStart.use_in_shell()
 	var runner: GdUnitSceneRunner = scene_runner(shell)
 	await runner.await_input_processed()
 	shell.view_switcher.show_view(ViewSwitcher.BASE)
@@ -70,6 +71,7 @@ func test_ambient_life_never_changes_the_simulation() -> void:
 func test_moves_keep_spots_unique_and_rebuild_interrupts() -> void:
 	var shell := (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	shell.new_game_seed = 22
+	ClassicStart.use_in_shell()
 	var runner: GdUnitSceneRunner = scene_runner(shell)
 	await runner.await_input_processed()
 	var base: BaseView = shell.view_switcher.get_view(ViewSwitcher.BASE) as BaseView

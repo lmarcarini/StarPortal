@@ -146,7 +146,9 @@ func test_save_without_record_is_rejected() -> void:
 
 
 func test_starting_crew_and_hires_have_records() -> void:
-	var staff: StaffState = StartingStaff.build(BaseState.new(), BalanceConfig.new())
+	var staff: StaffState = StartingStaff.build(
+		BaseState.new(), BalanceConfig.new(), ClassicStart.CREW
+	)
 	for person: PersonState in staff.people:
 		assert_array(AppearanceRules.validate(person.appearance)).is_empty()
 	for candidate: CandidateState in RecruitmentRules.first_list(BalanceConfig.new()):
@@ -176,7 +178,9 @@ func test_drawn_names_fit_the_sex() -> void:
 
 
 func test_fixed_names_have_their_sex() -> void:
-	var staff: StaffState = StartingStaff.build(BaseState.new(), BalanceConfig.new())
+	var staff: StaffState = StartingStaff.build(
+		BaseState.new(), BalanceConfig.new(), ClassicStart.CREW
+	)
 	for person: PersonState in staff.people:
 		assert_str(person.appearance["sex"]).is_equal(
 			"male" if person.name in ["Dr Tom Okafor", "Cpl Raul Mendes"] else "female"

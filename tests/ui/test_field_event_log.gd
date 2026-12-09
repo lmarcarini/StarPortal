@@ -58,7 +58,7 @@ func test_longest_pt_br_line_fits_a_log_row() -> void:
 				longest_line = text
 				longest = entry.args
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var built: Result = GameSetup.build_new(GameState.new_game(231, defs.balance), defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(231, defs.balance), defs)
 	var simulation: Simulation = built.value
 	simulation.state.operations_log.entries.append(
 		LogEntry.create(5, &"expedition", WORLD, longest)
@@ -139,7 +139,7 @@ func test_injury_line_follows_the_actual_severity() -> void:
 ## (M9-07); the wire's TEAM HOME card carries the return line.
 func test_trip_lines_name_purpose_and_leader() -> void:
 	TranslationServer.set_locale("en")
-	var state: GameState = GameState.new_game(1, BalanceConfig.new())
+	var state: GameState = ClassicStart.new_game(1, BalanceConfig.new())
 	var team: Array[String] = [NAME, "Dr Ana Reis"]
 	var survey: int = ExpeditionState.Purpose.SURVEY
 	var sent: LogEntry = LogRules.entries_for(&"team_sent", [WORLD, survey, team], state, 5)[0]

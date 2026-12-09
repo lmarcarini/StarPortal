@@ -15,7 +15,7 @@ var _player: M15Player
 
 func before_test() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var built: Result = GameSetup.build_new(GameState.new_game(SEED, defs.balance), defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(SEED, defs.balance), defs)
 	var simulation: Simulation = built.value
 	_player = M15Player.new(simulation)
 

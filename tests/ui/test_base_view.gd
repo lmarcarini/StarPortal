@@ -19,7 +19,7 @@ var _real_locale: String = ""
 func before_test() -> void:
 	_real_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	_simulation = Simulation.new(GameState.new_game(1, Registry.balance()))
+	_simulation = Simulation.new(ClassicStart.new_game(1, Registry.balance()))
 	_root = Control.new()
 	_root.size = VIEW_SIZE
 	_view = (load(VIEW_SCENE) as PackedScene).instantiate() as BaseView

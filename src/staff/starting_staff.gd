@@ -1,8 +1,9 @@
 class_name StartingStaff
 extends RefCounted
-## Builds the crew a new game starts with (docs/content/m26-staff-and-money.md section 7):
-## five people with fixed names, the analyst in the Control Room and the others Unassigned, the
-## scientists waiting for the first Research Lab and the engineers for the first Workshop
+## Builds the crew a new game starts with (docs/content/m26-staff-and-money.md section 7, then
+## docs/content/location-record.md section 1): nobody, since M14-01. CREW holds the entries
+## (fixed names, the analyst in the Control Room) and stays for the roster code; the scientists
+## wait for the first Research Lab and the engineers for the first Workshop
 ## (StaffChanges.auto_assign()). Each appearance record is seeded from the fixed name
 ## (M8-01). Pure: depends only on the base and the BalanceConfig.
 ## Bible: docs/content/m26-staff-and-money.md section 7
@@ -21,24 +22,18 @@ const MEDIC: StringName = &"role_medic"
 const AUTO_ASSIGN_DEFS: Array[StringName] = [&"room_research_lab", &"room_workshop"]
 ## Def id of the room the analyst starts in.
 const CONTROL_ROOM_DEF: StringName = &"room_control"
-## The crew, as [name, role id, skill, starts in the Control Room, sex]. The names are fixed by the
-## design (section 7), so every new game opens the same way.
-const CREW: Array = [
-	["Dr Ana Ferreira", SCIENTIST, 3, false, "female"],
-	["Dr Tom Okafor", SCIENTIST, 3, false, "male"],
-	["Sgt Lena Brandt", ENGINEER, 3, false, "female"],
-	["Cpl Raul Mendes", ENGINEER, 2, false, "male"],
-	["Mira Kovacs", ANALYST, 3, true, "female"],
-]
+## The crew, as [name, role id, skill, starts in the Control Room, sex]. Empty since M14-01:
+## nobody is hired at the start (the player recruits from the candidate list).
+const CREW: Array = []
 
 
 ## Returns the starting StaffState for [param base] under [param balance]: CREW on base from
 ## tick 0, salaries from StaffRules.salary_for_skill(), the analyst in [param base]'s Control
 ## Room (Unassigned when it has none) and AUTO_ASSIGN_DEFS pending.
-static func build(base: BaseState, balance: BalanceConfig) -> StaffState:
+static func build(base: BaseState, balance: BalanceConfig, crew: Array = CREW) -> StaffState:
 	var staff := StaffState.new()
 	var control_id: StringName = _control_room_id(base)
-	for entry: Array in CREW:
+	for entry: Array in crew:
 		var person := PersonState.new()
 		person.name = entry[0]
 		person.role = entry[1]

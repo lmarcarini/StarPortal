@@ -30,7 +30,7 @@ func test_defs_from_the_registry() -> void:
 ## build() sets the transient references and ticks PowerSystem, then GateSystem.
 func test_build_from_real_content_runs_both_systems() -> void:
 	var defs: GameDefs = _defs()
-	var state: GameState = GameState.new_game(SEED, defs.balance)
+	var state: GameState = ClassicStart.new_game(SEED, defs.balance)
 	PowerFixture.add_bank(state, 25)
 	var result: Result = GameSetup.build(state, defs)
 	assert_bool(result.is_ok).is_true()
@@ -71,7 +71,7 @@ func test_build_from_real_content_runs_both_systems() -> void:
 ## is found at the same address.
 func test_round_trip_rebuilds_the_same_galaxy() -> void:
 	var defs: GameDefs = _defs()
-	var original: GameState = GameState.new_game(SEED, defs.balance)
+	var original: GameState = ClassicStart.new_game(SEED, defs.balance)
 	GameSetup.build(original, defs)
 	var data: Dictionary = JSON.parse_string(JSON.stringify(original.to_dict()))
 	var loaded: GameState = GameState.from_dict(data)
@@ -91,7 +91,7 @@ func test_round_trip_rebuilds_the_same_galaxy() -> void:
 ## The transient balance and galaxy never reach to_dict() or its JSON.
 func test_transient_references_are_never_saved() -> void:
 	var defs: GameDefs = _defs()
-	var state: GameState = GameState.new_game(SEED, defs.balance)
+	var state: GameState = ClassicStart.new_game(SEED, defs.balance)
 	GameSetup.build(state, defs)
 	var data: Dictionary = state.to_dict()
 	(
@@ -134,7 +134,7 @@ func test_transient_references_are_never_saved() -> void:
 ## A save from another generator version fails and leaves the state untouched.
 func test_generator_version_mismatch_fails() -> void:
 	var defs: GameDefs = _defs()
-	var state: GameState = GameState.new_game(SEED, defs.balance)
+	var state: GameState = ClassicStart.new_game(SEED, defs.balance)
 	state.worlds.generator_version = WorldGenerator.GENERATOR_VERSION + 1
 	var result: Result = GameSetup.build(state, defs)
 	assert_str(String(result.error_code)).is_equal("galaxy_version_mismatch")
@@ -144,7 +144,7 @@ func test_generator_version_mismatch_fails() -> void:
 
 ## Missing content fails with &"missing_content".
 func test_missing_content_fails() -> void:
-	var state: GameState = GameState.new_game(SEED)
+	var state: GameState = ClassicStart.new_game(SEED)
 	assert_str(String(GameSetup.build(state, null).error_code)).is_equal("missing_content")
 	var no_home: GameDefs = _defs()
 	no_home.authored_worlds = []
@@ -162,6 +162,6 @@ func test_build_from_hand_made_defs() -> void:
 	defs.anchors = AnchorFieldDef.new()
 	defs.anchors.positions_ly = GalaxyFixture.anchors()
 	defs.authored_worlds = GalaxyFixture.authored(defs.anchors.positions_ly)
-	var state: GameState = GameState.new_game(SEED, defs.balance)
+	var state: GameState = ClassicStart.new_game(SEED, defs.balance)
 	assert_bool(GameSetup.build(state, defs).is_ok).is_true()
 	assert_str(String(state.galaxy.home().id)).is_equal(String(GalaxyFixture.HOME_ID))

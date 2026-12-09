@@ -145,7 +145,7 @@ func test_log_lines() -> void:
 ## in (1,040 ticks).
 func test_opening_bank_then_lab_locks_about_17_3_hours_in() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var built: Result = GameSetup.build_new(GameState.new_game(1, defs.balance), defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(1, defs.balance), defs)
 	var simulation: Simulation = built.value
 	var state: GameState = simulation.state
 	assert_bool(_apply(state, PowerFixture.build_first_bank(state))).is_true()

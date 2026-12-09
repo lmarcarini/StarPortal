@@ -34,7 +34,7 @@ func _on_game_loaded(slot: StringName) -> void:
 ## Saves a state at [param tick] to [param slot], then rewrites the file with the header
 ## "tick" set to [param header_tick] and the clock "tick" to [param clock_tick].
 func _save_with_ticks(slot: StringName, header_tick: Variant, clock_tick: Variant) -> void:
-	var state := GameState.new_game(1)
+	var state := ClassicStart.new_game(1)
 	state.clock.tick = 10
 	assert_bool(_service.save_game(state, slot).is_ok).is_true()
 	var path := _service.slot_path(slot)

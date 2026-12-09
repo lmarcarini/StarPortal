@@ -38,7 +38,7 @@ func before_test() -> void:
 	_clock.set_process(false)
 	add_child(_clock)
 	var systems: Array[SimSystem] = [AutoPauseSystem.new(2)]
-	_simulation = Simulation.new(GameState.new_game(1), systems)
+	_simulation = Simulation.new(ClassicStart.new_game(1), systems)
 	_simulation.event_posted.connect(_on_event_posted)
 	EventBus.paused_changed.connect(_on_paused_changed)
 

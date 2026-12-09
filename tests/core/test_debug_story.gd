@@ -6,7 +6,7 @@ var _state: GameState
 
 
 func before_test() -> void:
-	_state = GameState.new_game(3)
+	_state = ClassicStart.new_game(3)
 	GameSetup.build_new(_state, GameDefs.from_registry(Registry))
 	_state.events.drain()
 

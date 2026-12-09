@@ -64,7 +64,7 @@ func test_state_round_trip_and_validation() -> void:
 
 ## GameState saves the log and rejects an entry later than the clock.
 func test_game_state_saves_the_log() -> void:
-	var state := GameState.new_game(1)
+	var state := ClassicStart.new_game(1)
 	state.clock.tick = 10
 	state.operations_log.add(_entry(10))
 	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))

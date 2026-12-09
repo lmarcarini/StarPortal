@@ -23,7 +23,7 @@ func before_test() -> void:
 	SaveService.saves_dir = "user://test_m48_flow_%d" % Time.get_ticks_usec()
 	TranslationServer.set_locale("en")
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	_state = GameState.new_game(7, defs.balance)
+	_state = ClassicStart.new_game(7, defs.balance)
 	_simulation = GameSetup.build_new(_state, defs).value
 	_state.clock.mode = ClockState.Mode.RUNNING
 	_state.clock.speed_index = CRUISE

@@ -12,7 +12,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_state = GameState.new_game(7, Registry.balance())
+	_state = ClassicStart.new_game(7, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"
@@ -77,7 +77,7 @@ func test_daily_roll_respects_cooldown_and_is_deterministic() -> void:
 	_state.factions.alignment[OSSAR] = FactionRules.Attitude.HOSTILE
 	var first: Array[int] = _roll_days(_state, 120)
 	assert_array(first).is_not_empty()
-	var again := GameState.new_game(7, Registry.balance())
+	var again := ClassicStart.new_game(7, Registry.balance())
 	GameSetup.build_new(again, GameDefs.from_registry(Registry))
 	again.unit_defs = _state.unit_defs
 	again.incursion_defs = _state.incursion_defs

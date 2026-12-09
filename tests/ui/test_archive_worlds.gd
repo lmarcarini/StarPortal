@@ -24,7 +24,7 @@ var _real_locale: String = ""
 
 func before() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	var built: Result = GameSetup.build_new(GameState.new_game(20261107, defs.balance), defs)
+	var built: Result = GameSetup.build_new(ClassicStart.new_game(20261107, defs.balance), defs)
 	var simulation: Simulation = built.value
 	_player = M15Player.new(simulation)
 	_player.step()

@@ -31,7 +31,7 @@ func test_round_trip() -> void:
 
 ## The whole GameState round trip keeps the base and validates.
 func test_game_state_round_trip() -> void:
-	var state := GameState.new_game(7)
+	var state := ClassicStart.new_game(7)
 	state.base.add_room(&"room_research_lab", 1, Vector2i(1, 1))
 	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
 	assert_array(GameState.validate_dict(data)).is_empty()

@@ -123,9 +123,12 @@ static func _shed(state: GameState) -> int:
 
 
 ## Switches stopped, standing plants back on, oldest first, while supply is below the
-## always-on rooms' draw. Returns true when it switched any.
+## always-on rooms' draw, unless the player has never started a plant (M14-01: the fresh base's
+## plant waits for the player). Returns true when it switched any.
 static func _restart_plants(state: GameState) -> bool:
 	var changed: bool = false
+	if state.flags.get(PlantHold.FLAG, false):
+		return changed
 	for room: RoomState in state.base.rooms:
 		if PowerRules.supply_mw(state) >= _always_on_mw(state):
 			return changed

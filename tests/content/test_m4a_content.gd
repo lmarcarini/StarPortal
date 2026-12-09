@@ -12,7 +12,7 @@ func before() -> void:
 
 
 func _new_game() -> GameState:
-	var state := GameState.new_game(5, _defs.balance)
+	var state := ClassicStart.new_game(5, _defs.balance)
 	GameSetup.build_new(state, _defs)
 	return state
 

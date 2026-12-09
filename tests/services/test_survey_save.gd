@@ -57,7 +57,7 @@ func test_old_log_lines_read_military_as_survey() -> void:
 
 
 func test_a_saved_game_round_trips_from_v38() -> void:
-	var game: GameState = GameState.new_game(7)
+	var game: GameState = ClassicStart.new_game(7)
 	var data: Dictionary = {"format_version": 38, "state": game.to_dict()}
 	var migrated: Result = SaveMigrator.migrate(data)
 	assert_bool(migrated.is_ok).is_true()

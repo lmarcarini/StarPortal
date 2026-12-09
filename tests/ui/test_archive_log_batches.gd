@@ -13,7 +13,7 @@ var _simulation: Simulation = null
 
 func before_test() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	_simulation = GameSetup.build_new(GameState.new_game(7, defs.balance), defs).value
+	_simulation = GameSetup.build_new(ClassicStart.new_game(7, defs.balance), defs).value
 	var entries: LogState = _simulation.state.operations_log
 	for index: int in LogState.CAP:
 		var kind: StringName = &"power" if index == 5 else &"document"

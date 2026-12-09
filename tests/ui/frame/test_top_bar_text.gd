@@ -10,7 +10,7 @@ func before_test() -> void:
 	_real_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
 	var built: Result = GameSetup.build_new(
-		GameState.new_game(11, Registry.balance()), GameDefs.from_registry(Registry)
+		ClassicStart.new_game(11, Registry.balance()), GameDefs.from_registry(Registry)
 	)
 	var simulation: Simulation = built.value
 	_state = simulation.state

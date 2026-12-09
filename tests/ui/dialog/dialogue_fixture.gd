@@ -13,7 +13,7 @@ var screen := DialogueScreen.new()
 func _init(parent: Node) -> void:
 	TranslationServer.set_locale("en")
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	state = GameState.new_game(5, defs.balance)
+	state = ClassicStart.new_game(5, defs.balance)
 	simulation = GameSetup.build_new(state, defs).value
 	state.gate.mode = GateState.RingMode.LOCKED
 	state.clock.mode = ClockState.Mode.RUNNING

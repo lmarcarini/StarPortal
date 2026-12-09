@@ -14,6 +14,7 @@ func before_test() -> void:
 	Station3D.skip_lightmaps = true
 	_shell = (load("res://src/scenes/shell/shell.tscn") as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = 4
+	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 

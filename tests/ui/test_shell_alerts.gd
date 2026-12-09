@@ -16,6 +16,7 @@ func before_test() -> void:
 	TranslationServer.set_locale("en")
 	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
 	_shell.new_game_seed = 12345
+	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 

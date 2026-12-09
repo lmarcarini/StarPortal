@@ -13,7 +13,7 @@ var _locale: String = ""
 func before_test() -> void:
 	_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	_state = GameState.new_game(4, Registry.balance())
+	_state = ClassicStart.new_game(4, Registry.balance())
 	GameSetup.build_new(_state, GameDefs.from_registry(Registry))
 	SimClock.start(Simulation.new(_state))
 	SimClock.set_speed_index(3)

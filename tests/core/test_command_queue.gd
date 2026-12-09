@@ -43,7 +43,7 @@ func _make_queue() -> CommandQueue:
 
 
 func _make_running_state() -> GameState:
-	var state := GameState.new_game(SEED)
+	var state := ClassicStart.new_game(SEED)
 	state.clock.is_paused = false
 	return state
 
@@ -71,7 +71,7 @@ func test_submit_invalid_command_is_rejected_and_not_queued() -> void:
 ## An invalid command submitted while paused is not applied either.
 func test_submit_invalid_command_while_paused_is_not_applied() -> void:
 	var queue := _make_queue()
-	var state := GameState.new_game(SEED)
+	var state := ClassicStart.new_game(SEED)
 	var result := queue.submit(SetFlagCommand.create(&"bad", 1.5), state)
 	assert_that(result.error_code).is_equal(&"invalid_value")
 	assert_bool(state.flags.has(&"bad")).is_false()
@@ -82,7 +82,7 @@ func test_submit_invalid_command_while_paused_is_not_applied() -> void:
 ## A null command fails with &"no_command" and is reported.
 func test_submit_null_command_is_rejected() -> void:
 	var queue := _make_queue()
-	var result := queue.submit(null, GameState.new_game(SEED))
+	var result := queue.submit(null, ClassicStart.new_game(SEED))
 	assert_bool(result.is_ok).is_false()
 	assert_that(result.error_code).is_equal(&"no_command")
 	assert_int(queue.pending_count()).is_equal(0)
@@ -92,7 +92,7 @@ func test_submit_null_command_is_rejected() -> void:
 ## While paused, a valid command applies at once and is logged with the current tick.
 func test_submit_while_paused_applies_immediately_and_logs() -> void:
 	var queue := _make_queue()
-	var state := GameState.new_game(SEED)
+	var state := ClassicStart.new_game(SEED)
 	state.clock.tick = 77
 	var result := queue.submit(SetFlagCommand.create(&"met_kessler", true), state)
 	assert_bool(result.is_ok).is_true()
@@ -211,7 +211,7 @@ func test_simulation_logs_apply_tick_and_forwards_flush_rejection() -> void:
 ## get_log() returns a copy; changing it does not change the queue's log.
 func test_get_log_returns_a_copy() -> void:
 	var queue := _make_queue()
-	queue.submit(SetFlagCommand.create(&"a", 1), GameState.new_game(SEED))
+	queue.submit(SetFlagCommand.create(&"a", 1), ClassicStart.new_game(SEED))
 	var entries := queue.get_log()
 	entries[0]["tick"] = 999
 	entries.clear()
@@ -222,7 +222,7 @@ func test_get_log_returns_a_copy() -> void:
 ## clear_log() empties the log but keeps pending commands.
 func test_clear_log_keeps_pending_commands() -> void:
 	var queue := _make_queue()
-	var state := GameState.new_game(SEED)
+	var state := ClassicStart.new_game(SEED)
 	queue.submit(SetFlagCommand.create(&"a", 1), state)
 	state.clock.is_paused = false
 	queue.submit(SetFlagCommand.create(&"b", 2), state)
@@ -237,7 +237,7 @@ func test_clear_log_keeps_pending_commands() -> void:
 ## A scripted session's log, round-tripped through JSON and replayed on a fresh state with
 ## the same seed, reproduces the final state exactly.
 func test_replaying_the_log_reproduces_the_session() -> void:
-	var simulation := Simulation.new(GameState.new_game(SEED))
+	var simulation := Simulation.new(ClassicStart.new_game(SEED))
 	simulation.submit(SetFlagCommand.create(&"intro_seen", true))
 	simulation.submit(SetFlagCommand.create(&"", true))
 	simulation.state.clock.is_paused = false
@@ -262,7 +262,7 @@ func test_replaying_the_log_reproduces_the_session() -> void:
 ## Replays [param entries] on a fresh paused game with the session seed, advancing ticks to
 ## each entry's tick, then to [param end_tick].
 func _replay(entries: Array, end_tick: int) -> GameState:
-	var simulation := Simulation.new(GameState.new_game(SEED))
+	var simulation := Simulation.new(ClassicStart.new_game(SEED))
 	for entry: Dictionary in entries:
 		var tick: float = entry["tick"]
 		var data: Dictionary = entry["command"]
@@ -285,21 +285,21 @@ func _advance_to(simulation: Simulation, tick: int) -> void:
 
 ## SetFlagCommand accepts bool, int and String values.
 func test_set_flag_validate_accepts_bool_int_and_string() -> void:
-	var state := GameState.new_game(SEED)
+	var state := ClassicStart.new_game(SEED)
 	for value: Variant in [true, false, 0, -3, "", "P3X-118"]:
 		assert_bool(SetFlagCommand.create(&"flag", value).validate(state).is_ok).is_true()
 
 
 ## SetFlagCommand rejects an empty key.
 func test_set_flag_validate_rejects_empty_key() -> void:
-	var result := SetFlagCommand.create(&"", true).validate(GameState.new_game(SEED))
+	var result := SetFlagCommand.create(&"", true).validate(ClassicStart.new_game(SEED))
 	assert_bool(result.is_ok).is_false()
 	assert_that(result.error_code).is_equal(&"empty_key")
 
 
 ## SetFlagCommand rejects values that are not bool, int or String.
 func test_set_flag_validate_rejects_other_value_types() -> void:
-	var state := GameState.new_game(SEED)
+	var state := ClassicStart.new_game(SEED)
 	for value: Variant in [null, 1.5, 2.0, &"name", [1], {"a": 1}, Vector2.ZERO]:
 		var result := SetFlagCommand.create(&"flag", value).validate(state)
 		assert_bool(result.is_ok).override_failure_message(str(value)).is_false()
@@ -308,6 +308,6 @@ func test_set_flag_validate_rejects_other_value_types() -> void:
 
 ## SetFlagCommand.apply() sets the flag.
 func test_set_flag_apply_sets_the_flag() -> void:
-	var state := GameState.new_game(SEED)
+	var state := ClassicStart.new_game(SEED)
 	SetFlagCommand.create(&"chapter", 3).apply(state)
 	assert_that(state.flags[&"chapter"]).is_equal(3)

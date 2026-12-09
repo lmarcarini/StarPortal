@@ -14,7 +14,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	_state = GameState.new_game(7, defs.balance)
+	_state = ClassicStart.new_game(7, defs.balance)
 	_simulation = GameSetup.build_new(_state, defs).value
 	_state.clock.mode = ClockState.Mode.RUNNING
 

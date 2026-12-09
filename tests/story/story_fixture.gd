@@ -6,7 +6,7 @@ extends RefCounted
 ## A new game built from data/ without its factions, conversations and requests (each test
 ## adds its own), with request &"request_test" (offer 3 days) registered.
 static func state() -> GameState:
-	var state := GameState.new_game(11)
+	var state := ClassicStart.new_game(11)
 	GameSetup.build(state, GameDefs.from_registry(Registry))
 	state.conversation_defs.clear()
 	state.request_defs.clear()

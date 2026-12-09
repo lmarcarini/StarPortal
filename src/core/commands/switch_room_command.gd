@@ -79,6 +79,8 @@ func _power_check(state: GameState, def: RoomDef) -> CommandResult:
 ## Sets the room's switch.
 func apply(state: GameState) -> void:
 	state.base.find_room(room_id).powered_on = on
+	if on:
+		state.flags.erase(PlantHold.FLAG)
 	if not on and state.room_defs[state.base.find_room(room_id).def_id].power_output_mw > 0.0:
 		PowerSystem.settle(state, room_id)
 	state.events.post(&"power_allocation_changed", [])

@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 
 ## A new game may build the bank, the lab and corridors; no dig; one bank; no override.
 func test_new_game_unlocks() -> void:
-	var state := GameState.new_game(3, BalanceConfig.new())
+	var state := ClassicStart.new_game(3, BalanceConfig.new())
 	(
 		assert_array(state.unlocks.rooms)
 		. is_equal(
@@ -26,7 +26,7 @@ func test_new_game_unlocks() -> void:
 
 ## Every field survives a JSON round trip of the whole game, which validates.
 func test_round_trip_in_game_state() -> void:
-	var state := GameState.new_game(3, BalanceConfig.new())
+	var state := ClassicStart.new_game(3, BalanceConfig.new())
 	for project_id: StringName in UnlockFixture.projects():
 		UnlockFixture.apply_project(state.unlocks, project_id)
 	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
@@ -40,7 +40,7 @@ func test_round_trip_in_game_state() -> void:
 
 ## A save without "unlocks" is invalid.
 func test_game_state_needs_unlocks() -> void:
-	var data: Dictionary = GameState.new_game(3).to_dict()
+	var data: Dictionary = ClassicStart.new_game(3).to_dict()
 	data.erase("unlocks")
 	assert_array(GameState.validate_dict(data)).contains(["missing 'unlocks'"])
 

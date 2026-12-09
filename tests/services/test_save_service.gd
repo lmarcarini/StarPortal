@@ -50,7 +50,7 @@ func _remove_dir(path: String) -> void:
 
 
 func _state_at_tick(tick: int) -> GameState:
-	var state := GameState.new_game(ABOVE_2_POW_53)
+	var state := ClassicStart.new_game(ABOVE_2_POW_53)
 	state.clock.tick = tick
 	return state
 

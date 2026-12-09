@@ -6,7 +6,7 @@ var _state: GameState = null
 
 
 func before_test() -> void:
-	_state = GameState.new_game(3, Registry.balance())
+	_state = ClassicStart.new_game(3, Registry.balance())
 	GameSetup.build_new(_state, GameDefs.from_registry(Registry))
 	_state.clock.speed_index = 4
 

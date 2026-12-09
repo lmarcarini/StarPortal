@@ -18,11 +18,15 @@ const GROWN_QUARTERS: Vector2i = Vector2i(12, 13)
 ## A new game with the real balance, the starting base, every real RoomDef and ResearchDef.
 static func state() -> GameState:
 	var balance: BalanceConfig = load("res://data/balance/balance_config.tres")
-	var game := GameState.new_game(1, balance)
+	var game := ClassicStart.new_game(1, balance)
 	game.balance = balance
 	for file: String in DirAccess.get_files_at(ROOM_DIR):
 		if file.ends_with(".tres"):
 			var def: RoomDef = load(ROOM_DIR + file)
+			if def.id == &"room_control":
+				# The classic start's Control Room housed six (the fresh one has no beds).
+				def = def.duplicate() as RoomDef
+				def.beds = 6
 			game.room_defs[def.id] = def
 	game.research_defs = UnlockFixture.research()
 	return game
