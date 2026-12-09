@@ -101,7 +101,3 @@ func test_lift_and_stairs_get_arrows_for_the_levels_they_join() -> void:
 	for arrow: BaseMarkers3D.Arrow in BaseMarkers3D.arrows(base, 3, defs):
 		up = arrow.up
 	assert_bool(up).is_true()
-
-
-func test_setting_defaults_off() -> void:
-	assert_bool(SettingsDefaults.VALUES[&"display"][&"base_3d"]).is_false()

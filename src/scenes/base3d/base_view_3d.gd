@@ -16,12 +16,15 @@ const EDGE_PX: float = 14.0
 ## Pan speed, view heights per second, and zoom speed of the triggers, ranges per second.
 const PAN_SPEED: float = 0.7
 const TRIGGER_ZOOM_SPEED: float = 0.9
-## Zoom a freshly shown level starts at (0 whole level, 1 about four rooms).
+## Zoom a freshly shown level starts at (0 whole level, 1 about two rooms).
 const START_ZOOM: float = 0.3
 const _DEAD: float = 0.2
 
 ## Returns true while turning must be left alone (a room is being placed); empty: never.
 var turn_blocked: Callable = Callable()
+
+var _artefacts: ArtefactsState = null
+var _artefact_rooms: Array[int] = []
 
 @onready var shell: BaseShell3D = %Shell
 @onready var camera: BaseCamera = %Camera
@@ -45,6 +48,7 @@ func _process(delta: float) -> void:
 		return
 	var simulation: Simulation = SimClock.simulation
 	if simulation != null:
+		_sync_artefacts(simulation.state.artefacts)
 		people.step(simulation.state, delta, SimClock.tick_fraction())
 	var pan: Vector2 = pan_input()
 	if pan != Vector2.ZERO:
@@ -74,6 +78,8 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	camera.zoom_by(START_ZOOM)
 	shell.setup(base, defs, level)
 	dressing.setup(base, defs, level)
+	if SimClock.simulation != null:
+		_sync_artefacts(SimClock.simulation.state.artefacts)
 	shell.set_quarter(0)
 	markers.setup(base, defs, level)
 	people.show_level(level)
@@ -157,3 +163,16 @@ func _aspect() -> float:
 func _on_resized() -> void:
 	if camera != null:
 		camera.set_aspect(_aspect())
+
+
+# Gives the dressing the artefacts (crates on the vault shelves) when they are another
+# object or when one arrived, left or moved to another room.
+func _sync_artefacts(artefacts: ArtefactsState) -> void:
+	var rooms: Array[int] = []
+	for record: ArtefactRecord in artefacts.items:
+		rooms.append(record.room_uid)
+	if artefacts == _artefacts and rooms == _artefact_rooms:
+		return
+	_artefacts = artefacts
+	_artefact_rooms = rooms
+	dressing.set_artefacts(artefacts)

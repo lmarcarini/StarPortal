@@ -50,6 +50,7 @@ func _draw() -> void:
 		if def != null and room.def_id != StartingBase.CORRIDOR_DEF:
 			_draw_room(state, room, def)
 	_draw_squads(state)
+	_draw_intruders(state)
 
 
 ## The screen position of [param cells]' centre at height [param height] metres.
@@ -163,3 +164,27 @@ func _draw_squads(state: GameState) -> void:
 		var cell := Rect2i(Vector2i(squad.pos.x, squad.pos.y), Vector2i.ONE)
 		var number: int = SquadRules.number_of(state, squad.post_room)
 		SecurityMarks.tag(self, screen_of(cell, 2.9), number, squad == picked)
+
+
+# Intruder groups SightRules can see: a red diamond with the count over their cell; where a
+# group was last seen, a hollow diamond that fades.
+func _draw_intruders(state: GameState) -> void:
+	var font: Font = UiThemeBuilder.data_font()
+	for group: IntruderGroup in state.incursion.groups:
+		var cell: Vector3i = group.pos()
+		if cell.z != _plan.level or group.standing().is_empty():
+			continue
+		if SightRules.visible(state, group):
+			SecurityMarks.diamond(self, _intruder_at(cell), group.standing().size(), font, true)
+	for index: int in _plan.security_layer.last_seen:
+		var sighting: Array = _plan.security_layer.last_seen[index]
+		var seen: Vector3i = sighting[0]
+		var seen_tick: int = sighting[1]
+		var since: int = state.clock.tick - seen_tick
+		if seen.z == _plan.level and since > 0 and since < SightRules.FADE_TICKS:
+			var alpha: float = 1.0 - float(since) / float(SightRules.FADE_TICKS)
+			SecurityMarks.faded(self, _intruder_at(seen), alpha)
+
+
+func _intruder_at(cell: Vector3i) -> Vector2:
+	return screen_of(Rect2i(Vector2i(cell.x, cell.y), Vector2i.ONE), 2.2)

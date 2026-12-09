@@ -74,7 +74,6 @@ func _on_drag_started(person_id: StringName) -> void:
 	var simulation: Simulation = SimClock.simulation
 	if simulation != null:
 		_plan.staff_layer.assign.start(simulation.state, person_id)
-		_plan.queue_redraw()
 
 
 func _on_tray_drop(person_id: StringName) -> void:

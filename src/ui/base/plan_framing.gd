@@ -41,4 +41,3 @@ static func _centre(plan: BasePlan, centre: Vector2) -> void:
 	plan.view.offset = (
 		((plan.view.offset - origin) / BasePlan.CELL_PX).round() * BasePlan.CELL_PX + origin
 	)
-	plan.queue_redraw()

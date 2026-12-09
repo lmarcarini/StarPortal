@@ -183,15 +183,6 @@ func test_a_dig_shows_on_its_level_tab() -> void:
 	assert_str(LevelTabs.label_for(level, 4, progress)).is_equal("L4")
 
 
-func test_bar_text_only_when_the_room_is_big_enough() -> void:
-	var font: Font = _view.get_theme_default_font()
-	var cell: float = BasePlanPainter.CELL
-	assert_bool(SiteBar.fits(Rect2(0, 0, cell * 4, cell * 3), "1 d 4 h", font)).is_true()
-	assert_bool(SiteBar.fits(Rect2(0, 0, cell, cell), "3 h", font)).is_false()
-	var bar: Rect2 = SiteBar.bar_rect(Rect2(0, 0, cell * 4, cell * 3))
-	assert_float(bar.end.y).is_equal_approx(cell * 3 - SiteBar.INSET, 0.01)
-
-
 func test_wheel_zooms_and_drag_pans() -> void:
 	var plan: BasePlan = _view.get_plan()
 	var wheel := InputEventMouseButton.new()

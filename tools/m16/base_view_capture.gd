@@ -17,7 +17,6 @@ func _ready() -> void:
 	var loaded: Result = SaveService.load_file(SCENARIO, GameDefs.from_registry(Registry))
 	var state: GameState = loaded.value
 	GameStart.start_scenario(&"reference", state)
-	Settings.set_value(&"display", &"base_3d", true)
 	_shell = (load("res://src/scenes/shell/shell.tscn") as PackedScene).instantiate()
 	add_child(_shell)
 
@@ -40,5 +39,4 @@ func _shoot() -> void:
 	await get_tree().process_frame
 	var img: Image = get_viewport().get_texture().get_image()
 	img.save_png(OS.get_environment("BASE_VIEW_OUT"))
-	Settings.set_value(&"display", &"base_3d", false)
 	get_tree().quit()

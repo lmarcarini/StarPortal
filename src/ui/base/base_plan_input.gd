@@ -22,7 +22,6 @@ static func handle(plan: BasePlan, event: InputEvent) -> bool:
 		return _mouse_button(plan, event as InputEventMouseButton)
 	if event is InputEventMouseMotion and plan.is_dragging():
 		plan.view.pan((event as InputEventMouseMotion).relative)
-		plan.queue_redraw()
 		return true
 	if event is InputEventMouseMotion and not plan.security_layer.preview_squad.is_empty():
 		plan.cursor = plan.cell_at((event as InputEventMouseMotion).position)
@@ -54,10 +53,8 @@ static func apply_sticks(plan: BasePlan, delta: float) -> void:
 	var zoom: float = -Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y)
 	if pan.length() > _DEADZONE:
 		plan.view.pan(-pan * _PAN_SPEED * delta)
-		plan.queue_redraw()
 	if absf(zoom) > _DEADZONE:
 		plan.view.zoom_centred(pow(_ZOOM_SPEED, zoom * delta * 4.0))
-		plan.queue_redraw()
 
 
 static func _mouse_button(plan: BasePlan, event: InputEventMouseButton) -> bool:
@@ -66,7 +63,6 @@ static func _mouse_button(plan: BasePlan, event: InputEventMouseButton) -> bool:
 			if event.pressed:
 				var up: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
 				plan.view.zoom_by(ZoomPan.STEP if up else 1.0 / ZoomPan.STEP, event.position)
-				plan.queue_redraw()
 			return true
 		MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
 			plan.set_dragging(event.pressed)
