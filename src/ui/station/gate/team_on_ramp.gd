@@ -10,7 +10,9 @@ extends Node3D
 ## the few people at posts, never the whole roster. The leader walks first, out and home, under
 ## a chevron in the purpose colour (RampLeaderMark, M9-07). Lives in gate_hall.tscn; finds the
 ## mission sheet through the view above the hall's Station3D.
-## Bible: docs/content/interface-reference.md section 7; docs/content/portraits.md
+## M16-07: the ramp team is the planned team's members in the Gate Room (RampMuster); the others
+## are drawn when they arrive: in at the blast door, then to their slot. Posts: people there.
+## Bible: docs/content/interface-reference.md section 7; portraits.md; base-3d.md section 8
 
 ## Walking speed, metres per second; the injured walk at INJURED_SHARE of it.
 const SPEED: float = 1.3
@@ -46,6 +48,7 @@ class Walk:
 var _sprites: Dictionary[StringName, StaffSprite3D] = {}
 var _walks: Dictionary[StringName, Walk] = {}
 var _ramp: Array[StringName] = []
+var _slots: Dictionary[StringName, int] = {}
 var _posts: Dictionary[StringName, StringName] = {}
 ## Members of the last team sent or back who have no sprite (no appearance record): the
 ## floor keeps mannequins for them.
@@ -115,9 +118,10 @@ func posts() -> Dictionary[StringName, StringName]:
 	return _posts
 
 
-## Stands [param ids] on the ramp (empty clears it); people already walking are left alone.
-## Without the mission sheet open the ramp clears after GRACE seconds (GO without team_sent).
-func show_ramp_team(ids: Array[StringName]) -> void:
+## Stands [param ids] on the ramp (empty clears it); people already walking are left alone. With
+## [param enter] those who were not on it walk in from the blast door to their slot, else they
+## stand there at once. Without the mission sheet open the ramp clears after GRACE seconds.
+func show_ramp_team(ids: Array[StringName], enter: bool = false) -> void:
 	if ids == _ramp:
 		return
 	var old: Array[StringName] = _ramp
@@ -125,15 +129,38 @@ func show_ramp_team(ids: Array[StringName]) -> void:
 	_grace = GRACE
 	for id: StringName in old:
 		if not id in _ramp:
+			_slots.erase(id)
 			_hide(id)
-	for i: int in _ramp.size():
-		var sprite: StaffSprite3D = _sprite_for(_ramp[i])
-		if sprite == null:
+	for id: StringName in _ramp:
+		var sprite: StaffSprite3D = _sprite_for(id)
+		if sprite == null or _walks.has(id):
 			continue
-		_release_post(_ramp[i])
-		sprite.position = slot(i)
-		sprite.set_pose("idle", "back")
-		sprite.set_wanted(true)
+		_release_post(id)
+		if enter and not id in old:
+			_enter(id, _slot_of(id))
+		elif not id in old:
+			sprite.position = slot(_slot_of(id))
+			sprite.set_pose("idle", "back")
+			sprite.set_wanted(true)
+
+
+# Walks [param id] in from the blast door, up the ramp foot, to ramp slot [param index].
+func _enter(id: StringName, index: int) -> void:
+	var door: Vector3 = _marker_at(&"door_left", Vector3(-13.6, 0, 1.3))
+	var foot: Vector3 = _ramp_path()[1]
+	_start(id, PackedVector3Array([door, foot, slot(index)]), _walks.size())
+
+
+# The ramp slot of [param id]: the one it had, else the lowest free (the last when all are taken).
+func _slot_of(id: StringName) -> int:
+	if _slots.has(id):
+		return _slots[id]
+	for index: int in SLOTS:
+		if not index in _slots.values():
+			_slots[id] = index
+			return index
+	_slots[id] = SLOTS - 1
+	return SLOTS - 1
 
 
 ## Sends [param ids] up the ramp into the horizon (from their slots, else the ramp foot);
@@ -151,6 +178,7 @@ func send(ids: Array[StringName]) -> int:
 		var top: Vector3 = ramp[0] + Vector3(from.x, 0.0, 0.0)
 		_start(ids[i], PackedVector3Array([from, top, top + Vector3(0, 0, -HORIZON_DEPTH)]), i)
 	_ramp.clear()
+	_slots.clear()
 	return shown
 
 
@@ -236,15 +264,19 @@ func _process(delta: float) -> void:
 
 
 func _follow_sheet(delta: float) -> void:
-	var draft: Object = _sheet.call(&"get_draft") if _sheet != null else null
-	if _sheet != null and _sheet.is_visible_in_tree() and draft != null:
-		if not _sheet.call(&"is_order"):
-			var people: Array = draft.get(&"people")
-			var ids: Array[StringName] = []
-			ids.assign(people)
-			show_ramp_team(ids.slice(0, SLOTS))
-			_grace = GRACE
-			return
+	var state: GameState = _state()
+	var open: bool = _sheet != null and _sheet.is_visible_in_tree() and not _sheet.call(&"is_order")
+	var draft: Object = _sheet.call(&"get_draft") if open else null
+	var people: Array = draft.get(&"people") if draft != null else []
+	var picked: Array[StringName] = []
+	picked.assign(people)
+	var planned: Array[StringName] = RampMuster.planned(state, picked, draft != null)
+	if not planned.is_empty():
+		var places: Array[StringName] = []
+		places.assign(planned.slice(0, SLOTS))
+		show_ramp_team(RampMuster.present(state, places), true)
+		_grace = GRACE
+		return
 	_grace -= delta
 	if _grace <= 0.0 and not _ramp.is_empty():
 		show_ramp_team([])
@@ -275,6 +307,8 @@ func _step(id: StringName, walk: Walk, delta: float) -> void:
 	sprite.set_wanted(walk.travelled > HORIZON_DEPTH or not _from_horizon(walk.path))
 	if walk.travelled >= RampCrew.length(walk.path):
 		_walks.erase(id)
+		if id in _ramp:
+			sprite.set_pose("idle", "back")
 		_hide(id)
 
 
@@ -283,7 +317,7 @@ func _from_horizon(path: PackedVector3Array) -> bool:
 
 
 func _on_team_sent(_world: StringName, purpose: int, team: Array) -> void:
-	var ids: Array[StringName] = _ids_of(team)
+	var ids: Array[StringName] = RampCrew.ids_of(_state(), team)
 	if ids.is_empty():
 		ids = _ramp.duplicate()
 	_mark.lead(ids, purpose)
@@ -291,7 +325,7 @@ func _on_team_sent(_world: StringName, purpose: int, team: Array) -> void:
 
 
 func _on_team_returned(_world: StringName, purpose: int, _success: bool, team: Array) -> void:
-	var ids: Array[StringName] = _ids_of(team)
+	var ids: Array[StringName] = RampCrew.ids_of(_state(), team)
 	_mark.lead(ids, purpose)
 	var injured: Array[StringName] = []
 	var state: GameState = _state()
@@ -304,20 +338,6 @@ func _on_team_returned(_world: StringName, purpose: int, _success: bool, team: A
 ## The one person who wears the leader's mark now (M9-07), or &"".
 func leader_marked() -> StringName:
 	return _mark.marked
-
-
-## Ids of the people named in [param team] (events carry names), in that order.
-func _ids_of(team: Array) -> Array[StringName]:
-	var ids: Array[StringName] = []
-	var state: GameState = _state()
-	if state == null:
-		return ids
-	for entry: Variant in team:
-		for person: PersonState in state.staff.people:
-			if person.name == str(entry) or person.id == StringName(str(entry)):
-				ids.append(person.id)
-				break
-	return ids
 
 
 func _sprite_for(id: StringName) -> StaffSprite3D:
@@ -335,12 +355,8 @@ func _sprite_for(id: StringName) -> StaffSprite3D:
 
 func _record_of(id: StringName) -> Dictionary:
 	var state: GameState = _state()
-	if state == null:
-		return {}
-	for person: PersonState in state.staff.people:
-		if person.id == id:
-			return person.appearance
-	return {}
+	var person: PersonState = state.staff.find_person(id) if state != null else null
+	return {} if person == null else person.appearance
 
 
 func _hide(id: StringName) -> void:

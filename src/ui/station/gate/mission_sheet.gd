@@ -13,6 +13,8 @@ extends PaperCard
 ## stay (Field camp), the loadout slip on the left edge (LoadoutPanel, M13-02; GO warns once
 ## before an Extreme condition would turn the team back), and the GO hazard key, which submits
 ## SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows beside GO.
+## M16-07: adding someone submits MUSTER (they walk to the Gate Room), taking them off or closing
+## without GO submits RELEASE (SheetMuster), and the GO key's caption shows who is on the way.
 ## Bible: docs/content/m9-expeditions-first.md sections 2, 3, 5 and 10; m10-many-teams.md
 ## section 4; location-record.md section 3
 
@@ -50,6 +52,7 @@ var _loadout: LoadoutPanel = LoadoutPanel.new()
 var _tabs: SavedTeamTabs = SavedTeamTabs.new()
 var _save_key: SavedTeamKey = SavedTeamKey.new()
 var _warned: bool = false
+var _caption_tick: int = -1
 var _body: Control = Control.new()
 
 
@@ -146,7 +149,18 @@ func open_for(world: StringName, order_address: GateAddress = null) -> void:
 
 ## Closes the sheet without sending (Esc, (B), the wormhole closing, the alien panel).
 func close() -> void:
+	if visible and _draft != null and _simulation != null:
+		SheetMuster.release_all(_simulation, _draft.people)
 	hide()
+
+
+func _process(_delta: float) -> void:
+	if not visible or _draft == null or _simulation == null:
+		return
+	var tick: int = _simulation.state.clock.tick
+	if tick != _caption_tick:
+		_caption_tick = tick
+		_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -193,7 +207,9 @@ func get_stars() -> TeamStarsPanel:
 
 ## Adds [param person_id] to the team, or takes them off when picked (the first picked leads).
 func pick(person_id: StringName) -> void:
+	var before: Array[StringName] = _draft.people.duplicate()
 	_draft.toggle(person_id, OfficePerks.team_size(_simulation.state))
+	SheetMuster.sync(_simulation, before, _draft.people)
 	_render()
 
 
@@ -221,8 +237,10 @@ func _load_saved_team(leader_id: StringName) -> void:
 	var saved: SavedTeam = SavedTeamRules.find(_simulation.state, leader_id)
 	if saved == null:
 		return
+	var before: Array[StringName] = _draft.people.duplicate()
 	var loaded: SavedTeamRules.Loaded = SavedTeamRules.load_team(_simulation.state, saved)
 	_draft.load_team(loaded)
+	SheetMuster.sync(_simulation, before, _draft.people)
 	_render()
 	_save_key.show_left_out(_simulation.state, loaded)
 
@@ -293,7 +311,7 @@ func go() -> void:
 func _render() -> void:
 	if _draft == null:
 		return
-	_render_places()
+	MissionSheetPlaces.fill(_places, _simulation.state, _draft, pick)
 	_render_free()
 	_render_lower()
 	_tabs.show_teams(_simulation.state, _draft.to_pick())
@@ -303,6 +321,7 @@ func _render() -> void:
 	_long_stay.visible = ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP)
 	_long_stay.set_state(IconKey.KeyState.ACTIVE if _draft.long_stay else IconKey.KeyState.READY)
 	_show_reason(reason())
+	_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
 	_restamp()
 	_body.queue_redraw()
 
@@ -329,29 +348,12 @@ func _set_stamp_scale(value: float) -> void:
 	_body.queue_redraw()
 
 
-func _render_places() -> void:
-	_clear(_places)
-	var count: int = OfficePerks.team_size(_simulation.state)
-	var others: int = count - 1
-	var side: float = minf(OTHERS_RECT.size.y, (OTHERS_RECT.size.x - (others - 1) * 8.0) / others)
-	for i: int in count:
-		var rect: Rect2 = LEADER_RECT
-		if i > 0:
-			rect = Rect2(
-				OTHERS_RECT.position + Vector2((i - 1) * (side + 8.0), 0), Vector2.ONE * side
-			)
-		var person_id: StringName = _draft.people[i] if i < _draft.people.size() else &""
-		var face: FaceTile = _face("Face_%d" % i, rect.size, person_id)
-		face.position = rect.position
-		_places.add_child(face)
-		if not person_id.is_empty():
-			face.pressed.connect(pick.bind(person_id))
-
-
 func _render_free() -> void:
 	_clear(_free)
 	for person: PersonState in ExpeditionRules.free_people(_simulation.state):
-		var face: FaceTile = _face("Free_" + String(person.id), Vector2(34, 34), person.id)
+		var face: FaceTile = MissionSheetPlaces.face(
+			_simulation.state, "Free_" + String(person.id), Vector2(34, 34), person.id
+		)
 		var picked: bool = person.id in _draft.people
 		face.modulate = Color(1, 1, 1, 0.45) if picked else Color.WHITE
 		face.pressed.connect(make_leader.bind(person.id) if picked else pick.bind(person.id))
@@ -366,17 +368,6 @@ func _render_lower() -> void:
 		_targets.show_targets(_simulation.state, _draft)
 	_stars.position.y = LOWER_TOP + (48.0 if salvage else 4.0)
 	_stars.show_team(_simulation.state, _draft.people, _draft.world_id)
-
-
-func _face(node_name: String, side: Vector2, person_id: StringName) -> FaceTile:
-	var face: FaceTile = FaceTile.new()
-	face.name = node_name
-	face.custom_minimum_size = side
-	face.size = side
-	face.show_person(_simulation.state.staff.find_person(person_id))
-	if not person_id.is_empty():
-		face.set_meta(&"person_id", String(person_id))
-	return face
 
 
 func _show_reason(code: StringName) -> void:

@@ -13,7 +13,11 @@ extends SimSystem
 ## the nearest Quarters with a free bed (in place when there is none); by day each worker AT_ROOM
 ## rolls once an hour on the `walk` stream (balance break_chance_per_hour) for a DRIFT break to
 ## another room or corridor cell, stays break_min_ticks to break_max_ticks and walks back.
-## Bible: docs/content/base-3d.md sections 6, 7 and 9
+## M16-07: a person with purpose MUSTER walks to the Gate Room and stays there (no shift, rest or
+## break moves them) until released; people back from the Ring start in the Gate Room with purpose
+## HOME and walk home: the injured to the Infirmary (staying until healed), the rest to their
+## rooms or a bed. After everyone has moved, a team marked to leave departs when it has gathered.
+## Bible: docs/content/base-3d.md sections 6, 7, 8 and 9
 
 ## The random stream of breaks.
 const STREAM: StringName = &"walk"
@@ -40,11 +44,12 @@ func tick(state: GameState) -> void:
 	var squads: Dictionary[StringName, Vector3i] = _squad_cells(state)
 	for person: PersonState in state.staff.people:
 		if WalkRules.is_away(state, person, away_ids):
-			_leave(person)
+			_leave(person, person.id in away_ids)
 		elif _stand(state, person):
 			if not _follow(state, person, squads):
 				_head(state, person)
 				_walk(state, person)
+	MusterDeparture.tick_departure(state)
 
 
 # Finds every path again when the base changed since the last tick.
@@ -59,7 +64,9 @@ func _watch_base(state: GameState) -> void:
 		person.stay_ticks = 0
 
 
-func _leave(person: PersonState) -> void:
+func _leave(person: PersonState, on_team: bool) -> void:
+	if on_team:
+		person.purpose = PersonState.Purpose.HOME
 	person.walk_state = PersonState.WalkState.AWAY
 	_paths.erase(person.id)
 	_following.erase(person.id)
@@ -86,7 +93,8 @@ func _stand(state: GameState, person: PersonState) -> bool:
 func _follow(
 	state: GameState, person: PersonState, squads: Dictionary[StringName, Vector3i]
 ) -> bool:
-	if not squads.has(person.id) or person.walk_state == PersonState.WalkState.WALKING:
+	var called: bool = person.purpose == PersonState.Purpose.MUSTER
+	if not squads.has(person.id) or called or person.walk_state == PersonState.WalkState.WALKING:
 		_following.erase(person.id)
 		return false
 	var cells: Dictionary[Vector3i, RoomState] = BasePaths.occupancy(state.base, state.room_defs)
@@ -111,12 +119,7 @@ func _squad_cells(state: GameState) -> Dictionary[StringName, Vector3i]:
 # Decides where [param person] should be, and starts, keeps or ends the walk.
 func _head(state: GameState, person: PersonState) -> void:
 	var walking: bool = person.walk_state == PersonState.WalkState.WALKING
-	if walking and person.purpose == PersonState.Purpose.DRIFT:
-		return
-	if not walking and person.stay_ticks > 0:
-		person.stay_ticks -= 1
-		return
-	if not walking and _start_break(state, person):
+	if _keeps(state, person, walking):
 		return
 	var wanted: Vector3i = _wanted(state, person)
 	if wanted.z == PersonState.NO_LEVEL:
@@ -125,7 +128,7 @@ func _head(state: GameState, person: PersonState) -> void:
 		return
 	if wanted == person.pos():
 		_arrive(person)
-		person.purpose = _purpose_of(state, person)
+		person.purpose = _purpose_of(state, person, false)
 		return
 	if walking and wanted == person.dest_pos():
 		return
@@ -137,9 +140,46 @@ func _head(state: GameState, person: PersonState) -> void:
 	_paths.erase(person.id)
 
 
-func _purpose_of(state: GameState, person: PersonState) -> PersonState.Purpose:
+# Keeps a called person heading for, or standing in, the Gate Room, and an injured person back
+# from the Ring in the Infirmary until they are healed. True when [param person] is so held.
+func _heads_for_post(state: GameState, person: PersonState) -> bool:
+	var post: Vector3i = MusterRules.post_cell(state, person)
+	if post.z == PersonState.NO_LEVEL:
+		return false
+	if MusterRules.at_post(state, person):
+		_arrive(person)
+		person.stay_ticks = 0
+	elif person.walk_state != PersonState.WalkState.WALKING or person.dest_pos() != post:
+		person.dest = Vector2i(post.x, post.y)
+		person.dest_level = post.z
+		person.walk_state = PersonState.WalkState.WALKING
+		person.stay_ticks = 0
+		_paths.erase(person.id)
+	return true
+
+
+# True when [param person] is held where they are going or staying: a called or injured person
+# at their post, a break in progress, a wait, or a break just started.
+func _keeps(state: GameState, person: PersonState, walking: bool) -> bool:
+	if _heads_for_post(state, person):
+		return true
+	if walking and person.purpose == PersonState.Purpose.DRIFT:
+		return true
+	if not walking and person.stay_ticks > 0:
+		person.stay_ticks -= 1
+		return true
+	return not walking and _start_break(state, person)
+
+
+func _purpose_of(
+	state: GameState, person: PersonState, keep_home: bool = true
+) -> PersonState.Purpose:
 	var rests: bool = ShiftRules.resting(state, person)
-	return PersonState.Purpose.REST if rests else PersonState.Purpose.WORK
+	if rests:
+		return PersonState.Purpose.REST
+	if keep_home and person.purpose == PersonState.Purpose.HOME:
+		return PersonState.Purpose.HOME
+	return PersonState.Purpose.WORK
 
 
 # The cell [param person] should be heading for: their room's first cell when working, else a

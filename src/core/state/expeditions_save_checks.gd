@@ -8,7 +8,8 @@ extends RefCounted
 ## ExpeditionSaveChecks and are out (away or missing), on distinct worlds, with nobody on two
 ## teams and distinct numbers from 1, all below "next_number"; "next_number" a whole number of
 ## at least 1; "caller" (optional) 0 or a whole number below "next_number"; "documents" valid
-## document entries; "order" an object; "trips" (optional) an array of valid TripPage data (M12-04).
+## document entries; "order" an object; "trips" (optional) an array of valid TripPage data (M12-04);
+## "mustering" (optional) a valid Mustering (M16-07).
 static func errors(data: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	var next: Variant = data.get("next_number")
@@ -23,6 +24,7 @@ static func errors(data: Dictionary) -> Array[String]:
 		found.append("'order' is not an object")
 	found.append_array(ExpeditionSaveChecks.document_errors(data.get("documents")))
 	found.append_array(_trip_errors(data.get("trips", [])))
+	found.append_array(Mustering.errors(data.get("mustering")))
 	if not found.is_empty():
 		return found
 	var teams: Array = data["teams"]

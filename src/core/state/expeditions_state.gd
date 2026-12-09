@@ -26,6 +26,9 @@ var documents: Array[Dictionary] = []
 var trips: Array[TripPage] = []
 ## The mission order running or last ended (M4.9-12).
 var order: MissionOrder = MissionOrder.new()
+## The team marked to leave when everyone has reached the Gate Room (M16-07); saved only while
+## active, as the optional "mustering".
+var mustering: Mustering = Mustering.new()
 ## Team slots: teams out and cleared (IDLE) slots kept for reuse.
 var _slots: Array[ExpeditionState] = []
 
@@ -160,7 +163,7 @@ func to_dict() -> Dictionary:
 	var team_data: Array[Dictionary] = []
 	for team: ExpeditionState in teams():
 		team_data.append(team.to_dict())
-	return {
+	var data: Dictionary = {
 		"teams": team_data,
 		"next_number": next_number,
 		"caller": caller_number,
@@ -168,6 +171,9 @@ func to_dict() -> Dictionary:
 		"order": order.to_dict(),
 		"trips": trips.map(func(page: TripPage) -> Dictionary: return page.to_dict()),
 	}
+	if mustering.is_active():
+		data["mustering"] = mustering.to_dict()
+	return data
 
 
 ## Builds the state from saved [param data]. Call validate_dict() first.
@@ -178,6 +184,7 @@ static func from_dict(data: Dictionary) -> ExpeditionsState:
 	var calling: int = type_convert(data.get("caller", 0), TYPE_INT)
 	state.caller_number = maxi(0, calling)
 	state.order = MissionOrder.from_dict(data.get("order"))
+	state.mustering = Mustering.from_dict(data.get("mustering"))
 	for entry: Variant in _array_or_empty(data.get("trips")):
 		if entry is Dictionary:
 			var page_dict: Dictionary = entry

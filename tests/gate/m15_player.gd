@@ -138,6 +138,10 @@ func send_archaeologists() -> Array[AddressEntry]:
 	var before: int = state().address_book.entries.size()
 	if not simulation.submit(SendTeamCommand.create(TeamPick.create(leader.id, others))).is_ok:
 		return added
+	var gather: int = 120  # the team walks to the Gate Room first (M16-07)
+	while gather > 0 and not state().expedition.is_out():
+		step()
+		gather -= 1
 	close_wormhole()
 	var limit: int = 4 * TimeMath.TICKS_PER_DAY
 	while (

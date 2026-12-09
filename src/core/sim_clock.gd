@@ -131,6 +131,15 @@ func is_running() -> bool:
 	return not simulation.state.clock.is_paused
 
 
+## How far real time is from the last tick towards the next, 0 to 1, for views that move things
+## smoothly between ticks (M16-07); 1 while paused or with no simulation, so a paused view shows
+## exactly where the simulation has put things.
+func tick_fraction() -> float:
+	if simulation == null or simulation.state.clock.is_paused:
+		return 1.0
+	return clampf(_accumulator, 0.0, 1.0)
+
+
 ## Runs [param count] ticks immediately, regardless of pause. For tools and tests.
 func step_ticks(count: int) -> void:
 	if simulation == null:

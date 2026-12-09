@@ -73,7 +73,8 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Holds the team and starts the order (dialling at once when the charge is there).
+## Holds the team, calls it to the Gate Room and starts the order (dialling at once when the
+## charge is there and the team has gathered).
 func apply(state: GameState) -> void:
 	var order: MissionOrder = state.expeditions.order
 	order.world_id = world_id
@@ -81,6 +82,7 @@ func apply(state: GameState) -> void:
 	order.pick = pick.duplicate()
 	order.reason = &""
 	order.enter(MissionOrder.Phase.WAIT_CHARGE, state.clock.tick)
+	MusterRules.call_team(state, pick.ids())
 	MissionOrderSystem.try_dial(state)
 	state.events.post(&"mission_ordered", [order.world_id])
 

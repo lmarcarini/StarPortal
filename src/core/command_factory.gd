@@ -107,6 +107,8 @@ static func register_defaults() -> void:
 	_types[AskEmergencyFundsCommand.TYPE] = AskEmergencyFundsCommand
 	_types[AssignStaffCommand.TYPE] = AssignStaffCommand
 	_types[UnassignStaffCommand.TYPE] = UnassignStaffCommand
+	_types[MusterCommand.TYPE] = MusterCommand
+	_types[ReleaseCommand.TYPE] = ReleaseCommand
 	_types[HireCommand.TYPE] = HireCommand
 	_types[DismissCommand.TYPE] = DismissCommand
 	_types[RaiseWorldStatusCommand.TYPE] = RaiseWorldStatusCommand

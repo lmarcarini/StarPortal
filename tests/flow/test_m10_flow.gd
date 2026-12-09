@@ -101,6 +101,8 @@ func _t2_to_lintel_with_t1_out() -> void:
 	sheet.pick(_id("Dr Tom Okafor"))
 	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.SCIENTIFIC)
 	sheet.go()
+	# The team walks to the Gate Room first and leaves when the last arrives (M16-07).
+	_until(func() -> bool: return _state().expeditions.teams().size() == 2)
 	assert_array(_state().expeditions.teams()).has_size(2)
 	assert_int(_state().expeditions.at_world(LINTEL).number).is_equal(2)
 	_view.get_rail().refresh()
