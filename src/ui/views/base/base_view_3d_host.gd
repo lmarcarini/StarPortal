@@ -4,7 +4,10 @@ extends Node
 ## while the display/base_3d setting is on; switching needs no restart. The 3D view is made
 ## the first time it is needed (never in a headless run). It follows the plan's level (the
 ## level keys, PageUp and PageDown all move it) and the simulation's base (a loaded game
-## replaces it), and leaves Q and E to the room while one is being placed.
+## replaces it), and leaves Q and E to the room while one is being placed. The 2D plan stays
+## under the 3D picture, unseen, and keeps all the interaction (M16-12): its view becomes a
+## CameraZoomPan and its cell_picker a ray against the floor, so a click, the ghost, the DOOR
+## tool, STAFF assign and the cursor run the same code as in 2D.
 ## Design: docs/content/base-3d.md section 2
 
 const _SCENE: String = "res://src/scenes/base3d/base_view_3d.tscn"
@@ -16,6 +19,7 @@ var _build: BaseBuild
 var _view: BaseView3D = null
 var _base: BaseState = null
 var _level: int = 0
+var _flat_view: ZoomPan = null
 
 
 ## Adds a host to [param view]'s tree, working on its plan and build controller.
@@ -60,11 +64,41 @@ func apply() -> void:
 		_view = (load(_SCENE) as PackedScene).instantiate() as BaseView3D
 		_view.turn_blocked = _is_placing
 		_plan.get_parent().add_child(_view)
+		_add_overlays()
 	if _view != null:
 		_view.visible = on
-	_plan.visible = not on
+	_link(on)
 	if on:
 		_sync()
+
+
+func _add_overlays() -> void:
+	var floor_shapes := PlanOverlay3D.new()
+	floor_shapes.bind(_plan, _build)
+	var tags := PlanTags.new()
+	tags.bind(_view.camera, _plan)
+	_view.add_overlays(floor_shapes, tags)
+
+
+## Lets the plan work through the 3D view (on), or by its own zoom and pan (off).
+func _link(on: bool) -> void:
+	_plan.modulate.a = 0.0 if on else 1.0
+	if on and not _plan.view.drives_camera():
+		_flat_view = _plan.view
+		_plan.view = CameraZoomPan.new(_view.camera, func() -> float: return _view.size.y)
+		_plan.cell_picker = _pick
+	elif not on and _flat_view != null:
+		_plan.view = _flat_view
+		_plan.cell_picker = Callable()
+		_flat_view = null
+		_plan.view.resize(_plan.size)
+		_plan.frame_rooms()
+
+
+## The floor position under [param point] (plan coordinates), in cell units.
+func _pick(point: Vector2) -> Vector2:
+	var global: Vector2 = _plan.get_global_transform() * point
+	return PlanPicker.spot(_view.camera, _view.get_global_transform().affine_inverse() * global)
 
 
 func _sync() -> void:

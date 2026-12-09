@@ -42,6 +42,10 @@ const ACTIONS: Array[StringName] = [
 	&"station_flip",
 	&"station_pin",
 	&"station_rail_5",
+	&"base_pan_left",
+	&"base_pan_right",
+	&"base_pan_up",
+	&"base_pan_down",
 ]
 
 ## Gamepad bindings added to Godot's built-in UI actions at start-up, as {action: [encoded]},
@@ -228,6 +232,27 @@ const DEFAULTS: Dictionary = {
 	&"station_rail_5":
 	{
 		KEYBOARD: [{"kind": InputEventCodec.KIND_KEY, "physical_keycode": KEY_5}],
+		GAMEPAD: [],
+	},
+	# The 3D base view pans with the arrow keys (M16-10).
+	&"base_pan_left":
+	{
+		KEYBOARD: [{"kind": InputEventCodec.KIND_KEY, "physical_keycode": KEY_LEFT}],
+		GAMEPAD: [],
+	},
+	&"base_pan_right":
+	{
+		KEYBOARD: [{"kind": InputEventCodec.KIND_KEY, "physical_keycode": KEY_RIGHT}],
+		GAMEPAD: [],
+	},
+	&"base_pan_up":
+	{
+		KEYBOARD: [{"kind": InputEventCodec.KIND_KEY, "physical_keycode": KEY_UP}],
+		GAMEPAD: [],
+	},
+	&"base_pan_down":
+	{
+		KEYBOARD: [{"kind": InputEventCodec.KIND_KEY, "physical_keycode": KEY_DOWN}],
 		GAMEPAD: [],
 	},
 	# The research tree pans with the right stick (M4-32).

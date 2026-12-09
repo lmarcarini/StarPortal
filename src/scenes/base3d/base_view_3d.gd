@@ -6,7 +6,9 @@ extends SubViewportContainer
 ## Q and E (or the stick clicks) turn it 90 degrees, unless [member turn_blocked] says a room is
 ## being placed (placement keeps Q and E); the wheel and the triggers zoom; the screen edge, the
 ## arrow keys and the right stick pan. The shell's cut-away follows the camera when a turn ends.
-## Selecting, placing and tags are not here (M16-12).
+## The wheel and a right drag are the plan's (it moves this camera through CameraZoomPan);
+## selecting, placing and tags are the plan's too, over this view (M16-12): the view lets the
+## mouse through.
 ## Design: docs/content/base-3d.md section 2
 
 ## Pixels from the view's edge that pan with the mouse.
@@ -47,18 +49,6 @@ func _process(delta: float) -> void:
 		camera.zoom_by(zoom * TRIGGER_ZOOM_SPEED * delta)
 
 
-func _gui_input(event: InputEvent) -> void:
-	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button == null or not button.pressed:
-		return
-	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
-		camera.zoom_by(BaseCamera.ZOOM_STEP)
-		accept_event()
-	elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		camera.zoom_by(-BaseCamera.ZOOM_STEP)
-		accept_event()
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
@@ -87,11 +77,20 @@ func show_level(level: int) -> void:
 	markers.show_level(level)
 
 
-## The pan asked for now, x right and y up the screen, each -1..1: arrow keys, the right stick
-## (research_pan_* actions) and the mouse at the edge of the view.
+## Puts [param world] in the 3D world (the plan's floor shapes) and [param screen] over the
+## picture (the room tags). The mouse goes through this view to the plan (M16-12).
+func add_overlays(world: Node3D, screen: Control) -> void:
+	_viewport.add_child(world)
+	add_child(screen)
+
+
+## The pan asked for now, x right and y up the screen, each -1..1: the arrow keys, the right
+## stick (research_pan_* actions) and the mouse at the edge of the view. The D-pad and the left
+## stick move the plan's cell cursor instead.
 func pan_input() -> Vector2:
 	var out: Vector2 = Vector2(
-		Input.get_axis(&"ui_left", &"ui_right"), Input.get_axis(&"ui_down", &"ui_up")
+		Input.get_axis(&"base_pan_left", &"base_pan_right"),
+		Input.get_axis(&"base_pan_down", &"base_pan_up")
 	)
 	out += Vector2(
 		Input.get_axis(&"research_pan_left", &"research_pan_right"),

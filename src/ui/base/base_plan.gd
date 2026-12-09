@@ -46,6 +46,8 @@ var security_layer := SecurityLayer.new()
 ## While valid, Enter / (A) or a click on a cell gives it the cell (x, y, level) instead of
 ## selecting (a squad's Move to, M4c-12).
 var order_target: Callable = Callable()
+## Maps a point in this control to a position in cell units; the 3D view sets it (empty: 2D).
+var cell_picker: Callable = Callable()
 ## The unassigned people, along the bottom of the plan.
 var tray := UnassignedTray.new()
 
@@ -164,8 +166,15 @@ func item_at(cell: Vector2i) -> StringName:
 
 ## Returns the cell at [param point] in this control's coordinates.
 func cell_at(point: Vector2) -> Vector2i:
-	var plan_point: Vector2 = (point - view.offset) / view.scale()
-	return Vector2i((plan_point / BasePlanPainter.CELL).floor())
+	return Vector2i(spot_at(point).floor())
+
+
+## Returns the position at [param point] in cell units (the cell is the floor of it): through
+## [member cell_picker] when set (the 3D view), else by the plan's zoom and pan.
+func spot_at(point: Vector2) -> Vector2:
+	if cell_picker.is_valid():
+		return cell_picker.call(point)
+	return (point - view.offset) / view.scale() / BasePlanPainter.CELL
 
 
 func _draw() -> void:
@@ -283,19 +292,6 @@ func _drop_data(at: Vector2, data: Variant) -> void:
 	drop_at(at)
 
 
-func _drag_motion(motion: InputEventMouseMotion) -> bool:
-	var drag: TokenDrag = staff_layer.drag
-	staff_layer.set_hovered(staff_layer.token_at(motion.position))
-	if drag.person_id == &"":
-		return false
-	if drag.move(motion.position):
-		staff_layer.assign.start(SimClock.simulation.state, drag.person_id)
-	if drag.is_dragging():
-		drag_moved.emit(get_global_transform() * motion.position)
-		staff_layer.queue_redraw()
-	return drag.is_dragging()
-
-
 func _placing_input(event: InputEvent) -> bool:
 	if not staff_layer.assign.is_active() or staff_layer.drag.is_dragging():
 		return false
@@ -316,7 +312,7 @@ func _placing_input(event: InputEvent) -> bool:
 func _drag_input(event: InputEvent) -> bool:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		return _drag_motion(motion)
+		return PlanTokenInput.motion(self, motion)
 	var drag: TokenDrag = staff_layer.drag
 	var click := event as InputEventMouseButton
 	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
