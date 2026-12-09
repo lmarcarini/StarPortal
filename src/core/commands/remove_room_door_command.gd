@@ -1,7 +1,8 @@
 class_name RemoveRoomDoorCommand
 extends Command
 ## Removes a door of a room (M16-02). Free and instant, allowed while paused; removing the
-## last door is allowed (the room then has NO WAY IN). Posts room_doors_changed(room id).
+## last door is allowed (the room then has NO WAY IN). A blast upgrade still building refunds
+## 75% like a cancelled bulkhead. Posts room_doors_changed(room id).
 ## Bible: docs/content/base-3d.md section 5
 
 ## The command's stable type id.
@@ -56,7 +57,11 @@ func validate(state: GameState) -> CommandResult:
 ## Removes the door.
 func apply(state: GameState) -> void:
 	var room: RoomState = state.base.find_room(room_id)
-	room.doors.erase(room.find_door(cell, side))
+	var door: RoomDoorState = room.find_door(cell, side)
+	room.doors.erase(door)
+	if door.build_ticks_left > 0 and door.paid_k > 0:
+		state.budget.credit(door.paid_k * DoorRules.CANCEL_REFUND_PERCENT / 100)
+		state.events.post(&"budget_changed", [state.budget.funds_k])
 	state.events.post(&"room_doors_changed", [room_id])
 
 

@@ -67,6 +67,8 @@ static func room(canvas: CanvasItem, area: Rect2, tile: PlanTile) -> void:
 		)
 	if tile.state == &"site":
 		_site(canvas, area, tile)
+	if tile.no_way_in:
+		_no_way_in(canvas, area)
 	_slots(canvas, area, tile)
 	if tile.assign == &"no":
 		canvas.draw_rect(area.grow(2.0), Color(0.04, 0.045, 0.04, 0.6))
@@ -81,6 +83,14 @@ static func room(canvas: CanvasItem, area: Rect2, tile: PlanTile) -> void:
 ## The amber selection round [param area].
 static func selection(canvas: CanvasItem, area: Rect2) -> void:
 	canvas.draw_rect(area.grow(3.0), RefPaint.AMBER, false, 4.0)
+
+
+## The NO WAY IN lamp: a red lamp and its tag under the name.
+static func _no_way_in(canvas: CanvasItem, area: Rect2) -> void:
+	var at := Vector2(area.position.x + 24, area.position.y + 58)
+	RefPaint.lamp_on(canvas, at, 6.0, RefPaint.RED)
+	var tag: RefText = RefText.make(RefText.MONO_BOLD, 14, RefPaint.RED)
+	tag.draw(canvas, at + Vector2(14, 0), TranslationServer.translate(&"ROOM_NO_WAY_IN"), "lm")
 
 
 static func _site(canvas: CanvasItem, area: Rect2, tile: PlanTile) -> void:

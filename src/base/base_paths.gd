@@ -18,6 +18,8 @@ const HALLS: Array[StringName] = [&"room_corridor", &"room_lift", &"room_stairs"
 const SHAFTS: Array[StringName] = [&"room_lift", &"room_stairs"]
 ## No door, as returned by first_sealed_door().
 const NO_DOOR: Vector3i = Vector3i(-1, -1, -1)
+## No edge, as returned by first_sealed_edge().
+const NO_EDGE: Vector4i = Vector4i(-1, -1, -1, -1)
 const _STEPS: Array[Vector2i] = RoomDoorState.STEPS
 
 # Occupancy cache: rebuilt when the base, its room count or RoomState.revision changes.
@@ -40,15 +42,36 @@ static func find(
 
 
 ## The first sealed door on the shortest path from [param from] to [param to] if doors were
-## ignored, or NO_DOOR when that path has none or there is no path at all.
+## ignored, or NO_DOOR when that path has none or there is no path at all. A sealed bulkhead
+## is its own cell; a sealed BLAST room door is the cell entered through it (M16-03).
 static func first_sealed_door(
 	base: BaseState, from: Vector3i, to: Vector3i, defs: Dictionary
 ) -> Vector3i:
 	var sealed: Dictionary[Vector3i, bool] = sealed_cells(base)
-	for cell: Vector3i in _search(base, from, to, defs, true):
-		if sealed.has(cell):
-			return cell
+	var gates: Dictionary[Vector4i, bool] = room_door_edges(base, defs)
+	var cells: Dictionary[Vector3i, RoomState] = occupancy(base, defs)
+	var path: Array[Vector3i] = _search(base, from, to, defs, true)
+	for index: int in path.size():
+		if sealed.has(path[index]):
+			return path[index]
+		if index > 0 and gates.get(_edge_key(cells, path[index - 1], path[index]), false):
+			return path[index]
 	return NO_DOOR
+
+
+## The first sealed BLAST room door on the shortest path from [param from] to [param to] if
+## doors were ignored, as Vector4i(room cell x, y, level, side), or NO_EDGE.
+static func first_sealed_edge(
+	base: BaseState, from: Vector3i, to: Vector3i, defs: Dictionary
+) -> Vector4i:
+	var gates: Dictionary[Vector4i, bool] = room_door_edges(base, defs)
+	var cells: Dictionary[Vector3i, RoomState] = occupancy(base, defs)
+	var path: Array[Vector3i] = _search(base, from, to, defs, true)
+	for index: int in range(1, path.size()):
+		var key: Vector4i = _edge_key(cells, path[index - 1], path[index])
+		if gates.get(key, false):
+			return key
+	return NO_EDGE
 
 
 ## Steps along the path from [param from] to [param to], or −1 when there is none.
@@ -163,12 +186,30 @@ static func _door_open(
 	var key := Vector4i(cell.x, cell.y, cell.z, side)
 	if HALLS.has(room.def_id):
 		# From the hall into the room: the door is on the room cell, looking back.
-		var back: int = side ^ 1
 		var step: Vector2i = _STEPS[side]
-		key = Vector4i(cell.x + step.x, cell.y + step.y, cell.z, back)
+		key = Vector4i(cell.x + step.x, cell.y + step.y, cell.z, side ^ 1)
 	if not gates.has(key):
 		return false
 	return ignore_doors or not gates[key]
+
+
+## The room-door key of the step [param from] to [param to] (adjacent cells): the room cell and
+## the side its door would be on, or NO_EDGE when the step is not between a room and a hall.
+static func _edge_key(
+	cells: Dictionary[Vector3i, RoomState], from: Vector3i, to: Vector3i
+) -> Vector4i:
+	var room: RoomState = cells.get(from)
+	var other: RoomState = cells.get(to)
+	if room == null or other == null or room == other or from.z != to.z:
+		return NO_EDGE
+	if HALLS.has(room.def_id) == HALLS.has(other.def_id):
+		return NO_EDGE
+	var side: int = _STEPS.find(Vector2i(to.x - from.x, to.y - from.y))
+	if side < 0:
+		return NO_EDGE
+	if HALLS.has(room.def_id):
+		return Vector4i(to.x, to.y, to.z, side ^ 1)
+	return Vector4i(from.x, from.y, from.z, side)
 
 
 static func _trace(

@@ -226,3 +226,4 @@ AAR_CLOSE,Close,Fechar
 CAMERA_FIGHT,FIGHT,COMBATE
 FACTION_UNKNOWN,Unknown,Desconhecido
 LOG_KIND_DRONE,Drone flights,Voos do drone
+ALERT_NO_WAY_IN,{count} room(s) with NO WAY IN: add a door,{count} sala(s) SEM ACESSO: ponha uma porta

@@ -22,6 +22,8 @@ var mw: String = ""
 var produces: bool = false
 ## POWER mode: the MW the room makes or draws (0 for none), shown as batteries.
 var mw_value: float = 0.0
+## True for a built room with no door: the NO WAY IN lamp (M16-03).
+var no_way_in: bool = false
 
 
 ## The tile of [param room] built from [param def] in [param state_now], with [param site]
@@ -33,6 +35,7 @@ static func of(room: RoomState, def: RoomDef, state_now: GameState, site: SitePr
 	var plan_state: StringName = BasePlanPainter.state_of(room, def)
 	tile.state = {BasePlanPainter.ON: &"on", BasePlanPainter.OFF: &"off"}.get(plan_state, &"site")
 	tile.gate = room.def_id == &"room_gate"
+	tile.no_way_in = room.is_built() and RoomDoors.has_no_way_in(room)
 	if site != null:
 		tile.progress = clampf(site.fraction, 0.0, 1.0)
 		tile.caption = ProgressText.caption(site).to_upper()

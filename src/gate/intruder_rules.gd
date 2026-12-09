@@ -189,13 +189,14 @@ static func _half_down(state: GameState) -> bool:
 static func _breach(state: GameState, group: IntruderGroup, goal: Vector3i) -> void:
 	var at: Vector3i = BasePaths.first_sealed_door(state.base, group.pos(), goal, state.room_defs)
 	var door: DoorState = DoorRules.find(state.base, at.z, Vector2i(at.x, at.y))
-	if door == null:
+	var needed: int = _breach_ticks(state, group)
+	if door == null or door.mode != DoorState.Mode.SEALED:
+		var edge: Vector4i = BasePaths.first_sealed_edge(
+			state.base, group.pos(), goal, state.room_defs
+		)
+		if edge != BasePaths.NO_EDGE:
+			RoomBlast.breach_step(state, edge, needed)
 		return
-	var needed: int = 0
-	for unit: UnitState in group.standing():
-		var def: UnitDef = state.unit_defs.get(unit.unit)
-		var ticks: int = def.door_breach_ticks if def != null else 15
-		needed = ticks if needed == 0 else mini(needed, ticks)
 	if SentryRules.plated(door):
 		needed *= 2
 	door.breach_ticks += 1
@@ -203,6 +204,16 @@ static func _breach(state: GameState, group: IntruderGroup, goal: Vector3i) -> v
 		return
 	state.base.doors.erase(door)
 	state.events.post(&"door_changed", [door.level, door.cell])
+
+
+# The group's fastest breach time in ticks, over its standing units.
+static func _breach_ticks(state: GameState, group: IntruderGroup) -> int:
+	var needed: int = 0
+	for unit: UnitState in group.standing():
+		var def: UnitDef = state.unit_defs.get(unit.unit)
+		var ticks: int = def.door_breach_ticks if def != null else 15
+		needed = ticks if needed == 0 else mini(needed, ticks)
+	return needed
 
 
 static func _to_door(state: GameState, from: Vector3i, goal: Vector3i) -> PackedVector3Array:

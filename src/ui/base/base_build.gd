@@ -17,6 +17,7 @@ var _plan: BasePlan = null
 var _palette: BuildPalette = null
 var _panel: RoomPanel = null
 var _ghost: PlacementGhost = PlacementGhost.new()
+var _door_tool: RoomDoorTool = RoomDoorTool.new()
 ## What to say when the panel's action applies.
 var _action_message: String = ""
 
@@ -27,6 +28,10 @@ func _init(plan: BasePlan, palette: BuildPalette, panel: RoomPanel) -> void:
 	_palette = palette
 	_panel = panel
 	_plan.add_child(_ghost)
+	_plan.add_child(_door_tool)
+	_door_tool.door_chosen.connect(_submit_room_door)
+	_door_tool.cancelled.connect(_on_cancelled)
+	_door_tool.hint_changed.connect(_on_door_hint)
 	_palette.room_picked.connect(_on_room_picked)
 	_palette.build_held.connect(_ghost.confirm)
 	_palette.cancel_held.connect(_leave_placing)
@@ -44,6 +49,8 @@ func setup(simulation: Simulation, defs: Dictionary) -> void:
 	_simulation = simulation
 	_ghost.stop()
 	_ghost.attach(_plan, simulation.state)
+	_door_tool.stop()
+	_door_tool.attach(_plan, simulation.state)
 	_defs.assign(defs)
 	_palette.show_rooms(defs, ResearchPerks.plans(simulation.state), blocked(simulation.state))
 	_palette.set_placing(false, false)
@@ -60,6 +67,11 @@ func get_palette() -> BuildPalette:
 	return _palette
 
 
+## Returns the DOOR card's tool.
+func get_door_tool() -> RoomDoorTool:
+	return _door_tool
+
+
 ## Returns the placement ghost.
 func get_ghost() -> PlacementGhost:
 	return _ghost
@@ -68,6 +80,14 @@ func get_ghost() -> PlacementGhost:
 ## Starts placing [param def_id] at the plan's cursor and gives the plan focus.
 func start_placing(def_id: StringName) -> void:
 	if _simulation == null:
+		return
+	_door_tool.stop()
+	if def_id == BuildPalette.ROOM_DOOR_ID:
+		_ghost.stop()
+		_door_tool.start()
+		_palette.mark_picked(def_id)
+		_palette.show_message(_t(&"BASE_ROOM_DOOR_HINT_NONE"))
+		_plan.grab_focus()
 		return
 	_ghost.start(def_id, _plan.cursor)
 	_palette.mark_picked(def_id)
@@ -189,6 +209,24 @@ func _toggle_door(level: int, cell: Vector2i) -> void:
 	_plan.queue_redraw()
 
 
+## A click of the DOOR tool: adds or removes a room door, free and at once.
+func _submit_room_door(command: Command) -> void:
+	var result: CommandResult = _simulation.submit(command)
+	var key: StringName = &"BASE_ROOM_DOOR_ADDED"
+	if command is RemoveRoomDoorCommand:
+		key = &"BASE_ROOM_DOOR_REMOVED"
+	_palette.show_message(
+		_t(key) if result.is_ok else BuildText.reason(result, _simulation.state, 0)
+	)
+	_plan.queue_redraw()
+	_door_tool.point_to(_plan.get_local_mouse_position())
+
+
+func _on_door_hint(text: String) -> void:
+	if _door_tool.is_active() and not text.is_empty():
+		_palette.show_message(text)
+
+
 func _submit_action(command: Command) -> void:
 	var result: CommandResult = _simulation.submit(command)
 	var message: String = _action_message
@@ -243,6 +281,9 @@ func _on_room_picked(def_id: StringName) -> void:
 	if _ghost.is_placing() and _ghost.def_id == def_id:
 		_ghost.stop(true)
 		return
+	if _door_tool.is_active() and def_id == BuildPalette.ROOM_DOOR_ID:
+		_door_tool.stop(true)
+		return
 	start_placing(def_id)
 
 
@@ -250,6 +291,8 @@ func _on_room_picked(def_id: StringName) -> void:
 func _leave_placing() -> void:
 	if _ghost.is_placing():
 		_ghost.stop(true)
+	if _door_tool.is_active():
+		_door_tool.stop(true)
 	_plan.grab_focus()
 
 

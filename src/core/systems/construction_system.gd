@@ -51,6 +51,7 @@ func tick(state: GameState) -> void:
 		RepairRules.tick(state, step)
 	if doors_building:
 		DoorRules.tick_builds(state, step)
+		RoomBlast.tick_builds(state, step)
 	if not idle:
 		_tick_sites(state, step)
 		_tick_demolitions(state)
@@ -143,13 +144,14 @@ func _remove_finished(state: GameState, finished: Array[RoomState]) -> void:
 			state.events.post(&"room_demolished", [key])
 	if not state.base.doors.is_empty():
 		DoorRules.drop_orphans(state)
+	RoomDoors.drop_dead(state)
 
 
 static func _doors_building(base: BaseState) -> bool:
 	for door: DoorState in base.doors:
 		if not door.is_built():
 			return true
-	return false
+	return RoomBlast.any_building(base)
 
 
 func _tick_dig(state: GameState, step: int) -> void:

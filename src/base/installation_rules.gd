@@ -37,6 +37,28 @@ static func can_install(
 	return CommandResult.ok()
 
 
+## Whether [param def_id] may be fitted to the blast room door [param door] (M16-03): as
+## can_install(), with &"wrong_host" for a plain door and &"room_not_built" while upgrading.
+static func can_install_room_door(
+	state: GameState, def_id: StringName, door: RoomDoorState
+) -> CommandResult:
+	var def: InstallationDef = state.installation_defs.get(def_id)
+	if def == null:
+		return CommandResult.fail(&"unknown_installation")
+	if not def.requires_research.is_empty() and not state.research.done.has(def.requires_research):
+		return CommandResult.fail(&"not_researched")
+	if not def.fits_door() or door.kind != RoomDoorState.Kind.BLAST:
+		return CommandResult.fail(&"wrong_host")
+	if door.build_ticks_left > 0:
+		return CommandResult.fail(&"room_not_built")
+	if count(door.installations, def_id) >= def.max_per_host:
+		return CommandResult.fail(&"host_full")
+	var funds_error: StringName = state.budget.spend_error(def.cost_k)
+	if not funds_error.is_empty():
+		return CommandResult.fail(funds_error)
+	return CommandResult.ok()
+
+
 ## How many of [param def_id] [param items] holds.
 static func count(items: Array[InstallationState], def_id: StringName) -> int:
 	var found: int = 0
@@ -92,7 +114,7 @@ static func any_building(state: GameState) -> bool:
 		for item: InstallationState in door.installations:
 			if not item.is_built():
 				return true
-	return false
+	return _room_door_building(state.base)
 
 
 ## Builds every installation site of [param state] by [param step] ticks; posts
@@ -104,11 +126,24 @@ static func tick(state: GameState, step: int) -> void:
 	for door: DoorState in state.base.doors:
 		if door.is_built() and _tick_items(door.installations, step):
 			state.events.post(&"installation_changed", [door_key(door)])
+	for room: RoomState in state.base.rooms:
+		for door: RoomDoorState in room.doors:
+			if door.build_ticks_left == 0 and _tick_items(door.installations, step):
+				state.events.post(&"installation_changed", [room.id])
 
 
 ## The id a door's installations are reported under.
 static func door_key(door: DoorState) -> StringName:
 	return StringName("door_%d_%d_%d" % [door.level, door.cell.x, door.cell.y])
+
+
+static func _room_door_building(base: BaseState) -> bool:
+	for room: RoomState in base.rooms:
+		for door: RoomDoorState in room.doors:
+			for item: InstallationState in door.installations:
+				if not item.is_built():
+					return true
+	return false
 
 
 static func _tick_items(items: Array[InstallationState], step: int) -> bool:

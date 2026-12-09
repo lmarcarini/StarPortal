@@ -1,0 +1,84 @@
+## Room doors on the plan (M16-03): the DOOR card and its tool, the NO WAY IN lamp, and the
+## room panel's door rows (upgrade, seal, open).
+## Bible: docs/content/base-3d.md section 5
+extends GdUnitTestSuite
+
+const VIEW_SCENE: String = "res://src/ui/views/base/base_view.tscn"
+
+var _root: Control = null
+var _view: BaseView = null
+var _simulation: Simulation = null
+
+
+func before_test() -> void:
+	TranslationServer.set_locale("en")
+	var defs: GameDefs = GameDefs.from_registry(Registry)
+	_simulation = GameSetup.build_new(ClassicStart.new_game(1, defs.balance), defs).value
+	UnlockFixture.defence_plans(_simulation.state)
+	_root = Control.new()
+	_root.size = Vector2(1280, 640)
+	_view = (load(VIEW_SCENE) as PackedScene).instantiate() as BaseView
+	_root.add_child(_view)
+	scene_runner(_root)
+	_view.setup(_simulation)
+
+
+func after_test() -> void:
+	if is_instance_valid(_root):
+		_root.free()
+
+
+func _room_with_door() -> RoomState:
+	for room: RoomState in _simulation.state.base.rooms:
+		if room.level == 1 and not room.doors.is_empty() and room.def_id != &"room_gate":
+			return room
+	return null
+
+
+func test_the_palette_has_a_door_card_and_bulkhead_reads_bulkhead() -> void:
+	var palette: BuildPalette = _view.get_build().get_palette()
+	assert_object(palette.get_room_button(BuildPalette.ROOM_DOOR_ID)).is_not_null()
+	assert_str(tr(&"BASE_DOOR_NAME")).is_equal("Bulkhead")
+	assert_str(tr(&"SECURITY_DOOR_KEY")).is_equal("BULKHEAD")
+
+
+func test_the_tool_removes_and_adds_a_door_on_the_hovered_edge() -> void:
+	var build: BaseBuild = _view.get_build()
+	var room: RoomState = _room_with_door()
+	var door: RoomDoorState = room.doors[0]
+	build.start_placing(BuildPalette.ROOM_DOOR_ID)
+	var tool: RoomDoorTool = build.get_door_tool()
+	assert_bool(tool.is_active()).is_true()
+	var plan: BasePlan = build.get_plan()
+	var cell: Rect2 = PlanTiles.rect_of(plan, Rect2i(door.cell, Vector2i.ONE), 0.0)
+	var edge: Array[Vector2] = RoomDoorPainter.edge_points(cell, door.side)
+	var middle: Vector2 = (edge[0] + edge[1]) * 0.5
+	tool.point_to(middle - (edge[1] - edge[0]).orthogonal().normalized() * 3.0)
+	assert_object(tool.hover).is_equal(Vector3i(door.cell.x, door.cell.y, door.side))
+	assert_bool(tool.hover_has_door).is_true()
+	tool.confirm()
+	assert_bool(room.doors.has(door)).is_false()
+	assert_bool(RoomDoors.has_no_way_in(room)).is_true()
+	tool.point_to(middle)
+	assert_bool(tool.hover_has_door).is_false()
+	tool.confirm()
+	assert_int(room.doors.size()).is_equal(1)
+	tool.stop(true)
+	assert_bool(tool.is_active()).is_false()
+
+
+func test_a_room_with_no_door_shows_the_lamp() -> void:
+	var room: RoomState = _room_with_door()
+	room.doors.clear()
+	var def: RoomDef = _simulation.state.room_defs[room.def_id]
+	var tile: PlanTile = PlanTile.of(room, def, _simulation.state, null)
+	assert_bool(tile.no_way_in).is_true()
+	assert_bool(RoomDoors.rooms_without_way_in(_simulation.state.base).has(room)).is_true()
+
+
+func test_the_row_text_names_side_and_state() -> void:
+	var door := RoomDoorState.create(Vector2i(3, 3), 2)
+	assert_str(RoomDoorList.row_text(door, 1, 120)).is_equal("Door 1, south: open doorway")
+	door.kind = RoomDoorState.Kind.BLAST
+	door.mode = RoomDoorState.Mode.SEALED
+	assert_str(RoomDoorList.row_text(door, 2, 120)).is_equal("Door 2, south: blast door, SEALED")

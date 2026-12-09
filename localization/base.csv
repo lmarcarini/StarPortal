@@ -174,11 +174,11 @@ STAFF_SUBTAB_TITLE,ON BASE,NA BASE
 STAFF_PLACE,Assign,Designar
 STAFF_PLACE_HINT,Move to a lit room and confirm; Esc or (B) cancels.,Vá até uma sala acesa e confirme; Esc ou (B) cancela.
 STAFF_PLACE_NOWHERE,Drop on a lit room or on the tray.,Solte numa sala acesa ou na bandeja.
-BASE_DOOR_NAME,Blast door,Porta blindada
-BASE_DOOR_SUMMARY,"Blast door: on a corridor cell, $50k, 2 hours. Click it to seal or open it, even while paused.","Porta blindada: numa célula de corredor, $50k, 2 horas. Clique para fechar ou abrir, mesmo pausado."
+BASE_DOOR_NAME,Bulkhead,Antepara
+BASE_DOOR_SUMMARY,"Bulkhead: on a corridor cell, $50k, 2 hours. Click it to seal or open it, even while paused.","Antepara: numa célula de corredor, $50k, 2 horas. Clique para fechar ou abrir, mesmo pausado."
 BASE_DOOR_SEALED,Door sealed,Porta fechada
 BASE_DOOR_OPENED,Door opened,Porta aberta
-BASE_BUILD_ERR_NOT_CORRIDOR,A blast door goes on a corridor cell,A porta blindada vai numa célula de corredor
+BASE_BUILD_ERR_NOT_CORRIDOR,A bulkhead goes on a corridor cell,A antepara vai numa célula de corredor
 BASE_BUILD_ERR_GATE_DOORWAY,The Gate Room doorway cannot be sealed,A entrada da Sala do Portal não pode ser fechada
 BASE_BUILD_ERR_DOOR_EXISTS,There is a door here already,Já há uma porta aqui
 BASE_BUILD_ERR_NOT_BUILT,The door is still being built,A porta ainda está em construção
@@ -197,9 +197,9 @@ SECURITY_SQUAD_ROW,Squad {number} · {standing}/{total} · {order} · L{level},E
 SECURITY_ORDER_HOLD,Holding,Em posição
 SECURITY_ORDER_MOVE,Moving,Movendo
 SECURITY_ORDER_FALL_BACK,Falling back,Recuando
-SECURITY_DOOR_OPEN,"Door L{level} ({x}, {y}): open","Porta N{level} ({x}, {y}): aberta"
-SECURITY_DOOR_SEALED,"Door L{level} ({x}, {y}): SEALED","Porta N{level} ({x}, {y}): FECHADA"
-SECURITY_DOOR_BUILDING,"Door L{level} ({x}, {y}): building","Porta N{level} ({x}, {y}): em obras"
+SECURITY_DOOR_OPEN,"Bulkhead L{level} ({x}, {y}): open","Antepara N{level} ({x}, {y}): aberta"
+SECURITY_DOOR_SEALED,"Bulkhead L{level} ({x}, {y}): SEALED","Antepara N{level} ({x}, {y}): FECHADA"
+SECURITY_DOOR_BUILDING,"Bulkhead L{level} ({x}, {y}): building","Antepara N{level} ({x}, {y}): em obras"
 SECURITY_ERR_NO_PATH,No open path there,Sem caminho aberto até lá
 SECURITY_ERR_SQUAD_DOWN,Nobody in the squad can fight,Ninguém no esquadrão pode lutar
 SECURITY_ERR_NO_SQUAD,Pick a squad first,Escolha um esquadrão primeiro
@@ -212,3 +212,38 @@ INSTALL_REMOVE,"Remove (refund {refund})","Remover (reembolso {refund})"
 BASE_BUILD_ERR_HOST_FULL,Already fitted,Já instalado
 BASE_BUILD_ERR_ROOM_NOT_BUILT,The room is not built yet,A sala ainda não foi construída
 BASE_BUILD_ERR_WRONG_HOST,Does not fit here,Não cabe aqui
+BASE_ROOM_DOOR_NAME,Door,Porta
+BASE_ROOM_DOOR_SUMMARY,"Door: click an edge between a room and a corridor, lift or stairs to add or remove one. Free and instant, even while paused.","Porta: clique numa borda entre uma sala e um corredor, elevador ou escada para pôr ou tirar uma. Grátis e imediato, mesmo pausado."
+BASE_ROOM_DOOR_HINT_ADD,Click to add a door here,Clique para pôr uma porta aqui
+BASE_ROOM_DOOR_HINT_REMOVE,Click to remove this door,Clique para tirar esta porta
+BASE_ROOM_DOOR_HINT_NONE,"Doors go between a room and a corridor, lift or stairs.","Portas ficam entre uma sala e um corredor, elevador ou escada."
+BASE_ROOM_DOOR_ADDED,Door added,Porta adicionada
+BASE_ROOM_DOOR_REMOVED,Door removed,Porta removida
+BASE_ROOM_DOOR_UPGRADED,Blast door upgrade started,Reforço da porta iniciado
+BASE_ROOM_DOOR_SEALED,Blast door sealed,Porta blindada fechada
+BASE_ROOM_DOOR_OPENED,Blast door opened,Porta blindada aberta
+BASE_BUILD_ERR_GATE_ROOM,The Gate Room doors cannot be upgraded,As portas da Sala do Portal não podem ser reforçadas
+BASE_BUILD_ERR_ALREADY_BLAST,Already a blast door,Já é uma porta blindada
+BASE_BUILD_ERR_NOT_BLAST,Upgrade it to a blast door first,Reforce a porta primeiro
+BASE_BUILD_ERR_NO_SUCH_ROOM,There is no such room,Não há essa sala
+BASE_BUILD_ERR_NOT_A_HALL_EDGE,"A door goes between a room and a corridor, lift or stairs","Uma porta fica entre uma sala e um corredor, elevador ou escada"
+BASE_BUILD_ERR_HALL_HAS_NO_DOORS,"Corridors, lifts and stairs have no doors","Corredores, elevadores e escadas não têm portas"
+ROOM_NO_WAY_IN,NO WAY IN,SEM ACESSO
+ROOM_DOORS_TITLE,DOORS,PORTAS
+ROOM_DOORS_NONE,"NO WAY IN: add a door beside a corridor, lift or stairs.","SEM ACESSO: ponha uma porta ao lado de um corredor, elevador ou escada."
+ROOM_DOOR_ROW,"Door {n}, {side}: {state}","Porta {n}, {side}: {state}"
+ROOM_DOOR_SIDE_0,east,leste
+ROOM_DOOR_SIDE_1,west,oeste
+ROOM_DOOR_SIDE_2,south,sul
+ROOM_DOOR_SIDE_3,north,norte
+ROOM_DOOR_STATE_PLAIN,open doorway,passagem aberta
+ROOM_DOOR_STATE_BLAST_OPEN,"blast door, open","porta blindada, aberta"
+ROOM_DOOR_STATE_BLAST_SEALED,"blast door, SEALED","porta blindada, FECHADA"
+ROOM_DOOR_STATE_BUILDING,"blast door, building {percent}%","porta blindada, em obras {percent}%"
+ROOM_DOOR_PLATED,", plated",", blindada"
+ROOM_DOOR_UPGRADE,"Upgrade to blast door ({cost}, {time})","Reforçar para porta blindada ({cost}, {time})"
+ROOM_DOOR_UPGRADE_KEY,UPGRADE,REFORÇAR
+ROOM_DOOR_SEAL_KEY,SEAL,FECHAR
+ROOM_DOOR_OPEN_KEY,OPEN,ABRIR
+ROOM_DOOR_PLATING,"Fit plating ({cost}, {time})","Instalar blindagem ({cost}, {time})"
+ROOM_DOOR_PLATING_KEY,PLATING,BLINDAGEM

@@ -88,6 +88,7 @@ func apply(state: GameState) -> void:
 	var refund: int = refund_k(state, room)
 	for segment: RoomState in LiftShafts.building_segments(state.base, room):
 		state.base.remove_room(segment.id)
+	RoomDoors.drop_dead(state)
 	for target: RoomState in targets(state.base, room):
 		target.demolish_ticks_left = maxi(1, def.build_ticks / 4)
 		target.powered_on = false
