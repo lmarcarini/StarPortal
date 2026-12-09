@@ -250,6 +250,7 @@ MOTH_CLOSE_LINTEL_DISC,"Seven carvings ring the disc's face, each in its own cel
 MOTH_CLOSE_MILESTONE_BRONZE_PEGS,"Bronze pegs, green at the tips, driven deep in a circle. Rope marks round each one.","Estacas de bronze, verdes nas pontas, cravadas fundo em círculo. Marcas de corda em cada uma."
 MOTH_CLOSE_STILLWATER_FOOTPRINTS,"Bare feet, human, a day or two old. They go down to the water and come back.","Pés descalços, humanos, de um ou dois dias. Descem até a água e voltam."
 MOTH_CLOSE_STILLWATER_IRON_OBJECT,"An iron hook, heavier than a man, two arms curving from a shank. Marks cut along it.","Um gancho de ferro, mais pesado que um homem, dois braços curvos saindo de uma haste. Marcas entalhadas ao longo dele."
+MOTH_CLOSE_STILLWATER_MARK,"A flat stone by the water, scratched with a glyph and a row of notches.","Uma pedra chata junto à água, riscada com um glifo e uma fileira de entalhes."
 MOTH_CLOSE_ROCK_FORMATION,"Stacked stones, balanced too well for chance.","Pedras empilhadas, equilibradas bem demais para ser acaso."
 MOTH_CLOSE_METAL_SHARD,"A bent shard of bright metal, not rusted.","Um fragmento torto de metal brilhante, sem ferrugem."
 MOTH_CLOSE_RUINED_WALL,"Dressed blocks, fallen outward. Moss in the joints.","Blocos aparelhados, caídos para fora. Musgo nas juntas."
@@ -535,3 +536,10 @@ LORE_CROWN,"The Drone passes through the dome and comes back warm and humming. I
 LORE_CENOTAPH,"Thousands of markers, each carved with a Ring and a closed eye. At the centre a Ring lies buried under a mound of stone, as ours was.","Milhares de marcos, cada um entalhado com um Anel e um olho fechado. No centro, um Anel jaz enterrado sob um monte de pedras, como o nosso esteve."
 LORE_THRESHOLD,"Lights move in the dark water around the Ring, in patterns that repeat.","Luzes se movem na água escura ao redor do Anel, em padrões que se repetem."
 RECORD_FACT_LORE,Finding,Achado
+TARGET_FURROW_MARK,the carved mark on the terrace wall,a marca entalhada no muro do terraço
+TARGET_ORCHARD_MARK,the carved mark on the boundary stone,a marca entalhada no marco de pedra
+TARGET_STILLWATER_MARK,the carved mark on the causeway's first stone,a marca entalhada na primeira pedra da calçada
+TARGET_MIRE_MARK,the carved mark on the black post,a marca entalhada no poste escuro
+TARGET_LANTERN_MARK,the carved mark in the lamp niche,a marca entalhada no nicho da lamparina
+TARGET_SHRINE_MARK,the carved mark on the plinth,a marca entalhada no pedestal
+TARGET_CARAVAN_MARK,the carved mark on the first road marker,a marca entalhada no primeiro marco da estrada

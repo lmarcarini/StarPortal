@@ -167,6 +167,13 @@ static func _check_documents(
 			ContentCheckDocuments.decoys(), worlds, anchors_ly, documents
 		)
 	)
+	errors.append_array(ContentCheckMarks.check(documents, worlds, anchors_ly))
+	errors.append_array(ContentCheckMarks.check_decoys(ContentCheckMarks.decoys()))
+	errors.append_array(
+		ContentCheckDocuments.check_decoys(
+			ContentCheckMarks.decoys(), worlds, anchors_ly, documents
+		)
+	)
 	return errors
 
 
@@ -181,6 +188,9 @@ static func _check_seeds(registry: RegistryScript, seeds: int) -> Array[String]:
 		)
 		found.append_array(
 			ContentCheckDocuments.check_galaxy_decoys(ContentCheckDocuments.decoys(), galaxy)
+		)
+		found.append_array(
+			ContentCheckDocuments.check_galaxy_decoys(ContentCheckMarks.decoys(), galaxy)
 		)
 		for line: String in found:
 			errors.append("seed %d: %s" % [seed_number, line])

@@ -14,6 +14,7 @@ extends SceneTree
 
 const Canvas := preload("res://tools/document_art/art_canvas.gd")
 const FrameArt := preload("res://tools/document_art/frame_art.gd")
+const MarkArt := preload("res://tools/document_art/mark_art.gd")
 
 const GLYPH_DIR: String = "res://data/gate/glyphs"
 const OUT_DIR: String = "res://art/documents"
@@ -44,10 +45,24 @@ func _init() -> void:
 		"lintel_frame_1.png": FrameArt.disc_frame(glyphs),
 		"lintel_frame_2.png": FrameArt.fragment_frame(glyphs),
 	}
+	images.merge(mark_images(glyphs))
 	var failed: bool = glyphs.size() != GateAddress.GLYPH_COUNT
 	for file_name: String in images:
 		failed = images[file_name].save(OUT_DIR.path_join(file_name)) != OK or failed
 	quit(1 if failed else 0)
+
+
+## The seven traveller's marks, by file name, drawn from ContentCheckMarks.MARKS.
+static func mark_images(glyphs: Dictionary[int, GlyphDef]) -> Dictionary[String, Canvas]:
+	var images: Dictionary[String, Canvas] = {}
+	for mark: Dictionary in ContentCheckMarks.MARKS:
+		var world_id: StringName = mark["world"]
+		var notches: int = mark["notches"]
+		var glyph_index: int = mark["glyph"]
+		var world: String = String(world_id).trim_prefix("world_")
+		var label: String = "%s. CARVED MARK" % world.to_upper()
+		images["mark_%s.png" % world] = MarkArt.mark(glyphs[glyph_index], notches, label)
+	return images
 
 
 ## Every GlyphDef under data/gate/glyphs, keyed by index.

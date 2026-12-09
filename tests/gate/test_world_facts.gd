@@ -95,7 +95,7 @@ func test_authored_worlds() -> void:
 	var stillwater: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_stillwater")
 	assert_int(stillwater.threat).is_equal(WorldDef.Threat.MED)
 	assert_int(stillwater.atmosphere).is_equal(WorldDef.Atmosphere.BREATHABLE)
-	assert_int(stillwater.targets.size()).is_equal(2)
+	assert_int(stillwater.targets.size()).is_equal(3)
 	assert_bool(stillwater.find_target(&"iron_object").is_object).is_true()
 	assert_bool(stillwater.find_target(&"footprints").is_object).is_false()
 	var milestone: WorldFacts = WorldFactRules.facts_for_id(galaxy, &"world_milestone")
