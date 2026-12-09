@@ -41,7 +41,17 @@ const ON_LOCK: Array[Array] = [
 	[&"doc_stillwater_dossier"],
 ]
 const IMAGE_DOCUMENTS: Array[StringName] = [
-	&"doc_sill_sketch", &"doc_lintel_rubbing", &"doc_milestone_frame_1", &"doc_milestone_frame_2"
+	&"doc_sill_sketch",
+	&"doc_lintel_rubbing",
+	&"doc_milestone_frame_1",
+	&"doc_milestone_frame_2",
+	&"doc_mark_furrow",
+	&"doc_mark_orchard",
+	&"doc_mark_stillwater",
+	&"doc_mark_mire",
+	&"doc_mark_lantern",
+	&"doc_mark_shrine",
+	&"doc_mark_caravan",
 ]
 
 var _locale: String = ""
@@ -79,7 +89,7 @@ func test_the_four_worlds_sit_at_their_positions_with_their_addresses() -> void:
 
 func test_every_document_loads_with_its_image_and_texts_in_both_locales() -> void:
 	var documents: Array[DocumentDef] = _defs().documents
-	assert_int(documents.size()).is_equal(14)
+	assert_int(documents.size()).is_equal(21)
 	for document: DocumentDef in documents:
 		assert_bool(document.image != null).is_equal(IMAGE_DOCUMENTS.has(document.id))
 		for locale: String in ["en", "pt_BR"]:
@@ -129,6 +139,9 @@ func test_each_document_arrives_as_the_chain_says() -> void:
 	for document: DocumentDef in _defs().documents:
 		if AT_START.has(document.id):
 			assert_int(document.arrival).is_equal(DocumentDef.Arrival.AT_START)
+			continue
+		if String(document.id).begins_with("doc_mark_"):
+			assert_int(document.arrival).is_equal(DocumentDef.Arrival.NEVER)
 			continue
 		assert_int(document.arrival).is_equal(DocumentDef.Arrival.ON_FIRST_LOCK)
 		var world: int = WORLDS.find(document.arrival_world_id)

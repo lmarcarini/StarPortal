@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DocumentDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/content/document_def.gd" id="1_doc"]
+[ext_resource type="Texture2D" path="res://art/documents/mark_shrine.png" id="2_image"]
+
+[resource]
+script = ExtResource("1_doc")
+kind = 1
+title_key = &"DOC_MARK_SHRINE_TITLE"
+body_key = &"DOC_MARK_SHRINE_BODY"
+image = ExtResource("2_image")
+source_key = &"DOC_MARK_SHRINE_SOURCE"
+world_id = &"world_shrine"
+id = &"doc_mark_shrine"

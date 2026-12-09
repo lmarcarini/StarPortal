@@ -39,3 +39,24 @@ DOC_LINTEL_RUBBING_GLOSS,"""...the way between... the stone that stands over the
 DOC_MILESTONE_FRAME_1_GLOSS,"""...count the roads from the marker... the first light...""","""...conte as estradas a partir do marco... a primeira luz..."""
 DOC_TRANSLATION,"Kindred text, translated: {text}","Texto Kindred, traduzido: {text}"
 DOC_LINTEL_RUBBING_TRANSLATION,"""Here the way between worlds is opened; the stone that stands over the door keeps the count.""","""Aqui se abre o caminho entre mundos; a pedra que fica sobre a porta guarda a conta."""
+DOC_MARK_FURROW_TITLE,"Carved mark, FURROW","Marca entalhada, FURROW"
+DOC_MARK_FURROW_SOURCE,"Pencil rubbing by an analyst, from the wall of the nearest terrace, beside the Ring","Decalque a lápis feito por um analista, do muro do terraço mais próximo, junto ao Anel"
+DOC_MARK_ORCHARD_TITLE,"Carved mark, ORCHARD","Marca entalhada, ORCHARD"
+DOC_MARK_ORCHARD_SOURCE,"Pencil rubbing by an analyst, from a boundary stone at the end of the first row of trees","Decalque a lápis feito por um analista, de um marco de pedra no fim da primeira fileira de árvores"
+DOC_MARK_STILLWATER_TITLE,"Carved mark, STILLWATER","Marca entalhada, STILLWATER"
+DOC_MARK_STILLWATER_SOURCE,"Pencil rubbing by an analyst, from the first stone of the causeway","Decalque a lápis feito por um analista, da primeira pedra da calçada"
+DOC_MARK_MIRE_TITLE,"Carved mark, MIRE","Marca entalhada, MIRE"
+DOC_MARK_MIRE_SOURCE,"Pencil rubbing by an analyst, from a post of black wood at the Ring's foot","Decalque a lápis feito por um analista, de um poste de madeira escura ao pé do Anel"
+DOC_MARK_LANTERN_TITLE,"Carved mark, LANTERN","Marca entalhada, LANTERN"
+DOC_MARK_LANTERN_SOURCE,"Pencil rubbing by an analyst, from the lamp niche on the platform","Decalque a lápis feito por um analista, do nicho da lamparina, na plataforma"
+DOC_MARK_SHRINE_TITLE,"Carved mark, SHRINE","Marca entalhada, SHRINE"
+DOC_MARK_SHRINE_SOURCE,"Pencil rubbing by an analyst, from the plinth of one of the mouthless figures","Decalque a lápis feito por um analista, do pedestal de uma das figuras sem boca"
+DOC_MARK_CARAVAN_TITLE,"Carved mark, CARAVAN","Marca entalhada, CARAVAN"
+DOC_MARK_CARAVAN_SOURCE,"Pencil rubbing by an analyst, from the first road marker outside the Ring","Decalque a lápis feito por um analista, do primeiro marco da estrada, fora do Anel"
+DOC_MARK_FURROW_BODY,One glyph inside a ring of cut notches. The cuts are clean and recent; the stone around them is worn. There is no other writing.,Um glifo dentro de um anel de entalhes. Os cortes são limpos e recentes; a pedra ao redor está gasta. Não há nenhuma outra escrita.
+DOC_MARK_ORCHARD_BODY,One glyph inside a ring of cut notches. The cuts are clean and recent; the stone around them is worn. There is no other writing.,Um glifo dentro de um anel de entalhes. Os cortes são limpos e recentes; a pedra ao redor está gasta. Não há nenhuma outra escrita.
+DOC_MARK_STILLWATER_BODY,One glyph inside a ring of cut notches. The cuts are clean and recent; the stone around them is worn. There is no other writing.,Um glifo dentro de um anel de entalhes. Os cortes são limpos e recentes; a pedra ao redor está gasta. Não há nenhuma outra escrita.
+DOC_MARK_MIRE_BODY,One glyph inside a ring of cut notches. The cuts are clean and recent; the stone around them is worn. There is no other writing.,Um glifo dentro de um anel de entalhes. Os cortes são limpos e recentes; a pedra ao redor está gasta. Não há nenhuma outra escrita.
+DOC_MARK_LANTERN_BODY,One glyph inside a ring of cut notches. The cuts are clean and recent; the stone around them is worn. There is no other writing.,Um glifo dentro de um anel de entalhes. Os cortes são limpos e recentes; a pedra ao redor está gasta. Não há nenhuma outra escrita.
+DOC_MARK_SHRINE_BODY,One glyph inside a ring of cut notches. The cuts are clean and recent; the stone around them is worn. There is no other writing.,Um glifo dentro de um anel de entalhes. Os cortes são limpos e recentes; a pedra ao redor está gasta. Não há nenhuma outra escrita.
+DOC_MARK_CARAVAN_BODY,One glyph inside a ring of cut notches. The cuts are clean and recent; the stone around them is worn. There is no other writing.,Um glifo dentro de um anel de entalhes. Os cortes são limpos e recentes; a pedra ao redor está gasta. Não há nenhuma outra escrita.

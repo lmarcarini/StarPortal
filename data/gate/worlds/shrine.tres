@@ -1,7 +1,15 @@
-[gd_resource type="Resource" script_class="WorldDef" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="WorldDef" load_steps=6 format=3]
 
+[ext_resource type="Script" path="res://src/content/world_target_def.gd" id="2_target"]
 [ext_resource type="Script" path="res://src/content/world_def.gd" id="1_world"]
 [ext_resource type="Script" path="res://src/content/world_lore_def.gd" id="9_lore"]
+
+[sub_resource type="Resource" id="Target_0"]
+script = ExtResource("2_target")
+id = &"mark"
+name_key = &"TARGET_SHRINE_MARK"
+is_object = false
+marks_document_id = &"doc_mark_shrine"
 
 [sub_resource type="Resource" id="Lore_0"]
 script = ExtResource("9_lore")
@@ -26,5 +34,6 @@ terrain = 1
 plants = 1
 anomaly = 2
 out_links = Array[StringName]([&"world_harbour", &"world_vigil"])
+targets = Array[ExtResource("2_target")]([SubResource("Target_0")])
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
 id = &"world_shrine"
