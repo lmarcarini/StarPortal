@@ -28,4 +28,5 @@ terrain = 5
 location_type = 3
 out_links = Array[StringName]([&"world_echo", &"world_caravan"])
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
+set_piece = &"bellworks_bells"
 id = &"world_bellworks"

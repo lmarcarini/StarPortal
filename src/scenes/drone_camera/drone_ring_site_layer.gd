@@ -75,12 +75,15 @@ func _mounds(rng: RandomNumberGenerator, spec: DroneSetSpec, ground: Vector3) ->
 func _canopy(rng: RandomNumberGenerator, spec: DroneSetSpec, ground: Vector3) -> void:
 	var leaf: Color = Color.from_hsv(0.3, 0.55, 0.3)
 	var toward: float = DroneScatter.toward_camera(spec)
+	var lift: float = spec.ring_position.y  # a set piece may have raised the Ring
 	for index: int in 4:
 		var angle: float = toward + PI * (0.55 + index * 0.3)
 		var at: Vector3 = DroneScatter.around_ring(spec, angle, rng.randf_range(4.5, 6.0))
-		spec.props.append(DronePropSpec.create(&"tree", at, Vector3(4.0, 9.0, 4.0), leaf))
+		spec.props.append(DronePropSpec.create(&"tree", at, Vector3(4.0, 9.0 + lift, 4.0), leaf))
 		var top: Vector3 = (
-			ground + Vector3(sin(angle), 0, cos(angle)) * 2.5 + Vector3(0, 8.0 + rng.randf(), 0)
+			ground
+			+ Vector3(sin(angle), 0, cos(angle)) * 2.5
+			+ Vector3(0, 8.0 + lift + rng.randf(), 0)
 		)
 		spec.props.append(
 			DronePropSpec.create(&"canopy_leaves", top, Vector3(8.0, 1.8, 8.0), leaf.darkened(0.1))

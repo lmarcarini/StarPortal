@@ -38,4 +38,5 @@ day_length_hours = 30
 minerals = 1
 out_links = Array[StringName]([&"world_lintel", &"world_milestone", &"world_quarry"])
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
+set_piece = &"sill_slab"
 id = &"world_sill"

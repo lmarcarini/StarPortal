@@ -27,4 +27,5 @@ water = 2
 plants = 2
 ring_site = 7
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
+set_piece = &"crown_dome"
 id = &"world_crown"

@@ -36,4 +36,5 @@ anomaly = 2
 out_links = Array[StringName]([&"world_harbour", &"world_vigil"])
 targets = Array[ExtResource("2_target")]([SubResource("Target_0")])
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
+set_piece = &"shrine_figures"
 id = &"world_shrine"
