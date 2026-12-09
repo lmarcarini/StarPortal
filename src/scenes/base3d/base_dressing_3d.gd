@@ -2,8 +2,10 @@ class_name BaseDressing3D
 extends Node3D
 ## The props of the built rooms of one level (M16-14): one MultiMeshInstance3D per prop piece,
 ## filled from each room's Dressing through DressingRules and rebuilt like BaseShell3D (on the
-## EventBus base events and on request). Rooms still being built, and room types without a
-## dressing, get nothing. Also the way to ask where a room's people work (work_spots).
+## EventBus base events and the power switches, and on request). Rooms still being built, and room
+## types without a dressing, get nothing. The glowing power props draw their lit variant in a
+## running room (PowerRules.is_running). Also the way to ask where a room's people work
+## (work_spots).
 ## Design: docs/content/base-3d.md section 3
 
 var _kit: PropKit = PropKit.new()
@@ -83,10 +85,14 @@ func _plan() -> Dictionary[StringName, Array]:
 		var placed: Dictionary[StringName, Array] = DressingRules.place(
 			room, _def_of(room), Dressing.load_for(room.def_id)
 		)
+		var running: bool = PowerRules.is_running(room, _def_of(room))
 		for piece: StringName in placed:
-			if not out.has(piece):
-				out[piece] = []
-			out[piece].append_array(placed[piece])
+			var key: StringName = piece
+			if running and PropGenPower.glows(piece):
+				key = PropGenPower.lit(piece)
+			if not out.has(key):
+				out[key] = []
+			out[key].append_array(placed[piece])
 	return out
 
 
@@ -130,5 +136,6 @@ func _events() -> Array[Signal]:
 		EventBus.room_built,
 		EventBus.room_demolished,
 		EventBus.level_dug,
+		EventBus.power_allocation_changed,
 		EventBus.game_loaded,
 	]

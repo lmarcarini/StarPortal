@@ -1,0 +1,14 @@
+{
+ "room": "room_capacitor_bank",
+ "props": [
+  {"piece": "gen_capacitors", "cell": [0, 0], "at": [0.55, -0.7]},
+  {"piece": "gen_capacitors", "cell": [2, 0], "at": [-0.55, -0.7]},
+  {"piece": "gen_capacitors", "cell": [0, 1], "at": [0.55, 0.7], "yaw": 180},
+  {"piece": "gen_capacitors", "cell": [2, 1], "at": [-0.55, 0.7], "yaw": 180},
+  {"piece": "gen_switchboard", "cell": [1, 0], "at": [-1.5, 0.25]},
+  {"piece": "gen_switchboard", "cell": [2, 0], "at": [-1.5, 0.25]},
+  {"piece": "gen_switchboard", "cell": [1, 1], "at": [-1.5, -0.25], "yaw": 180},
+  {"piece": "gen_switchboard", "cell": [2, 1], "at": [-1.5, -0.25], "yaw": 180}
+ ],
+ "spots": []
+}
