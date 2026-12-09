@@ -99,6 +99,7 @@ static func sections(state: GameState, world_id: StringName) -> Array[Section]:
 		_section(&"RECORD_SECTION_THREATS", threat_rows(state, world_id, facts)),
 		_facts_section(&"RECORD_SECTION_DISCOVERIES", state, world_id, DISCOVERY_FACTS),
 	]
+	result[3].rows.append_array(RecordLore.rows(state, world_id))
 	var inhabitants_known: bool = WorldReportRules.is_known(
 		state.worlds.report_of(world_id), _F.INHABITANTS
 	)

@@ -102,6 +102,9 @@ const MAX_OUT_LINKS: int = 3
 ## The worlds this world's far log lists, in log order: its out-links in the Act 1 graph
 ## (docs/content/act1-locations.md section 4), 0 to MAX_OUT_LINKS ids of other authored worlds.
 @export var out_links: Array[StringName] = []
+## The world's lore findings (docs/content/act1-locations.md section 4): lines of its past, each
+## uncovered by the professions, purposes or the Drone it lists. Empty for most worlds.
+@export var lore: Array[WorldLoreDef] = []
 
 ## The location record's hidden facts (docs/content/location-record.md sections 4 and 5;
 ## WorldRecordFactRules.consistency_errors() says which go together).
@@ -166,6 +169,7 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 		errors.append("a true fact is UNKNOWN")
 	errors.append_array(_record_errors())
 	errors.append_array(_out_link_errors(defs))
+	errors.append_array(_lore_errors())
 	var seen: Dictionary[StringName, bool] = {}
 	for target: WorldTargetDef in targets:
 		if target == null or target.id.is_empty() or target.name_key.is_empty():
@@ -198,6 +202,22 @@ func _out_link_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 		elif link == id or other == null or other.is_home:
 			errors.append("out-link '%s' is not another authored world" % link)
 		seen[link] = true
+	return errors
+
+
+## Errors of the lore: an entry with no id or text key, a repeated id, or nobody who can uncover it.
+func _lore_errors() -> Array[String]:
+	var errors: Array[String] = []
+	var seen: Dictionary[StringName, bool] = {}
+	for entry: WorldLoreDef in lore:
+		if entry == null or entry.id.is_empty() or entry.text_key.is_empty():
+			errors.append("a lore entry needs an id and a text key")
+		elif seen.has(entry.id):
+			errors.append("lore %s is repeated" % entry.id)
+		elif not entry.has_finder():
+			errors.append("lore %s has no profession, purpose or Drone to uncover it" % entry.id)
+		if entry != null:
+			seen[entry.id] = true
 	return errors
 
 

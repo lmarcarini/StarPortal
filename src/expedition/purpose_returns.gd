@@ -74,6 +74,8 @@ static func confirm(
 	)
 	if WorldReport.FACT_NAMES[_F.THREAT] in raised:
 		found.append(FOUND_THREAT)
+	if not LoreRules.reveal_purpose(state, world_id, purpose).is_empty():
+		found.append(ProfessionReturns.FOUND_LORE)
 	return raised
 
 

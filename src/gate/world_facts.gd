@@ -67,6 +67,8 @@ var minerals: WorldDef.Amount = WorldDef.Amount.NONE
 var rare_material: WorldDef.Amount = WorldDef.Amount.NONE
 ## Energy potential.
 var energy_potential: WorldDef.Amount = WorldDef.Amount.NONE
+## Lore findings of an authored world, in order; procedural worlds have none.
+var lore: Array[WorldLoreDef] = []
 
 
 ## Returns the facts of the authored world [param def].
@@ -89,6 +91,7 @@ static func from_def(def: WorldDef) -> WorldFacts:
 		target.marks_document_id = target_def.marks_document_id
 		target.artefact_id = target_def.artefact_id
 		facts.targets.append(target)
+	facts.lore = def.lore.duplicate()
 	facts.threat = ThreatRules.world_threat(facts)
 	return facts
 

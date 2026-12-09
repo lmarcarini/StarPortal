@@ -11,8 +11,9 @@ extends RefCounted
 ## water, plants and animals when present; landmarks; inscriptions and historical discoveries where
 ## there is carved or cut stone; minerals (and whether they can be worked, +100), rare materials,
 ## energy and biological resources when present; "no inhabitants" once known on a world without
-## people; each retrievable located and recovered and the far Ring's log copied (an address), which
-## pay in full. Pure static.
+## people; each lore finding uncovered (LoreRules) as a historical discovery in full, its own
+## kind "lore"; each retrievable located and recovered and the far Ring's log copied (an
+## address), which pay in full. Pure static.
 ## Bible: docs/content/location-record.md section 6 (money: reports)
 
 const _F := WorldReport.Fact
@@ -98,6 +99,8 @@ static func findings(state: GameState, world_id: StringName) -> Array[Finding]:
 			_one("no_inhabitants", "no_inhabitants", &"no_inhabitants", shares[known])
 		)
 	_add_retrievables(state, world_id, facts, found)
+	for entry: WorldLoreDef in LoreRules.known(state, world_id):
+		found.append_array(_one("lore:%s" % entry.id, "lore", &"historical", 100))
 	if state.worlds.is_log_copied(world_id):
 		found.append_array(_one("address", "address", &"address", 100))
 	return found

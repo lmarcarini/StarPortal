@@ -1,6 +1,13 @@
-[gd_resource type="Resource" script_class="WorldDef" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WorldDef" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/content/world_def.gd" id="1_world"]
+[ext_resource type="Script" path="res://src/content/world_lore_def.gd" id="9_lore"]
+
+[sub_resource type="Resource" id="Lore_0"]
+script = ExtResource("9_lore")
+id = &"lore"
+text_key = &"LORE_ASHFALL"
+roles = Array[StringName]([&"role_soldier"])
 
 [resource]
 script = ExtResource("1_world")
@@ -20,4 +27,5 @@ temperature_hottest_c = 60
 climate = 1
 terrain = 0
 out_links = Array[StringName]([&"world_glassfield", &"world_bellworks"])
+lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
 id = &"world_ashfall"
