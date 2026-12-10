@@ -49,6 +49,7 @@ func _ready() -> void:
 	_ignore.look = IconKey.Look.STEEL
 	add_child(_ignore)
 	_key.label_size = 50
+	_key.set_meta(&"ui_sound", &"select")
 	z_index = 1
 	resized.connect(_layout)
 	_layout()
