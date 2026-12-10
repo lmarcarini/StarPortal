@@ -7,6 +7,7 @@
 script = ExtResource("1")
 name_key = &"INSTALLATION_PLATING_NAME"
 effect_key = &"INSTALLATION_PLATING_EFFECT"
+icon = &"plating"
 hosts = Array[StringName]([&"door"])
 requires_research = &"door_plating"
 cost_k = 100

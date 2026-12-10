@@ -145,6 +145,58 @@ func test_the_row_text_names_side_and_state() -> void:
 	assert_str(RoomDoorList.row_text(door, 2, 120)).is_equal("Door 2, south: blast door, SEALED")
 
 
+## UPGRADE stays hidden until the blast door is researched, then shows as an icon key; plating
+## on a built blast door stays hidden until door plating is researched (playtest 2026-12-10).
+func test_upgrade_and_plating_hidden_until_researched() -> void:
+	var state: GameState = _simulation.state
+	var room: RoomState = _room_with_door()
+	state.flags.erase(ResearchPerks.BLAST_DOOR)
+	SimClock.start(_simulation)
+	SimClock.pause()
+	var list := RoomDoorList.new()
+	add_child(list)
+	list.show_room(room)
+	assert_array(_key_labels(list)).not_contains(["ROOM_DOOR_UPGRADE_KEY"])
+	state.flags[ResearchPerks.BLAST_DOOR] = true
+	list.refresh()
+	assert_array(_key_labels(list)).contains(["ROOM_DOOR_UPGRADE_KEY"])
+	assert_str(_key(list, "ROOM_DOOR_UPGRADE_KEY").icon_id).is_equal("blast_door")
+	var door: RoomDoorState = room.doors[0]
+	door.kind = RoomDoorState.Kind.BLAST
+	state.research.done.erase(&"door_plating")
+	list.refresh()
+	assert_array(_key_labels(list)).contains(["ROOM_DOOR_SEAL_KEY"])
+	assert_array(_key_labels(list)).not_contains(["ROOM_DOOR_PLATING_KEY"])
+	state.research.done.append(&"door_plating")
+	list.refresh()
+	assert_array(_key_labels(list)).contains(["ROOM_DOOR_PLATING_KEY"])
+	list.free()
+	SimClock.stop()
+
+
+func _key_labels(list: RoomDoorList) -> Array[String]:
+	var labels: Array[String] = []
+	for key: RefKey in _keys(list):
+		labels.append(key.label)
+	return labels
+
+
+func _key(list: RoomDoorList, label: String) -> RefKey:
+	for key: RefKey in _keys(list):
+		if key.label == label:
+			return key
+	return null
+
+
+func _keys(list: RoomDoorList) -> Array[RefKey]:
+	var found: Array[RefKey] = []
+	for row: Node in list.get_children():
+		for child: Node in row.get_children():
+			if child is RefKey:
+				found.append(child)
+	return found
+
+
 # The two ends of the edge of [param cell] on [param side] (RoomDoorState.STEPS order).
 func _edge_points(cell: Rect2, side: int) -> Array[Vector2]:
 	var top_right := Vector2(cell.end.x, cell.position.y)

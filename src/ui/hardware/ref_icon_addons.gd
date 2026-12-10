@@ -1,0 +1,136 @@
+class_name RefIconAddons
+extends RefCounted
+## Reference line icons for room and door addons (playtest 2026-12-10): one per
+## InstallationDef.icon and for the blast door keys. Same pen and units as RefIconShapes.
+## Bible: docs/content/interface-reference.md section 3 (Icons)
+
+
+## These icons, as {id: Callable(pen: RefPen)}.
+static func drawers() -> Dictionary[StringName, Callable]:
+	return {
+		&"sentry": sentry,
+		&"shutter": shutter,
+		&"plating": plating,
+		&"blast_door": blast_door,
+		&"lock": lock,
+		&"unlock": unlock,
+		&"snowflake": snowflake,
+		&"hammer": hammer,
+		&"thermometer": thermometer,
+		&"orbit": orbit,
+		&"spectrum": spectrum,
+	}
+
+
+## A sentry's sights: a ring, four ticks and a dot.
+static func sentry(p: RefPen) -> void:
+	p.ellipse(Vector2(-0.7, -0.7), Vector2(0.7, 0.7))
+	p.line([Vector2(0, -1), Vector2(0, -0.35)])
+	p.line([Vector2(0, 0.35), Vector2(0, 1)])
+	p.line([Vector2(-1, 0), Vector2(-0.35, 0)])
+	p.line([Vector2(0.35, 0), Vector2(1, 0)])
+	p.item.draw_circle(p.c, p.r * 0.12, p.ink)
+
+
+## An iris: a ring and six blades meeting round a small opening.
+static func shutter(p: RefPen) -> void:
+	p.ellipse(Vector2(-1, -1), Vector2(1, 1))
+	for a: int in range(0, 360, 60):
+		var t: float = deg_to_rad(a)
+		var rim: Vector2 = Vector2(cos(t), sin(t)) * 0.9
+		var inner: Vector2 = Vector2(cos(t + 1.2), sin(t + 1.2)) * 0.25
+		p.line([rim, inner])
+
+
+## A riveted plate.
+static func plating(p: RefPen) -> void:
+	p.box(Vector2(-0.85, -0.85), Vector2(0.85, 0.85))
+	for corner: Vector2 in [
+		Vector2(-0.55, -0.55), Vector2(0.55, -0.55), Vector2(-0.55, 0.55), Vector2(0.55, 0.55)
+	]:
+		p.item.draw_circle(p.at(corner.x, corner.y), p.r * 0.1, p.ink)
+	p.line([Vector2(-0.85, 0), Vector2(0.85, 0)])
+
+
+## A door in its frame, crossed by hazard stripes.
+static func blast_door(p: RefPen) -> void:
+	p.box(Vector2(-0.8, -1), Vector2(0.8, 1))
+	p.line([Vector2(-0.8, 0.1), Vector2(-0.1, -0.6)])
+	p.line([Vector2(-0.8, 0.8), Vector2(0.6, -0.6)])
+	p.line([Vector2(-0.1, 1), Vector2(0.8, 0.1)])
+
+
+## A closed padlock.
+static func lock(p: RefPen) -> void:
+	p.box(Vector2(-0.7, -0.1), Vector2(0.7, 1))
+	p.line([Vector2(-0.45, -0.1), Vector2(-0.45, -0.5)])
+	p.line([Vector2(0.45, -0.1), Vector2(0.45, -0.5)])
+	p.arc(Vector2(-0.45, -0.95), Vector2(0.45, -0.05), 180, 360)
+	p.line([Vector2(0, 0.3), Vector2(0, 0.6)])
+
+
+## An open padlock: the shackle lifted off one side.
+static func unlock(p: RefPen) -> void:
+	p.box(Vector2(-0.7, -0.1), Vector2(0.7, 1))
+	p.line([Vector2(-0.45, -0.1), Vector2(-0.45, -0.5)])
+	p.arc(Vector2(-0.45, -0.95), Vector2(0.45, -0.05), 180, 360)
+	p.line([Vector2(0.45, -0.5), Vector2(0.45, -0.35)])
+	p.line([Vector2(0, 0.3), Vector2(0, 0.6)])
+
+
+## A snowflake: three crossing bars, each end with a V of barbs.
+static func snowflake(p: RefPen) -> void:
+	for a: int in [90, 30, 150]:
+		var t: float = deg_to_rad(a)
+		var d: Vector2 = Vector2(cos(t), sin(t))
+		p.line([-d, d])
+		for s: float in [-1.0, 1.0]:
+			var fork: Vector2 = d * 0.45 * s
+			var side: Vector2 = d.orthogonal() * 0.22
+			var out: Vector2 = d * 0.25 * s
+			p.line([fork + out + side, fork, fork + out - side])
+
+
+## A hammer: a slanted handle under a square head.
+static func hammer(p: RefPen) -> void:
+	p.line([Vector2(-0.75, 0.85), Vector2(0.16, -0.16)])
+	p.shape(
+		[Vector2(0.83, -0.05), Vector2(0.55, 0.23), Vector2(-0.23, -0.55), Vector2(0.05, -0.83)]
+	)
+
+
+## A thermometer: a tube, its bulb and the mercury.
+static func thermometer(p: RefPen) -> void:
+	p.line([Vector2(-0.2, 0.45), Vector2(-0.2, -0.8)])
+	p.line([Vector2(0.2, 0.45), Vector2(0.2, -0.8)])
+	p.arc(Vector2(-0.2, -1), Vector2(0.2, -0.6), 180, 360)
+	p.ellipse(Vector2(-0.42, 0.3), Vector2(0.42, 1.0))
+	p.line([Vector2(0, 0.6), Vector2(0, -0.3)])
+	p.line([Vector2(0.35, -0.5), Vector2(0.6, -0.5)])
+	p.line([Vector2(0.35, -0.1), Vector2(0.6, -0.1)])
+
+
+## A long flight: a wide orbit round the Ring, the craft on it.
+static func orbit(p: RefPen) -> void:
+	p.arc(Vector2(-1, -0.6), Vector2(1, 0.6), 200, 520)
+	p.ellipse(Vector2(-0.25, -0.25), Vector2(0.25, 0.25))
+	p.item.draw_circle(p.at(-0.94, -0.2), p.r * 0.14, p.ink)
+
+
+## A spectrum: an axis and a wave with a peak.
+static func spectrum(p: RefPen) -> void:
+	p.line([Vector2(-1, -0.9), Vector2(-1, 0.85), Vector2(1, 0.85)])
+	(
+		p
+		. line(
+			[
+				Vector2(-0.8, 0.5),
+				Vector2(-0.5, 0.2),
+				Vector2(-0.25, 0.45),
+				Vector2(0.05, -0.75),
+				Vector2(0.3, 0.35),
+				Vector2(0.6, 0.0),
+				Vector2(0.95, 0.4),
+			]
+		)
+	)

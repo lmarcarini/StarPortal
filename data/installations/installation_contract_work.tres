@@ -7,6 +7,7 @@
 script = ExtResource("1")
 name_key = &"INSTALLATION_CONTRACT_WORK_NAME"
 effect_key = &"INSTALLATION_CONTRACT_WORK_EFFECT"
+icon = &"hammer"
 hosts = Array[StringName]([&"room_workshop"])
 requires_research = &"contract_work"
 cost_k = 300

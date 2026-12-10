@@ -8,6 +8,7 @@
 script = ExtResource("1")
 name_key = &"INSTALLATION_DRONE_SAMPLER_NAME"
 effect_key = &"INSTALLATION_DRONE_SAMPLER_EFFECT"
+icon = &"canister"
 hosts = Array[StringName]([&"room_gate"])
 requires_research = &"sample_canister"
 cost_k = 150

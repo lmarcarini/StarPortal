@@ -7,6 +7,7 @@
 script = ExtResource("1")
 name_key = &"INSTALLATION_SHUTTER_NAME"
 effect_key = &"INSTALLATION_SHUTTER_EFFECT"
+icon = &"shutter"
 hosts = Array[StringName]([&"room_gate"])
 requires_research = &"iris_studies"
 cost_k = 400

@@ -11,6 +11,8 @@ const DOOR_HOST: StringName = &"door"
 ## Name and what it does (translation keys).
 @export var name_key: StringName = &""
 @export var effect_key: StringName = &""
+## Icon id drawn on its key (RefIcons); &"" draws a plus.
+@export var icon: StringName = &""
 ## RoomDef ids it can be fitted to, or [constant DOOR_HOST]; empty means any room except
 ## corridors, lifts and stairs.
 @export var hosts: Array[StringName] = []
