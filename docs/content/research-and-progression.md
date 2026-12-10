@@ -196,6 +196,12 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S11 | Cultural exchange (one per faction) | 3 | Envoy exchange: the faction's daily favour | S10 | Faction at Trusted |
 | S12 | Long-range dialing | 4 | *story* | S05 | *story* |
 | S13 | Domain glyphs | 4 | *story* (ninth seal) | S12 | *story* |
+| S15 | Dial records | 1 | The alien panel says when the address being composed was dialed before: how often, the last outcome and when | | Start |
+| S16 | Ring echo analysis | 1 | A Blocked dial tells whether the far Ring is buried or shielded (the Log line, and the Dial records line) | | Start |
+| S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | | Start |
+
+S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
+four projects (S01, S15, S16, S17) instead of one.
 
 ### Office (Personnel Office, analysts)
 

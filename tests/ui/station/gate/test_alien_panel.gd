@@ -1,6 +1,6 @@
 ## Tests for the alien panel: fixed radial key places and stick picking, composing with
 ## firm and pencilled glyphs, clearing, closing without losing anything, typing a name, the
-## centre key dialling (and refusing), the clue clip, and key size.
+## centre key dialling (and refusing), the dial record line (S15), the clue clip, and key size.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing)
 extends GdUnitTestSuite
 
@@ -89,6 +89,25 @@ func test_centre_key_dials_and_becomes_a_card() -> void:
 	for i: int in _simulation.state.balance.dial_duration_ticks + 1:
 		_simulation.advance_tick()
 	assert_object(_simulation.state.address_book.find(address.key())).is_not_null()
+
+
+func test_dial_records_line_shows_an_earlier_dial() -> void:
+	var state: GameState = _simulation.state
+	var address: GateAddress = Fixture.address_for(state, DialOutcome.Kind.NO_GATE)
+	var entry := DialLogEntry.new()
+	entry.tick = 30
+	entry.address = address
+	entry.outcome = DialOutcome.Kind.NO_GATE
+	state.gate.dial_log.append(entry)
+	for glyph: int in address.coordinates:
+		_panel().press_glyph(glyph)
+	assert_str(_panel().get_record_text()).is_empty()
+	state.flags[ResearchPerks.DIAL_RECORDS] = true
+	_panel().clear_seal(6)
+	_panel().press_glyph(address.coordinates[6])
+	assert_str(_panel().get_record_text()).starts_with("Dialed once before")
+	_panel().clear_seal(6)
+	assert_str(_panel().get_record_text()).is_empty()
 
 
 func test_incomplete_dial_refused() -> void:
