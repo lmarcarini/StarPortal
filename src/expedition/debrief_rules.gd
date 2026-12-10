@@ -30,6 +30,9 @@ class Debrief:
 	var specimens: int = 0
 	## True when an object (an artefact) came back.
 	var brought_object: bool = false
+	## The trip's closed page in the Expedition history (days, what each member added,
+	## injuries, dates); null when none is found.
+	var page: TripPage = null
 
 
 ## The debrief of a return to [param world] in [param state] from the team_debrief event's
@@ -49,6 +52,7 @@ static func of_return(state: GameState, world: StringName, summary: Dictionary) 
 	d.leader = str(names[0]) if not names.is_empty() else ""
 	d.days = type_convert(summary.get("days", 0), TYPE_INT)
 	d.specimens = type_convert(summary.get("specimens", 0), TYPE_INT)
+	d.page = page_of(state, world, state.clock.tick)
 	if state.worlds.has_reached(world, WorldsState.WorldStatus.SURVEYED):
 		d.findings.append(&"surveyed")
 	var found: Variant = summary.get("found", [])
@@ -78,6 +82,7 @@ static func of_log(state: GameState, entry: LogEntry) -> Debrief:
 		"team": names,
 	}
 	var d: Debrief = of_return(state, entry.world_id, summary)
+	d.page = page_of(state, entry.world_id, entry.tick)
 	d.findings.assign(d.findings.filter(func(id: StringName) -> bool: return id == &"surveyed"))
 	return d
 
@@ -87,12 +92,35 @@ static func is_return_entry(entry: LogEntry) -> bool:
 	return entry.kind == &"expedition" and str(entry.args.get("reason", "")) == "returned"
 
 
-## The debrief of a rescue or a loss.
-static func of_end(world: StringName, lost: bool) -> Debrief:
+## The debrief of a rescue or a loss; with [param state], the trip's page and the people on it
+## who are still on the roster.
+static func of_end(world: StringName, lost: bool, state: GameState = null) -> Debrief:
 	var d: Debrief = Debrief.new()
 	d.world_id = world
 	d.outcome = Outcome.LOST if lost else Outcome.RESCUED
+	if state == null:
+		return d
+	d.page = page_of(state, world, state.clock.tick)
+	if d.page != null:
+		var names: Array = d.page.people.map(
+			func(p: Dictionary) -> String: return str(p.get("name", ""))
+		)
+		d.people = people_named(state, names)
+		d.leader = str(names[0]) if not names.is_empty() else ""
+		d.days = d.page.days.size()
+		d.purpose = d.page.purpose
 	return d
+
+
+## The newest closed trip page of [param world] in [param state] that ended at or before
+## [param tick]; null when none.
+static func page_of(state: GameState, world: StringName, tick: int) -> TripPage:
+	var trips: Array = state.expeditions.trips
+	for index: int in range(trips.size() - 1, -1, -1):
+		var page: TripPage = trips[index]
+		if page.world_id == world and not page.is_open() and page.ended_tick <= tick:
+			return page
+	return null
 
 
 ## The people of [param state] called [param names], in the order of [param names] (the leader

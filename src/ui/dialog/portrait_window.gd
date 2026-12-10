@@ -78,6 +78,20 @@ func show_speaker(speaker: SpeakerDef, mood: StringName) -> void:
 		_renderer.set_mood(mood)
 
 
+## Shows [param person]'s own staff portrait (their appearance record) in [param mood]: the
+## same face as on their face tile. A person without an appearance record falls back to
+## [param fallback] (a SpeakerDef, may be null).
+func show_person(person: PersonState, mood: StringName, fallback: SpeakerDef = null) -> void:
+	if person == null or person.appearance.is_empty():
+		show_speaker(fallback, mood)
+		return
+	var key := StringName("person_" + String(person.id))
+	if key != _speaker or _renderer == null:
+		_swap_to_person(person, key)
+	if _renderer != null:
+		_renderer.set_mood(mood)
+
+
 ## The mouth moves while [param on] (follows the transcript's typing).
 func set_talking(on: bool) -> void:
 	if _renderer != null:
@@ -134,6 +148,24 @@ func _swap(speaker: SpeakerDef) -> void:
 	_state_label.text = ChannelStyle.state_label(portrait.still)
 	var live: Color = UiPalette.TEXT_DIM if portrait.still else UiPalette.ALARM
 	_state_label.add_theme_color_override(&"font_color", live)
+
+
+func _swap_to_person(person: PersonState, key: StringName) -> void:
+	clear()
+	_speaker = key
+	var portrait := PortraitDef.new()
+	portrait.id = key
+	portrait.kind = &"pixel"
+	portrait.params = {"seed": String(person.id)}
+	_renderer = PortraitRenderer.create(portrait)
+	if _renderer == null:
+		return
+	(_renderer as PixelPortrait).show_record(person.id, person.appearance)
+	_viewport.add_child(_renderer)
+	_renderer.set_animated(Settings.get_bool(&"display", &"ambient_movement"))
+	_sync_on_screen()
+	_state_label.text = ChannelStyle.state_label(false)
+	_state_label.add_theme_color_override(&"font_color", UiPalette.ALARM)
 
 
 ## The portrait animates and the video renders only while the window is visible.

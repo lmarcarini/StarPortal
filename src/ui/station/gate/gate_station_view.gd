@@ -336,12 +336,12 @@ func _on_team_debrief(world: StringName, summary: Dictionary) -> void:
 
 func _on_team_rescued(world: StringName, _survivors: int) -> void:
 	if _simulation != null:
-		_show_team_report(DebriefRules.of_end(world, false))
+		_show_team_report(DebriefRules.of_end(world, false, _simulation.state))
 
 
 func _on_team_lost(world: StringName, _reason: StringName) -> void:
 	if _simulation != null:
-		_show_team_report(DebriefRules.of_end(world, true))
+		_show_team_report(DebriefRules.of_end(world, true, _simulation.state))
 
 
 func _notification(what: int) -> void:

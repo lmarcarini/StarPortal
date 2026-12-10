@@ -1,13 +1,13 @@
 class_name TeamReportScreen
 extends Control
 ## The team report, full screen in the dialogue screen's frame: on the left the team leader's
-## portrait and the name plate (the leader, the team); on the right the outcome as an icon
-## and two words, the world's picture and name, the purpose stamp with the days out (M9-07), the
-## team as face tiles (injuries on them; the leader's with the brass chevron tab), what came back
-## as icons, then keys: the World
-## Report, HOLDING when an object came back, and CLOSE. While it shows the clock is held
-## (SimClock hold [constant HOLD]); CLOSE, Esc or (B) closes it and releases the hold.
-## Bible: docs/content/interface-rethink.md section 4 (Teams come home), issue #478
+## own staff portrait on the video link and the name plate (the leader, the team); on the right
+## the DebriefSheet (outcome, what it means, the trip, the field days, what came back, the team
+## and how each came home), then labelled keys: WORLD REPORT, HOLDING when an object came back,
+## and CLOSE. While it shows the clock is held (SimClock hold [constant HOLD]); CLOSE, Esc or
+## (B) closes it and releases the hold.
+## Bible: docs/content/interface-rethink.md section 4 (Teams come home), issue #478; owner
+## request 2026-12-10 (the report must say what the trip did)
 
 ## The World Report of [param world_id] was asked for.
 signal world_requested(world_id: StringName)
@@ -18,21 +18,14 @@ signal closed
 
 ## The SimClock hold reason while the report shows.
 const HOLD: StringName = &"team_report"
-const _OUTCOME_KEYS: Array[String] = [
-	"STATION_DEBRIEF_SUCCESS",
-	"STATION_DEBRIEF_FAILED",
-	"STATION_DEBRIEF_EARLY",
-	"STATION_DEBRIEF_RESCUED",
-	"STATION_DEBRIEF_LOST"
-]
-const _OUTCOME_ICONS: Array[StringName] = [&"surveyed", &"threat", &"clock", &"team", &"close"]
-
 var _simulation: Simulation = null
 var _debrief: DebriefRules.Debrief = null
 var _holding_clock: bool = false
 var _portrait: PortraitWindow = PortraitWindow.new()
 var _plate: NamePlate = NamePlate.new()
 var _right: VBoxContainer = VBoxContainer.new()
+var _sheet: DebriefSheet = DebriefSheet.new()
+var _actions: HBoxContainer = HBoxContainer.new()
 var _close: BigKey = BigKey.new()
 
 
@@ -62,8 +55,12 @@ func _ready() -> void:
 	left.add_child(_portrait)
 	left.add_child(_plate)
 	_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_right.add_theme_constant_override(&"separation", 18)
+	_right.add_theme_constant_override(&"separation", 22)
 	body.add_child(_right)
+	_right.add_child(_sheet)
+	_actions.name = "Actions"
+	_actions.add_theme_constant_override(&"separation", 14)
+	_right.add_child(_actions)
 	_close.name = "CloseKey"
 	_close.text = "HW_KEY_CLOSE"
 	_close.set_meta(&"ui_sound", &"back")
@@ -120,9 +117,14 @@ func get_close_key() -> BigKey:
 	return _close
 
 
+## The sheet showing the debrief.
+func get_sheet() -> DebriefSheet:
+	return _sheet
+
+
 ## The key with [param icon] among the action keys, or null.
 func get_action(icon: StringName) -> IconKey:
-	for key: Node in _right.find_children("Action_*", "IconKey", true, false):
+	for key: Node in _actions.find_children("Action_*", "IconKey", true, false):
 		if (key as IconKey).icon_id == icon:
 			return key as IconKey
 	return null
@@ -131,113 +133,54 @@ func get_action(icon: StringName) -> IconKey:
 func _render() -> void:
 	if _close.get_parent() != null:
 		_close.get_parent().remove_child(_close)
-	for child: Node in _right.get_children():
-		_right.remove_child(child)
+	for child: Node in _actions.get_children():
+		_actions.remove_child(child)
 		child.queue_free()
 	var state: GameState = _simulation.state
 	var speaker: SpeakerDef = state.speaker_defs.get(TeamContactRules.LEADER_SPEAKER)
-	_portrait.show_speaker(speaker, &"neutral" if _debrief.outcome < 2 else &"wary")
-	var title: String = "" if speaker == null else tr(speaker.title_key)
+	var mood: StringName = &"neutral" if _debrief.outcome < 2 else &"wary"
+	_portrait.set_channel(&"wormhole", AddressBookText.name_of_world(_debrief.world_id, state))
+	_portrait.show_person(_leader(), mood, speaker)
+	var leader: PersonState = _leader()
+	var title: String = "" if leader == null else DebriefText.role_line(leader.role, true)
 	_plate.show_speaker(_debrief.leader, UiPalette.SELECT, title, "")
-	_right.add_child(_head_row())
-	_right.add_child(_world_row(state))
-	_right.add_child(_faces_row())
-	_right.add_child(_icon_row(_debrief.findings))
-	_right.add_child(_actions_row())
+	_sheet.show_debrief(_debrief, state)
+	_fill_actions()
 
 
-func _head_row() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 14)
-	row.add_child(_icon(_OUTCOME_ICONS[_debrief.outcome], ""))
-	var title: Label = Label.new()
-	title.name = "Outcome"
-	title.theme_type_variation = &"HwStencil"
-	title.add_theme_font_size_override(&"font_size", 34)
-	title.text = _OUTCOME_KEYS[_debrief.outcome]
-	row.add_child(title)
-	return row
-
-
-func _world_row(state: GameState) -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 14)
-	var thumb: WorldThumb = WorldThumb.new()
-	thumb.custom_minimum_size = Vector2(220, 124)
-	row.add_child(thumb)
-	thumb.show_world(_debrief.world_id)
-	var name_label: Label = Label.new()
-	name_label.theme_type_variation = &"HwStencil"
-	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	name_label.text = AddressBookText.name_of_world(_debrief.world_id, state)
-	row.add_child(name_label)
-	var stamp: PurposeStamp = PurposeStamp.new()
-	stamp.name = "Stamp"
-	stamp.purpose = _debrief.purpose
-	if _debrief.days > 0:
-		var unit: StringName = &"STATION_DAY" if _debrief.days == 1 else &"STATION_DAYS"
-		stamp.days = "%d %s" % [_debrief.days, tr(unit)]
-	stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(stamp)
-	if _debrief.specimens > 0:
-		row.add_child(_icon(&"specimen", str(_debrief.specimens)))
-	return row
-
-
-func _faces_row() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "Faces"
-	row.add_theme_constant_override(&"separation", 10)
+## The leader's roster entry, or null.
+func _leader() -> PersonState:
 	for person: PersonState in _debrief.people:
-		var face: FaceTile = FaceTile.new()
-		face.custom_minimum_size = Vector2(96, 112)
-		row.add_child(face)
-		face.show_person(person)
 		if person.name == _debrief.leader:
-			face.name = "Leader"
-			var tab: LeaderTab = LeaderTab.new()
-			tab.name = "LeaderTab"
-			tab.position = Vector2(0, 114)
-			tab.size = Vector2(96, 14)
-			face.add_child(tab)
-	return row
+			return person
+	return null
 
 
-func _icon_row(ids: Array[StringName]) -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 10)
-	for id: StringName in ids:
-		row.add_child(_icon(id, ""))
-	return row
-
-
-func _actions_row() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 14)
-	var world: IconKey = _icon(&"gate", "")
+func _fill_actions() -> void:
+	var world: IconKey = _key(&"gate", &"DEBRIEF_KEY_WORLD")
 	world.name = "Action_World"
 	world.set_help("HW_ICON_GATE")
-	world.focus_mode = Control.FOCUS_ALL
 	world.pressed.connect(func() -> void: world_requested.emit(_debrief.world_id))
 	world.visible = not _debrief.world_id.is_empty()
-	row.add_child(world)
+	_actions.add_child(world)
 	if _debrief.brought_object:
-		var holding: IconKey = _icon(&"crate", "")
+		var holding: IconKey = _key(&"crate", &"DEBRIEF_KEY_HOLDING")
 		holding.name = "Action_Holding"
-		holding.focus_mode = Control.FOCUS_ALL
+		holding.set_help("HW_ICON_CRATE")
 		holding.pressed.connect(holding_requested.emit)
-		row.add_child(holding)
-	row.add_child(_close)
-	return row
+		_actions.add_child(holding)
+	_actions.add_child(_close)
 
 
-func _icon(id: StringName, badge: String) -> IconKey:
-	var key: IconKey = IconKey.new()
+func _key(id: StringName, label: StringName) -> IconKey:
+	var key := IconKey.new()
 	key.icon_id = id
-	key.badge_text = badge
-	key.focus_mode = Control.FOCUS_NONE
+	key.look = IconKey.Look.STEEL
+	key.label = label
+	key.label_size = 16
+	key.ready.connect(func() -> void: key.custom_minimum_size = Vector2(170, 72))
+	key.focus_mode = Control.FOCUS_ALL
 	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	key.set_help("HW_ICON_" + String(id).to_upper())
 	return key
 
 

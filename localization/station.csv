@@ -53,11 +53,11 @@ STATION_OPEN_RECORD,Open record: the location record in the Archive.,Abrir regis
 ALERT_TEAM_WAITING,Team T-{number} is waiting for the Ring: close it to let them through,A equipe T-{number} aguarda o Anel: feche-o para deixá-la passar
 ALERT_MISSION_ORDER_FAILED,Mission order stopped: {reason},Ordem de missão interrompida: {reason}
 TOPBAR_GATE_RETURNING,GATE: TEAM RETURNING,PORTAL: EQUIPE VOLTANDO
-STATION_DEBRIEF_SUCCESS,Mission done,Missão cumprida
+STATION_DEBRIEF_SUCCESS,Mission complete,Missão cumprida
 STATION_DEBRIEF_FAILED,Mission failed,Missão falhou
 STATION_DEBRIEF_EARLY,Came home early,Voltou antes
 STATION_DEBRIEF_LOST,Team lost,Equipe perdida
-STATION_DEBRIEF_RESCUED,Rescued,Resgatada
+STATION_DEBRIEF_RESCUED,Team rescued,Equipe resgatada
 HW_ICON_CRATE,Holding,Depósito
 HW_KEY_ANSWER,ANSWER,ATENDER
 STATION_ORDER_DRONE,Rebuild the Drone ($150k; back in a day),Reconstruir o drone (US$ 150 mil; volta em um dia)
@@ -264,3 +264,32 @@ AUDIO_VOICE,VOICE,VOZES
 AUDIO_AMBIENCE,AMBIENCE,AMBIENTE
 AUDIO_MUSIC,MUSIC,MÚSICA
 AUDIO_MUTE_BACKGROUND,MUTE IN BACKGROUND,SILENCIAR EM SEGUNDO PLANO
+DEBRIEF_VERDICT_SUCCESS,The team did the work it went for and came home.,A equipe fez o trabalho a que foi e voltou para casa.
+DEBRIEF_VERDICT_FAILED,"A lost day spoiled the mission's goal, but the team still filled in what it saw.","Um dia perdido estragou o objetivo da missão, mas a equipe ainda registrou o que viu."
+DEBRIEF_VERDICT_EARLY,"The team came home before its last day, so the mission added nothing.","A equipe voltou antes do último dia, então a missão não acrescentou nada."
+DEBRIEF_VERDICT_RESCUED,The rescue brought the team home. The mission's goal was not met.,O resgate trouxe a equipe para casa. O objetivo da missão não foi cumprido.
+DEBRIEF_VERDICT_LOST,The team did not come back.,A equipe não voltou.
+DEBRIEF_DATES,{from} to {to},{from} a {to}
+DEBRIEF_SECTION_DAYS,FIELD DAYS,DIAS EM CAMPO
+DEBRIEF_SECTION_FOUND,BROUGHT BACK,TROUXE DE VOLTA
+DEBRIEF_SECTION_TEAM,THE TEAM,A EQUIPE
+DEBRIEF_ADDED,Added to the world report,Acrescentado ao relatório do mundo
+DEBRIEF_NOTHING,Nothing new,Nada de novo
+DEBRIEF_NO_DAYS,No field days,Nenhum dia em campo
+DEBRIEF_FOUND_SURVEYED,World surveyed,Mundo explorado
+DEBRIEF_FOUND_THREAT,Threat confirmed,Ameaça confirmada
+DEBRIEF_FOUND_LEADS,New leads,Novas pistas
+DEBRIEF_FOUND_ADDRESS,New address,Novo endereço
+DEBRIEF_FOUND_CONTACT,Contact made,Contato feito
+DEBRIEF_FOUND_REPORT,Survey report filed,Relatório de exploração
+DEBRIEF_FOUND_OBJECT,Object in Holding,Objeto no Depósito
+DEBRIEF_SPECIMEN,{n} specimen of alien life,{n} espécime de vida alienígena
+DEBRIEF_SPECIMENS,{n} specimens of alien life,{n} espécimes de vida alienígena
+DEBRIEF_LEADER,Leader · {role},Líder · {role}
+DEBRIEF_FIT,Fit,Em forma
+DEBRIEF_MISSING,Missing,Desaparecido
+DEBRIEF_INJURY_LIGHT,Light injury,Ferimento leve
+DEBRIEF_INJURY_SERIOUS,Serious injury,Ferimento grave
+DEBRIEF_INJURY_DECEASED,Did not survive,Não sobreviveu
+DEBRIEF_KEY_WORLD,WORLD REPORT,RELATÓRIO
+DEBRIEF_KEY_HOLDING,HOLDING,DEPÓSITO
