@@ -1,9 +1,11 @@
 class_name GlyphIcon
 extends Control
-## Draws one glyph's constellation: its stars as dots and its lines as strokes, scaled to the
-## control's size and centred in it. Set [member glyph_index] to read the glyph from the
-## [Registry], or call [method setup] with a [GlyphDef] the caller already holds. With
-## [member show_name] the translated name is drawn under the stars.
+## Draws one glyph of the alien script: its lines as round-capped strokes and its lone
+## points (touched by no line) as dots, scaled to the control's size and centred in it. With
+## [member glow] above zero a soft halo is drawn under the strokes in the line colour. Set
+## [member glyph_index] to read the glyph from the [Registry], or call [method setup] with a
+## [GlyphDef] the caller already holds. With [member show_name] the translated name is drawn
+## under the glyph.
 ##
 ## Colours come from the theme only, so colour-blind and high-contrast themes apply: the items
 ## `star_color`, `line_color` and `name_color` of theme type `GlyphIcon`, each falling back to
@@ -17,14 +19,16 @@ const THEME_TYPE: StringName = &"GlyphIcon"
 const MIN_SIZE: Vector2 = Vector2(24, 24)
 ## Format of a glyph id built from its index.
 const GLYPH_ID_FORMAT: String = "glyph_%02d"
-## Radius of a star as a share of the drawing's side, and the smallest radius in pixels.
-const STAR_RADIUS_RATIO: float = 0.035
+## Radius of a dot as a share of the drawing's side, and the smallest radius in pixels.
+const STAR_RADIUS_RATIO: float = 0.05
 const MIN_STAR_RADIUS: float = 2.0
 ## Stroke width as a share of the drawing's side, and the smallest width in pixels.
-const LINE_WIDTH_RATIO: float = 0.015
+const LINE_WIDTH_RATIO: float = 0.05
 const MIN_LINE_WIDTH: float = 1.0
 ## Opacity of the lines when the theme gives no `line_color` and the label colour stands in.
 const FALLBACK_LINE_ALPHA: float = 0.7
+## Halo passes: stroke width multiple and opacity (times [member glow]), widest first.
+const GLOW_PASSES: Array[Vector2] = [Vector2(4.5, 0.08), Vector2(3.0, 0.14), Vector2(1.9, 0.25)]
 ## Space kept between the stars and the name line, in pixels.
 const NAME_GAP: float = 2.0
 
@@ -39,12 +43,21 @@ const NAME_GAP: float = 2.0
 		show_name = value
 		update_minimum_size()
 		queue_redraw()
+## Strength of the halo under the strokes, 0 (none) to 1 (a lit glyph).
+@export_range(0.0, 1.0) var glow: float = 0.0:
+	set(value):
+		glow = value
+		queue_redraw()
 
 var _glyph: GlyphDef
 
 
 func _get_minimum_size() -> Vector2:
 	return Vector2(MIN_SIZE.x, MIN_SIZE.y + _name_height())
+
+
+func _init() -> void:
+	theme_type_variation = THEME_TYPE
 
 
 func _notification(what: int) -> void:
@@ -64,17 +77,50 @@ func _draw() -> void:
 	if area.size.x <= 0.0:
 		return
 	var stars: PackedVector2Array = star_positions(_glyph.points, area)
+	var width: float = line_width(area.size.x)
 	var line_color: Color = _theme_color(&"line_color", FALLBACK_LINE_ALPHA)
+	var star_color: Color = _theme_color(&"star_color")
+	for glow_pass: Vector2 in GLOW_PASSES if glow > 0.0 else []:
+		var halo: Color = Color(line_color, line_color.a * glow_pass.y * glow)
+		_draw_strokes(stars, width * glow_pass.x, halo, Color(star_color, halo.a))
+	_draw_strokes(stars, width, line_color, star_color)
+	if show_name:
+		_draw_name()
+
+
+## Draws the lines of [param stars] [param width] wide in [param ink], as smooth runs with
+## round ends, and each point no line touches as a dot in [param dot_ink].
+func _draw_strokes(stars: PackedVector2Array, width: float, ink: Color, dot_ink: Color) -> void:
+	var joined: Dictionary[int, bool] = {}
+	for run: PackedInt32Array in _runs(stars.size()):
+		var line: PackedVector2Array = PackedVector2Array()
+		for index: int in run:
+			line.append(stars[index])
+			joined[index] = true
+		draw_polyline(line, ink, width, true)
+		draw_circle(line[0], width * 0.5, ink)
+		draw_circle(line[line.size() - 1], width * 0.5, ink)
+	for index: int in stars.size():
+		if not joined.has(index):
+			draw_circle(stars[index], width, dot_ink)
+
+
+## The glyph's lines joined into runs: a pair that starts where the last ended continues it.
+func _runs(count: int) -> Array[PackedInt32Array]:
+	var runs: Array[PackedInt32Array] = []
 	for pair: int in range(0, _glyph.lines.size() - 1, 2):
 		var from: int = _glyph.lines[pair]
 		var to: int = _glyph.lines[pair + 1]
-		if from < stars.size() and to < stars.size():
-			draw_line(stars[from], stars[to], line_color, line_width(area.size.x), true)
-	var star_color: Color = _theme_color(&"star_color")
-	for star: Vector2 in stars:
-		draw_circle(star, star_radius(area.size.x), star_color)
-	if show_name:
-		_draw_name()
+		if from >= count or to >= count:
+			continue
+		var last: int = runs.size() - 1
+		if last >= 0 and runs[last][runs[last].size() - 1] == from:
+			var grown: PackedInt32Array = runs[last]
+			grown.append(to)
+			runs[last] = grown
+		else:
+			runs.append(PackedInt32Array([from, to]))
+	return runs
 
 
 ## Draws [param glyph] (null draws nothing), for views and tests that already hold the

@@ -74,6 +74,11 @@ static func lamp_position(i: int) -> Vector3:
 static func _glyph(st: SurfaceTool, glyph: GlyphDef, at: Transform3D) -> void:
 	if glyph == null:
 		return
+	for index: int in glyph.points.size():
+		if not glyph.lines.has(index):
+			var dot: Vector2 = _glyph_point(glyph, index)
+			var place: Transform3D = at * Transform3D(Basis(), Vector3(dot.x, dot.y, RELIEF * 0.5))
+			_box(st, place, Vector3(STROKE * 1.8, STROKE * 1.8, RELIEF))
 	for pair: int in range(0, glyph.lines.size() - 1, 2):
 		var a: Vector2 = _glyph_point(glyph, glyph.lines[pair])
 		var b: Vector2 = _glyph_point(glyph, glyph.lines[pair + 1])

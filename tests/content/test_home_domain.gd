@@ -49,11 +49,11 @@ func test_indices_cover_zero_to_thirty_five_once() -> void:
 		assert_object(_registry.get_def(glyph.id)).is_same(glyph)
 
 
-## Every glyph has 3..9 stars inside the unit square and lines that join two different stars.
+## Every glyph has 3..64 points inside the unit square and lines that join two different points.
 func test_glyph_geometry_is_valid() -> void:
 	for glyph: GlyphDef in _glyphs:
 		var count: int = glyph.points.size()
-		assert_bool(count >= 3 and count <= 9).override_failure_message(glyph.id).is_true()
+		assert_bool(count >= 3 and count <= 64).override_failure_message(glyph.id).is_true()
 		for point: Vector2 in glyph.points:
 			var inside: bool = Rect2(0.0, 0.0, 1.0, 1.0).has_point(point)
 			assert_bool(inside).override_failure_message("%s star outside" % glyph.id).is_true()
@@ -69,7 +69,7 @@ func test_glyph_geometry_is_valid() -> void:
 			seen[key] = true
 
 
-## No two glyphs have the same set of stars, and the star counts use the whole 3..9 range.
+## No two glyphs have the same set of points, and the glyphs are not all of one size.
 func test_glyphs_are_distinct() -> void:
 	var shapes: Dictionary[String, int] = {}
 	var counts: Dictionary[int, bool] = {}
@@ -82,8 +82,7 @@ func test_glyphs_are_distinct() -> void:
 		assert_bool(shapes.has(shape)).override_failure_message(glyph.id).is_false()
 		shapes[shape] = glyph.index
 		counts[glyph.points.size()] = true
-	for count: int in range(3, 10):
-		assert_bool(counts.has(count)).override_failure_message("no glyph of %d" % count).is_true()
+	assert_int(counts.size()).is_greater_equal(6)
 
 
 ## Both keys of every glyph exist in glyphs.csv with an English and a Brazilian Portuguese text.

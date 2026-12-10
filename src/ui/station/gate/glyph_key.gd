@@ -1,47 +1,62 @@
 class_name GlyphKey
 extends Button
-## One of the alien panel's 36 keys, round, in the reference's key material: a steel face on
-## a 4 px dark base, the glyph drawn large in the text colour; lit (amber ring on a dark amber
-## face, amber glyph) when it is in the address, pulsing when a typed name finds it. At least
-## 72 px. The glyph's name is only on the hover card.
+## One of the 36 glyphs on the alien device's face: no key cap and no name, only the glyph
+## in neon, turned to follow its ring. It brightens under the pointer, flashes when pressed
+## and glows when it is in the address (a pencilled guess glows faint violet). A round hit
+## area at least 72 px across.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing)
 
 ## The key was pressed.
 signal glyph_pressed(glyph: int)
 
 ## Key side at 1080p and 100%, never under it.
-const SIDE: float = 76.0
+const SIDE: float = 96.0
 ## Smallest side, in pixels.
 const MIN_SIDE: float = 72.0
+## Neon inks: resting, under the pointer, lit, pencilled guess.
+const INK_REST: Color = Color8(63, 191, 174)
+const INK_HOVER: Color = Color8(159, 247, 232)
+const INK_LIT: Color = Color8(244, 255, 252)
+const INK_GUESS: Color = Color8(201, 178, 255)
+## Seconds a press flash takes to fade.
+const FLASH_SECONDS: float = 0.5
 
 var _glyph: int = -1
 var _lit: bool = false
+var _guess: bool = false
 var _marked: bool = false
-var _pulse: float = 0.0
+var _flash: float = 0.0
 var _icon: GlyphIcon = GlyphIcon.new()
 
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	flat = true
+	for state: StringName in [&"normal", &"hover", &"pressed", &"focus", &"hover_pressed"]:
+		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 
 
 func _ready() -> void:
 	custom_minimum_size = HwMetrics.target(self, Vector2(SIDE, SIDE))
 	size = custom_minimum_size
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_lit(false)
-	_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
 	add_child(_icon)
-	pressed.connect(func() -> void: glyph_pressed.emit(_glyph))
+	resized.connect(_fit_icon)
+	mouse_entered.connect(_tint)
+	mouse_exited.connect(_tint)
+	focus_entered.connect(_tint)
+	focus_exited.connect(_tint)
+	pressed.connect(_on_pressed)
+	_fit_icon()
+	_tint()
 	set_process(false)
 
 
-## Shows glyph [param glyph] with its name (translation key) on the hover card.
-func setup(glyph: int, name_key: String) -> void:
+## Shows glyph [param glyph], turned to follow its ring.
+func setup(glyph: int) -> void:
 	_glyph = glyph
 	_icon.glyph_index = glyph
-	HoverCard.attach(self, name_key)
+	_icon.rotation = RadialLayout.turn_of(glyph)
 
 
 ## The glyph.
@@ -52,15 +67,18 @@ func get_glyph() -> int:
 ## Lights or darkens the key.
 func set_lit(on: bool) -> void:
 	_lit = on
-	var ink: Color = RefPaint.AMBER if on else RefPaint.TEXT
-	_icon.add_theme_color_override(&"line_color", Color(ink, 0.8))
-	_icon.add_theme_color_override(&"star_color", ink)
-	queue_redraw()
+	_tint()
 
 
 ## True when lit.
 func is_lit() -> bool:
 	return _lit
+
+
+## Shows the glyph as a pencilled guess (faint violet) or not.
+func set_guess(on: bool) -> void:
+	_guess = on
+	_tint()
 
 
 ## Marks the key as a glyph seen in the clipped document (Glyph frequency, S04).
@@ -74,44 +92,64 @@ func is_marked() -> bool:
 	return _marked
 
 
-## Pulses the key for a second (a typed name found it).
-func pulse() -> void:
-	_pulse = 1.0
+## True while a press flash is fading.
+func is_flashing() -> bool:
+	return _flash > 0.0
+
+
+func _has_point(point: Vector2) -> bool:
+	return point.distance_to(size * 0.5) <= minf(size.x, size.y) * 0.5
+
+
+func _on_pressed() -> void:
+	_flash = 1.0
 	set_process(true)
-
-
-## True while pulsing.
-func is_pulsing() -> bool:
-	return _pulse > 0.0
+	glyph_pressed.emit(_glyph)
 
 
 func _process(delta: float) -> void:
-	_pulse = maxf(0.0, _pulse - delta)
-	if _pulse <= 0.0:
+	_flash = maxf(0.0, _flash - delta / FLASH_SECONDS)
+	if _flash <= 0.0:
 		set_process(false)
+	_tint()
+
+
+func _fit_icon() -> void:
+	var side: float = minf(size.x, size.y)
+	_icon.size = Vector2(side, side)
+	_icon.position = (size - _icon.size) * 0.5
+	_icon.pivot_offset = _icon.size * 0.5
+
+
+func _tint() -> void:
+	var hot: bool = is_hovered() or has_focus()
+	var ink: Color = INK_REST
+	var glow: float = 0.3
+	if hot:
+		ink = INK_HOVER
+		glow = 0.55
+	if _guess:
+		ink = INK_GUESS
+		glow = 0.5
+	if _lit:
+		ink = INK_LIT
+		glow = 1.0
+	ink = ink.lerp(Color.WHITE, _flash * 0.7)
+	_icon.glow = minf(1.0, glow + _flash)
+	_icon.add_theme_color_override(&"line_color", ink)
+	_icon.add_theme_color_override(&"star_color", ink)
 	queue_redraw()
 
 
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
 	var r: float = minf(size.x, size.y) * 0.5
-	draw_circle(c + Vector2(0, 4), r, Color8(8, 8, 7))
-	var top: Color = Color8(90, 70, 36) if _lit else Color8(78, 79, 69)
-	var bottom: Color = Color8(52, 40, 20) if _lit else Color8(44, 45, 40)
-	if button_pressed:
-		top = top.darkened(0.2)
-	draw_circle(c, r, bottom)
-	draw_circle(c - Vector2(0, r * 0.18), r * 0.8, top.lerp(bottom, 0.35))
-	draw_arc(c, r - 1.0, 0, TAU, 48, RefPaint.EDGE, 2.0, true)
-	draw_arc(c, r - 3.0, PI * 1.15, PI * 1.85, 16, Color8(120, 121, 106), 2.0, true)
-	if _lit:
-		draw_arc(c, r - 2.5, 0, TAU, 48, RefPaint.AMBER, 3.0, true)
+	if _lit or _flash > 0.0:
+		var light: float = maxf(0.35 if _lit else 0.0, _flash)
+		for step: int in 4:
+			var share: float = 1.0 - step * 0.2
+			draw_circle(c, r * share, Color(INK_REST, 0.05 * light))
 	if _marked:
-		draw_circle(c + Vector2(r * 0.62, -r * 0.62), 4.0, RefPaint.AMBER)
-	if is_hovered():
-		draw_circle(c, r, Color(1, 1, 1, 0.06))
-	if _pulse > 0.0:
-		var ring: float = r + 4.0 + 6.0 * (1.0 - _pulse)
-		draw_arc(c, ring, 0, TAU, 40, Color(RefPaint.AMBER, _pulse), 3.0, true)
+		draw_circle(c + Vector2(r * 0.7, -r * 0.7), 4.0, RefPaint.AMBER)
 	if has_focus():
-		draw_arc(c, r + 3.0, 0, TAU, 40, RefPaint.AMBER_HI, 2.0, true)
+		draw_arc(c, r - 2.0, 0, TAU, 40, Color(INK_HOVER, 0.6), 2.0, true)
