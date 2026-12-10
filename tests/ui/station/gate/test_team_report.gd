@@ -98,10 +98,12 @@ func test_leader_first_with_the_tab_and_the_stamp() -> void:
 	EventBus.team_debrief.emit(Fixture.DialFixture.OPEN_ID, summary)
 	var report: TeamReportScreen = _view.get_team_report()
 	assert_str(report.get_debrief().people[0].name).is_equal(people[1].name)
-	var leader: Node = report.find_child("Leader", true, false)
-	assert_object(leader).is_not_null()
-	assert_int(leader.get_index()).is_equal(0)
+	var faces: Node = report.find_child("Faces", true, false)
+	var leader: Node = faces.get_child(0).get_child(0)
+	assert_str(String(leader.name)).is_equal("Leader")
 	assert_object(leader.get_node_or_null(^"LeaderTab")).is_instanceof(LeaderTab)
 	var stamp: PurposeStamp = report.find_child("Stamp", true, false) as PurposeStamp
 	assert_int(stamp.purpose).is_equal(ExpeditionState.Purpose.ARCHAEOLOGICAL)
-	assert_str(stamp.days).is_equal("2 DAYS")
+	# The days moved from the stamp to their own line (owner request 2026-12-10).
+	assert_str(stamp.days).is_empty()
+	assert_str(report.get_sheet().get_text_of("Time")).contains("2 days in the field")

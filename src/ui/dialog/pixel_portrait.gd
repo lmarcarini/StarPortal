@@ -45,6 +45,20 @@ func setup(portrait: PortraitDef) -> void:
 	)
 
 
+## Shows the staff portrait of [param id] drawn from [param record] (a person's appearance)
+## instead of the one rolled from the definition: a team leader on the link looks as they do
+## in the Personnel office and on the face tiles.
+func show_record(id: StringName, record: Dictionary) -> void:
+	if not record.is_empty():
+		_texture = PortraitCache.texture_for(id, record)
+		queue_redraw()
+
+
+## The portrait texture drawn.
+func get_texture() -> Texture2D:
+	return _texture
+
+
 func _process(delta: float) -> void:
 	advance(delta)
 

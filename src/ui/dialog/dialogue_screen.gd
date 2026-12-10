@@ -187,8 +187,13 @@ func show_line(node: ConversationNodeDef, typed: bool = true) -> void:
 	portrait.set_talking(transcript.is_typing())
 
 
-## The portrait window shows [param speaker] in [param mood].
+## The portrait window shows [param speaker] in [param mood]; the team leader on a link shows
+## as the leader's own staff portrait.
 func speaker_shown(speaker: SpeakerDef, mood: StringName) -> void:
+	if speaker != null and speaker.id == TeamContactRules.LEADER_SPEAKER and _simulation != null:
+		var state: GameState = _simulation.state
+		portrait.show_person(state.staff.find_person(state.expedition.leader_id), mood, speaker)
+		return
 	portrait.show_speaker(speaker, mood)
 
 
