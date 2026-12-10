@@ -116,15 +116,15 @@ func test_new_game_has_it() -> void:
 	assert_dict(bare.base.to_dict()).is_equal(StartingBase.build(_balance).to_dict())
 
 
-## Starting draw with everything on is 5 MW of the plant's 30 (25 MW spare), and upkeep is
+## Starting draw with everything on is 5 MW of the plant's 35 (30 MW spare), and upkeep is
 ## $190k per 30 days (section 1).
 func test_starting_power_and_upkeep() -> void:
 	var state := ClassicStart.new_game(7, _balance)
 	state.balance = _balance
 	for def_id: StringName in _defs:
 		state.room_defs[def_id] = _defs[def_id]
-	assert_float(PowerRules.supply_mw(state)).is_equal(30.0)
-	assert_float(PowerRules.spare_mw(state)).is_equal(25.0)
+	assert_float(PowerRules.supply_mw(state)).is_equal(35.0)
+	assert_float(PowerRules.spare_mw(state)).is_equal(30.0)
 	assert_int(EconomySystem.upkeep_k(state.base, state.room_defs, state.unlocks)).is_equal(190)
 	assert_int(state.budget.funds_k).is_equal(6000)
 

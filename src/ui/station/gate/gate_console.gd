@@ -3,15 +3,13 @@ extends Control
 ## The Gate station's console in the frame's bottom bar (interface-reference.md section 5):
 ## the destination CRT (dest_crt), the dial block (eight seal lamps in a row over one
 ## 400 x 104 key: DIAL amber when idle, CLOSE hazard while open, ANSWER amber with an IGNORE
-## key while an incoming wormhole waits), the charge gauge and the Shutter lever. Laid out
+## key while an incoming wormhole waits), the charge gauge and the Shutter lever (shown only
+## once the Shutter is installed). Laid out
 ## from its own top left at (656, 896); the gauge and the lever keep to the right edge.
 ## It submits DialCommand, CloseWormholeCommand, AnswerIncomingCommand,
 ## IgnoreIncomingCommand and SetShutterCommand; a refusal shows as the key's hover reason and
 ## a shake, never as text.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Console)
-
-## The BUILD BANK key was pressed.
-signal build_bank_requested
 
 ## The main key's text for each MainKeyRules.Mode.
 const _KEY_TEXT: Array[String] = ["HW_KEY_DIAL", "HW_KEY_CLOSE", "HW_KEY_ANSWER", "HW_KEY_DIAL"]
@@ -43,7 +41,6 @@ func _ready() -> void:
 	_key.activated.connect(press_main_key)
 	_lever.toggled.connect(_on_lever)
 	HoverCard.attach(_lever, "STATION_HELP_SHUTTER")
-	_charge.build_bank_requested.connect(build_bank_requested.emit)
 	_ignore.name = "IgnoreKey"
 	_ignore.icon_id = &"close"
 	_ignore.visible = false
@@ -196,7 +193,7 @@ func refresh(look: RingLook) -> void:
 	if mode == MainKeyRules.Mode.CLOSE or mode == MainKeyRules.Mode.ANSWER:
 		reason = &""
 	_set_key_reason(_refusal if _refusal != &"" else reason)
-	_lever.disabled = not ShutterRules.is_installed(state)
+	_lever.visible = ShutterRules.is_installed(state)
 	_lever.set_pressed_no_signal(ShutterRules.is_closed(state))
 
 

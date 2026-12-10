@@ -15,4 +15,4 @@ func test_fresh_base_is_dark_until_the_plant_is_switched_on() -> void:
 	assert_float(PowerRules.supply_mw(game)).is_equal(0.0)
 	var plant: RoomState = PowerFixture.first_room(game, &"room_power_plant")
 	plant.powered_on = true
-	assert_float(PowerRules.supply_mw(game)).is_equal(30.0)
+	assert_float(PowerRules.supply_mw(game)).is_equal(35.0)

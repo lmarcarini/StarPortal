@@ -1,7 +1,7 @@
 ## Tests for the Gate station's console: a selected destination and DIAL dials (two
 ## actions), the key becomes CLOSE on a lock and closes, refusals become the key's hover
 ## reason, CLOSE asks to be held only while the Drone is out, Enter on the station
-## presses the key, and with no bank the gauge gives way to BUILD BANK.
+## presses the key, and the Shutter lever shows only once the Shutter is installed.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Console)
 extends GdUnitTestSuite
 
@@ -111,3 +111,12 @@ func test_monitor_title_shrinks_to_fit_its_column() -> void:
 	assert_int(style.size).is_less(DestinationMonitor.TITLE_PX)
 	var short: RefText = DestinationMonitor.fitted_style("P3X", 200.0)
 	assert_int(short.size).is_equal(DestinationMonitor.TITLE_PX)
+
+
+## The Shutter lever is hidden until the Shutter is installed (playtest 2026-12-09); the gauge
+## has no BUILD BANK key any more.
+func test_the_shutter_lever_shows_only_when_installed() -> void:
+	_console().refresh(RingLook.new())
+	assert_bool(ShutterRules.is_installed(_simulation.state)).is_false()
+	assert_bool(_console().get_lever().visible).is_false()
+	assert_object(_console().get_charge().find_child("BuildBank", true, false)).is_null()

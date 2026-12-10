@@ -223,7 +223,7 @@ func _collect_views() -> void:
 
 
 ## Listens to the requests of the views that make any: the Archive's unread count and plan
-## requests, Personnel's show on plan and the Gate station's capacitor bank.
+## requests, Personnel's show on plan and the Gate station's report and records.
 func _connect_view(view: GameView) -> void:
 	if view is ArchiveView:
 		(view as ArchiveView).unread_changed.connect(_refresh_titles)
@@ -233,9 +233,6 @@ func _connect_view(view: GameView) -> void:
 	elif view is PersonnelView:
 		(view as PersonnelView).show_on_plan.connect(ViewRequests.show_on_plan.bind(self))
 	elif view is GateStationView:
-		(view as GateStationView).capacitor_bank_requested.connect(
-			ViewRequests.capacitor_bank.bind(self)
-		)
 		(view as GateStationView).report_opened.connect(show_view.bind(GATE_ROOM))
 		(view as GateStationView).record_requested.connect(ViewRequests.record.bind(self))
 

@@ -3,10 +3,12 @@ extends Command
 ## The player switches a room on or off (docs/content/m2-base.md section 3). Instant and free.
 ## Switching on is refused when the room's draw would push allocation over supply. Switching a
 ## plant off takes from charging first (docs/content/m26-staff-and-money.md section 3): it is
-## refused only when it is the last running one, or when even zero charging would leave rooms
-## without power ("Switch rooms off first"); otherwise the charge rates come down, newest bank
-## first, by just enough (PowerSystem.settle(), which posts supply_dropped()). Posts
-## power_allocation_changed() when applied.
+## refused when even zero charging would leave rooms without power ("Switch rooms off first");
+## otherwise the charge rates come down, newest bank first, by just enough (PowerSystem.settle(),
+## which posts supply_dropped()). The last running plant may go off too (owner playtest
+## 2026-12-09): the base blacks out like the fresh start, every switchable room and the
+## charging go off, and the plants are held (PlantHold) until the player starts one again.
+## Posts power_allocation_changed() when applied.
 ## Bible: docs/content/m2-base.md section 3, docs/content/m26-staff-and-money.md section 3
 
 ## The command's stable type id.
@@ -42,10 +44,10 @@ func get_type() -> StringName:
 
 
 ## Rejects an unknown room (&"unknown_room"), a site or a room coming down (&"not_built"), a
-## room with no switch: always on, a bank, a lift, stairs or a corridor (&"no_switch"), the
-## last running plant (&"last_plant"), and a change that would leave allocation above supply
-## (&"no_spare_power"; for a plant, above supply even with charging at zero). Switching to the state
-## the room is already in is accepted.
+## room with no switch: always on, a bank, a lift, stairs or a corridor (&"no_switch"), and
+## a change that would leave allocation above supply (&"no_spare_power"; for a plant, above
+## supply even with charging at zero; never for the last running plant: it blacks out).
+## Switching to the state the room is already in is accepted.
 func validate(state: GameState) -> CommandResult:
 	var room: RoomState = state.base.find_room(room_id)
 	var def: RoomDef = null if room == null else state.room_defs.get(room.def_id)
@@ -62,10 +64,11 @@ func validate(state: GameState) -> CommandResult:
 	return _power_check(state, def)
 
 
-## The power rules of the switch: the last plant stays on, and the change must fit the spare.
+## The power rules of the switch: the change must fit the spare, except the last plant going
+## off (a blackout).
 func _power_check(state: GameState, def: RoomDef) -> CommandResult:
 	if not on and def.power_output_mw > 0.0 and _running_plants(state) <= 1:
-		return CommandResult.fail(&"last_plant")
+		return CommandResult.ok()
 	var delta: float = def.power_draw_mw - def.power_output_mw
 	var spare: float = PowerRules.supply_mw(state) - PowerRules.allocated_mw(state)
 	if not on and def.power_output_mw > 0.0:
@@ -78,10 +81,13 @@ func _power_check(state: GameState, def: RoomDef) -> CommandResult:
 
 ## Sets the room's switch.
 func apply(state: GameState) -> void:
+	var is_plant: bool = state.room_defs[state.base.find_room(room_id).def_id].power_output_mw > 0.0
 	state.base.find_room(room_id).powered_on = on
-	if on:
+	if on and is_plant:
 		state.flags.erase(PlantHold.FLAG)
-	if not on and state.room_defs[state.base.find_room(room_id).def_id].power_output_mw > 0.0:
+	if not on and is_plant:
+		if _running_plants(state) == 0:
+			state.flags[PlantHold.FLAG] = true
 		PowerSystem.settle(state, room_id)
 	state.events.post(&"power_allocation_changed", [])
 

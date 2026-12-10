@@ -1,9 +1,9 @@
 ## M2 end to end on the M2.5 lean start, headless, over the real data/ content: a new game opens on
 ## the Gate Room, whose "BUILD BANK" button switches to the Base tab with the bank's
 ## ghost on the nearest valid spot to the Gate Room, and one click builds it. The bank completes
-## after 1 hour and takes the spare 25 MW; SILL then charges and locks, and the Drone brings
+## after 1 hour and takes 30 MW, all the spare; SILL then charges and locks, and the Drone brings
 ## its documents. The player paints a corridor and builds a Research Lab against it on Level 1 (it
-## completes on, taking its 5 MW from charging: "Research Lab on: charging lowered to 20 MW",
+## completes on, taking its 5 MW from charging: "Research Lab on: charging lowered to 25 MW",
 ## m25-lean-start.md section 3), is granted Excavation survey through
 ## UnlockFixture.apply_project() (no research system yet), digs Level 2, and the next daily
 ## settlement pays the allocation less the day's share of the upkeep. Last, with the total
@@ -77,7 +77,7 @@ func _on_event(event_name: StringName, args: Array) -> void:
 		_closed_reasons.append(args[0])
 
 
-## The Gate Room's button switches to the Base tab on Level 1 with the bank's ghost green on
+## Asking for a bank switches to the Base tab on Level 1 with the bank's ghost green on
 ## the nearest valid spot (BaseSpots.bank_spot); one click pays $600k and starts the site; the
 ## button is gone.
 func _build_bank_from_gate_room(player: M15Player) -> void:
@@ -89,9 +89,9 @@ func _build_bank_from_gate_room(player: M15Player) -> void:
 	switcher.setup(player.simulation)
 	await runner.simulate_frames(2)
 	assert_str(String(switcher.current_view_id())).is_equal("gate_room")
-	var gauge := switcher.find_child("Charge", true, false) as ChargeGauge
-	assert_str(tr(gauge.get_build_key().text)).is_equal("BUILD BANK")
-	await UiInput.click(gauge.get_build_key())
+	# The Gate's BUILD BANK key is gone (2026-12-09): the request it made, straight.
+	ViewRequests.capacitor_bank(switcher)
+	await UiInput.settle(switcher)
 	assert_str(String(switcher.current_view_id())).is_equal("base")
 	var base := switcher.get_view(&"base") as BaseView
 	var ghost: PlacementGhost = base.get_build().get_ghost()
@@ -110,22 +110,23 @@ func _build_bank_from_gate_room(player: M15Player) -> void:
 	_root = null
 
 
-## The site takes 60 ticks (1 hour); the bank then charges at the spare 25 MW.
+## The site takes 60 ticks (1 hour); the bank then charges at 30 MW, all the spare.
 func _assert_bank_completes(player: M15Player) -> void:
 	for _tick: int in 59:
 		player.step()
 	assert_bool(player.state().power.charge_rates.is_empty()).is_true()
 	player.step()
-	assert_array(player.state().power.charge_rates.values()).is_equal([25])
+	assert_array(player.state().power.charge_rates.values()).is_equal([30])
 	assert_float(PowerRules.spare_mw(player.state())).is_equal(0.0)
 
 
-## SILL charges (about 14.7 hours at 25 MW), locks, and the Drone brings its documents.
+## SILL charges (about 12 hours at 30 MW, less what the lab took), locks, and the Drone
+## brings its documents.
 func _lock_sill_and_fly_drone(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	var started: int = player.state().clock.tick
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(player.state().clock.tick - started).is_between(800, 900)
+	assert_int(player.state().clock.tick - started).is_between(700, 780)
 	var entry: DialLogEntry = player.dial(sill)
 	assert_object(entry).is_not_null()
 	assert_int(entry.outcome).is_equal(DialOutcome.Kind.LOCK)
@@ -138,7 +139,7 @@ func _lock_sill_and_fly_drone(player: M15Player) -> void:
 
 ## Paints a corridor run off the Level 1 spine, builds a Research Lab against it, and waits for
 ## both. The lab completes switched on: the bank held all the spare power, so its charge rate
-## comes down from 25 to 20 MW, and the log says so.
+## comes down from 30 to 25 MW, and the log says so.
 func _build_lab_with_corridor(player: M15Player) -> void:
 	var funds: int = player.state().budget.funds_k
 	var run: Array[Vector2i] = CORRIDOR_RUN.duplicate()
@@ -157,8 +158,8 @@ func _build_lab_with_corridor(player: M15Player) -> void:
 	for cell: Vector2i in CORRIDOR_RUN:
 		assert_bool(_corridor_built_at(player.state(), cell)).is_true()
 	assert_bool(lab.powered_on).is_true()
-	assert_float(PowerRules.charge_mw(player.state())).is_equal(20.0)
-	var line: String = "Research Lab on: charging lowered to 20 MW."
+	assert_float(PowerRules.charge_mw(player.state())).is_equal(25.0)
+	var line: String = "Research Lab on: charging lowered to 25 MW."
 	var entry: LogEntry = player.state().operations_log.entries[-2]
 	assert_str(ArchiveLogRow.line_for(entry, player.state())).is_equal(line)
 	var staffed: LogEntry = player.state().operations_log.entries[-1]

@@ -52,13 +52,10 @@ func test_switch_on_needs_spare_power() -> void:
 	assert_int(_state.events.drain().size()).is_equal(3)
 
 
-## The last running plant cannot be switched off; with a second plant one can, taking the
-## lost supply from charging (m26-staff-and-money.md section 3).
+## With a second plant one can go off, taking the lost supply from charging
+## (m26-staff-and-money.md section 3).
 func test_plants() -> void:
 	var plant: StringName = _id(&"room_power_plant")
-	assert_str(String(_run(SwitchRoomCommand.create(plant, false)).error_code)).is_equal(
-		"last_plant"
-	)
 	_state.base.add_room(&"room_power_plant", 1, Vector2i(24, 2))
 	assert_float(PowerRules.supply_mw(_state)).is_equal(60.0)
 	var bank: RoomState = PowerFixture.add_bank(_state, 30)
@@ -103,3 +100,23 @@ func test_round_trip() -> void:
 	assert_bool(CommandFactory.from_dict({"type": "switch_room", "room_id": "a"}).is_ok).is_false()
 	var bad_rate := {"type": "set_charge_rate", "room_id": "a", "rate_mw": 1.5}
 	assert_bool(CommandFactory.from_dict(bad_rate).is_ok).is_false()
+
+
+## The last running plant may go off (playtest 2026-12-09): the base blacks out, every
+## switchable room and the charging go off, and no plant restarts by itself until the player
+## switches one on again.
+func test_the_last_plant_goes_off_into_a_blackout() -> void:
+	var plant: StringName = _id(&"room_power_plant")
+	var lab: RoomState = PowerFixture.lab(_state)
+	var bank: RoomState = PowerFixture.add_bank(_state, 10)
+	assert_bool(_run(SwitchRoomCommand.create(plant, false)).is_ok).is_true()
+	assert_float(PowerRules.supply_mw(_state)).is_equal(0.0)
+	assert_bool(lab.powered_on).is_false()
+	assert_int(_state.power.charge_rates[bank.id]).is_equal(0)
+	assert_bool(_state.flags.get(PlantHold.FLAG, false)).is_true()
+	for tick: int in 5:
+		PowerSystem.new(_state.balance).tick(_state)
+	assert_bool(_state.base.find_room(plant).powered_on).is_false()
+	assert_bool(_run(SwitchRoomCommand.create(plant, true)).is_ok).is_true()
+	assert_float(PowerRules.supply_mw(_state)).is_equal(30.0)
+	assert_bool(_state.flags.has(PlantHold.FLAG)).is_false()

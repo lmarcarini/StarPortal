@@ -122,7 +122,7 @@ func _assert_no_dial_before_bank(player: M15Player) -> void:
 	assert_bool(state.power.charge_rates.is_empty()).is_true()
 	_assert_dial_refused(player, sill)
 	player.step()
-	assert_array(state.power.charge_rates.values()).is_equal([25])
+	assert_array(state.power.charge_rates.values()).is_equal([30])
 	assert_float(PowerRules.allocated_mw(state)).is_equal(PowerRules.supply_mw(state))
 	assert_int(GateQueries.ticks_until_ready(state, sill)).is_greater(0)
 	player.rejections.clear()
