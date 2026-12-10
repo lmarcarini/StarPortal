@@ -13,7 +13,8 @@ const REMOVE_REFUND_PERCENT: int = 50
 
 ## Whether [param def_id] may be fitted to room [param room] of [param state]
 ## (null for a door: then [param door] is the host): ok, or &"unknown_installation",
-## &"not_researched", &"wrong_host", &"room_not_built", &"host_full", &"insufficient_funds".
+## &"not_researched", &"wrong_host", &"room_not_built", &"host_full", &"slots_full" (no free
+## addon slot, AddonSlots), &"insufficient_funds".
 static func can_install(
 	state: GameState, def_id: StringName, room: RoomState, door: DoorState = null
 ) -> CommandResult:
@@ -31,6 +32,8 @@ static func can_install(
 	var items: Array[InstallationState] = room.installations if room != null else door.installations
 	if count(items, def_id) >= def.max_per_host:
 		return CommandResult.fail(&"host_full")
+	if room != null and def.uses_slot and not AddonSlots.has_free(state, room):
+		return CommandResult.fail(&"slots_full")
 	var funds_error: StringName = state.budget.spend_error(def.cost_k)
 	if not funds_error.is_empty():
 		return CommandResult.fail(funds_error)

@@ -206,6 +206,8 @@ SECURITY_ERR_NO_SQUAD,Pick a squad first,Escolha um esquadrão primeiro
 SECURITY_PICK_TARGET,Pick a room or corridor for Squad {number},Escolha uma sala ou corredor para o Esquadrão {number}
 INSTALL_TITLE,INSTALLED,INSTALADO
 INSTALL_AVAILABLE,AVAILABLE,DISPONÍVEL
+INSTALL_SLOTS,"ADDON SLOTS {used}/{total}","ENCAIXES {used}/{total}"
+BASE_BUILD_ERR_SLOTS_FULL,No free addon slot: remove one first.,Sem encaixe livre: remova um antes.
 INSTALL_OFFER,"Install {name} ({cost}, {time})","Instalar {name} ({cost}, {time})"
 INSTALL_LOCKED,Needs research: {name},Requer pesquisa: {name}
 INSTALL_BUILDING,{name}: installing {percent}%,{name}: instalando {percent}%

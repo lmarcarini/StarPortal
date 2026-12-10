@@ -47,6 +47,10 @@ func test_hidden_until_researched_then_install_then_remove() -> void:
 	)
 	assert_array(installing).has_size(1)
 	assert_object(_offer(list, "Shutter")).is_null()
+	# The Shutter is Gate Room equipment: it takes none of the room's three addon slots.
+	var slots: HBoxContainer = list.get_node(^"Slots")
+	assert_str((slots.get_child(0) as Label).text).is_equal("ADDON SLOTS 0/3")
+	assert_int(slots.get_child_count()).is_equal(4)
 	list.free()
 
 
@@ -85,7 +89,7 @@ func _offer(list: InstallList, name: String) -> RefKey:
 func _installed_rows(list: InstallList) -> Array[HBoxContainer]:
 	var rows: Array[HBoxContainer] = []
 	for child: Node in list.get_children():
-		if child is HBoxContainer and child.get_child_count() == 3:
+		if child is HBoxContainer and child.get_child_count() == 3 and child.get_child(0) is RefKey:
 			rows.append(child)
 	return rows
 

@@ -21,6 +21,9 @@ const DOOR_HOST: StringName = &"door"
 ## Price in $k and build time in ticks.
 @export var cost_k: int = 0
 @export var build_ticks: int = 60
+## Whether it takes one of its room's addon slots (AddonSlots); false for Gate Room
+## equipment (the Shutter, the Drone bay and the drone modules).
+@export var uses_slot: bool = true
 ## How many of it one host can carry.
 @export var max_per_host: int = 1
 ## Health for installations that can be destroyed (sentry guns); 0 when they cannot.
