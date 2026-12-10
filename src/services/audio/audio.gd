@@ -84,9 +84,10 @@ func _notification(what: int) -> void:
 		set_focused(true)
 
 
-## Plays one take of [param id] now (random take and pitch jitter). Does nothing for an id
-## that is unknown, a loop, inside its cooldown, or without a file (those warn once).
-func play(id: StringName) -> void:
+## Plays one take of [param id] now (random take and pitch jitter, times [param pitch]).
+## Does nothing for an id that is unknown, a loop, inside its cooldown, or without a file
+## (those warn once).
+func play(id: StringName, pitch: float = 1.0) -> void:
 	_log(debug_log, id)
 	var entry: SoundEntry = bank.get_entry(id)
 	if entry == null or entry.loop:
@@ -97,7 +98,7 @@ func play(id: StringName) -> void:
 	var stream: AudioStream = _pick_stream(id, entry)
 	if stream == null:
 		return
-	if _pool.play(id, entry, stream, _jitter(entry)) != null:
+	if _pool.play(id, entry, stream, _jitter(entry) * pitch) != null:
 		_log(debug_played, id)
 
 
