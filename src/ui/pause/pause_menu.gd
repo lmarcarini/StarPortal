@@ -40,6 +40,8 @@ var saved_tick: int = -1
 
 ## The GRAPHICS section.
 var graphics := GraphicsPanel.new()
+## The AUDIO section, beside GRAPHICS.
+var audio := AudioPanel.new()
 
 var _keys := VBoxContainer.new()
 var _confirm := HBoxContainer.new()
@@ -91,7 +93,12 @@ func _build_keys(column: VBoxContainer) -> void:
 	report_toggle.toggled.connect(
 		func(on: bool) -> void: Settings.set_value(&"gameplay", &"auto_open_team_report", on)
 	)
-	_keys.add_child(graphics)
+	var sections := HBoxContainer.new()
+	sections.add_theme_constant_override(&"separation", 40)
+	sections.add_child(graphics)
+	sections.add_child(audio)
+	_keys.add_child(sections)
+	_link_focus()
 	column.add_child(_keys)
 	_build_confirm(column)
 	resume_button.pressed.connect(close)
@@ -99,6 +106,17 @@ func _build_keys(column: VBoxContainer) -> void:
 	load_button.pressed.connect(_ask_load)
 	menu_button.pressed.connect(_ask.bind(&"PAUSE_CONFIRM_MENU", menu_requested.emit))
 	quit_button.pressed.connect(_ask.bind(&"PAUSE_CONFIRM_QUIT", _quit))
+
+
+## Tab order through the keys, GRAPHICS, then AUDIO; arrows follow the layout (the faders keep
+## left and right for themselves).
+func _link_focus() -> void:
+	var order: Array[Control] = []
+	order.append_array(graphics.get_buttons())
+	order.append_array(audio.get_controls())
+	for index: int in order.size() - 1:
+		order[index].focus_next = order[index].get_path_to(order[index + 1])
+		order[index + 1].focus_previous = order[index + 1].get_path_to(order[index])
 
 
 func _build_confirm(column: VBoxContainer) -> void:
