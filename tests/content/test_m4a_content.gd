@@ -19,7 +19,7 @@ func _new_game() -> GameState:
 
 func test_content_counts() -> void:
 	assert_int(_defs.factions.size()).is_equal(3)
-	assert_int(_defs.requests.size()).is_equal(4)
+	assert_int(_defs.requests.size()).is_equal(5)
 	assert_int(_defs.conversations.size()).is_equal(13)
 	var state: GameState = _new_game()
 	assert_str(String(state.galaxy.get_world(&"world_hearth").controller)).is_equal(
@@ -48,23 +48,22 @@ func test_every_path_reaches_the_end() -> void:
 
 
 ## The briefing becomes a pending phone call at the start of day 2.
-func test_briefing_calls_on_day_two() -> void:
+func test_briefing_rings_as_the_game_starts() -> void:
 	var state: GameState = _new_game()
-	state.clock.tick = TimeMath.TICKS_PER_DAY
-	FactionSystem.new().on_day(state)
 	assert_int(state.factions.pending.size()).is_equal(1)
 	assert_str(String(state.factions.pending[0].conversation)).is_equal("conv_committee_briefing")
 	assert_str(String(state.factions.pending[0].channel)).is_equal("phone")
 
 
-## The briefing files no address and offers no request (M14-02); it hands over the checklist.
+## The briefing files no address (M14-02); it hands over the checklist as the opening request.
 func test_briefing_effects() -> void:
 	var state: GameState = _new_game()
 	var books: int = state.address_book.entries.size()
 	ConversationRules.start(state, &"conv_committee_briefing", &"phone", &"")
 	ConversationDriver.play(state)
 	assert_int(state.address_book.entries.size()).is_equal(books)
-	assert_int(state.requests.items.size()).is_equal(0)
+	assert_int(state.requests.items.size()).is_equal(1)
+	assert_str(String(state.requests.items[0].request)).is_equal("request_opening")
 	assert_bool(OpeningChecklist.is_issued(state)).is_true()
 
 

@@ -74,6 +74,8 @@ func test_override_command() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
 	var state := ClassicStart.new_game(2, defs.balance)
 	var simulation: Simulation = GameSetup.build_new(state, defs).value
+	# The liaison's first call rings at the start (playtest 2026-12-09); not part of this test.
+	state.factions.pending.clear()
 	assert_str(String(simulation.submit(OverrideSlowCommand.create()).error_code)).is_equal(
 		"nothing_to_override"
 	)

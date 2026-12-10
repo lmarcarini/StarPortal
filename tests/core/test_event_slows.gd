@@ -8,6 +8,8 @@ var _state: GameState = null
 func before_test() -> void:
 	_state = ClassicStart.new_game(3, Registry.balance())
 	GameSetup.build_new(_state, GameDefs.from_registry(Registry))
+	# The liaison's first call rings at the start (playtest 2026-12-09); not part of this test.
+	_state.factions.pending.clear()
 	_state.clock.speed_index = 4
 
 

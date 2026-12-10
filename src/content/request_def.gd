@@ -20,6 +20,9 @@ extends DefBase
 ## True when reaching the deadline with the objective still holding fulfils the request
 ## (keep-the-Ring-closed requests); needs a deadline.
 @export var deadline_succeeds: bool = false
+## True for an order: it starts ACTIVE the moment it is offered, with nothing to accept or
+## decline (the liaison's opening checklist).
+@export var issued: bool = false
 ## In-game days the offer stands before it lapses; at least 1.
 @export var offer_days: int = 1
 ## Effects applied when accepted (e.g. StampFlag for a keep-the-Ring-closed request).

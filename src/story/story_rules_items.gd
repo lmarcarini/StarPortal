@@ -30,7 +30,8 @@ static func apply(state: GameState, effect: EffectDef) -> bool:
 
 ## Appends an OFFERED instance of [param request] and posts request_offered. While offered,
 ## deadline_tick holds the tick the offer lapses (offered + offer_days); acceptance (M4-15)
-## replaces it with the real deadline. Returns the uid, or −1 for an unknown request or one
+## replaces it with the real deadline. An issued request (RequestDef.issued) is accepted at
+## once. Returns the uid, or −1 for an unknown request or one
 ## with an instance still open (OFFERED or ACTIVE).
 static func offer_request(state: GameState, request: StringName) -> int:
 	var def: RequestDef = state.request_defs.get(request)
@@ -44,6 +45,8 @@ static func offer_request(state: GameState, request: StringName) -> int:
 	record.deadline_tick = state.clock.tick + def.offer_days * TimeMath.TICKS_PER_DAY
 	state.requests.items.append(record)
 	state.events.post(&"request_offered", [record.uid])
+	if def.issued:
+		RequestRules.accept(state, record.uid)
 	return record.uid
 
 

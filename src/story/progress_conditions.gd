@@ -31,6 +31,9 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		var share: float = 0.0 if supply <= 0.0 else PowerRules.allocated_mw(state) / supply
 		return share * 100.0 >= float((condition as PowerUsageAtLeastCondition).percent)
 	if condition is OpeningCompleteCondition:
+		var line: StringName = (condition as OpeningCompleteCondition).line
+		if not line.is_empty():
+			return OpeningChecklist.is_done(state, line)
 		return OpeningChecklist.is_issued(state) and OpeningChecklist.is_complete(state)
 	if condition is RoomBuiltCondition:
 		var def_id: StringName = (condition as RoomBuiltCondition).room
