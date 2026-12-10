@@ -1,10 +1,12 @@
 class_name RoomDoorTool
 extends Control
 ## The DOOR card of the BUILD tray (M16-03): while it is picked, the edge under the pointer
-## between a room cell and a hall cell is highlighted (green to add a door, amber to remove the
-## one there) and a left click submits AddRoomDoorCommand or RemoveRoomDoorCommand through
-## [signal door_chosen]. Esc, a right click, picking the card again, another level or hiding
-## the tab put it away. Changes no state.
+## between a room cell and a hall cell is highlighted (green to add a door, amber over a door)
+## and a left click on a free edge submits AddRoomDoorCommand through [signal door_chosen].
+## A click on a door selects it (owner playtest 2026-12-09): then a click on a free edge of the
+## same room moves it there (MoveRoomDoorCommand), a click on it again or Delete removes it
+## (RemoveRoomDoorCommand), and Esc lets it go. Esc with nothing selected, a right click,
+## picking the card again, another level or hiding the tab put the tool away. Changes no state.
 ## Bible: docs/content/base-3d.md section 5
 
 ## Emitted with the command a click stands for.
@@ -25,6 +27,10 @@ var hover: Vector3i = NO_EDGE
 var hover_room: StringName = &""
 ## True when the hovered edge has a door (a click removes it).
 var hover_has_door: bool = false
+## The selected door as Vector3i(room cell x, y, side), or NO_EDGE.
+var selected: Vector3i = NO_EDGE
+## The room of the selected door, or &"".
+var selected_room: StringName = &""
 
 var _plan: BasePlan = null
 var _state: GameState = null
@@ -88,29 +94,60 @@ func point_to(point: Vector2) -> void:
 
 ## The hint for the hovered edge.
 func hint() -> String:
-	if hover == NO_EDGE:
-		return TranslationServer.translate(&"BASE_ROOM_DOOR_HINT_NONE")
-	var key: StringName = (
-		&"BASE_ROOM_DOOR_HINT_REMOVE" if hover_has_door else &"BASE_ROOM_DOOR_HINT_ADD"
-	)
+	var key: StringName = &"BASE_ROOM_DOOR_HINT_NONE"
+	if hover == selected and hover != NO_EDGE:
+		key = &"BASE_ROOM_DOOR_HINT_REMOVE"
+	elif hover_has_door:
+		key = &"BASE_ROOM_DOOR_HINT_SELECT"
+	elif hover != NO_EDGE and selected != NO_EDGE and hover_room == selected_room:
+		key = &"BASE_ROOM_DOOR_HINT_MOVE"
+	elif hover != NO_EDGE:
+		key = &"BASE_ROOM_DOOR_HINT_ADD"
+	elif selected != NO_EDGE:
+		key = &"BASE_ROOM_DOOR_HINT_SELECTED"
 	return TranslationServer.translate(key)
 
 
-## The command a click on the hovered edge stands for, or null with no edge.
+## The command a click on the hovered edge stands for, or null when the click only selects (a
+## door) or there is no edge.
 func command() -> Command:
 	if hover == NO_EDGE:
 		return null
 	var at := Vector2i(hover.x, hover.y)
-	if hover_has_door:
+	if hover == selected:
 		return RemoveRoomDoorCommand.create(hover_room, at, hover.z)
+	if hover_has_door:
+		return null
+	if selected != NO_EDGE and hover_room == selected_room:
+		return MoveRoomDoorCommand.create(selected_room, selected, hover)
 	return AddRoomDoorCommand.create(hover_room, at, hover.z)
 
 
-## Submits the click on the hovered edge.
+## Submits the click on the hovered edge: selects a door, or adds, moves or removes one.
 func confirm() -> void:
 	var chosen: Command = command()
-	if chosen != null:
-		door_chosen.emit(chosen)
+	if chosen == null:
+		_select(hover if hover_has_door else NO_EDGE, hover_room if hover_has_door else &"")
+		return
+	_select(NO_EDGE, &"")
+	door_chosen.emit(chosen)
+
+
+## Removes the selected door (Delete); nothing without one.
+func remove_selected() -> void:
+	if selected == NO_EDGE:
+		return
+	var chosen := RemoveRoomDoorCommand.create(
+		selected_room, Vector2i(selected.x, selected.y), selected.z
+	)
+	_select(NO_EDGE, &"")
+	door_chosen.emit(chosen)
+
+
+func _select(edge: Vector3i, room: StringName) -> void:
+	selected = edge
+	selected_room = room
+	hint_changed.emit(hint())
 
 
 func _process(_delta: float) -> void:
@@ -128,7 +165,13 @@ func _input(event: InputEvent) -> void:
 	if not _active or not is_visible_in_tree() or not _plan.has_focus():
 		return
 	if event.is_action_pressed(&"ui_cancel", false, true):
-		stop(true)
+		if selected != NO_EDGE:
+			_select(NO_EDGE, &"")
+		else:
+			stop(true)
+		get_viewport().set_input_as_handled()
+	elif selected != NO_EDGE and event.is_action_pressed(&"ui_text_delete", false, true):
+		remove_selected()
 		get_viewport().set_input_as_handled()
 
 
@@ -167,6 +210,8 @@ func _set_active(on: bool) -> void:
 
 
 func _clear_hover() -> void:
+	selected = NO_EDGE
+	selected_room = &""
 	hover = NO_EDGE
 	hover_room = &""
 	hover_has_door = false

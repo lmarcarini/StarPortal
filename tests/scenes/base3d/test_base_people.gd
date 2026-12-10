@@ -110,7 +110,7 @@ func test_a_walking_figure_is_at_the_interpolated_cell_centre() -> void:
 	_people.step(_state, 10.0, 0.0)
 	var figure: PersonFigure = _people.figure_of(person.id)
 	assert_bool(figure.visible).is_true()
-	assert_vector(figure.lead).is_equal(Vector3.ZERO)
+	assert_bool(figure.gliding).is_false()
 	var start: Vector3 = figure.shown
 	_people.step(_state, 0.0, 1.0)
 	assert_vector(figure.shown).is_equal_approx(_centre(after), Vector3(0.01, 0.01, 0.01))

@@ -57,6 +57,10 @@ func test_the_tool_removes_and_adds_a_door_on_the_hovered_edge() -> void:
 	assert_object(tool.hover).is_equal(Vector3i(door.cell.x, door.cell.y, door.side))
 	assert_bool(tool.hover_has_door).is_true()
 	tool.confirm()
+	# The first click selects the door (playtest 2026-12-09); a second one on it removes it.
+	assert_object(tool.selected).is_equal(tool.hover)
+	assert_bool(room.doors.has(door)).is_true()
+	tool.confirm()
 	assert_bool(room.doors.has(door)).is_false()
 	assert_bool(RoomDoors.has_no_way_in(room)).is_true()
 	tool.point_to(middle)
@@ -65,6 +69,63 @@ func test_the_tool_removes_and_adds_a_door_on_the_hovered_edge() -> void:
 	assert_int(room.doors.size()).is_equal(1)
 	tool.stop(true)
 	assert_bool(tool.is_active()).is_false()
+
+
+## A selected door moves to a free edge of its room clicked next, keeping what it is.
+func test_a_selected_door_moves_to_a_free_edge_of_its_room() -> void:
+	var build: BaseBuild = _view.get_build()
+	var room: RoomState = _room_with_door()
+	var door: RoomDoorState = room.doors[0]
+	var free: Vector3i = _free_edge(room)
+	assert_object(free).is_not_equal(RoomDoorTool.NO_EDGE)
+	build.start_placing(BuildPalette.ROOM_DOOR_ID)
+	var tool: RoomDoorTool = build.get_door_tool()
+	tool.point_to(_edge_middle(build.get_plan(), Vector2i(door.cell), door.side))
+	tool.confirm()
+	assert_object(tool.selected).is_equal(Vector3i(door.cell.x, door.cell.y, door.side))
+	tool.point_to(_edge_middle(build.get_plan(), Vector2i(free.x, free.y), free.z))
+	assert_object(tool.hover).is_equal(free)
+	assert_object(tool.command()).is_instanceof(MoveRoomDoorCommand)
+	tool.confirm()
+	assert_int(room.doors.size()).is_equal(1)
+	assert_object(room.doors[0]).is_same(door)
+	assert_object(Vector3i(door.cell.x, door.cell.y, door.side)).is_equal(free)
+	assert_object(tool.selected).is_equal(RoomDoorTool.NO_EDGE)
+
+
+## Delete removes the selected door; Esc lets it go before putting the tool away.
+func test_delete_removes_and_esc_lets_go() -> void:
+	var build: BaseBuild = _view.get_build()
+	var room: RoomState = _room_with_door()
+	var door: RoomDoorState = room.doors[0]
+	build.start_placing(BuildPalette.ROOM_DOOR_ID)
+	var tool: RoomDoorTool = build.get_door_tool()
+	tool.point_to(_edge_middle(build.get_plan(), Vector2i(door.cell), door.side))
+	tool.confirm()
+	tool.remove_selected()
+	assert_bool(room.doors.has(door)).is_false()
+	assert_object(tool.selected).is_equal(RoomDoorTool.NO_EDGE)
+
+
+func _free_edge(room: RoomState) -> Vector3i:
+	var state: GameState = _simulation.state
+	var area: Rect2i = BaseRules.footprint(room, state.room_defs[room.def_id])
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			for side: int in 4:
+				var error: StringName = RoomDoors.add_error(
+					state.base, state.room_defs, room, Vector2i(x, y), side
+				)
+				if error.is_empty():
+					return Vector3i(x, y, side)
+	return RoomDoorTool.NO_EDGE
+
+
+func _edge_middle(plan: BasePlan, cell: Vector2i, side: int) -> Vector2:
+	var rect: Rect2 = PlanTiles.rect_of(plan, Rect2i(cell, Vector2i.ONE), 0.0)
+	var edge: Array[Vector2] = _edge_points(rect, side)
+	var middle: Vector2 = (edge[0] + edge[1]) * 0.5
+	return middle - (edge[1] - edge[0]).orthogonal().normalized() * 3.0
 
 
 func test_a_room_with_no_door_shows_the_lamp() -> void:

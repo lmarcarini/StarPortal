@@ -2,13 +2,17 @@ class_name PersonFigure
 extends RefCounted
 ## One person drawn in the 3D base (M16-13): the StaffSprite3D (made when the person first shows
 ## on the level shown), where they are now and where they stood a frame ago, the glide that
-## carries them from where they were drawn to a new place (from a spot to the corridor and back),
-## and the pose and direction last given to the sprite, so the sprite is touched only when
-## something changes. Data and small steps; BasePeople3D owns the rules.
+## carries them from where they were drawn to a new place (from a spot to the corridor and back)
+## along the base's paths (the [member trail] of cell centres through the doors, so a glide never
+## cuts through a wall or outside the base; owner playtest 2026-12-09), and the pose and
+## direction last given to the sprite, so the sprite is touched only when something changes.
+## Data and small steps; BasePeople3D owns the rules.
 ## Design: docs/content/base-3d.md section 4
 
-## Metres a second a figure glides to a new place.
+## Metres a second a figure glides to a new place, at least.
 const GLIDE_SPEED: float = 3.0
+## Seconds a glide takes at most: a longer one goes faster.
+const GLIDE_SECONDS: float = 0.6
 ## Below this many metres squared a frame's move is standing still.
 const STILL: float = 0.000001
 ## Facing codes: front, back, side facing right on screen, side facing left.
@@ -26,8 +30,11 @@ var stand: PeopleSpots.Stand = null
 var shown: Vector3 = Vector3.ZERO
 ## The way the figure faces, a world vector.
 var face: Vector3 = Vector3(0.0, 0.0, 1.0)
-## Metres still to glide: the figure is drawn at its target plus this.
-var lead: Vector3 = Vector3.ZERO
+## World points the glide passes through before it closes on the target (cell centres on the
+## path between where the figure was and where it goes); set by the caller with [member retarget].
+var trail: PackedVector3Array = PackedVector3Array()
+## True while the figure glides to its target; false once it sits on it.
+var gliding: bool = false
 ## True when the figure has no place yet or must jump to its target (a level change, a load).
 var fresh: bool = true
 ## True when the figure must glide from where it is to a new target.
@@ -36,6 +43,7 @@ var retarget: bool = false
 var visible: bool = false
 
 var _pose: String = ""
+var _speed: float = GLIDE_SPEED
 var _code: int = -1
 
 
@@ -43,21 +51,48 @@ var _code: int = -1
 ## fresh figure jumps. Returns the metres moved this frame, squared.
 func advance(target: Vector3, delta: float) -> float:
 	if fresh:
-		lead = Vector3.ZERO
+		trail.clear()
+		gliding = false
 		fresh = false
 		retarget = false
 		shown = target
 		return 0.0
 	if retarget:
-		lead = shown - target
 		retarget = false
-	lead = lead.move_toward(Vector3.ZERO, GLIDE_SPEED * delta)
-	var next: Vector3 = target + lead
+		gliding = true
+		_speed = maxf(GLIDE_SPEED, _length_to(target) / GLIDE_SECONDS)
+	var next: Vector3 = _glide(target, _speed * delta) if gliding else target
 	var moved: float = next.distance_squared_to(shown)
 	if moved > STILL:
 		face = (next - shown).normalized()
 	shown = next
 	return moved
+
+
+## The point [param budget] metres further along the trail, then toward [param target]; the glide
+## ends on the target.
+func _glide(target: Vector3, budget: float) -> Vector3:
+	var at: Vector3 = shown
+	while not trail.is_empty():
+		var gap: float = at.distance_to(trail[0])
+		if gap > budget:
+			return at.move_toward(trail[0], budget)
+		budget -= gap
+		at = trail[0]
+		trail.remove_at(0)
+	if at.distance_to(target) > budget:
+		return at.move_toward(target, budget)
+	gliding = false
+	return target
+
+
+func _length_to(target: Vector3) -> float:
+	var total: float = 0.0
+	var at: Vector3 = shown
+	for point: Vector3 in trail:
+		total += at.distance_to(point)
+		at = point
+	return total + at.distance_to(target)
 
 
 ## Gives the sprite [param pose], turned to the camera whose basis is [param basis] while facing

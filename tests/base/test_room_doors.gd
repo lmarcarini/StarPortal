@@ -112,6 +112,32 @@ func test_add_and_remove_commands() -> void:
 	assert_bool(RoomDoors.has_no_way_in(quarters)).is_true()
 
 
+## A door moves to a free hall edge of its room and keeps its kind; a taken or bad edge, or
+## no door at the start, is refused (playtest 2026-12-09).
+func test_move_command() -> void:
+	var game := ConstructionFixture.grown()
+	var quarters: RoomState = _quarters(game)
+	var door: RoomDoorState = quarters.doors[0]
+	door.kind = RoomDoorState.Kind.BLAST
+	var from := Vector3i(door.cell.x, door.cell.y, door.side)
+	var to := Vector3i(14, 14, 2)
+	var bad := Vector3i(13, 13, 1)
+	assert_str(_code(game, MoveRoomDoorCommand.create(quarters.id, from, bad))).is_equal(
+		"not_a_hall_edge"
+	)
+	assert_str(_code(game, MoveRoomDoorCommand.create(quarters.id, bad, to))).is_equal("no_door")
+	assert_str(_code(game, MoveRoomDoorCommand.create(quarters.id, from, from))).is_equal(
+		"door_exists"
+	)
+	var moved := ConstructionFixture.run(game, MoveRoomDoorCommand.create(quarters.id, from, to))
+	assert_bool(moved.is_ok).is_true()
+	assert_int(quarters.doors.size()).is_equal(1)
+	assert_object(quarters.doors[0]).is_same(door)
+	assert_object(door.cell).is_equal(Vector2i(14, 14))
+	assert_int(door.side).is_equal(2)
+	assert_int(door.kind).is_equal(RoomDoorState.Kind.BLAST)
+
+
 func _code(game: GameState, command: Command) -> StringName:
 	return command.validate(game).error_code
 

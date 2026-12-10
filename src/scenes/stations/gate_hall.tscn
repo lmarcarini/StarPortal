@@ -953,72 +953,72 @@ material_override = ExtResource("e13")
 mesh = SubResource("s35")
 
 [node name="ConsoleBodyLeft" type="MeshInstance3D" parent="Shell" unique_id=1250583690]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0.95, 1.6)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0.95, 1.6)
 material_override = ExtResource("e16")
 mesh = SubResource("s36")
 
 [node name="ScreenLeft0" type="MeshInstance3D" parent="Shell" unique_id=966853948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 1.45, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -5.625, 1.45, 2.12)
 material_override = ExtResource("e17")
 mesh = SubResource("s37")
 
 [node name="VentLeft0" type="MeshInstance3D" parent="Shell" unique_id=204849453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0.55, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -5.625, 0.55, 2.12)
 material_override = ExtResource("e12")
 mesh = SubResource("s38")
 
 [node name="ScreenLeft1" type="MeshInstance3D" parent="Shell" unique_id=2091993139]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.45, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 1.45, 2.12)
 material_override = ExtResource("e17")
 mesh = SubResource("s37")
 
 [node name="VentLeft1" type="MeshInstance3D" parent="Shell" unique_id=1787579907]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0.55, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0.55, 2.12)
 material_override = ExtResource("e12")
 mesh = SubResource("s38")
 
 [node name="ScreenLeft2" type="MeshInstance3D" parent="Shell" unique_id=822152724]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 1.45, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -3.675, 1.45, 2.12)
 material_override = ExtResource("e17")
 mesh = SubResource("s37")
 
 [node name="VentLeft2" type="MeshInstance3D" parent="Shell" unique_id=1893865813]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.55, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -3.675, 0.55, 2.12)
 material_override = ExtResource("e12")
 mesh = SubResource("s38")
 
 [node name="ConsoleBodyRight" type="MeshInstance3D" parent="Shell" unique_id=2091226786]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0.95, 1.6)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0.95, 1.6)
 material_override = ExtResource("e16")
 mesh = SubResource("s36")
 
 [node name="ScreenRight0" type="MeshInstance3D" parent="Shell" unique_id=1570152217]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.45, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 3.675, 1.45, 2.12)
 material_override = ExtResource("e17")
 mesh = SubResource("s37")
 
 [node name="VentRight0" type="MeshInstance3D" parent="Shell" unique_id=558811824]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.55, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 3.675, 0.55, 2.12)
 material_override = ExtResource("e12")
 mesh = SubResource("s38")
 
 [node name="ScreenRight1" type="MeshInstance3D" parent="Shell" unique_id=1599946566]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.45, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 1.45, 2.12)
 material_override = ExtResource("e17")
 mesh = SubResource("s37")
 
 [node name="VentRight1" type="MeshInstance3D" parent="Shell" unique_id=1471994736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0.55, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0.55, 2.12)
 material_override = ExtResource("e12")
 mesh = SubResource("s38")
 
 [node name="ScreenRight2" type="MeshInstance3D" parent="Shell" unique_id=1811001043]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.45, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 5.625, 1.45, 2.12)
 material_override = ExtResource("e17")
 mesh = SubResource("s37")
 
 [node name="VentRight2" type="MeshInstance3D" parent="Shell" unique_id=1385091388]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.55, 2.12)
+transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 5.625, 0.55, 2.12)
 material_override = ExtResource("e12")
 mesh = SubResource("s38")
 
@@ -1338,10 +1338,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0, 1.3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 8)
 
 [node name="console_left" type="Marker3D" parent="Markers" unique_id=199398264]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.9, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 1.9, 1.6)
 
 [node name="console_right" type="Marker3D" parent="Markers" unique_id=374527513]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.9, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 1.9, 1.6)
 
 [node name="ramp" type="Path3D" parent="Markers" unique_id=853014957]
 curve = SubResource("s45")
@@ -1362,10 +1362,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.399, 5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.244, 6.2)
 
 [node name="post_console_left" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 0, 2.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0, 2.7)
 
 [node name="post_console_right" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0, 2.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0, 2.7)
 
 [node name="post_blast_door" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0, 2.2)

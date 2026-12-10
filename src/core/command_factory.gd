@@ -74,6 +74,7 @@ static func register_defaults() -> void:
 	_types[SetDoorCommand.TYPE] = SetDoorCommand
 	_types[AddRoomDoorCommand.TYPE] = AddRoomDoorCommand
 	_types[RemoveRoomDoorCommand.TYPE] = RemoveRoomDoorCommand
+	_types[MoveRoomDoorCommand.TYPE] = MoveRoomDoorCommand
 	_types[UpgradeRoomDoorCommand.TYPE] = UpgradeRoomDoorCommand
 	_types[SetRoomDoorCommand.TYPE] = SetRoomDoorCommand
 	_types[OrderSquadCommand.TYPE] = OrderSquadCommand

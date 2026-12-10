@@ -29,6 +29,7 @@ var _locker: GateLocker = GateLocker.new()
 var _note: LineEdit = LineEdit.new()
 var _note_key: String = ""
 
+var _hall_card := HallPersonCard.new()
 @onready var _station: StationScene = %Station
 @onready var _console: GateConsole = %GateConsole
 @onready var _rack: DestinationRack = %DestinationRack
@@ -81,6 +82,9 @@ func _ready() -> void:
 	add_child(_locker.get_card())
 	_team.pressed.connect(_open_team_report)
 	_add_report_screen()
+	_hall_card.name = "HallPersonCard"
+	add_child(_hall_card)
+	_hall_card.bind(_station, self)
 	resized.connect(_layout)
 	_layout.call_deferred()
 
@@ -109,6 +113,7 @@ func setup(simulation: Simulation) -> void:
 	_team.setup(simulation)
 	_report_screen.setup(simulation)
 	_locker.setup(simulation)
+	_hall_card.setup(simulation)
 	_report.visible = false
 
 

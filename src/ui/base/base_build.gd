@@ -209,12 +209,14 @@ func _toggle_door(level: int, cell: Vector2i) -> void:
 	)
 
 
-## A click of the DOOR tool: adds or removes a room door, free and at once.
+## A click of the DOOR tool: adds, moves or removes a room door, free and at once.
 func _submit_room_door(command: Command) -> void:
 	var result: CommandResult = _simulation.submit(command)
 	var key: StringName = &"BASE_ROOM_DOOR_ADDED"
 	if command is RemoveRoomDoorCommand:
 		key = &"BASE_ROOM_DOOR_REMOVED"
+	elif command is MoveRoomDoorCommand:
+		key = &"BASE_ROOM_DOOR_MOVED"
 	_palette.show_message(
 		_t(key) if result.is_ok else BuildText.reason(result, _simulation.state, 0)
 	)
