@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GlyphDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/glyph_def.gd" id="1_glyph"]
+
+[resource]
+script = ExtResource("1_glyph")
+index = 18
+points = PackedVector2Array(0.091, 0.625, 0.215, 0.725, 0.337, 0.782, 0.452, 0.8, 0.556, 0.784, 0.641, 0.738, 0.704, 0.665, 0.738, 0.571, 0.738, 0.459, 0.699, 0.334, 0.615, 0.2, 0.06, 0.576, 0.292, 0.576, 0.708, 0.576, 0.94, 0.576)
+lines = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11, 12, 13, 14)
+id = &"glyph_18"

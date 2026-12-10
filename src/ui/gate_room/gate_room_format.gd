@@ -31,7 +31,6 @@ const _CAPTION_KEYS: Array[StringName] = [
 	&"GATE_CAPTION_HOSTILE_LOCK",
 ]
 const _MINUTES_PER_HOUR: int = 60
-const _GLYPH_ID_FORMAT: String = "glyph_%02d"
 
 
 ## Returns [param tick] as "YYYY-MM-DD hh:mm", the format of the time bar.
@@ -77,22 +76,6 @@ static func outcome_caption(kind: int) -> String:
 ## True for the outcomes that fail: No gate, Blocked and Origin rejected.
 static func is_failure(kind: int) -> bool:
 	return kind >= 0 and kind < _NAME_KEYS.size() and not DialOutcome.is_lock(kind)
-
-
-## Returns the translated name of glyph [param index]; empty when there is no such glyph.
-static func glyph_name(index: int) -> String:
-	var glyph: GlyphDef = Registry.get_def(StringName(_GLYPH_ID_FORMAT % index)) as GlyphDef
-	if glyph == null:
-		return ""
-	return translate(glyph.name_key)
-
-
-## Returns the glyph names of [param address] in seal order, joined by commas.
-static func address_text(address: GateAddress) -> String:
-	var names: PackedStringArray = []
-	for glyph: int in address.seals():
-		names.append(glyph_name(glyph))
-	return ", ".join(names)
 
 
 ## Returns the translation of [param key] in the current locale.

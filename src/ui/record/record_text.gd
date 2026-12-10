@@ -77,6 +77,8 @@ class Row:
 	var note: String = ""
 	## The reasons of a Confirmed threat; "" otherwise.
 	var reasons: String = ""
+	## An address shown as drawn glyphs in place of [member value]; null for a text row.
+	var address: GateAddress = null
 
 
 ## One section of the record: its title and rows.
@@ -136,10 +138,11 @@ static func people_found(state: GameState) -> bool:
 ## and last update.
 static func overview_rows(state: GameState, world_id: StringName, facts: WorldFacts) -> Array[Row]:
 	var address: GateAddress = WorldReportText.address_of(world_id, state)
-	var address_text: String = RecordValues.UNKNOWN_TEXT
+	var address_row: Row = _row(&"RECORD_FACT_ADDRESS", RecordValues.UNKNOWN_TEXT)
 	if address != null:
-		address_text = GateRoomFormat.address_text(address)
-	var rows: Array[Row] = [_row(&"RECORD_FACT_ADDRESS", address_text)]
+		address_row.value = ""
+		address_row.address = address
+	var rows: Array[Row] = [address_row]
 	rows.append(fact_row(state, world_id, facts, _F.LOCATION_TYPE))
 	rows.append(fact_row(state, world_id, facts, _F.STAR_SYSTEM))
 	rows.append(fact_row(state, world_id, facts, _F.RING_SITE))

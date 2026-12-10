@@ -24,13 +24,11 @@ func test_registry_accepts_gate_defs() -> void:
 	assert_int(_registry.get_all_of(DefBase).size()).is_equal(4)
 
 
-## A GlyphDef keeps its index, keys, star points and line pairs.
+## A GlyphDef keeps its index, points and line pairs.
 func test_glyph_def_fields() -> void:
 	var glyph := _registry.get_def(&"glyph_heron") as GlyphDef
 	assert_that(glyph).is_not_null()
 	assert_int(glyph.index).is_equal(7)
-	assert_that(glyph.name_key).is_equal(&"GLYPH_HERON_NAME")
-	assert_that(glyph.picture_key).is_equal(&"GLYPH_HERON_PICTURE")
 	var points := PackedVector2Array([Vector2(0.1, 0.2), Vector2(0.5, 0.5), Vector2(0.9, 0.4)])
 	assert_that(glyph.points).is_equal(points)
 	assert_that(glyph.lines).is_equal(PackedInt32Array([0, 1, 1, 2]))

@@ -119,11 +119,6 @@ func test_filter_and_search() -> void:
 	_list().set_search("SILL")
 	assert_array(_lines()).contains(["Locked SILL", "Horizon record taken: SILL"])
 	assert_array(_lines()).not_contains(["Dialed: Lock"])
-	var glyph: String = GateRoomFormat.glyph_name(MISS_GLYPHS[6])
-	_list().set_search(glyph)
-	for row: ArchiveLogRow in _list().get_visible_rows():
-		assert_str(String(row.get_entry().kind)).is_equal("dial")
-	assert_int(_list().get_visible_rows().size()).is_greater(0)
 
 
 ## A new event adds its row at the top, keeping the filter.

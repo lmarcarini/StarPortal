@@ -1,7 +1,7 @@
 ## Tests the committed home domain: the 36 glyphs, the anchor field and CAIRN load through a
 ## fresh Registry and meet the card's rules, and the generator reproduces its files exactly.
 ## Bible: gate-and-address-spec.md#glyphs-and-the-hidden-address-math,
-## lore-and-arcs.md (glyph names), technical-architecture.md#data-model
+## technical-architecture.md#data-model
 extends GdUnitTestSuite
 
 const RegistryScript := preload("res://src/content/registry.gd")
@@ -85,47 +85,13 @@ func test_glyphs_are_distinct() -> void:
 	assert_int(counts.size()).is_greater_equal(6)
 
 
-## Both keys of every glyph exist in glyphs.csv with an English and a Brazilian Portuguese text.
-func test_glyph_keys_are_translated() -> void:
-	for glyph: GlyphDef in _glyphs:
-		for key: StringName in [glyph.name_key, glyph.picture_key]:
-			assert_bool(_strings.has(key)).override_failure_message(String(key)).is_true()
-			for locale: int in LOCALES.size():
-				var text: String = _text(key, locale)
-				assert_str(text.strip_edges()).override_failure_message(String(key)).is_not_empty()
-	assert_bool(_strings.has("WORLD_CAIRN_NAME")).is_true()
-
-
-## Names are unique in each locale; in English no two start with the same three letters,
-## and Heron and Anvil are among them.
-func test_names_are_unique_and_include_heron_and_anvil() -> void:
+## CAIRN's name is in glyphs.csv with an English and a Brazilian Portuguese text. Glyphs carry
+## no names.
+func test_cairn_name_is_translated_and_glyphs_have_no_names() -> void:
 	for locale: int in LOCALES.size():
-		var names: Dictionary[String, bool] = {}
-		for glyph: GlyphDef in _glyphs:
-			var text: String = _text(glyph.name_key, locale).to_lower()
-			assert_bool(names.has(text)).override_failure_message(text).is_false()
-			names[text] = true
-	var prefixes: Dictionary[String, bool] = {}
-	var english: Array[String] = []
-	for glyph: GlyphDef in _glyphs:
-		var text: String = _text(glyph.name_key, 0)
-		english.append(text)
-		var prefix: String = text.substr(0, 3).to_lower()
-		assert_bool(prefixes.has(prefix)).override_failure_message(text).is_false()
-		prefixes[prefix] = true
-	assert_array(english).contains(["Heron", "Anvil"])
-	assert_str(_text(&"GLYPH_HERON_NAME", 1)).is_equal("Garça")
-	assert_str(_text(&"GLYPH_ANVIL_NAME", 1)).is_equal("Bigorna")
-
-
-## A picture description describes the drawing without naming it, in both locales.
-func test_pictures_do_not_name_their_glyph() -> void:
-	for glyph: GlyphDef in _glyphs:
-		for locale: int in LOCALES.size():
-			var name_text: String = _text(glyph.name_key, locale).to_lower()
-			var picture: String = _text(glyph.picture_key, locale).to_lower()
-			var message: String = "%s (%s) names itself" % [glyph.id, LOCALES[locale]]
-			assert_bool(picture.contains(name_text)).override_failure_message(message).is_false()
+		assert_str(_text(&"WORLD_CAIRN_NAME", locale).strip_edges()).is_not_empty()
+	for key: String in _strings:
+		assert_bool(key.begins_with("GLYPH_") and key.ends_with("_NAME")).is_false()
 
 
 ## The anchor field is the home domain's: 36 positions inside the slab, at least 2,500 ly apart.

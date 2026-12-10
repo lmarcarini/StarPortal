@@ -246,13 +246,10 @@ static func finished_room_line(args: Dictionary) -> String:
 	return _tr(&"BASE_MSG_FINISHED_OFF").format({"room": room, "reason": reason})
 
 
-## Returns the text the search matches for [param entry]: its line, its kind's name and, for a
-## dial, the glyph names of its address.
+## Returns the text the search matches for [param entry]: its line and its kind's name.
+## Glyphs carry no names, so an address adds nothing to search.
 static func search_text(entry: LogEntry, state: GameState) -> String:
 	var parts: PackedStringArray = [line_for(entry, state), _tr(kind_key(entry.kind))]
-	var address: GateAddress = address_of(entry)
-	if address != null:
-		parts.append(GateRoomFormat.address_text(address))
 	return " ".join(parts)
 
 

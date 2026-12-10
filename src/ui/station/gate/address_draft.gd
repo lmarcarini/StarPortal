@@ -54,13 +54,3 @@ func address(origin: int) -> GateAddress:
 		return null
 	var made: GateAddress = GateAddress.create(firm, origin)
 	return made if made.is_well_formed() else null
-
-
-## The first glyph whose name in [param names] starts with [param typed] (case ignored), or -1.
-static func find_by_name(typed: String, names: Array[String]) -> int:
-	if typed.is_empty():
-		return -1
-	for glyph: int in names.size():
-		if names[glyph].to_lower().begins_with(typed):
-			return glyph
-	return -1
