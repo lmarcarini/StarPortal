@@ -140,10 +140,10 @@ func test_log_lines() -> void:
 	assert_array(found).is_equal([{"room": String(lab.def_id), "charge_mw": 20}])
 
 
-## The opening, bank then lab: the bank is done at 01:00 and charges at 25 MW; the lab, started
-## then, finishes at 09:00 and takes 5 MW from charging; SILL's 366.6 MWh is ready about 17.3 h
-## in (1,040 ticks).
-func test_opening_bank_then_lab_locks_about_17_3_hours_in() -> void:
+## The opening, bank then lab: the bank is done at 01:00 and charges at its 30 MW maximum (all
+## the 35 MW plant's spare); the lab, started then, finishes at 09:00 and takes 5 MW from
+## charging; SILL's 366.6 MWh is ready about 14 h in (about 844 ticks).
+func test_opening_bank_then_lab_locks_about_14_hours_in() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
 	var built: Result = GameSetup.build_new(ClassicStart.new_game(1, defs.balance), defs)
 	var simulation: Simulation = built.value
@@ -158,11 +158,11 @@ func test_opening_bank_then_lab_locks_about_17_3_hours_in() -> void:
 		simulation.advance_tick()
 	assert_int(state.clock.tick).is_equal(540)
 	assert_bool(lab.powered_on).is_true()
-	assert_float(PowerRules.charge_mw(state)).is_equal(20.0)
-	assert_float(state.power.stored_mwh).is_equal_approx(200.0, 1e-6)
+	assert_float(PowerRules.charge_mw(state)).is_equal(25.0)
+	assert_float(state.power.stored_mwh).is_equal_approx(240.0, 1e-6)
 	while state.power.stored_mwh < SILL_MWH:
 		simulation.advance_tick()
-	assert_int(state.clock.tick).is_between(1035, 1045)
+	assert_int(state.clock.tick).is_between(839, 849)
 
 
 func _apply(state: GameState, command: Command) -> bool:

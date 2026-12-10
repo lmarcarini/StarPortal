@@ -5,8 +5,6 @@ extends GameView
 ## The Gate tab's view. High on the left, the locker (holding, Drone rebuild).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate)
 
-## The console asked to build a capacitor bank (open the Base).
-signal capacitor_bank_requested
 ## The team report opened by itself (show the Gate).
 signal report_opened
 ## A destination card's RECORD key asked for the location record of [param world_id].
@@ -53,7 +51,6 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_station.setup(Registry.get_def(STATION_ID) as StationSceneDef)
-	_console.build_bank_requested.connect(capacitor_bank_requested.emit)
 	_rack.destination_selected.connect(_console.select_destination)
 	_rack.report_requested.connect(_show_report)
 	_rack.order_requested.connect(_open_order_sheet)

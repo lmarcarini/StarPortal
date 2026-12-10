@@ -69,11 +69,12 @@ func test_first_threshold_team_and_a_rescue() -> void:
 	assert_array(player.rejections).is_empty()
 
 
-## "BUILD BANK" in the Gate Room places the bank's ghost; one confirm builds it.
+## Asking for a bank places the bank's ghost; one confirm builds it.
 func _build_bank_from_gate_room(player: M15Player) -> void:
 	await _key(KEY_F1)
-	var gauge := _shell.find_child("Charge", true, false) as ChargeGauge
-	await UiInput.click(gauge.get_build_key())
+	# The Gate's BUILD BANK key is gone (2026-12-09): the request it made, straight.
+	ViewRequests.capacitor_bank(_shell.view_switcher)
+	await UiInput.settle(_shell.view_switcher)
 	var base := _shell.view_switcher.get_view(&"base") as BaseView
 	base.get_build().get_ghost().confirm()
 	_wait(player, func() -> bool: return not player.state().power.charge_rates.is_empty())

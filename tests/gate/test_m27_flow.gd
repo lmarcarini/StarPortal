@@ -66,8 +66,9 @@ func test_new_game_to_the_command_tab() -> void:
 	await _build_bank_from_gate_room(player)
 	await _build_lab_from_the_palette(player)
 	_start_survey_from_the_tree(player)
-	_lock_sill_and_settle_a_day(player)
+	# The 35 MW plant (2026-12-09) charges SILL before the survey ends: finish it first.
 	_finish_survey(player)
+	_lock_sill_and_settle_a_day(player)
 	var arrived: StringName = _wait_for_a_candidate(player)
 	await _hire(player, arrived)
 	await _dig_n2_from_the_build_sub_tab(player)
@@ -97,11 +98,12 @@ func _cancel_a_quarters_placement(player: M15Player) -> void:
 	assert_int(player.state().budget.funds_k).is_equal(funds)
 
 
-## "BUILD BANK" in the Gate Room places the bank's ghost; one confirm builds it.
+## Asking for a bank places the bank's ghost; one confirm builds it.
 func _build_bank_from_gate_room(player: M15Player) -> void:
 	await _key(KEY_F1)
-	var gauge := _shell.find_child("Charge", true, false) as ChargeGauge
-	await UiInput.click(gauge.get_build_key())
+	# The Gate's BUILD BANK key is gone (2026-12-09): the request it made, straight.
+	ViewRequests.capacitor_bank(_shell.view_switcher)
+	await UiInput.settle(_shell.view_switcher)
 	var base := _shell.view_switcher.get_view(&"base") as BaseView
 	base.get_build().get_ghost().confirm()
 	var charging: Callable = func() -> bool: return not player.state().power.charge_rates.is_empty()
@@ -124,13 +126,13 @@ func _build_lab_from_the_palette(player: M15Player) -> void:
 	assert_int(_wait(player, lab.is_built)).is_equal(8 * 60)
 
 
-## SILL locks about 17 hours in; Confidence rises by 5 at once. The next settlement pays the
+## SILL locks about 14 hours in; Confidence rises by 5 at once. The next settlement pays the
 ## allocation at the new Confidence, charges a thirtieth of the costs and drifts 0.1 to 50.
 func _lock_sill_and_settle_a_day(player: M15Player) -> void:
 	var state: GameState = player.state()
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(state.clock.tick).is_greater(1000)
+	assert_int(state.clock.tick).is_greater(800)
 	var before: int = state.committee.confidence
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	var locked: int = before + ConfidenceRules.LOCK_CHANGE

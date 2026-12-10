@@ -109,12 +109,13 @@ func _free_ui() -> void:
 	_root = null
 
 
-## "BUILD BANK" places the bank's ghost; one click builds it; it charges after 1 hour.
+## Asking for a bank places the bank's ghost; one click builds it; it charges after 1 hour.
 func _build_bank_from_gate_room(player: M15Player) -> void:
 	var switcher: ViewSwitcher = _make_switcher(player)
 	await UiInput.settle(switcher)
-	var gauge := switcher.find_child("Charge", true, false) as ChargeGauge
-	await UiInput.click(gauge.get_build_key())
+	# The Gate's BUILD BANK key is gone (2026-12-09): the request it made, straight.
+	ViewRequests.capacitor_bank(switcher)
+	await UiInput.settle(switcher)
 	var base := switcher.get_view(&"base") as BaseView
 	base.get_build().get_ghost().confirm()
 	_free_ui()
@@ -144,11 +145,11 @@ func _build_lab_on_a_painted_corridor(player: M15Player) -> void:
 	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(100)
 
 
-## SILL's lock energy is ready about 17.3 hours in (m25-lean-start.md section 1); it locks.
+## SILL's lock energy is ready about 14 hours in (35 MW plant since 2026-12-09); it locks.
 func _lock_sill(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(player.state().clock.tick).is_between(1030, 1050)
+	assert_int(player.state().clock.tick).is_between(834, 854)
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	assert_bool(player.close_wormhole()).is_true()
 

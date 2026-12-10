@@ -13,9 +13,12 @@ const GROWN_SPINE_LAST: int = 31
 const GROWN_LIFT: Vector2i = Vector2i(32, 14)
 ## Where grown() puts a Quarters on Level 2: a room for overlap and stranding tests.
 const GROWN_QUARTERS: Vector2i = Vector2i(12, 13)
+## MW of the classic start's Power Plant, which the power tests' numbers are built on.
+const CLASSIC_PLANT_MW: float = 30.0
 
 
-## A new game with the real balance, the starting base, every real RoomDef and ResearchDef.
+## A new game with the real balance, the starting base, every real RoomDef and ResearchDef
+## (the Control Room with its six classic beds, the plant at CLASSIC_PLANT_MW).
 static func state() -> GameState:
 	var balance: BalanceConfig = load("res://data/balance/balance_config.tres")
 	var game := ClassicStart.new_game(1, balance)
@@ -27,6 +30,10 @@ static func state() -> GameState:
 				# The classic start's Control Room housed six (the fresh one has no beds).
 				def = def.duplicate() as RoomDef
 				def.beds = 6
+			elif def.id == StartingBase.PLANT_DEF:
+				# The classic plant gave 30 MW (the real one gives 35 since 2026-12-09).
+				def = def.duplicate() as RoomDef
+				def.power_output_mw = CLASSIC_PLANT_MW
 			game.room_defs[def.id] = def
 	game.research_defs = UnlockFixture.research()
 	RoomDoors.settle_loaded(game.base, game.room_defs)

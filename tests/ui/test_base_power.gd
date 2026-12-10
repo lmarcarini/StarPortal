@@ -66,15 +66,15 @@ func test_panel_switch_goes_through_the_command() -> void:
 	assert_float(_drawn_mw()).is_equal(5.0)
 
 
-func test_always_on_and_last_plant_are_locked_with_the_reason() -> void:
+func test_always_on_is_locked_with_the_reason_and_the_last_plant_is_not() -> void:
 	var gate: RoomState = PowerFixture.first_room(_simulation.state, &"room_gate")
 	_view.get_plan().select(gate.id)
 	assert_bool(_power.room_switch.get_button().disabled).is_true()
 	assert_str(_power.room_switch.get_note()).contains("never switch off")
 	var plant: RoomState = PowerFixture.first_room(_simulation.state, &"room_power_plant")
 	_view.get_plan().select(plant.id)
-	assert_bool(_power.room_switch.get_button().disabled).is_true()
-	assert_str(_power.room_switch.get_note()).is_equal("The base's last running plant.")
+	assert_bool(_power.room_switch.get_button().disabled).is_false()
+	assert_str(_power.room_switch.get_note()).is_empty()
 	var corridor: RoomState = PowerFixture.first_room(_simulation.state, &"room_corridor")
 	_view.get_plan().select(corridor.id)
 	assert_bool(_power.room_switch.visible).is_false()

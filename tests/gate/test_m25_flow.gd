@@ -1,7 +1,7 @@
 ## M2.5 end to end, headless, over the real data/ content (docs/content/m25-lean-start.md):
-## a new game opens on the Gate Room, whose "BUILD BANK" button builds the bank in one
-## click; it charges at the spare 25 MW. A Research Lab built as soon as the bank is done
-## finishes on, lowering charging to 20 MW with its message, and SILL locks about 17.3 hours in.
+## a new game opens on the Gate Room; a bank asked for is built in one click; it charges
+## at its 30 MW maximum, all the spare. A Research Lab built as soon as the bank is done
+## finishes on, lowering charging to 25 MW with its message, and SILL locks about 14 hours in.
 ## The Research tab (F4) starts Excavation survey through its real row and Start button; Level 2
 ## is dug and Stairs join it. Lift shaft brings a Lift on both levels, Field engineering the
 ## Workshop, which makes the next site finish 22.5% faster (its starting engineers), and Bank
@@ -80,14 +80,14 @@ func _free_ui() -> void:
 	_root = null
 
 
-## "BUILD BANK" places the bank's ghost on the nearest spot; one click builds it,
-## and it charges at the spare 25 MW after 1 hour.
+## Asking for a bank places the bank's ghost on the nearest spot; one click builds it,
+## and it charges at 30 MW, all the spare, after 1 hour.
 func _build_bank_from_gate_room(player: M15Player) -> void:
 	var switcher: ViewSwitcher = _make_switcher(player)
 	await UiInput.settle(switcher)
-	var gauge := switcher.find_child("Charge", true, false) as ChargeGauge
-	assert_str(tr(gauge.get_build_key().text)).is_equal("BUILD BANK")
-	await UiInput.click(gauge.get_build_key())
+	# The Gate's BUILD BANK key is gone (2026-12-09): the request it made, straight.
+	ViewRequests.capacitor_bank(switcher)
+	await UiInput.settle(switcher)
 	var base := switcher.get_view(&"base") as BaseView
 	var ghost: PlacementGhost = base.get_build().get_ghost()
 	assert_str(ghost.reason()).is_empty()
@@ -99,11 +99,11 @@ func _build_bank_from_gate_room(player: M15Player) -> void:
 		)
 		. is_equal(60)
 	)
-	assert_array(player.state().power.charge_rates.values()).is_equal([25])
+	assert_array(player.state().power.charge_rates.values()).is_equal([30])
 
 
 ## The lab, started when the bank is done, finishes 8 hours later switched on: charging comes
-## down to 20 MW and the log says so.
+## down to 25 MW and the log says so.
 func _build_lab_after_bank(player: M15Player) -> void:
 	var run: Array[Vector2i] = CORRIDOR_RUN.duplicate()
 	_submit(player, PaintCorridorCommand.create(LEVEL, run))
@@ -111,21 +111,21 @@ func _build_lab_after_bank(player: M15Player) -> void:
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
 	assert_int(_wait(player, lab.is_built)).is_equal(8 * 60)
 	assert_bool(lab.powered_on).is_true()
-	assert_float(PowerRules.charge_mw(player.state())).is_equal(20.0)
+	assert_float(PowerRules.charge_mw(player.state())).is_equal(25.0)
 	var entry: LogEntry = player.state().operations_log.entries[-2]
 	var line: String = ArchiveLogRow.line_for(entry, player.state())
-	assert_str(line).is_equal("Research Lab on: charging lowered to 20 MW.")
+	assert_str(line).is_equal("Research Lab on: charging lowered to 25 MW.")
 	var staffed: LogEntry = player.state().operations_log.entries[-1]
 	assert_str(ArchiveLogRow.line_for(staffed, player.state())).is_equal(
 		"Research Lab staffed: 2 scientists."
 	)
 
 
-## SILL's lock energy is ready about 17.3 hours into the game (section 1); it locks.
+## SILL's lock energy is ready about 14 hours into the game (35 MW plant); it locks.
 func _lock_sill(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(player.state().clock.tick).is_between(1030, 1050)
+	assert_int(player.state().clock.tick).is_between(834, 854)
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	assert_bool(player.close_wormhole()).is_true()
 
@@ -164,7 +164,7 @@ func _research_and_build_workshop(player: M15Player) -> void:
 	_wait(player, workshop.is_built)
 	assert_bool(workshop.powered_on).is_true()
 	assert_bool(BuildSpeed.has_running_workshop(player.state())).is_true()
-	assert_float(PowerRules.charge_mw(player.state())).is_equal(15.0)
+	assert_float(PowerRules.charge_mw(player.state())).is_equal(20.0)
 
 
 ## Bank array allows a second bank; with the Workshop on and its starting engineers (skill 3 and
