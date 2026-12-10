@@ -141,6 +141,8 @@ func test_settings_pages_open_and_back_out() -> void:
 func test_language_keys_switch_the_locale() -> void:
 	var before: String = str(Settings.get_value(&"gameplay", &"language"))
 	var locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale(OS.get_locale())
+	var system: String = TranslationServer.get_locale()
 	var menu: PauseMenu = _shell.pause_menu
 	menu.open()
 	menu.gameplay_button.pressed.emit()
@@ -153,6 +155,6 @@ func test_language_keys_switch_the_locale() -> void:
 	assert_str(tr(&"PAUSE_BACK")).is_equal("Back")
 	assert_str(menu.resume_button.label).is_equal("RESUME")
 	menu.language.choose("")
-	assert_str(TranslationServer.get_locale()).is_equal(OS.get_locale())
+	assert_str(TranslationServer.get_locale()).is_equal(system)
 	Settings.set_value(&"gameplay", &"language", before)
 	TranslationServer.set_locale(locale)
