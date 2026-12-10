@@ -7,4 +7,5 @@ script = ExtResource("1")
 name_key = &"CONV_SPEAKER_CALLER"
 title_key = &"SPEAKER_TITLE_CALLER"
 portrait = &"portrait_caller"
+voice = &"human_male"
 id = &"speaker_caller"
