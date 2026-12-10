@@ -43,6 +43,10 @@ func _keys_row() -> HBoxContainer:
 		var lever: Lever = Lever.new()
 		lever.button_pressed = down
 		row.add_child(lever)
+	var fader: Fader = Fader.new()
+	fader.label = "AUDIO_MASTER"
+	fader.set_value_no_signal(0.65)
+	row.add_child(fader)
 	return row
 
 
