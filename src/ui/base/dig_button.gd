@@ -88,6 +88,14 @@ static func next_level(state: GameState) -> int:
 	return state.base.level_count + 1
 
 
+## True when research allows digging the next level of [param state], or a dig is running:
+## the Base tab shows its DIG key only then.
+static func is_unlocked(state: GameState) -> bool:
+	if state.balance == null:
+		return false
+	return state.base.digging_level() != 0 or BaseRules.can_dig(state).is_ok
+
+
 func _reason_of(result: CommandResult, state: GameState) -> String:
 	if result.error_code == &"needs_research":
 		return BasePanelText.unlock(StringName(result.detail))

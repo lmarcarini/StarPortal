@@ -38,3 +38,8 @@ func _draw() -> void:
 	)
 	if has_focus():
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()

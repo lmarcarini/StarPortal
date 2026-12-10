@@ -11,10 +11,10 @@ func get_id() -> StringName:
 	return &"factions"
 
 
-## Nothing per tick.
-@warning_ignore("unused_parameter")
-func tick(state: GameState) -> void:  # gdlint: ignore=unused-argument
-	pass
+## Every tick: rings the liaison's second call as soon as the opening checklist is complete
+## ([method ring_excavation_call]), without waiting for the day round or its cooldown.
+func tick(state: GameState) -> void:
+	ring_excavation_call(state)
 
 
 ## The contact round. (Cultural exchange, S11, moves its faction one step through the
@@ -44,3 +44,22 @@ static func ring_first_call(state: GameState) -> void:
 		return
 	if ContactRules.pick_contact(state, committee) == OpeningChecklist.BRIEFING:
 		ContactRules.queue(state, committee, OpeningChecklist.BRIEFING)
+
+
+## Rings the liaison's second call (OpeningChecklist.EXCAVATION, which hands over the photo of
+## the first address) the moment the opening checklist is complete. The first call rang at
+## tick 0 and the checklist takes hours, so the day round's faction_contact_days cooldown
+## would hold it back for days (owner playtest 2026-12-10). Nothing happens while the
+## Committee has a call pending or once the call was heard.
+static func ring_excavation_call(state: GameState) -> void:
+	if state.flags.get(OpeningChecklist.EXCAVATION_FLAG, false):
+		return
+	if ContactRules.has_pending(state, FactionRules.COMMITTEE):
+		return
+	if not OpeningChecklist.is_issued(state) or not OpeningChecklist.is_complete(state):
+		return
+	var committee: FactionDef = state.faction_defs.get(FactionRules.COMMITTEE)
+	if committee == null or not state.factions.met.has(committee.id):
+		return
+	if ContactRules.pick_contact(state, committee) == OpeningChecklist.EXCAVATION:
+		ContactRules.queue(state, committee, OpeningChecklist.EXCAVATION)

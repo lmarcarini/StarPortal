@@ -32,7 +32,7 @@ func test_missing_file_uses_starting_defaults() -> void:
 	assert_bool(settings.get_bool(&"accessibility", &"subtitles")).is_true()
 	assert_bool(settings.get_bool(&"accessibility", &"reduced_flashing")).is_false()
 	assert_bool(settings.get_bool(&"accessibility", &"screen_shake")).is_true()
-	assert_str(settings.get_value(&"gameplay", &"language")).is_equal("en")
+	assert_str(settings.get_value(&"gameplay", &"language")).is_equal("")
 
 
 ## A missing file (first run) is silent: no warning or error, and no file is created until
@@ -121,7 +121,7 @@ func test_set_value_rejects_wrong_type() -> void:
 		assert_that(result.error_code).is_equal(&"wrong_type")
 	assert_bool(settings.get_bool(&"accessibility", &"subtitles")).is_true()
 	assert_float(settings.get_float(&"audio", &"music")).is_equal(0.8)
-	assert_str(settings.get_value(&"gameplay", &"language")).is_equal("en")
+	assert_str(settings.get_value(&"gameplay", &"language")).is_equal("")
 	assert_array(_emitted).is_empty()
 	assert_bool(FileAccess.file_exists(TEST_PATH)).is_false()
 

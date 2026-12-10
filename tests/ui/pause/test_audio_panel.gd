@@ -114,6 +114,8 @@ func test_the_menu_holds_the_section_and_muffles_while_open() -> void:
 	var menu: PauseMenu = shell.pause_menu
 	assert_bool(menu.audio.is_visible_in_tree()).is_false()
 	menu.open()
+	assert_bool(menu.audio.is_visible_in_tree()).is_false()
+	menu.sound_button.pressed.emit()
 	assert_bool(menu.audio.is_visible_in_tree()).is_true()
 	assert_bool(menu.audio.get_controls()[0].focus_next.is_empty()).is_false()
 	var bus: int = AudioServer.get_bus_index(AudioBuses.VOICE)
