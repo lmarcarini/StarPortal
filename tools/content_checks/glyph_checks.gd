@@ -4,8 +4,9 @@ extends RefCounted
 ## feed them bad data.
 ## Bible: gate-and-address-spec.md#glyphs-and-the-hidden-address-math
 
+## Points of one glyph: stroke vertices and lone dots.
 const MIN_STARS: int = 3
-const MAX_STARS: int = 9
+const MAX_STARS: int = 64
 
 
 ## Returns the problems of [param glyphs]: not exactly 36, an index outside 0..35 or used twice,
@@ -31,13 +32,15 @@ static func check(glyphs: Array[GlyphDef], keys: Dictionary[String, bool]) -> Ar
 	return errors
 
 
-## Returns the problems of one glyph's stars and lines: 3..9 stars inside the unit square, lines
-## in pairs joining two different existing stars, no line twice.
+## Returns the problems of one glyph's points and lines: 3..64 points inside the unit square,
+## lines in pairs joining two different existing points, no line twice.
 static func check_constellation(glyph: GlyphDef) -> Array[String]:
 	var errors: Array[String] = []
 	var count: int = glyph.points.size()
 	if count < MIN_STARS or count > MAX_STARS:
-		errors.append("glyph %s has %d stars, expected %d..%d" % [glyph.id, count, 3, 9])
+		errors.append(
+			"glyph %s has %d points, expected %d..%d" % [glyph.id, count, MIN_STARS, MAX_STARS]
+		)
 	for point: Vector2 in glyph.points:
 		if not Rect2(0.0, 0.0, 1.0, 1.0).has_point(point):
 			errors.append("glyph %s has a star outside the unit square: %s" % [glyph.id, point])

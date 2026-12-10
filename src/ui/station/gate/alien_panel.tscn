@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/station/gate/alien_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://src/ui/station/station_scene.tscn" id="2"]
-[ext_resource type="Script" path="res://src/ui/hardware/big_key.gd" id="3"]
+[ext_resource type="Script" path="res://src/ui/station/gate/dial_sphere.gd" id="3"]
 [ext_resource type="Script" path="res://src/ui/station/gate/seal_slots.gd" id="4"]
 [ext_resource type="Script" path="res://src/ui/station/gate/clue_clip.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/hardware/icon_key.gd" id="6"]
@@ -33,22 +33,19 @@ mouse_filter = 2
 [node name="DialKey" type="Button" parent="Keys"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_right = 128.0
-offset_bottom = 128.0
-text = "HW_KEY_DIAL"
+offset_right = 268.0
+offset_bottom = 268.0
 script = ExtResource("3")
-key_style = 1
 
-[node name="SealSlots" type="HBoxContainer" parent="."]
+[node name="SealSlots" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_left = 120.0
-offset_top = 24.0
-offset_right = -540.0
-offset_bottom = 128.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("4")
 
 [node name="ClueClip" type="PanelContainer" parent="."]

@@ -92,7 +92,7 @@ func test_bad_and_repeated_constellations_are_reported() -> void:
 	glyphs[1].lines = PackedInt32Array([0, 5])
 	glyphs[7].points = glyphs[8].points
 	var errors: Array[String] = ContentCheckGlyphs.check(glyphs, _keys())
-	assert_array(errors).contains(["glyph glyph_01 has 2 stars, expected 3..9"])
+	assert_array(errors).contains(["glyph glyph_01 has 2 points, expected 3..64"])
 	assert_array(errors).contains(["glyph glyph_01 has a star outside the unit square: (2.0, 0.5)"])
 	assert_array(errors).contains(["glyph glyph_01 has a bad line 0-5"])
 	assert_array(errors).contains(["glyph glyph_08 has the same constellation as glyph_07"])

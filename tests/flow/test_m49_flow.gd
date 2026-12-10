@@ -178,6 +178,8 @@ func _compose_and_dial() -> void:
 		panel.press_glyph(glyph)
 	panel.dial_requested.emit(panel.get_address())
 	assert_int(_state().gate.mode).is_equal(GateState.RingMode.DIALING)
+	assert_bool(panel.is_locking()).is_true()
+	panel.finish_lock()
 	assert_bool(panel.visible).is_false()
 
 

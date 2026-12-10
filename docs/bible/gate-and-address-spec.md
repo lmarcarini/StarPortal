@@ -4,7 +4,7 @@
 
 Every address is real geometry: a player who maps the galaxy can derive addresses, but the campaign never requires it.
 
-- **Anchors.** The home domain has 36 anchor points, each a star cluster at a fixed 3D position. Glyph *i* stands for anchor *i*. Each glyph's artwork is the cluster's shape as seen from Earth's region of space, which is a pictorial hint.
+- **Anchors.** The home domain has 36 anchor points, each a star cluster at a fixed 3D position. Glyph *i* stands for anchor *i*. Each glyph's artwork is a mark of the builders' alien script, not a picture: a base stroke with one small mark, drawn in neon on the dial device. Glyphs carry no names in the dialling interface.
 - **Worlds.** Every Ring-bearing world has a 3D position in the same space.
 - **Address rule.** From a dialing Ring with origin glyph *o*, take the 35 anchors other than *o*. Sort them by distance from the destination world, nearest first. The first seven are seals 1 to 7; seal 8 is *o*.
 

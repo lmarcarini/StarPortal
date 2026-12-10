@@ -1,6 +1,7 @@
 ## Tests for the alien panel: fixed radial key places and stick picking, composing with
-## firm and pencilled glyphs, clearing, closing without losing anything, typing a name, the
-## centre key dialling (and refusing), the dial record line (S15), the clue clip, and key size.
+## firm and pencilled glyphs, clearing, closing without losing anything, glyphs without names,
+## the sphere dialling (the lock sequence, then the gate hall) and refusing, the dial record
+## line (S15), the clue clip, and key size.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing)
 extends GdUnitTestSuite
 
@@ -70,12 +71,22 @@ func test_close_keeps_entries() -> void:
 	assert_int(_panel().get_draft().pencil.find(7)).is_greater_equal(0)
 
 
-func test_typing_finds_a_glyph() -> void:
-	var def: GlyphDef = Registry.get_def(&"glyph_05") as GlyphDef
-	var name_text: String = tr(def.name_key)
-	var found: int = _panel().type_text(name_text)
-	assert_int(found).is_equal(5)
-	assert_bool(_panel().get_key(5).is_pulsing()).is_true()
+## Glyphs carry no names: no hover card on a key, and each key is turned to follow its ring.
+func test_glyphs_have_no_names_and_follow_the_ring() -> void:
+	var key: GlyphKey = _panel().get_key(3)
+	assert_object(key.find_child("HoverCard", true, false)).is_null()
+	assert_str(key.text).is_empty()
+	var icon: GlyphIcon = key.get_child(0) as GlyphIcon
+	assert_float(icon.rotation).is_equal_approx(RadialLayout.turn_of(3), 0.001)
+
+
+## A pressed glyph flashes and, once in the address, glows.
+func test_pressed_glyph_flashes_and_lights() -> void:
+	var key: GlyphKey = _panel().get_key(9)
+	key.pressed.emit()
+	assert_bool(key.is_flashing()).is_true()
+	assert_bool(key.is_lit()).is_true()
+	assert_int(_panel().get_draft().firm[0]).is_equal(9)
 
 
 func test_centre_key_dials_and_becomes_a_card() -> void:
@@ -83,9 +94,19 @@ func test_centre_key_dials_and_becomes_a_card() -> void:
 	for glyph: int in address.coordinates:
 		_panel().press_glyph(glyph)
 	assert_object(_panel().get_address()).is_not_null()
-	(_panel().find_child("DialKey", true, false) as BigKey).pressed.emit()
+	var sphere: DialSphere = _panel().find_child("DialKey", true, false) as DialSphere
+	assert_int(sphere.get_mode()).is_equal(DialSphere.Mode.READY)
+	sphere.pressed.emit()
 	assert_int(_simulation.state.gate.mode).is_equal(GateState.RingMode.DIALING)
+	assert_bool(_panel().is_locking()).is_true()
+	assert_bool(_panel().visible).is_true()
+	_panel().press_glyph(address.coordinates[0])
+	assert_object(_panel().get_address()).is_not_null()
+	var travelled: Array[bool] = [false]
+	_panel().travelled.connect(func() -> void: travelled[0] = true)
+	_panel().finish_lock()
 	assert_bool(_panel().visible).is_false()
+	assert_bool(travelled[0]).is_true()
 	for i: int in _simulation.state.balance.dial_duration_ticks + 1:
 		_simulation.advance_tick()
 	assert_object(_simulation.state.address_book.find(address.key())).is_not_null()
@@ -112,8 +133,9 @@ func test_dial_records_line_shows_an_earlier_dial() -> void:
 
 func test_incomplete_dial_refused() -> void:
 	_panel().press_glyph(1)
-	(_panel().find_child("DialKey", true, false) as BigKey).pressed.emit()
+	(_panel().find_child("DialKey", true, false) as DialSphere).pressed.emit()
 	assert_int(_simulation.state.gate.mode).is_equal(GateState.RingMode.IDLE)
+	assert_bool(_panel().is_locking()).is_false()
 	assert_bool(_panel().visible).is_true()
 
 

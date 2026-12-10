@@ -287,7 +287,7 @@ func _on_panel_dial(address: GateAddress) -> void:
 	if _simulation.state.gate.mode == GateState.RingMode.IDLE:
 		_panel.show_refusal(_console.get_key_reason())
 		return
-	_panel.close()
+	_panel.play_lock()
 
 
 func _build_report() -> void:
