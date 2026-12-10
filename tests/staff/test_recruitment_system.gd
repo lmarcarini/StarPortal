@@ -106,12 +106,9 @@ func test_a_profession_nobody_has_arrives_first() -> void:
 	var keep: Callable = func(p: PersonState) -> bool: return p.role != StartingStaff.ANALYST
 	_game.staff.people.assign(_game.staff.people.filter(keep))
 	_game.clock.tick = 3 * TimeMath.TICKS_PER_DAY
+	var before: int = _game.recruitment.candidates.size()
 	_system.on_day(_game)
-	var analysts: int = 0
-	for candidate: CandidateState in _game.recruitment.candidates:
-		if candidate.role == StartingStaff.ANALYST:
-			analysts += 1
-	assert_int(analysts).is_equal(1)
+	assert_str(_game.recruitment.candidates[before].role).is_equal(StartingStaff.ANALYST)
 
 
 func test_recruitment_drive_adds_arrivals_and_places() -> void:

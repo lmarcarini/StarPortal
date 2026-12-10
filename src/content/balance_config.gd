@@ -107,8 +107,9 @@ const BALANCE_ID: StringName = &"balance"
 @export var max_open_ticks: int = 60
 
 @export_group("Money")
-## Budget a new game starts with, in thousands of dollars (m25-lean-start.md section 1).
-@export var starting_budget_k: int = 6000
+## Budget a new game starts with, in thousands of dollars (m25-lean-start.md section 1; $4M
+## since the owner playtest of 2026-12-10; the first two requests pay $2M each).
+@export var starting_budget_k: int = 4000
 ## Allocation paid at each daily settlement at Committee Confidence 50, in thousands of
 ## dollars; the paid amount scales with Confidence (m27-daily-rhythm.md section 1).
 @export var daily_allocation_k: int = 100

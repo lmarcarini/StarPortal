@@ -13,6 +13,28 @@ const WORLD_ID: StringName = &"world_sill"
 const DONE_FLAG: StringName = &"first_trip_done"
 ## The flag the second call (the excavation photo) sets.
 const CALLED_FLAG: StringName = &"excavation_call_made"
+## Steps of the second call's request (request_first_trip), in order: dial the first world,
+## send a team there, send a report on it (owner playtest 2026-12-10).
+const DIAL: StringName = &"dial"
+const TEAM: StringName = &"team"
+const REPORT: StringName = &"report"
+const STEPS: Array[StringName] = [DIAL, TEAM, REPORT]
+
+
+## True when step [param line] of the first trip's request holds in [param state]: the first
+## world Locked at least once, a team out there or home from it, a report on it paid.
+static func is_step_done(state: GameState, line: StringName) -> bool:
+	match line:
+		DIAL:
+			return state.worlds.has_reached(WORLD_ID, WorldsState.WorldStatus.LOCKED)
+		TEAM:
+			if state.flags.get(DONE_FLAG, false) == true:
+				return true
+			return state.expeditions.at_world(WORLD_ID) != null
+		REPORT:
+			var paid: Dictionary = state.worlds.reported.by_world.get(WORLD_ID, {})
+			return not paid.is_empty()
+	return false
 
 
 ## True when a team sent to [param world_id] now is the scripted first trip: SILL, after the

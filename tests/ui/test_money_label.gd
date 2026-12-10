@@ -33,6 +33,6 @@ func test_shell_shows_the_starting_budget() -> void:
 	await runner.await_input_processed()
 	@warning_ignore("unsafe_cast")
 	var bar: Frame = shell.get("frame") as Frame
-	assert_str(bar.money_label.text).starts_with("$6,000k ")
+	assert_str(bar.money_label.text).starts_with("$4,000k ")
 	shell.free()
 	SaveService.saves_dir = real_saves_dir

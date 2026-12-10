@@ -84,9 +84,13 @@ func setup(simulation: Simulation) -> void:
 		changed.emit()
 
 
-## True while [param simulation]'s rescue window is open.
+## True while [param simulation]'s rescue window is open: a team is MISSING. A team that is
+## only away is not (owner playtest 2026-12-10: the alert showed as soon as the first team
+## left).
 func is_window_open() -> bool:
-	return _simulation != null and RescueForecast.team(_simulation.state).is_out()
+	if _simulation == null:
+		return false
+	return RescueForecast.team(_simulation.state).mode == ExpeditionState.Mode.MISSING
 
 
 ## The alert stack's entry for the open window; "" while none is open.

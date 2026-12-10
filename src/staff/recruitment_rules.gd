@@ -1,10 +1,11 @@
 class_name RecruitmentRules
 extends RefCounted
 ## Pure rules of recruitment (docs/content/m26-staff-and-money.md section 2,
-## m27-daily-rhythm.md section 3): the fixed first list (eight, two of each base role and
-## two analysts), the seeded daily arrivals (two a day, more with Recruitment drive), a missing
-## profession always sent first, fees, arrival delays, pipelines and the reasons a hire or a
-## dismissal is refused (owner playtest 2026-12-09). No side effects; the generator is the caller's.
+## m27-daily-rhythm.md section 3): the fixed first list (eight: two scientists, engineers,
+## soldiers and analysts), the seeded daily arrivals (two a day, more with Recruitment drive),
+## a missing profession always sent first, fees, arrival delays, pipelines and the reasons a
+## hire or a dismissal is refused (owner playtest 2026-12-09). No side effects; the generator
+## is the caller's.
 ## Bible: docs/content/m26-staff-and-money.md sections 2 and 7,
 ## docs/content/m27-daily-rhythm.md section 3
 
@@ -18,15 +19,17 @@ const UNKNOWN_PERSON: StringName = &"unknown_person"
 const HIRED: StringName = &"hired"
 ## staff_changed reason of a dismissal (count 1; the def of the room left, or empty).
 const DISMISSED: StringName = &"dismissed"
-## The fixed first list (section 2), as [name, role id, skill, sex]. The analysts come last,
-## so they are the last to leave: the Control Room needs one.
+## The fixed first list (section 2), as [name, role id, skill, sex]: two scientists, two
+## engineers, two soldiers (military from the start, so a Survey can go out: owner playtest
+## 2026-12-10) and two analysts. The analysts come last, so they are the last to leave: the
+## Control Room needs one.
 const FIRST_LIST: Array = [
 	["Dr Ines Moreau", StartingStaff.SCIENTIST, 3, "female"],
 	["Dr Kenji Arai", StartingStaff.SCIENTIST, 3, "male"],
 	["Sgt Dan Kowalski", StartingStaff.ENGINEER, 3, "male"],
 	["Cpl Sara Lind", StartingStaff.ENGINEER, 3, "female"],
-	["Dr Paulo Viana", StartingStaff.SCIENTIST, 3, "male"],
-	["Spc Amira Haddad", StartingStaff.ENGINEER, 3, "female"],
+	["Lt Paulo Viana", StartingStaff.SOLDIER, 3, "male"],
+	["Sgt Amira Haddad", StartingStaff.SOLDIER, 3, "female"],
 	["Nadia Petrova", StartingStaff.ANALYST, 3, "female"],
 	["Owen Clarke", StartingStaff.ANALYST, 3, "male"],
 ]
@@ -52,7 +55,8 @@ const PIPELINE_KEYS: Dictionary[StringName, StringName] = {
 	StartingStaff.MEDIC: &"STAFF_PIPELINE_ACADEMIA",
 }
 ## Roles that join the draw only from the Expeditions unlock (m3-beyond-the-ring.md section 4).
-const EXPEDITION_ROLES: Array[StringName] = [StartingStaff.SOLDIER, StartingStaff.MEDIC]
+## Soldiers are drawn from the start (owner playtest 2026-12-10).
+const EXPEDITION_ROLES: Array[StringName] = [StartingStaff.MEDIC]
 ## From the unlock, one arrival in this many is a soldier or medic.
 const EXPEDITION_ROLE_ODDS: int = 4
 

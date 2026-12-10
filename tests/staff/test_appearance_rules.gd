@@ -191,7 +191,7 @@ func test_fixed_names_have_their_sex() -> void:
 				"male"
 				if (
 					candidate.name
-					in ["Dr Kenji Arai", "Sgt Dan Kowalski", "Dr Paulo Viana", "Owen Clarke"]
+					in ["Dr Kenji Arai", "Sgt Dan Kowalski", "Lt Paulo Viana", "Owen Clarke"]
 				)
 				else "female"
 			)

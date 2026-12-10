@@ -69,6 +69,15 @@ func test_hidden_without_a_rescue() -> void:
 	assert_bool(_stack.get_rescue_button().visible).is_false()
 
 
+func test_a_team_only_away_opens_no_window() -> void:
+	RescueFixture.send(_simulation)
+	await get_tree().process_frame
+	assert_int(_state().expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
+	assert_bool(_alert.is_window_open()).is_false()
+	assert_str(_alert.stack_entry()).is_empty()
+	assert_bool(_alert.visible).is_false()
+
+
 func test_opens_with_focus_on_a_missed_check_in_and_says_the_odds_without_numbers() -> void:
 	await _miss()
 	assert_bool(_alert.visible).is_true()

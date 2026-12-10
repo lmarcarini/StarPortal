@@ -80,7 +80,7 @@ func select_destination(destination: GateDestination) -> void:
 func select_composing(address: GateAddress) -> void:
 	_destination = GateDestination.of(address, "")
 	_refusal = &""
-	_monitor.show_composing()
+	_monitor.show_composing(address)
 
 
 ## The destination selected, or null.

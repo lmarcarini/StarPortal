@@ -6,9 +6,15 @@ extends RefCounted
 ## Bible: gate-and-address-spec.md#dialing-outcomes-and-energy,
 ## gate-and-address-spec.md#player-tools, game-design.md#time-real-time-with-pause
 
+## Share of the lock energy (in %) a dial to the first world (ScriptedTrip.WORLD_ID, whose
+## address the liaison's second call hands over) needs: the opening's single bank charges
+## slowly, and the first world felt far too costly (owner playtest 2026-12-10).
+const FIRST_WORLD_CHARGE_PCT: int = 40
+
 
 ## Returns the energy in MWh the capacitors must hold to dial the well-formed
-## [param address] from the home Ring, with the dial_cost_pct modifier (M4).
+## [param address] from the home Ring, with the dial_cost_pct modifier (M4), cut to
+## [constant FIRST_WORLD_CHARGE_PCT] % for the first world's address.
 static func lock_energy_mwh(state: GameState, address: GateAddress) -> float:
 	assert(state.galaxy != null and state.balance != null, "GateQueries: no galaxy or balance")
 	if state.galaxy == null or state.balance == null:
@@ -17,7 +23,18 @@ static func lock_energy_mwh(state: GameState, address: GateAddress) -> float:
 	var energy: float = EnergyMath.lock_energy_mwh(
 		address, home_ly, state.galaxy.anchors_ly(), state.balance
 	)
-	return ModifierRules.percent(state, &"dial_cost_pct", energy)
+	energy = ModifierRules.percent(state, &"dial_cost_pct", energy)
+	if is_first_world(state, address):
+		energy *= FIRST_WORLD_CHARGE_PCT / 100.0
+	return energy
+
+
+## True when [param address] leads to the first world (ScriptedTrip.WORLD_ID).
+static func is_first_world(state: GameState, address: GateAddress) -> bool:
+	if address == null or state.galaxy == null:
+		return false
+	var world: WorldRecord = state.galaxy.find_by_coordinates(address.coordinates, address.origin)
+	return world != null and world.id == ScriptedTrip.WORLD_ID
 
 
 ## Returns the ticks until the capacitors hold the lock energy of [param address] at the

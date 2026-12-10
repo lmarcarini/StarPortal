@@ -126,19 +126,21 @@ func test_lent_soldiers_and_replacements_survive_a_save() -> void:
 	assert_str("; ".join(GameState.validate_dict(data))).contains("lent_due")
 
 
-func test_soldiers_and_medics_only_after_the_unlock() -> void:
+## Soldiers are drawn from the start (owner playtest 2026-12-10); medics only after the unlock.
+func test_soldiers_from_the_start_and_medics_only_after_the_unlock() -> void:
 	var recruitment := RecruitmentSystem.new(_defs.balance, _defs.roles, _defs.staff_names)
 	var before: Dictionary[StringName, int] = _draw_roles(recruitment, 1, 300)
-	assert_int(before.get(StartingStaff.SOLDIER, 0) + before.get(StartingStaff.MEDIC, 0)).is_zero()
+	assert_int(before.get(StartingStaff.SOLDIER, 0)).is_greater(0)
+	assert_int(before.get(StartingStaff.MEDIC, 0)).is_zero()
 	ExpeditionUnlock.unlock(_game)
 	var after: Dictionary[StringName, int] = _draw_roles(recruitment, 301, 1500)
 	var total: int = 0
 	for role: StringName in after:
 		total += after[role]
-	var field: int = after.get(StartingStaff.SOLDIER, 0) + after.get(StartingStaff.MEDIC, 0)
+	var medics: int = after.get(StartingStaff.MEDIC, 0)
 	assert_int(after.get(StartingStaff.SOLDIER, 0)).is_greater(0)
-	assert_int(after.get(StartingStaff.MEDIC, 0)).is_greater(0)
-	assert_float(float(field) / total).is_between(0.12, 0.3)
+	assert_int(medics).is_greater(0)
+	assert_float(float(medics) / total).is_between(0.12, 0.3)
 
 
 ## Runs the settlements of days [param first] to [param last]; counts each arrival's role.
