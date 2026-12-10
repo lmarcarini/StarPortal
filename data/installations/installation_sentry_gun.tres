@@ -7,6 +7,7 @@
 script = ExtResource("1")
 name_key = &"INSTALLATION_SENTRY_NAME"
 effect_key = &"INSTALLATION_SENTRY_EFFECT"
+icon = &"sentry"
 hosts = Array[StringName]([])
 requires_research = &"sentry_gun"
 cost_k = 250

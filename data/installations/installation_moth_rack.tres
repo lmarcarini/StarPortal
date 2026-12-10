@@ -7,6 +7,7 @@
 script = ExtResource("1")
 name_key = &"INSTALLATION_MOTH_RACK_NAME"
 effect_key = &"INSTALLATION_MOTH_RACK_EFFECT"
+icon = &"drone"
 hosts = Array[StringName]([&"room_gate"])
 requires_research = &"survey_drones"
 cost_k = 150

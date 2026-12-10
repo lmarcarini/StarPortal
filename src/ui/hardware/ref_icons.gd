@@ -27,8 +27,7 @@ static var _drawers: Dictionary[StringName, Callable] = {}
 
 ## Draws icon [param id] in the square [param box] on [param item] in [param ink].
 static func draw(item: CanvasItem, id: StringName, box: Rect2, ink: Color) -> void:
-	if _drawers.is_empty():
-		_drawers = RefIconShapes.drawers()
+	_load()
 	var shape: StringName = ALIASES.get(id, id)
 	if not _drawers.has(shape):
 		HardwareIcons.draw(item, id, box, ink)
@@ -43,6 +42,12 @@ static func draw(item: CanvasItem, id: StringName, box: Rect2, ink: Color) -> vo
 
 ## Whether [param id] is drawn by this set (after its alias).
 static func has(id: StringName) -> bool:
-	if _drawers.is_empty():
-		_drawers = RefIconShapes.drawers()
+	_load()
 	return _drawers.has(ALIASES.get(id, id))
+
+
+static func _load() -> void:
+	if not _drawers.is_empty():
+		return
+	_drawers = RefIconShapes.drawers()
+	_drawers.merge(RefIconAddons.drawers())

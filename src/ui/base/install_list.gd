@@ -1,13 +1,19 @@
 class_name InstallList
 extends VBoxContainer
 ## The INSTALLATIONS section of the room panel (M4c-19): each installation on the room (built,
-## or its progress while it is a site) with Remove and the refund; then Install… entries for
-## what fits this room, with price and time, greyed with the reason when not available
-## (locked ones name their research). Submits InstallCommand / RemoveInstallationCommand.
+## or its progress while it is a site) with its icon, Remove and the refund; then, under
+## AVAILABLE, one row per researched installation that fits this room: its icon key, name,
+## price and time, greyed with the reason when not affordable. Installations whose research is
+## not done are hidden (owner playtest 2026-12-10). Submits InstallCommand /
+## RemoveInstallationCommand.
 ## Bible: docs/content/m4c-incursions.md section 6
+
+## Icon drawn for an installation def that names none.
+const DEFAULT_ICON: StringName = &"plus"
 
 var _room_id: StringName = &""
 var _title := Label.new()
+var _available := Label.new()
 
 
 func _init() -> void:
@@ -20,6 +26,10 @@ func _init() -> void:
 		&"font", RefText.make(RefText.LABEL_MEDIUM, 0, RefPaint.DIM, 2.0).get_font()
 	)
 	add_child(_title)
+	_available.text = &"INSTALL_AVAILABLE"
+	_available.add_theme_font_size_override(&"font_size", 16)
+	_available.add_theme_color_override(&"font_color", RefPaint.DIM)
+	add_child(_available)
 
 
 func _enter_tree() -> void:
@@ -46,7 +56,7 @@ func show_room(room: RoomState) -> void:
 ## Rereads the room from the running simulation.
 func refresh() -> void:
 	for child: Node in get_children():
-		if child != _title:
+		if child != _title and child != _available:
 			remove_child(child)
 			child.queue_free()
 	var simulation: Simulation = SimClock.simulation
@@ -59,24 +69,38 @@ func refresh() -> void:
 	visible = room != null and (not room.installations.is_empty() or not offers.is_empty())
 	if not visible:
 		return
+	_title.visible = not room.installations.is_empty()
 	for item: InstallationState in room.installations:
 		_add_installed(simulation.state, item)
+	_available.visible = not offers.is_empty()
+	move_child(_available, get_child_count() - 1)
 	for def: InstallationDef in offers:
 		_add_offer(simulation.state, room, def)
 
 
-## The installation defs of [param state] that fit [param room] and it has room for, by id.
+## The installation defs of [param state] that fit [param room], are researched and it has
+## room for, by id.
 static func fitting(state: GameState, room: RoomState) -> Array[InstallationDef]:
 	var found: Array[InstallationDef] = []
 	var ids: Array = state.installation_defs.keys()
 	IdOrder.sort(ids)
 	for id: StringName in ids:
 		var def: InstallationDef = state.installation_defs[id]
-		if not def.fits_room(room.def_id):
+		if not def.fits_room(room.def_id) or not is_researched(state, def):
 			continue
 		if InstallationRules.count(room.installations, id) < def.max_per_host:
 			found.append(def)
 	return found
+
+
+## True when [param def] needs no research or its research is done.
+static func is_researched(state: GameState, def: InstallationDef) -> bool:
+	return def.requires_research.is_empty() or state.research.done.has(def.requires_research)
+
+
+## The icon id of [param def] (DEFAULT_ICON when it names none).
+static func icon_of(def: InstallationDef) -> StringName:
+	return def.icon if def != null and not def.icon.is_empty() else DEFAULT_ICON
 
 
 ## The button text and refusal for installing [param def] on [param room].
@@ -110,9 +134,16 @@ static func offer_text(state: GameState, room: RoomState, def: InstallationDef) 
 func _add_installed(state: GameState, item: InstallationState) -> void:
 	var def: InstallationDef = state.installation_defs.get(item.def)
 	var row := HBoxContainer.new()
+	row.name = &"Installed"
+	row.add_theme_constant_override(&"separation", 10)
+	var name_text: String = tr(def.name_key) if def != null else String(item.def)
+	var plate: RefKey = _icon_key(icon_of(def), Vector2(48, 48))
+	plate.focus_mode = Control.FOCUS_NONE
+	plate.style = RefPaint.KeyStyle.LIT if item.is_built() else RefPaint.KeyStyle.STEEL
+	plate.set_help(_help(name_text, def, ""))
+	row.add_child(plate)
 	var label := Label.new()
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	var name_text: String = tr(def.name_key) if def != null else String(item.def)
 	if not item.is_built() and def != null:
 		var done: int = 100 - item.build_ticks_left * 100 / maxi(1, def.build_ticks)
 		name_text = tr(&"INSTALL_BUILDING").format({"name": name_text, "percent": done})
@@ -126,6 +157,7 @@ func _add_installed(state: GameState, item: InstallationState) -> void:
 	remove.label = &"INSTALL_REMOVE_KEY"
 	remove.label_size = 16
 	remove.custom_minimum_size = Vector2(110, 40)
+	remove.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	remove.text = tr(&"INSTALL_REMOVE").format(
 		{"refund": MoneyLabel.format_k(InstallationRules.refund_k(item))}
 	)
@@ -137,16 +169,58 @@ func _add_installed(state: GameState, item: InstallationState) -> void:
 
 func _add_offer(state: GameState, room: RoomState, def: InstallationDef) -> void:
 	var texts: Array[String] = offer_text(state, room, def)
-	var button := RefKey.new()
-	button.label = &"INSTALL_KEY"
-	button.label_size = 18
-	button.custom_minimum_size = Vector2(160, 48)
-	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var row := HBoxContainer.new()
+	row.name = &"Offer"
+	row.add_theme_constant_override(&"separation", 10)
+	var button: RefKey = _icon_key(icon_of(def), Vector2(64, 64))
+	button.style = RefPaint.KeyStyle.AMBER
 	button.text = texts[0]
 	button.disabled = not texts[1].is_empty()
-	button.set_help(texts[0] if texts[1].is_empty() else "%s\n%s" % [texts[0], texts[1]])
+	button.set_help(_help(texts[0], def, texts[1]))
 	button.pressed.connect(_submit.bind(InstallCommand.create(_room_id, def.id)))
-	add_child(button)
+	row.add_child(button)
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override(&"separation", 0)
+	lines.add_child(_line(tr(def.name_key), 16, RefPaint.TEXT))
+	var meta: String = (
+		"%s · %s" % [MoneyLabel.format_k(def.cost_k), BuildText.duration(def.build_ticks)]
+	)
+	lines.add_child(_line(meta, 14, RefPaint.DIM))
+	if not texts[1].is_empty():
+		lines.add_child(_line(texts[1], 14, RefPaint.RED))
+	row.add_child(lines)
+	add_child(row)
+
+
+static func _icon_key(icon: StringName, side: Vector2) -> RefKey:
+	var key := RefKey.new()
+	key.icon_id = icon
+	key.custom_minimum_size = side
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return key
+
+
+static func _line(text: String, font_size: int, ink: Color) -> Label:
+	var label := Label.new()
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(40, 0)
+	label.add_theme_font_size_override(&"font_size", font_size)
+	label.add_theme_color_override(&"font_color", ink)
+	return label
+
+
+# The hover card: [param heading], what [param def] does, and [param reason] when refused.
+static func _help(heading: String, def: InstallationDef, reason: String) -> String:
+	var parts: Array[String] = [heading]
+	if def != null and not def.effect_key.is_empty():
+		parts.append(TranslationServer.translate(def.effect_key))
+	if not reason.is_empty():
+		parts.append(reason)
+	return "\n".join(parts)
 
 
 func _submit(command: Command) -> void:
