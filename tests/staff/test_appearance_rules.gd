@@ -187,7 +187,14 @@ func test_fixed_names_have_their_sex() -> void:
 		)
 	for candidate: CandidateState in RecruitmentRules.first_list(BalanceConfig.new()):
 		assert_str(candidate.appearance["sex"]).is_equal(
-			"male" if candidate.name in ["Dr Kenji Arai", "Sgt Dan Kowalski"] else "female"
+			(
+				"male"
+				if (
+					candidate.name
+					in ["Dr Kenji Arai", "Sgt Dan Kowalski", "Dr Paulo Viana", "Owen Clarke"]
+				)
+				else "female"
+			)
 		)
 
 

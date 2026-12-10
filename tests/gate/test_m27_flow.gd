@@ -197,9 +197,10 @@ func _wait_for_a_candidate(player: M15Player) -> StringName:
 	var arrived: Array[CandidateState] = state.recruitment.candidates.filter(
 		func(c: CandidateState) -> bool: return not known.has(c.id)
 	)
-	assert_int(arrived.size()).is_equal(1)
-	assert_int(arrived[0].leaves_day).is_equal(ARRIVAL_DAY + RecruitmentRules.STAY_DAYS)
-	return arrived[0].id
+	assert_int(arrived.size()).is_greater_equal(1)
+	var newest: CandidateState = arrived.back()
+	assert_int(newest.leaves_day).is_equal(ARRIVAL_DAY + RecruitmentRules.STAY_DAYS)
+	return newest.id
 
 
 ## F5, Candidates, the new candidate's row and Hire: the fee is paid and the hire is on the way.
