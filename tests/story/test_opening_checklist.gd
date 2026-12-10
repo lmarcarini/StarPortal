@@ -43,12 +43,23 @@ func test_nothing_is_done_at_the_start_and_it_is_not_on_the_wire_yet() -> void:
 	assert_bool(WireRules.extra_cards(_state).any(_is_checklist)).is_false()
 
 
-func test_the_briefing_issues_it_and_files_nothing_else() -> void:
+func test_the_briefing_issues_it_as_an_active_request() -> void:
 	var books: int = _state.address_book.entries.size()
 	_hear_the_briefing()
 	assert_bool(OpeningChecklist.is_issued(_state)).is_true()
 	assert_int(_state.address_book.entries.size()).is_equal(books)
-	assert_int(_state.requests.items.size()).is_equal(0)
+	assert_int(_state.requests.items.size()).is_equal(1)
+	var record: RequestRecord = _state.requests.items[0]
+	assert_str(String(record.request)).is_equal("request_opening")
+	assert_int(record.state).is_equal(RequestRecord.RequestState.ACTIVE)
+
+
+func test_the_opening_request_is_fulfilled_by_the_three_lines() -> void:
+	_hear_the_briefing()
+	var record: RequestRecord = _state.requests.items[0]
+	_do_all()
+	RequestRules.check_all(_state)
+	assert_int(record.state).is_equal(RequestRecord.RequestState.FULFILLED)
 
 
 func test_each_line_ticks_from_the_state() -> void:
@@ -107,3 +118,11 @@ func test_pt_br_has_real_text() -> void:
 
 func _is_checklist(card: WireCardData) -> bool:
 	return card.kind == &"opening_checklist"
+
+
+func test_the_first_call_rings_as_the_game_starts() -> void:
+	assert_int(_state.clock.tick).is_equal(0)
+	var phone: int = ContactRules.next_pending(_state, &"phone")
+	assert_int(phone).is_greater_equal(0)
+	var call: PendingContact = _state.factions.pending[phone]
+	assert_str(String(call.conversation)).is_equal(String(OpeningChecklist.BRIEFING))

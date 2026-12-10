@@ -33,3 +33,14 @@ func on_day(state: GameState) -> void:
 		var conversation: StringName = ContactRules.pick_contact(state, faction)
 		if not conversation.is_empty():
 			ContactRules.queue(state, faction, conversation)
+
+
+## Rings the liaison's first call (OpeningChecklist.BRIEFING) at once when it is what the
+## Committee would pick now: GameSetup.build_new() calls it, so a new game starts with the
+## call that sets the opening objectives instead of waiting for the first day round.
+static func ring_first_call(state: GameState) -> void:
+	var committee: FactionDef = state.faction_defs.get(FactionRules.COMMITTEE)
+	if committee == null or not ContactRules.may_contact(state, committee):
+		return
+	if ContactRules.pick_contact(state, committee) == OpeningChecklist.BRIEFING:
+		ContactRules.queue(state, committee, OpeningChecklist.BRIEFING)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/content/conversation_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/offer_request_effect.gd" id="3"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
@@ -24,10 +25,15 @@ speaker = &"speaker_liaison"
 text_key = &"CONV_BRIEFING_3"
 next = &"end"
 
+[sub_resource type="Resource" id="r8"]
+script = ExtResource("3")
+request = &"request_opening"
+
 [sub_resource type="Resource" id="r7"]
 script = ExtResource("2")
 id = &"end"
 kind = 2
+effects = Array[Resource]([SubResource("r8")])
 
 [resource]
 script = ExtResource("1")

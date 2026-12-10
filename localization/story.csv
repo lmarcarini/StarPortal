@@ -108,3 +108,5 @@ STORY_FX_DEVELOP_KIT,Kit developed: {name},Kit desenvolvido: {name}
 COND_RECORD_SHOWS,Requires a world record that shows the condition,Requer um registro de mundo que mostre a condição
 FACTION_CALLER_UNKNOWN,No number,Sem número
 COND_OPENING_COMPLETE,Requires the opening checklist to be done,Requer que a lista de abertura esteja concluída
+REQ_OPENING,Get the Ring running,Pôr o Anel para funcionar
+REQ_OPENING_TEXT,"The Committee's first order: switch the Power Plant on, build a Capacitor Bank and put someone in the Control Room.","A primeira ordem do Comitê: ligar a Usina, construir um Banco de Capacitores e colocar alguém na Sala de Controle."

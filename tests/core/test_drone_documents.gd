@@ -267,7 +267,8 @@ func test_build_new_delivers_start_documents() -> void:
 	var names: Array[StringName] = []
 	for event: SimEvent in state.events.drain():
 		names.append(event.name)
-	assert_array(names).is_equal([&"document_received", &"document_received"])
+	# The liaison's first call rings at the start too (playtest 2026-12-09).
+	assert_array(names).is_equal([&"document_received", &"document_received", &"contact_pending"])
 
 
 ## build() on a new or loaded state never delivers start documents, and a loaded game that

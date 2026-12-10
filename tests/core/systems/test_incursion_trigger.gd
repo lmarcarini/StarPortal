@@ -14,6 +14,8 @@ var _simulation: Simulation
 func before_test() -> void:
 	_state = ClassicStart.new_game(7, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
+	# The liaison's first call rings at the start (playtest 2026-12-09); not part of this test.
+	_state.factions.pending.clear()
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"
 	unit.health = 8
