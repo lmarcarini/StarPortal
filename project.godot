@@ -23,6 +23,7 @@ Registry="*res://src/content/registry.gd"
 SimClock="*res://src/core/sim_clock.gd"
 SaveService="*res://src/services/save_service.gd"
 InputService="*res://src/services/input_service.gd"
+Audio="*res://src/services/audio/audio.gd"
 
 [debug]
 
