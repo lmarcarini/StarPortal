@@ -41,6 +41,8 @@ func _ready() -> void:
 		key.name = "Rail" + String(id).capitalize()
 		key.icon_id = id
 		key.look = IconKey.Look.STEEL
+		if id == &"team":
+			key.set_meta(&"ui_sound", &"select")
 		key.label = "STATION_RAIL_" + String(id).to_upper()
 		key.pressed.connect(press.bind(id))
 		_keys[id] = key

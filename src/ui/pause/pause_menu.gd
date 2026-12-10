@@ -83,6 +83,7 @@ func _build_keys(column: VBoxContainer) -> void:
 		_style_key(button, labels[button], KEY)
 		_keys.add_child(button)
 	resume_button.style = RefPaint.KeyStyle.AMBER
+	resume_button.set_meta(&"ui_sound", &"back")
 	_keys.add_child(PauseMenuParts.heading(&"PAUSE_GAMEPLAY"))
 	_switch(failure_toggle, &"PAUSE_FAILURE_STATES", &"failure_states")
 	failure_toggle.toggled.connect(_on_failure_toggled)
@@ -106,11 +107,13 @@ func _build_confirm(column: VBoxContainer) -> void:
 	_confirm.add_theme_constant_override(&"separation", 10)
 	_style_key(yes_button, &"PAUSE_YES", Vector2(255, 56))
 	yes_button.style = RefPaint.KeyStyle.HAZARD
+	yes_button.set_meta(&"ui_sound", &"select")
 	yes_button.pressed.connect(_on_yes)
 	_confirm.add_child(yes_button)
 	var no := RefKey.new()
 	_style_key(no, &"PAUSE_NO", Vector2(255, 56))
 	no.pressed.connect(_show_keys)
+	no.set_meta(&"ui_sound", &"back")
 	_confirm.add_child(no)
 	column.add_child(_confirm)
 

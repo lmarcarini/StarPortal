@@ -66,6 +66,7 @@ func _ready() -> void:
 	body.add_child(_right)
 	_close.name = "CloseKey"
 	_close.text = "HW_KEY_CLOSE"
+	_close.set_meta(&"ui_sound", &"back")
 	_close.activated.connect(close)
 
 
