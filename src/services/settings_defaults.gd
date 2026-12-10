@@ -28,6 +28,8 @@ const VALUES: Dictionary = {
 		&"effects": 1.0,
 		&"voice": 1.0,
 		&"ambience": 0.8,
+		# Mute everything while the window is in the background (M17-01).
+		&"mute_unfocused": true,
 	},
 	&"accessibility":
 	{

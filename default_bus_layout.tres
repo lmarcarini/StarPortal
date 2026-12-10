@@ -1,0 +1,89 @@
+[gd_resource type="AudioBusLayout" format=3 uid="uid://bkmgfjjac8vb4"]
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_j3pel"]
+cutoff_hz = 800.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_g28q7"]
+cutoff_hz = 800.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_n8wo2"]
+cutoff_hz = 2200.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_5t1r3"]
+cutoff_hz = 800.0
+
+[sub_resource type="AudioEffectBandPassFilter" id="AudioEffectBandPassFilter_cenje"]
+cutoff_hz = 1000.0
+resonance = 0.35
+
+[sub_resource type="AudioEffectDistortion" id="AudioEffectDistortion_dqt2m"]
+mode = 3
+drive = 0.2
+post_gain = -3.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_7kkex"]
+cutoff_hz = 800.0
+
+[resource]
+bus/1/name = &"Music"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/2/name = &"Effects"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/3/name = &"UI"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.0
+bus/3/send = &"Effects"
+bus/4/name = &"World"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Effects"
+bus/4/effect/0/effect = SubResource("AudioEffectLowPassFilter_j3pel")
+bus/4/effect/0/enabled = false
+bus/5/name = &"Gate"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"World"
+bus/5/effect/0/effect = SubResource("AudioEffectLowPassFilter_g28q7")
+bus/5/effect/0/enabled = false
+bus/5/effect/1/effect = SubResource("AudioEffectLowPassFilter_n8wo2")
+bus/5/effect/1/enabled = false
+bus/6/name = &"Voice"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = 0.0
+bus/6/send = &"Master"
+bus/6/effect/0/effect = SubResource("AudioEffectLowPassFilter_5t1r3")
+bus/6/effect/0/enabled = false
+bus/7/name = &"Radio"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"Voice"
+bus/7/effect/0/effect = SubResource("AudioEffectBandPassFilter_cenje")
+bus/7/effect/0/enabled = true
+bus/7/effect/1/effect = SubResource("AudioEffectDistortion_dqt2m")
+bus/7/effect/1/enabled = true
+bus/8/name = &"Ambience"
+bus/8/solo = false
+bus/8/mute = false
+bus/8/bypass_fx = false
+bus/8/volume_db = 0.0
+bus/8/send = &"Master"
+bus/8/effect/0/effect = SubResource("AudioEffectLowPassFilter_7kkex")
+bus/8/effect/0/enabled = false

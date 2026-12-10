@@ -36,11 +36,23 @@ static func link_focus(buttons: Array[Button], below: Control) -> void:
 
 
 ## Adds [param menu] over [param shell] and joins it to the shell's save, load and menu.
-static func add_pause_menu(shell: Node, menu: PauseMenu) -> void:
+## With [param switcher], also tells the Audio service the view and when the menu is open.
+static func add_pause_menu(shell: Node, menu: PauseMenu, switcher: ViewSwitcher = null) -> void:
 	shell.add_child(menu)
+	if switcher != null:
+		hook_audio(switcher, menu)
 	menu.save_requested.connect(Callable(shell, &"save_slot"))
 	menu.load_requested.connect(Callable(shell, &"load_slot"))
 	menu.menu_requested.connect(Callable(shell, &"return_to_menu"))
+
+
+## Joins the Audio service to [param switcher] (current view) and [param menu] (muffle while
+## it is open). The hooks end with the shell; the menu muffle is cleared when it is freed.
+static func hook_audio(switcher: ViewSwitcher, menu: PauseMenu) -> void:
+	switcher.view_changed.connect(Audio.set_view)
+	menu.visibility_changed.connect(func() -> void: Audio.set_menu_muffle(menu.visible))
+	menu.tree_exiting.connect(Audio.set_menu_muffle.bind(false))
+	Audio.set_view(switcher.current_view_id())
 
 
 ## Shows the Archive's Log in [param view_switcher] (the log strip's Open).

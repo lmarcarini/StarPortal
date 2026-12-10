@@ -80,7 +80,7 @@ func _ready() -> void:
 	_setup_debug_tools()
 	if DebugCheatCommand.cheats_on():
 		add_child(CheatPanel.new())
-	ShellBoot.add_pause_menu(self, pause_menu)
+	ShellBoot.add_pause_menu(self, pause_menu, view_switcher)
 	_dialogue.pause_menu = pause_menu
 	ShellBoot.add_game_over(self)
 	add_child(gate_focus)
