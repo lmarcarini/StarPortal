@@ -1,9 +1,10 @@
 class_name RecruitmentRules
 extends RefCounted
 ## Pure rules of recruitment (docs/content/m26-staff-and-money.md section 2,
-## m27-daily-rhythm.md section 3): the fixed first list, the seeded arrival every 3 days,
-## fees, arrival delays, pipelines and the reasons a hire or a
-## dismissal is refused. No side effects; the generator is the caller's.
+## m27-daily-rhythm.md section 3): the fixed first list (eight, two of each base role and
+## two analysts), the seeded daily arrivals (two a day, more with Recruitment drive), a missing
+## profession always sent first, fees, arrival delays, pipelines and the reasons a hire or a
+## dismissal is refused (owner playtest 2026-12-09). No side effects; the generator is the caller's.
 ## Bible: docs/content/m26-staff-and-money.md sections 2 and 7,
 ## docs/content/m27-daily-rhythm.md section 3
 
@@ -17,15 +18,27 @@ const UNKNOWN_PERSON: StringName = &"unknown_person"
 const HIRED: StringName = &"hired"
 ## staff_changed reason of a dismissal (count 1; the def of the room left, or empty).
 const DISMISSED: StringName = &"dismissed"
-## The fixed first list (section 2), as [name, role id, skill, sex].
+## The fixed first list (section 2), as [name, role id, skill, sex]. The analysts come last,
+## so they are the last to leave: the Control Room needs one.
 const FIRST_LIST: Array = [
 	["Dr Ines Moreau", StartingStaff.SCIENTIST, 3, "female"],
 	["Dr Kenji Arai", StartingStaff.SCIENTIST, 3, "male"],
 	["Sgt Dan Kowalski", StartingStaff.ENGINEER, 3, "male"],
 	["Cpl Sara Lind", StartingStaff.ENGINEER, 3, "female"],
+	["Dr Paulo Viana", StartingStaff.SCIENTIST, 3, "male"],
+	["Spc Amira Haddad", StartingStaff.ENGINEER, 3, "female"],
+	["Nadia Petrova", StartingStaff.ANALYST, 3, "female"],
+	["Owen Clarke", StartingStaff.ANALYST, 3, "male"],
 ]
-## Days between two arrivals (docs/content/m27-daily-rhythm.md section 3).
-const ARRIVAL_EVERY_DAYS: int = 3
+## Leave day of the first list's first candidate; each next one stays a day longer.
+const FIRST_LEAVE_DAY: int = 5
+## Days between two arrival days (every day since the 2026-12-09 playtest).
+const ARRIVAL_EVERY_DAYS: int = 1
+## Flags of the Recruitment drive tiers (O02, O05): each adds one arrival a day and two places
+## on the list.
+const DRIVE_FLAGS: Array[StringName] = [&"hr_batch_5", &"hr_batch_7"]
+## Places on the list each Recruitment drive tier adds.
+const DRIVE_PLACES: int = 2
 ## Days a candidate stays on the list: arrival day + STAY_DAYS is its leave day.
 const STAY_DAYS: int = 12
 ## Roles every list holds at least one of, in list order.
@@ -44,8 +57,8 @@ const EXPEDITION_ROLES: Array[StringName] = [StartingStaff.SOLDIER, StartingStaf
 const EXPEDITION_ROLE_ODDS: int = 4
 
 
-## The first list of a new game under [param balance] (no ids yet), leaving on days 3, 6, 9
-## and 12; each appearance is seeded from the candidate's fixed name.
+## The first list of a new game under [param balance] (no ids yet), leaving one a day from
+## FIRST_LEAVE_DAY; each appearance is seeded from the candidate's fixed name.
 static func first_list(balance: BalanceConfig) -> Array[CandidateState]:
 	var list: Array[CandidateState] = []
 	for index: int in FIRST_LIST.size():
@@ -54,7 +67,7 @@ static func first_list(balance: BalanceConfig) -> Array[CandidateState]:
 		var role: StringName = entry[1]
 		var skill: int = entry[2]
 		var candidate: CandidateState = _candidate(balance, display_name, role, skill)
-		candidate.leaves_day = (index + 1) * ARRIVAL_EVERY_DAYS
+		candidate.leaves_day = FIRST_LEAVE_DAY + index
 		var sex: String = entry[3]
 		candidate.appearance = AppearanceRules.roll_seeded(
 			display_name, AppearanceRules.field_for_role(role), sex
@@ -110,8 +123,8 @@ static func draw_candidate(
 	return candidate
 
 
-## True when a candidate arrives on the settlement of day [param day]: every
-## ARRIVAL_EVERY_DAYS days after the first (4 Jan, 7 Jan, ...).
+## True when candidates arrive on the settlement of day [param day]: every
+## ARRIVAL_EVERY_DAYS days after the first (every day).
 static func is_arrival_day(day: int) -> bool:
 	return day > 0 and day % ARRIVAL_EVERY_DAYS == 0
 
@@ -130,6 +143,41 @@ static func draw_skill(rng: RandomNumberGenerator, weights: Array[int]) -> int:
 		if roll <= 0:
 			return clampi(index + 1, PersonState.MIN_SKILL, PersonState.MAX_SKILL)
 	return PersonState.MAX_SKILL
+
+
+## How many candidates arrive each arrival day in [param state] under [param balance]: the
+## balance's, plus one per Recruitment drive tier researched.
+static func arrivals_per_day(state: GameState, balance: BalanceConfig) -> int:
+	return maxi(1, balance.candidate_arrivals_per_day) + _drive_tiers(state)
+
+
+## How many candidates the list holds in [param state] under [param balance]: the balance's,
+## plus DRIVE_PLACES per Recruitment drive tier researched.
+static func list_size(state: GameState, balance: BalanceConfig) -> int:
+	return balance.candidates_per_list + DRIVE_PLACES * _drive_tiers(state)
+
+
+## The first of [param roles] (in the given order) that nobody on [param people] has and no
+## candidate on [param list] has: a missing profession, sent before any draw. Null when every
+## role is covered.
+static func missing_role(
+	roles: Array[RoleDef], list: Array[CandidateState], people: Array[PersonState]
+) -> RoleDef:
+	for role: RoleDef in roles:
+		if list.any(func(c: CandidateState) -> bool: return c.role == role.id):
+			continue
+		if people.any(func(p: PersonState) -> bool: return p.role == role.id):
+			continue
+		return role
+	return null
+
+
+static func _drive_tiers(state: GameState) -> int:
+	var tiers: int = 0
+	for flag: StringName in DRIVE_FLAGS:
+		if state.flags.get(flag, false) == true:
+			tiers += 1
+	return tiers
 
 
 ## The hiring fee of [param candidate] in $k: 30 days' salary.

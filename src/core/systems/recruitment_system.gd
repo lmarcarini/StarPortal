@@ -1,11 +1,12 @@
 class_name RecruitmentSystem
 extends SimSystem
 ## Recruitment over time (docs/content/m27-daily-rhythm.md section 3): at each daily
-## settlement, candidates whose leave day has come leave the list; every third day
-## (RecruitmentRules.is_arrival_day()) one candidate arrives, drawn with the system's own seeded
-## stream (soldiers and medics only from the Expeditions unlock, one arrival in four,
-## m3-beyond-the-ring.md section 4), replacing the oldest when the list is full, and leaving 12
-## days later. A change posts
+## settlement, candidates whose leave day has come leave the list; every day
+## (RecruitmentRules.is_arrival_day()) RecruitmentRules.arrivals_per_day() candidates arrive:
+## first a profession nobody on base or on the list has (RecruitmentRules.missing_role()),
+## otherwise drawn with the system's own seeded stream (soldiers and medics only from the
+## Expeditions unlock, one arrival in four, m3-beyond-the-ring.md section 4), each replacing the
+## oldest when the list is full, and leaving 12 days later. A change posts
 ## candidates_changed (no message, no Log line). Each hired person posts staff_arrived(person
 ## id) on the tick they arrive, which writes the Log line "Dr Ana Ferreira (Scientist, skill 4)
 ## has arrived.".
@@ -56,7 +57,8 @@ func on_day(state: GameState) -> void:
 	var day: int = TimeMath.day_index(state.clock.tick)
 	var changed: bool = state.recruitment.remove_leaving(day) > 0
 	if _names != null and RecruitmentRules.is_arrival_day(day):
-		changed = _arrive(state, day) or changed
+		for index: int in RecruitmentRules.arrivals_per_day(state, _balance):
+			changed = _arrive(state, day) or changed
 	if changed:
 		state.events.post(&"candidates_changed", [])
 
@@ -65,17 +67,27 @@ func _arrive(state: GameState, day: int) -> bool:
 	if _roles.is_empty():
 		return false
 	var rng: RandomNumberGenerator = state.random.stream(ID)
-	if state.recruitment.candidates.size() >= _balance.candidates_per_list:
+	if state.recruitment.candidates.size() >= RecruitmentRules.list_size(state, _balance):
 		state.recruitment.remove_oldest()
-	var list: Array[CandidateState] = state.recruitment.candidates
-	var role: RoleDef = null
-	if ExpeditionUnlock.is_unlocked(state):
-		role = RecruitmentRules.unlocked_arrival_role(rng, _roles, _expedition_roles, list)
-	else:
-		role = RecruitmentRules.arrival_role(rng, _roles, list)
+	var role: RoleDef = _pick_role(state, rng)
 	if role == null:
 		return false
 	var candidate: CandidateState = RecruitmentRules.draw_candidate(rng, _balance, role, _names)
 	candidate.leaves_day = day + RecruitmentRules.STAY_DAYS
 	state.recruitment.add_candidate(candidate)
 	return true
+
+
+## A missing profession first (no draw), else the seeded draw.
+func _pick_role(state: GameState, rng: RandomNumberGenerator) -> RoleDef:
+	var list: Array[CandidateState] = state.recruitment.candidates
+	var unlocked: bool = ExpeditionUnlock.is_unlocked(state)
+	var eligible: Array[RoleDef] = _roles.duplicate()
+	if unlocked:
+		eligible.append_array(_expedition_roles)
+	var missing: RoleDef = RecruitmentRules.missing_role(eligible, list, state.staff.people)
+	if missing != null:
+		return missing
+	if unlocked:
+		return RecruitmentRules.unlocked_arrival_role(rng, _roles, _expedition_roles, list)
+	return RecruitmentRules.arrival_role(rng, _roles, list)

@@ -51,7 +51,7 @@ func _rows() -> Array[PersonnelRow]:
 func test_roster_and_header_from_the_start() -> void:
 	var board: PersonnelBoard = _view.get_board()
 	assert_array(board.header()).is_equal(["PERSONNEL", "Staff 5 · Beds 5/6 · Salaries $5k a day"])
-	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (4)"])
+	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8)"])
 	assert_int(_rows().size()).is_equal(5)
 	var first: Array[String] = _rows()[0].texts()
 	assert_str(first[1]).is_equal("Scientist")
@@ -67,10 +67,10 @@ func test_roster_and_header_from_the_start() -> void:
 
 func test_candidates_show_fee_and_arrival() -> void:
 	_view.get_board().show_page(PersonnelBoard.Page.CANDIDATES)
-	assert_int(_rows().size()).is_equal(4)
+	assert_int(_rows().size()).is_equal(8)
 	assert_str(_rows()[0].texts()[0]).is_equal("Dr Ines Moreau")
 	assert_str(_rows()[0].texts()[4]).is_equal(
-		"Leaves in 3 d · Academia · Fee: 30 days' pay ($30k)"
+		"Leaves in 5 d · Academia · Fee: 30 days' pay ($30k)"
 	)
 
 
@@ -83,16 +83,16 @@ func test_new_candidate_dot_and_countdown() -> void:
 	RecruitmentSystem.new(defs.balance, defs.roles, defs.staff_names).on_day(_state())
 	_state().events.drain()
 	EventBus.candidates_changed.emit()
-	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (4) •"])
+	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8) •"])
 	assert_bool(_view.needs_attention()).is_true()
 	var titles: Array[int] = [0]
 	_view.title_changed.connect(func() -> void: titles[0] += 1)
 	board.show_page(PersonnelBoard.Page.CANDIDATES)
-	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (4)"])
+	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8)"])
 	assert_bool(_view.needs_attention()).is_false()
 	assert_int(titles[0]).is_equal(1)
-	assert_str(_rows()[0].texts()[4]).starts_with("Leaves in 3 d · ")
-	assert_str(_rows()[3].texts()[4]).starts_with("Leaves in 12 d · ")
+	assert_str(_rows()[0].texts()[4]).starts_with("Leaves in 4 d · ")
+	assert_str(_rows()[7].texts()[4]).starts_with("Leaves in 12 d · ")
 
 
 func test_hire_then_no_free_bed_is_shown_plainly() -> void:
@@ -103,7 +103,7 @@ func test_hire_then_no_free_bed_is_shown_plainly() -> void:
 	assert_str(hire.text).is_equal("Hire (fee $30k)")
 	hire.pressed.emit()
 	assert_int(_state().staff.people.size()).is_equal(6)
-	assert_int(_rows().size()).is_equal(3)
+	assert_int(_rows().size()).is_equal(7)
 	assert_str(_view.get_board().header()[1]).contains("Beds 6/6")
 	_rows()[0].grab_focus()
 	hire = _view.get_panel().get_hire_button()

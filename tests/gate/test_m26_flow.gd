@@ -89,7 +89,7 @@ func _assert_starting_crew(state: GameState) -> void:
 	assert_int(state.staff.people.size()).is_equal(5)
 	assert_int(StaffRules.beds_free(state)).is_equal(1)
 	assert_int(state.committee.confidence).is_equal(ConfidenceRules.START)
-	assert_int(state.recruitment.candidates.size()).is_equal(4)
+	assert_int(state.recruitment.candidates.size()).is_equal(8)
 	assert_str(state.recruitment.candidates[0].name).is_equal(HIRED_NAME)
 
 

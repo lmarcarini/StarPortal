@@ -1,6 +1,6 @@
-## Tests for RecruitmentSystem and RecruitmentRules: the rolling list (an arrival every 3 days,
-## leave days fixed at arrival + 12), the skill odds, arrivals with their Log line, and the save
-## of the list and of people still arriving.
+## Tests for RecruitmentSystem and RecruitmentRules: the rolling list (two arrivals a day,
+## leave days fixed at arrival + 12, a missing profession sent first), the skill odds,
+## arrivals with their Log line, and the save of the list and of people still arriving.
 ## Bible: docs/content/m27-daily-rhythm.md section 3, m26-staff-and-money.md sections 2 and 8
 extends GdUnitTestSuite
 
@@ -38,40 +38,38 @@ func _run_days(game: GameState, last_day: int) -> void:
 		assert_array(roles).contains([&"role_scientist", &"role_engineer"])
 
 
-func test_first_list_leaves_on_days_3_6_9_12() -> void:
+func test_first_list_leaves_one_a_day_from_day_5() -> void:
 	var leaves: Array[int] = []
 	for candidate: CandidateState in _game.recruitment.candidates:
 		leaves.append(candidate.leaves_day)
-	assert_array(leaves).is_equal([3, 6, 9, 12])
+	assert_array(leaves).is_equal([5, 6, 7, 8, 9, 10, 11, 12])
 	assert_str(_game.recruitment.candidates[0].name).is_equal("Dr Ines Moreau")
 
 
 func test_thirty_days_roll_the_list() -> void:
-	_game.clock.tick = 2 * TimeMath.TICKS_PER_DAY
-	_system.on_day(_game)
-	assert_array(_game.events.drain()).is_empty()
 	_run_days(_game, 30)
 	var list: Array[CandidateState] = _game.recruitment.candidates
-	assert_int(list.size()).is_equal(4)
+	assert_int(list.size()).is_equal(8)
 	var leaves: Array[int] = []
 	for candidate: CandidateState in list:
 		leaves.append(candidate.leaves_day)
-	assert_array(leaves).is_equal([33, 36, 39, 42])
-	assert_str(list[3].id).is_equal(&"candidate_14")
+	assert_array(leaves).is_equal([39, 39, 40, 40, 41, 41, 42, 42])
+	assert_str(list[7].id).is_equal(&"candidate_68")
 	for candidate: CandidateState in list:
 		assert_int(candidate.salary_k).is_equal(15 + 5 * candidate.skill)
 		var days: int = _defs.balance.hire_arrival_days[candidate.role]
 		assert_int(candidate.arrival_ticks).is_equal(days * 1440)
 
 
-func test_day_three_arrival_follows_a_leaver_and_logs_nothing() -> void:
-	_game.clock.tick = 3 * TimeMath.TICKS_PER_DAY
+func test_two_arrive_each_day_and_log_nothing() -> void:
+	_game.clock.tick = 1 * TimeMath.TICKS_PER_DAY
 	_system.on_day(_game)
 	var list: Array[CandidateState] = _game.recruitment.candidates
-	assert_int(list.size()).is_equal(4)
+	assert_int(list.size()).is_equal(8)
 	assert_object(_game.recruitment.find_candidate(&"candidate_1")).is_null()
-	assert_str(list[3].id).is_equal(&"candidate_5")
-	assert_int(list[3].leaves_day).is_equal(15)
+	assert_object(_game.recruitment.find_candidate(&"candidate_2")).is_null()
+	assert_str(list[7].id).is_equal(&"candidate_10")
+	assert_int(list[7].leaves_day).is_equal(13)
 	var events: Array[SimEvent] = _game.events.drain()
 	assert_int(events.size()).is_equal(1)
 	assert_str(events[0].name).is_equal(&"candidates_changed")
@@ -85,29 +83,55 @@ func test_full_list_replaces_the_oldest() -> void:
 	var names: Array[String] = []
 	for candidate: CandidateState in _game.recruitment.candidates:
 		names.append(candidate.name)
-	assert_int(names.size()).is_equal(4)
+	assert_int(names.size()).is_equal(8)
 	assert_bool(names.has("Dr Kenji Arai")).is_false()
 	assert_bool(names.has("Dr Ines Moreau")).is_true()
 
 
-func test_hiring_leaves_a_gap_until_the_next_arrival() -> void:
+func test_the_day_arrivals_refill_a_hire_and_a_leaver() -> void:
 	ConstructionFixture.run(_game, HireCommand.create(&"candidate_2"))
 	_game.recruitment.candidates[0].leaves_day = 3
 	_game.clock.tick = 3 * TimeMath.TICKS_PER_DAY
 	_system.on_day(_game)
-	assert_int(_game.recruitment.candidates.size()).is_equal(3)
+	assert_int(_game.recruitment.candidates.size()).is_equal(8)
 	var leaves: Array[int] = []
 	for candidate: CandidateState in _game.recruitment.candidates:
 		leaves.append(candidate.leaves_day)
-	assert_array(leaves).is_equal([9, 12, 15])
+	assert_array(leaves).is_equal([7, 8, 9, 10, 11, 12, 15, 15])
+
+
+func test_a_profession_nobody_has_arrives_first() -> void:
+	_game.recruitment.remove_candidate(&"candidate_7")
+	_game.recruitment.remove_candidate(&"candidate_8")
+	var keep: Callable = func(p: PersonState) -> bool: return p.role != StartingStaff.ANALYST
+	_game.staff.people.assign(_game.staff.people.filter(keep))
+	_game.clock.tick = 3 * TimeMath.TICKS_PER_DAY
+	_system.on_day(_game)
+	var analysts: int = 0
+	for candidate: CandidateState in _game.recruitment.candidates:
+		if candidate.role == StartingStaff.ANALYST:
+			analysts += 1
+	assert_int(analysts).is_equal(1)
+
+
+func test_recruitment_drive_adds_arrivals_and_places() -> void:
+	assert_int(RecruitmentRules.arrivals_per_day(_game, _defs.balance)).is_equal(2)
+	assert_int(RecruitmentRules.list_size(_game, _defs.balance)).is_equal(8)
+	_game.flags[&"hr_batch_5"] = true
+	assert_int(RecruitmentRules.arrivals_per_day(_game, _defs.balance)).is_equal(3)
+	assert_int(RecruitmentRules.list_size(_game, _defs.balance)).is_equal(10)
+	_game.flags[&"hr_batch_7"] = true
+	assert_int(RecruitmentRules.arrivals_per_day(_game, _defs.balance)).is_equal(4)
+	assert_int(RecruitmentRules.list_size(_game, _defs.balance)).is_equal(12)
 
 
 func test_missing_role_is_filled_first() -> void:
 	_game.recruitment.remove_candidate(&"candidate_3")
 	_game.recruitment.remove_candidate(&"candidate_4")
+	_game.recruitment.remove_candidate(&"candidate_6")
 	_game.clock.tick = 3 * TimeMath.TICKS_PER_DAY
 	_system.on_day(_game)
-	assert_str(_game.recruitment.candidates.back().role).is_equal(&"role_engineer")
+	assert_str(_game.recruitment.candidates[5].role).is_equal(&"role_engineer")
 
 
 func test_the_draw_is_deterministic_across_save_and_load() -> void:

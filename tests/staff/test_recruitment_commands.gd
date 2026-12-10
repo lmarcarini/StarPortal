@@ -25,9 +25,22 @@ func test_new_game_has_the_fixed_first_list() -> void:
 		names.append(candidate.name)
 		assert_int(candidate.skill).is_equal(3)
 		assert_int(candidate.salary_k).is_equal(30)
-	assert_array(names).is_equal(
-		["Dr Ines Moreau", "Dr Kenji Arai", "Sgt Dan Kowalski", "Cpl Sara Lind"]
+	(
+		assert_array(names)
+		. is_equal(
+			[
+				"Dr Ines Moreau",
+				"Dr Kenji Arai",
+				"Sgt Dan Kowalski",
+				"Cpl Sara Lind",
+				"Dr Paulo Viana",
+				"Spc Amira Haddad",
+				"Nadia Petrova",
+				"Owen Clarke",
+			]
+		)
 	)
+	assert_str(_game.recruitment.candidates[6].role).is_equal(&"role_analyst")
 	assert_str(_game.recruitment.candidates[0].role).is_equal(&"role_scientist")
 	assert_str(_game.recruitment.candidates[2].role).is_equal(&"role_engineer")
 	assert_int(_game.recruitment.candidates[0].arrival_ticks).is_equal(5 * 1440)

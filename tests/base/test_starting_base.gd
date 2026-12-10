@@ -56,14 +56,14 @@ func test_layout() -> void:
 	assert_int(36 * 20 - used).is_equal(579)
 
 
-## The Control Room has no beds and the Quarters' beds match the first candidate list.
+## The Control Room has no beds and the first candidate list fills the Quarters' beds.
 func test_beds_and_candidates() -> void:
 	var control: RoomDef = Registry.get_def(&"room_control") as RoomDef
 	var quarters: RoomDef = Registry.get_def(&"room_quarters") as RoomDef
 	assert_int(control.beds).is_equal(0)
 	var beds: int = quarters.beds
 	var state := GameState.new_game(7, _balance)
-	assert_int(state.recruitment.candidates.size()).is_equal(beds)
+	assert_int(state.recruitment.candidates.size()).is_greater_equal(beds)
 	assert_int(state.staff.people.size()).is_equal(0)
 	assert_bool(state.power.stored_mwh == 0.0).is_true()
 
