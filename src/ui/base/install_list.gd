@@ -1,6 +1,7 @@
 class_name InstallList
 extends VBoxContainer
-## The INSTALLATIONS section of the room panel (M4c-19): each installation on the room (built,
+## The INSTALLATIONS section of the room panel (M4c-19): the room's addon slots as tiles
+## (AddonSlots: filled ones show their icon), then each installation on the room (built,
 ## or its progress while it is a site) with its icon, Remove and the refund; then, under
 ## AVAILABLE, one row per researched installation that fits this room: its icon key, name,
 ## price and time, greyed with the reason when not affordable. Installations whose research is
@@ -69,7 +70,9 @@ func refresh() -> void:
 	visible = room != null and (not room.installations.is_empty() or not offers.is_empty())
 	if not visible:
 		return
+	_add_slots(simulation.state, room)
 	_title.visible = not room.installations.is_empty()
+	move_child(_title, get_child_count() - 1)
 	for item: InstallationState in room.installations:
 		_add_installed(simulation.state, item)
 	_available.visible = not offers.is_empty()
@@ -129,6 +132,46 @@ static func offer_text(state: GameState, room: RoomState, def: InstallationDef) 
 	elif not check.is_ok:
 		reason = BuildText.reason(check, state, def.cost_k)
 	return [text, reason]
+
+
+## The "ADDON SLOTS 1/2" text for [param room] of [param state].
+static func slots_text(state: GameState, room: RoomState) -> String:
+	return (
+		TranslationServer
+		. translate(&"INSTALL_SLOTS")
+		. format(
+			{
+				"used": AddonSlots.used(state, room).size(),
+				"total": AddonSlots.count_of(state, room),
+			}
+		)
+	)
+
+
+func _add_slots(state: GameState, room: RoomState) -> void:
+	var total: int = AddonSlots.count_of(state, room)
+	if total == 0:
+		return
+	var row := HBoxContainer.new()
+	row.name = &"Slots"
+	row.add_theme_constant_override(&"separation", 6)
+	var label: Label = _line(slots_text(state, room), 16, RefPaint.DIM)
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	var used: Array[InstallationState] = AddonSlots.used(state, room)
+	for index: int in maxi(total, used.size()):
+		var tile: RefKey = _icon_key(&"", Vector2(40, 40))
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.style = RefPaint.KeyStyle.OFF
+		if index < used.size():
+			var def: InstallationDef = state.installation_defs.get(used[index].def)
+			tile.icon_id = icon_of(def)
+			tile.style = (
+				RefPaint.KeyStyle.LIT if used[index].is_built() else RefPaint.KeyStyle.STEEL
+			)
+		row.add_child(tile)
+	add_child(row)
 
 
 func _add_installed(state: GameState, item: InstallationState) -> void:

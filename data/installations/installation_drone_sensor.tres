@@ -13,6 +13,7 @@ hosts = Array[StringName]([&"room_gate"])
 requires_research = &"atmospheric_sampling"
 cost_k = 100
 build_ticks = 360
+uses_slot = false
 max_per_host = 1
 health = 0
 effects = Array[Resource]([])
