@@ -215,10 +215,14 @@ BASE_BUILD_ERR_WRONG_HOST,Does not fit here,Não cabe aqui
 BASE_ROOM_DOOR_NAME,Door,Porta
 BASE_ROOM_DOOR_SUMMARY,"Door: click an edge between a room and a corridor, lift or stairs to add or remove one. Free and instant, even while paused.","Porta: clique numa borda entre uma sala e um corredor, elevador ou escada para pôr ou tirar uma. Grátis e imediato, mesmo pausado."
 BASE_ROOM_DOOR_HINT_ADD,Click to add a door here,Clique para pôr uma porta aqui
-BASE_ROOM_DOOR_HINT_REMOVE,Click to remove this door,Clique para tirar esta porta
+BASE_ROOM_DOOR_HINT_REMOVE,Click again (or Delete) to remove this door,Clique de novo (ou Delete) para tirar esta porta
+BASE_ROOM_DOOR_HINT_SELECT,Click to select this door,Clique para selecionar esta porta
+BASE_ROOM_DOOR_HINT_MOVE,Click to move the selected door here,Clique para mover a porta selecionada para cá
+BASE_ROOM_DOOR_HINT_SELECTED,"Door selected: click a free edge of its room to move it, Delete to remove it, Esc to let go.","Porta selecionada: clique numa borda livre da sala para movê-la, Delete para tirá-la, Esc para soltar."
 BASE_ROOM_DOOR_HINT_NONE,"Doors go between a room and a corridor, lift or stairs.","Portas ficam entre uma sala e um corredor, elevador ou escada."
 BASE_ROOM_DOOR_ADDED,Door added,Porta adicionada
 BASE_ROOM_DOOR_REMOVED,Door removed,Porta removida
+BASE_ROOM_DOOR_MOVED,Door moved,Porta movida
 BASE_ROOM_DOOR_UPGRADED,Blast door upgrade started,Reforço da porta iniciado
 BASE_ROOM_DOOR_SEALED,Blast door sealed,Porta blindada fechada
 BASE_ROOM_DOOR_OPENED,Blast door opened,Porta blindada aberta

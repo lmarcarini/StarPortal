@@ -7,7 +7,8 @@ extends Node
 ## leaves Q and E to the room while one is being placed. The 2D plan stays under the 3D
 ## picture, unseen, and keeps all the interaction (M16-12): its view becomes a CameraZoomPan
 ## and its cell_picker a ray against the floor, so a click, the ghost, the DOOR tool, STAFF
-## assign and the cursor run the same code they always did.
+## assign and the cursor run the same code they always did. Hovering a person's figure shows
+## their PersonCard; clicking one pins it (playtest 2026-12-09).
 ## Design: docs/content/base-3d.md section 2
 
 const _SCENE: String = "res://src/scenes/base3d/base_view_3d.tscn"
@@ -17,6 +18,7 @@ var _build: BaseBuild
 var _view: BaseView3D = null
 var _base: BaseState = null
 var _level: int = 0
+var _card: PersonCard = null
 
 
 ## Adds a host to [param view]'s tree, working on its plan and build controller.
@@ -36,6 +38,8 @@ func _ready() -> void:
 	_view.turn_blocked = _is_placing
 	_plan.get_parent().add_child(_view)
 	_add_overlays()
+	_card = PersonCard.new()
+	_view.add_child(_card)
 	_link()
 	_sync()
 
@@ -45,6 +49,38 @@ func _process(_delta: float) -> void:
 		_sync()
 		var drag: TokenDrag = _plan.staff_layer.drag
 		_view.people.set_lifted(drag.person_id if drag.is_dragging() else &"")
+		_follow_card()
+
+
+## Pins the card of the person clicked (unpins on a click on nothing). Never takes the click:
+## the plan still selects the room under it.
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if _card == null or click == null or not click.pressed:
+		return
+	if click.button_index != MOUSE_BUTTON_LEFT or not _view.is_visible_in_tree():
+		return
+	var local: Vector2 = _view.get_local_mouse_position()
+	if Rect2(Vector2.ZERO, _view.size).has_point(local):
+		_card.click(_view.people.person_at(local))
+
+
+## The person card (null while the 3D view was never made).
+func get_card() -> PersonCard:
+	return _card
+
+
+func _follow_card() -> void:
+	var simulation: Simulation = SimClock.simulation
+	var local: Vector2 = _view.get_local_mouse_position()
+	var inside: bool = Rect2(Vector2.ZERO, _view.size).has_point(local)
+	var hovered: StringName = _view.people.person_at(local) if inside else &""
+	var at: Vector2 = local
+	var pinned: PersonFigure = _view.people.figure_of(_card.pinned())
+	if pinned != null and pinned.visible and not _view.camera.is_position_behind(pinned.shown):
+		at = _view.camera.unproject_position(pinned.shown)
+	var state: GameState = simulation.state if simulation != null else null
+	_card.follow(state, hovered, at, Rect2(Vector2.ZERO, _view.size))
 
 
 ## The 3D view, or null while it was never shown.

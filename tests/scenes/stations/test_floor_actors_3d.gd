@@ -68,3 +68,14 @@ func test_idle_staff_stand_at_their_spots() -> void:
 	var at: Vector3 = FloorPaths3D.path_of(view, Actor.Route.STAND, &"console_left")[0]
 	assert_float(at.x).is_less(0.0)
 	assert_float(at.y).is_equal(0.0)
+
+
+## Staff idle at the consoles and the door are not drawn as mannequins (playtest 2026-12-09).
+func test_idle_staff_have_no_mannequins() -> void:
+	var idle := Actor.new()
+	idle.route = Actor.Route.STAND
+	idle.figure = FigureSprite.Kind.SCIENTIST
+	idle.spot = &"console_left"
+	_floor.get_idle().append(idle)
+	_floor.get_floor_3d().refresh()
+	assert_int(_floor.get_floor_3d().shown_figures()).is_equal(0)

@@ -17,6 +17,8 @@ const PICK_PX: float = 16.0
 ## Scale of a figure against the sprite's natural size, so a person reads at the base's zoom.
 const FIGURE_SCALE: float = 1.3
 const HEAD_M: float = 1.8 * FIGURE_SCALE
+## Longest path, in cells, a glide follows; a longer one goes straight.
+const MAX_TRAIL: int = 12
 ## Radius, metres, of the dark disc under a figure's feet (before the figure's scale).
 const BLOB_RADIUS: float = 0.34
 
@@ -189,6 +191,8 @@ func _move(figure: PersonFigure, id: StringName, delta: float, fraction: float) 
 	var target: Vector3 = (
 		figure.stand.position if settled else PlanPicker.to_world(Vector2(here.x, here.y))
 	)
+	if figure.retarget and not figure.fresh:
+		figure.trail = _trail(figure.shown, target)
 	var moved: float = figure.advance(target, delta)
 	var pose: String = PeopleSpots.IDLE
 	if moved > PersonFigure.STILL:
@@ -198,6 +202,22 @@ func _move(figure: PersonFigure, id: StringName, delta: float, fraction: float) 
 		_face_still(figure)
 	figure.sprite.position = figure.shown + Vector3(0.0, 0.3 if id == _lifted else 0.0, 0.0)
 	figure.pose_to(pose, _basis)
+
+
+# The cell centres (world) a glide from [param from] to [param to] passes through, along the
+# base's paths on the level shown: empty when both are in one cell or there is no short path.
+func _trail(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var start := Vector3i(roundi(from.x / BaseKit.CELL_M), roundi(from.z / BaseKit.CELL_M), _level)
+	var end := Vector3i(roundi(to.x / BaseKit.CELL_M), roundi(to.z / BaseKit.CELL_M), _level)
+	if start == end or _state == null:
+		return out
+	var path: PackedVector3Array = BasePaths.find(_state.base, start, end, _state.room_defs)
+	if path.size() < 2 or path.size() > MAX_TRAIL:
+		return out
+	for index: int in range(1, path.size() - 1):
+		out.append(PlanPicker.to_world(Vector2(path[index].x, path[index].y)))
+	return out
 
 
 # A figure standing still faces its stand's way, or its chat partner.

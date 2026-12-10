@@ -47,3 +47,13 @@ STAFF_INJURED_LIGHT,Light injury: {time} to recover,Ferimento leve: {time} para 
 STAFF_INJURED_SERIOUS,Serious injury: {time} to recover,Ferimento grave: {time} para se recuperar
 STAFF_LENT,Lent,Cedido
 STAFF_ERR_ON_EXPEDITION,On the expedition team: change the plan first.,Na equipe da expedição: altere o plano primeiro.
+STAFF_ACT_WORK,At work,Trabalhando
+STAFF_ACT_REST,Resting,Descansando
+STAFF_ACT_DRIFT,On a break,Em uma pausa
+STAFF_ACT_MUSTER,Waiting in the Gate Room,Esperando na Sala do Portal
+STAFF_ACT_HOME,At their room,Em seu posto
+STAFF_ACT_WALK_WORK,Walking to work,Indo trabalhar
+STAFF_ACT_WALK_REST,Walking to rest,Indo descansar
+STAFF_ACT_WALK_MUSTER,Called to the Gate Room,Chamado à Sala do Portal
+STAFF_ACT_WALK_HOME,Walking to their room,Indo para seu posto
+STAFF_ACT_AWAY,Through the Ring,Do outro lado do Anel

@@ -112,7 +112,12 @@ func _ghost(out: Array[Spec]) -> void:
 
 func _door_edge(out: Array[Spec]) -> void:
 	var tool: RoomDoorTool = _build.get_door_tool() if _build != null else null
-	if tool == null or not tool.is_active() or tool.hover == RoomDoorTool.NO_EDGE:
+	if tool == null or not tool.is_active():
+		return
+	if tool.selected != RoomDoorTool.NO_EDGE:
+		var picked: Vector3i = tool.selected
+		out.append(Spec.new(&"edge", Rect2i(picked.x, picked.y, 1, 1), Color(BAD, 1.0), picked.z))
+	if tool.hover == RoomDoorTool.NO_EDGE or tool.hover == tool.selected:
 		return
 	var color: Color = SELECT if tool.hover_has_door else Color(GOOD, 1.0)
 	out.append(Spec.new(&"edge", Rect2i(tool.hover.x, tool.hover.y, 1, 1), color, tool.hover.z))

@@ -2,9 +2,9 @@ class_name FloorActors3D
 extends Node3D
 ## The Gate floor's people and props in 3D (M5-04): mirrors [FloorActors] (which keeps the
 ## cues, timing and who stands idle) with 3D figures and props on fixed paths built from the
-## hall's markers: teams from the blast door up the ramp into the horizon and back, props
-## up or down the ramp, intruders out of the horizon, staff at the consoles and the door (no
-## mannequin crossing the floor). One figure scene ([constant FIGURE_SCENE]) to swap for real art.
+## hall's markers: props up or down the ramp and intruders out of the horizon. Staff are never
+## drawn here any more: they are TeamOnRamp's sprites of real people (the staff mannequins went
+## in the 2026-12-09 playtest). One figure scene ([constant FIGURE_SCENE]) for the intruders.
 ## Bible: docs/content/interface-reference.md section 7
 
 ## The figure every person uses; replace this scene to change the character model.
@@ -40,35 +40,22 @@ func _process(_delta: float) -> void:
 	refresh()
 
 
-## Places every figure and prop for the floor's actors now.
+## Places every prop and intruder for the floor's actors now. No staff mannequin is drawn
+## (owner playtest 2026-12-09): the staff in the hall are TeamOnRamp's sprites of real people.
 func refresh() -> void:
 	if _floor == null:
 		return
-	var ramp: TeamOnRamp = _view.get_root().get_node_or_null(^"TeamOnRamp") as TeamOnRamp
-	var people: Array[Actor] = []
-	for person: Actor in _floor.get_idle():
-		if ramp == null or not ramp.covers_post(StringName("post_%s" % person.spot)):
-			people.append(person)
-	# The floor's crosser is a role mannequin, not a person on base, so the 3D hall leaves it
-	# out (owner fix 2026-11-28); staff are shown by TeamOnRamp's sprites.
 	var props: Array[Actor] = []
-	var mannequins: int = ramp.unshown() if ramp != null else -1
+	var intruders: Array[Actor] = []
 	for actor: Actor in _floor.get_actors():
 		if not actor.has_started():
 			continue
-		if mannequins >= 0 and _is_team(actor):
-			if mannequins == 0:
-				continue
-			mannequins -= 1
-		(props if actor.figure < 0 else people).append(actor)
-	_place_people(people)
+		if actor.figure < 0:
+			props.append(actor)
+		elif actor.figure == FigureSprite.Kind.INTRUDER:
+			intruders.append(actor)
+	_place_people(intruders)
 	_place_props(props)
-
-
-## Teams and the staff at posts are drawn by the hall's TeamOnRamp when it has one (M8-04);
-## only people it has no sprite for (no appearance record) keep a mannequin.
-static func _is_team(actor: Actor) -> bool:
-	return actor.figure >= 0 and actor.route in [Actor.Route.OUT, Actor.Route.IN]
 
 
 func _place_people(people: Array[Actor]) -> void:
