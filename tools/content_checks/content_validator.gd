@@ -40,9 +40,7 @@ static func _check_content(registry: RegistryScript) -> Array[String]:
 	var glyphs: Array[GlyphDef] = []
 	for def: DefBase in registry.get_all_of(GlyphDef):
 		glyphs.append(def as GlyphDef)
-	errors.append_array(
-		ContentCheckGlyphs.check(glyphs, ContentSource.read_keys(ContentSource.GLYPH_TABLE))
-	)
+	errors.append_array(ContentCheckGlyphs.check(glyphs))
 	errors.append_array(ContentCheckBalance.check(registry.balance()))
 	var rooms: Array[RoomDef] = []
 	for def: DefBase in registry.get_all_of(RoomDef):

@@ -168,7 +168,7 @@ def write(path, points, lines):
 def main():
     folder = pathlib.Path("data/gate/glyphs")
     for index in range(36):
-        path = next(folder.glob("glyph_%02d_*.tres" % index))
+        path = next(folder.glob("glyph_%02d.tres" % index))
         write(path, *points_and_lines(index))
 
 

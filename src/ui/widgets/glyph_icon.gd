@@ -4,18 +4,17 @@ extends Control
 ## points (touched by no line) as dots, scaled to the control's size and centred in it. With
 ## [member glow] above zero a soft halo is drawn under the strokes in the line colour. Set
 ## [member glyph_index] to read the glyph from the [Registry], or call [method setup] with a
-## [GlyphDef] the caller already holds. With [member show_name] the translated name is drawn
-## under the glyph.
+## [GlyphDef] the caller already holds. Glyphs carry no names.
 ##
 ## Colours come from the theme only, so colour-blind and high-contrast themes apply: the items
-## `star_color`, `line_color` and `name_color` of theme type `GlyphIcon`, each falling back to
+## `star_color` and `line_color` of theme type `GlyphIcon`, each falling back to
 ## the Label's `font_color` when the theme does not define it. Stars stay visible at 24 x 24 px.
 ## Bible: art-and-audio.md (Glyphs are clean vector icons),
 ## gate-and-address-spec.md#glyphs-and-the-hidden-address-math
 
 ## Theme type of this widget's colour items.
 const THEME_TYPE: StringName = &"GlyphIcon"
-## Smallest size the control asks for, in pixels, before the name line is added.
+## Smallest size the control asks for, in pixels.
 const MIN_SIZE: Vector2 = Vector2(24, 24)
 ## Format of a glyph id built from its index.
 const GLYPH_ID_FORMAT: String = "glyph_%02d"
@@ -29,20 +28,12 @@ const MIN_LINE_WIDTH: float = 1.0
 const FALLBACK_LINE_ALPHA: float = 0.7
 ## Halo passes: stroke width multiple and opacity (times [member glow]), widest first.
 const GLOW_PASSES: Array[Vector2] = [Vector2(4.5, 0.08), Vector2(3.0, 0.14), Vector2(1.9, 0.25)]
-## Space kept between the stars and the name line, in pixels.
-const NAME_GAP: float = 2.0
 
 ## Index of the glyph to draw, 0..35; -1 (or any index without a glyph) draws nothing.
 @export var glyph_index: int = -1:
 	set(value):
 		glyph_index = value
 		_apply_glyph(_lookup(value))
-## True to draw the translated name under the stars.
-@export var show_name: bool = false:
-	set(value):
-		show_name = value
-		update_minimum_size()
-		queue_redraw()
 ## Strength of the halo under the strokes, 0 (none) to 1 (a lit glyph).
 @export_range(0.0, 1.0) var glow: float = 0.0:
 	set(value):
@@ -53,7 +44,7 @@ var _glyph: GlyphDef
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2(MIN_SIZE.x, MIN_SIZE.y + _name_height())
+	return MIN_SIZE
 
 
 func _init() -> void:
@@ -72,8 +63,7 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	if _glyph == null:
 		return
-	var reserved: float = _name_height()
-	var area: Rect2 = art_rect(size, reserved)
+	var area: Rect2 = art_rect(size, 0.0)
 	if area.size.x <= 0.0:
 		return
 	var stars: PackedVector2Array = star_positions(_glyph.points, area)
@@ -84,8 +74,6 @@ func _draw() -> void:
 		var halo: Color = Color(line_color, line_color.a * glow_pass.y * glow)
 		_draw_strokes(stars, width * glow_pass.x, halo, Color(star_color, halo.a))
 	_draw_strokes(stars, width, line_color, star_color)
-	if show_name:
-		_draw_name()
 
 
 ## Draws the lines of [param stars] [param width] wide in [param ink], as smooth runs with
@@ -136,7 +124,7 @@ func get_glyph() -> GlyphDef:
 
 
 ## Returns the square the stars are drawn in: the largest square that fits in [param
-## control_size] under [param reserved_height] of space kept for the name, centred
+## control_size] under [param reserved_height] of space kept free below it, centred
 ## horizontally and inset so a star on the unit square's edge still fits inside the control.
 ## Its size is zero when there is no room.
 static func art_rect(control_size: Vector2, reserved_height: float) -> Rect2:
@@ -185,29 +173,3 @@ func _theme_color(item: StringName, fallback_alpha: float = 1.0) -> Color:
 		return get_theme_color(item, THEME_TYPE)
 	var color: Color = get_theme_color(&"font_color", &"Label")
 	return Color(color, color.a * fallback_alpha)
-
-
-func _name_height() -> float:
-	if not show_name:
-		return 0.0
-	var font: Font = get_theme_font(&"font", &"Label")
-	var font_size: int = get_theme_font_size(&"font_size", &"Label")
-	return font.get_height(font_size) + NAME_GAP
-
-
-func _draw_name() -> void:
-	if _glyph.name_key.is_empty():
-		return
-	var font: Font = get_theme_font(&"font", &"Label")
-	var font_size: int = get_theme_font_size(&"font_size", &"Label")
-	var baseline: float = size.y - font.get_descent(font_size)
-	var color: Color = _theme_color(&"name_color")
-	draw_string(
-		font,
-		Vector2(0.0, baseline),
-		tr(_glyph.name_key),
-		HORIZONTAL_ALIGNMENT_CENTER,
-		size.x,
-		font_size,
-		color
-	)

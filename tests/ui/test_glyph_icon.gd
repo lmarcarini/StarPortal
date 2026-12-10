@@ -1,4 +1,4 @@
-## Tests for GlyphIcon: it draws headless at 24 px, 96 px and with the name, reads glyphs from
+## Tests for GlyphIcon: it draws headless at 24 px and 96 px with a glow, reads glyphs from
 ## the Registry by index, and uses theme colours only.
 ## Bible: art-and-audio.md (Glyphs are clean vector icons),
 ## gate-and-address-spec.md#glyphs-and-the-hidden-address-math
@@ -47,14 +47,14 @@ func test_setup_takes_a_definition() -> void:
 	assert_int(icon.glyph_index).is_equal(-1)
 
 
-## Every glyph draws without errors at 24 px, at 96 px, and with its name.
-func test_every_glyph_draws_at_both_sizes_and_with_name() -> void:
+## Every glyph draws without errors at 24 px, at 96 px, and glowing.
+func test_every_glyph_draws_at_both_sizes_and_glowing() -> void:
 	var small: GlyphIcon = _make_icon(Vector2(24, 24))
 	var large: GlyphIcon = _make_icon(Vector2(96, 96))
-	var named: GlyphIcon = _make_icon(Vector2(120, 140))
-	named.show_name = true
+	var glowing: GlyphIcon = _make_icon(Vector2(120, 120))
+	glowing.glow = 1.0
 	for index: int in 36:
-		for icon: GlyphIcon in [small, large, named]:
+		for icon: GlyphIcon in [small, large, glowing]:
 			icon.glyph_index = index
 		await await_idle_frame()
 		assert_that(small.get_glyph()).is_not_null()
@@ -64,19 +64,16 @@ func test_every_glyph_draws_at_both_sizes_and_with_name() -> void:
 	assert_that(large.get_glyph()).is_not_null()
 
 
-## The name line adds to the minimum height, and the control asks for at least 24 x 24.
-func test_show_name_grows_the_minimum_size() -> void:
+## The control asks for at least 24 x 24.
+func test_minimum_size() -> void:
 	var icon: GlyphIcon = _make_icon(Vector2(96, 96))
 	var plain: Vector2 = icon.get_combined_minimum_size()
 	assert_float(plain.x).is_greater_equal(24.0)
 	assert_float(plain.y).is_greater_equal(24.0)
-	icon.show_name = true
-	assert_float(icon.get_combined_minimum_size().y).is_greater(plain.y)
-	assert_float(icon.get_combined_minimum_size().x).is_equal(plain.x)
 
 
 ## At 24 px and at 96 px every star of every glyph lies inside the control, a star stays at
-## least 2 px in radius, and the name line leaves the stars above it.
+## least 2 px in radius, and space kept free below leaves the stars above it.
 func test_stars_fit_and_stay_visible() -> void:
 	for control_side: float in [24.0, 96.0]:
 		var bounds: Rect2 = Rect2(Vector2.ZERO, Vector2(control_side, control_side))

@@ -10,9 +10,8 @@ const MAX_STARS: int = 64
 
 
 ## Returns the problems of [param glyphs]: not exactly 36, an index outside 0..35 or used twice,
-## a translation key missing from [param keys] (keys of glyphs.csv), a malformed constellation,
-## or two glyphs with the same constellation.
-static func check(glyphs: Array[GlyphDef], keys: Dictionary[String, bool]) -> Array[String]:
+## a malformed shape, or two glyphs with the same shape.
+static func check(glyphs: Array[GlyphDef]) -> Array[String]:
 	var errors: Array[String] = []
 	if glyphs.size() != GateAddress.GLYPH_COUNT:
 		errors.append("glyphs: found %d, expected %d" % [glyphs.size(), GateAddress.GLYPH_COUNT])
@@ -20,7 +19,6 @@ static func check(glyphs: Array[GlyphDef], keys: Dictionary[String, bool]) -> Ar
 	var shapes: Dictionary[String, StringName] = {}
 	for glyph: GlyphDef in glyphs:
 		errors.append_array(_check_index(glyph, seen))
-		errors.append_array(_check_keys(glyph, keys))
 		errors.append_array(check_constellation(glyph))
 		var shape: String = _shape_of(glyph)
 		if shapes.has(shape):
@@ -68,14 +66,6 @@ static func _check_index(glyph: GlyphDef, seen: Dictionary[int, StringName]) -> 
 		return ["glyph %s repeats index %d of %s" % [glyph.id, glyph.index, seen[glyph.index]]]
 	seen[glyph.index] = glyph.id
 	return []
-
-
-static func _check_keys(glyph: GlyphDef, keys: Dictionary[String, bool]) -> Array[String]:
-	var errors: Array[String] = []
-	for key: StringName in [glyph.name_key, glyph.picture_key]:
-		if not keys.has(String(key)):
-			errors.append("glyph %s: key '%s' is not in %s" % [glyph.id, key, "glyphs.csv"])
-	return errors
 
 
 ## The stars of [param glyph] as one sortable text, so equal constellations compare equal.

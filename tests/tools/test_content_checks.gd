@@ -6,12 +6,10 @@ const Fixture := preload("res://tests/gate/galaxy_fixture.gd")
 const RegistryScript := preload("res://src/content/registry.gd")
 
 
-func _glyph(index: int, name_key: StringName = &"K") -> GlyphDef:
+func _glyph(index: int) -> GlyphDef:
 	var glyph := GlyphDef.new()
 	glyph.id = StringName("glyph_%02d" % index)
 	glyph.index = index
-	glyph.name_key = name_key
-	glyph.picture_key = name_key
 	glyph.points = PackedVector2Array(
 		[Vector2(0.1, 0.1), Vector2(0.2 + index * 0.02, 0.5), Vector2(0.9, 0.7)]
 	)
@@ -24,10 +22,6 @@ func _glyphs() -> Array[GlyphDef]:
 	for index: int in 36:
 		glyphs.append(_glyph(index))
 	return glyphs
-
-
-func _keys() -> Dictionary[String, bool]:
-	return {"K": true}
 
 
 func _field(positions: Array[Vector3i]) -> AnchorFieldDef:
@@ -55,13 +49,13 @@ func _world(id: StringName, position: Vector3i, origin: int, is_home: bool) -> W
 
 
 func test_valid_glyphs_have_no_problem() -> void:
-	assert_array(ContentCheckGlyphs.check(_glyphs(), _keys())).is_empty()
+	assert_array(ContentCheckGlyphs.check(_glyphs())).is_empty()
 
 
 func test_duplicate_glyph_index_is_reported() -> void:
 	var glyphs: Array[GlyphDef] = _glyphs()
 	glyphs[5].index = 4
-	var errors: Array[String] = ContentCheckGlyphs.check(glyphs, _keys())
+	var errors: Array[String] = ContentCheckGlyphs.check(glyphs)
 	assert_array(errors).contains(["glyph glyph_05 repeats index 4 of glyph_04"])
 	assert_array(errors).contains(["glyphs: no glyph has index 5"])
 
@@ -69,20 +63,10 @@ func test_duplicate_glyph_index_is_reported() -> void:
 func test_wrong_glyph_count_and_index_range_are_reported() -> void:
 	var glyphs: Array[GlyphDef] = _glyphs()
 	glyphs.pop_back()
-	assert_array(ContentCheckGlyphs.check(glyphs, _keys())).contains(
-		["glyphs: found 35, expected 36"]
-	)
+	assert_array(ContentCheckGlyphs.check(glyphs)).contains(["glyphs: found 35, expected 36"])
 	glyphs[0].index = 36
-	assert_array(ContentCheckGlyphs.check(glyphs, _keys())).contains(
+	assert_array(ContentCheckGlyphs.check(glyphs)).contains(
 		["glyph glyph_00 has index 36, expected 0..35"]
-	)
-
-
-func test_missing_translation_key_is_reported() -> void:
-	var glyphs: Array[GlyphDef] = _glyphs()
-	glyphs[3].picture_key = &"GLYPH_NOWHERE_PICTURE"
-	assert_array(ContentCheckGlyphs.check(glyphs, _keys())).contains(
-		["glyph glyph_03: key 'GLYPH_NOWHERE_PICTURE' is not in glyphs.csv"]
 	)
 
 
@@ -91,7 +75,7 @@ func test_bad_and_repeated_constellations_are_reported() -> void:
 	glyphs[1].points = PackedVector2Array([Vector2(0.1, 0.1), Vector2(2.0, 0.5)])
 	glyphs[1].lines = PackedInt32Array([0, 5])
 	glyphs[7].points = glyphs[8].points
-	var errors: Array[String] = ContentCheckGlyphs.check(glyphs, _keys())
+	var errors: Array[String] = ContentCheckGlyphs.check(glyphs)
 	assert_array(errors).contains(["glyph glyph_01 has 2 points, expected 3..64"])
 	assert_array(errors).contains(["glyph glyph_01 has a star outside the unit square: (2.0, 0.5)"])
 	assert_array(errors).contains(["glyph glyph_01 has a bad line 0-5"])

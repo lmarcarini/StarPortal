@@ -24,6 +24,7 @@ const _SECTION_SIZE: int = 18
 const _NOTE_SIZE: int = 13
 const _VALUE_WIDTH: float = 220.0
 const _LABEL_WIDTH: float = 190.0
+const _STRIP_SCENE: PackedScene = preload("res://src/ui/gate_room/address_strip.tscn")
 
 var _simulation: Simulation = null
 var _world_id: StringName = &""
@@ -320,11 +321,7 @@ func _add_row(grid: GridContainer, row: RecordText.Row) -> void:
 	var label := _label(row.label)
 	label.custom_minimum_size.x = _LABEL_WIDTH
 	grid.add_child(label)
-	var value := _label(row.value)
-	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	value.custom_minimum_size.x = _VALUE_WIDTH
-	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_child(value)
+	grid.add_child(_value_of(row))
 	var note := _label(row.note)
 	note.add_theme_font_size_override(&"font_size", _NOTE_SIZE)
 	grid.add_child(note)
@@ -339,6 +336,20 @@ func _add_row(grid: GridContainer, row: RecordText.Row) -> void:
 	grid.add_child(reasons)
 	grid.add_child(_label(""))
 	_rows.append("  | %s | " % row.reasons)
+
+
+## The value cell of [param row]: its address as drawn glyphs, or its text.
+func _value_of(row: RecordText.Row) -> Control:
+	if row.address != null:
+		var strip: AddressStrip = _STRIP_SCENE.instantiate() as AddressStrip
+		strip.icon_size = 24
+		strip.setup(row.address)
+		return strip
+	var value := _label(row.value)
+	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	value.custom_minimum_size.x = _VALUE_WIDTH
+	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return value
 
 
 func _label(text: String) -> Label:
