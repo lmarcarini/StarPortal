@@ -84,22 +84,26 @@ func _notification(what: int) -> void:
 		set_focused(true)
 
 
-## Plays one take of [param id] now (random take and pitch jitter, times [param pitch]).
-## Does nothing for an id that is unknown, a loop, inside its cooldown, or without a file
-## (those warn once).
-func play(id: StringName, pitch: float = 1.0) -> void:
+## Plays one take of [param id] now (random take and pitch jitter). Does nothing for an id
+## that is unknown, a loop, inside its cooldown, or without a file (those warn once).
+## [param pitch] multiplies the pitch scale; [param take] 0..n-1 (wrapped) picks that take
+## instead of a random one (a voice phrase chosen by its line). Returns the player now
+## playing it, or null when nothing started (the player may be reused by a later sound).
+func play(id: StringName, pitch: float = 1.0, take: int = -1) -> AudioStreamPlayer:
 	_log(debug_log, id)
 	var entry: SoundEntry = bank.get_entry(id)
 	if entry == null or entry.loop:
 		_warn_once(id, "Audio: no one-shot sound %s in the bank" % id)
-		return
+		return null
 	if not _pool.cooldown_ok(id, entry):
-		return
-	var stream: AudioStream = _pick_stream(id, entry)
+		return null
+	var stream: AudioStream = _pick_stream(id, entry, take)
 	if stream == null:
-		return
-	if _pool.play(id, entry, stream, _jitter(entry) * pitch) != null:
+		return null
+	var player: AudioStreamPlayer = _pool.play(id, entry, stream, _jitter(entry) * pitch)
+	if player != null:
 		_log(debug_played, id)
+	return player
 
 
 ## Starts loop [param id] under [param key], fading in. The same id again under the same key
@@ -250,12 +254,14 @@ func _mute_unfocused() -> bool:
 
 ## A random take of [param id] (not the same as last time when there are several), loaded
 ## once; null, with one warning, when no take file exists.
-func _pick_stream(id: StringName, entry: SoundEntry) -> AudioStream:
+func _pick_stream(id: StringName, entry: SoundEntry, take: int = -1) -> AudioStream:
 	if not _streams.has(id):
 		_streams[id] = _load_takes(id, entry)
 	var streams: Array = _streams[id]
 	if streams.is_empty():
 		return null
+	if take >= 0:
+		return streams[take % streams.size()]
 	var index: int = _rng.randi_range(0, streams.size() - 1)
 	if streams.size() > 1 and index == _last_take.get(id, -1):
 		index = (index + 1) % streams.size()
