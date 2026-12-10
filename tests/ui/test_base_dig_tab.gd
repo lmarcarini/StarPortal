@@ -47,16 +47,24 @@ func test_research_then_dig_shows_a_selectable_level_tab() -> void:
 	assert_bool(dig.disabled).is_true()
 	assert_str(dig.get_reason()).is_equal("Unlock: Excavation survey")
 	assert_bool(tabs.next_tab.disabled).is_true()
+	# Owner playtest 2026-12-10: no DIG and no undug level keys before the research.
+	assert_bool(tabs.next_tab.visible).is_false()
+	assert_bool(tabs.get_key(1).visible).is_true()
+	for number: int in [2, 3, 4]:
+		assert_bool(tabs.get_key(number).visible).is_false()
 	await _key(KEY_F3)
 	await _finish_survey()
 	await _key(KEY_F2)
 	assert_bool(dig.disabled).is_false()
 	assert_bool(tabs.next_tab.disabled).is_false()
+	assert_bool(tabs.next_tab.visible).is_true()
+	assert_bool(tabs.get_key(2).visible).is_false()
 	assert_bool(tabs.has_next()).is_true()
 	tabs.next_tab.pressed.emit()
 	await _runner.await_input_processed()
 	assert_int(tabs.level_count()).is_equal(2)
 	assert_str(tabs.get_key(2).label).is_equal("L2 0%")
+	assert_bool(tabs.get_key(2).visible).is_true()
 	assert_bool(tabs.has_next()).is_false()
 	var state: GameState = SimClock.simulation.state
 	while state.base.digging_level() != 0:
@@ -165,6 +173,7 @@ func test_level_tabs_refresh_with_a_shorter_level_list() -> void:
 	tabs.mark(1)
 	assert_bool(tabs.get_key(1).style == RefPaint.KeyStyle.AMBER).is_true()
 	assert_bool(tabs.get_key(2).disabled).is_true()
+	assert_bool(tabs.get_key(2).visible).is_false()
 	tabs.free()
 
 

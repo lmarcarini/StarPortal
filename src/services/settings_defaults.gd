@@ -39,7 +39,8 @@ const VALUES: Dictionary = {
 	},
 	&"gameplay":
 	{
-		&"language": "en",
+		# The game's language (LocaleSetting.LOCALES): "" follows the system, "en", "pt_BR".
+		&"language": "",
 		# On a lock, switch to the Gate Room and operate the gate (docs/content/event-time.md 3).
 		&"switch_to_gate_on_lock": true,
 		# Failure states (M4c-14): off for free play and testing; nothing can end the game.

@@ -1,9 +1,10 @@
 class_name LevelTabs
 extends Control
 ## The Base's level keys (interface-reference.md section 8, base_levels and base_dig): L1 to L4
-## as 56 x 52 keys 8 px apart (the shown level amber, dug levels steel, undug ones off; a
-## level being dug reads "L4 45%"), and the DIG key right under them, 56 x 88 with a down
-## arrow, the next level and its cost on a dim line below. Pressing DIG asks for the dig
+## as 56 x 52 keys 8 px apart (the shown level amber, dug levels steel; a level being dug
+## reads "L4 45%"; a level not yet dug has no key), and the DIG key right under the last key,
+## 56 x 88 with a down arrow, the next level and its cost on a dim line below. DIG stays
+## hidden until research allows a dig (owner playtest 2026-12-10). Pressing DIG asks for the dig
 ## ([signal dig_chosen]; the view submits the same command as the Build palette's Dig).
 ## Bible: docs/content/interface-reference.md section 8
 
@@ -14,13 +15,13 @@ signal dig_chosen
 
 ## Levels shown as keys, dug or not.
 const SHOWN: int = 4
-## Key size and pitch, in pixels; where DIG starts (below the level keys).
+## Key size and pitch, in pixels; the lowest DIG may start (below all four level keys).
 const KEY: Vector2 = Vector2(56, 52)
 const PITCH: float = 60.0
 const DIG_TOP: float = 252.0
 const DIG_SIZE: Vector2 = Vector2(56, 88)
 
-## The DIG key; disabled while no dig is allowed.
+## The DIG key; hidden until research allows a dig, disabled while no dig is allowed.
 var next_tab: RefKey = RefKey.new()
 
 var _keys: Array[RefKey] = []
@@ -49,6 +50,7 @@ func _init() -> void:
 	next_tab.label_size = 16
 	next_tab.position = Vector2(4, DIG_TOP)
 	next_tab.size = DIG_SIZE
+	next_tab.visible = false
 	next_tab.pressed.connect(dig_chosen.emit)
 	add_child(next_tab)
 
@@ -75,6 +77,13 @@ func show_next(number: int, allowed: bool, reason: String, cost: String = "") ->
 	queue_redraw()
 
 
+## Shows the DIG key when [param unlocked] (research allows a dig, or one is running), else
+## hides it with its cost line.
+func show_dig_key(unlocked: bool) -> void:
+	next_tab.visible = unlocked
+	queue_redraw()
+
+
 ## Marks level [param number] as the shown one.
 func mark(number: int) -> void:
 	_shown = number
@@ -86,18 +95,20 @@ func show_dig(progress: SiteProgress) -> void:
 	_dig = progress
 
 
-## Rewrites the keys: labels, the shown level, dug and undug.
+## Rewrites the keys: labels, the shown level, dug and being dug. A level that does not
+## exist yet has no key; DIG moves up under the last one.
 func refresh() -> void:
 	for index: int in SHOWN:
 		var key: RefKey = _keys[index]
 		var exists: bool = index < _levels.size()
-		key.label = (
-			label_for(_levels[index], index + 1, _dig)
-			if exists
-			else TranslationServer.translate(&"BASE_LEVEL_SHORT").format({"n": index + 1})
-		)
-		key.disabled = not exists or not _levels[index].is_dug()
+		key.visible = exists
+		key.disabled = not exists
+		if not exists:
+			continue
+		key.label = label_for(_levels[index], index + 1, _dig)
+		key.disabled = not _levels[index].is_dug()
 		key.style = RefPaint.KeyStyle.AMBER if index + 1 == _shown else RefPaint.KeyStyle.STEEL
+	next_tab.position.y = minf(DIG_TOP, mini(_levels.size(), SHOWN) * PITCH)
 	queue_redraw()
 
 
@@ -127,12 +138,12 @@ func _on_pressed(number: int) -> void:
 
 
 func _draw() -> void:
-	if _next <= 0:
+	if _next <= 0 or not next_tab.visible:
 		return
 	var line: String = (
 		"%s · %s" % [TranslationServer.translate(&"BASE_LEVEL_SHORT").format({"n": _next}), _cost]
 	)
-	var at: Vector2 = Vector2(32, DIG_TOP + DIG_SIZE.y + 14)
+	var at: Vector2 = Vector2(32, next_tab.position.y + DIG_SIZE.y + 14)
 	RefText.make(RefText.MONO, 15, RefPaint.DIM).draw(self, at, line, "mm")
 
 

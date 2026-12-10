@@ -13,6 +13,9 @@ const STAFF: StringName = &"staff"
 const LINES: Array[StringName] = [PLANT, BANK, STAFF]
 ## The conversation whose end hands the checklist over.
 const BRIEFING: StringName = &"conv_committee_briefing"
+## The liaison's second call, rung once the checklist is complete, and the flag it sets.
+const EXCAVATION: StringName = &"conv_committee_excavation"
+const EXCAVATION_FLAG: StringName = &"excavation_call_made"
 ## The Control Room's def id.
 const CONTROL_DEF: StringName = &"room_control"
 

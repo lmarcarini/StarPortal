@@ -109,3 +109,52 @@ func test_main_menu_and_quit_ask_first_and_quick_save_works() -> void:
 	menu.close()
 	_shell.quick_save()
 	assert_bool(FileAccess.file_exists(SaveService.slot_path(ShellScript.QUICK_SLOT))).is_true()
+
+
+## Owner playtest 2026-12-10: the settings live on Gameplay, Graphics and Sound pages; Back
+## and Esc return to the main keys.
+func test_settings_pages_open_and_back_out() -> void:
+	var menu: PauseMenu = _shell.pause_menu
+	menu.open()
+	assert_bool(menu.graphics.is_visible_in_tree()).is_false()
+	assert_bool(menu.failure_toggle.is_visible_in_tree()).is_false()
+	menu.graphics_button.pressed.emit()
+	assert_str(String(menu.shown_page())).is_equal("graphics")
+	assert_bool(menu.graphics.is_visible_in_tree()).is_true()
+	assert_bool(menu.resume_button.is_visible_in_tree()).is_false()
+	menu.back()
+	assert_str(String(menu.shown_page())).is_equal("")
+	assert_bool(menu.resume_button.is_visible_in_tree()).is_true()
+	assert_bool(menu.is_open()).is_true()
+	menu.gameplay_button.pressed.emit()
+	assert_bool(menu.failure_toggle.is_visible_in_tree()).is_true()
+	assert_bool(menu.language.is_visible_in_tree()).is_true()
+	menu.sound_button.pressed.emit()
+	assert_bool(menu.audio.is_visible_in_tree()).is_true()
+	assert_bool(menu.failure_toggle.is_visible_in_tree()).is_false()
+	menu.back()
+	menu.back()
+	assert_bool(menu.is_open()).is_false()
+
+
+## The language keys switch the game's text and save the choice; System follows the OS.
+func test_language_keys_switch_the_locale() -> void:
+	var before: String = str(Settings.get_value(&"gameplay", &"language"))
+	var locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale(OS.get_locale())
+	var system: String = TranslationServer.get_locale()
+	var menu: PauseMenu = _shell.pause_menu
+	menu.open()
+	menu.gameplay_button.pressed.emit()
+	menu.language.choose("pt_BR")
+	assert_str(TranslationServer.get_locale()).is_equal("pt_BR")
+	assert_str(tr(&"PAUSE_BACK")).is_equal("Voltar")
+	assert_str(menu.resume_button.label).is_equal("CONTINUAR")
+	assert_str(str(Settings.get_value(&"gameplay", &"language"))).is_equal("pt_BR")
+	menu.language.choose("en")
+	assert_str(tr(&"PAUSE_BACK")).is_equal("Back")
+	assert_str(menu.resume_button.label).is_equal("RESUME")
+	menu.language.choose("")
+	assert_str(TranslationServer.get_locale()).is_equal(system)
+	Settings.set_value(&"gameplay", &"language", before)
+	TranslationServer.set_locale(locale)

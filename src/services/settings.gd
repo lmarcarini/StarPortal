@@ -21,6 +21,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	reload()
+	LocaleSetting.apply(str(get_value(&"gameplay", &"language")))
+	setting_changed.connect(_on_setting_changed)
 
 
 ## Returns the current value of [param section]/[param key].
@@ -159,6 +161,12 @@ func _save() -> Error:
 	if error != OK:
 		push_warning("Settings: could not write %s (%s)." % [file_path, error_string(error)])
 	return error
+
+
+## A new language setting switches the game's locale at once.
+func _on_setting_changed(section: StringName, key: StringName, value: Variant) -> void:
+	if section == &"gameplay" and key == &"language":
+		LocaleSetting.apply(str(value))
 
 
 ## True if [param section]/[param key] has a default.

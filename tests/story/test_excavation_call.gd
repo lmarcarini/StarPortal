@@ -84,6 +84,27 @@ func test_the_flag_survives_a_save_and_keeps_it_from_firing_again() -> void:
 	assert_bool(StoryRules.check_all(loaded, _excavation_conditions())).is_false()
 
 
+## Owner playtest 2026-12-10: the call rang only in a day round past the 4-day cooldown the
+## first call (tick 0) started, so it never came. It now rings on the next tick.
+func test_the_call_rings_on_the_tick_the_checklist_completes() -> void:
+	_hear(OpeningChecklist.BRIEFING)
+	_state.factions.pending.clear()
+	_state.clock.tick = TimeMath.TICKS_PER_DAY / 2
+	var system := FactionSystem.new()
+	system.tick(_state)
+	assert_bool(ContactRules.has_pending(_state, &"faction_committee")).is_false()
+	_do_all()
+	system.tick(_state)
+	assert_int(_state.factions.pending.size()).is_equal(1)
+	assert_str(String(_state.factions.pending[0].conversation)).is_equal(String(EXCAVATION))
+	system.tick(_state)
+	assert_int(_state.factions.pending.size()).is_equal(1)
+	_state.factions.pending.clear()
+	_hear(EXCAVATION)
+	system.tick(_state)
+	assert_array(_state.factions.pending).is_empty()
+
+
 func test_the_photo_shows_sills_seven_glyphs() -> void:
 	var def: DocumentDef = Registry.get_def(PHOTO) as DocumentDef
 	assert_bool(def.image != null).is_true()

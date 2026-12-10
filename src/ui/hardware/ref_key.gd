@@ -90,3 +90,8 @@ func _draw() -> void:
 		RefPaint.lamp_on(self, Vector2(size.x - 20, 18), 6.0, RefPaint.RED)
 	if has_focus():
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()

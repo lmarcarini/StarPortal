@@ -327,6 +327,7 @@ func _refresh_build() -> void:
 	if state.balance != null:
 		cost = BaseTableSetup.short_money(DigLevelCommand.cost_k(state, next))
 	_levels.show_next(DigButton.next_level(state), not dig.disabled, dig.get_reason(), cost)
+	_levels.show_dig_key(DigButton.is_unlocked(state))
 	_tabs.show_sub_tab()
 
 

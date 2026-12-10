@@ -1,6 +1,8 @@
 class_name PauseMenu
 extends Control
-## The pause menu over the game: Resume, Save, Load, Main menu, Quit to desktop. Opening it
+## The pause menu over the game: Resume, Save, Load, the Gameplay, Graphics and Sound pages,
+## Main menu, Quit to desktop. Each page holds its settings and a Back key (Esc or (B) backs
+## out of it too); Gameplay has the failure states, the team report and the language. Opening it
 ## holds the clock (a hold never undoes the player's own pause, so a paused game stays paused)
 ## and Resume releases it at the speed it had. Save and Load use the slot list; Load asks to
 ## confirm when the game has time since its last save; Main menu and Quit ask to confirm.
@@ -26,7 +28,11 @@ var save_button := RefKey.new()
 var load_button := RefKey.new()
 var menu_button := RefKey.new()
 var quit_button := RefKey.new()
-## The Failure states setting (M4c-15), until a settings screen exists.
+## The keys that open the settings pages.
+var gameplay_button := RefKey.new()
+var graphics_button := RefKey.new()
+var sound_button := RefKey.new()
+## The Failure states setting (M4c-15), on the Gameplay page.
 var failure_toggle := LampSwitch.new()
 ## Opens the team report by itself when a team comes home (gameplay/auto_open_team_report).
 var report_toggle := LampSwitch.new()
@@ -38,12 +44,16 @@ var slots := SlotList.new()
 ## The tick of the last save or load; the game has unsaved time when the clock is past it.
 var saved_tick: int = -1
 
-## The GRAPHICS section.
+## The GRAPHICS page's settings.
 var graphics := GraphicsPanel.new()
-## The AUDIO section, beside GRAPHICS.
+## The Sound page's settings.
 var audio := AudioPanel.new()
+## The language row, on the Gameplay page.
+var language := LanguagePanel.new()
 
 var _keys := VBoxContainer.new()
+var _labels: Dictionary[RefKey, StringName] = {}
+var _pages: Dictionary[StringName, VBoxContainer] = {}
 var _confirm := HBoxContainer.new()
 var _pending: Callable = Callable()
 
@@ -78,6 +88,9 @@ func _build_keys(column: VBoxContainer) -> void:
 		resume_button: &"PAUSE_RESUME",
 		save_button: &"PAUSE_SAVE",
 		load_button: &"PAUSE_LOAD",
+		gameplay_button: &"PAUSE_GAMEPLAY_KEY",
+		graphics_button: &"PAUSE_GRAPHICS",
+		sound_button: &"PAUSE_SOUND",
 		menu_button: &"MENU_RETURN",
 		quit_button: &"PAUSE_QUIT",
 	}
@@ -86,34 +99,62 @@ func _build_keys(column: VBoxContainer) -> void:
 		_keys.add_child(button)
 	resume_button.style = RefPaint.KeyStyle.AMBER
 	resume_button.set_meta(&"ui_sound", &"back")
-	_keys.add_child(PauseMenuParts.heading(&"PAUSE_GAMEPLAY"))
-	_switch(failure_toggle, &"PAUSE_FAILURE_STATES", &"failure_states")
-	failure_toggle.toggled.connect(_on_failure_toggled)
-	_switch(report_toggle, &"PAUSE_AUTO_TEAM_REPORT", &"auto_open_team_report")
-	report_toggle.toggled.connect(
-		func(on: bool) -> void: Settings.set_value(&"gameplay", &"auto_open_team_report", on)
-	)
-	var sections := HBoxContainer.new()
-	sections.add_theme_constant_override(&"separation", 40)
-	sections.add_child(graphics)
-	sections.add_child(audio)
-	_keys.add_child(sections)
-	_link_focus()
 	column.add_child(_keys)
+	_build_pages(column)
 	_build_confirm(column)
 	resume_button.pressed.connect(close)
 	save_button.pressed.connect(_show_slots.bind(SlotList.Mode.SAVE))
 	load_button.pressed.connect(_ask_load)
+	gameplay_button.pressed.connect(show_page.bind(&"gameplay"))
+	graphics_button.pressed.connect(show_page.bind(&"graphics"))
+	sound_button.pressed.connect(show_page.bind(&"sound"))
 	menu_button.pressed.connect(_ask.bind(&"PAUSE_CONFIRM_MENU", menu_requested.emit))
 	quit_button.pressed.connect(_ask.bind(&"PAUSE_CONFIRM_QUIT", _quit))
 
 
-## Tab order through the keys, GRAPHICS, then AUDIO; arrows follow the layout (the faders keep
-## left and right for themselves).
-func _link_focus() -> void:
-	var order: Array[Control] = []
-	order.append_array(graphics.get_buttons())
-	order.append_array(audio.get_controls())
+## The settings pages: Gameplay (switches and language), Graphics, Sound; each ends in Back.
+func _build_pages(column: VBoxContainer) -> void:
+	var gameplay: VBoxContainer = _page(column, &"gameplay")
+	gameplay.add_child(PauseMenuParts.heading(&"PAUSE_GAMEPLAY"))
+	_switch(gameplay, failure_toggle, &"PAUSE_FAILURE_STATES", &"failure_states")
+	failure_toggle.toggled.connect(_on_failure_toggled)
+	_switch(gameplay, report_toggle, &"PAUSE_AUTO_TEAM_REPORT", &"auto_open_team_report")
+	report_toggle.toggled.connect(
+		func(on: bool) -> void: Settings.set_value(&"gameplay", &"auto_open_team_report", on)
+	)
+	gameplay.add_child(language)
+	_page(column, &"graphics").add_child(graphics)
+	_page(column, &"sound").add_child(audio)
+	var controls: Dictionary[StringName, Array] = {
+		&"gameplay": [failure_toggle, report_toggle] + language.get_buttons(),
+		&"graphics": graphics.get_buttons(),
+		&"sound": audio.get_controls(),
+	}
+	for id: StringName in _pages:
+		var back_key := RefKey.new()
+		_style_key(back_key, &"PAUSE_BACK", KEY)
+		back_key.set_meta(&"ui_sound", &"back")
+		back_key.pressed.connect(_show_keys)
+		_pages[id].add_child(back_key)
+		var order: Array[Control] = []
+		order.assign(controls[id])
+		order.append(back_key)
+		_link_focus(order)
+
+
+func _page(column: VBoxContainer, id: StringName) -> VBoxContainer:
+	var page := VBoxContainer.new()
+	page.name = "%sPage" % String(id).capitalize()
+	page.add_theme_constant_override(&"separation", 10)
+	page.visible = false
+	column.add_child(page)
+	_pages[id] = page
+	return page
+
+
+## Tab order through [param order]; arrows follow the layout (the faders keep left and right
+## for themselves).
+func _link_focus(order: Array[Control]) -> void:
 	for index: int in order.size() - 1:
 		order[index].focus_next = order[index].get_path_to(order[index + 1])
 		order[index + 1].focus_previous = order[index + 1].get_path_to(order[index])
@@ -141,13 +182,33 @@ func _style_key(key: RefKey, label: StringName, key_size: Vector2) -> void:
 	key.label = tr(label).to_upper()
 	key.label_size = 20
 	key.custom_minimum_size = key_size
+	_labels[key] = label
 
 
-func _switch(toggle: LampSwitch, label: StringName, setting: StringName) -> void:
+func _switch(
+	page: VBoxContainer, toggle: LampSwitch, label: StringName, setting: StringName
+) -> void:
 	toggle.label = label
 	toggle.custom_minimum_size = Vector2(KEY.x, 48)
 	toggle.set_pressed_no_signal(Settings.get_bool(&"gameplay", setting))
-	_keys.add_child(toggle)
+	page.add_child(toggle)
+
+
+## Shows settings page [param id] (&"gameplay", &"graphics" or &"sound") with its first
+## control focused.
+func show_page(id: StringName) -> void:
+	_hide_all()
+	_pages[id].visible = true
+	var first: Control = _pages[id].find_children("*", "BaseButton", true, false)[0] as Control
+	first.grab_focus.call_deferred()
+
+
+## The settings page shown, or &"" on the main keys, a list or a question.
+func shown_page() -> StringName:
+	for id: StringName in _pages:
+		if _pages[id].visible:
+			return id
+	return &""
 
 
 ## Opens the menu and holds the clock.
@@ -172,9 +233,9 @@ func is_open() -> bool:
 	return visible
 
 
-## Esc or (B) inside the menu: backs out of a list or a question, else resumes.
+## Esc or (B) inside the menu: backs out of a list, a question or a page, else resumes.
 func back() -> void:
-	if slots.visible or _confirm.visible:
+	if slots.visible or _confirm.visible or not shown_page().is_empty():
 		_show_keys()
 	else:
 		close()
@@ -196,17 +257,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _show_keys() -> void:
+	_hide_all()
 	_keys.visible = true
-	slots.visible = false
-	_confirm.visible = false
-	question.visible = false
 	resume_button.grab_focus.call_deferred()
 
 
-func _show_slots(mode: SlotList.Mode) -> void:
+func _hide_all() -> void:
 	_keys.visible = false
+	slots.visible = false
 	_confirm.visible = false
 	question.visible = false
+	for page: VBoxContainer in _pages.values():
+		page.visible = false
+
+
+func _show_slots(mode: SlotList.Mode) -> void:
+	_hide_all()
 	slots.visible = true
 	slots.show_mode(mode)
 	slots.first_focus().grab_focus.call_deferred()
@@ -214,8 +280,7 @@ func _show_slots(mode: SlotList.Mode) -> void:
 
 func _ask(key: StringName, then: Callable) -> void:
 	_pending = then
-	_keys.visible = false
-	slots.visible = false
+	_hide_all()
 	question.text = tr(key)
 	question.visible = true
 	_confirm.visible = true
@@ -258,3 +323,12 @@ func _on_failure_toggled(on: bool) -> void:
 
 func _quit() -> void:
 	get_tree().quit()
+
+
+## A new language rewrites the keys' labels (they are upper-cased once, so they do not
+## follow by themselves).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED:
+		return
+	for key: RefKey in _labels:
+		key.label = tr(_labels[key]).to_upper()
