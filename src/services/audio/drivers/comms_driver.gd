@@ -5,8 +5,8 @@ extends AudioDriver
 ## of each conversation line. Reads the simulation and the EventBus only.
 
 ## Loop keys of the two rings.
-const KEY_PHONE: StringName = &"ring_phone"
-const KEY_LINK: StringName = &"ring_link"
+const LOOP_PHONE: StringName = &"ring_phone"
+const LOOP_LINK: StringName = &"ring_link"
 ## Pitch range of a staff voice (from the person's id).
 const STAFF_PITCH_MIN: float = 0.9
 const STAFF_PITCH_MAX: float = 1.1
@@ -48,16 +48,16 @@ func _on_bind() -> void:
 
 
 func _on_unbind() -> void:
-	service.stop_loop(KEY_PHONE, 0.2)
-	service.stop_loop(KEY_LINK, 0.2)
+	service.stop_loop(LOOP_PHONE, 0.2)
+	service.stop_loop(LOOP_LINK, 0.2)
 	_stop_voice()
 	_conversation = &""
 
 
 func _update(_delta: float) -> void:
 	var talking: bool = state().conversations.active != null
-	_ring(KEY_PHONE, &"call_ring_phone", &"phone", talking)
-	_ring(KEY_LINK, &"call_ring_link", &"incoming", talking)
+	_ring(LOOP_PHONE, &"call_ring_phone", &"phone", talking)
+	_ring(LOOP_LINK, &"call_ring_link", &"incoming", talking)
 
 
 ## Rings loop [param id] under [param key] while a contact on [param channel] is pending and no
