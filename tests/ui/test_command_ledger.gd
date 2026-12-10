@@ -91,11 +91,11 @@ func test_no_staff_hides_salaries_and_switched_off_room_pays_half() -> void:
 func test_trend_uses_starting_balance_then_history() -> void:
 	var state: GameState = _new_game()
 	state.budget.funds_k = 5000
-	assert_int(CommandLedger.trend_k(state, 7)).is_equal(-1000)
+	assert_int(CommandLedger.trend_k(state, 7)).is_equal(1000)
 	for day: int in 10:
 		state.committee.add_funds_record(6000 + day * 100)
 	assert_int(CommandLedger.trend_k(state, 7)).is_equal(5000 - 6200)
-	assert_int(CommandLedger.trend_k(state, 30)).is_equal(-1000)
+	assert_int(CommandLedger.trend_k(state, 30)).is_equal(1000)
 	for day: int in 30:
 		state.committee.add_funds_record(4000 + day)
 	assert_int(CommandLedger.trend_k(state, 30)).is_equal(1000)

@@ -23,7 +23,7 @@ const EXPECTED: Dictionary[String, Variant] = {
 	"dial_duration_ticks": 2,
 	"max_open_ticks": 60,
 	"starting_levels": 1,
-	"starting_budget_k": 6000,
+	"starting_budget_k": 4000,
 	"lift_segment_cost_k": 100,
 	"lift_segment_ticks": 60,
 }

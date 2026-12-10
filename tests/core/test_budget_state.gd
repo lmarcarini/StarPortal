@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 
 func test_new_game_starts_with_the_doc_budget() -> void:
 	var state := ClassicStart.new_game(1, BalanceConfig.new())
-	assert_int(state.budget.funds_k).is_equal(6000)
+	assert_int(state.budget.funds_k).is_equal(4000)
 	assert_int(BalanceConfig.new().daily_allocation_k).is_equal(100)
 
 

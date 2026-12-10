@@ -120,13 +120,14 @@ func _assert_bank_completes(player: M15Player) -> void:
 	assert_float(PowerRules.spare_mw(player.state())).is_equal(0.0)
 
 
-## SILL charges (about 12 hours at 30 MW, less what the lab took), locks, and the Drone
+## SILL charges (about 5 hours at 30 MW with the first world's 40% charge, less what the lab
+## took), locks, and the Drone
 ## brings its documents.
 func _lock_sill_and_fly_drone(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	var started: int = player.state().clock.tick
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(player.state().clock.tick - started).is_between(700, 780)
+	assert_int(player.state().clock.tick - started).is_between(284, 304)
 	var entry: DialLogEntry = player.dial(sill)
 	assert_object(entry).is_not_null()
 	assert_int(entry.outcome).is_equal(DialOutcome.Kind.LOCK)
@@ -211,11 +212,12 @@ func _assert_daily_settlement(player: M15Player) -> void:
 
 ## With the lab switched off and charging back at 25 MW, the charge out-runs the open
 ## wormhole's 20 MWh/h drain, so a lock stays open. With the charge rate lowered below the
-## drain (the lab switched on with the MW freed), the next lock, dialed as soon as SILL's
-## charge is ready, closes for power when the capacitors run empty, before its time runs out.
+## drain (the lab switched on with the MW freed), the next lock, dialed as soon as LINTEL's
+## charge is ready (full price: SILL's first-world discount would leave charge to spare),
+## closes for power when the capacitors run empty, before its time runs out.
 func _assert_empty_capacitors_close(player: M15Player) -> void:
 	var state: GameState = player.state()
-	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
+	var sill: GateAddress = player.address(M15Player.PUZZLES[1]["glyphs"])
 	var lab: RoomState = PowerFixture.first_room(state, LAB_DEF)
 	var bank: StringName = state.power.charge_rates.keys()[0]
 	assert_bool(player.simulation.submit(SwitchRoomCommand.create(lab.id, false)).is_ok).is_true()

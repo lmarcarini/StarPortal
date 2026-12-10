@@ -25,7 +25,7 @@ func test_dig_pays_takes_its_days_and_extends_the_lift() -> void:
 	var game := ConstructionFixture.unlock_all(ConstructionFixture.state())
 	var lift: RoomState = game.base.add_room(&"room_lift", 1, Vector2i(0, 11))
 	assert_bool(ConstructionFixture.run(game, DigLevelCommand.new()).is_ok).is_true()
-	assert_int(game.budget.funds_k).is_equal(6000 - 1500)
+	assert_int(game.budget.funds_k).is_equal(4000 - 1500)
 	assert_int(game.base.level_count).is_equal(2)
 	game.events.drain()
 	var system := ConstructionSystem.new()
@@ -36,7 +36,7 @@ func test_dig_pays_takes_its_days_and_extends_the_lift() -> void:
 	assert_array(ConstructionFixture.event_names(game)).is_equal(
 		[&"room_build_started", &"budget_changed", &"level_dug"]
 	)
-	assert_int(game.budget.funds_k).is_equal(6000 - 1500 - 100)
+	assert_int(game.budget.funds_k).is_equal(4000 - 1500 - 100)
 	var lifts: Array[RoomState] = BaseRules.rooms_on_level(game.base, 2)
 	assert_int(lifts.size()).is_equal(1)
 	assert_that(lifts[0].origin).is_equal(lift.origin)
@@ -86,7 +86,7 @@ func test_cancel_dig_refunds_half() -> void:
 		)
 		. is_true()
 	)
-	assert_int(game.budget.funds_k).is_equal(6000 - 1500 + 750)
+	assert_int(game.budget.funds_k).is_equal(4000 - 1500 + 750)
 	assert_int(game.base.level_count).is_equal(1)
 	var again := CancelBuildCommand.create(CancelBuildCommand.DIG_TARGET).validate(game)
 	assert_str(again.error_code).is_equal("no_dig")

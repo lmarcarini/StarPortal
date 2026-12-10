@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/content/request_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/conditions/opening_complete_condition.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/change_money_effect.gd" id="3"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
@@ -15,6 +16,10 @@ line = &"bank"
 script = ExtResource("2")
 line = &"staff"
 
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("3")
+amount_k = 2000
+
 [resource]
 script = ExtResource("1")
 faction = &"faction_committee"
@@ -22,4 +27,5 @@ title_key = &"REQ_OPENING"
 text_key = &"REQ_OPENING_TEXT"
 objective = Array[Resource]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
 issued = true
+reward = Array[Resource]([SubResource("r4")])
 id = &"request_opening"

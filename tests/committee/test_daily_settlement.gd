@@ -79,7 +79,7 @@ func test_start_pays_335k_over_30_settlements() -> void:
 		charges.append(before + allocation - state.budget.funds_k)
 	assert_int(charges.count(11)).is_equal(25)
 	assert_int(charges.count(12)).is_equal(5)
-	assert_int(state.budget.funds_k).is_equal(6000 + allocations - 335)
+	assert_int(state.budget.funds_k).is_equal(4000 + allocations - 335)
 	assert_int(state.committee.cost_carry).is_equal(0)
 	assert_int(state.committee.funds_history.size()).is_equal(30)
 

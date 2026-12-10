@@ -33,8 +33,8 @@ func test_new_game_has_the_fixed_first_list() -> void:
 				"Dr Kenji Arai",
 				"Sgt Dan Kowalski",
 				"Cpl Sara Lind",
-				"Dr Paulo Viana",
-				"Spc Amira Haddad",
+				"Lt Paulo Viana",
+				"Sgt Amira Haddad",
 				"Nadia Petrova",
 				"Owen Clarke",
 			]

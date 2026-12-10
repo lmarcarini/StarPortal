@@ -126,7 +126,7 @@ func test_starting_power_and_upkeep() -> void:
 	assert_float(PowerRules.supply_mw(state)).is_equal(35.0)
 	assert_float(PowerRules.spare_mw(state)).is_equal(30.0)
 	assert_int(EconomySystem.upkeep_k(state.base, state.room_defs, state.unlocks)).is_equal(190)
-	assert_int(state.budget.funds_k).is_equal(6000)
+	assert_int(state.budget.funds_k).is_equal(4000)
 
 
 ## The power cache built over the starting base agrees with a fresh sum (rooms come from

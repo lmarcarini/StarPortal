@@ -53,6 +53,8 @@ func test_new_game_to_second_bank() -> void:
 	assert_bool(built.is_ok).override_failure_message(str(built.error_code)).is_true()
 	var simulation: Simulation = built.value
 	var player: M15Player = M15Player.new(simulation)
+	# The opening request's reward ($2M since 2026-12-10); this flow never answers the call.
+	player.state().budget.credit(2000)
 	await _build_bank_from_gate_room(player)
 	_build_lab_after_bank(player)
 	_lock_sill(player)
@@ -121,11 +123,12 @@ func _build_lab_after_bank(player: M15Player) -> void:
 	)
 
 
-## SILL's lock energy is ready about 14 hours into the game (35 MW plant); it locks.
+## SILL's lock energy (the first world's 40%) is ready about 9 hours into the game (35 MW
+## plant); it locks.
 func _lock_sill(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(player.state().clock.tick).is_between(834, 854)
+	assert_int(player.state().clock.tick).is_between(530, 550)
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	assert_bool(player.close_wormhole()).is_true()
 

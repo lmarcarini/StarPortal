@@ -145,11 +145,12 @@ func _build_lab_on_a_painted_corridor(player: M15Player) -> void:
 	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(100)
 
 
-## SILL's lock energy is ready about 14 hours in (35 MW plant since 2026-12-09); it locks.
+## SILL's lock energy (the first world's 40%) is ready about 9 hours in (35 MW plant since
+## 2026-12-09); it locks.
 func _lock_sill(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(player.state().clock.tick).is_between(834, 854)
+	assert_int(player.state().clock.tick).is_between(537, 557)
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	assert_bool(player.close_wormhole()).is_true()
 

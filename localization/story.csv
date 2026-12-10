@@ -110,3 +110,8 @@ FACTION_CALLER_UNKNOWN,No number,Sem número
 COND_OPENING_COMPLETE,Requires the opening checklist to be done,Requer que a lista de abertura esteja concluída
 REQ_OPENING,Get the Ring running,Pôr o Anel para funcionar
 REQ_OPENING_TEXT,"The Committee's first order: switch the Power Plant on, build a Capacitor Bank and put someone in the Control Room.","A primeira ordem do Comitê: ligar a Usina, construir um Banco de Capacitores e colocar alguém na Sala de Controle."
+REQ_FIRST_TRIP,Eyes on the first world,Olhos no primeiro mundo
+REQ_FIRST_TRIP_TEXT,"The Committee's second order: dial the address from the excavation photo, send a team through and send a report on what they find.","A segunda ordem do Comitê: discar o endereço da foto da escavação, enviar uma equipe e enviar um relatório do que ela encontrar."
+FIRST_TRIP_DIAL,Dial the address from the photo,Discar o endereço da foto
+FIRST_TRIP_TEAM,Send a team through,Enviar uma equipe
+FIRST_TRIP_REPORT,Send a report on the world,Enviar um relatório do mundo

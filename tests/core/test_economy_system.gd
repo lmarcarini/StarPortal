@@ -33,7 +33,7 @@ func test_day_adds_allocation_and_subtracts_upkeep() -> void:
 	var state := _state()
 	state.clock.tick = TimeMath.TICKS_PER_DAY
 	EconomySystem.new(BalanceConfig.new(), _defs()).on_day(state)
-	assert_int(state.budget.funds_k).is_equal(6000 + 100 - 210 / 30)
+	assert_int(state.budget.funds_k).is_equal(4000 + 100 - 210 / 30)
 	assert_array(state.events.drain()).is_not_empty()
 
 
@@ -66,7 +66,7 @@ func test_simulation_posts_budget_changed_at_day_start() -> void:
 	)
 	state.clock.tick = TimeMath.TICKS_PER_DAY - 1
 	simulation.advance_tick()
-	assert_array(seen).contains([[&"budget_changed", [6093]]])
+	assert_array(seen).contains([[&"budget_changed", [4093]]])
 
 
 func test_lift_shaft_pays_once() -> void:

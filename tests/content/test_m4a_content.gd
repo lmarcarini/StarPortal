@@ -19,7 +19,7 @@ func _new_game() -> GameState:
 
 func test_content_counts() -> void:
 	assert_int(_defs.factions.size()).is_equal(3)
-	assert_int(_defs.requests.size()).is_equal(5)
+	assert_int(_defs.requests.size()).is_equal(6)
 	assert_int(_defs.conversations.size()).is_equal(13)
 	var state: GameState = _new_game()
 	assert_str(String(state.galaxy.get_world(&"world_hearth").controller)).is_equal(

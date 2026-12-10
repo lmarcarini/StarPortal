@@ -120,3 +120,11 @@ func test_the_shutter_lever_shows_only_when_installed() -> void:
 	assert_bool(ShutterRules.is_installed(_simulation.state)).is_false()
 	assert_bool(_console().get_lever().visible).is_false()
 	assert_object(_console().get_charge().find_child("BuildBank", true, false)).is_null()
+
+
+func test_composing_shows_new_address_with_the_dialed_glyphs() -> void:
+	var address: GateAddress = Fixture.address_for(_simulation.state, DialOutcome.Kind.LOCK)
+	_console().select_composing(address)
+	var monitor: DestinationMonitor = _console().get_monitor()
+	assert_str(monitor.get_name_text()).is_equal("STATION_NEW_ADDRESS")
+	assert_array(monitor.shown_seals(null)).is_equal(address.seals())

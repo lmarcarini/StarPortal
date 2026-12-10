@@ -2,7 +2,8 @@ class_name DestinationMonitor
 extends Control
 ## The destination CRT (interface-reference.md section 5, dest_crt): on a steel plate, a green
 ## screen with the selected destination's picture in green, its name (38), up to four status
-## icons and its seven address glyphs; NEW ADDRESS while composing; blank when nothing is
+## icons and its seven address glyphs; NEW ADDRESS while composing, with the glyphs of the
+## address being dialed under it (owner playtest 2026-12-10); blank when nothing is
 ## selected. Scanlines and a thick rounded bezel.
 ## Bible: docs/content/interface-reference.md section 5
 
@@ -16,6 +17,10 @@ const SCREEN: Rect2 = Rect2(12, 12, 376, 144)
 ## Glyph box side and pitch, in pixels.
 const GLYPH: float = 24.0
 const GLYPH_PITCH: float = 27.0
+## Left edge of the glyph row: right of the picture for a destination, under the title while
+## composing.
+const GLYPH_LEFT: float = 178.0
+const COMPOSING_LEFT: float = 18.0
 ## Title size, and the smallest it shrinks to so a long name fits.
 const TITLE_PX: int = 38
 const MIN_TITLE_PX: int = 18
@@ -25,6 +30,7 @@ var _title: String = ""
 var _icons: Array[StringName] = []
 var _picture: WorldThumb = WorldThumb.new()
 var _glyphs: Array[GlyphIcon] = []
+var _composing: GateAddress = null
 
 
 func _ready() -> void:
@@ -37,7 +43,6 @@ func _ready() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.add_theme_color_override(&"line_color", RefPaint.GREEN)
 		icon.add_theme_color_override(&"star_color", RefPaint.GREEN)
-		icon.position = SCREEN.position + Vector2(178 + k * GLYPH_PITCH, SCREEN.size.y - 36)
 		icon.size = Vector2(GLYPH, GLYPH)
 		add_child(icon)
 		_glyphs.append(icon)
@@ -50,9 +55,11 @@ func show_destination(destination: GateDestination) -> void:
 	_render(destination)
 
 
-## Shows NEW ADDRESS (an address being composed).
-func show_composing() -> void:
+## Shows NEW ADDRESS (an address being composed) with the glyphs of [param address] under it
+## (none when null).
+func show_composing(address: GateAddress = null) -> void:
 	_show = Show.COMPOSING
+	_composing = address
 	_render(null)
 
 
@@ -79,13 +86,22 @@ func _render(destination: GateDestination) -> void:
 		return
 	_picture.show_world(destination.world_id if destination != null else &"")
 	_picture.visible = _show == Show.DESTINATION
-	var seals: Array[int] = []
-	if destination != null:
-		seals = destination.address.seals()
+	var seals: Array[int] = shown_seals(destination)
+	var left: float = COMPOSING_LEFT if _show == Show.COMPOSING else GLYPH_LEFT
 	for k: int in _glyphs.size():
+		_glyphs[k].position = SCREEN.position + Vector2(left + k * GLYPH_PITCH, SCREEN.size.y - 36)
 		_glyphs[k].visible = k < seals.size()
 		_glyphs[k].glyph_index = seals[k] if k < seals.size() else -1
 	queue_redraw()
+
+
+## The seals the glyph row shows: the destination's, or the address being composed.
+func shown_seals(destination: GateDestination) -> Array[int]:
+	if _show == Show.COMPOSING:
+		return _composing.seals() if _composing != null else []
+	if destination != null:
+		return destination.address.seals()
+	return []
 
 
 func _draw() -> void:
