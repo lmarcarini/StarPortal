@@ -291,3 +291,4 @@ RECORD_TRIP_OUTCOME_EARLY,Called home early,Chamada de volta mais cedo
 RECORD_TRIP_OUTCOME_RESCUED,Rescued,Resgatada
 RECORD_TRIP_OUTCOME_LOST,Lost,Perdida
 RECORD_TRIP_TURNED_BACK,The team confirmed a condition no one could work in and came straight home.,A equipe confirmou uma condição em que ninguém consegue trabalhar e voltou direto.
+LOG_LINE_DIAL_ECHO,Dialed: {outcome}. {echo},Discagem: {outcome}. {echo}

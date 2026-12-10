@@ -88,8 +88,7 @@ static func line_for(entry: LogEntry, state: GameState) -> String:
 	var world: String = _world_name(entry.world_id, state)
 	match entry.kind:
 		&"dial":
-			var outcome: int = DialOutcome.from_key(StringName(str(entry.args.get("outcome", ""))))
-			return _tr(&"LOG_LINE_DIAL").format({"outcome": GateRoomFormat.outcome_name(outcome)})
+			return _dial_line(entry)
 		&"lock":
 			var key: StringName = &"LOG_LINE_LOCK"
 			if entry.args.get("hostile", false) == true:
@@ -320,3 +319,14 @@ static func _dig_depth(project_id: StringName) -> int:
 		if effect is DigDepthEffect:
 			return (effect as DigDepthEffect).levels
 	return 0
+
+
+## The line of a "dial" entry: the outcome, and the far Ring's echo when the entry has one
+## (S16 Ring echo analysis).
+static func _dial_line(entry: LogEntry) -> String:
+	var outcome: int = DialOutcome.from_key(StringName(str(entry.args.get("outcome", ""))))
+	var name: String = GateRoomFormat.outcome_name(outcome)
+	var echo: String = DialRecordText.echo_text(StringName(str(entry.args.get("echo", ""))))
+	if echo.is_empty():
+		return _tr(&"LOG_LINE_DIAL").format({"outcome": name})
+	return _tr(&"LOG_LINE_DIAL_ECHO").format({"outcome": name, "echo": echo})

@@ -547,3 +547,7 @@ EXPEDITION_ERR_TOO_MANY_KITS,The team carries too many kits.,A equipe leva equip
 EXPEDITION_ERR_KIT_NOT_DEVELOPED,That kit has not been developed.,Esse equipamento ainda não foi desenvolvido.
 EXPEDITION_ERR_DUPLICATE_KIT,A kit is taken once.,Cada equipamento é levado uma vez.
 EXPEDITION_ERR_BEYOND_ANY_TEAM,Conditions there are beyond any team. Only the Drone can go.,As condições lá estão além de qualquer equipe. Só o Drone pode ir.
+GATE_ECHO_BURIED,The far Ring is buried.,O Anel distante está soterrado.
+GATE_ECHO_SHIELDED,The far Ring is shielded.,O Anel distante está blindado.
+GATE_RECORD_ONCE,"Dialed once before: {outcome}, {when}.","Discado uma vez antes: {outcome}, {when}."
+GATE_RECORD_MANY,"Dialed {count} times before. Last: {outcome}, {when}.","Discado {count} vezes antes. Última: {outcome}, {when}."

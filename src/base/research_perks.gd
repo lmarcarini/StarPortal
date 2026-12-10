@@ -20,6 +20,10 @@ const GATE_CALIBRATION: StringName = &"gate_calibration"
 const HORIZON_PHOTOGRAPHY: StringName = &"horizon_photography"
 ## S04: the alien panel marks glyphs seen in the clipped document.
 const GLYPH_FREQUENCY: StringName = &"glyph_frequency"
+## S15: the alien panel shows earlier dials of the address being composed.
+const DIAL_RECORDS: StringName = &"dial_records"
+## S16: a Blocked dial tells whether the far Ring is buried or shielded.
+const RING_ECHO: StringName = &"ring_echo"
 ## S06: incoming wormholes show their origin; warnings show their objective.
 const ORIGIN_TRACING: StringName = &"origin_tracing"
 ## S09: alien text in documents is partly translated.

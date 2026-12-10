@@ -25,6 +25,9 @@ const DISC_COLOUR: Color = Color8(16, 17, 15)
 const DISC_RIM: Color = RefPaint.EDGE
 ## Plain dark ground until the panel's plate arrives.
 const GROUND: Color = Color8(22, 24, 23)
+## The dial record line (S15): width and gap from the bottom left corner, in pixels.
+const RECORD_WIDTH: float = 420.0
+const RECORD_GAP: float = 16.0
 
 var _simulation: Simulation = null
 var _compose: AddressDraft = AddressDraft.new()
@@ -32,6 +35,7 @@ var _keys: Array[GlyphKey] = []
 var _typed: String = ""
 var _typed_left: float = 0.0
 var _found: int = -1
+var _record: Label = Label.new()
 ## The stone disc behind the keys: centre x, y and radius.
 var _disc: Vector3 = Vector3.ZERO
 
@@ -73,6 +77,12 @@ func _ready() -> void:
 	_pencil.toggle_mode = true
 	_pencil.set_help("STATION_PANEL_PENCIL")
 	_lamps.seal_pressed.connect(clear_seal)
+	_record.name = "DialRecord"
+	_record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_record.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_record.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_record.add_theme_color_override(&"font_color", RefPaint.AMBER)
+	add_child(_record)
 	resized.connect(_place_keys)
 	_key_area.draw.connect(_draw_disc)
 	_place_keys.call_deferred()
@@ -140,6 +150,11 @@ func get_address() -> GateAddress:
 ## The key of glyph [param glyph].
 func get_key(glyph: int) -> GlyphKey:
 	return _keys[glyph]
+
+
+## The dial record line under the keys (S15 Dial records); empty when nothing to say.
+func get_record_text() -> String:
+	return _record.text
 
 
 ## Feeds typed text [param text] to the name search; returns the glyph found or -1.
@@ -215,6 +230,8 @@ func _place_keys() -> void:
 	_dial.custom_minimum_size = Vector2(dial_side, dial_side)
 	_dial.size = _dial.custom_minimum_size
 	_dial.position = centre - _dial.size * 0.5
+	_record.size = Vector2(RECORD_WIDTH, area.size.y * 0.25)
+	_record.position = Vector2(RECORD_GAP, size.y - RECORD_GAP - _record.size.y)
 
 
 ## The free area the key rings fit in: below the seal lamps, right of the side keys, left of
@@ -253,6 +270,9 @@ func _render() -> void:
 		key.set_lit(_compose.has(key.get_glyph()))
 		key.set_marked(seen.has(key.get_glyph()))
 	_lamps.show_draft(_compose, _origin())
+	_record.text = ""
+	if _simulation != null:
+		_record.text = DialRecordText.record_line(_simulation.state, get_address())
 
 
 func _names() -> Array[String]:

@@ -301,6 +301,9 @@ static func _dial_entries(args: Array, state: GameState, tick: int) -> Array[Log
 	var outcome: DialOutcome.Kind = raw as DialOutcome.Kind
 	var details: Dictionary = {"address": args[1], "outcome": String(DialOutcome.to_key(outcome))}
 	if not DialOutcome.is_lock(outcome):
+		var echo: StringName = DialRecords.echo_of_entry(state, _last_dial(state))
+		if not echo.is_empty():
+			details["echo"] = String(echo)
 		return [LogEntry.create(tick, &"dial", &"", details)]
 	var world: StringName = _last_lock_world(state)
 	var is_hostile: bool = outcome == DialOutcome.Kind.HOSTILE_LOCK
@@ -317,6 +320,12 @@ static func _power_entry(args: Array, state: GameState, tick: int) -> LogEntry:
 		"banks": state.power.charge_rates.size(), "capacity_mwh": roundi(capacity)
 	}
 	return LogEntry.create(tick, &"power", &"", details)
+
+
+## The newest Dial Log entry, or null when there is none.
+static func _last_dial(state: GameState) -> DialLogEntry:
+	var dial_log: Array[DialLogEntry] = state.gate.dial_log
+	return null if dial_log.is_empty() else dial_log[dial_log.size() - 1]
 
 
 ## The world of the newest lock in the Dial Log, or empty when there is none.
