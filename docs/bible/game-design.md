@@ -23,18 +23,18 @@ A typical in-game day: a Committee request arrives, and a dossier appears becaus
 
 ## Time: real time with pause
 
-The simulation runs on a fixed tick of one in-game minute. At 1× a tick lasts one real second, so an in-game day takes 24 real minutes. Speeds are pause, 1×, 3× and 10×, and every command works while paused.
+The simulation runs on a fixed tick of one in-game minute. At 1× a tick lasts one real second, so an in-game day takes 24 real minutes. Speeds are pause, 1×, 3× and 10×, each with its own key on the top bar (the current one lit), and every command works while paused.
 
 Real time earns its place through windows and drains:
 
 - **Open-wormhole drain.** An open connection draws power every minute, so each probe and transit is a race. A lock always drops the clock to 1× so a high speed never burns the window by accident.
 - **Maximum open time.** A wormhole closes itself after 60 in-game minutes. Teams must reach the far Ring and dial home in time.
-- **Incoming wormholes.** When someone else dials CAIRN, the game auto-pauses. Within 5 in-game minutes the player closes the Shutter, checks for an identification code, or lets it open.
+- **Incoming wormholes.** When someone else dials CAIRN, the klaxon sounds and the clock slows to 1×, but the game does not pause. Within 30 in-game minutes the player closes the Shutter, checks for an identification code, or lets it open.
 - **Check-ins.** Teams report on a schedule. A missed check-in opens a rescue window.
 - **Calendar.** Budget arrives on the 1st of each month; the Committee reviews every quarter.
 - **Parallel clocks.** Research, recruitment, construction and faction plans all advance at once, so priorities matter.
 
-Nothing demands reflexes. Urgent events auto-pause by default, and the player can switch each auto-pause reason on or off.
+Nothing demands reflexes, but events never pause the game. A finished research project, a new capacitor bank or a document arriving shows a short toast and a tone, and stays on the Wire and in the Log. Only full-screen interactions stop the clock: a call or conversation, the expedition report and the pause menu hold time while they are open, and on closing the clock runs again at the speed the player had chosen. An incoming wormhole does not pause either; it slows the clock and waits 30 in-game minutes for an answer. It would only pause if it opened full screen by itself. A setting to pause on chosen events may come later, off by default.
 
 ## Resources and economy
 

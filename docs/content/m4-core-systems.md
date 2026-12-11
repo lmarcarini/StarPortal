@@ -128,7 +128,8 @@ on nodes already reached stay applied, the End node's do not.
   portal actions gain **Hail**. The game starts the best conversation for that faction, world and
   channel `wormhole`. With none available, the hail gets "No answer." in the Log.
 - **Incoming wormhole**: a pending alien contact makes the Ring activate from the far side. The
-  game auto-pauses (new pause reason, switchable). The player has 5 in-game minutes to
+  game does not pause (2026-12-11: events never pause); the klaxon sounds and the clock slows.
+  The player has 30 in-game minutes to
   **Answer** (the wormhole opens from their side; CAIRN pays no energy; the conversation runs)
   or **Ignore** (the far side gives up; standing −2 and the contact is dropped). While the Ring
   is busy (dialing, locked, incoming) a pending contact waits. No Shutter yet.

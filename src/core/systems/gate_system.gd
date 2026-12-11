@@ -26,8 +26,8 @@ extends SimSystem
 const REASON_TIMEOUT: StringName = &"timeout"
 ## Close reason when the open wormhole drained the capacitors empty.
 const REASON_POWER: StringName = &"power"
-## Pause reason when an incoming wormhole activates the Ring.
-const INCOMING_PAUSE: StringName = &"incoming_wormhole"
+## Notice reason when an incoming wormhole activates the Ring (it never pauses the game).
+const INCOMING_NOTICE: StringName = &"incoming_wormhole"
 
 
 ## Returns the system id, &"gate".
@@ -96,7 +96,7 @@ func _close_reason(state: GameState, end_tick: int) -> StringName:
 ## conversation running, a team in trouble calls first (TeamContactRules; the first of
 ## ExpeditionsState.next_caller when several are, M10-02), else the oldest
 ## pending incoming contact activates the Ring from the far
-## side for incoming_answer_minutes and asks for a pause.
+## side for incoming_answer_minutes and posts a notice (no pause).
 func _run_incoming(state: GameState) -> void:
 	var gate: GateState = state.gate
 	if gate.has_incoming():
@@ -109,7 +109,7 @@ func _run_incoming(state: GameState) -> void:
 	if caller != null:
 		state.expeditions.caller_number = caller.number
 		TeamContactRules.start_call(state)
-		state.events.post(Simulation.PAUSE_EVENT, [INCOMING_PAUSE])
+		state.events.post(&"notice_posted", [INCOMING_NOTICE])
 		return
 	var index: int = ContactRules.next_pending(state, &"incoming")
 	if index < 0:
@@ -121,4 +121,4 @@ func _run_incoming(state: GameState) -> void:
 	# One tick is one minute.
 	gate.incoming_until_tick = state.clock.tick + state.balance.incoming_answer_minutes
 	state.events.post(&"incoming_wormhole", [contact.faction])
-	state.events.post(Simulation.PAUSE_EVENT, [INCOMING_PAUSE])
+	state.events.post(&"notice_posted", [INCOMING_NOTICE])

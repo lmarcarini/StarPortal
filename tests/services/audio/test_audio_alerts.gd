@@ -39,10 +39,10 @@ func _frame() -> void:
 
 func test_every_pause_reason_has_a_tone_with_a_file() -> void:
 	var reasons: Array[StringName] = [
-		DocumentDelivery.PAUSE_REASON,
-		ResearchSystem.PAUSE_REASON,
-		PowerSystem.PAUSE_REASON,
-		GateSystem.INCOMING_PAUSE,
+		DocumentDelivery.NOTICE_REASON,
+		ResearchSystem.NOTICE_REASON,
+		PowerSystem.NOTICE_REASON,
+		GateSystem.INCOMING_NOTICE,
 	]
 	assert_array(reasons).contains_exactly_in_any_order(SoundBankAlerts.PAUSE_REASONS)
 	var seen: Dictionary = {}
@@ -68,6 +68,13 @@ func test_pause_reason_plays_its_tone_and_no_time_click() -> void:
 	EventBus.pause_requested.emit(&"research_done")
 	_frame()
 	assert_array(_audio.debug_log).contains_exactly([&"alert_pause_research_done"])
+
+
+func test_notice_plays_its_tone_and_no_time_click() -> void:
+	_bind()
+	EventBus.notice_posted.emit(&"capacitors_installed")
+	_frame()
+	assert_array(_audio.debug_log).contains_exactly([&"alert_pause_capacitors_installed"])
 
 
 func test_unknown_pause_reason_uses_the_generic_tone() -> void:

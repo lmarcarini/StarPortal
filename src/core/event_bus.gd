@@ -14,6 +14,9 @@ signal day_started(day_index: int)
 signal command_rejected(type: StringName, code: StringName)
 ## Emitted when the simulation asks the clock to pause.
 signal pause_requested(reason: StringName)
+## Something the player should notice happened ([param reason], e.g. &"research_done"). The
+## game never pauses for it: the shell shows a toast and the alerts play the reason's tone.
+signal notice_posted(reason: StringName)
 ## Emitted when the clock speed changes.
 signal speed_changed(speed_index: int)
 ## Emitted when the clock pauses or resumes.

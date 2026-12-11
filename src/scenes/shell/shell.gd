@@ -1,10 +1,9 @@
 extends Control
-## Main scene. Starts a new paused game, wires the time bar, quick save and quick load, the
-## autosave on each new day, the Committee's messages, the game views under the top bar and,
-## in debug builds only, the debug overlay and a button that submits a SetFlagCommand. It also
-## hosts the rescue alert over the current tab (not modal) with its entry on the top bar's alert
-## stack, shows team check-ins and hosts the dialogue screen (M4.8) under the pause menu.
-## Holds no game rules: it reads state and sends commands.
+## Main scene. Starts a new paused game, wires the time bar, quick save and load, the autosave
+## each day, the Committee's messages and event notices (toasts), the views under the top bar
+## and, in debug builds only, the debug overlay and a SetFlagCommand button. It also hosts the
+## rescue alert over the current tab (not modal) with its entry on the top bar's alert stack,
+## shows team check-ins and hosts the dialogue screen (M4.8) under the pause menu. No rules.
 ## Bible: game-design.md#time-real-time-with-pause, game-design.md#core-loop,
 ## technical-architecture.md#architecture-overview,
 ## docs/content/m3-beyond-the-ring.md sections 4 and 7, docs/content/dialogue-screen.md
@@ -76,6 +75,7 @@ func _ready() -> void:
 	frame.wire_step.connect(ShellBoot.wire_step.bind(view_switcher, _rescue_alert).unbind(1))
 	_toast_timer.timeout.connect(_toast.hide)
 	_add_alerts()
+	add_child(EventToasts.new(show_message))
 	add_child(_dialogue)
 	_setup_debug_tools()
 	if DebugCheatCommand.cheats_on():

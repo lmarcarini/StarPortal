@@ -358,3 +358,10 @@ Each entry has four fields:
 - **Decision:** The government stipend is a fixed $15k a day, paid at the daily settlement and set at design time; it no longer follows the base's running costs. A minimal portal (Gate Room, Control Room, power plant, one capacitor bank, one Quarters, one Research Lab and a team of four at skill 2) costs about $12.3k a day, so the stipend leaves a small margin and anything beyond it is paid by reports. Everything stays daily: no monthly or quarterly reviews. Difficulty scales it (130 / 100 / 80%). Story and other conditions may add or subtract later. Report prices are tuned so a player exploring steadily with one team earns about $2–3M per 30 days, replacing the old allocation.
 - **Reason:** A stipend equal to running costs made every hire and room free after its first month. Owner discussion, 2026-12-09.
 - **Bible section:** [content/location-record.md](content/location-record.md) section 6; [game-design.md](bible/game-design.md#the-location-record-the-drone-and-reports)
+
+
+## 2026-12-11 — One key per speed; events never pause
+
+- **Decision:** The top bar's speed plate has one key per speed (pause, 1×, 3×, 10×, each labelled), the current one lit, instead of play and a fast key that cycled through speeds. Events never pause the game: research done, capacitors installed and a first-photo document post a notice (toast and tone) instead of an auto-pause. Full-screen interactions (calls and conversations, the expedition report, the pause menu) still hold the clock and resume at the player's speed when they close. The incoming wormhole no longer pauses either (it only would if it opened full screen by itself); its answer window grows from 5 to 30 in-game minutes. No "pause on…" setting yet.
+- **Reason:** The fast key did not show its speed, and auto-pauses on events felt random. Owner discussion, 2026-12-11.
+- **Bible section:** [game-design.md](bible/game-design.md#time-real-time-with-pause); [content/interface-reference.md](content/interface-reference.md) section 4

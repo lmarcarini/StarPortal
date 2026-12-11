@@ -62,8 +62,9 @@ HW_ICON_CRATE,Holding,Depósito
 HW_KEY_ANSWER,ANSWER,ATENDER
 STATION_ORDER_DRONE,Rebuild the Drone ($150k; back in a day),Reconstruir o drone (US$ 150 mil; volta em um dia)
 FRAME_PAUSE,"Pause the clock (Space).","Pausa o relógio (Espaço)."
-FRAME_PLAY,"Run the clock; while running, one speed slower.","Roda o relógio; rodando, uma velocidade abaixo."
-FRAME_FAST,"One speed faster, or override a slow-down.","Uma velocidade acima, ou ignora uma redução."
+FRAME_PLAY,"Run the clock at normal speed (1×).","Roda o relógio na velocidade normal (1×)."
+FRAME_FAST_3,"Run the clock at 3× speed, overriding a slow-down.","Roda o relógio a 3×, ignorando uma redução."
+FRAME_FAST_10,"Run the clock at 10× speed, overriding a slow-down.","Roda o relógio a 10×, ignorando uma redução."
 FRAME_FUNDS_HINT,"Funds and today's net change. Opens Command.","Verba e o saldo de hoje. Abre o Comando."
 FRAME_POWER_HINT,"Power switched on over supply. Opens Base › Energy.","Energia ligada sobre a oferta. Abre Base › Energia."
 FRAME_CHARGE_HINT,"Energy stored in the capacitors. Opens the Gate.","Energia nos capacitores. Abre o Portal."
