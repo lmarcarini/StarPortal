@@ -75,7 +75,7 @@ func test_completed_bank_takes_the_spare_supply() -> void:
 	for event: SimEvent in events:
 		names.append(String(event.name))
 	assert_array(names).is_equal(
-		["capacitors_installed", "pause_requested", "power_allocation_changed"]
+		["capacitors_installed", "notice_posted", "power_allocation_changed"]
 	)
 	assert_array(events[0].args).is_equal([400.0])
 	assert_array(events[1].args).is_equal([&"capacitors_installed"])

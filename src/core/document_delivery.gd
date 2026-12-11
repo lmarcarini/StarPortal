@@ -11,13 +11,13 @@ extends RefCounted
 ## Bible: technical-architecture.md#narrative-and-event-scripting,
 ## gate-and-address-spec.md#where-addresses-come-from, location-record.md section 4 (Step 2)
 
-## Reason of the pause request a first-photo delivery posts.
-const PAUSE_REASON: StringName = &"document_received"
+## Reason of the notice a first-photo delivery posts (the game never pauses for it).
+const NOTICE_REASON: StringName = &"document_received"
 
 
 ## Delivers every AT_START document of [param documents] that the Archive does not hold, in
-## id order, at the clock's tick. Posts document_received for each, no pause request: a new
-## game starts paused.
+## id order, at the clock's tick. Posts document_received for each and no notice: the player
+## starts with them.
 static func deliver_start_documents(state: GameState, documents: Array[DocumentDef]) -> void:
 	for def: DocumentDef in _sorted(documents):
 		if def.arrival == DocumentDef.Arrival.AT_START and not state.archive.has_document(def.id):
@@ -25,7 +25,7 @@ static func deliver_start_documents(state: GameState, documents: Array[DocumentD
 
 
 ## Delivers the ON_FIRST_LOCK documents of [param documents] for [param world_id] that the
-## Archive does not hold, in id order, and posts one pause_requested(&"document_received") when
+## Archive does not hold, in id order, and posts one notice_posted(&"document_received") when
 ## any arrived; returns true when any did.
 static func deliver_first_photo_documents(
 	state: GameState, world_id: StringName, documents: Array[DocumentDef]
@@ -39,7 +39,7 @@ static func deliver_first_photo_documents(
 		DeliverDocumentCommand.deliver(state, def.id)
 		delivered = true
 	if delivered:
-		state.events.post(&"pause_requested", [PAUSE_REASON])
+		state.events.post(&"notice_posted", [NOTICE_REASON])
 	return delivered
 
 

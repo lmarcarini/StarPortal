@@ -40,8 +40,8 @@ The images use the Gate hall plate as a stand-in for the 3D scene that will repl
 | `top_site` | 8 | 8 | 392 | 60 |
 | `top_clock` | 408 | 8 | 304 | 60 |
 | `top_resources` | 720 | 8 | 760 | 60 |
-| `top_call` | 1488 | 8 | 212 | 60 |
-| `top_speed` | 1708 | 8 | 204 | 60 |
+| `top_call` | 1488 | 8 | 184 | 60 |
+| `top_speed` | 1680 | 8 | 232 | 60 |
 | `wire` | 16 | 92 | 368 | 600 |
 | `team_card` | 16 | 716 | 368 | 148 |
 | `right_panel` | 1536 | 92 | 368 | 772 |
@@ -121,7 +121,7 @@ minimum.
   breakdown; click goes to the owning station.
 - `top_call`: a lamp and the phone icon; the caller in amber when a call waits, dim NO
   CALL otherwise. Click answers.
-- `top_speed`: four 44 px keys: pause, play, fast (the current speed is amber), settings.
+- `top_speed`: five 40 px keys: pause, one key per speed labelled with it (1×, 3×, 10×), settings. The key of the current speed is amber.
 
 **The wire** (`wire`): cards 368 × 96, 10 px apart, at most five, then a `+N` key that
 opens the full log. Each card: dark steel, a 6 px coloured strip on the left (amber

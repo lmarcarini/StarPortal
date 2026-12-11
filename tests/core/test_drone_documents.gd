@@ -14,6 +14,7 @@ var _simulation: Simulation
 var _documents: Array[DocumentDef] = []
 var _events: Array[StringName] = []
 var _pauses: Array[StringName] = []
+var _notices: Array[StringName] = []
 
 
 func before_test() -> void:
@@ -38,10 +39,11 @@ func _document(id: StringName, arrival: DocumentDef.Arrival, world: StringName) 
 
 
 ## A Simulation over [param game] with the real systems and the test documents, recording
-## events and pause requests.
+## events, notices and pause requests.
 func _simulation_over(game: GameState) -> Simulation:
 	_events.clear()
 	_pauses.clear()
+	_notices.clear()
 	var systems: Array[SimSystem] = [
 		PowerSystem.new(game.balance), GateSystem.new(), ProbeSystem.new(_documents)
 	]
@@ -50,7 +52,13 @@ func _simulation_over(game: GameState) -> Simulation:
 		func(event_name: StringName, _args: Array) -> void: _events.append(event_name)
 	)
 	simulation.pause_requested.connect(func(reason: StringName) -> void: _pauses.append(reason))
+	simulation.event_posted.connect(_on_notice)
 	return simulation
+
+
+func _on_notice(event_name: StringName, args: Array) -> void:
+	if event_name == &"notice_posted":
+		_notices.append(args[0])
 
 
 ## Dials world [param id] and runs until the dial resolves, leaving any wormhole open, with
@@ -94,12 +102,12 @@ func test_lock_alone_delivers_nothing() -> void:
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.LOCKED)
 	_run(20)
 	assert_array(_state.archive.received).is_empty()
-	assert_array(_pauses).is_empty()
+	assert_array(_notices).is_empty()
 
 
 ## A flight delivers both of the world's documents in id order when the Drone is back on its
-## fifth tick, after horizon_record_taken, each posted once, with one pause request; the record
-## is marked taken.
+## fifth tick, after horizon_record_taken, each posted once, with one notice and no pause; the
+## record is marked taken.
 func test_first_flight_delivers_the_worlds_documents_once() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_events.clear()
@@ -114,7 +122,8 @@ func test_first_flight_delivers_the_worlds_documents_once() -> void:
 	assert_int(_events.count(&"document_received")).is_equal(2)
 	var record_at: int = _events.find(&"horizon_record_taken")
 	assert_int(_events.find(&"document_received")).is_greater(record_at)
-	assert_array(_pauses).is_equal([&"document_received"])
+	assert_array(_notices).is_equal([&"document_received"])
+	assert_array(_pauses).is_empty()
 	assert_int(_state.archive.received_tick[&"doc_a_open"]).is_equal(record_tick)
 	assert_bool(_state.worlds.is_horizon_record_taken(DialFixture.OPEN_ID)).is_true()
 	assert_bool(_state.probes.is_flight_out()).is_false()
@@ -161,23 +170,23 @@ func test_world_without_documents_gives_a_record_and_no_pause() -> void:
 	_run(DroneRules.FLIGHT_TICKS)
 	assert_bool(_state.worlds.is_horizon_record_taken(DialFixture.OPEN_ID)).is_true()
 	assert_int(_events.count(&"horizon_record_taken")).is_equal(1)
-	assert_array(_pauses).is_empty()
+	assert_array(_notices).is_empty()
 
 
-## A second flight over the world delivers nothing new and requests no pause.
+## A second flight over the world delivers nothing new and posts no notice.
 func test_second_flight_delivers_nothing_new() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_fly()
 	_run(DroneRules.FLIGHT_TICKS)
 	_events.clear()
-	_pauses.clear()
+	_notices.clear()
 	_dial(DialFixture.OPEN_ID)
 	assert_bool(_fly().is_ok).is_true()
 	_run(DroneRules.FLIGHT_TICKS)
 	assert_array(_state.archive.received).is_equal([&"doc_a_open", &"doc_b_open"])
 	assert_int(_events.count(&"document_received")).is_equal(0)
 	assert_int(_events.count(&"horizon_record_taken")).is_equal(0)
-	assert_array(_pauses).is_empty()
+	assert_array(_notices).is_empty()
 
 
 ## The player closing the wormhole mid-flight loses the Drone with nothing taken; once it is
@@ -230,16 +239,18 @@ func test_reload_mid_flight_keeps_progress() -> void:
 	assert_bool(_state.worlds.is_horizon_record_taken(DialFixture.OPEN_ID)).is_true()
 
 
-## The delivery pauses a running clock on the record's tick.
-func test_running_clock_pauses_on_delivery() -> void:
+## The delivery posts a notice on the record's tick and never pauses a running clock.
+func test_delivery_notices_without_pausing() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_fly()
 	_state.clock.is_paused = false
 	var ticks: int = 0
-	while _pauses.is_empty() and ticks < 10:
+	while _notices.is_empty() and ticks < 10:
 		_simulation.advance_tick()
 		ticks += 1
-	assert_array(_pauses).is_equal([&"document_received"])
+	assert_array(_notices).is_equal([&"document_received"])
+	assert_array(_pauses).is_empty()
+	assert_bool(_state.clock.is_paused).is_false()
 	assert_int(ticks).is_equal(DroneRules.FLIGHT_TICKS)
 
 

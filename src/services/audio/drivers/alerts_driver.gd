@@ -1,8 +1,9 @@
 class_name AlertsAudioDriver
 extends AudioDriver
 ## Driver of the alerts sounds (docs/content/m17-sound.md section 4): the incoming-wormhole
-## klaxon and the incursion siren (loops), one-shot alerts, the tone of each pause reason and
-## the time bar clicks. Reads the EventBus only; the Gate card owns the incoming seal clunks.
+## klaxon and the incursion siren (loops), one-shot alerts, the tone of each pause or notice
+## reason and the time bar clicks. Reads the EventBus only; the Gate card owns the incoming
+## seal clunks.
 ##
 ## One-shots are queued as they arrive and played once each in the next frame, so ten notices
 ## in one tick are one [code]alert_notice[/code]. A player pause plays [code]time_pause[/code];
@@ -58,6 +59,7 @@ func _on_bind() -> void:
 	listen(EventBus.incursion_breached, _on_breached)
 	listen(EventBus.incursion_ended, _on_incursion_ended)
 	listen(EventBus.pause_requested, _on_pause_requested)
+	listen(EventBus.notice_posted, _on_notice_posted)
 	listen(EventBus.time_mode_changed, _on_time_mode_changed)
 	listen(EventBus.speed_changed, _on_speed_changed)
 	_start_loops_in_progress()
@@ -146,10 +148,19 @@ func _on_incursion_ended(_report: Dictionary) -> void:
 ## An auto-pause: its own tone, and no time_pause click for the pause it causes.
 func _on_pause_requested(reason: StringName) -> void:
 	_auto_pause = true
+	_queue(_tone_of(reason))
+
+
+## The tone of a pause or notice [param reason], or the generic one when it has none.
+func _tone_of(reason: StringName) -> StringName:
 	if service.bank.has(pause_tone(reason)):
-		_queue(pause_tone(reason))
-	else:
-		_queue(SoundBankAlerts.PAUSE_FALLBACK)
+		return pause_tone(reason)
+	return SoundBankAlerts.PAUSE_FALLBACK
+
+
+## A notice (the game does not pause for it): its reason's tone.
+func _on_notice_posted(reason: StringName) -> void:
+	_queue(_tone_of(reason))
 
 
 ## Player pause and resume (RUNNING <-> PAUSED); holds and hold releases make no click.

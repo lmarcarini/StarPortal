@@ -3,13 +3,13 @@ extends SimSystem
 ## Advances each research building's project while the clock runs, the building is on and
 ## staff of its field are present, at the speed they give (ResearchSpeed); with no staff it
 ## makes no progress and keeps what it has. A finished project applies its effects, joins
-## the done list, posts research_done(project id, room id) and pause_requested(&"research_done"),
+## the done list, posts research_done(project id, room id) and notice_posted(&"research_done"),
 ## and the bench starts its next queued project. Every hour, projects that have become
 ## visible are revealed once each, posting research_revealed(project id).
 ## Bible: docs/content/research-and-progression.md sections 2-3
 
-## Reason of the pause a finished project asks for.
-const PAUSE_REASON: StringName = &"research_done"
+## Reason of the notice a finished project posts (the game never pauses for it).
+const NOTICE_REASON: StringName = &"research_done"
 ## How often newly visible projects are looked for, in ticks (an in-game hour); a finished
 ## project looks at once.
 const REVEAL_TICKS: int = 60
@@ -61,7 +61,7 @@ static func start_next(state: GameState, room_id: StringName) -> bool:
 
 
 ## Applies [param def]'s effects to [param state], marks it done, clears [param room_id]'s
-## bench and posts research_done and the pause request.
+## bench and posts research_done and the notice.
 static func finish(state: GameState, def: ResearchDef, room_id: StringName) -> void:
 	StoryRules.apply_all(state, def.effects, def.id)
 	if not state.research.is_done(def.id):
@@ -71,7 +71,7 @@ static func finish(state: GameState, def: ResearchDef, room_id: StringName) -> v
 		bench.active = &""
 		bench.ticks_done = 0
 	state.events.post(&"research_done", [def.id, room_id])
-	state.events.post(&"pause_requested", [PAUSE_REASON])
+	state.events.post(&"notice_posted", [NOTICE_REASON])
 	reveal_new(state)
 
 

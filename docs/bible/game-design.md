@@ -23,7 +23,7 @@ A typical in-game day: a Committee request arrives, and a dossier appears becaus
 
 ## Time: real time with pause
 
-The simulation runs on a fixed tick of one in-game minute. At 1× a tick lasts one real second, so an in-game day takes 24 real minutes. Speeds are pause, 1×, 3× and 10×, and every command works while paused.
+The simulation runs on a fixed tick of one in-game minute. At 1× a tick lasts one real second, so an in-game day takes 24 real minutes. Speeds are pause, 1×, 3× and 10×, each with its own key on the top bar (the current one lit), and every command works while paused.
 
 Real time earns its place through windows and drains:
 
@@ -34,7 +34,7 @@ Real time earns its place through windows and drains:
 - **Calendar.** Budget arrives on the 1st of each month; the Committee reviews every quarter.
 - **Parallel clocks.** Research, recruitment, construction and faction plans all advance at once, so priorities matter.
 
-Nothing demands reflexes. Urgent events auto-pause by default, and the player can switch each auto-pause reason on or off.
+Nothing demands reflexes, but events never pause the game. A finished research project, a new capacitor bank or a document arriving shows a short toast and a tone, and stays on the Wire and in the Log. Only full-screen interactions stop the clock: a call or conversation, the expedition report and the pause menu hold time while they are open, and on closing the clock runs again at the speed the player had chosen. The incoming wormhole is the one auto-pause left (see above): its answer window is 5 in-game minutes. A setting to pause on chosen events may come later, off by default.
 
 ## Resources and economy
 

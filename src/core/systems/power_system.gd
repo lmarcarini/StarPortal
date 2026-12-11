@@ -3,7 +3,7 @@ extends SimSystem
 ## Runs the base's power each tick (docs/content/m2-base.md section 3), in this order:
 ## [br]1. Forgets the charge rate of a bank that is gone or being demolished.
 ## [br]2. Gives a newly completed Capacitor Bank the spare supply as its charge rate (up to its
-## maximum), and posts capacitors_installed(capacity) and pause_requested(&"capacitors_installed").
+## maximum), and posts capacitors_installed(capacity) and notice_posted(&"capacitors_installed").
 ## [br]3. Keeps allocation within supply (docs/content/m26-staff-and-money.md section 3, supply
 ## drops take from charging first): if a plant went away (switched off or demolished), it lowers
 ## the charge rates, newest bank first, by just enough, and only if zero charging is not enough
@@ -17,8 +17,8 @@ extends SimSystem
 ## docs/content/m26-staff-and-money.md section 3,
 ## gate-and-address-spec.md#dialing-outcomes-and-energy
 
-## Reason of the pause request a completed bank posts.
-const PAUSE_REASON: StringName = &"capacitors_installed"
+## Reason of the notice a completed bank posts (the game never pauses for it).
+const NOTICE_REASON: StringName = &"capacitors_installed"
 
 var _balance: BalanceConfig
 
@@ -93,7 +93,7 @@ static func _adopt_new_banks(state: GameState) -> void:
 			floori(spare), PowerRules.max_charge_mw(state, def)
 		)
 		state.events.post(&"capacitors_installed", [PowerRules.capacity_mwh(state)])
-		state.events.post(Simulation.PAUSE_EVENT, [PAUSE_REASON])
+		state.events.post(&"notice_posted", [NOTICE_REASON])
 		state.events.post(&"power_allocation_changed", [])
 
 

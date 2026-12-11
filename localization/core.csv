@@ -238,3 +238,6 @@ PAUSE_GAMEPLAY_KEY,Gameplay,Jogo
 PAUSE_BACK,Back,Voltar
 PAUSE_LANGUAGE,LANGUAGE,IDIOMA
 LANGUAGE_SYSTEM,System,Sistema
+NOTICE_RESEARCH_DONE,Research complete. See the Lab.,Pesquisa concluída. Veja o Laboratório.
+NOTICE_CAPACITORS_INSTALLED,Capacitor Bank online: the Ring can store more charge.,Banco de capacitores ligado: o Portal guarda mais carga.
+NOTICE_DOCUMENT_RECEIVED,New document in the Archive.,Novo documento no Arquivo.

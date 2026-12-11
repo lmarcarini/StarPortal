@@ -64,7 +64,6 @@ func _init() -> void:
 	gate_chip.pressed.connect(open_view.emit.bind(ViewSwitcher.GATE_ROOM, &""))
 	resources_plate.open_view.connect(open_view.emit)
 	call_plate.setup(time_bar.get_call_button())
-	speed_plate.setup(time_bar)
 	speed_plate.settings_requested.connect(settings_requested.emit)
 	add_child(alarm_strip)
 	alert_list.visible = false

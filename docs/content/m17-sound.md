@@ -138,7 +138,7 @@ the walls").
 | `alert_incursion` (loop until ended) | `incursion_breached` → `incursion_ended` | alarm siren |
 | `alert_incursion_warning` | `incursion_warning` | three rising alarm tones |
 | `alert_distress` | `team_distress`, `team_overdue`, `check_in_missed` | urgent radio beeps |
-| `alert_pause_<reason>` | each `pause_requested` reason | a distinct short tone per reason (bible) |
+| `alert_pause_<reason>` | each `pause_requested` or `notice_posted` reason | a distinct short tone per reason (bible) |
 | `alert_good` | `research_done`, `committee_commendation`, `team_rescued` | warm two-note chime |
 | `alert_bad` | `committee_warning`, `member_deceased`, `team_lost` | low falling tone |
 | `alert_notice` | `request_offered`, `staff_arrived`, `artefact_arrived`, `specimen_arrived` | neutral single bell |
