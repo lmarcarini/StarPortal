@@ -149,7 +149,7 @@ const BALANCE_ID: StringName = &"balance"
 ## wormhole waits this many in-game minutes for Answer or Ignore.
 @export var faction_contact_days: int = 4
 @export var phone_expiry_days: int = 2
-@export var incoming_answer_minutes: int = 5
+@export var incoming_answer_minutes: int = 30
 ## The day (0 = the first) the unknown caller rings if no inhabitants have been reported by then
 ## (act1-locations.md section 5, The caller).
 @export var caller_day: int = 25

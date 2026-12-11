@@ -42,7 +42,7 @@ func test_every_pause_reason_has_a_tone_with_a_file() -> void:
 		DocumentDelivery.NOTICE_REASON,
 		ResearchSystem.NOTICE_REASON,
 		PowerSystem.NOTICE_REASON,
-		GateSystem.INCOMING_PAUSE,
+		GateSystem.INCOMING_NOTICE,
 	]
 	assert_array(reasons).contains_exactly_in_any_order(SoundBankAlerts.PAUSE_REASONS)
 	var seen: Dictionary = {}

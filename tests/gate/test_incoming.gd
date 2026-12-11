@@ -1,8 +1,9 @@
-## Tests for incoming wormholes (M4-11): they start only while the Ring is idle, ask for a
-## pause and refuse dialing; unanswered they are ignored after incoming_answer_minutes; Answer
-## locks the Ring to the faction's world with no drain, starts the conversation and meets the
-## faction, and the open time limit still applies; Ignore leaves the alignment alone (M12-05);
-## a save while one waits restores it; the banner offers Answer and Ignore.
+## Tests for incoming wormholes (M4-11): they start only while the Ring is idle, post a notice
+## (never a pause) and refuse dialing; unanswered they are ignored after
+## incoming_answer_minutes; Answer locks the Ring to the faction's world with no drain, starts
+## the conversation and meets the faction, and the open time limit still applies; Ignore leaves
+## the alignment alone (M12-05); a save while one waits restores it; the banner offers Answer
+## and Ignore.
 ## Bible: docs/content/m4-core-systems.md section 3 (Incoming wormhole)
 extends GdUnitTestSuite
 
@@ -39,13 +40,20 @@ func _ticks(count: int) -> void:
 		_simulation.advance_tick()
 
 
-func test_starts_when_idle_pauses_and_blocks_dialing() -> void:
+func test_starts_when_idle_notices_without_pausing_and_blocks_dialing() -> void:
 	var paused: Array[StringName] = []
+	var notices: Array = []
 	_simulation.pause_requested.connect(func(reason: StringName) -> void: paused.append(reason))
+	_simulation.event_posted.connect(
+		func(name: StringName, args: Array) -> void:
+			if name == &"notice_posted":
+				notices.append(args[0])
+	)
 	_ticks(1)
 	assert_bool(_state.gate.has_incoming()).is_true()
 	assert_array(_state.factions.pending).is_empty()
-	assert_array(paused).is_equal([&"incoming_wormhole"])
+	assert_array(paused).is_empty()
+	assert_array(notices).is_equal([&"incoming_wormhole"])
 	var dial := DialCommand.create(GateAddress.create([3, 17, 0, 22, 9, 14, 30], 5))
 	assert_str(String(dial.validate(_state).error_code)).is_equal("ring_busy")
 

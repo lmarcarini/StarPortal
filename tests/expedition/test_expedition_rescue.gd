@@ -67,6 +67,8 @@ func test_closing_early_fails_and_the_player_can_try_again() -> void:
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.MISSING)
 	assert_int(_state.expedition.signal_tick).is_equal(-1)
 	assert_int(_on_roster(_team())).is_equal(4)
+	# The missing team calls again meanwhile; once that call times out the Ring is free.
+	Fixture.advance(_simulation, _state.balance.incoming_answer_minutes)
 	assert_bool(RescueFixture.signal_team(_simulation).is_ok).is_true()
 
 

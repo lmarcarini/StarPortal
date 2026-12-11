@@ -3,9 +3,9 @@ extends RefCounted
 ## Sounds of the alerts group (docs/content/m17-sound.md section 4): alarms, notices, one tone
 ## per pause reason and the time bar clicks. All on the Effects bus except the clicks (UI).
 
-## Reasons the simulation posts today, as pause_requested(reason) (incoming_wormhole) or
-## notice_posted(reason) (the others, which never pause); each has the entry
-## alert_pause_<reason>. Keep in step with the INCOMING_PAUSE and NOTICE_REASON constants.
+## Reasons the simulation posts today as notice_posted(reason), which never pause; each has
+## the entry alert_pause_<reason>. Keep in step with the INCOMING_NOTICE and NOTICE_REASON
+## constants.
 const PAUSE_REASONS: Array[StringName] = [
 	&"document_received", &"research_done", &"capacitors_installed", &"incoming_wormhole"
 ]
