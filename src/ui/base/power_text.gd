@@ -61,8 +61,9 @@ static func tag(state: GameState, room: RoomState, def: RoomDef) -> String:
 	if def == null or not PowerRules.is_standing(room):
 		return ""
 	if PowerRules.is_bank(def):
-		var rate: int = state.power.charge_rates.get(room.id, 0)
-		return _tr(&"BASE_POWER_TAG_CHARGE").format({"mw": rate})
+		if not PowerRules.is_bank_on(state, room):
+			return _tr(&"BASE_POWER_TAG_OFF")
+		return _tr(&"BASE_POWER_TAG_CHARGE").format({"mw": PowerRules.max_charge_mw(state, def)})
 	if def.always_on:
 		return _tr(&"BASE_POWER_TAG_LOCK").format({"mw": mw(def.power_draw_mw)})
 	if not PowerRules.has_switch(def):

@@ -367,12 +367,9 @@ func _work_base(simulation: Simulation) -> void:
 		digs += 1
 
 
-## Gives the first bank all the spare supply, up to its maximum, as its charge rate.
+## Switches the first bank on.
 func _set_full_charge(simulation: Simulation) -> void:
 	var state: GameState = simulation.state
 	var bank: StringName = state.power.charge_rates.keys()[0]
-	var def: RoomDef = state.room_defs[StartingBase.CAPACITOR_BANK_DEF]
-	var rate: int = state.power.charge_rates[bank] + floori(PowerRules.spare_mw(state))
-	rate = mini(rate, floori(def.max_charge_rate_mw))
-	simulation.submit(SetChargeRateCommand.create(bank, rate))
+	simulation.submit(SwitchRoomCommand.create(bank, true))
 	charge_sets += 1

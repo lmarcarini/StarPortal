@@ -2,11 +2,13 @@ class_name PowerSystem
 extends SimSystem
 ## Runs the base's power each tick (docs/content/m2-base.md section 3), in this order:
 ## [br]1. Forgets the charge rate of a bank that is gone or being demolished.
-## [br]2. Gives a newly completed Capacitor Bank the spare supply as its charge rate (up to its
-## maximum), and posts capacitors_installed(capacity) and notice_posted(&"capacitors_installed").
+## [br]2. Switches a newly completed Capacitor Bank on when its fixed rate fits the spare
+## supply (off otherwise; a bank that is on always charges at its current rate, which research
+## and artefacts may raise), and posts capacitors_installed(capacity) and
+## notice_posted(&"capacitors_installed").
 ## [br]3. Keeps allocation within supply (docs/content/m26-staff-and-money.md section 3, supply
-## drops take from charging first): if a plant went away (switched off or demolished), it lowers
-## the charge rates, newest bank first, by just enough, and only if zero charging is not enough
+## drops take from charging first): if a plant went away (switched off or demolished), it
+## switches banks off, newest first, until allocation fits, and only if zero charging is not enough
 ## switches the newest switchable rooms off; it posts power_allocation_changed() and, for a
 ## plant named as the cause, supply_dropped(plant id, total charge MW, rooms switched off). A room
 ## that just finished is handled first by FinishingPower (charging comes down for it; no room is
@@ -80,7 +82,8 @@ static func _forget_lost_banks(state: GameState) -> void:
 			state.power.charge_rates.erase(room_id)
 
 
-## Gives each standing bank without a charge rate the spare supply, up to its maximum.
+## Switches each standing bank without a charge rate on when its rate fits the spare supply,
+## else leaves it off.
 static func _adopt_new_banks(state: GameState) -> void:
 	for room: RoomState in state.base.rooms:
 		var def: RoomDef = state.room_defs.get(room.def_id)
@@ -88,17 +91,15 @@ static func _adopt_new_banks(state: GameState) -> void:
 			continue
 		if state.power.charge_rates.has(room.id):
 			continue
-		var spare: float = PowerRules.spare_mw(state)
-		state.power.charge_rates[room.id] = mini(
-			floori(spare), PowerRules.max_charge_mw(state, def)
-		)
+		var rate: int = PowerRules.max_charge_mw(state, def)
+		state.power.charge_rates[room.id] = rate if rate <= PowerRules.spare_mw(state) else 0
 		state.events.post(&"capacitors_installed", [PowerRules.capacity_mwh(state)])
 		state.events.post(&"notice_posted", [NOTICE_REASON])
 		state.events.post(&"power_allocation_changed", [])
 
 
 ## Fits allocation to supply: first switches stopped plants back on while supply is below the
-## always-on load, then lowers charge rates (newest bank first) by just enough, then, only if
+## always-on load, then switches banks off (newest first) until it fits, then, only if
 ## zero charging is not enough, switches the newest switchable rooms off. Returns the rooms it
 ## switched off, or -1 when it changed nothing.
 static func _shed(state: GameState) -> int:

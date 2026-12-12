@@ -19,12 +19,12 @@ static func line(state: GameState) -> String:
 	)
 
 
-## The built rooms with a power switch, on every level, in base order.
+## The built rooms with a power switch (banks included), on every level, in base order.
 static func switchable(state: GameState) -> Array[RoomState]:
 	var out: Array[RoomState] = []
 	for room: RoomState in state.base.rooms:
 		var def: RoomDef = state.room_defs.get(room.def_id)
-		if def != null and room.is_built() and PowerRules.has_switch(def):
+		if def != null and room.is_built() and PowerRules.is_switchable(def):
 			out.append(room)
 	return out
 
