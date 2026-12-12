@@ -52,7 +52,7 @@ func _init(look: Dictionary, view: String, frame_data: Dictionary) -> void:
 	female = str(look.get("sex", "")) == "female"
 	var build: int = maxi(0, AppearanceRules.BUILDS.find(str(look.get("build", "average"))))
 	shoulder = BUILDS[build] - (2 if female else 0)
-	hip = shoulder - (0 if female else 2)
+	hip = shoulder - (1 if female else 3)
 	depth = 8 + build
 	leg = 3
 	var saved_height: Variant = look.get("height", 0)
@@ -63,6 +63,11 @@ func _init(look: Dictionary, view: String, frame_data: Dictionary) -> void:
 	)
 	var bob: int = frame_data.get("bob", 0)
 	up = drop + bob
+	match str(frame_data.get("legs", "stand")):
+		"chair":
+			up = BodyPartsSeated.CHAIR_DROP + bob
+		"floor":
+			up = BodyPartsSeated.FLOOR_DROP + bob
 	skin = PortraitRamp.ramp(_pick(PortraitRamp.SKINS, look.get("skin", 0)))
 	hair = PortraitRamp.ramp(_pick(PortraitRamp.HAIRS, look.get("hair_colour", 0)))
 	image = Image.create_empty(W, H, false, Image.FORMAT_RGBA8)

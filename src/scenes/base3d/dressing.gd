@@ -7,9 +7,10 @@ extends RefCounted
 ## them with the room. Design: docs/content/base-3d.md section 3
 ##
 ## JSON: {"room": def id, "props": [{"piece", "cell": [c, r], "at": [x, z], "y", "yaw", "scale",
-## "slot"}], "spots": [{"cell": [c, r], "at": [x, z], "yaw"}]}. "at", "y", "yaw", "scale" (a number
-## or [x, y, z]; for the unit pieces it is the size in metres) and "slot" (the artefact slot a
-## crate shows, see Prop.slot) are optional.
+## "slot"}], "spots": [{"cell": [c, r], "at": [x, z], "yaw", "seated"}]}. "at", "y", "yaw",
+## "scale" (a number or [x, y, z]; for the unit pieces it is the size in metres), "slot" (the
+## artefact slot a crate shows, see Prop.slot) and "seated" (a chair: the person works
+## sitting) are optional.
 
 
 ## One prop: [member piece] at [member cell] + [member at], [member y] up, turned [member yaw]
@@ -33,6 +34,8 @@ class Spot:
 	var cell: Vector2i = Vector2i.ZERO
 	var at: Vector2 = Vector2.ZERO
 	var yaw: float = 0.0
+	## True when the person sits there (a chair at a desk): they work seated.
+	var seated: bool = false
 
 
 const DIR: String = "res://data/base3d/dressing/"
@@ -116,6 +119,7 @@ func _add_spot(entry: Variant) -> void:
 	spot.cell = Vector2i(_vec(d.get("cell", null), Vector2(-1, -1)))
 	spot.at = _vec(d.get("at", null), Vector2.ZERO)
 	spot.yaw = deg_to_rad(_num(d.get("yaw", 0.0)))
+	spot.seated = d.get("seated", false) == true
 	if not d.has("cell"):
 		errors.append("spot needs a cell: %s" % str(entry))
 		return

@@ -2,9 +2,13 @@ class_name BodyParts
 extends RefCounted
 ## The body layer of the full-body sprite: legs and boots, torso and uniform, arms and hands,
 ## in the uniform colours of the portrait (PortraitPartsOutfit) and with the limb styles the
-## pose table names ("arms": "hang" or "forward"; "legs": "stand"). Head, hair and face are
-## in BodyPartsHead. Layers, back to front: far limbs, torso, uniform details, head, near
-## limbs; from the back, working arms show elbows out and the forearms go in behind.
+## pose table names ("arms": "hang" or "forward"; "legs": "stand"; the seated styles are in
+## BodyPartsSeated). Head, hair and face are in BodyPartsHead. Proportions (owner fix
+## 2026-12-12, the bodies read as a box on sticks): about seven and a half heads tall, the
+## waist a third of the way down, legs half the height, a torso that narrows from the shoulders
+## to the waist, hips under the belt and arms that reach the top of the thighs. Layers, back
+## to front: far limbs, torso, uniform details, head, near limbs (knees drawn up go over the
+## body); from the back, working arms show elbows out and the forearms go in behind.
 ## Bible: docs/content/portraits.md ("Uniform variant by field")
 
 const CX: int = BodyPainter.CX
@@ -61,11 +65,13 @@ const PATCHES: Array[String] = ["standard", "expedition", "coverall", "fatigues"
 static func draw(c: BodyPainter) -> void:
 	var side: bool = c.direction == "side"
 	var arms_behind: bool = arms_hidden_by_body(c.direction, c.pose)
+	var knees_up: bool = BodyPartsSeated.knees_in_front(c)
 	if side:
 		_leg(c, "r", _darker(_hex(c, 1)))
 		_arm(c, "r", _darker(_hex(c, 0)))
-		_leg(c, "l", _hex(c, 1))
-	else:
+		if not knees_up:
+			_leg(c, "l", _hex(c, 1))
+	elif not knees_up:
 		_leg(c, "l", _hex(c, 1))
 		_leg(c, "r", _hex(c, 1))
 	if arms_behind:
@@ -75,6 +81,10 @@ static func draw(c: BodyPainter) -> void:
 	_torso(c)
 	_details(c)
 	BodyPartsHead.draw(c)
+	if knees_up:
+		_leg(c, "l", _hex(c, 1))
+		if not side:
+			_leg(c, "r", _hex(c, 1))
 	if side:
 		_arm(c, "l", _hex(c, 0))
 	elif not arms_behind:
@@ -117,17 +127,34 @@ static func _coat(c: BodyPainter) -> bool:
 	return c.trait_of("variant") == "labcoat"
 
 
-## Row of the shoulders and of the waist (belt bottom) this frame.
+## Row of the shoulders, of the waist (belt bottom) and of the crotch this frame.
 static func shoulder_y(c: BodyPainter) -> int:
 	return 29 + c.up
 
 
 static func waist_y(c: BodyPainter) -> int:
-	return 70 + c.up
+	return 58 + c.up
+
+
+static func crotch_y(c: BodyPainter) -> int:
+	return waist_y(c) + 12
+
+
+## Row of a lab coat's hem: over the thighs standing, shorter seated.
+static func coat_hem(c: BodyPainter) -> int:
+	return waist_y(c) + (24 if c.pose.get("legs", "stand") == "stand" else 14)
+
+
+## Half-width of the waist (the belt) from the front.
+static func waist_half(c: BodyPainter) -> int:
+	return c.shoulder - (3 if c.female else 5)
 
 
 ## One leg and boot; [param hex] is the trouser colour.
 static func _leg(c: BodyPainter, limb: String, hex: String) -> void:
+	if c.pose.get("legs", "stand") != "stand":
+		BodyPartsSeated.leg(c, limb, PortraitRamp.ramp(hex))
+		return
 	var lift: int = c.value("lift_" + limb)
 	var top: int = waist_y(c) - 3
 	var ankle: int = 114 - lift
@@ -137,86 +164,121 @@ static func _leg(c: BodyPainter, limb: String, hex: String) -> void:
 	if c.direction == "side":
 		var foot: int = CX + c.value("step_" + limb)
 		var points: Array[Vector2i] = [
-			Vector2i(CX - c.leg - 2, top),
-			Vector2i(CX + c.leg + 2, top),
-			Vector2i(foot + 4, ankle + 1),
+			Vector2i(CX - c.depth + 2, top),
+			Vector2i(CX + c.depth - 1, top),
+			Vector2i(CX + 4 + (foot - CX) / 2, (top + ankle) / 2),
+			Vector2i(foot + 3, ankle + 1),
 			Vector2i(foot - 3, ankle + 1),
+			Vector2i(CX - 4 + (foot - CX) / 2, (top + ankle) / 2),
 		]
 		shape = BodyPainter.poly(points)
 		boot = BodyPainter.union(
 			BodyPainter.rect(foot - 3, ankle, foot + 3, floor_y),
-			BodyPainter.rect(foot - 3, floor_y - 4, foot + 6, floor_y)
+			BodyPainter.rect(foot - 3, floor_y - 3, foot + 6, floor_y)
 		)
 	else:
-		var x: int = CX + c.screen_side(limb) * (c.leg + 2)
-		shape = BodyPainter.rect(x - c.leg, top, x + c.leg, ankle)
-		boot = BodyPainter.rect(x - c.leg, ankle, x + c.leg + 1, floor_y)
+		var s: int = c.screen_side(limb)
+		var foot: int = CX + s * (c.leg + 2)
+		var points: Array[Vector2i] = [
+			Vector2i(CX, top),
+			Vector2i(CX + s * c.hip, top),
+			Vector2i(CX + s * (c.hip - 1), crotch_y(c) + 6),
+			Vector2i(foot + s * c.leg, ankle),
+			Vector2i(foot - s * c.leg, ankle),
+			Vector2i(CX + s, crotch_y(c)),
+		]
+		shape = BodyPainter.poly(points)
+		boot = BodyPainter.rect(
+			mini(foot - s * c.leg, foot + s * (c.leg + 1)),
+			ankle,
+			maxi(foot - s * c.leg, foot + s * (c.leg + 1)),
+			floor_y
+		)
 	c.shaded(shape, PortraitRamp.ramp(hex))
 	c.shaded(boot, PortraitRamp.ramp(BOOT))
 
 
-## The torso, the coat skirt of a lab coat, and the belt.
+## The torso, narrowing from the shoulders to the waist, the coat skirt of a lab coat (shorter
+## when seated), and the belt.
 static func _torso(c: BodyPainter) -> void:
 	var sy: int = shoulder_y(c)
-	var hem: int = waist_y(c) + (22 if _coat(c) else 0)
-	var half: int = c.depth if c.direction == "side" else c.shoulder
-	var low: int = c.depth - 1 if c.direction == "side" else c.hip
+	var waist: int = waist_y(c)
+	var hem: int = coat_hem(c) if _coat(c) else waist
+	var side: bool = c.direction == "side"
+	var half: int = c.depth if side else c.shoulder
+	var mid: int = c.depth - 1 if side else waist_half(c)
+	var low: int = c.depth - 1 if side else c.hip
 	var flare: int = 2 if _coat(c) else 0
+	var neck: int = 3 if side else 4
 	var points: Array[Vector2i] = [
-		Vector2i(CX - half + 1, sy),
-		Vector2i(CX + half, sy),
-		Vector2i(CX + half + 1, sy + 2),
-		Vector2i(CX + low + 1 + flare, hem + 1),
-		Vector2i(CX - low - flare, hem + 1),
-		Vector2i(CX - half, sy + 2),
+		Vector2i(CX - neck, sy - 1),
+		Vector2i(CX + neck + 1, sy - 1),
+		Vector2i(CX + half - 2, sy + 1),
+		Vector2i(CX + half + 1, sy + 4),
+		Vector2i(CX + half, sy + 11),
+		Vector2i(CX + mid + 1, waist),
+		Vector2i(CX + (low if _coat(c) else mid) + 1 + flare, hem + 1),
+		Vector2i(CX - (low if _coat(c) else mid) - flare, hem + 1),
+		Vector2i(CX - mid, waist),
+		Vector2i(CX - half + 1, sy + 11),
+		Vector2i(CX - half, sy + 4),
+		Vector2i(CX - half + 3, sy + 1),
 	]
 	c.shaded(BodyPainter.poly(points), _top(c), 3)
-	var belt_x: int = (c.depth - 1) if c.direction == "side" else c.hip
 	if _coat(c):
 		return
-	var belt: PackedByteArray = BodyPainter.rect(
-		CX - belt_x, waist_y(c) - 3, CX + belt_x, waist_y(c)
-	)
+	var belt_x: int = (c.depth - 1) if side else mid
+	var belt: PackedByteArray = BodyPainter.rect(CX - belt_x, waist - 3, CX + belt_x + 1, waist)
 	c.shaded(belt, PortraitRamp.ramp(BELT), 1)
 	if c.direction == "front":
-		c.dot(CX, waist_y(c) - 2, PortraitRamp.ramp(BRASS)[PortraitRamp.LIGHT])
+		c.dot(CX, waist - 2, PortraitRamp.ramp(BRASS)[PortraitRamp.LIGHT])
 
 
 ## One arm and hand in the frame's arm style; [param hex] is the sleeve colour.
 static func _arm(c: BodyPainter, limb: String, hex: String) -> void:
 	var sleeve: Array[Color] = PortraitRamp.ramp(hex, _sat(c))
-	if c.pose.get("arms") == "forward":
+	var style: String = c.pose.get("arms", "hang")
+	if style == "forward":
 		_arm_forward(c, limb, sleeve)
+		return
+	if style != "hang":
+		BodyPartsSeated.arm(c, limb, sleeve)
 		return
 	var sy: int = shoulder_y(c)
 	var swing: int = c.value("swing_" + limb)
+	var reach: int = crotch_y(c) - 1
 	var hand: Vector2i
 	var points: Array[Vector2i]
 	if c.direction == "side":
-		hand = Vector2i(CX + swing, 65 + c.up - (absi(swing) >> 1))
+		hand = Vector2i(CX + swing, reach - (absi(swing) >> 1))
+		var elbow := Vector2i(CX + swing / 3, sy + 17)
 		points = [
 			Vector2i(CX - 3, sy + 1),
 			Vector2i(CX + 3, sy + 1),
-			Vector2i(hand.x + 3, hand.y),
+			Vector2i(elbow.x + 3, elbow.y),
+			Vector2i(hand.x + 2, hand.y),
 			Vector2i(hand.x - 2, hand.y),
+			Vector2i(elbow.x - 3, elbow.y),
 		]
 	else:
 		var s: int = c.screen_side(limb)
 		var w: int = c.shoulder
-		hand = Vector2i(CX + s * (w + 3), 65 + c.up - (swing >> 1))
+		hand = Vector2i(CX + s * (w + 2), reach - (swing >> 1))
 		points = [
-			Vector2i(CX + s * w, sy),
-			Vector2i(CX + s * (w + 4), sy + 1),
-			Vector2i(CX + s * (w + 6), sy + 4),
-			Vector2i(CX + s * (w + 6), hand.y),
+			Vector2i(CX + s * (w - 2), sy + 1),
+			Vector2i(CX + s * (w + 2), sy + 2),
+			Vector2i(CX + s * (w + 4), sy + 4),
+			Vector2i(CX + s * (w + 4), sy + 17),
+			Vector2i(CX + s * (w + 4), hand.y),
 			Vector2i(CX + s * w, hand.y),
+			Vector2i(CX + s * (w - 1), sy + 17),
 		]
 	c.shaded(BodyPainter.poly(points), sleeve)
-	_hand(c, hand.x, hand.y)
+	paint_hand(c, hand.x, hand.y)
 
 
 ## A 3×4 skin hand hanging from ([param x], [param y]), shadowed underneath.
-static func _hand(c: BodyPainter, x: int, y: int) -> void:
+static func paint_hand(c: BodyPainter, x: int, y: int) -> void:
 	c.fill(BodyPainter.rect(x - 1, y, x + 1, y + 3), c.skin[PortraitRamp.MID])
 	c.hline(x - 1, x + 1, y + 3, c.skin[PortraitRamp.SHADOW])
 	c.vline(x + 1, y, y + 3, c.skin[PortraitRamp.SHADOW])
@@ -231,8 +293,8 @@ static func _arm_forward(c: BodyPainter, limb: String, sleeve: Array[Color]) -> 
 	var upper: Array[Vector2i]
 	if c.direction == "side":
 		var reach: int = 0 if limb == "l" else 2
-		elbow = Vector2i(CX + 1, 50 + c.up)
-		hand = Vector2i(CX + 16 + reach, 46 + c.up + dy)
+		elbow = Vector2i(CX + 1, sy + 19)
+		hand = Vector2i(CX + 16 + reach, sy + 15 + dy)
 		upper = [
 			Vector2i(CX - 3, sy + 1),
 			Vector2i(CX + 3, sy + 1),
@@ -242,8 +304,8 @@ static func _arm_forward(c: BodyPainter, limb: String, sleeve: Array[Color]) -> 
 	else:
 		var s: int = c.screen_side(limb)
 		var back: bool = c.direction == "back"
-		elbow = Vector2i(CX + s * (c.shoulder + (5 if back else 3)), 50 + c.up)
-		hand = Vector2i(CX + s * (c.shoulder - 3 if back else 6), 47 + c.up + dy)
+		elbow = Vector2i(CX + s * (c.shoulder + (5 if back else 3)), sy + 19)
+		hand = Vector2i(CX + s * (c.shoulder - 3 if back else 6), sy + 16 + dy)
 		upper = [
 			Vector2i(CX + s * c.shoulder, sy),
 			Vector2i(CX + s * (c.shoulder + 5), sy + 2),
@@ -258,7 +320,7 @@ static func _arm_forward(c: BodyPainter, limb: String, sleeve: Array[Color]) -> 
 	]
 	c.shaded(BodyPainter.union(BodyPainter.poly(upper), BodyPainter.poly(fore)), sleeve)
 	if c.direction != "back":
-		_hand(c, hand.x, hand.y - 1)
+		paint_hand(c, hand.x, hand.y - 1)
 
 
 ## Collar, tie, zipper, straps, vest panels, coat opening, epaulettes and shoulder patch.
@@ -273,7 +335,7 @@ static func _details(c: BodyPainter) -> void:
 	if c.direction == "back":
 		c.hline(CX - 3, CX + 3, sy, top[PortraitRamp.OUTLINE])
 		if _coat(c):
-			c.vline(CX, waist_y(c), waist_y(c) + 21, top[PortraitRamp.SHADOW])
+			c.vline(CX, waist_y(c), coat_hem(c) - 1, top[PortraitRamp.SHADOW])
 		return
 	if c.direction == "side":
 		if variant in PATCHES:
@@ -291,7 +353,7 @@ static func _front_details(c: BodyPainter, variant: String, accent: Array[Color]
 			Vector2i(CX - 5, sy), Vector2i(CX + 1, sy + 18), Vector2i(CX + 6, sy)
 		]
 		c.shaded(BodyPainter.poly(v), PortraitRamp.ramp(under), 1)
-		c.vline(CX, sy + 18, waist_y(c) + 21, top[PortraitRamp.SHADOW])
+		c.vline(CX, sy + 18, coat_hem(c) - 1, top[PortraitRamp.SHADOW])
 	elif variant in TIES:
 		var v: Array[Vector2i] = [
 			Vector2i(CX - 4, sy), Vector2i(CX + 1, sy + 10), Vector2i(CX + 5, sy)
