@@ -311,6 +311,7 @@ func go() -> void:
 func _render() -> void:
 	if _draft == null:
 		return
+	_draft.pack_kits(_simulation.state)
 	MissionSheetPlaces.fill(_places, _simulation.state, _draft, pick)
 	_render_free()
 	_render_lower()
