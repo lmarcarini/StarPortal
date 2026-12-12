@@ -7,7 +7,7 @@ extends Control
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
 ## Bar slots drawn (one per kept balance).
-const SLOTS: int = ConfidenceRules.FUNDS_HISTORY_KEPT
+const SLOTS: int = FundingRules.FUNDS_HISTORY_KEPT
 ## Width of one slot and the gap inside it, in pixels.
 const SLOT_WIDTH: float = 12.0
 const GAP: float = 3.0

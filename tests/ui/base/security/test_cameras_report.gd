@@ -1,6 +1,6 @@
 ## Cameras and the after-action report (M4c-13): intruders show in a lit room's feed and not
-## in a dark one; the report lists attacker, objective, result, damage, injuries and the
-## Confidence change; incursion_ended writes a Log line.
+## in a dark one; the report lists attacker, objective, result, damage and injuries;
+## incursion_ended writes a Log line.
 ## Bible: docs/content/m4c-incursions.md section 7
 extends GdUnitTestSuite
 
@@ -12,8 +12,6 @@ func before_test() -> void:
 	TranslationServer.set_locale("en")
 	_state = ClassicStart.new_game(9, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
-	# The report's Confidence line is tested with Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(_state)
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"
 	unit.health = 8
@@ -53,13 +51,12 @@ func test_report_lines_and_log() -> void:
 		"outcome": "done",
 		"damaged": [String(_plant().id)],
 		"injured": ["soldier_a"],
-		"confidence": -11,
 	}
 	var lines: Array[String] = AfterActionText.lines(report, _state)
 	assert_str(lines[1]).is_equal("Objective: sabotage")
 	assert_str(lines[2]).contains("did what they came for")
 	assert_str("\n".join(lines)).contains("Injured: 1")
-	assert_str(lines[lines.size() - 1]).is_equal("Confidence: -11")
+	assert_str(lines[lines.size() - 1]).is_equal("Injured: 1")
 	var entries: Array[LogEntry] = LogRules.entries_for(&"incursion_ended", [report], _state, 5)
 	assert_str(String(entries[0].kind)).is_equal("incursion")
 	assert_str(ArchiveLogRow.line_for(entries[0], _state)).contains("did what they came for")

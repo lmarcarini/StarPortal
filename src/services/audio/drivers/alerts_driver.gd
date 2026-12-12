@@ -20,7 +20,6 @@ const _ALERT_SIGNALS: Dictionary[StringName, StringName] = {
 	&"team_overdue": &"_on_distress",
 	&"check_in_missed": &"_on_distress",
 	&"research_done": &"_on_good",
-	&"committee_commendation": &"_on_good",
 	&"team_rescued": &"_on_good",
 	&"committee_warning": &"_on_bad",
 	&"member_deceased": &"_on_bad",

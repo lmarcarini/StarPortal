@@ -13,7 +13,7 @@ status = 3
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
 faction = &"faction_committee"
-delta = 5
+delta = 1
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("4")
@@ -22,7 +22,7 @@ amount_k = 500
 [sub_resource type="Resource" id="r4"]
 script = ExtResource("3")
 faction = &"faction_committee"
-delta = -3
+delta = -1
 
 [resource]
 script = ExtResource("1")

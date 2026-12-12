@@ -2,8 +2,7 @@ class_name FactionDef
 extends DefBase
 ## Definition of a faction: an Earth power or an alien people the player can deal with. Its
 ## alignment is one of five steps (Hostile, Unfriendly, Neutral, Friendly, Allied), saved
-## directly; the Committee's is derived from Committee Confidence instead. Its traits shape how
-## the step moves. Read only at runtime.
+## directly (the Committee's too). Its traits shape how the step moves. Read only at runtime.
 ## Bible: docs/content/location-record.md section 7
 
 ## How a faction reacts (location-record.md section 7): Antagonist never rises above
@@ -25,12 +24,10 @@ const ANTAGONIST_CAP: int = 1
 @export var name_key: StringName = &""
 ## Accent colour of the faction in the UI.
 @export var accent: Color = Color.WHITE
-## Alignment step at a new game (FactionRules.Attitude); ignored for the Committee.
+## Alignment step at a new game (FactionRules.Attitude).
 @export_enum("Hostile", "Unfriendly", "Neutral", "Friendly", "Allied") var start_alignment: int = 2
 ## Traits, each at most once.
 @export var traits: Array[Trait] = []
-## True only for the Committee, whose standing is Committee Confidence.
-@export var uses_confidence: bool = false
 ## Ids of the conversations this faction may start itself.
 @export var contacts: Array[StringName] = []
 
@@ -46,8 +43,7 @@ func top_step() -> int:
 
 
 ## Problems of this faction alone: an unknown kind, no name key, a starting step out of range
-## or above an Antagonist's cap, a trait listed twice or unknown, or any trait on the
-## Committee (uses_confidence: its standing is Confidence). Conversation ids in
+## or above an Antagonist's cap, a trait listed twice or unknown,. Conversation ids in
 ## [member contacts] are checked by the content validator.
 func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	var errors: Array[String] = []
@@ -59,8 +55,6 @@ func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]
 		errors.append("start alignment %d is outside 0..4" % start_alignment)
 	elif start_alignment > top_step():
 		errors.append("an Antagonist cannot start above Unfriendly")
-	if uses_confidence and not traits.is_empty():
-		errors.append("the Committee takes no traits")
 	var seen: Array[int] = []
 	for value: int in traits:
 		if value < 0 or value >= Trait.size():

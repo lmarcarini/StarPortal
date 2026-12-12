@@ -1,6 +1,6 @@
 ## Alarm effects (M4c-09): research and building stop during an incursion while money runs;
 ## civilians in a room intruders enter can be hurt; a damaged plant gives nothing, a damaged
-## room cannot be switched on and repair puts it back; the Committee reacts.
+## room cannot be switched on and repair puts it back.
 ## Bible: docs/content/m4c-incursions.md section 5
 extends GdUnitTestSuite
 
@@ -12,7 +12,6 @@ func before_test() -> void:
 	_state = ClassicStart.new_game(3, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
 	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(_state)
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"
 	unit.health = 8
@@ -82,16 +81,3 @@ func test_civilians_in_an_entered_room_can_be_hurt_once_per_group() -> void:
 	CivilianRules.hit(_state, rng)
 	var again: Array = _state.incursion.report.get("hurt", [])
 	assert_int(again.size()).is_equal(hurt)
-
-
-func test_the_committee_reacts() -> void:
-	IncursionRules.start(_state, &"incursion_test")
-	_state.incursion.report = {"damaged": ["room_3"]}
-	IncursionRules.breach(_state)
-	_state.incursion.report = {"damaged": ["room_3"]}
-	_state.incursion.groups.clear()
-	var before: int = _state.committee.confidence
-	IntruderRules.finish(_state)
-	assert_int(_state.committee.confidence).is_equal(before - 30)
-	var causes: Array[ConfidenceCause] = _state.committee.causes
-	assert_str(String(causes[causes.size() - 1].cause)).is_equal("incursion_damage")

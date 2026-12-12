@@ -5,7 +5,6 @@ STORY_FX_ALIGNMENT_UP,{name} one step warmer,{name}: um passo mais amistoso
 STORY_FX_ALIGNMENT_DOWN,{name} one step colder,{name}: um passo mais hostil
 STORY_FX_ALIGNMENT_UP_MANY,{name} {amount} steps warmer,{name}: {amount} passos mais amistoso
 STORY_FX_ALIGNMENT_DOWN_MANY,{name} {amount} steps colder,{name}: {amount} passos mais hostil
-STORY_FX_CONFIDENCE,Confidence {amount},[EN] Confidence {amount}
 STORY_FX_MONEY,{amount},[EN] {amount}
 STORY_FX_DOCUMENT,A document: {name},[EN] A document: {name}
 STORY_FX_ADDRESS,An address: {name},[EN] An address: {name}
@@ -54,7 +53,6 @@ REQUEST_ON_DECLINE,If declined: {effects},[EN] If declined: {effects}
 COMMAND_TITLE_NEW,{title} (!),{title} (!)
 COMMAND_SUBTAB_FACTIONS,Factions,[EN] Factions
 FACTION_ALIGNMENT_LINE,{attitude}  Open requests: {requests},{attitude}  Pedidos abertos: {requests}
-FACTION_CONFIDENCE_LINE,Confidence {value}  {attitude}  Open requests: {requests},Confiança {value}  {attitude}  Pedidos abertos: {requests}
 CAUSE_GIFT,Gift,[EN] Gift
 FACTION_COMMITTEE,The Committee,[EN] The Committee
 FACTION_KINDRED,The Kindred,[EN] The Kindred

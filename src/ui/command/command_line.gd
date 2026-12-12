@@ -30,7 +30,7 @@ static func create(line_kind: Kind, per_period: int) -> CommandLine:
 	var line := CommandLine.new()
 	line.kind = line_kind
 	line.per_period_k = per_period
-	line.per_day_tenths = roundi(per_period * 10.0 / ConfidenceRules.PERIOD_DAYS)
+	line.per_day_tenths = roundi(per_period * 10.0 / FundingRules.PERIOD_DAYS)
 	return line
 
 

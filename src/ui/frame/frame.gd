@@ -33,7 +33,6 @@ var speed_plate := SpeedPlate.new()
 var time_bar: TimeBar = clock_plate.time_bar
 ## The resource cells (the old readouts, drawn by the resources plate).
 var money_label: MoneyLabel = resources_plate.money_label
-var confidence_readout: ConfidenceReadout = resources_plate.confidence_readout
 var power_readout: PowerReadout = resources_plate.power_readout
 ## The gate's state (hidden: the gate monitor and the Gate station show it).
 var gate_chip := GateChip.new()
@@ -188,7 +187,6 @@ static func _redraw_signals() -> Array[StringName]:
 	return [
 		&"budget_changed",
 		&"day_started",
-		&"confidence_changed",
 		&"room_built",
 		&"room_demolished",
 		&"staff_changed",

@@ -59,7 +59,6 @@ func test_new_game_to_month_end() -> void:
 	assert_bool(built.is_ok).override_failure_message(str(built.error_code)).is_true()
 	var simulation: Simulation = built.value
 	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(simulation.state)
 	var player: M15Player = M15Player.new(simulation)
 	player.simulation.event_posted.connect(_on_event)
 	await _build_bank_from_gate_room(player)
@@ -194,7 +193,7 @@ func _dig_level_2(player: M15Player) -> void:
 	assert_int(player.state().base.level_count).is_equal(2)
 
 
-## At the next daily settlement the budget gains $(50 + Confidence)k less a 30th of the costs
+## At the next daily settlement the budget gains the stipend less a 30th of the costs
 ## per 30 days, with the carry: the starting $190k, the bank's $10k and the lab's $60k (it is
 ## on); corridors pay nothing. The five starting staff are paid $145k (m27-daily-rhythm.md
 ## section 1).
@@ -203,7 +202,7 @@ func _assert_daily_settlement(player: M15Player) -> void:
 	while not TimeMath.is_day_start(state.clock.tick + 1):
 		player.step()
 	var funds: int = state.budget.funds_k
-	var allocation: int = 50 + state.committee.whole()
+	var allocation: int = FundingRules.daily_k(state)
 	var owed: int = (190 + 10 + 60) + StaffRules.salaries_k(state) + state.committee.cost_carry
 	player.step()
 	assert_int(state.budget.funds_k).is_equal(funds + allocation - owed / 30)
