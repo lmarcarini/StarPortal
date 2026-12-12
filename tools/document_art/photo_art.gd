@@ -22,7 +22,7 @@ static func excavation_photo(glyphs: Dictionary[int, GlyphDef]) -> Canvas:
 	canvas.fill_rect(Rect2(40, 90, 1320, 300), SLAB)
 	canvas.fill_rect(Rect2(40, 90, 1320, 14), SLAB.lightened(0.15))
 	for place: int in SILL_ANSWER.size():
-		var box := Rect2(70 + place * 186, 130, 160, 220)
+		var box := Rect2(57 + place * 186, 162, 170, 170)
 		canvas.glyph(glyphs[SILL_ANSWER[place]], box, 9.0, CUT)
 	canvas.fill_rect(Rect2(40, 410, 1320, 22), TAPE)
 	for tick: int in range(0, 1320, 66):
