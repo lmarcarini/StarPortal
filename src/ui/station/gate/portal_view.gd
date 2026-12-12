@@ -80,6 +80,7 @@ func _ready() -> void:
 	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_desk.breaker_pulled.connect(close_wormhole)
 	add_child(_desk)
+	move_child(_desk, 0)
 	visible = false
 	resized.connect(_layout)
 
