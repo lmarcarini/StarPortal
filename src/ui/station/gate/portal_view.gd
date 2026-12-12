@@ -38,7 +38,7 @@ const PLATE: Vector2 = Vector2(560, 92)
 const SHEET_SCALE: float = 1.4
 const SHEET_MARGIN: float = 32.0
 const SHEET_TOP: float = 136.0
-## LEAVE OPEN in the corner when the desk is up: its gap from the left and bottom edges.
+## LEAVE OPEN in the top left corner when the console is up: its gap from the edges.
 const CORNER: float = 32.0
 
 var _simulation: Simulation = null
@@ -159,7 +159,7 @@ func is_busy() -> bool:
 
 ## True when the gate desk stands in for the keys: the hall is 3D and the rail setting is off.
 func uses_desk() -> bool:
-	if _desk.get_desk() == null:
+	if not _desk.has_hall():
 		return false
 	return not Settings.get_bool(&"gameplay", &"gate_action_rail")
 
@@ -252,7 +252,7 @@ func _layout() -> void:
 	_leave.size = BUTTON_SIZE
 	_leave.custom_minimum_size = BUTTON_SIZE
 	if uses_desk():
-		_leave.position = Vector2(CORNER, size.y - CORNER - BUTTON_SIZE.y)
+		_leave.position = Vector2(CORNER, CORNER)
 
 
 func _draw() -> void:

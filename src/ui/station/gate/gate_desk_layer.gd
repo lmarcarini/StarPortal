@@ -1,45 +1,36 @@
 class_name GateDeskLayer
 extends Control
-## The portal view's diegetic controls: the ledge in the foreground (PortalLedge: the
-## communicator, the mission clipboard and the Close breaker) and a click spot (DeskSpot) over
-## the Drone's launch pad in the hall (GateDesk3D), kept in step with what the rail's keys would
-## show (SendRailRules). The communicator hails the world on W and a team of ours on T (the knob
-## follows: T while a team is on the Ring's world); the clipboard opens the mission sheet; the
-## pad launches the Drone; the breaker shuts the wormhole, its cover lifted first while the
-## Drone is out (MainKeyRules.close_needs_confirm). Every press goes through the portal view's
-## rail, which stays as the logic (hidden) and still takes the keys 1 to 3.
-## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal ledge)
+## The portal view's console (PortalConsole: communications, mission, horizon cut-off and the
+## drone bay), kept in step with what the rail's keys would show (SendRailRules). Comms hails
+## the world, or a team of ours while one is on the Ring's world (the TEAM channel); the mission
+## bay opens the mission sheet; the drone bay launches the Drone; the cut-off shuts the
+## wormhole, its guard lifted first while the Drone is out (MainKeyRules.close_needs_confirm).
+## Every press goes through the portal view's rail, which stays as the logic (hidden) and still
+## takes the keys 1 to 3.
+## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
-## The breaker was pulled: the wormhole should close.
+## The cut-off was pressed: the wormhole should close.
 signal breaker_pulled
 
-## Smallest spot, in pixels.
-const MIN_SPOT: float = 96.0
-## Seconds the breaker's cover stays up waiting for the pull.
+## Seconds the cut-off's guard stays up waiting for the press.
 const ARMED_SECONDS: float = 3.0
-## Lamp colours.
-const GREEN: Color = Color(0.35, 1.0, 0.45)
-const AMBER: Color = Color(1.0, 0.7, 0.2)
 
 var _simulation: Simulation = null
 var _station: StationScene = null
 var _rail: SendRail = null
-var _ledge: PortalLedge = PortalLedge.new()
-var _pad: DeskSpot = DeskSpot.new()
+var _console: PortalConsole = PortalConsole.new()
 var _armed: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pad.name = "SpotCradle"
-	_pad.pressed.connect(_press_rail.bind(&"drone"))
-	add_child(_pad)
-	_ledge.name = "PortalLedge"
-	_ledge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_ledge)
-	_ledge.communicator.pressed.connect(_on_communicator)
-	_ledge.clipboard.pressed.connect(_press_rail.bind(&"team"))
-	_ledge.breaker.pressed.connect(_on_breaker)
+	_console.name = "PortalConsole"
+	_console.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_console)
+	_console.comms.pressed.connect(_on_comms)
+	_console.mission.pressed.connect(_press_rail.bind(&"team"))
+	_console.drone.pressed.connect(_press_rail.bind(&"drone"))
+	_console.cutoff.pressed.connect(_on_cutoff)
 
 
 ## Reads [param simulation] over [param station] (the Gate hall); presses go to [param rail].
@@ -49,32 +40,24 @@ func setup(simulation: Simulation, station: StationScene, rail: SendRail) -> voi
 	_rail = rail
 
 
-## The hall's Drone pad, or null when the station is not 3D.
-func get_desk() -> GateDesk3D:
-	if _station == null or _station.get_3d() == null or _station.get_3d().get_root() == null:
-		return null
-	return _station.get_3d().get_root().find_child("GateDesk", true, false) as GateDesk3D
+## True when the hall is 3D (the console stands in for the keys only there).
+func has_hall() -> bool:
+	return _station != null and _station.get_3d() != null
 
 
-## The ledge of props.
-func get_ledge() -> PortalLedge:
-	return _ledge
+## The console.
+func get_console() -> PortalConsole:
+	return _console
 
 
-## The spot over the Drone pad.
-func get_pad_spot() -> DeskSpot:
-	return _pad
-
-
-## True while the breaker's cover is up, waiting for the pull.
+## True while the cut-off's guard is up, waiting for the press.
 func is_armed() -> bool:
 	return _armed > 0.0
 
 
-## Shows the props and the pad for the state now.
+## Shows the bays for the state now.
 func refresh() -> void:
-	var desk: GateDesk3D = get_desk()
-	if _simulation == null or desk == null:
+	if _simulation == null:
 		return
 	var state: GameState = _simulation.state
 	var looks: Dictionary[StringName, SendRailRules.KeyLook] = {}
@@ -82,37 +65,38 @@ func refresh() -> void:
 		looks[look.id] = look
 	var team_hail: bool = SendRailRules.team_is_hail(state)
 	var comms: SendRailRules.KeyLook = looks[&"team"] if team_hail else looks[&"hail"]
-	_ledge.communicator.team_channel = team_hail
-	_apply(_ledge.communicator, comms, "PORTAL_PROP_COMMUNICATOR", comms.shown)
+	_console.comms.team_channel = team_hail
+	_apply(_console.comms, comms, "PORTAL_HINT_HAIL", comms.shown)
 	var team: SendRailRules.KeyLook = looks[&"team"]
-	_apply(_ledge.clipboard, team, "PORTAL_PROP_CLIPBOARD", not team_hail)
+	_apply(_console.mission, team, "PORTAL_HINT_TEAM", not team_hail)
 	if team_hail:
-		_ledge.clipboard.set_help("PORTAL_DESK_TEAM_OUT")
-	_ledge.clipboard.world_name = PortalViewText.world_line(state).get_slice("·", 1).strip_edges()
-	_ledge.breaker.armed = is_armed()
-	_ledge.breaker.set_help("PORTAL_DESK_ARMED" if is_armed() else "PORTAL_PROP_BREAKER")
-	_refresh_pad(desk, looks[&"drone"])
+		_console.mission.hint = "PORTAL_DESK_TEAM_OUT"
+	_mission_screen(state, team, team_hail)
+	var drone: SendRailRules.KeyLook = looks[&"drone"]
+	_apply(_console.drone, drone, "PORTAL_HINT_DRONE", true)
+	_console.drone.docked = drone.state == IconKey.KeyState.READY
+	_console.drone.out = drone.state == IconKey.KeyState.ACTIVE
+	_console.cutoff.armed = is_armed()
+	_console.cutoff.hint = "PORTAL_DESK_ARMED" if is_armed() else "PORTAL_HINT_CUTOFF"
 
 
-func _apply(prop: LedgeProp, look: SendRailRules.KeyLook, help: String, own: bool) -> void:
-	prop.state = look.state if own else IconKey.KeyState.UNAVAILABLE
-	prop.set_help(help if own and prop.can_act() else String(look.reason))
+func _apply(bay: ConsoleBay, look: SendRailRules.KeyLook, hint: String, own: bool) -> void:
+	bay.state = look.state if own else IconKey.KeyState.UNAVAILABLE
+	bay.hint = hint if own and bay.can_act() else String(look.reason)
 
 
-func _refresh_pad(desk: GateDesk3D, look: SendRailRules.KeyLook) -> void:
-	_pad.state = look.state
-	_pad.set_help("PORTAL_DESK_CRADLE" if _pad.can_act() else String(look.reason))
-	var colour: Color = GateDesk3D.DARK
-	if look.state == IconKey.KeyState.READY:
-		colour = GREEN
-	elif look.state == IconKey.KeyState.ACTIVE:
-		colour = AMBER
-	desk.set_lamp(&"desk_cradle", colour, colour == AMBER)
-	desk.set_docked(look.state == IconKey.KeyState.READY)
-	var centre: Vector2 = _station.anchor(&"desk_cradle")
-	var side: float = maxf(_station.radius(&"desk_cradle") * 2.0, MIN_SPOT)
-	_pad.size = Vector2(side, side * 0.8)
-	_pad.global_position = _station.get_global_transform() * centre - _pad.size * 0.5
+func _mission_screen(state: GameState, look: SendRailRules.KeyLook, team_hail: bool) -> void:
+	var bay: MissionBay = _console.mission
+	var world: String = PortalViewText.world_line(state).get_slice("·", 1).strip_edges()
+	bay.status_ok = look.state == IconKey.KeyState.READY and not team_hail
+	if team_hail:
+		bay.status_line = tr("PORTAL_STATUS_THROUGH")
+	elif bay.status_ok:
+		bay.status_line = tr("PORTAL_STATUS_READY")
+	else:
+		bay.status_line = tr("PORTAL_STATUS_NOT_READY")
+	var reason: String = tr(String(look.reason)) if not bay.status_ok else ""
+	bay.detail_lines = [tr("PORTAL_STATUS_DESTINATION").format({"world": world}), reason]
 
 
 func _process(delta: float) -> void:
@@ -129,13 +113,13 @@ func _press_rail(id: StringName) -> void:
 	refresh()
 
 
-func _on_communicator() -> void:
+func _on_comms() -> void:
 	_press_rail(&"team" if SendRailRules.team_is_hail(_simulation.state) else &"hail")
 
 
-func _on_breaker() -> void:
-	var needs_cover: bool = MainKeyRules.close_needs_confirm(_simulation.state)
-	if needs_cover and not is_armed():
+func _on_cutoff() -> void:
+	var needs_guard: bool = MainKeyRules.close_needs_confirm(_simulation.state)
+	if needs_guard and not is_armed():
 		_armed = ARMED_SECONDS
 		refresh()
 		return
