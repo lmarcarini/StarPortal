@@ -214,6 +214,11 @@ TEAM_BRINGS_ENVIRONMENT,Environment,Ambiente
 TEAM_BRINGS_THREATS,Threats,Ameaças
 TEAM_BRINGS_DISCOVERIES,Discoveries,Descobertas
 TEAM_BRINGS_RESOURCES,Resources,Recursos
+TEAM_BRINGS_ROLE_SOLDIER,"Threats, landmarks and the Ring site","Ameaças, marcos e o local do Anel"
+TEAM_BRINGS_ROLE_ENGINEER,"Terrain, hazards and technology","Terreno, perigos e tecnologia"
+TEAM_BRINGS_ROLE_SCIENTIST,"Climate, life, minerals and the sky","Clima, vida, minerais e o céu"
+TEAM_BRINGS_ROLE_MEDIC,"Water, biohazards and medicines","Água, riscos biológicos e remédios"
+TEAM_BRINGS_ROLE_ANALYST,"Ruins, inscriptions and objects","Ruínas, inscrições e objetos"
 TEAM_STARS_LEVEL_NONE,NONE,NENH.
 TEAM_STARS_LEVEL_LOW,LOW,BAIXA
 TEAM_STARS_LEVEL_MODERATE,MOD,MOD.
@@ -275,6 +280,7 @@ DEBRIEF_SECTION_DAYS,FIELD DAYS,DIAS EM CAMPO
 DEBRIEF_SECTION_FOUND,BROUGHT BACK,TROUXE DE VOLTA
 DEBRIEF_SECTION_TEAM,THE TEAM,A EQUIPE
 DEBRIEF_ADDED,Added to the world report,Acrescentado ao relatório do mundo
+DEBRIEF_ADDED_ROLE,{role} +{n},{role} +{n}
 DEBRIEF_NOTHING,Nothing new,Nada de novo
 DEBRIEF_NO_DAYS,No field days,Nenhum dia em campo
 DEBRIEF_FOUND_SURVEYED,World surveyed,Mundo explorado

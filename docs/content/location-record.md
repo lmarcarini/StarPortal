@@ -428,6 +428,9 @@ exactly the same way; the player just wouldn't have known to bring the engineers
 - `FieldEventDef` carries a category instead of a profession. `TeamStars` rows become the
   categories (Engineer covers two), plus the Medic's passive row. The mission sheet adds a
   "brings back" line from the team's professions.
+  *Since 2026-12-12 (noise audit): its hover gives one summary line per profession ("Medic:
+  water, biohazards and medicines"), and the team report and the record's trip pages say what
+  each profession added as a count ("Scientist +7"), not every field.*
 - `ExpeditionReturns` / `PurposeReturns`: each member's profession raises its fields
   (`ProfessionReturns`, new), then the purpose raises its own and does its special action.
   Military becomes Survey; Contact stays with the Medic.
