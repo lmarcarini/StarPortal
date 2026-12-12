@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dm6wv6tb7vcir"
-path="res://.godot/imported/desk-sheet.png-60b654a40a1ea17ec3421ec5c8c6a834.ctex"
+uid="uid://bf2ylfd6p51i"
+path="res://.godot/imported/drone-focus.png-c79078f26c85f784f5b0998f269d8f61.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/playtest/gate-desk/desk-sheet.png"
-dest_files=["res://.godot/imported/desk-sheet.png-60b654a40a1ea17ec3421ec5c8c6a834.ctex"]
+source_file="res://docs/playtest/portal-console/drone-focus.png"
+dest_files=["res://.godot/imported/drone-focus.png-c79078f26c85f784f5b0998f269d8f61.ctex"]
 
 [params]
 

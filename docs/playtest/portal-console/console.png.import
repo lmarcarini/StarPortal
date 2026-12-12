@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpqrjkrohihvd"
-path="res://.godot/imported/desk-focus.png-e13af319eb0e6f41dc74ae1d353d5cd9.ctex"
+uid="uid://lgreeqv8ltxw"
+path="res://.godot/imported/console.png-4f88ffd26ac00f047c8d65f36a737d44.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/playtest/gate-desk/desk-focus.png"
-dest_files=["res://.godot/imported/desk-focus.png-e13af319eb0e6f41dc74ae1d353d5cd9.ctex"]
+source_file="res://docs/playtest/portal-console/console.png"
+dest_files=["res://.godot/imported/console.png-4f88ffd26ac00f047c8d65f36a737d44.ctex"]
 
 [params]
 
