@@ -90,6 +90,7 @@ func _ready() -> void:
 	_hall_card.bind(_station, self)
 	_flow.install(self, portal, _console, _panel)
 	portal.team_requested.connect(open_mission_sheet)
+	portal.visibility_changed.connect(_place_sheet)
 	resized.connect(_layout)
 	_layout.call_deferred()
 
@@ -233,9 +234,16 @@ func _open_order_sheet(destination: GateDestination) -> void:
 	_place_sheet()
 
 
-## Puts the mission sheet on its region, above the rail and clear of the Ring.
+## Puts the mission sheet on its region, above the rail and clear of the Ring; in the portal
+## view it is larger, against the right edge (PortalView.sheet_rect).
 func _place_sheet() -> void:
 	_sheet.reset_size()
+	if portal.visible:
+		var rect: Rect2 = PortalView.sheet_rect(size, MissionSheet.SIZE)
+		_sheet.scale = rect.size / MissionSheet.SIZE
+		_sheet.position = rect.position
+		return
+	_sheet.scale = Vector2.ONE
 	var region: Rect2 = GateLayout.REGIONS[&"mission_sheet"]
 	_sheet.position = region.position + Vector2(GateLayout.centre_shift(size.x), 0)
 
