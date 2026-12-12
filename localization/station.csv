@@ -300,3 +300,11 @@ PORTAL_HELP_CLOSE,Close the wormhole.,Fechar o buraco de minhoca.
 PORTAL_HELP_ENTER,"The wormhole is open: look through it. Time stands still while you do.","O buraco de minhoca está aberto: olhe através dele. O tempo para enquanto isso."
 PORTAL_TIME_HELD,TIME STANDS STILL,O TEMPO ESTÁ PARADO
 PORTAL_DIAL_FELL_THROUGH,The last seal would not lock: nothing answered at that address.,O último selo não travou: nada respondeu nesse endereço.
+PORTAL_DESK_RADIO,Radio: hail the world.,Rádio: chamar o mundo.
+PORTAL_DESK_RADIO_TEAM,"Radio, team channel: hail the team.","Rádio, canal da equipe: chamar a equipe."
+PORTAL_DESK_CLIPBOARD,Clipboard: build the team and send it through.,Prancheta: montar a equipe e enviá-la.
+PORTAL_DESK_CRADLE,Drone cradle: launch the Drone.,Berço do drone: lançar o Drone.
+PORTAL_DESK_BREAKER,Close breaker: shut the wormhole.,Disjuntor: fechar o buraco de minhoca.
+PORTAL_DESK_ARMED,"Cover up, the Drone is out: pull again to shut the wormhole.","Tampa aberta, o Drone está fora: puxe de novo para fechar o buraco de minhoca."
+PORTAL_DESK_TEAM_OUT,The team is through: hail them on the radio.,A equipe atravessou: chame-a pelo rádio.
+PORTAL_BACK,BACK,VOLTAR

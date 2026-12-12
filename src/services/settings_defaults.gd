@@ -47,6 +47,9 @@ const VALUES: Dictionary = {
 		&"failure_states": true,
 		# Open the team report by itself when a team comes home (M4.9-15).
 		&"auto_open_team_report": true,
+		# The portal view's key rail instead of the gate desk (diegetic portal controls, step 1).
+		# The 2D station always uses the rail.
+		&"gate_action_rail": false,
 	},
 	# One key per InputActions.ACTIONS entry, holding that action's bindings encoded by
 	# InputService. An empty Dictionary means "use the built-in defaults".

@@ -153,6 +153,22 @@ the view again. The view closes by itself if the wormhole closes.
   the horizon together. The send-off takes no more than about eight seconds, and the view's
   keys wait until it is over.
 
+**The gate desk (2026-12, owner design, step 1 of 5).** In the 3D hall the portal view's keys
+give way to instruments in the room. On the left side console, from the wall to the ramp: the
+**radio** (a handset over a speaker grille; its WORLD lamp hails the world, its TEAM lamp hails
+a team that is through), the **clipboard** (opens the mission sheet) and the **Close breaker**
+(a red T-handle behind a hazard-striped flip cover; while the Drone is out the first click
+lifts the cover and a second, within three seconds, pulls it). On the right side console the
+Drone sits in its **launch cradle**, which empties while it flies. Each instrument has a lamp:
+green when it can act, amber and blinking while its action runs, dark otherwise. Pointer and
+focus draw brackets round it and its card names it or says why it is off. LEAVE OPEN moves to
+the lower left corner; keys 1 to 3 still press drone, team and hail. The 2D station keeps the
+keys, and the gameplay setting "Portal keys instead of the gate desk" brings them back. Later
+steps add the charge column and the Shutter lever (the lever stays interlocked while a
+wormhole is open), the team radio channel as an early upgrade (a rescue needs no hail: a
+wormhole to an overdue team's world brings them through), instability in place of the open
+drain with a recorder upgrade, a desk view that opens at any time, and the rail's removal.
+
 **Teams are staged here, not on another tab.** Each team is a card by the ramp with its
 members' faces and a mission icon. Clicking **team** on the rail opens the mission sheet
 in place: mission (three or four icons), how long (a dial), the team (defaults to the last

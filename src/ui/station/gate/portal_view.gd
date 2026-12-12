@@ -8,6 +8,9 @@ extends Control
 ## it to the player's mode and speed. A dial that locks leads straight here, and clicking the
 ## open Ring (PortalHotspot) comes back. The view closes by itself when the wormhole closes.
 ## While a team walks through, the keys wait.
+## In the 3D hall the keys give way to the gate desk (GateDeskLayer: the radio, clipboard, Drone
+## cradle and Close breaker, clicked in the room) and LEAVE OPEN moves to the lower left corner;
+## gameplay/gate_action_rail brings the keys back.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
 
 ## The view closed (LEAVE OPEN, CLOSE, Esc, or the wormhole closing).
@@ -35,12 +38,15 @@ const PLATE: Vector2 = Vector2(560, 92)
 const SHEET_SCALE: float = 1.4
 const SHEET_MARGIN: float = 32.0
 const SHEET_TOP: float = 136.0
+## LEAVE OPEN in the corner when the desk is up: its gap from the left and bottom edges.
+const CORNER: float = 32.0
 
 var _simulation: Simulation = null
 var _station: StationScene = null
 var _rail: SendRail = SendRail.new()
 var _close: BigKey = BigKey.new()
 var _leave: IconKey = IconKey.new()
+var _desk: GateDeskLayer = GateDeskLayer.new()
 var _busy: Callable = Callable()
 var _holding: bool = false
 var _zoom: Tween = null
@@ -70,6 +76,10 @@ func _ready() -> void:
 	_leave.set_help("PORTAL_HELP_LEAVE")
 	_leave.pressed.connect(leave)
 	add_child(_leave)
+	_desk.name = "GateDeskLayer"
+	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_desk.breaker_pulled.connect(close_wormhole)
+	add_child(_desk)
 	visible = false
 	resized.connect(_layout)
 
@@ -83,6 +93,7 @@ func setup(simulation: Simulation, station: StationScene, busy: Callable = Calla
 	_station = station
 	_busy = busy
 	_rail.setup(simulation)
+	_desk.setup(simulation, station, _rail)
 	if simulation.state.clock.holds.has(HOLD):
 		_release_clock(true)
 
@@ -145,6 +156,18 @@ func is_busy() -> bool:
 	return busy
 
 
+## True when the gate desk stands in for the keys: the hall is 3D and the rail setting is off.
+func uses_desk() -> bool:
+	if _desk.get_desk() == null:
+		return false
+	return not Settings.get_bool(&"gameplay", &"gate_action_rail")
+
+
+## The gate desk's click spots.
+func get_desk_layer() -> GateDeskLayer:
+	return _desk
+
+
 ## True while the view holds the clock.
 func is_holding_clock() -> bool:
 	return _holding
@@ -182,6 +205,14 @@ func _refresh() -> void:
 	_close.disabled = waiting
 	_close.hold_to_confirm = MainKeyRules.close_needs_confirm(_simulation.state)
 	_leave.disabled = waiting
+	var desk: bool = uses_desk()
+	if desk != _desk.visible:
+		_layout.call_deferred()
+	_rail.headless = desk
+	_close.visible = not desk
+	_desk.visible = desk
+	_desk.process_mode = PROCESS_MODE_DISABLED if waiting else PROCESS_MODE_INHERIT
+	_desk.modulate.a = 0.45 if waiting else 1.0
 
 
 ## Takes the focus off the station behind (its key's help card would show over the view) and
@@ -219,6 +250,8 @@ func _layout() -> void:
 	_leave.position = Vector2(_close.position.x + CLOSE_SIZE.x + GAP, top)
 	_leave.size = BUTTON_SIZE
 	_leave.custom_minimum_size = BUTTON_SIZE
+	if uses_desk():
+		_leave.position = Vector2(CORNER, size.y - CORNER - BUTTON_SIZE.y)
 
 
 func _draw() -> void:
@@ -226,7 +259,8 @@ func _draw() -> void:
 		return
 	var bar: Rect2 = Rect2(0, size.y - BAR_BOTTOM - BUTTON_SIZE.y - 28.0, size.x, 400.0)
 	draw_rect(Rect2(0, 0, size.x, 150.0), Color(0, 0, 0, 0.35))
-	draw_rect(bar, Color(0, 0, 0, 0.35))
+	if not uses_desk():
+		draw_rect(bar, Color(0, 0, 0, 0.35))
 	var plate: Rect2 = Rect2((size.x - PLATE.x) * 0.5, 24.0, PLATE.x, PLATE.y)
 	RefPaint.steel_plate(self, plate, true, true)
 	PortalViewText.draw_plate(self, plate, _simulation.state)
