@@ -3,11 +3,17 @@ extends RefCounted
 ## The face layer of a portrait: neck, ears, head shape and jaw, eyes and brows, nose, mouth,
 ## age lines, facial hair and the accessory (glasses, eye patch, scar). Ported from the
 ## prototype (tools/portraits/pixel_portraits.py); shapes follow the record's "head", "jaw",
-## "eyes", "brows", "nose", "mouth", "facial_hair", "age" and "accessory".
+## "eyes", "brows", "nose", "mouth", "facial_hair", "age" and "accessory". The face is
+## turned slightly to the viewer's left, toward the light ([constant TURN]; owner choice
+## 2026-12-12): the features and the chin sit [constant TURN] px off the skull's centre, the
+## far eye is a pixel narrower and closer in, and the far ear goes mostly behind the cheek.
 ## Bible: docs/content/portraits.md ("The appearance record")
 
 const CX: int = PortraitCanvas.CX
 const CY: int = PortraitCanvas.CY
+## Pixels the face is turned (negative: to the viewer's left), and the face's centre column.
+const TURN: int = -2
+const FX: int = CX + TURN
 ## Eye-white tones and the lip colour of women.
 const EYE_WHITE := Color8(214, 206, 196)
 const EYE_WHITE_LOW := Color8(196, 188, 178)
@@ -31,10 +37,10 @@ static func head_mask(canvas: PortraitCanvas) -> PortraitMask:
 	var points: Array[Vector2i] = [
 		Vector2i(CX - w, CY),
 		Vector2i(CX + w, CY),
-		Vector2i(CX + jaw_w, CY + h - drop),
-		Vector2i(CX + chin_w, CY + h),
-		Vector2i(CX - chin_w, CY + h),
-		Vector2i(CX - jaw_w, CY + h - drop),
+		Vector2i(CX + jaw_w + TURN / 2, CY + h - drop),
+		Vector2i(FX + chin_w, CY + h),
+		Vector2i(FX - chin_w, CY + h),
+		Vector2i(CX - jaw_w + TURN, CY + h - drop),
 	]
 	return top.union(PortraitMask.poly(points))
 
@@ -49,12 +55,14 @@ static func draw_neck(canvas: PortraitCanvas) -> void:
 static func draw_head(canvas: PortraitCanvas) -> PortraitMask:
 	var w: int = canvas.face_w
 	for s: int in [-1, 1]:
-		canvas.shaded(PortraitMask.ellipse(CX + s * (w + 1), CY + 2, 3, 5), canvas.skin, 1)
+		var far: bool = s * TURN > 0
+		var ear_x: int = CX + s * (w + 1) - (TURN if far else 0)
+		canvas.shaded(PortraitMask.ellipse(ear_x, CY + 2, 3, 5), canvas.skin, 1)
 	var head: PortraitMask = head_mask(canvas)
 	canvas.shaded_side(head, canvas.skin, 3, 0.18)
 	if canvas.trait_of("jaw") == "angular":
 		for y: int in range(CY + 6, CY + 11):
-			canvas.dot(CX + w - 5 - (y - CY - 6) / 2, y, canvas.skin[1])
+			canvas.dot(FX + w - 4 - (y - CY - 6) / 2, y, canvas.skin[1])
 	return head
 
 
@@ -69,13 +77,13 @@ static func draw_face(canvas: PortraitCanvas, head: PortraitMask) -> void:
 	if age != "young":
 		for s: int in [-1, 1]:
 			for k: int in 3:
-				canvas.dot(CX + s * (5 + k / 2), nose_y + k, canvas.skin[1])
+				canvas.dot(FX + s * (5 + k / 2), nose_y + k, canvas.skin[1])
 	if age == "older":
-		canvas.hline(CX - 5, CX + 5, eye_y - 9, canvas.skin[1])
-		canvas.hline(CX - 3, CX + 3, eye_y - 11, canvas.skin[1])
+		canvas.hline(FX - 5, FX + 5, eye_y - 9, canvas.skin[1])
+		canvas.hline(FX - 3, FX + 3, eye_y - 11, canvas.skin[1])
 		for s: int in [-1, 1]:
-			canvas.dot(CX + s * 11, eye_y + 1, canvas.skin[1])
-			canvas.dot(CX + s * 11, eye_y + 2, canvas.skin[1])
+			canvas.dot(FX + s * 11, eye_y + 1, canvas.skin[1])
+			canvas.dot(FX + s * 11, eye_y + 2, canvas.skin[1])
 	_draw_facial_hair(canvas, head, mouth_y)
 
 
@@ -85,24 +93,24 @@ static func draw_accessory(canvas: PortraitCanvas) -> void:
 	match canvas.trait_of("accessory"):
 		"glasses":
 			for s: int in [-1, 1]:
-				var ex: int = CX + s * 7
+				var ex: int = FX + s * 7
 				canvas.hline(ex - 4, ex + 4, eye_y - 3, FRAME)
 				canvas.hline(ex - 4, ex + 4, eye_y + 3, FRAME)
 				for y: int in range(eye_y - 3, eye_y + 4):
 					canvas.dot(ex - 4, y, FRAME)
 					canvas.dot(ex + 4, y, FRAME)
 				canvas.dot(ex - 2, eye_y - 2, GLINT)
-			canvas.hline(CX - 3, CX + 3, eye_y - 2, FRAME)
+			canvas.hline(FX - 3, FX + 3, eye_y - 2, FRAME)
 		"patch":
 			canvas.shaded(
-				PortraitMask.ellipse(CX - 7, eye_y, 4, 4), PortraitRamp.ramp("#24242a"), 1
+				PortraitMask.ellipse(FX - 7, eye_y, 4, 4), PortraitRamp.ramp("#24242a"), 1
 			)
 			for i: int in range(-16, 17):
-				canvas.dot(CX + i, eye_y - 6 - absi(i) / 6 + floori(i / 3.0), STRAP)
+				canvas.dot(FX + i, eye_y - 6 - absi(i) / 6 + floori(i / 3.0), STRAP)
 		"scar":
 			for i: int in 7:
-				canvas.dot(CX + 9 + i / 2, eye_y + 3 + i, canvas.skin[4])
-				canvas.dot(CX + 10 + i / 2, eye_y + 3 + i, canvas.skin[1])
+				canvas.dot(FX + 9 + i / 2, eye_y + 3 + i, canvas.skin[4])
+				canvas.dot(FX + 10 + i / 2, eye_y + 3 + i, canvas.skin[1])
 
 
 static func _draw_eyes(canvas: PortraitCanvas, eye_y: int) -> void:
@@ -111,7 +119,9 @@ static func _draw_eyes(canvas: PortraitCanvas, eye_y: int) -> void:
 	var half: int = 3 if kind == "round" else 2
 	var skin: Array[Color] = canvas.skin
 	for s: int in [-1, 1]:
-		var ex: int = CX + s * gap
+		var far: int = 1 if s * TURN > 0 else 0
+		var ex: int = FX + s * (gap - far)
+		half = (3 if kind == "round" else 2) - far
 		canvas.hline(ex - half - 1, ex + half, eye_y - 1, skin[0])
 		canvas.hline(ex - half, ex + half, eye_y, EYE_WHITE)
 		canvas.dot(ex, eye_y, canvas.eye[0])
@@ -147,16 +157,16 @@ static func _draw_nose(canvas: PortraitCanvas, eye_y: int) -> int:
 	var skin: Array[Color] = canvas.skin
 	var length: int = {"short": 6, "long": 9, "wide": 7}.get(kind, 7)
 	for y: int in range(eye_y + 2, eye_y + 2 + length):
-		canvas.dot(CX + 2, y, skin[1])
-	canvas.dot(CX - 1, eye_y + length - 1, skin[3])
+		canvas.dot(FX + 2, y, skin[1])
+	canvas.dot(FX - 1, eye_y + length - 1, skin[3])
 	var base_y: int = eye_y + 2 + length
 	var half: int = 3 if kind == "wide" else 2
-	canvas.hline(CX - half, CX + half, base_y, skin[1])
-	canvas.dot(CX - half + 1, base_y, skin[0])
-	canvas.dot(CX + half - 1, base_y, skin[0])
+	canvas.hline(FX - half, FX + half, base_y, skin[1])
+	canvas.dot(FX - half + 1, base_y, skin[0])
+	canvas.dot(FX + half - 1, base_y, skin[0])
 	if kind == "wide":
-		canvas.dot(CX - half - 1, base_y - 1, skin[1])
-		canvas.dot(CX + half + 1, base_y - 1, skin[1])
+		canvas.dot(FX - half - 1, base_y - 1, skin[1])
+		canvas.dot(FX + half + 1, base_y - 1, skin[1])
 	return base_y
 
 
@@ -165,15 +175,15 @@ static func _draw_mouth(canvas: PortraitCanvas, mouth_y: int) -> void:
 	var skin: Array[Color] = canvas.skin
 	var lip: Array[Color] = PortraitRamp.ramp(LIP) if canvas.female else skin
 	var half: int = {"thin": 3, "wide": 5, "neutral": 4}.get(kind, 4)
-	canvas.hline(CX - half, CX + half, mouth_y, skin[0])
+	canvas.hline(FX - half, FX + half, mouth_y, skin[0])
 	if kind != "thin":
 		var lower: Color = lip[2] if canvas.female else skin[1]
-		canvas.hline(CX - half + 1, CX + half - 1, mouth_y + 1, lower)
+		canvas.hline(FX - half + 1, FX + half - 1, mouth_y + 1, lower)
 	else:
-		canvas.hline(CX - 2, CX + 2, mouth_y + 1, skin[1])
+		canvas.hline(FX - 2, FX + 2, mouth_y + 1, skin[1])
 	if canvas.female:
-		canvas.hline(CX - half + 1, CX + half - 1, mouth_y - 1, lip[1])
-	canvas.hline(CX - 2, CX + 2, mouth_y + 3, skin[1])
+		canvas.hline(FX - half + 1, FX + half - 1, mouth_y - 1, lip[1])
+	canvas.hline(FX - 2, FX + 2, mouth_y + 3, skin[1])
 
 
 static func _draw_facial_hair(canvas: PortraitCanvas, head: PortraitMask, mouth_y: int) -> void:
@@ -181,14 +191,14 @@ static func _draw_facial_hair(canvas: PortraitCanvas, head: PortraitMask, mouth_
 	if kind == "stubble":
 		var reach: int = canvas.face_w - 2
 		for y: int in range(mouth_y - 4, PortraitCanvas.SIZE):
-			for x: int in range(CX - reach + 1, CX + reach):
+			for x: int in range(FX - reach + 1, FX + reach):
 				if head.has(x, y) and canvas.rng.randf() < 0.28:
 					canvas.darken(x, y, 0.8)
 	if kind == "moustache" or kind == "beard":
-		canvas.shaded(PortraitMask.rect(CX - 5, mouth_y - 3, CX + 5, mouth_y - 1), canvas.hair, 1)
+		canvas.shaded(PortraitMask.rect(FX - 5, mouth_y - 3, FX + 5, mouth_y - 1), canvas.hair, 1)
 	if kind == "beard":
 		var chin: PortraitMask = head.intersect(PortraitMask.band(mouth_y - 1, PortraitCanvas.SIZE))
 		canvas.shaded(
-			chin.minus(PortraitMask.rect(CX - 3, mouth_y, CX + 3, mouth_y + 2)), canvas.hair, 2
+			chin.minus(PortraitMask.rect(FX - 3, mouth_y, FX + 3, mouth_y + 2)), canvas.hair, 2
 		)
-		canvas.hline(CX - 3, CX + 3, mouth_y + 1, canvas.skin[1])
+		canvas.hline(FX - 3, FX + 3, mouth_y + 1, canvas.skin[1])
