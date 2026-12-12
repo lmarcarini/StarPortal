@@ -124,8 +124,9 @@ static func ellipse(cx: int, cy: int, rx: int, ry: int) -> PackedByteArray:
 	var bits: PackedByteArray = _blank(Rect2i(cx - rx, cy - ry, rx * 2, ry * 2))
 	for y: int in range(maxi(0, cy - ry), mini(H - 1, cy + ry) + 1):
 		for x: int in range(maxi(0, cx - rx), mini(W - 1, cx + rx) + 1):
-			var dx: float = (x - cx) / float(rx)
-			var dy: float = (y - cy) / float(ry)
+			# Measured to the pixel edges: no one-pixel nub at the ends.
+			var dx: float = (x - cx) / (rx + 0.5)
+			var dy: float = (y - cy) / (ry + 0.5)
 			if dx * dx + dy * dy <= 1.0:
 				bits[y * W + x] = 1
 	return bits
