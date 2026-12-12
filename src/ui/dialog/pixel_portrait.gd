@@ -2,11 +2,22 @@ class_name PixelPortrait
 extends PortraitRenderer
 ## A speaker drawn as a pixel-art portrait, the same art as the staff (docs/content/portraits.md):
 ## the appearance record is rolled from the PortraitDef's "seed" and "field" (and "sex",
-## "age", "variant" when given), painted once by PortraitPainter and shown at the largest
-## whole-number scale that fits, on a dark backdrop lit with the mood's tint. Idle: a one-pixel
-## breath. Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
+## "age", "variant" when given), painted once by PortraitPainter and shown at a whole-number
+## scale that fills the whole window (owner fix 2026-12-12: the portrait sat as a small box
+## inside the call and report windows): the largest that fits when it fills at least
+## [constant FIT_SHARE] of the window, its edge pixels stretched into the thin margin left;
+## otherwise the smallest that covers it, cropped from the sides and the bottom but never
+## through the top of the head. A faint wash of the mood's tint lies over it. Idle: a
+## one-pixel breath. Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
 ## Bible: docs/content/dialogue-screen.md section 3; docs/content/portraits.md
 
+## Most portrait pixels cropped from the top when the portrait is taller than the window (the
+## hair starts lower than this).
+const TOP_CROP: int = 6
+## The fitting scale is used when the portrait then fills at least this share of the window.
+const FIT_SHARE: float = 0.8
+## Strength of the mood's wash over the portrait.
+const WASH: float = 0.12
 ## Seconds of one breath.
 const BREATH_SECONDS: float = 4.0
 ## Per mood: the backdrop's tint.
@@ -70,26 +81,60 @@ func advance(delta: float) -> void:
 		queue_redraw()
 
 
-## The whole-number scale the portrait is drawn at in [param area].
+## The whole-number scale the portrait is drawn at in [param area]: the largest that fits
+## when it fills [constant FIT_SHARE] of it, otherwise the smallest that covers it.
 static func scale_for(area: Vector2) -> int:
-	return maxi(1, floori(minf(area.x, area.y) / PortraitPainter.SIZE))
+	var longest: float = maxf(area.x, area.y)
+	var fit: int = floori(minf(area.x, area.y) / PortraitPainter.SIZE)
+	if fit >= 1 and fit * PortraitPainter.SIZE >= longest * FIT_SHARE:
+		return fit
+	return maxi(1, ceili(longest / PortraitPainter.SIZE))
 
 
-## The portrait's rectangle in this renderer, breath included.
+## The portrait's rectangle in this renderer, breath included: centred across; resting on the
+## bottom edge when it fits, else cropped at most [constant TOP_CROP] portrait pixels from the
+## top and the rest from the bottom.
 func portrait_rect() -> Rect2:
-	var side: float = PortraitPainter.SIZE * scale_for(size)
-	var breath: float = 0.0
+	var scale: int = scale_for(size)
+	var side: float = PortraitPainter.SIZE * scale
+	var top: float = size.y - side
+	if side > size.y:
+		top = -minf(floorf((side - size.y) * 0.5), TOP_CROP * scale)
 	if animated and sin(_time * TAU / BREATH_SECONDS) > 0.0:
-		breath = scale_for(size)
-	return Rect2(Vector2((size.x - side) * 0.5, size.y - side + breath), Vector2(side, side))
+		top += scale
+	return Rect2(Vector2(floorf((size.x - side) * 0.5), top), Vector2(side, side))
 
 
 func _draw() -> void:
 	if def == null or _texture == null or size.x <= 0.0:
 		return
 	var tint: Color = LIGHT.get(mood, LIGHT[&"neutral"])
-	draw_rect(Rect2(Vector2.ZERO, size), tint.darkened(0.85))
-	draw_circle(
-		Vector2(size.x * 0.5, size.y * 0.45), minf(size.x, size.y) * 0.42, tint.darkened(0.6)
-	)
-	draw_texture_rect(_texture, portrait_rect(), false)
+	var at: Rect2 = portrait_rect()
+	_draw_margins(at)
+	draw_texture_rect(_texture, at, false)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(tint, WASH))
+
+
+## Fills whatever the portrait at [param at] leaves uncovered with its own edge pixels
+## stretched outward, so the navy background and the shoulders run on to the window's edges.
+func _draw_margins(at: Rect2) -> void:
+	var last: float = PortraitPainter.SIZE - 1
+	var full: float = PortraitPainter.SIZE
+	if at.position.x > 0.0:
+		var width: float = at.position.x
+		draw_texture_rect_region(
+			_texture, Rect2(0.0, at.position.y, width, at.size.y), Rect2(0, 0, 1, full)
+		)
+		draw_texture_rect_region(
+			_texture,
+			Rect2(at.end.x, at.position.y, size.x - at.end.x, at.size.y),
+			Rect2(last, 0, 1, full)
+		)
+	if at.position.y > 0.0:
+		draw_texture_rect_region(
+			_texture, Rect2(0.0, 0.0, size.x, at.position.y), Rect2(0, 0, full, 1)
+		)
+	if at.end.y < size.y:
+		draw_texture_rect_region(
+			_texture, Rect2(0.0, at.end.y, size.x, size.y - at.end.y), Rect2(0, last, full, 1)
+		)
