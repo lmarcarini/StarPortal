@@ -66,7 +66,6 @@ static func register_defaults() -> void:
 	_types[RetrieveArtefactCommand.TYPE] = RetrieveArtefactCommand
 	_types[DebugStoryCommand.TYPE] = DebugStoryCommand
 	_types[DebugCheatCommand.TYPE] = DebugCheatCommand
-	_types[OverrideSlowCommand.TYPE] = OverrideSlowCommand
 	_types[OperateGateCommand.TYPE] = OperateGateCommand
 	_types[StandByCommand.TYPE] = StandByCommand
 	_types[BuildDoorCommand.TYPE] = BuildDoorCommand

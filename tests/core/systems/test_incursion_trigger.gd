@@ -40,7 +40,7 @@ func test_daily_chance() -> void:
 		assert_float(IncursionRules.daily_chance(step)).is_equal(0.0)
 
 
-func test_warning_counts_down_slows_and_breaches() -> void:
+func test_warning_counts_down_and_breaches() -> void:
 	_state.clock.speed_index = 3
 	assert_bool(IncursionRules.start(_state, &"incursion_test").is_ok).is_true()
 	assert_str(String(IncursionRules.start(_state, &"incursion_test").error_code)).is_equal(
@@ -48,8 +48,7 @@ func test_warning_counts_down_slows_and_breaches() -> void:
 	)
 	_ticks(1)
 	assert_int(_state.incursion.phase).is_equal(IncursionState.Phase.WARNING)
-	assert_int(TimeControl.effective_speed_index(_state.clock)).is_equal(1)
-	assert_bool(TimeControl.can_override(_state.clock)).is_false()
+	assert_int(_state.clock.speed_index).is_equal(3)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(_state.to_dict()))
 	assert_array(GameState.validate_dict(saved)).is_empty()
 	assert_int(GameState.from_dict(saved).incursion.countdown).is_equal(29)

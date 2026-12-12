@@ -1,8 +1,8 @@
 class_name OperateGateCommand
 extends Command
 ## Brings the gate operations panel up on the open wormhole (docs/content/event-time.md section
-## 3): sets [member GateState.operating], which slows the clock (gate_ops) until Stand by,
-## leaving the Gate Room or the wormhole closing.
+## 3): sets [member GateState.operating] until Stand by, leaving the Gate Room or the wormhole
+## closing. It no longer slows the clock (slow reasons retired 2026-12-12).
 ## Bible: docs/content/event-time.md section 3
 
 ## The command's stable type id.
@@ -31,10 +31,9 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Sets operating and adds the gate_ops slow.
+## Sets operating.
 func apply(state: GameState) -> void:
 	state.gate.operating = true
-	TimeControl.add_slow(state.clock, &"gate_ops")
 
 
 ## Returns JSON-safe data.

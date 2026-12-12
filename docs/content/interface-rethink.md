@@ -70,7 +70,7 @@ The frame is thin and physical, bolted around the scene.
 
 | Where | What | Notes |
 | --- | --- | --- |
-| Top left | Clock and speed | A wall clock with a date flap; three keys: pause, play, fast. The slow lamp from event time stays |
+| Top left | Clock and speed | A wall clock with a date flap; three keys: pause, play, fast. (The slow lamp was retired 2026-12-12) |
 | Top right | Three gauges: funds, power and charge, Confidence | Needles and bars, one number each. Detail on hover. Click goes to the station that owns it |
 | Left edge | **The wire:** the last few events as icon cards | Replaces the log line and the alert list. Each card carries its action buttons (section 6). Cards age out to a stack; the stack opens the full log |
 | Bottom left | Four station keys: Gate, Base, Lab, Office | Large icons, lit when current, a lamp when something there needs the player |
