@@ -4,10 +4,12 @@ extends GameView
 ## the [CommandBoard] (funds, money lines, trend, recent causes, warnings) on the left and the
 ## [CommandPanel] (Committee summary, or a money line's breakdown) on the right. (A), Enter or
 ## a click on a money line opens its breakdown; (B) or Esc closes it. Reads state only, and
-## rereads it on every money, Confidence, staff and room event, on each settlement, on
+## rereads it on every money, staff and room event, on each settlement, on
 ## showing and on a locale change, so it stays right while paused. Sub-tabs at the top switch
-## between this Overview and Requests (m4-core-systems.md section 4); the tab title gains
-## "(!)" while an offer has not been seen in Requests.
+## between this Overview, Factions and Requests (m4-core-systems.md section 4); Factions shows
+## only once people have been found on some world (first contact; noise audit, 2026-12-12), so
+## Command in Act 1 is money and the Committee's requests. The tab title gains "(!)" while an
+## offer has not been seen in Requests.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
 ## Sub-tabs.
@@ -113,8 +115,8 @@ func show_requests(on: bool) -> void:
 	show_subtab(REQUESTS if on else OVERVIEW)
 
 
-## Shows the sub-tab [param id]: finances, factions or requests (the top bar's funds and
-## Confidence open Finances; a request alert opens Requests).
+## Shows the sub-tab [param id]: finances, factions or requests (the top bar's funds open
+## a request alert opens Requests).
 func show_sub_tab(id: StringName) -> void:
 	match id:
 		FACTIONS_ID:
@@ -125,8 +127,11 @@ func show_sub_tab(id: StringName) -> void:
 			show_subtab(OVERVIEW)
 
 
-## Shows sub-tab [param index]: OVERVIEW (Finances), REQUESTS or FACTIONS.
+## Shows sub-tab [param index]: OVERVIEW (Finances), REQUESTS or FACTIONS (Finances while
+## Factions is hidden).
 func show_subtab(index: int) -> void:
+	if index == FACTIONS and not factions_shown():
+		index = OVERVIEW
 	_board.visible = index == OVERVIEW
 	_panel.visible = index == OVERVIEW
 	_requests.visible = index == REQUESTS
@@ -139,6 +144,11 @@ func show_subtab(index: int) -> void:
 		_requests.refresh()
 	elif index == FACTIONS:
 		_factions.refresh()
+
+
+## True once the Factions sub-tab shows: people have been found on some world.
+func factions_shown() -> bool:
+	return _simulation != null and _simulation.state.worlds.people_found()
 
 
 ## Returns the Factions panel.
@@ -179,6 +189,9 @@ func refresh() -> void:
 	if _simulation == null or not is_node_ready():
 		return
 	_board.show_state(_simulation.state)
+	_factions_button.visible = factions_shown()
+	if _factions.visible and not factions_shown():
+		show_subtab(OVERVIEW)
 	if _breakdown >= _board.lines().size():
 		_breakdown = -1
 	if _breakdown < 0:

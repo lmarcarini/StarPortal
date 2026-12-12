@@ -386,3 +386,10 @@ Each entry has four fields:
 - **Decision:** Committee Confidence is deleted, not parked: the meter, its causes and drift, the commendation, the analysts' 15-day reports, the Confidence 0 warning, the Shutdown failure, the top bar's Confidence cell, the Command tab's Confidence figure and causes, and the Committee's reaction to incursions. Money is the government's only pressure: the fixed stipend plus report income, with the week-in-the-red and bankruptcy warnings. The Committee becomes a faction like any other, with a saved alignment step starting at Neutral: story effects, requests and the Committee liaison research (O07, now at Friendly) move or read that step; the check-in and HEARTH survey moves became one step each. A missed call no longer costs standing. Older saves load; their Confidence keys are ignored.
 - **Reason:** Owner, 2026-12-12 (noise audit item 1): Confidence was already parked and invisible, but every card still had to think about both paths.
 - **Bible section:** [bible/game-design.md](bible/game-design.md) (Resources, Failure states); [content/m27-daily-rhythm.md](content/m27-daily-rhythm.md); [content/m4-core-systems.md](content/m4-core-systems.md) section 2
+
+
+## 2026-12-12 — Factions show from first contact
+
+- **Decision:** The Command tab's Factions sub-tab and the wire's "alignment changed" cards appear once people have been found on some world. Committee liaison (O07) shows once the first report is sent instead of at Committee standing Friendly, so nothing in Act 1 depends on standing. The Committee's standing still moves in Act 1 and is there when the panel appears. The Requests sub-tab stays from the start, since the Committee's Act 1 requests begin on day one.
+- **Reason:** Owner, 2026-12-12 (noise audit item 8): in Act 1 the only faction is the Committee, so the panel was a single bar for a meter that decided nothing.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 2 (Factions)

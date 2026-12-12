@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
-[ext_resource type="Script" path="res://src/content/story/conditions/standing_at_least_condition.gd" id="3"]
+[ext_resource type="Script" path="res://src/content/story/conditions/first_trip_condition.gd" id="3"]
 
-; docs/content/research-and-progression.md section 10 (O07).
+; docs/content/research-and-progression.md section 10 (O07). Shows once the first report is sent
+; (noise audit, 2026-12-12): nothing in Act 1 depends on Committee standing.
 
 [sub_resource type="Resource" id="fx0"]
 script = ExtResource("2")
@@ -12,8 +13,7 @@ flag = &"committee_liaison"
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("3")
-faction = &"faction_committee"
-step = 3
+line = &"report"
 
 [resource]
 script = ExtResource("1")

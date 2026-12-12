@@ -90,8 +90,15 @@ up Friendly), so its attitude reads the same way.
 **Met.** An alien faction is unknown until the first conversation with it. Before that it is not
 listed anywhere and its worlds show no owner. Earth factions start met.
 
-**Standing causes.** The last ten changes per faction are kept with their reason, as Confidence
-causes are, and shown in the Factions panel.
+**Standing causes.** The last ten changes per faction are kept with their reason and shown in the
+Factions panel.
+
+**Factions panel only after first contact** (noise audit, 2026-12-12). The Command tab's Factions
+sub-tab, and the wire's "alignment changed" cards, appear once people have been found on some
+world. Before that the only faction is the Committee, and nothing in Act 1 depends on its
+standing (O07 Committee liaison shows after the first report instead). Its standing still moves
+(check-ins, the HEARTH survey) and is there when the panel appears. Requests stay from the
+start: the Committee's Act 1 requests begin on day one.
 
 **Worlds held by factions.** `WorldDef.controller` names the faction that holds an authored
 world. The World Report shows "Held by: Kindred" once the faction is met and the world is

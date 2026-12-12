@@ -2,7 +2,8 @@ class_name ContentCheckResearchReveal
 extends RefCounted
 ## M7 checks of the research list (docs/content/research-and-progression.md sections 3 and
 ## 10): every project's discipline has a research building, and every reveal condition can be
-## met: a known condition type whose counter, held thing, faction, room or project exists.
+## met: a known condition type whose counter, held thing, faction, room, project or first trip
+## step exists.
 ## Pure; one line per problem.
 ## Bible: docs/content/research-and-progression.md sections 3 and 10
 
@@ -39,6 +40,9 @@ static func _unmet(condition: ConditionDef, ids: Dictionary[StringName, bool]) -
 	if condition is PowerUsageAtLeastCondition:
 		var percent: int = (condition as PowerUsageAtLeastCondition).percent
 		return "" if percent > 0 and percent <= 100 else "needs %d%% power" % percent
+	if condition is FirstTripCondition:
+		var line: StringName = (condition as FirstTripCondition).line
+		return "" if ScriptedTrip.STEPS.has(line) else "first trip has no step '%s'" % line
 	if condition is RecordShowsCondition:
 		var shows: RecordShowsCondition = condition
 		var is_kit_band: bool = shows.band == KitDef.Band.HARSH or shows.band == KitDef.Band.EXTREME
