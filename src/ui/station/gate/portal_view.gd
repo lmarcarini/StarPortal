@@ -31,6 +31,10 @@ const CLOSE_SIZE: Vector2 = Vector2(240, 124)
 const GAP: float = 16.0
 ## The world plate at the top.
 const PLATE: Vector2 = Vector2(560, 92)
+## The mission sheet in the view: its scale, gap from the right edge and top.
+const SHEET_SCALE: float = 1.4
+const SHEET_MARGIN: float = 32.0
+const SHEET_TOP: float = 136.0
 
 var _simulation: Simulation = null
 var _station: StationScene = null
@@ -96,6 +100,15 @@ func open() -> void:
 	_refresh()
 	_layout()
 	_take_focus.call_deferred()
+
+
+## Where the mission sheet of design size [param sheet] goes in a view of [param view_size]:
+## enlarged by SHEET_SCALE (less if the view is short), against the right edge under the plate.
+static func sheet_rect(view_size: Vector2, sheet: Vector2) -> Rect2:
+	var room: float = view_size.y - SHEET_TOP - SHEET_MARGIN
+	var factor: float = clampf(room / sheet.y, 1.0, SHEET_SCALE)
+	var shown: Vector2 = sheet * factor
+	return Rect2(Vector2(view_size.x - SHEET_MARGIN - shown.x, SHEET_TOP), shown)
 
 
 ## True when the view can open: a wormhole is open.

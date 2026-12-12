@@ -181,3 +181,17 @@ func test_a_destination_cards_dial_plays_the_sequence_on_the_panel() -> void:
 	assert_bool(_panel().get_draft().has(address.coordinates[0])).is_false()
 	_panel().finish_lock()
 	assert_bool(_view.portal.visible).is_true()
+
+
+## In the portal view the mission sheet is larger and against the right edge; back on the
+## station it returns to its usual place and size.
+func test_the_mission_sheet_is_larger_on_the_right_in_the_view() -> void:
+	_open_through_panel()
+	_view.portal.team_requested.emit()
+	var sheet: MissionSheet = _view.get_mission_sheet()
+	assert_bool(sheet.visible).is_true()
+	assert_float(sheet.scale.x).is_equal_approx(PortalView.SHEET_SCALE, 0.001)
+	var right: float = sheet.position.x + MissionSheet.SIZE.x * sheet.scale.x
+	assert_float(right).is_equal_approx(_view.size.x - PortalView.SHEET_MARGIN, 0.5)
+	_view.portal.leave()
+	assert_float(sheet.scale.x).is_equal_approx(1.0, 0.001)
