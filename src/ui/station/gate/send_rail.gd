@@ -28,6 +28,8 @@ const CAP_SIZE: Vector2 = Vector2(96, 100)
 
 ## When set, TEAM emits team_requested instead of sending at once.
 var team_opens_sheet: bool = false
+## When cleared, the STAND BY key never shows (the portal view, where time stands still).
+var shows_stand_by: bool = true
 
 var _simulation: Simulation = null
 var _keys: Dictionary[StringName, IconKey] = {}
@@ -83,7 +85,9 @@ func refresh() -> void:
 		key.label = look.label if not look.label.is_empty() else own_label
 		key.queue_redraw()
 		key.set_help(String(look.reason))
-	_stand_by.visible = state.gate.operating and not state.gate.is_incoming_lock()
+	_stand_by.visible = (
+		shows_stand_by and state.gate.operating and not state.gate.is_incoming_lock()
+	)
 
 
 ## Presses key [param id].

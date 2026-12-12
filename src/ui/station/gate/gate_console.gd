@@ -11,6 +11,9 @@ extends Control
 ## a shake, never as text.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Console)
 
+## A DialCommand for [param address] was accepted (the alien panel shows the dial).
+signal dialled(address: GateAddress)
+
 ## The main key's text for each MainKeyRules.Mode.
 const _KEY_TEXT: Array[String] = ["HW_KEY_DIAL", "HW_KEY_CLOSE", "HW_KEY_ANSWER", "HW_KEY_DIAL"]
 
@@ -113,6 +116,8 @@ func press_main_key() -> void:
 			var result: CommandResult = _simulation.submit(DialCommand.create(address))
 			if not result.is_ok:
 				_refuse(MainKeyRules.refusal_key(result.error_code))
+			else:
+				dialled.emit(address)
 		MainKeyRules.Mode.OFF:
 			_refuse(MainKeyRules.reason_of(state, address))
 	refresh(RingLook.of(state.gate, state.clock.tick, _dial_ticks()))

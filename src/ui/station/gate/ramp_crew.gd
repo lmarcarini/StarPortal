@@ -4,6 +4,15 @@ extends RefCounted
 ## walk path. No nodes.
 ## Bible: docs/content/interface-reference.md section 7
 
+## Post marker to the role that stands there, and the pose and facing used.
+const POSTS: Dictionary[StringName, Array] = {
+	&"post_console_left": [&"role_scientist", "work", "back"],
+	&"post_console_right": [&"role_scientist", "work", "back"],
+	&"post_blast_door": [&"role_soldier", "idle", "front"],
+	&"post_catwalk_left": [&"role_soldier", "idle", "front"],
+	&"post_catwalk_right": [&"role_soldier", "idle", "front"],
+}
+
 
 ## Post marker to the id who stands there in [param state]: staff in the Gate hall (in the Gate
 ## Room, M16-07: MusterRules.in_hall) in roster order, leaving out [param busy] and the expedition
@@ -60,4 +69,12 @@ static func ids_of(state: GameState, team: Array) -> Array[StringName]:
 			if person.name == str(entry) or person.id == StringName(str(entry)):
 				ids.append(person.id)
 				break
+	return ids
+
+
+## Ids of everyone on the roster of [param state].
+static func roster(state: GameState) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for person: PersonState in state.staff.people:
+		ids.append(person.id)
 	return ids

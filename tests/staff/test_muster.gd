@@ -1,7 +1,8 @@
 ## Teams muster at the Gate Room and walk home (M16-07): nobody is in the Gate Room before they
-## have walked there, GO waits for the last arrival, the mustering saves, a mission order from a
-## closed gate dials only once the team has gathered, shifts never move a called person, and a
-## team back from the Ring starts in the Gate Room and walks home.
+## have walked there, GO sends the team at once (locked in, the portal view) while a team marked
+## to leave by an older save still waits for the last arrival, the mustering saves, a mission
+## order from a closed gate dials only once the team has gathered, shifts never move a called
+## person, and a team back from the Ring starts in the Gate Room and walks home.
 ## Bible: docs/content/base-3d.md section 8
 extends GdUnitTestSuite
 
@@ -76,16 +77,29 @@ func test_a_called_person_stays_through_the_night_and_is_sent_back_by_release() 
 	assert_bool(_in_gate(far) and far.is_assigned()).is_false()
 
 
-func test_go_waits_for_the_last_member_and_leaves_in_that_tick() -> void:
+func test_go_sends_the_team_at_once_before_it_has_gathered() -> void:
 	_game.gate.mode = GateState.RingMode.IDLE
 	_open_wormhole()
 	var pick: TeamPick = _pick()
+	assert_bool(MusterRules.gathered(_game, pick.ids())).is_false()
 	var result: CommandResult = _sim.submit(SendTeamCommand.create(pick))
 	assert_bool(result.is_ok).is_true()
-	if MusterRules.gathered(_game, pick.ids()):
-		return
-	assert_bool(_game.expeditions.mustering.is_active()).is_true()
-	assert_bool(_game.expeditions.any_out()).is_false()
+	Fixture.advance(_sim, 1)
+	assert_bool(_game.expeditions.any_out()).is_true()
+	assert_bool(_game.expeditions.mustering.is_active()).is_false()
+	assert_int(_game.expedition.member_ids().size()).is_equal(pick.ids().size())
+	for person_id: StringName in pick.ids():
+		var person: PersonState = _game.staff.find_person(person_id)
+		if not person.lent:
+			assert_int(person.walk_state).is_equal(PersonState.WalkState.AWAY)
+
+
+func test_a_team_marked_to_leave_by_an_older_save_leaves_when_gathered() -> void:
+	_game.gate.mode = GateState.RingMode.IDLE
+	_open_wormhole()
+	var pick: TeamPick = _pick()
+	MusterRules.call_team(_game, pick.ids())
+	_game.expeditions.mustering.start(pick, _game.gate.connected_world_id, _game.clock.tick)
 	for tick: int in 120:
 		Fixture.advance(_sim, 1)
 		if _game.expeditions.any_out():
@@ -93,7 +107,6 @@ func test_go_waits_for_the_last_member_and_leaves_in_that_tick() -> void:
 		assert_bool(_game.expeditions.mustering.is_active()).is_true()
 	assert_bool(_game.expeditions.any_out()).is_true()
 	assert_bool(_game.expeditions.mustering.is_active()).is_false()
-	assert_int(_game.expedition.member_ids().size()).is_equal(pick.ids().size())
 
 
 func test_the_mustering_saves_and_restores() -> void:

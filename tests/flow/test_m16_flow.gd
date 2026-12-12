@@ -2,7 +2,7 @@
 ## GameSetup) a room is built beside a corridor and gets its door; the door is taken away and
 ## given back; a person is assigned, walks, and only then counts as present; a night passes and
 ## whoever is off shift rests in Quarters and comes back; then, on the expedition fixture's base,
-## a team is picked, musters at the Gate Room, goes on GO, returns and everyone walks home.
+## a team is picked and goes on GO at once (locked in), returns and everyone walks home.
 ## A short incursion through a sealed blast room door is covered by tests/base/test_room_blast.gd
 ## and the incursion suites; it is left out here (soak bot and soak tests are not touched).
 ## Bible: docs/content/base-3d.md section 10
@@ -42,7 +42,7 @@ func test_the_base_flow_from_a_fresh_start() -> void:
 	_a_night_passes(worker)
 
 
-func test_a_team_musters_goes_and_walks_home() -> void:
+func test_a_team_goes_at_once_and_walks_home() -> void:
 	var game: GameState = Fixture.state()
 	RoomDoors.assign_placed(game.base, game.room_defs, game.base.rooms)
 	var expedition := ExpeditionSystem.new()
@@ -68,13 +68,10 @@ func test_a_team_musters_goes_and_walks_home() -> void:
 	Fixture.advance(sim, 40)
 	var pick: TeamPick = Fixture.team(game)
 	assert_bool(sim.submit(SendTeamCommand.create(pick)).is_ok).is_true()
-	assert_bool(game.expeditions.any_out() or game.expeditions.mustering.is_active()).is_true()
-	for tick: int in 300:
-		if game.expeditions.any_out():
-			break
-		Fixture.advance(sim, 1)
+	# GO locks the expedition in: the team goes in the next tick, gathered or not (portal view).
+	Fixture.advance(sim, 1)
 	assert_bool(game.expeditions.any_out()).is_true()
-	assert_bool(MusterRules.gathered(game, pick.ids())).is_true()
+	assert_bool(game.expeditions.mustering.is_active()).is_false()
 	for tick: int in 12 * DAY:
 		if not game.expeditions.any_out():
 			break

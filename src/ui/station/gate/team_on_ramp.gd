@@ -2,7 +2,8 @@ class_name TeamOnRamp
 extends Node3D
 ## The Gate hall's people as 2D-HD billboards ([StaffSprite3D], one per person): while the
 ## mission sheet is open the team being planned stands on the ramp (markers ramp_slot_*),
-## facing the Ring; on GO (team_sent) it walks up into the event horizon and vanishes there.
+## facing the Ring; on GO (team_sent) the send-off plays (RampSendOff, at most 8 s): those not
+## on the ramp appear at the blast door and hurry to a slot, then all walk up into the horizon.
 ## A returning team (team_returned) steps out of the horizon and walks down the ramp to the
 ## blast door, the injured slower. Staff on base stand at the posts the hall has a marker
 ## for (post_*): scientists working at the console banks, soldiers at the door and on the
@@ -23,30 +24,12 @@ const STAGGER: float = 0.7
 const GRACE: float = 1.5
 ## Seconds between two reads of who stands at the posts.
 const POST_SECONDS: float = 2.0
-## Post marker to the role that stands there, and the pose and facing used.
-const POSTS: Dictionary[StringName, Array] = {
-	&"post_console_left": [&"role_scientist", "work", "back"],
-	&"post_console_right": [&"role_scientist", "work", "back"],
-	&"post_blast_door": [&"role_soldier", "idle", "front"],
-	&"post_catwalk_left": [&"role_soldier", "idle", "front"],
-	&"post_catwalk_right": [&"role_soldier", "idle", "front"],
-}
 ## Ramp slots and how far behind the ramp top (towards the Ring) the horizon is.
 const SLOTS: int = 4
 const HORIZON_DEPTH: float = 1.3
 
-
-## One person walking a path: on reaching the end the sprite hides.
-class Walk:
-	extends RefCounted
-	var path: PackedVector3Array = PackedVector3Array()
-	var travelled: float = 0.0
-	var delay: float = 0.0
-	var speed: float = SPEED
-
-
 var _sprites: Dictionary[StringName, StaffSprite3D] = {}
-var _walks: Dictionary[StringName, Walk] = {}
+var _walks: Dictionary[StringName, RampSendOff.Leg] = {}
 var _ramp: Array[StringName] = []
 var _slots: Dictionary[StringName, int] = {}
 var _posts: Dictionary[StringName, StringName] = {}
@@ -146,9 +129,7 @@ func show_ramp_team(ids: Array[StringName], enter: bool = false) -> void:
 
 # Walks [param id] in from the blast door, up the ramp foot, to ramp slot [param index].
 func _enter(id: StringName, index: int) -> void:
-	var door: Vector3 = _marker_at(&"door_left", Vector3(-13.6, 0, 1.3))
-	var foot: Vector3 = _ramp_path()[1]
-	_start(id, PackedVector3Array([door, foot, slot(index)]), _walks.size())
+	_start(id, PackedVector3Array([_door(), _ramp_path()[1], slot(index)]), _walks.size())
 
 
 # The ramp slot of [param id]: the one it had, else the lowest free (the last when all are taken).
@@ -163,44 +144,55 @@ func _slot_of(id: StringName) -> int:
 	return SLOTS - 1
 
 
-## Sends [param ids] up the ramp into the horizon (from their slots, else the ramp foot);
-## returns how many have a sprite (the rest have no appearance record).
+## Sends [param ids] through (RampSendOff): who is not on the ramp is put at the blast door and
+## hurries to a free slot, then all walk up into the horizon together. Returns how many have a
+## sprite (the rest have no appearance record).
 func send(ids: Array[StringName]) -> int:
-	var ramp: PackedVector3Array = _ramp_path()
-	var shown: int = 0
-	for i: int in ids.size():
-		var sprite: StaffSprite3D = _sprite_for(ids[i])
+	var shown: Array[StringName] = []
+	var starts: Array[Vector3] = []
+	var slots: Array[Vector3] = []
+	for id: StringName in ids:
+		var sprite: StaffSprite3D = _sprite_for(id)
 		if sprite == null:
 			continue
-		shown += 1
-		_release_post(ids[i])
-		var from: Vector3 = sprite.position if ids[i] in _ramp else ramp[1]
-		var top: Vector3 = ramp[0] + Vector3(from.x, 0.0, 0.0)
-		_start(ids[i], PackedVector3Array([from, top, top + Vector3(0, 0, -HORIZON_DEPTH)]), i)
+		_release_post(id)
+		var on_ramp: bool = id in _ramp and not _walks.has(id)
+		var door: Vector3 = _door() + Vector3(0, 0, 0.6 * shown.size())
+		starts.append(sprite.position if on_ramp else door)
+		slots.append(sprite.position if on_ramp else slot(_slot_of(id)))
+		shown.append(id)
+	var legs: Array[Array] = RampSendOff.plan(starts, slots, _ramp_path(), HORIZON_DEPTH)
+	for i: int in shown.size():
+		_send_off(shown[i], legs[i])
 	_ramp.clear()
 	_slots.clear()
-	return shown
+	return shown.size()
+
+
+func _send_off(id: StringName, legs: Array) -> void:
+	var form_up: RampSendOff.Leg = legs[0]
+	var walk_in: RampSendOff.Leg = legs[1]
+	if form_up != null:
+		form_up.next = walk_in
+	_walks[id] = form_up if form_up != null else walk_in
+	_sprites[id].position = _walks[id].path[0]
+	_sprites[id].set_wanted(true)
 
 
 ## Brings [param ids] out of the horizon and down the ramp to the blast door; the people in
 ## [param injured] walk slower. Returns how many have a sprite.
 func bring_back(ids: Array[StringName], injured: Array[StringName]) -> int:
 	var ramp: PackedVector3Array = _ramp_path()
-	var door: Vector3 = _marker_at(&"door_left", Vector3(-13.6, 0, 1.3))
 	var shown: int = 0
 	for i: int in ids.size():
 		if _sprite_for(ids[i]) == null:
 			continue
 		shown += 1
 		_release_post(ids[i])
-		var side: Vector3 = Vector3((i % 2 - 0.5) * 0.6, 0, 0)
-		var path := PackedVector3Array(
-			[ramp[0] + side + Vector3(0, 0, -HORIZON_DEPTH), ramp[0] + side, ramp[1] + side, door]
-		)
-		var walk: Walk = _start(ids[i], path, i)
+		var path: PackedVector3Array = RampSendOff.home_path(ramp, _door(), i, HORIZON_DEPTH)
+		var walk: RampSendOff.Leg = _start(ids[i], path, i)
 		if ids[i] in injured:
 			walk.speed = SPEED * INJURED_SHARE
-			_sprites[ids[i]].speed_scale = INJURED_SHARE
 	return shown
 
 
@@ -221,9 +213,7 @@ func advance(delta: float) -> void:
 func _forget_gone(state: GameState) -> void:
 	if state == null:
 		return
-	var roster: Array[StringName] = []
-	for person: PersonState in state.staff.people:
-		roster.append(person.id)
+	var roster: Array[StringName] = RampCrew.roster(state)
 	for id: StringName in _sprites.keys():
 		if id in roster:
 			continue
@@ -236,7 +226,9 @@ func _forget_gone(state: GameState) -> void:
 
 ## Puts staff on base (not away, not on the ramp, not walking) at the posts of [param state].
 func refresh_posts(state: GameState) -> void:
-	var people: Dictionary[StringName, StringName] = RampCrew.post_crew(state, _busy(), POSTS)
+	var people: Dictionary[StringName, StringName] = RampCrew.post_crew(
+		state, _busy(), RampCrew.POSTS
+	)
 	for spot: StringName in _posts:
 		if people.get(spot, &"") != _posts[spot]:
 			_hide(_posts[spot])
@@ -247,7 +239,7 @@ func refresh_posts(state: GameState) -> void:
 		if sprite == null or node == null:
 			continue
 		sprite.position = to_local(node.global_position)
-		var look: Array = POSTS[spot]
+		var look: Array = RampCrew.POSTS[spot]
 		sprite.set_pose(str(look[1]), str(look[2]))
 		sprite.set_wanted(true)
 
@@ -282,30 +274,33 @@ func _follow_sheet(delta: float) -> void:
 		show_ramp_team([])
 
 
-func _start(id: StringName, path: PackedVector3Array, order: int) -> Walk:
-	var walk := Walk.new()
+func _start(id: StringName, path: PackedVector3Array, order: int) -> RampSendOff.Leg:
+	var walk := RampSendOff.Leg.new()
 	walk.path = path
 	walk.delay = STAGGER * order
 	_walks[id] = walk
 	var sprite: StaffSprite3D = _sprites[id]
-	sprite.speed_scale = 1.0
 	sprite.position = path[0]
 	sprite.set_wanted(not _from_horizon(path))
 	return walk
 
 
-func _step(id: StringName, walk: Walk, delta: float) -> void:
+func _step(id: StringName, walk: RampSendOff.Leg, delta: float) -> void:
 	var sprite: StaffSprite3D = _sprites[id]
 	if walk.delay > 0.0:
 		walk.delay -= delta
 		return
 	walk.travelled += walk.speed * delta
+	sprite.speed_scale = walk.speed / SPEED
 	var at: Vector3 = RampCrew.along(walk.path, walk.travelled)
 	var motion: Vector3 = at - sprite.position
 	sprite.position = at
 	sprite.face_motion(motion, _camera)
 	sprite.set_wanted(walk.travelled > HORIZON_DEPTH or not _from_horizon(walk.path))
 	if walk.travelled >= RampCrew.length(walk.path):
+		if walk.next != null:
+			_walks[id] = walk.next
+			return
 		_walks.erase(id)
 		if id in _ramp:
 			sprite.set_pose("idle", "back")
@@ -385,6 +380,10 @@ func _ramp_path() -> PackedVector3Array:
 	for i: int in path.curve.point_count:
 		out.append(to_local(path.global_transform * path.curve.get_point_position(i)))
 	return out
+
+
+func _door() -> Vector3:
+	return _marker_at(&"door_left", Vector3(-13.6, 0, 1.3))
 
 
 func _marker_at(marker_name: StringName, fallback: Vector3) -> Vector3:

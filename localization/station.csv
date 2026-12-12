@@ -294,3 +294,9 @@ DEBRIEF_INJURY_SERIOUS,Serious injury,Ferimento grave
 DEBRIEF_INJURY_DECEASED,Did not survive,Não sobreviveu
 DEBRIEF_KEY_WORLD,WORLD REPORT,RELATÓRIO
 DEBRIEF_KEY_HOLDING,HOLDING,DEPÓSITO
+PORTAL_LEAVE_OPEN,LEAVE OPEN,DEIXAR ABERTO
+PORTAL_HELP_LEAVE,"Back to the Gate hall. The wormhole stays open and time runs again.","Voltar ao salão do Portal. O buraco de minhoca fica aberto e o tempo volta a correr."
+PORTAL_HELP_CLOSE,Close the wormhole.,Fechar o buraco de minhoca.
+PORTAL_HELP_ENTER,"The wormhole is open: look through it. Time stands still while you do.","O buraco de minhoca está aberto: olhe através dele. O tempo para enquanto isso."
+PORTAL_TIME_HELD,TIME STANDS STILL,O TEMPO ESTÁ PARADO
+PORTAL_DIAL_FELL_THROUGH,The last seal would not lock: nothing answered at that address.,O último selo não travou: nada respondeu nesse endereço.

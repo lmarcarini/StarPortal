@@ -1,0 +1,255 @@
+class_name PortalView
+extends Control
+## The portal view: with a wormhole open, the camera closes in on the Ring and the screen shows
+## only what can be done through it. The send rail's keys, larger (send or hail the team, the
+## Drone, hail the world), CLOSE (the wormhole shuts) and LEAVE OPEN (back to the station, the
+## wormhole still open). A plate at the top names the world and shows the open time left. Time
+## stands still the whole time the view is up (the clock hold [constant HOLD]); leaving returns
+## it to the player's mode and speed. A dial that locks leads straight here, and clicking the
+## open Ring (PortalHotspot) comes back. The view closes by itself when the wormhole closes.
+## While a team walks through, the keys wait.
+## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
+
+## The view closed (LEAVE OPEN, CLOSE, Esc, or the wormhole closing).
+signal closed
+## SEND TEAM was pressed: the mission sheet should open.
+signal team_requested
+
+## The clock hold while the view is up.
+const HOLD: StringName = &"portal_view"
+## Seconds the camera takes to close in, and to pull back.
+const ZOOM_SECONDS: float = 0.7
+## How far the camera moves towards the Ring (share of the way), how far it drops, and the
+## zoom of the flat plate when the station is not 3D.
+const ZOOM_SHARE: float = 0.34
+const ZOOM_DROP: float = 0.25
+const PLATE_ZOOM: float = 1.35
+## Key bar: the rail's keys and CLOSE and LEAVE OPEN, centred near the bottom.
+const BAR_BOTTOM: float = 56.0
+const BUTTON_SIZE: Vector2 = Vector2(132, 124)
+const CLOSE_SIZE: Vector2 = Vector2(240, 124)
+const GAP: float = 16.0
+## The world plate at the top.
+const PLATE: Vector2 = Vector2(560, 92)
+
+var _simulation: Simulation = null
+var _station: StationScene = null
+var _rail: SendRail = SendRail.new()
+var _close: BigKey = BigKey.new()
+var _leave: IconKey = IconKey.new()
+var _busy: Callable = Callable()
+var _holding: bool = false
+var _zoom: Tween = null
+var _camera_from: Transform3D = Transform3D.IDENTITY
+
+
+func _ready() -> void:
+	add_to_group(Wire.COVER_GROUP)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	z_index = 4
+	_rail.name = "PortalRail"
+	_rail.team_opens_sheet = true
+	_rail.shows_stand_by = false
+	_rail.team_requested.connect(team_requested.emit)
+	add_child(_rail)
+	_close.name = "ClosePortal"
+	_close.text = "HW_KEY_CLOSE"
+	_close.key_style = BigKey.KeyStyle.HAZARD
+	_close.label_size = 40
+	_close.activated.connect(close_wormhole)
+	HoverCard.attach(_close, "PORTAL_HELP_CLOSE")
+	add_child(_close)
+	_leave.name = "LeaveOpen"
+	_leave.icon_id = &"prev"
+	_leave.look = IconKey.Look.STEEL
+	_leave.label = "PORTAL_LEAVE_OPEN"
+	_leave.set_help("PORTAL_HELP_LEAVE")
+	_leave.pressed.connect(leave)
+	add_child(_leave)
+	visible = false
+	resized.connect(_layout)
+
+
+## Reads [param simulation], over [param station] (the Gate hall). [param busy] is true while
+## people still walk the ramp (the keys wait). A clock hold of the view kept in a save is let go.
+func setup(simulation: Simulation, station: StationScene, busy: Callable = Callable()) -> void:
+	if visible:
+		leave()
+	_simulation = simulation
+	_station = station
+	_busy = busy
+	_rail.setup(simulation)
+	if simulation.state.clock.holds.has(HOLD):
+		_release_clock(true)
+
+
+## Opens the view (only while a wormhole is open): holds the clock and closes in on the Ring.
+func open() -> void:
+	if _simulation == null or visible or not can_open():
+		return
+	show()
+	if not _holding:
+		_holding = true
+		_hold_clock()
+	_station.z_index = z_index
+	_zoom_to(true)
+	_refresh()
+	_layout()
+	_take_focus.call_deferred()
+
+
+## True when the view can open: a wormhole is open.
+func can_open() -> bool:
+	return _simulation != null and _simulation.state.gate.mode == GateState.RingMode.LOCKED
+
+
+## Leaves the view; the wormhole stays as it is and time runs again as the player had it.
+func leave() -> void:
+	if not visible:
+		return
+	hide()
+	_station.z_index = 0
+	_zoom_to(false)
+	if _holding:
+		_holding = false
+		_release_clock(false)
+	closed.emit()
+
+
+## CLOSE: shuts the wormhole, then leaves the view.
+func close_wormhole() -> void:
+	if _simulation == null or is_busy():
+		return
+	_simulation.submit(CloseWormholeCommand.new())
+	leave()
+
+
+## True while the keys wait (people walking the ramp).
+func is_busy() -> bool:
+	if not _busy.is_valid():
+		return false
+	var busy: bool = _busy.call()
+	return busy
+
+
+## True while the view holds the clock.
+func is_holding_clock() -> bool:
+	return _holding
+
+
+## The rail of keys in the view.
+func get_rail() -> SendRail:
+	return _rail
+
+
+## The CLOSE key.
+func get_close_key() -> BigKey:
+	return _close
+
+
+## The LEAVE OPEN key.
+func get_leave_key() -> IconKey:
+	return _leave
+
+
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	if not can_open():
+		leave()
+		return
+	_refresh()
+	queue_redraw()
+
+
+func _refresh() -> void:
+	var waiting: bool = is_busy()
+	_rail.process_mode = PROCESS_MODE_DISABLED if waiting else PROCESS_MODE_INHERIT
+	_rail.modulate.a = 0.45 if waiting else 1.0
+	_close.disabled = waiting
+	_close.hold_to_confirm = MainKeyRules.close_needs_confirm(_simulation.state)
+	_leave.disabled = waiting
+
+
+## Takes the focus off the station behind (its key's help card would show over the view) and
+## puts it on LEAVE OPEN for keyboard and gamepad, without showing LEAVE OPEN's card.
+func _take_focus() -> void:
+	if not visible:
+		return
+	_leave.grab_focus()
+	var card: HoverCard = _leave.find_child("HoverCard", false, false) as HoverCard
+	if card != null:
+		card.hide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or is_busy():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		leave()
+		get_viewport().set_input_as_handled()
+
+
+func _layout() -> void:
+	if not is_node_ready():
+		return
+	_rail.reset_size()
+	for id: StringName in SendRailRules.KEYS:
+		_rail.get_key(id).custom_minimum_size = BUTTON_SIZE
+	_rail.reset_size()
+	var width: float = _rail.size.x + GAP * 2.0 + CLOSE_SIZE.x + GAP + BUTTON_SIZE.x
+	var top: float = size.y - BAR_BOTTOM - BUTTON_SIZE.y
+	var left: float = (size.x - width) * 0.5
+	_rail.position = Vector2(left, top)
+	_close.position = Vector2(left + _rail.size.x + GAP * 2.0, top)
+	_close.size = CLOSE_SIZE
+	_leave.position = Vector2(_close.position.x + CLOSE_SIZE.x + GAP, top)
+	_leave.size = BUTTON_SIZE
+	_leave.custom_minimum_size = BUTTON_SIZE
+
+
+func _draw() -> void:
+	if _simulation == null:
+		return
+	var bar: Rect2 = Rect2(0, size.y - BAR_BOTTOM - BUTTON_SIZE.y - 28.0, size.x, 400.0)
+	draw_rect(Rect2(0, 0, size.x, 150.0), Color(0, 0, 0, 0.35))
+	draw_rect(bar, Color(0, 0, 0, 0.35))
+	var plate: Rect2 = Rect2((size.x - PLATE.x) * 0.5, 24.0, PLATE.x, PLATE.y)
+	RefPaint.steel_plate(self, plate, true, true)
+	PortalViewText.draw_plate(self, plate, _simulation.state)
+
+
+func _zoom_to(closer: bool) -> void:
+	if _station == null:
+		return
+	if _zoom != null and _zoom.is_valid():
+		_zoom.kill()
+	_zoom = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var station_3d: Station3D = _station.get_3d()
+	var seconds: float = ZOOM_SECONDS if is_inside_tree() else 0.0
+	if station_3d == null:
+		_station.pivot_offset = _station.anchor(&"ring_inner")
+		var scale_to: float = PLATE_ZOOM if closer else 1.0
+		_zoom.tween_property(_station, "scale", Vector2(scale_to, scale_to), seconds)
+		return
+	var camera: Camera3D = station_3d.get_camera()
+	if closer:
+		_camera_from = camera.transform
+	var to: Transform3D = _camera_from
+	if closer:
+		to = PortalViewText.closer(_camera_from, _station.get_def(), ZOOM_SHARE, ZOOM_DROP)
+	_zoom.tween_property(camera, "transform", to, seconds)
+
+
+func _hold_clock() -> void:
+	if SimClock.simulation == _simulation:
+		SimClock.hold(HOLD)
+	else:
+		TimeControl.add_hold(_simulation.state.clock, HOLD)
+
+
+func _release_clock(always: bool) -> void:
+	if SimClock.simulation == _simulation:
+		SimClock.release(HOLD)
+	elif always or _simulation.state.clock.holds.has(HOLD):
+		TimeControl.release_hold(_simulation.state.clock, HOLD)

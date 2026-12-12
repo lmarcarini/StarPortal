@@ -94,30 +94,45 @@ func test_gate_station_flow() -> void:
 	_compose_and_dial()
 
 
-## Card, DIAL; DRONE (until it lands); TEAM, GO; CLOSE.
+## Card, DIAL: the lock sequence plays on the panel and leads into the portal view; there
+## DRONE (until it lands); TEAM, GO (the team is through at once); CLOSE.
 func _dial_and_send(world: StringName) -> void:
 	assert_int(_view.get_rack().get_cards().size()).is_equal(2)
 	var card: DestinationCard = _card_for(world)
 	card.pressed.emit()
 	_view.get_console().press_main_key()
-	_until(_locked)
+	_finish_dial()
+	assert_bool(_locked()).is_true()
 	assert_str(String(_state().gate.connected_world_id)).is_equal(String(world))
-	_view.get_rail().refresh()
-	_view.get_rail().press(&"drone")
+	var portal: PortalView = _view.portal
+	assert_bool(portal.visible).is_true()
+	portal.get_rail().refresh()
+	portal.get_rail().press(&"drone")
 	assert_bool(_state().probes.is_flight_out()).is_true()
 	_until(func() -> bool: return not _state().probes.is_flight_out())
 	assert_bool(_state().worlds.is_horizon_record_taken(world)).is_true()
-	_view.get_rail().press(&"team")
+	portal.get_rail().press(&"team")
 	var sheet: MissionSheet = _view.get_mission_sheet()
 	assert_bool(sheet.visible).is_true()
 	_pick_a_team(sheet)
 	assert_str(String(sheet.reason())).is_empty()
 	sheet.go()
-	# The team walks to the Gate Room first and leaves when the last arrives (M16-07).
-	_until(func() -> bool: return _state().expedition.is_out())
+	# GO locks the expedition in: the team is through in that tick, wherever they stood.
+	_skip(1)
+	assert_bool(_state().expedition.is_out()).is_true()
 	assert_int(_state().expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
-	_view.get_console().press_main_key()
+	_view.get_floor().snap_all()
+	portal.close_wormhole()
+	assert_bool(portal.visible).is_false()
 	_until(_idle)
+
+
+## Ends the lock sequence a dial started on the panel (it plays in real time).
+func _finish_dial() -> void:
+	var panel: AlienPanel = _view.get_alien_panel()
+	assert_bool(panel.is_locking()).is_true()
+	panel.finish_lock()
+	assert_bool(panel.visible).is_false()
 
 
 ## A day later: DIAL the team's world again, HAIL, Come home; the report opens on the return.
@@ -126,7 +141,9 @@ func _hail_and_bring_home(world: StringName) -> void:
 	_card_for(world).pressed.emit()
 	_until(func() -> bool: return GateQueries.ticks_until_ready(_state(), _address(world)) == 0)
 	_view.get_console().press_main_key()
-	_until(_locked)
+	_finish_dial()
+	assert_bool(_locked()).is_true()
+	_view.portal.leave()
 	_view.get_rail().refresh()
 	_view.get_rail().press(&"team")
 	var active: ActiveConversation = _state().conversations.active
@@ -181,6 +198,7 @@ func _compose_and_dial() -> void:
 	assert_bool(panel.is_locking()).is_true()
 	panel.finish_lock()
 	assert_bool(panel.visible).is_false()
+	assert_bool(_view.portal.visible).is_true()
 
 
 func _skip(ticks: int) -> void:

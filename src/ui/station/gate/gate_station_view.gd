@@ -14,6 +14,9 @@ signal record_requested(world_id: StringName)
 const STATION_ID: StringName = &"station_gate"
 const _TITLE_KEY: StringName = &"STATION_GATE_TITLE"
 
+## The portal view (up while the player looks through an open wormhole).
+var portal: PortalView = PortalView.new()
+
 var _simulation: Simulation = null
 var _ring: RingLayer = null
 var _report: PaperCard = PaperCard.new()
@@ -30,6 +33,7 @@ var _note: LineEdit = LineEdit.new()
 var _note_key: String = ""
 
 var _hall_card := HallPersonCard.new()
+var _flow: GateDialFlow = GateDialFlow.new()
 @onready var _station: StationScene = %Station
 @onready var _console: GateConsole = %GateConsole
 @onready var _rack: DestinationRack = %DestinationRack
@@ -59,7 +63,6 @@ func _ready() -> void:
 		func(world_id: StringName) -> void: record_requested.emit(world_id)
 	)
 	_rack.new_address_requested.connect(open_alien_panel)
-	_panel.dial_requested.connect(_on_panel_dial)
 	_panel.closed.connect(func() -> void: _console.get_main_key().grab_focus())
 	_panel.hide()
 	_build_report()
@@ -85,6 +88,8 @@ func _ready() -> void:
 	_hall_card.name = "HallPersonCard"
 	add_child(_hall_card)
 	_hall_card.bind(_station, self)
+	_flow.install(self, portal, _console, _panel)
+	portal.team_requested.connect(open_mission_sheet)
 	resized.connect(_layout)
 	_layout.call_deferred()
 
@@ -101,6 +106,7 @@ func setup(simulation: Simulation) -> void:
 		_hall_dim = HallDimLayer.new()
 		_hall_dim.name = "HallDim"
 		_station.add_layer(_hall_dim, 50)
+		_station.add_layer(_flow.hotspot, 45)
 	else:
 		_ring.bind(simulation, _station)
 	_hall_dim.bind(simulation)
@@ -114,6 +120,8 @@ func setup(simulation: Simulation) -> void:
 	_report_screen.setup(simulation)
 	_locker.setup(simulation)
 	_hall_card.setup(simulation)
+	_flow.setup(simulation, _station, _floor.is_busy)
+	_flow.quiet(_rail)
 	_report.visible = false
 
 
@@ -281,15 +289,6 @@ func get_ring_layer() -> RingLayer:
 	return _ring
 
 
-func _on_panel_dial(address: GateAddress) -> void:
-	_console.select_composing(address)
-	_console.press_main_key()
-	if _simulation.state.gate.mode == GateState.RingMode.IDLE:
-		_panel.show_refusal(_console.get_key_reason())
-		return
-	_panel.play_lock()
-
-
 func _build_report() -> void:
 	_report.name = "WorldReportCard"
 	_report.z_index = 6
@@ -353,6 +352,7 @@ func _on_visibility() -> void:
 	if not is_visible_in_tree():
 		_floor.snap_all()
 		_sheet.close()
+		portal.leave()
 
 
 func _on_wormhole_closed(_reason: StringName) -> void:
@@ -377,7 +377,7 @@ func _layout() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _panel.visible:
+	if not is_visible_in_tree() or _panel.visible or portal.visible:
 		return
 	if _report.visible and event.is_action_pressed(&"ui_cancel"):
 		_report.visible = false
