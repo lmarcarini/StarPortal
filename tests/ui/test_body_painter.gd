@@ -52,7 +52,10 @@ func test_frame_counts_per_pose() -> void:
 	assert_int(BodyFrames.frame_count("idle")).is_equal(2)
 	assert_int(BodyFrames.frame_count("walk")).is_equal(4)
 	assert_int(BodyFrames.frame_count("work")).is_equal(2)
-	assert_int(BodyFrames.frame_count("sit")).is_equal(0)
+	assert_int(BodyFrames.frame_count("sit_work")).is_equal(2)
+	assert_int(BodyFrames.frame_count("sit")).is_equal(2)
+	assert_int(BodyFrames.frame_count("rest")).is_equal(2)
+	assert_int(BodyFrames.frame_count("fly")).is_equal(0)
 
 
 func test_animation_names() -> void:

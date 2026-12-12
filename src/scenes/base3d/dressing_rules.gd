@@ -49,7 +49,17 @@ static func spots(room: RoomState, def: RoomDef, dressing: Dressing) -> Array[Di
 		return out
 	for spot: Dressing.Spot in dressing.spots:
 		var at: Vector3 = to_world(room, def, spot.cell, spot.at)
-		out.append({"position": at, "yaw": world_yaw(room, spot.yaw), "cell": world_cell(room, at)})
+		(
+			out
+			. append(
+				{
+					"position": at,
+					"yaw": world_yaw(room, spot.yaw),
+					"cell": world_cell(room, at),
+					"seated": spot.seated,
+				}
+			)
+		)
 	return out
 
 

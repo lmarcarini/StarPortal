@@ -12,6 +12,9 @@ extends RefCounted
 ## Pose names of StaffSprite3D (BodyFrames).
 const WORK: String = "work"
 const IDLE: String = "idle"
+## Working seated at a desk (a spot marked "seated"), and resting in Quarters.
+const SIT_WORK: String = "sit_work"
+const REST: String = "rest"
 
 
 ## The standing place of one person.
@@ -23,7 +26,7 @@ class Stand:
 	var position: Vector3 = Vector3.ZERO
 	## The direction faced (a world vector), or zero to keep the way last faced.
 	var face: Vector3 = Vector3.ZERO
-	## "work" or "idle".
+	## "work", "sit_work", "rest" or "idle".
 	var pose: String = IDLE
 	## Who this person chats with, or &"".
 	var partner: StringName = &""
@@ -93,6 +96,8 @@ static func _place_workers(
 				continue
 			var spot: Dictionary = spots[rank % spots.size()]
 			stand.position = spot["position"]
+			if spot.get("seated", false):
+				stand.pose = SIT_WORK
 			var yaw: float = spot["yaw"]
 			stand.face = _facing(yaw)
 
@@ -108,6 +113,7 @@ static func _place_resters(
 			var stand: Stand = out[members[rank]]
 			stand.position = spots[rank % spots.size()]["position"]
 			stand.face = _facing(0.0)
+			stand.pose = REST
 
 
 static func _pair_chatters(

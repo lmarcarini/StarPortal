@@ -7,8 +7,10 @@ extends RefCounted
 ## adding an entry here, plus a limb style in BodyParts when it needs a new shape.
 ## Frame keys:
 ## - "bob": upper body (head, torso, arms) moved down this many pixels; feet never move.
-## - "arms": arm style, "hang" (at the sides) or "forward" (at chest height, working).
-## - "legs": leg style, "stand".
+## - "arms": arm style, "hang" (at the sides), "forward" (at chest height, working), "lap"
+##   (hands on the thighs, seated) or "knees" (forearms on the knees, on the floor).
+## - "legs": leg style, "stand", "chair" (seated on a chair or bench) or "floor" (sitting on
+##   the floor, knees up). Seated, "bob" counts from the seated height (BodyPartsSeated).
 ## - "step_l", "step_r": foot forward of the hip (side view), in pixels.
 ## - "lift_l", "lift_r": foot lifted off the baseline, in pixels.
 ## - "swing_l", "swing_r": hand forward of the shoulder (side view), in pixels; from the
@@ -59,6 +61,26 @@ const POSES: Dictionary[String, Dictionary] = {
 			{"arms": "forward", "hand_l": 0, "hand_r": -2},
 			{"arms": "forward", "hand_l": -2, "hand_r": 0},
 		],
+	},
+	"sit_work":
+	{
+		"fps": 3.0,
+		"frames":
+		[
+			{"legs": "chair", "arms": "forward", "hand_l": 0, "hand_r": -2},
+			{"legs": "chair", "arms": "forward", "hand_l": -2, "hand_r": 0},
+		],
+	},
+	"sit":
+	{
+		"fps": 1.0,
+		"frames": [{"legs": "chair", "arms": "lap"}, {"legs": "chair", "arms": "lap", "bob": 1}],
+	},
+	"rest":
+	{
+		"fps": 1.0,
+		"frames":
+		[{"legs": "floor", "arms": "knees"}, {"legs": "floor", "arms": "knees", "bob": 1}],
 	},
 }
 
