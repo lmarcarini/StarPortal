@@ -1,0 +1,183 @@
+## Tests for the dial seen on the alien device and the portal view: a dial from the sphere plays
+## the lock sequence even with the clock running (the command waits for the next tick), each glyph
+## of the address flares on the face as its lens locks, the clock stands still during the sequence
+## and in the view, a lock leads into the view, a dial that falls through gives the face back, a
+## destination card's DIAL plays the sequence too, LEAVE OPEN returns time to the player's speed,
+## CLOSE shuts the wormhole, the open Ring opens the view again, and the view closes with the
+## wormhole.
+## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing; The portal view)
+extends GdUnitTestSuite
+
+const Fixture := preload("res://tests/ui/gate_room_fixture.gd")
+const VIEW: PackedScene = preload("res://src/ui/station/gate/gate_station_view.tscn")
+
+var _simulation: Simulation = null
+var _holder: Control = null
+var _view: GateStationView = null
+
+
+func before_test() -> void:
+	_simulation = Fixture.simulation()
+	SimClock.start(_simulation)
+	_holder = Control.new()
+	_holder.size = Vector2(1920, 1080)
+	_holder.theme = UiThemeBuilder.build(1.0)
+	add_child(_holder)
+	_view = VIEW.instantiate() as GateStationView
+	_holder.add_child(_view)
+	_view.setup(_simulation)
+
+
+func after_test() -> void:
+	SimClock.stop()
+	_holder.free()
+
+
+func _panel() -> AlienPanel:
+	return _view.get_alien_panel()
+
+
+func _state() -> GameState:
+	return _simulation.state
+
+
+## Composes [param address] on the panel and presses the sphere.
+func _dial_on_panel(address: GateAddress) -> void:
+	_view.open_alien_panel()
+	for glyph: int in address.coordinates:
+		_panel().press_glyph(glyph)
+	(_panel().find_child("DialKey", true, false) as DialSphere).pressed.emit()
+
+
+func _open_through_panel() -> void:
+	_dial_on_panel(Fixture.address_for(_state(), DialOutcome.Kind.LOCK))
+	_panel().finish_lock()
+
+
+## The owner's bug: with the clock running the dial waits for the next tick, and the panel read
+## the still idle Ring as a refusal, so the lock sequence never played.
+func test_a_dial_with_the_clock_running_plays_the_lock_sequence() -> void:
+	SimClock.set_speed_index(ClockState.NORMAL_SPEED_INDEX)
+	SimClock.resume()
+	assert_bool(SimClock.is_running()).is_true()
+	_dial_on_panel(Fixture.address_for(_state(), DialOutcome.Kind.LOCK))
+	assert_bool(_panel().is_locking()).is_true()
+	assert_bool(_state().clock.holds.has(GateDialFlow.HOLD)).is_true()
+
+
+func test_each_glyph_flares_on_the_face_as_its_lens_locks() -> void:
+	var address: GateAddress = Fixture.address_for(_state(), DialOutcome.Kind.LOCK)
+	_dial_on_panel(address)
+	var lamps: SealSlots = _panel().find_child("SealSlots", true, false) as SealSlots
+	assert_int(lamps.get_locked()).is_equal(0)
+	assert_int(lamps.shown_glyph(0)).is_equal(-1)
+	for glyph: int in GateAddress.GLYPH_COUNT:
+		assert_bool(_panel().get_key(glyph).is_engaged()).is_false()
+	_panel().get_lock().lock_seal(0)
+	_panel().get_lock().lock_seal(1)
+	assert_bool(_panel().get_key(address.coordinates[0]).is_engaged()).is_true()
+	assert_bool(_panel().get_key(address.coordinates[1]).is_engaged()).is_true()
+	assert_bool(_panel().get_key(address.coordinates[2]).is_engaged()).is_false()
+	assert_int(lamps.get_locked()).is_equal(2)
+	assert_int(lamps.shown_glyph(1)).is_equal(address.coordinates[1])
+	assert_int(lamps.shown_glyph(2)).is_equal(-1)
+
+
+func test_the_sequence_takes_a_few_seconds() -> void:
+	var seconds: float = DialLock.STEP_SECONDS * (GateAddress.COORDINATE_COUNT + 0.6)
+	seconds += DialLock.MARK_SECONDS + DialLock.FLOOD_SECONDS
+	assert_float(seconds).is_between(3.0, 6.0)
+
+
+func test_a_lock_leads_into_the_portal_view_with_time_still() -> void:
+	SimClock.set_speed_index(3)
+	SimClock.resume()
+	_open_through_panel()
+	assert_int(_state().gate.mode).is_equal(GateState.RingMode.LOCKED)
+	assert_bool(_panel().visible).is_false()
+	assert_bool(_view.portal.visible).is_true()
+	assert_bool(_state().clock.holds.has(PortalView.HOLD)).is_true()
+	assert_bool(_state().clock.holds.has(GateDialFlow.HOLD)).is_false()
+	assert_bool(SimClock.is_running()).is_false()
+	var tick: int = _state().clock.tick
+	SimClock.advance_by_seconds(5.0)
+	assert_int(_state().clock.tick).is_equal(tick)
+
+
+func test_leave_open_returns_time_at_the_players_speed() -> void:
+	SimClock.set_speed_index(3)
+	SimClock.resume()
+	_open_through_panel()
+	_view.portal.get_leave_key().pressed.emit()
+	assert_bool(_view.portal.visible).is_false()
+	assert_int(_state().gate.mode).is_equal(GateState.RingMode.LOCKED)
+	assert_array(_state().clock.holds).is_empty()
+	assert_bool(SimClock.is_running()).is_true()
+	assert_int(_state().clock.speed_index).is_equal(3)
+
+
+func test_leave_open_keeps_a_paused_clock_paused() -> void:
+	_open_through_panel()
+	_view.portal.leave()
+	assert_bool(SimClock.is_running()).is_false()
+	assert_array(_state().clock.holds).is_empty()
+
+
+func test_close_shuts_the_wormhole_and_the_view() -> void:
+	_open_through_panel()
+	_view.portal.get_close_key().activated.emit()
+	assert_bool(_view.portal.visible).is_false()
+	assert_array(_state().clock.holds).is_empty()
+	assert_int(_state().gate.mode).is_not_equal(GateState.RingMode.LOCKED)
+
+
+func test_the_open_ring_opens_the_view_again() -> void:
+	var hotspot: PortalHotspot = _view.find_child("PortalHotspot", true, false) as PortalHotspot
+	assert_object(hotspot).is_not_null()
+	assert_bool(hotspot.is_live()).is_false()
+	_open_through_panel()
+	assert_bool(hotspot.is_live()).is_false()
+	_view.portal.leave()
+	assert_bool(hotspot.is_live()).is_true()
+	hotspot.portal_pressed.emit()
+	assert_bool(_view.portal.visible).is_true()
+	assert_bool(_state().clock.holds.has(PortalView.HOLD)).is_true()
+
+
+func test_the_view_closes_with_the_wormhole() -> void:
+	_open_through_panel()
+	_simulation.submit(CloseWormholeCommand.new())
+	_view.portal._process(0.016)
+	assert_bool(_view.portal.visible).is_false()
+	assert_array(_state().clock.holds).is_empty()
+
+
+func test_the_view_only_opens_on_an_open_wormhole() -> void:
+	_view.portal.open()
+	assert_bool(_view.portal.visible).is_false()
+	assert_array(_state().clock.holds).is_empty()
+
+
+func test_a_dial_that_falls_through_gives_the_face_back() -> void:
+	var failed: Array[bool] = [false]
+	_panel().dial_failed.connect(func() -> void: failed[0] = true)
+	_dial_on_panel(Fixture.address_for(_state(), DialOutcome.Kind.NO_GATE))
+	assert_bool(_panel().is_locking()).is_true()
+	_panel().finish_lock()
+	assert_bool(failed[0]).is_true()
+	assert_bool(_panel().is_locking()).is_false()
+	assert_bool(_panel().visible).is_true()
+	assert_bool(_view.portal.visible).is_false()
+	assert_array(_state().clock.holds).is_empty()
+	assert_bool(_panel().get_key(0).is_engaged()).is_false()
+
+
+func test_a_destination_cards_dial_plays_the_sequence_on_the_panel() -> void:
+	var address: GateAddress = Fixture.address_for(_state(), DialOutcome.Kind.LOCK)
+	_view.get_console().select_destination(GateDestination.of(address, ""))
+	_view.get_console().press_main_key()
+	assert_bool(_panel().visible).is_true()
+	assert_bool(_panel().is_locking()).is_true()
+	assert_bool(_panel().get_draft().has(address.coordinates[0])).is_false()
+	_panel().finish_lock()
+	assert_bool(_view.portal.visible).is_true()

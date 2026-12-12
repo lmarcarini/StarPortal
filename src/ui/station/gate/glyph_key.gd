@@ -20,12 +20,18 @@ const INK_LIT: Color = Color8(244, 255, 252)
 const INK_GUESS: Color = Color8(201, 178, 255)
 ## Seconds a press flash takes to fade.
 const FLASH_SECONDS: float = 0.5
+## Ink of a dimmed glyph (the face while the Ring dials).
+const INK_DIM: Color = Color8(32, 92, 86)
+## Halo of an engaged glyph.
+const HALO: Color = Color8(196, 255, 244)
 
 var _glyph: int = -1
 var _lit: bool = false
 var _guess: bool = false
 var _marked: bool = false
 var _flash: float = 0.0
+var _dimmed: bool = false
+var _engaged: bool = false
 var _icon: GlyphIcon = GlyphIcon.new()
 
 
@@ -87,6 +93,27 @@ func set_marked(on: bool) -> void:
 	queue_redraw()
 
 
+## Dims the glyph (the face while the Ring dials) or brings it back.
+func set_dimmed(on: bool) -> void:
+	_dimmed = on
+	if not on:
+		_engaged = false
+	_tint()
+
+
+## Engages the glyph as the Ring takes its seal: a white flare that settles to a bright halo.
+func engage() -> void:
+	_engaged = true
+	_flash = 1.0
+	set_process(true)
+	_tint()
+
+
+## True while the glyph is engaged.
+func is_engaged() -> bool:
+	return _engaged
+
+
 ## True when marked.
 func is_marked() -> bool:
 	return _marked
@@ -134,6 +161,9 @@ func _tint() -> void:
 	if _lit:
 		ink = INK_LIT
 		glow = 1.0
+	if _dimmed:
+		ink = INK_LIT if _engaged else INK_DIM
+		glow = 1.0 if _engaged else 0.0
 	ink = ink.lerp(Color.WHITE, _flash * 0.7)
 	_icon.glow = minf(1.0, glow + _flash)
 	_icon.add_theme_color_override(&"line_color", ink)
@@ -144,7 +174,10 @@ func _tint() -> void:
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
 	var r: float = minf(size.x, size.y) * 0.5
-	if _lit or _flash > 0.0:
+	if _engaged:
+		for step: int in 6:
+			draw_circle(c, r * (1.25 - step * 0.17), Color(HALO, 0.06 + 0.1 * _flash))
+	elif (_lit and not _dimmed) or _flash > 0.0:
 		var light: float = maxf(0.35 if _lit else 0.0, _flash)
 		for step: int in 4:
 			var share: float = 1.0 - step * 0.2

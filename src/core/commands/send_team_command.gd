@@ -9,9 +9,10 @@ extends Command
 ## number (M10) and opens its page of the Expedition history (TripPages, M12-04). Posts
 ## team_sent(world id, purpose, team names). No trip is blind any more
 ## (M12-02): the team faces the world's real threats whatever the base knew.
-## M16-07: a team that has not all reached the Gate Room does not go at once: it is marked to leave
-## (ExpeditionsState.mustering), the members are called there (MusterRules) and it departs in the
-## tick the last arrives.
+## The portal view (2026-12): GO locks the expedition in. The team departs in the same tick,
+## whoever has not reached the Gate Room yet included (the hall shows them hurrying in from just
+## outside), so a wormhole closing afterwards cannot cut it off. A team marked to leave by an
+## older save (ExpeditionsState.mustering, M16-07) still departs as MusterDeparture says.
 ## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; docs/content/base-3d.md section 8
 
 ## The command's stable type id.
@@ -54,13 +55,9 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Sends the team through, or marks it to leave when everyone has gathered at the Gate Room.
+## Sends the team through now, wherever its members stand.
 func apply(state: GameState) -> void:
-	if MusterRules.gathered(state, pick.ids()):
-		depart_now(state, pick)
-		return
-	MusterRules.call_team(state, pick.ids())
-	state.expeditions.mustering.start(pick, state.gate.connected_world_id, state.clock.tick)
+	depart_now(state, pick)
 
 
 ## Sends [param team] through the open wormhole now, whoever is where.

@@ -5,8 +5,9 @@ extends Control
 ## twelve round the centre sphere, each glyph turned to follow its ring and named nowhere; the
 ## curved panel above holds the seven address lenses (the eighth, CAIRN's mark, fixed). A
 ## pencil for guesses and the clue clip sit at the sides. A glyph flashes and fills the next
-## lens; a lit glyph or a lens clears it. The sphere dials: the lenses lock one by one, light
-## floods the room and the panel gives way to the gate hall. The left stick points at a glyph.
+## lens; a lit glyph or a lens clears it. The sphere dials: the face dims and each glyph of the
+## address flares in turn as its lens locks (DialLock), light floods the room and the panel
+## gives way to the gate hall; Esc, Enter or (A) skips it. The left stick points at a glyph.
 ## Esc or (B) goes back, keeping what was entered.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing)
 
@@ -16,6 +17,10 @@ signal dial_requested(address: GateAddress)
 signal closed
 ## The lock sequence ended and the panel gave way to the gate hall.
 signal travelled
+## The seven seals are set in the lock sequence: the Ring may resolve now (end_dial follows).
+signal seals_set
+## The dial fell through: the lenses went out and the face is back.
+signal dial_failed
 
 ## What the panel is doing: composing an address, or playing the lock sequence.
 enum Phase { COMPOSE, LOCKING }
@@ -24,9 +29,6 @@ enum Phase { COMPOSE, LOCKING }
 const STATION_ID: StringName = &"station_alien_panel"
 ## Gap kept round the device, in pixels.
 const MARGIN: float = 12.0
-## Seconds between two lenses locking, and of the flood of light before the gate hall.
-const LOCK_STEP: float = 0.32
-const FLOOD_SECONDS: float = 0.6
 ## Seconds the light takes to clear over the gate hall.
 const CLEAR_SECONDS: float = 0.9
 ## The flood's colour.
@@ -41,8 +43,10 @@ var _keys: Array[GlyphKey] = []
 var _record: Label = Label.new()
 var _device: AlienDevice = AlienDevice.new()
 var _phase: Phase = Phase.COMPOSE
-var _lock_tween: Tween = null
 var _flood: ColorRect = ColorRect.new()
+var _lock: DialLock = null
+var _opened: bool = false
+var _from_card: bool = false
 
 @onready var _station: StationScene = %Station
 @onready var _key_area: Control = %Keys
@@ -92,6 +96,11 @@ func _ready() -> void:
 	_flood.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flood.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_flood)
+	var parts: Array[Control] = [_lamps, _dial]
+	_lock = DialLock.new(self, _keys, parts, _flood)
+	_lock.seals_set.connect(seals_set.emit)
+	_lock.arrived.connect(_arrive)
+	_lock.failed.connect(_fall_through)
 	resized.connect(_place_keys)
 	_place_keys.call_deferred()
 
@@ -192,37 +201,57 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _phase != Phase.COMPOSE:
+	if not visible:
+		return
+	if _phase == Phase.LOCKING:
+		if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"ui_accept"):
+			_lock.skip()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
 
 
-## Plays the lock sequence after a dial went out: the lenses lock one by one with the sphere
-## swirling, light floods the room, then the panel closes onto the gate hall ([signal
-## travelled]) and the light clears over it.
+## Plays the lock sequence of the address composed (see play_dial()).
 func play_lock() -> void:
-	if _phase == Phase.LOCKING:
+	play_dial(get_address())
+
+
+## Plays the lock sequence after a dial to [param address] went out (from the face, or from a
+## destination card: the panel opens to show it): the face dims, each glyph of the address
+## flares on the face as its lens locks, then [signal seals_set] asks the Ring to resolve and
+## [method end_dial] finishes: light floods the room and the panel gives way to the gate hall
+## ([signal travelled]), or the lenses go out and the face comes back ([signal dial_failed]).
+## What was being composed is kept.
+func play_dial(address: GateAddress) -> void:
+	if _phase == Phase.LOCKING or address == null:
 		return
+	_from_card = not visible
+	if not visible:
+		open()
 	_phase = Phase.LOCKING
-	_dial.set_mode(DialSphere.Mode.LOCKING)
-	_lamps.set_locked(0)
-	_lock_tween = create_tween()
-	for seal: int in AddressDraft.SEALS + 1:
-		_lock_tween.tween_callback(_lamps.set_locked.bind(seal + 1)).set_delay(LOCK_STEP)
-	_lock_tween.tween_callback(_dial.set_mode.bind(DialSphere.Mode.OPEN))
-	_lock_tween.tween_property(_flood, "color:a", 1.0, FLOOD_SECONDS)
-	_lock_tween.tween_callback(_arrive)
+	_lock.start(address)
 
 
-## Ends the lock sequence at once (the gate hall shows), as if it had played out.
+## Ends the lock sequence: the Ring locked ([param opened]) or the dial fell through.
+func end_dial(opened: bool) -> void:
+	if _phase != Phase.LOCKING:
+		return
+	_opened = opened
+	if opened:
+		_lock.open()
+	else:
+		_lock.fail()
+
+
+## Ends the lock sequence at once, as if it had played out (the Ring resolves first).
 func finish_lock() -> void:
 	if _phase != Phase.LOCKING:
 		return
-	if _lock_tween != null and _lock_tween.is_valid():
-		_lock_tween.kill()
-	_arrive()
+	_lock.skip()
+	if _phase == Phase.LOCKING:
+		_lock.finish_now(_opened)
 
 
 ## True while the lock sequence plays.
@@ -230,16 +259,27 @@ func is_locking() -> bool:
 	return _phase == Phase.LOCKING
 
 
+## The lock sequence.
+func get_lock() -> DialLock:
+	return _lock
+
+
 func _arrive() -> void:
 	_phase = Phase.COMPOSE
-	_lock_tween = null
-	_lamps.set_locked(0)
-	_dial.set_mode(DialSphere.Mode.REST)
 	_flood.color.a = 0.0
 	_clear_light()
 	close()
 	_render()
 	travelled.emit()
+
+
+func _fall_through() -> void:
+	_phase = Phase.COMPOSE
+	_render()
+	show_refusal("PORTAL_DIAL_FELL_THROUGH")
+	dial_failed.emit()
+	if _from_card:
+		close()
 
 
 ## The flood of light clearing over whatever is under the panel.
@@ -292,7 +332,7 @@ func key_area() -> Rect2:
 
 
 func _render() -> void:
-	if not is_node_ready():
+	if not is_node_ready() or _phase == Phase.LOCKING:
 		return
 	var seen: PackedInt32Array = PackedInt32Array()
 	if _simulation != null:

@@ -130,6 +130,29 @@ team appear as four large icons on a rail at the foot of the ramp, greyed when n
 available, each showing its own state. A handset appears when someone can be hailed. The
 DIAL key becomes **CLOSE**. That is the whole panel: six controls, no list.
 
+**The dial is seen on the device (2026-12).** Whether the address comes from a destination
+card or from the alien panel, the panel opens on it and plays the lock sequence while time
+stands still: the face dims, the lenses empty, and one seal at a time the address's glyph
+flares on the face and lights its lens with a clunk while the sphere swirls (about half a
+second each). After the seventh the Ring resolves. On a lock CAIRN's mark settles, light
+floods the room and the panel gives way to the portal view. A dial that falls through flickers
+the lenses out and gives the face back with the reason. Esc, Enter or (A) skips the sequence.
+
+**The portal view (2026-12, owner design).** While a wormhole is open the camera closes in
+on the Ring and the screen shows only what can be done through it: send or hail the team,
+the Drone, hail the world (as on the rail, larger), **CLOSE** (the wormhole shuts) and
+**LEAVE OPEN** (back to the station, the wormhole still open). A plate at the top names the
+world, shows the open time left and says time stands still. Time is stopped the whole time
+the view is up and returns to the player's mode and speed on leaving. A dial that locks leads
+straight into the view. After leaving, the open Ring glows and ripples and a click on it opens
+the view again. The view closes by itself if the wormhole closes.
+
+- **Sending the team locks the expedition in.** On GO the team departs in that tick and
+  cannot be cut off by the wormhole closing. Whoever is not in the Gate hall appears just
+  outside it, at the blast door, and hurries to the ramp; then the whole team walks up into
+  the horizon together. The send-off takes no more than about eight seconds, and the view's
+  keys wait until it is over.
+
 **Teams are staged here, not on another tab.** Each team is a card by the ramp with its
 members' faces and a mission icon. Clicking **team** on the rail opens the mission sheet
 in place: mission (three or four icons), how long (a dial), the team (defaults to the last

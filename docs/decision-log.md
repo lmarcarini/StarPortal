@@ -365,3 +365,10 @@ Each entry has four fields:
 - **Decision:** The top bar's speed plate has one key per speed (pause, 1×, 3×, 10×, each labelled), the current one lit, instead of play and a fast key that cycled through speeds. Events never pause the game: research done, capacitors installed and a first-photo document post a notice (toast and tone) instead of an auto-pause. Full-screen interactions (calls and conversations, the expedition report, the pause menu) still hold the clock and resume at the player's speed when they close. The incoming wormhole no longer pauses either (it only would if it opened full screen by itself); its answer window grows from 5 to 30 in-game minutes. No "pause on…" setting yet.
 - **Reason:** The fast key did not show its speed, and auto-pauses on events felt random. Owner discussion, 2026-12-11.
 - **Bible section:** [game-design.md](bible/game-design.md#time-real-time-with-pause); [content/interface-reference.md](content/interface-reference.md) section 4
+
+
+## 2026-12-12 — The portal view; the dial is seen on the device
+
+- **Decision:** While a wormhole is open the Gate has a portal view: the camera closes in on the Ring and only the actions through it show (send or hail the team, the Drone, hail, CLOSE, LEAVE OPEN). Time stands still while it is up and returns to the player's mode and speed on leaving. A dial that locks leads straight into it; afterwards the glowing open Ring opens it again. Every dial, from a destination card or the alien panel, plays the lock sequence on the device with time held: each glyph flares on the face as its lens locks, then the Ring resolves. GO on a team locks the expedition in: it departs at once, members not in the Gate hall appear at the blast door and hurry to the ramp, and the team walks through together in at most about eight seconds.
+- **Reason:** Owner report, 2026-12-12: the glyphs did not light up on the new dial (with the clock running the panel read the queued dial as a refusal), and the portal view discussed earlier had not been built.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate)
