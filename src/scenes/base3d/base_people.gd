@@ -144,7 +144,7 @@ func _sync(state: GameState) -> void:
 	_tick = state.clock.tick
 	_dirty = false
 	_motion.observe(state)
-	_stands = PeopleSpots.compute(state, _spots_of)
+	_stands = PeopleSpots.compute(state, _spots_of, _rests_of)
 	for id: StringName in _figures.keys():
 		if state.staff.find_person(id) == null:
 			_drop(id)
@@ -167,6 +167,12 @@ func _spots_of(room: RoomState) -> Array[Dictionary]:
 	if _dressing == null:
 		return [] as Array[Dictionary]
 	return _dressing.work_spots(room)
+
+
+func _rests_of(room: RoomState) -> Array[Dictionary]:
+	if _dressing == null:
+		return [] as Array[Dictionary]
+	return _dressing.rest_spots(room)
 
 
 func _drop(id: StringName) -> void:

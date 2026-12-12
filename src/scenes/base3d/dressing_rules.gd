@@ -41,13 +41,28 @@ static func place(
 
 
 ## The work spots of [param room], in the dressing's order: {"position": Vector3 on the floor,
-## "yaw": radians (as the dressing: 0 faces south), "cell": the world cell it is in}. Empty when
-## the room is not built.
+## "yaw": radians (as the dressing: 0 faces south), "cell": the world cell it is in, "seated":
+## true on a chair}. Empty when the room is not built.
 static func spots(room: RoomState, def: RoomDef, dressing: Dressing) -> Array[Dictionary]:
+	if dressing == null:
+		return [] as Array[Dictionary]
+	return _in_world(room, def, dressing.spots)
+
+
+## The rest spots of [param room] (bunk edges, benches), as spots(); empty when not built.
+static func rest_spots(room: RoomState, def: RoomDef, dressing: Dressing) -> Array[Dictionary]:
+	if dressing == null:
+		return [] as Array[Dictionary]
+	return _in_world(room, def, dressing.rest_spots)
+
+
+static func _in_world(
+	room: RoomState, def: RoomDef, list: Array[Dressing.Spot]
+) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if room == null or def == null or dressing == null or not room.is_built():
+	if room == null or def == null or not room.is_built():
 		return out
-	for spot: Dressing.Spot in dressing.spots:
+	for spot: Dressing.Spot in list:
 		var at: Vector3 = to_world(room, def, spot.cell, spot.at)
 		(
 			out
