@@ -1,0 +1,193 @@
+## Tests for the portal console (diegetic portal controls): in the 3D hall the portal view's keys
+## give way to the console's bays (the rail stays as hidden logic): the drone bay launches the
+## Drone and empties, the mission bay opens the mission sheet, comms follows the hail key, the
+## cut-off shuts the wormhole (its guard first while the Drone is out), the portal's light falls
+## on the panel while the wormhole is open, the sheet stops above the console, LEAVE OPEN is a
+## bare back arrow in the corner, and gameplay/gate_action_rail brings the keys back.
+## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
+extends GdUnitTestSuite
+
+const Fixture := preload("res://tests/ui/gate_room_fixture.gd")
+const VIEW: PackedScene = preload("res://src/ui/station/gate/gate_station_view.tscn")
+
+var _simulation: Simulation = null
+var _holder: Control = null
+var _view: GateStationView = null
+var _rail_was: bool = false
+
+
+func before_test() -> void:
+	_rail_was = Settings.get_bool(&"gameplay", &"gate_action_rail")
+	Settings.set_value(&"gameplay", &"gate_action_rail", false)
+	Station3D.force_enabled = true
+	Station3D.skip_lightmaps = true
+	_simulation = Fixture.simulation()
+	SimClock.start(_simulation)
+	_holder = Control.new()
+	_holder.size = Vector2(1920, 1080)
+	_holder.theme = UiThemeBuilder.build(1.0)
+	add_child(_holder)
+	_view = VIEW.instantiate() as GateStationView
+	_holder.add_child(_view)
+	_view.setup(_simulation)
+
+
+func after_test() -> void:
+	SimClock.stop()
+	_holder.free()
+	Station3D.force_enabled = false
+	Station3D.skip_lightmaps = false
+	Settings.set_value(&"gameplay", &"gate_action_rail", _rail_was)
+
+
+func _state() -> GameState:
+	return _simulation.state
+
+
+func _layer() -> GateDeskLayer:
+	return _view.portal.get_desk_layer()
+
+
+func _console() -> PortalConsole:
+	return _layer().get_console()
+
+
+## Opens a wormhole and the portal view, the console shown for it.
+func _open() -> void:
+	var panel: AlienPanel = _view.get_alien_panel()
+	_view.open_alien_panel()
+	for glyph: int in Fixture.address_for(_state(), DialOutcome.Kind.LOCK).coordinates:
+		panel.press_glyph(glyph)
+	(panel.find_child("DialKey", true, false) as DialSphere).pressed.emit()
+	panel.finish_lock()
+	_view.portal._refresh()
+	_view.portal._layout()
+	_layer().refresh()
+
+
+func test_the_console_stands_in_for_the_keys() -> void:
+	_open()
+	assert_bool(_view.portal.uses_desk()).is_true()
+	assert_bool(_layer().is_visible_in_tree()).is_true()
+	assert_bool(_view.portal.get_close_key().visible).is_false()
+	assert_bool(_view.portal.get_rail().visible).is_false()
+	assert_bool(_view.portal.get_leave_key().visible).is_true()
+
+
+func test_leave_open_is_a_bare_back_arrow_in_the_corner() -> void:
+	_open()
+	var leave: IconKey = _view.portal.get_leave_key()
+	assert_str(leave.label).is_empty()
+	assert_vector(leave.position).is_equal(Vector2(PortalView.CORNER, PortalView.CORNER))
+	assert_vector(leave.size).is_equal(PortalView.BACK_SIZE)
+
+
+func test_the_rail_setting_brings_the_keys_back() -> void:
+	_open()
+	Settings.set_value(&"gameplay", &"gate_action_rail", true)
+	_view.portal._refresh()
+	_view.portal._layout()
+	_view.portal.get_rail().refresh()
+	assert_bool(_view.portal.uses_desk()).is_false()
+	assert_bool(_layer().visible).is_false()
+	assert_bool(_view.portal.get_close_key().visible).is_true()
+	assert_bool(_view.portal.get_rail().visible).is_true()
+	assert_str(_view.portal.get_leave_key().label).is_equal("PORTAL_LEAVE_OPEN")
+
+
+func test_the_drone_bay_launches_the_drone_and_empties() -> void:
+	_open()
+	assert_bool(_console().drone.docked).is_true()
+	_console().drone.press()
+	assert_bool(_state().probes.is_flight_out()).is_true()
+	assert_bool(_console().drone.docked).is_false()
+	assert_bool(_console().drone.out).is_true()
+
+
+func test_the_mission_bay_opens_the_mission_sheet() -> void:
+	ExpeditionUnlock.unlock(_state())
+	_open()
+	assert_bool(_console().mission.status_ok).is_true()
+	_console().mission.press()
+	assert_bool(_view.get_mission_sheet().visible).is_true()
+
+
+func test_the_mission_sheet_stops_above_the_console() -> void:
+	ExpeditionUnlock.unlock(_state())
+	_open()
+	var rect: Rect2 = _view.portal.sheet_place(MissionSheet.SIZE)
+	assert_float(rect.end.y).is_less(_console().top_y())
+	assert_float(rect.end.x).is_less_equal(_view.portal.size.x)
+
+
+func test_the_sheet_keeps_its_old_place_without_a_console() -> void:
+	var rect: Rect2 = PortalView.sheet_rect(Vector2(1920, 1080), MissionSheet.SIZE)
+	assert_float(rect.position.y).is_equal(PortalView.SHEET_TOP)
+	assert_float(rect.size.x / MissionSheet.SIZE.x).is_greater_equal(1.0)
+
+
+func test_comms_follows_the_hail_key() -> void:
+	_open()
+	var hail: SendRailRules.KeyLook = null
+	for look: SendRailRules.KeyLook in SendRailRules.looks(_state()):
+		if look.id == &"hail":
+			hail = look
+	assert_bool(_console().comms.team_channel).is_false()
+	assert_int(_console().comms.state).is_equal(hail.state)
+
+
+func test_the_cut_off_shuts_the_wormhole() -> void:
+	_open()
+	_console().cutoff.press()
+	assert_int(_state().gate.mode).is_not_equal(GateState.RingMode.LOCKED)
+	assert_bool(_view.portal.visible).is_false()
+
+
+func test_with_the_drone_out_the_cut_off_lifts_its_guard_first() -> void:
+	_open()
+	_console().drone.press()
+	_view.get_floor().snap_all()
+	assert_bool(_view.portal.is_busy()).is_false()
+	_console().cutoff.press()
+	assert_bool(_layer().is_armed()).is_true()
+	assert_bool(_console().cutoff.armed).is_true()
+	assert_int(_state().gate.mode).is_equal(GateState.RingMode.LOCKED)
+	_console().cutoff.press()
+	assert_int(_state().gate.mode).is_not_equal(GateState.RingMode.LOCKED)
+
+
+func test_the_portal_light_falls_on_the_panel_while_open() -> void:
+	assert_float(_console().glow.target).is_zero()
+	_open()
+	assert_float(_console().glow.target).is_equal(1.0)
+	var glow: PortalGlow = _console().glow
+	var middle: Vector2 = Vector2(glow.size.x * 0.5, glow.top)
+	assert_float(glow.strength_at(middle)).is_greater(0.9)
+	assert_float(glow.strength_at(Vector2(0, glow.top))).is_less(glow.strength_at(middle))
+	var lower: Vector2 = middle + Vector2(0, glow.reach * 0.5)
+	assert_float(glow.strength_at(lower)).is_less(glow.strength_at(middle))
+
+
+func test_the_glow_eases_toward_its_target() -> void:
+	var glow := PortalGlow.new()
+	add_child(glow)
+	glow.target = 1.0
+	glow._process(0.2)
+	assert_float(glow.light).is_equal_approx(0.3, 0.001)
+	glow._process(2.0)
+	assert_float(glow.light).is_equal(1.0)
+	glow.free()
+
+
+func test_a_bay_that_cannot_act_does_nothing() -> void:
+	var bay := MissionBay.new()
+	add_child(bay)
+	var fired: Array[bool] = [false]
+	bay.pressed.connect(func() -> void: fired[0] = true)
+	bay.state = IconKey.KeyState.UNAVAILABLE
+	bay.press()
+	assert_bool(fired[0]).is_false()
+	bay.state = IconKey.KeyState.READY
+	bay.press()
+	assert_bool(fired[0]).is_true()
+	bay.free()

@@ -298,5 +298,19 @@ PORTAL_LEAVE_OPEN,LEAVE OPEN,DEIXAR ABERTO
 PORTAL_HELP_LEAVE,"Back to the Gate hall. The wormhole stays open and time runs again.","Voltar ao salão do Portal. O buraco de minhoca fica aberto e o tempo volta a correr."
 PORTAL_HELP_CLOSE,Close the wormhole.,Fechar o buraco de minhoca.
 PORTAL_HELP_ENTER,"The wormhole is open: look through it. Time stands still while you do.","O buraco de minhoca está aberto: olhe através dele. O tempo para enquanto isso."
-PORTAL_TIME_HELD,TIME STANDS STILL,O TEMPO ESTÁ PARADO
 PORTAL_DIAL_FELL_THROUGH,The last seal would not lock: nothing answered at that address.,O último selo não travou: nada respondeu nesse endereço.
+PORTAL_DESK_ARMED,"Guard up, the Drone is out: press again to shut the wormhole.","Proteção aberta, o Drone está fora: aperte de novo para fechar o buraco de minhoca."
+PORTAL_DESK_TEAM_OUT,The team is through: hail them on Comms.,A equipe atravessou: chame-a pelas Comunicações.
+PORTAL_BACK,BACK,VOLTAR
+PORTAL_BAY_COMMS,COMMUNICATIONS,COMUNICAÇÕES
+PORTAL_BAY_MISSION,MISSION,MISSÃO
+PORTAL_BAY_CUTOFF,HORIZON CUT-OFF,CORTE DO HORIZONTE
+PORTAL_BAY_DRONE,DRONE,DRONE
+PORTAL_HINT_HAIL,Click to hail,Clique para chamar
+PORTAL_HINT_TEAM,Click to plan the team,Clique para planejar a equipe
+PORTAL_HINT_DRONE,Click to launch,Clique para lançar
+PORTAL_HINT_CUTOFF,Click to shut the wormhole,Clique para fechar o buraco de minhoca
+PORTAL_STATUS_READY,READY,PRONTA
+PORTAL_STATUS_NOT_READY,NOT READY,NÃO PRONTA
+PORTAL_STATUS_THROUGH,TEAM THROUGH,EQUIPE DO OUTRO LADO
+PORTAL_STATUS_DESTINATION,DESTINATION: {world},DESTINO: {world}

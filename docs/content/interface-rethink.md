@@ -142,7 +142,7 @@ the lenses out and gives the face back with the reason. Esc, Enter or (A) skips 
 on the Ring and the screen shows only what can be done through it: send or hail the team,
 the Drone, hail the world (as on the rail, larger), **CLOSE** (the wormhole shuts) and
 **LEAVE OPEN** (back to the station, the wormhole still open). A plate at the top names the
-world, shows the open time left and says time stands still. Time is stopped the whole time
+world and shows the open time left beside a pause lamp. Time is stopped the whole time
 the view is up and returns to the player's mode and speed on leaving. A dial that locks leads
 straight into the view. After leaving, the open Ring glows and ripples and a click on it opens
 the view again. The view closes by itself if the wormhole closes.
@@ -152,6 +152,34 @@ the view again. The view closes by itself if the wormhole closes.
   outside it, at the blast door, and hurries to the ramp; then the whole team walks up into
   the horizon together. The send-off takes no more than about eight seconds, and the view's
   keys wait until it is over.
+
+**The portal console (2026-12, owner design, step 1 of 5).** In the 3D hall the portal view's
+keys give way to a console panel across the bottom of the screen, a steel desk seen from the
+operator's chair: its top leans away under the Ring, its face holds four bays, and brushed,
+scuffed metal keeps it from reading as flat paint. While the wormhole is open the horizon's
+blue falls on it, brightest on the desk top under the Ring and fading to the sides and down,
+flickering with the horizon. From left to right:
+
+- **Comms:** a scope (a live trace while there is a carrier), WORLD and TEAM channel toggles,
+  a speaker and a desk microphone with a push-to-talk key. It hails the world, or a team of
+  ours that is through (the TEAM channel).
+- **Mission:** a status screen (READY, NOT READY with the reason, or TEAM THROUGH, and the
+  destination). It opens the mission sheet.
+- **Horizon cut-off:** a big red button in a hazard frame under a clear guard. It shuts the
+  wormhole; while the Drone is out the first press lifts the guard and a second, within three
+  seconds, presses it.
+- **Drone bay:** the Drone itself, a small 3D model with turning rotors, on a lit pad. It
+  launches the Drone; the bay empties and its lights blink amber while it flies.
+
+Pointer and focus light a bay's rim and show a callout above it with its name and what it
+does, or why it is off. The mission sheet sits on the right above the console, never over a
+bay. LEAVE OPEN is a bare back arrow in the top left corner, and the plate no longer spells
+out that time stands still. Keys 1 to 3 still press drone, team and hail. The 2D station keeps
+the keys, and the gameplay setting "Portal keys instead of the portal console" brings them
+back. Later steps add the charge column and the Shutter lever (the lever stays interlocked
+while a wormhole is open), the team channel as an early upgrade (a rescue needs no hail: a
+wormhole to an overdue team's world brings them through), instability in place of the open
+drain with a recorder upgrade, a console view that opens at any time, and the rail's removal.
 
 **Teams are staged here, not on another tab.** Each team is a card by the ramp with its
 members' faces and a mission icon. Clicking **team** on the rail opens the mission sheet

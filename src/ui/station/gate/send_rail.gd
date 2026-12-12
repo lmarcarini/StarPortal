@@ -30,6 +30,9 @@ const CAP_SIZE: Vector2 = Vector2(96, 100)
 var team_opens_sheet: bool = false
 ## When cleared, the STAND BY key never shows (the portal view, where time stands still).
 var shows_stand_by: bool = true
+## When set the rail draws nothing (the portal console stands in for it) but still presses its keys
+## and takes the keys 1 to 3 while its parent shows.
+var headless: bool = false
 
 var _simulation: Simulation = null
 var _keys: Dictionary[StringName, IconKey] = {}
@@ -72,8 +75,9 @@ func refresh() -> void:
 	if _simulation == null:
 		return
 	var state: GameState = _simulation.state
-	visible = SendRailRules.is_shown(state)
-	if not visible:
+	var shown: bool = SendRailRules.is_shown(state)
+	visible = shown and not headless
+	if not shown:
 		return
 	for look: SendRailRules.KeyLook in SendRailRules.looks(state):
 		var key: IconKey = _keys[look.id]
@@ -132,7 +136,9 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	var holder: CanvasItem = get_parent() as CanvasItem
+	var live: bool = headless and holder != null and holder.is_visible_in_tree()
+	if not (is_visible_in_tree() or live):
 		return
 	for index: int in mini(RAIL_ACTIONS.size(), SendRailRules.KEYS.size()):
 		if event.is_action_pressed(RAIL_ACTIONS[index]):

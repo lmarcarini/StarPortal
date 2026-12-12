@@ -36,6 +36,8 @@ var sound_button := RefKey.new()
 var failure_toggle := LampSwitch.new()
 ## Opens the team report by itself when a team comes home (gameplay/auto_open_team_report).
 var report_toggle := LampSwitch.new()
+## Shows the portal view's key rail instead of the portal console (gameplay/gate_action_rail).
+var rail_toggle := LampSwitch.new()
 ## The confirm question and its Yes key.
 var question := Label.new()
 var yes_button := RefKey.new()
@@ -122,11 +124,15 @@ func _build_pages(column: VBoxContainer) -> void:
 	report_toggle.toggled.connect(
 		func(on: bool) -> void: Settings.set_value(&"gameplay", &"auto_open_team_report", on)
 	)
+	_switch(gameplay, rail_toggle, &"PAUSE_GATE_ACTION_RAIL", &"gate_action_rail")
+	rail_toggle.toggled.connect(
+		func(on: bool) -> void: Settings.set_value(&"gameplay", &"gate_action_rail", on)
+	)
 	gameplay.add_child(language)
 	_page(column, &"graphics").add_child(graphics)
 	_page(column, &"sound").add_child(audio)
 	var controls: Dictionary[StringName, Array] = {
-		&"gameplay": [failure_toggle, report_toggle] + language.get_buttons(),
+		&"gameplay": [failure_toggle, report_toggle, rail_toggle] + language.get_buttons(),
 		&"graphics": graphics.get_buttons(),
 		&"sound": audio.get_controls(),
 	}
