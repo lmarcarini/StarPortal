@@ -22,7 +22,7 @@ const GREEN: Color = Color(0.35, 1.0, 0.45)
 const AMBER: Color = Color(1.0, 0.7, 0.2)
 const RED: Color = Color(1.0, 0.2, 0.15)
 ## The rail key each spot reads its look from and presses.
-const KEY_OF: Dictionary[StringName, StringName] = {
+const RAIL_KEY: Dictionary[StringName, StringName] = {
 	&"desk_radio": &"hail",
 	&"desk_radio_team": &"team",
 	&"desk_clipboard": &"team",
@@ -80,8 +80,8 @@ func refresh() -> void:
 	for look: SendRailRules.KeyLook in SendRailRules.looks(state):
 		looks[look.id] = look
 	var team_hail: bool = SendRailRules.team_is_hail(state)
-	for part: StringName in KEY_OF:
-		var look: SendRailRules.KeyLook = looks[KEY_OF[part]]
+	for part: StringName in RAIL_KEY:
+		var look: SendRailRules.KeyLook = looks[RAIL_KEY[part]]
 		var own: bool = look.shown and (part != &"desk_clipboard" or not team_hail)
 		own = own and (part != &"desk_radio_team" or team_hail)
 		_show(part, look, own)
@@ -136,7 +136,7 @@ func _on_pressed(part: StringName) -> void:
 		_on_breaker()
 		return
 	if _rail != null:
-		_rail.press(KEY_OF[part])
+		_rail.press(RAIL_KEY[part])
 	refresh()
 
 
