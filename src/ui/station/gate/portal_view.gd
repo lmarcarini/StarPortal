@@ -38,6 +38,9 @@ const PLATE: Vector2 = Vector2(560, 92)
 const SHEET_SCALE: float = 1.4
 const SHEET_MARGIN: float = 32.0
 const SHEET_TOP: float = 136.0
+## Over the console the sheet starts higher, beside the plate, and may shrink to SHEET_LEAST.
+const SHEET_HIGH: float = 24.0
+const SHEET_LEAST: float = 0.85
 ## LEAVE OPEN in the top left corner when the console is up: its gap from the edges.
 const CORNER: float = 32.0
 
@@ -116,11 +119,22 @@ func open() -> void:
 
 ## Where the mission sheet of design size [param sheet] goes in a view of [param view_size]:
 ## enlarged by SHEET_SCALE (less if the view is short), against the right edge under the plate.
-static func sheet_rect(view_size: Vector2, sheet: Vector2) -> Rect2:
-	var room: float = view_size.y - SHEET_TOP - SHEET_MARGIN
-	var factor: float = clampf(room / sheet.y, 1.0, SHEET_SCALE)
+## With [param bottom] above zero it starts at SHEET_HIGH and ends there, above the console.
+static func sheet_rect(view_size: Vector2, sheet: Vector2, bottom: float = 0.0) -> Rect2:
+	var top: float = SHEET_TOP if bottom <= 0.0 else SHEET_HIGH
+	var end: float = view_size.y - SHEET_MARGIN if bottom <= 0.0 else bottom
+	var least: float = 1.0 if bottom <= 0.0 else SHEET_LEAST
+	var factor: float = clampf((end - top) / sheet.y, least, SHEET_SCALE)
 	var shown: Vector2 = sheet * factor
-	return Rect2(Vector2(view_size.x - SHEET_MARGIN - shown.x, SHEET_TOP), shown)
+	return Rect2(Vector2(view_size.x - SHEET_MARGIN - shown.x, top), shown)
+
+
+## Where the mission sheet goes in this view: above the console when it is up.
+func sheet_place(sheet: Vector2) -> Rect2:
+	var bottom: float = 0.0
+	if uses_desk():
+		bottom = _desk.get_console().top_y() - SHEET_MARGIN * 0.5
+	return sheet_rect(size, sheet, bottom)
 
 
 ## True when the view can open: a wormhole is open.

@@ -7,10 +7,11 @@ extends Control
 ## over the 3D hall. GateDeskLayer reads the state into the bays and acts on their presses.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
-## Heights, in pixels: the face (where the bays sit), the top rail over it and the apron below.
+## Heights, in pixels: the face (where the bays sit), the desk top over it (seen from above, in
+## perspective) and the apron below.
 const FACE: float = 236.0
-const RAIL: float = 22.0
-const APRON: float = 96.0
+const RAIL: float = 40.0
+const APRON: float = 90.0
 ## Gaps around and between the bays.
 const MARGIN: float = 40.0
 const GAP: float = 18.0
@@ -19,6 +20,8 @@ var comms: CommsBay = CommsBay.new()
 var mission: MissionBay = MissionBay.new()
 var cutoff: CutoffBay = CutoffBay.new()
 var drone: DroneBay = DroneBay.new()
+## The open wormhole's blue light on the panel.
+var glow: PortalGlow = PortalGlow.new()
 
 
 func _ready() -> void:
@@ -29,6 +32,8 @@ func _ready() -> void:
 	drone.name = "Drone"
 	for bay: ConsoleBay in get_bays():
 		add_child(bay)
+	glow.name = "PortalGlow"
+	add_child(glow)
 	resized.connect(_layout)
 	_layout()
 
@@ -44,6 +49,10 @@ func top_y() -> float:
 
 
 func _layout() -> void:
+	glow.position = Vector2.ZERO
+	glow.size = size
+	glow.top = top_y()
+	glow.reach = FACE + RAIL
 	var total: float = GAP * 3.0
 	for bay: ConsoleBay in get_bays():
 		total += bay.size.x
@@ -63,19 +72,36 @@ func _draw() -> void:
 	draw_polygon(
 		[Vector2(0, top - 90), Vector2(w, top - 90), Vector2(w, top), Vector2(0, top)], fade
 	)
-	var rail: Rect2 = Rect2(0, top, w, RAIL)
-	RefPaint.gradient(self, rail, 0.0, [Color8(84, 88, 91), Color8(44, 46, 48)])
-	draw_line(Vector2(0, top + 1), Vector2(w, top + 1), Color(1, 1, 1, 0.3), 2.0)
+	_paint_desk_top(top, w)
 	var face: Rect2 = Rect2(0, top + RAIL, w, FACE)
-	RefPaint.gradient(self, face, 0.0, [Color8(30, 32, 34), Color8(20, 21, 22)])
-	RefPaint.grain(self, face, 1.5)
+	RefPaint.gradient(self, face, 0.0, [Color8(34, 36, 38), Color8(20, 21, 22)])
+	PanelPaint.metal(self, face, 0.8)
+	draw_rect(Rect2(0, face.position.y, w, 14), Color(0, 0, 0, 0.45))
 	var apron: Rect2 = Rect2(0, face.end.y, w, APRON)
 	RefPaint.gradient(self, apron, 0.0, [Color8(24, 25, 27), Color8(10, 10, 11)])
+	PanelPaint.metal(self, apron, 0.5)
 	draw_line(Vector2(0, apron.position.y), Vector2(w, apron.position.y), Color(0, 0, 0, 0.8), 3.0)
 	for bay: ConsoleBay in get_bays():
 		var vent: Rect2 = Rect2(bay.position.x + 40, apron.position.y + 22, bay.size.x - 80, 40)
 		PanelPaint.vent(self, vent)
 	_paint_lip(Rect2(0, size.y - 10.0, w, 10.0))
+
+
+## The desk top: a surface seen from above that narrows towards the Ring, its far edge dark and
+## its near lip catching the light.
+func _paint_desk_top(top: float, w: float) -> void:
+	var far: float = 26.0
+	var surface: PackedVector2Array = [
+		Vector2(far, top), Vector2(w - far, top), Vector2(w, top + RAIL), Vector2(0, top + RAIL)
+	]
+	var colours: PackedColorArray = [
+		Color8(40, 42, 45), Color8(40, 42, 45), Color8(72, 76, 80), Color8(72, 76, 80)
+	]
+	draw_polygon(surface, colours)
+	PanelPaint.metal(self, Rect2(0, top, w, RAIL), 0.7)
+	draw_line(Vector2(far, top), Vector2(w - far, top), Color(0, 0, 0, 0.7), 2.0)
+	draw_line(Vector2(0, top + RAIL - 2), Vector2(w, top + RAIL - 2), Color(1, 1, 1, 0.28), 2.0)
+	draw_line(Vector2(0, top + RAIL), Vector2(w, top + RAIL), Color(0, 0, 0, 0.8), 2.0)
 
 
 func _paint_lip(rect: Rect2) -> void:

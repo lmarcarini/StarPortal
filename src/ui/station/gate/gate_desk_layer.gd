@@ -60,6 +60,8 @@ func refresh() -> void:
 	if _simulation == null:
 		return
 	var state: GameState = _simulation.state
+	var open: bool = state.gate.mode == GateState.RingMode.LOCKED
+	_console.glow.target = 1.0 if open else 0.0
 	var looks: Dictionary[StringName, SendRailRules.KeyLook] = {}
 	for look: SendRailRules.KeyLook in SendRailRules.looks(state):
 		looks[look.id] = look

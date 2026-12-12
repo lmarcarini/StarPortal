@@ -11,15 +11,25 @@ const FACE_BOTTOM: Color = Color8(36, 38, 40)
 const RECESS: Color = Color8(14, 15, 16)
 const SEAM: Color = Color8(8, 8, 9)
 const HIGHLIGHT: Color = Color(1, 1, 1, 0.16)
+## The worn paint whose scratches give the steel its wear (CC0, ambientCG), and the size the
+## wear and brushing tile at.
+const WEAR_SOURCE: Texture2D = preload(
+	"res://art/3d/textures/PaintedMetal004/PaintedMetal004_1K-JPG_Color.jpg"
+)
+const TILE: int = 384
 ## Screen phosphor and its glass.
 const PHOSPHOR: Color = Color8(127, 214, 138)
 const GLASS: Color = Color8(8, 20, 12)
 
+static var _wear: ImageTexture = null
+static var _brush: ImageTexture = null
 
-## A steel face over [param rect]: a vertical gradient, a lit top edge and a dark bottom one.
+
+## A steel face over [param rect]: a vertical gradient, brushed and scratched (metal), a lit top
+## edge and a dark bottom one.
 static func face(item: CanvasItem, rect: Rect2) -> void:
 	RefPaint.gradient(item, rect, 3.0, [FACE_TOP, FACE_BOTTOM])
-	RefPaint.grain(item, rect.grow(-2.0), 1.4)
+	metal(item, rect, 1.0)
 	item.draw_line(
 		rect.position + Vector2(2, 1), Vector2(rect.end.x - 2, rect.position.y + 1), HIGHLIGHT, 2.0
 	)
@@ -29,6 +39,47 @@ static func face(item: CanvasItem, rect: Rect2) -> void:
 		Color(0, 0, 0, 0.5),
 		2.0
 	)
+
+
+## Brushed-steel streaks and scratched wear over [param rect], at [param strength] (0 to 1).
+static func metal(item: CanvasItem, rect: Rect2, strength: float) -> void:
+	item.draw_texture_rect(_brushed(), rect, true, Color(1, 1, 1, 0.1 * strength))
+	item.draw_texture_rect(_worn(), rect, true, Color(0.75, 0.8, 0.85, 0.14 * strength))
+	RefPaint.grain(item, rect.grow(-2.0), 1.2)
+
+
+## The scratches of the worn paint as light marks on transparency, made once.
+static func _worn() -> ImageTexture:
+	if _wear != null:
+		return _wear
+	var image: Image = WEAR_SOURCE.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	image.resize(TILE, TILE)
+	for y: int in TILE:
+		for x: int in TILE:
+			var c: Color = image.get_pixel(x, y)
+			var scratch: float = clampf((c.g - 0.25) * 2.2, 0.0, 1.0)
+			image.set_pixel(x, y, Color(1, 1, 1, scratch))
+	_wear = ImageTexture.create_from_image(image)
+	return _wear
+
+
+## Fine horizontal brushing streaks, made once from a seeded generator.
+static func _brushed() -> ImageTexture:
+	if _brush != null:
+		return _brush
+	var image: Image = Image.create(TILE, 64, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4021
+	for y: int in 64:
+		var row: float = rng.randf()
+		for x: int in TILE:
+			var v: float = clampf(row + rng.randf_range(-0.15, 0.15), 0.0, 1.0)
+			image.set_pixel(x, y, Color(1, 1, 1, v))
+	_brush = ImageTexture.create_from_image(image)
+	return _brush
 
 
 ## A recess cut into the face over [param rect]: dark, with its upper and left inner walls in

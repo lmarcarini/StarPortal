@@ -235,11 +235,11 @@ func _open_order_sheet(destination: GateDestination) -> void:
 
 
 ## Puts the mission sheet on its region, above the rail and clear of the Ring; in the portal
-## view it is larger, against the right edge (PortalView.sheet_rect).
+## view it is larger, against the right edge (PortalView.sheet_place).
 func _place_sheet() -> void:
 	_sheet.reset_size()
 	if portal.visible:
-		var rect: Rect2 = PortalView.sheet_rect(size, MissionSheet.SIZE)
+		var rect: Rect2 = portal.sheet_place(MissionSheet.SIZE)
 		_sheet.scale = rect.size / MissionSheet.SIZE
 		_sheet.position = rect.position
 		return
