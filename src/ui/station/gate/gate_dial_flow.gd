@@ -122,3 +122,8 @@ func _on_portal_shown() -> void:
 		return
 	_rail.process_mode = PROCESS_MODE_DISABLED if _portal.visible else PROCESS_MODE_INHERIT
 	_rail.modulate.a = 0.0 if _portal.visible else 1.0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and hotspot.get_parent() == null:
+		hotspot.free()
