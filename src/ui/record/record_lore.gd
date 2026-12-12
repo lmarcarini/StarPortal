@@ -1,10 +1,10 @@
 class_name RecordLore
 extends RefCounted
-## The lore findings a world's record holds (LoreRules) as rows of its Discoveries section: the
+## The lore findings a world's record holds (LoreRules) as rows of the Analyst's section: the
 ## label "Finding", the line itself and who uncovered it and when ("team 12 Jan"). Nothing is
 ## shown for a finding not yet uncovered, so the record never hints at how many there are.
 ## Pure: reads the state, translated with the TranslationServer so it stays static.
-## Bible: docs/content/act1-locations.md section 4; location-record.md section 5 (Discoveries)
+## Bible: docs/content/act1-locations.md section 4; location-record.md section 5 (the record)
 
 const _SOURCE_KEYS: Dictionary = {
 	LoreRules.DRONE_SOURCE: &"WORLD_SOURCE_DRONE",
@@ -21,6 +21,7 @@ static func rows(state: GameState, world_id: StringName) -> Array[RecordText.Row
 		row.label = _tr(&"RECORD_FACT_LORE")
 		row.value = _tr(entry.text_key)
 		row.note = _note(found)
+		row.knowledge = WorldReport.Confidence.GOOD
 		list.append(row)
 	return list
 

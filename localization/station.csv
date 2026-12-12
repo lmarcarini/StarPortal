@@ -209,11 +209,7 @@ TEAM_STARS_HELP_BACKUPS,{count} more of this profession: +5% each.,Mais {count} 
 TEAM_STARS_HELP_MEDICAL,A medic softens serious injuries to light ones.,Um médico abranda ferimentos graves para leves.
 TEAM_BRINGS_BACK,Brings back: {sections},Traz de volta: {sections}
 TEAM_BRINGS_BACK_NONE,Pick a team to see what it brings back.,Escolha uma equipe para ver o que ela traz.
-TEAM_BRINGS_OVERVIEW,Overview,Visão geral
-TEAM_BRINGS_ENVIRONMENT,Environment,Ambiente
 TEAM_BRINGS_THREATS,Threats,Ameaças
-TEAM_BRINGS_DISCOVERIES,Discoveries,Descobertas
-TEAM_BRINGS_RESOURCES,Resources,Recursos
 TEAM_BRINGS_ROLE_SOLDIER,"Threats, landmarks and the Ring site","Ameaças, marcos e o local do Anel"
 TEAM_BRINGS_ROLE_ENGINEER,"Terrain, hazards and technology","Terreno, perigos e tecnologia"
 TEAM_BRINGS_ROLE_SCIENTIST,"Climate, life, minerals and the sky","Clima, vida, minerais e o céu"
@@ -226,6 +222,8 @@ TEAM_STARS_LEVEL_HIGH,HIGH,ALTA
 TEAM_STARS_LEVEL_UNCLEAR,?,?
 TEAM_STARS_HELP_KNOWN,Known threat here: {level} ({knowledge}).,Ameaça conhecida aqui: {level} ({knowledge}).
 TEAM_STARS_HELP_UNKNOWN,Threat here unknown.,Ameaça aqui desconhecida.
+TEAM_STARS_UNKNOWN,Unknown threats,Ameaças desconhec.
+TEAM_STARS_HELP_UNKNOWN_COUNT,Nothing is known yet of {count} threat categories here. Drone flights and trips reveal them.,Nada se sabe ainda de {count} categorias de ameaça aqui. Voos do Drone e viagens as revelam.
 TEAM_STARS_HELP_LAMP,The team needs a star more than the known threat to be at even odds.,A equipe precisa de uma estrela a mais que a ameaça conhecida para ter chances iguais.
 WIRE_OPENING_CHECKLIST,RING CHECKLIST,LISTA DO ANEL
 WIRE_LINE_CHECKLIST,Ring running · {n} of {total},Anel em operação · {n} de {total}

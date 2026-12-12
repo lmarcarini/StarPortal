@@ -3,12 +3,12 @@ extends RefCounted
 ## Who uncovers a world's lore findings (WorldLoreDef; docs/content/act1-locations.md section 4).
 ## A returning team uncovers the entries listed for each member's profession and for the
 ## expedition's purpose (ProfessionReturns, PurposeReturns); a Drone flight those listed for the
-## Drone (DroneFlightEffects). Each is kept in WorldsState.lore, shown under Discoveries
+## Drone (DroneFlightEffects). Each is kept in WorldsState.lore, shown under the Analyst's findings
 ## (RecordText)
 ## and paid as a historical discovery (ReportRules). Reveals only add. Call the reveal functions
 ## only from Command.apply() or SimSystem.tick(); the reads are pure.
 ## Events: world_lore_found(world_id, lore_id).
-## Bible: docs/content/act1-locations.md section 4; location-record.md section 5 (Discoveries)
+## Bible: docs/content/act1-locations.md section 4; location-record.md section 5 (the record)
 
 ## Source id of a finding a purpose uncovered, whoever was on the team.
 const TEAM_SOURCE: StringName = &"team"
