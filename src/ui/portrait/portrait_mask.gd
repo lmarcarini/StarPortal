@@ -22,16 +22,18 @@ func _init() -> void:
 
 
 ## An ellipse centred on ([param cx], [param cy]) with radii [param rx], [param ry]: the
-## pixels where ((x - cx) / rx)² + ((y - cy) / ry)² ≤ 1.
+## pixels where ((x - cx) / (rx + ½))² + ((y - cy) / (ry + ½))² ≤ 1, at most [param rx] and
+## [param ry] from the centre (owner fix 2026-12-12: the plain test left one-pixel nubs).
 static func ellipse(cx: float, cy: float, rx: float, ry: float) -> PortraitMask:
 	var mask := PortraitMask.new()
 	if rx <= 0.0 or ry <= 0.0:
 		return mask
+	# Measured to the pixel edges (radii + 0.5): no one-pixel nub at the top, bottom and sides.
+	var ex: float = rx + 0.5
+	var ey: float = ry + 0.5
 	for y: int in range(maxi(0, ceili(cy - ry)), mini(SIZE - 1, floori(cy + ry)) + 1):
-		var t: float = 1.0 - pow((y - cy) / ry, 2.0)
-		if t < 0.0:
-			continue
-		var half: float = rx * sqrt(t)
+		var t: float = 1.0 - pow((y - cy) / ey, 2.0)
+		var half: float = minf(ex * sqrt(t), rx)
 		mask.set_span(y, ceili(cx - half - 0.000001), floori(cx + half + 0.000001))
 	return mask
 
