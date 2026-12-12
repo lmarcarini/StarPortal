@@ -8,9 +8,10 @@ extends Control
 ## it to the player's mode and speed. A dial that locks leads straight here, and clicking the
 ## open Ring (PortalHotspot) comes back. The view closes by itself when the wormhole closes.
 ## While a team walks through, the keys wait.
-## In the 3D hall the keys give way to the gate desk (GateDeskLayer: the radio, clipboard, Drone
-## cradle and Close breaker, clicked in the room) and LEAVE OPEN moves to the lower left corner;
-## gameplay/gate_action_rail brings the keys back.
+## In the 3D hall the keys give way to the portal console (GateDeskLayer: comms, mission, the
+## horizon cut-off and the drone bay along the bottom), the mission sheet sits above it and
+## LEAVE OPEN is a bare back arrow in the top left corner; gameplay/gate_action_rail brings the
+## keys back.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
 
 ## The view closed (LEAVE OPEN, CLOSE, Esc, or the wormhole closing).
@@ -41,8 +42,10 @@ const SHEET_TOP: float = 136.0
 ## Over the console the sheet starts higher, beside the plate, and may shrink to SHEET_LEAST.
 const SHEET_HIGH: float = 24.0
 const SHEET_LEAST: float = 0.85
-## LEAVE OPEN in the top left corner when the console is up: its gap from the edges.
+## LEAVE OPEN in the top left corner when the console is up: its gap from the edges and its
+## size (a back arrow only, no label).
 const CORNER: float = 32.0
+const BACK_SIZE: Vector2 = Vector2(92, 92)
 
 var _simulation: Simulation = null
 var _station: StationScene = null
@@ -171,14 +174,14 @@ func is_busy() -> bool:
 	return busy
 
 
-## True when the gate desk stands in for the keys: the hall is 3D and the rail setting is off.
+## True when the portal console stands in for the keys: the hall is 3D and the rail setting is off.
 func uses_desk() -> bool:
 	if not _desk.has_hall():
 		return false
 	return not Settings.get_bool(&"gameplay", &"gate_action_rail")
 
 
-## The gate desk's click spots.
+## The portal console layer (its bays).
 func get_desk_layer() -> GateDeskLayer:
 	return _desk
 
@@ -265,8 +268,12 @@ func _layout() -> void:
 	_leave.position = Vector2(_close.position.x + CLOSE_SIZE.x + GAP, top)
 	_leave.size = BUTTON_SIZE
 	_leave.custom_minimum_size = BUTTON_SIZE
+	_leave.label = "PORTAL_LEAVE_OPEN"
 	if uses_desk():
+		_leave.label = ""
 		_leave.position = Vector2(CORNER, CORNER)
+		_leave.custom_minimum_size = BACK_SIZE
+		_leave.size = BACK_SIZE
 
 
 func _draw() -> void:

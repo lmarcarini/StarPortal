@@ -202,7 +202,7 @@ GAME_OVER_FIGURES,Days survived: {days} · Worlds locked: {worlds} · Research d
 GAME_OVER_LOAD_LAST,Load last save,Carregar último save
 PAUSE_FAILURE_STATES,Failure states (the game can be lost),Estados de derrota (o jogo pode ser perdido)
 PAUSE_AUTO_TEAM_REPORT,Open the team report on return,Abrir o relatório da equipe no retorno
-PAUSE_GATE_ACTION_RAIL,Portal keys instead of the gate desk,Teclas do portal em vez da mesa do portal
+PAUSE_GATE_ACTION_RAIL,Portal keys instead of the portal console,Teclas do portal em vez do console do portal
 ALARM_INCOMING,UNSCHEDULED INCOMING — {ticks},CHEGADA NÃO PROGRAMADA — {ticks}
 ALARM_OBJECTIVE,OBJECTIVE: {name},OBJETIVO: {name}
 INCURSION_OBJECTIVE_SABOTAGE,SABOTAGE,SABOTAGEM

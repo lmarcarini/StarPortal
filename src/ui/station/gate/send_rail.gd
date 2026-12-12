@@ -30,7 +30,7 @@ const CAP_SIZE: Vector2 = Vector2(96, 100)
 var team_opens_sheet: bool = false
 ## When cleared, the STAND BY key never shows (the portal view, where time stands still).
 var shows_stand_by: bool = true
-## When set the rail draws nothing (the gate desk stands in for it) but still presses its keys
+## When set the rail draws nothing (the portal console stands in for it) but still presses its keys
 ## and takes the keys 1 to 3 while its parent shows.
 var headless: bool = false
 

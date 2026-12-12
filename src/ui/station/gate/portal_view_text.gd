@@ -1,7 +1,7 @@
 class_name PortalViewText
 extends RefCounted
 ## What the portal view draws and where its camera goes (pure): the world plate at the top (the
-## world's name, the open time left and a lamp saying time stands still) and the camera's place
+## world's name, the open time left and a pause lamp: time stands still) and the camera's place
 ## closed in on the Ring.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
 
@@ -31,12 +31,8 @@ static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void
 	item.draw_circle(lamp, 10.0, RefPaint.AMBER)
 	for dx: float in [-3.5, 3.5]:
 		item.draw_rect(Rect2(lamp + Vector2(dx - 1.5, -5.0), Vector2(3.0, 10.0)), RefPaint.EDGE)
-	RefText.make(RefText.LABEL, 30, RefPaint.BLUE, 3.0).draw(
-		item, o + Vector2(68, 38), world_line(state), "lm"
-	)
-	var held: String = TranslationServer.translate("PORTAL_TIME_HELD")
-	RefText.make(RefText.LABEL_MEDIUM, 18, RefPaint.AMBER, 2.0).draw(
-		item, o + Vector2(68, 70), held, "lm"
+	RefText.make(RefText.LABEL, 34, RefPaint.BLUE, 3.0).draw(
+		item, o + Vector2(68, plate.size.y * 0.5), world_line(state), "lm"
 	)
 	RefText.make(RefText.MONO_BOLD, 26, RefPaint.TEXT).draw(
 		item,

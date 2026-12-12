@@ -36,7 +36,7 @@ var sound_button := RefKey.new()
 var failure_toggle := LampSwitch.new()
 ## Opens the team report by itself when a team comes home (gameplay/auto_open_team_report).
 var report_toggle := LampSwitch.new()
-## Shows the portal view's key rail instead of the gate desk (gameplay/gate_action_rail).
+## Shows the portal view's key rail instead of the portal console (gameplay/gate_action_rail).
 var rail_toggle := LampSwitch.new()
 ## The confirm question and its Yes key.
 var question := Label.new()
