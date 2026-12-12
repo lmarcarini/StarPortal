@@ -65,6 +65,11 @@ func work_spots(room: RoomState) -> Array[Dictionary]:
 	return DressingRules.spots(room, _def_of(room), Dressing.load_for(room.def_id))
 
 
+## The rest spots of [param room] in the world (bunk edges, benches), as work_spots().
+func rest_spots(room: RoomState) -> Array[Dictionary]:
+	return DressingRules.rest_spots(room, _def_of(room), Dressing.load_for(room.def_id))
+
+
 ## The MultiMeshInstance3D of a prop piece, or null when none was ever drawn.
 func node_of(piece: StringName) -> MultiMeshInstance3D:
 	return _nodes.get(piece)

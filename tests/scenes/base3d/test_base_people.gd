@@ -207,3 +207,25 @@ func test_sixty_people_are_cheap_to_step() -> void:
 	var per_frame: float = (Time.get_ticks_usec() - start) / 100.0
 	assert_int(_people.shown_count()).is_equal(_expected(1))
 	assert_float(per_frame).is_less(2000.0)
+
+
+func test_people_resting_in_quarters_sit_on_its_bunks_and_benches() -> void:
+	var quarters: RoomState = _upper_quarters
+	assert_object(quarters).is_not_null()
+	_dressing.setup(_state.base, _state.room_defs, 2)
+	_people.show_level(2)
+	var seats: Array[Dictionary] = _dressing.rest_spots(quarters)
+	assert_int(seats.size()).is_greater(0)
+	var resters: Array[PersonState] = [_person(), _person()]
+	_run(240)
+	_people.step(_state, 0.0, 1.0)
+	for person: PersonState in resters:
+		assert_object(ShiftRules.room_at(_state, person)).is_equal(quarters)
+	var positions: Array[Vector3] = []
+	for seat: Dictionary in seats:
+		positions.append(seat["position"])
+	for person: PersonState in resters:
+		var figure: PersonFigure = _people.figure_of(person.id)
+		assert_object(figure.stand).is_not_null()
+		assert_str(figure.stand.pose).is_equal(PeopleSpots.SIT)
+		assert_bool(positions.has(figure.stand.position)).is_true()

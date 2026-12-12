@@ -10,7 +10,8 @@ extends RefCounted
 ## "slot"}], "spots": [{"cell": [c, r], "at": [x, z], "yaw", "seated"}]}. "at", "y", "yaw",
 ## "scale" (a number or [x, y, z]; for the unit pieces it is the size in metres), "slot" (the
 ## artefact slot a crate shows, see Prop.slot) and "seated" (a chair: the person works
-## sitting) are optional.
+## sitting) are optional. "rest_spots" (optional, same shape) are where people resting in the
+## room sit: a bunk's edge, a bench.
 
 
 ## One prop: [member piece] at [member cell] + [member at], [member y] up, turned [member yaw]
@@ -48,6 +49,8 @@ var room_def: StringName = &""
 var props: Array[Prop] = []
 ## The work spots.
 var spots: Array[Spot] = []
+## Where people resting in the room sit (bunk edges, benches).
+var rest_spots: Array[Spot] = []
 ## Problems found while reading (empty when the file is well formed).
 var errors: Array[String] = []
 
@@ -89,7 +92,10 @@ static func from_dict(data: Dictionary) -> Dressing:
 		out._add_prop(entry)
 	var spots_in: Array = data.get("spots", [])
 	for entry: Variant in spots_in:
-		out._add_spot(entry)
+		out._add_spot(entry, out.spots)
+	var rests_in: Array = data.get("rest_spots", [])
+	for entry: Variant in rests_in:
+		out._add_spot(entry, out.rest_spots)
 	return out
 
 
@@ -111,7 +117,7 @@ func _add_prop(entry: Variant) -> void:
 	props.append(prop)
 
 
-func _add_spot(entry: Variant) -> void:
+func _add_spot(entry: Variant, into: Array[Spot]) -> void:
 	var d: Dictionary = {}
 	if entry is Dictionary:
 		d = entry
@@ -123,7 +129,7 @@ func _add_spot(entry: Variant) -> void:
 	if not d.has("cell"):
 		errors.append("spot needs a cell: %s" % str(entry))
 		return
-	spots.append(spot)
+	into.append(spot)
 
 
 static func _num(value: Variant) -> float:

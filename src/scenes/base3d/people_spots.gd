@@ -12,9 +12,11 @@ extends RefCounted
 ## Pose names of StaffSprite3D (BodyFrames).
 const WORK: String = "work"
 const IDLE: String = "idle"
-## Working seated at a desk (a spot marked "seated"), and resting in Quarters.
+## Working seated at a desk (a spot marked "seated"), sitting on a bunk or bench at rest, and
+## resting on the floor when the rest spots are full.
 const SIT_WORK: String = "sit_work"
 const REST: String = "rest"
+const SIT: String = "sit"
 
 
 ## The standing place of one person.
@@ -33,8 +35,11 @@ class Stand:
 
 
 ## The stands of every placed person at a room (not walking, not away) of [param state].
-## [param spots_of] takes a RoomState and returns its work spots as BaseDressing3D.work_spots().
-static func compute(state: GameState, spots_of: Callable) -> Dictionary[StringName, Stand]:
+## [param spots_of] takes a RoomState and returns its work spots as BaseDressing3D.work_spots();
+## [param rests_of] (optional) its rest spots as BaseDressing3D.rest_spots().
+static func compute(
+	state: GameState, spots_of: Callable, rests_of: Callable = Callable()
+) -> Dictionary[StringName, Stand]:
 	var out: Dictionary[StringName, Stand] = {}
 	var assigned: Dictionary[StringName, Array] = {}
 	var resting: Dictionary[StringName, Array] = {}
@@ -48,7 +53,7 @@ static func compute(state: GameState, spots_of: Callable) -> Dictionary[StringNa
 		out[person.id] = stand
 		_classify(state, person, stand, resting, chatters)
 	_place_workers(state, out, assigned, spots_of)
-	_place_resters(state, out, resting)
+	_place_resters(state, out, resting, rests_of)
 	_pair_chatters(out, chatters)
 	return out
 
@@ -102,15 +107,29 @@ static func _place_workers(
 			stand.face = _facing(yaw)
 
 
+# Resters take the room's rest spots in rank order, sitting; the rest sit on the floor on a grid.
 static func _place_resters(
-	state: GameState, out: Dictionary[StringName, Stand], resting: Dictionary[StringName, Array]
+	state: GameState,
+	out: Dictionary[StringName, Stand],
+	resting: Dictionary[StringName, Array],
+	rests_of: Callable
 ) -> void:
 	for room_id: StringName in resting:
 		var members: Array = resting[room_id]
 		members.sort()
-		var spots: Array[Dictionary] = grid(state, state.base.find_room(room_id), members.size())
+		var room: RoomState = state.base.find_room(room_id)
+		var seats: Array[Dictionary] = []
+		if rests_of.is_valid():
+			seats = rests_of.call(room)
+		var spots: Array[Dictionary] = grid(state, room, members.size())
 		for rank: int in members.size():
 			var stand: Stand = out[members[rank]]
+			if rank < seats.size():
+				stand.position = seats[rank]["position"]
+				var yaw: float = seats[rank]["yaw"]
+				stand.face = _facing(yaw)
+				stand.pose = SIT
+				continue
 			stand.position = spots[rank % spots.size()]["position"]
 			stand.face = _facing(0.0)
 			stand.pose = REST
