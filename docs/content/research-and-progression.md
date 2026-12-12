@@ -162,7 +162,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E06 | Lift shaft | 2 | Plan: lift; levels connect | E01 | |
 | E07 | Deep excavation | 3 | Dig levels 3 and 4 | E06 | |
 | E08 | Second plant | 2 | Plan: second power plant | | Base uses over 80% of supply |
-| E09 | Security Post | 2 | Plan: Security Post | | |
+| E09 | Security Post | 2 | Plan: Security Post | | After the first talk with aliens (noise audit, 2026-12-12: the whole defence layer waits for first contact) |
 | E10 | Blast doors | 2 | Plan: blast door | E09 | |
 | E11 | Sentry gun | 3 | Installation: sentry gun | E09 | |
 | E12 | Door plating | 3 | Installation: door plating | E10 | |
