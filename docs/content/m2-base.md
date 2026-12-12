@@ -150,8 +150,9 @@ spare     = supply - allocated      (never below zero)
 **Capacitors.**
 
 - Each Capacitor Bank stores up to **400 MWh** and is **on or off**. On, it charges at a fixed
-  25 MW (the Bank array research and some artefacts raise it), gaining that many MWh per in-game
-  hour (per tick, rate / 60 MWh) until full; a full bank keeps its allocation but gains nothing.
+  25 MW, gaining that many MWh per in-game hour (per tick, rate / 60 MWh) until full. The Bank
+  array research and some artefacts make it charge faster (more MWh per hour) while it still
+  draws 25 MW, so an upgrade never leaves a bank too big to switch on; a full bank keeps its allocation but gains nothing.
 - **Default.** A completed bank switches on when its 25 MW fits the spare supply, else it
   finishes off. The player switches it on the POWER tray or the room card, like any room.
 - **Supply drops** (a plant goes off or is demolished) switch banks off, newest first, before

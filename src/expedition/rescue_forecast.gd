@@ -61,13 +61,13 @@ static func status(state: GameState) -> StringName:
 	return NOT_ENOUGH
 
 
-## The charge in MW with max_rates() set.
+## The charge in MW (with the charge_rate_pct modifier) with max_rates() set.
 static func max_charge_mw(state: GameState) -> float:
 	var total: float = 0.0
 	var rates: Dictionary[StringName, int] = max_rates(state)
 	for room_id: StringName in rates:
 		total += rates[room_id]
-	return total
+	return ModifierRules.percent(state, &"charge_rate_pct", total)
 
 
 ## Charge at maximum: the rate of every standing bank, each bank that is off switched on in
@@ -79,7 +79,7 @@ static func max_rates(state: GameState) -> Dictionary[StringName, int]:
 		var def: RoomDef = state.room_defs.get(room.def_id)
 		if not PowerRules.is_bank(def) or not PowerRules.is_standing(room):
 			continue
-		var full: int = PowerRules.max_charge_mw(state, def)
+		var full: int = PowerRules.bank_draw_mw(def)
 		var on: bool = PowerRules.is_bank_on(state, room)
 		if not on and full <= spare:
 			on = true

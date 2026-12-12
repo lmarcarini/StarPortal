@@ -21,5 +21,5 @@ static func toggle(simulation: Simulation, room_id: StringName) -> String:
 		return ""
 	var plant_off: bool = not on and def.power_output_mw > 0.0
 	if plant_off:
-		spare += PowerRules.charge_mw(state)
+		spare += PowerRules.charge_draw_mw(state)
 	return PowerText.refusal(result.error_code, delta if on else -delta, spare, plant_off)

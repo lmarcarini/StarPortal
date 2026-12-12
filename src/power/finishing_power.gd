@@ -44,5 +44,5 @@ static func lower_charging(state: GameState, mw: int) -> int:
 			continue
 		state.power.charge_rates[room_id] = 0
 		var def: RoomDef = state.room_defs.get(room.def_id)
-		left -= PowerRules.max_charge_mw(state, def)
+		left -= PowerRules.bank_draw_mw(def)
 	return maxi(left, 0)

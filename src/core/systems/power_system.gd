@@ -70,7 +70,7 @@ static func _needs_settling(state: GameState, sums: PackedFloat64Array) -> bool:
 	var rated: int = int(sums[PowerRules.RATED_BANKS])
 	if rated != state.power.charge_rates.size() or rated != int(sums[PowerRules.BANKS]):
 		return true
-	var allocated: float = sums[PowerRules.DRAW] + PowerRules.charge_mw_of(state, sums)
+	var allocated: float = sums[PowerRules.DRAW] + sums[PowerRules.CHARGE]
 	return allocated > sums[PowerRules.SUPPLY]
 
 
@@ -91,7 +91,7 @@ static func _adopt_new_banks(state: GameState) -> void:
 			continue
 		if state.power.charge_rates.has(room.id):
 			continue
-		var rate: int = PowerRules.max_charge_mw(state, def)
+		var rate: int = PowerRules.bank_draw_mw(def)
 		state.power.charge_rates[room.id] = rate if rate <= PowerRules.spare_mw(state) else 0
 		state.events.post(&"capacitors_installed", [PowerRules.capacity_mwh(state)])
 		state.events.post(&"notice_posted", [NOTICE_REASON])

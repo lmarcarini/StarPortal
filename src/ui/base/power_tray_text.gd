@@ -13,7 +13,7 @@ static func line(state: GameState) -> String:
 			{
 				"supply": roundi(PowerRules.supply_mw(state)),
 				"used": roundi(PowerRules.room_draw_mw(state)),
-				"charging": roundi(PowerRules.charge_mw(state)),
+				"charging": roundi(PowerRules.charge_draw_mw(state)),
 			}
 		)
 	)

@@ -92,7 +92,7 @@ func _power_check(state: GameState, def: RoomDef) -> CommandResult:
 func _bank_check(state: GameState, room: RoomState, def: RoomDef) -> CommandResult:
 	if not on or PowerRules.is_bank_on(state, room):
 		return CommandResult.ok()
-	var needed: int = PowerRules.max_charge_mw(state, def)
+	var needed: int = PowerRules.bank_draw_mw(def)
 	var spare: float = PowerRules.supply_mw(state) - PowerRules.allocated_mw(state)
 	if needed > spare:
 		return CommandResult.fail(&"no_spare_power", "needs %d MW; %s MW spare" % [needed, spare])
@@ -103,7 +103,7 @@ func _bank_check(state: GameState, room: RoomState, def: RoomDef) -> CommandResu
 func apply(state: GameState) -> void:
 	var def: RoomDef = state.room_defs[state.base.find_room(room_id).def_id]
 	if PowerRules.is_bank(def):
-		state.power.charge_rates[room_id] = PowerRules.max_charge_mw(state, def) if on else 0
+		state.power.charge_rates[room_id] = PowerRules.bank_draw_mw(def) if on else 0
 		state.events.post(&"power_allocation_changed", [])
 		return
 	var is_plant: bool = state.room_defs[state.base.find_room(room_id).def_id].power_output_mw > 0.0

@@ -20,8 +20,8 @@ const ORDER: Array[StringName] = [
 ]
 
 
-## When the lab stands off: lowers the bank's charge rate by just enough whole blocks, or,
-## with enough spare, switches the lab on. True when it sent a command.
+## When the lab stands off: switches the bank off when the lab would not fit, or, with enough
+## spare, switches the lab on. True when it sent a command.
 static func work_lab(simulation: Simulation, lab_def: StringName) -> bool:
 	var state: GameState = simulation.state
 	var lab: RoomState = PowerFixture.first_room(state, lab_def)
