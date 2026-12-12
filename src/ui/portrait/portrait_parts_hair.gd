@@ -2,17 +2,19 @@ class_name PortraitPartsHair
 extends RefCounted
 ## The hair layers of a portrait: the back layer (long hair, ponytail, a woman's curly
 ## volume) painted before the body, and the front cap over the head. Ported from the
-## prototype (tools/portraits/pixel_portraits.py), with its known gap fixed: the cap gets an
-## irregular silhouette (tufts and notches along the top) and strand clusters instead of
-## reading like a cap. Tufts, notches and strands come from the canvas's seeded generator.
+## prototype (tools/portraits/pixel_portraits.py), with its known gap fixed: the cap gets a
+## silhouette of rounded locks along the top and locks parted by grooves, each with a lit
+## edge, running away from the parting, instead of reading like a cap. Owner fix 2026-12-12:
+## the earlier one-pixel tufts, notches and dotted strands read as stray pixels. Lock sizes
+## and the parting come from the canvas's seeded generator.
 ## Bible: docs/content/portraits.md ("Known gaps in the prototype")
 
 const CX: int = PortraitCanvas.CX
 const CY: int = PortraitCanvas.CY
 ## Styles with no silhouette noise (too short or none).
 const SMOOTH_STYLES: Array[String] = ["buzz", "bald", "military"]
-## Strand clusters drawn on a cap.
-const CLUSTERS: int = 5
+## Columns between the locks along the top of a cap.
+const LOCK_STEP: int = 5
 
 
 ## Paints the hair that sits behind the head and shoulders.
@@ -48,11 +50,11 @@ static func draw_front(canvas: PortraitCanvas, head: PortraitMask) -> void:
 		canvas.shaded(cap.intersect(head), stubble, 2, false)
 		return
 	if style not in SMOOTH_STYLES:
-		cap = _ragged_top(canvas, cap)
+		cap = _lobed_top(canvas, cap)
 	canvas.shaded(cap, shades, 3)
 	if style == "bun":
 		canvas.shaded(PortraitMask.ellipse(CX, CY - canvas.face_h - 3, 7, 5), shades)
-	_draw_strands(canvas, cap)
+	_draw_locks(canvas, cap)
 
 
 ## The front cap of the record's hair style, before any silhouette noise.
@@ -116,25 +118,21 @@ static func _curls(w: int, h: int) -> PortraitMask:
 	return curls.intersect(PortraitMask.band(0, CY - 3))
 
 
-## [param cap] with a broken top edge: small tufts above it and notches into it, in runs of
-## one to three columns, so the outline reads as hair, not a helmet.
-static func _ragged_top(canvas: PortraitCanvas, cap: PortraitMask) -> PortraitMask:
-	var tufts := PortraitMask.new()
-	var notches := PortraitMask.new()
-	var x: int = 0
-	while x < PortraitMask.SIZE:
+## [param cap] with a top edge of rounded locks: a small lobe every [constant LOCK_STEP]
+## columns, sitting half above the edge, so the outline reads as hair, not a helmet.
+static func _lobed_top(canvas: PortraitCanvas, cap: PortraitMask) -> PortraitMask:
+	var lobes := PortraitMask.new()
+	var cols: Vector2i = cap.column_range()
+	if cols.x < 0:
+		return cap
+	var x: int = cols.x + 3 + canvas.rng.randi_range(0, 2)
+	while x <= cols.y - 3:
 		var top: int = _top_of(cap, x)
-		var run: int = canvas.rng.randi_range(1, 3)
 		if top > 0:
-			var pick: int = canvas.rng.randi_range(0, 5)
-			if pick <= 1:
-				tufts.set_span(top - 1, x, x + run - 1)
-				if pick == 0 and run > 1:
-					tufts.set_span(top - 2, x + run / 2, x + run / 2)
-			elif pick == 2:
-				notches.set_span(top, x, x)
-		x += run
-	return cap.union(tufts.intersect(_columns_of(cap))).minus(notches)
+			var rx: int = canvas.rng.randi_range(2, 3)
+			lobes = lobes.union(PortraitMask.ellipse(x, top + 1, rx, canvas.rng.randi_range(1, 2)))
+		x += LOCK_STEP + canvas.rng.randi_range(-1, 1)
+	return cap.union(lobes.intersect(_columns_of(cap)))
 
 
 ## [param mask] with an uneven lower edge (long hair ends in locks of different lengths).
@@ -156,36 +154,49 @@ static func _ragged_bottom(canvas: PortraitCanvas, mask: PortraitMask) -> Portra
 	return mask.minus(cut)
 
 
-## Paints [constant CLUSTERS] clusters of strands spread across [param cap]: each starts just
-## under the cap's top edge and runs down and away from the parting, two or three strands
-## (a light line beside a dark gap) per cluster, kept inside the cap.
-static func _draw_strands(canvas: PortraitCanvas, cap: PortraitMask) -> void:
+## Parts [param cap] into locks: from the parting, grooves (the hair's shadow) run out and
+## down over the cap, each with a lit line on its upper-left side, and stop short of the
+## outline. Locks right of the parting lean right, left of it lean left.
+static func _draw_locks(canvas: PortraitCanvas, cap: PortraitMask) -> void:
 	var cols: Vector2i = cap.column_range()
 	if cols.y - cols.x < 12:
 		return
-	var span: float = (cols.y - cols.x - 8) / float(CLUSTERS - 1)
-	for c: int in CLUSTERS:
-		var x: int = cols.x + 4 + roundi(c * span) + canvas.rng.randi_range(-1, 1)
+	var parting: int = CX + canvas.rng.randi_range(-3, 3)
+	if canvas.trait_of("hair") == "side":
+		parting = CX - 7
+	var x: int = cols.x + 3 + canvas.rng.randi_range(0, 2)
+	while x <= cols.y - 3:
 		var top: int = _top_of(cap, x)
-		if top < 0:
-			continue
-		var lean: float = clampf((x - CX) / float(canvas.face_w), -1.0, 1.0) * 0.6
-		var strands: int = canvas.rng.randi_range(2, 3)
-		for s: int in strands:
-			var origin := Vector2(x + s * 2, top + 2 + canvas.rng.randi_range(0, 2))
-			_strand(canvas, cap, origin, Vector2(lean, 1.0), canvas.rng.randi_range(3, 6))
+		if top >= 0:
+			var lean: float = clampf((x - parting) / float(canvas.face_w), -1.0, 1.0) * 0.7
+			var origin := Vector2(x, top + 2)
+			_groove(canvas, cap, origin, Vector2(lean, 1.0), canvas.rng.randi_range(4, 8))
+		x += LOCK_STEP + canvas.rng.randi_range(-1, 1)
 
 
-static func _strand(
+## One groove from [param origin] along [param step], [param length] pixels, inside the cap.
+static func _groove(
 	canvas: PortraitCanvas, cap: PortraitMask, origin: Vector2, step: Vector2, length: int
 ) -> void:
 	for k: int in length:
 		var p := Vector2i((origin + step * k).round())
-		if cap.has(p.x, p.y) and cap.has(p.x + 1, p.y + 1):
-			canvas.dot(
-				p.x, p.y, canvas.hair[PortraitRamp.LIGHT if k < length - 1 else PortraitRamp.MID]
-			)
-			canvas.dot(p.x + 1, p.y, canvas.hair[PortraitRamp.SHADOW])
+		if not _inside(cap, p.x, p.y):
+			return
+		canvas.dot(p.x, p.y, canvas.hair[PortraitRamp.SHADOW])
+		if _inside(cap, p.x - 1, p.y) and k < length - 1:
+			canvas.dot(p.x - 1, p.y, canvas.hair[PortraitRamp.LIGHT])
+
+
+## True when ([param x], [param y]) and its four neighbours are in [param mask] (away from
+## the outline).
+static func _inside(mask: PortraitMask, x: int, y: int) -> bool:
+	return (
+		mask.has(x, y)
+		and mask.has(x - 1, y)
+		and mask.has(x + 1, y)
+		and mask.has(x, y - 1)
+		and mask.has(x, y + 1)
+	)
 
 
 static func _top_of(mask: PortraitMask, x: int) -> int:
