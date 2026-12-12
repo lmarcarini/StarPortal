@@ -107,8 +107,9 @@ func glyph(glyph_def: GlyphDef, box: Rect2, width: float, color: Color) -> void:
 	glyph_points(glyph_def.points, glyph_def.lines, box, [width, color])
 
 
-## Draws the stars [param points] (unit square) joined by [param lines] in [param box];
-## [param style] is [width, color].
+## Draws the points [param points] (unit square) joined by [param lines] in [param box], as
+## the dial's GlyphIcon does: the lines as round-ended strokes, and each point no line touches
+## as a dot twice the stroke's width. [param style] is [width, color].
 func glyph_points(
 	points: PackedVector2Array, lines: PackedInt32Array, box: Rect2, style: Array
 ) -> void:
@@ -117,10 +118,14 @@ func glyph_points(
 	var placed := PackedVector2Array()
 	for point: Vector2 in points:
 		placed.append(box.position + point * box.size)
+	var joined: Dictionary[int, bool] = {}
 	for pair: int in range(0, lines.size() - 1, 2):
 		line(placed[lines[pair]], placed[lines[pair + 1]], width, color)
-	for star: Vector2 in placed:
-		dot(star, width * 0.9, color)
+		joined[lines[pair]] = true
+		joined[lines[pair + 1]] = true
+	for index: int in placed.size():
+		if not joined.has(index):
+			dot(placed[index], width, color)
 
 
 ## Writes [param text] in capitals with its top left at [param origin], each font pixel
