@@ -1,8 +1,8 @@
 class_name OutcomeState
 extends RefCounted
 ## Whether the game still runs (M4c): RUNNING, or FAILED with a cause and the tick it ended,
-## and the two warning counters (days at Confidence 0, days with funds below zero).
-## Saved shape: {"status", "cause", "tick", "zero_confidence_days", "negative_funds_days"}.
+## and the warning counter (days with funds below zero). Older saves' zero_confidence_days is
+## ignored. Saved shape: {"status", "cause", "tick", "negative_funds_days"}.
 ## Bible: docs/content/m4c-incursions.md sections 8 and 9
 
 ## RUNNING until a failure ends the game.
@@ -13,9 +13,7 @@ const STATUS_NAMES: Array[String] = ["running", "failed"]
 ## Optional saved keys (added after the first v19/v20 saves).
 const OPTIONAL: Array[String] = ["overrun_ticks", "warned"]
 ## Saved keys, in to_dict() order.
-const KEYS: Array[String] = [
-	"status", "cause", "tick", "zero_confidence_days", "negative_funds_days"
-]
+const KEYS: Array[String] = ["status", "cause", "tick", "negative_funds_days"]
 
 ## RUNNING or FAILED.
 var status: Status = Status.RUNNING
@@ -23,14 +21,11 @@ var status: Status = Status.RUNNING
 var cause: StringName = &""
 ## Tick it failed, or −1.
 var tick: int = -1
-## Daily settlements in a row at Confidence 0.
-var zero_confidence_days: int = 0
 ## Daily settlements in a row with funds below zero.
 var negative_funds_days: int = 0
 ## Ticks in a row intruders have held the Control Room uncontested.
 var overrun_ticks: int = 0
-## Warnings already given and not yet re-armed (confidence_20, confidence_10,
-## would_close, would_bankrupt).
+## Warnings already given and not yet re-armed (would_bankrupt).
 var warned: Array[StringName] = []
 ## False when the Failure states setting is off. Transient: the shell sets it.
 var enabled: bool = true
@@ -47,7 +42,6 @@ func to_dict() -> Dictionary:
 		"status": StateNames.write(STATUS_NAMES, status),
 		"cause": String(cause),
 		"tick": tick,
-		"zero_confidence_days": zero_confidence_days,
 		"negative_funds_days": negative_funds_days,
 		"overrun_ticks": overrun_ticks,
 		"warned": SaveFields.write_ids(warned),
@@ -60,7 +54,6 @@ static func from_dict(data: Dictionary) -> OutcomeState:
 	outcome.status = StateNames.read(STATUS_NAMES, data.get("status")) as Status
 	outcome.cause = StringName(str(data.get("cause", "")))
 	outcome.tick = SaveFields.read_int(data.get("tick"), -1)
-	outcome.zero_confidence_days = SaveFields.read_int(data.get("zero_confidence_days"))
 	outcome.negative_funds_days = SaveFields.read_int(data.get("negative_funds_days"))
 	outcome.overrun_ticks = SaveFields.read_int(data.get("overrun_ticks"))
 	outcome.warned = SaveFields.read_ids(data.get("warned"))
@@ -80,7 +73,7 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 		errors.append("'tick' is not a tick or -1")
 	if data["status"] == "failed" and (str(data["cause"]).is_empty() or data["tick"] == -1):
 		errors.append("a failed outcome needs a cause and a tick")
-	for key: String in ["zero_confidence_days", "negative_funds_days", "overrun_ticks"]:
+	for key: String in ["negative_funds_days", "overrun_ticks"]:
 		if data.has(key) and not (SaveFields.is_int(data[key]) and data[key] >= 0):
 			errors.append("'%s' is not a whole number of at least 0" % key)
 	if data.has("warned"):

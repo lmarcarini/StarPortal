@@ -23,12 +23,12 @@ func before_test() -> void:
 	var committee := FactionDef.new()
 	committee.id = FactionRules.COMMITTEE
 	committee.name_key = &"Committee"
-	committee.uses_confidence = true
 	committee.kind = &"earth"
 	_state.faction_defs[KINDRED] = kindred
 	_state.faction_defs[FactionRules.COMMITTEE] = committee
 	_state.factions.met.clear()
 	_state.factions.met.append(FactionRules.COMMITTEE)
+	_state.worlds.statuses[&"world_x"] = WorldsState.WorldStatus.CONTACTED
 	_simulation = Simulation.new(_state, [])
 	EventBus.bind_simulation(_simulation)
 	_root = Control.new()
@@ -75,7 +75,5 @@ func test_kindred_block() -> void:
 	assert_float(_panel().get_bar(1).min_value).is_equal(0.0)
 	assert_float(_panel().get_bar(1).max_value).is_equal(4.0)
 	assert_float(_panel().get_bar(1).value).is_equal(3.0)
-	_state.committee.confidence = 615
-	_panel().refresh()
-	assert_str(_panel().get_block_text(0)).contains("Confidence 61  Neutral  Open requests: 0")
-	assert_float(_panel().get_bar(0).value).is_equal(61.0)
+	assert_str(_panel().get_block_text(0)).contains("Neutral  Open requests: 0")
+	assert_float(_panel().get_bar(0).value).is_equal(2.0)

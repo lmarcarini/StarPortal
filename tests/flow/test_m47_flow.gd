@@ -1,14 +1,13 @@
-## The M4.7 flow end to end at 10× cruise: dial (slow), lock and operate (slow), pole camera,
-## Stand by (10×), a waiting call (slow), answer it (the clock is held, M4.8-02), hang up and
-## close (10×), an incoming wormhole that expires (10×), and an override during a waiting
-## call. The cruise speed never changes.
+## The M4.7 flow end to end at 10× since slow reasons were retired (2026-12-12): dial, lock and
+## operate, the Drone, Stand by, a waiting call, answer it (the clock is held, M4.8-02), hang up
+## and close, and an incoming wormhole that expires. Nothing slows the clock: the player's speed
+## never changes.
 ## Bible: docs/content/event-time.md
 extends GdUnitTestSuite
 
 const DialFixture := preload("res://tests/gate/dial_fixture.gd")
 const ConversationTests := preload("res://tests/dialog/test_conversation_runner.gd")
 const CRUISE: int = 3
-const SLOW: int = ClockState.NORMAL_SPEED_INDEX
 
 var _state: GameState
 var _simulation: Simulation
@@ -25,7 +24,7 @@ func before_test() -> void:
 
 
 func _speed() -> int:
-	return TimeControl.effective_speed_index(_state.clock)
+	return _state.clock.speed_index
 
 
 func _run(ticks: int) -> void:
@@ -50,27 +49,26 @@ func _call(until_tick: int) -> void:
 
 
 func test_event_time_flow() -> void:
-	# Dial: slow from the first seal to the lock.
+	# Dial: the player's speed from the first seal to the lock.
 	var address: GateAddress = DialFixture.address_of(_state.galaxy, DialFixture.OPEN_ID)
 	_do(DialCommand.create(address))
-	assert_int(_speed()).is_equal(SLOW)
+	assert_int(_speed()).is_equal(CRUISE)
 	_run(_state.balance.dial_duration_ticks)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.LOCKED)
-	# The lock brings the panel up (the shell sends Operate): slow.
+	# The lock brings the panel up (the shell sends Operate).
 	_do(OperateGateCommand.new())
-	assert_int(_speed()).is_equal(SLOW)
+	assert_int(_speed()).is_equal(CRUISE)
 	_do(LaunchDroneCommand.new())
-	assert_int(_speed()).is_equal(SLOW)
-	# Stand by: 10× with the wormhole open.
+	assert_int(_speed()).is_equal(CRUISE)
+	# Stand by: the wormhole stays open.
 	_do(StandByCommand.new())
 	assert_int(_speed()).is_equal(CRUISE)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.LOCKED)
 	RingControl.close(_state.gate)
 	_run(1)
-	# A waiting call slows; answering holds the clock (M4.8-02); hanging up and closing gives
-	# 10× back, running.
+	# Answering a waiting call holds the clock (M4.8-02); hanging up and closing runs it again.
 	_call(99999)
-	assert_int(_speed()).is_equal(SLOW)
+	assert_int(_speed()).is_equal(CRUISE)
 	var tick: int = _state.clock.tick
 	_do(AnswerCallCommand.new())
 	assert_int(_state.clock.mode).is_equal(ClockState.Mode.HELD)
@@ -79,19 +77,17 @@ func test_event_time_flow() -> void:
 	_do(AdvanceConversationCommand.new())
 	assert_int(_state.clock.mode).is_equal(ClockState.Mode.RUNNING)
 	assert_int(_speed()).is_equal(CRUISE)
-	# An incoming wormhole waits (slow) and expires: 10×.
+	# An incoming wormhole waits and expires.
 	_state.gate.incoming_faction = &"faction_kindred"
 	_state.gate.incoming_conversation = ConversationTests.CONV
 	_state.gate.incoming_until_tick = _state.clock.tick + 3
 	_run(1)
-	assert_int(_speed()).is_equal(SLOW)
+	assert_int(_speed()).is_equal(CRUISE)
 	_run(5)
 	assert_bool(_state.gate.has_incoming()).is_false()
 	assert_int(_speed()).is_equal(CRUISE)
-	# Override during a waiting call: 10× while it still waits.
+	# A waiting call runs at the player's speed while it waits.
 	_call(99999)
-	assert_int(_speed()).is_equal(SLOW)
-	_do(OverrideSlowCommand.create())
 	_run(3)
 	assert_int(_speed()).is_equal(CRUISE)
 	assert_bool(_state.factions.pending.is_empty()).is_false()

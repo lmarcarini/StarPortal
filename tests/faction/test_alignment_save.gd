@@ -124,7 +124,8 @@ func test_research_gates_point_at_steps() -> void:
 		var gate: StandingAtLeastCondition = def.reveal_when[0]
 		assert_int(gate.step).override_failure_message(String(id)).is_equal(gates[id])
 	var liaison: ResearchDef = Registry.get_def(&"committee_liaison") as ResearchDef
-	assert_int((liaison.reveal_when[0] as StandingAtLeastCondition).amount).is_equal(60)
+	var liaison_gate: FirstTripCondition = liaison.reveal_when[0]
+	assert_str(String(liaison_gate.line)).is_equal("report")
 
 
 func test_factions_start_at_steps_with_traits() -> void:

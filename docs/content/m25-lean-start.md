@@ -99,17 +99,16 @@ full lift price.
 ## 3. Research, minimal
 
 Building a **Research Lab** enables research. Like every room, it switches on when it
-finishes, lowering charging if needed (rule below). With no lab, or with the lab switched off, the
+finishes when its draw fits (rule below). With no lab, or with the lab switched off, the
 Research view shows the projects but **Start** is greyed: "Needs a Research Lab that is on."
 
-**Rule: a finished room switches on, taking power from charging first (PO ruling).** When a
-room finishes building and its draw is more than the spare supply, the game lowers Capacitor
-Bank charge rates, newest bank first, by just enough. It never switches another room off. It
-shows a message and a Log line: "Research Lab on: charging lowered to 20 MW." If even zero
-charging is not enough, the room finishes **off**, with the existing refusal reason ("Needs
-5 MW; 0 MW spare."). This changes the M2 power rule: "switch off the newest switchable rooms
-first" now applies only to losing a plant and to demolition, not to a room finishing. The
-implementation card picks this up.
+**Rule: a finished room switches on when it fits (owner, 2026-12-12).** When a room finishes
+building and its draw fits the spare supply, it switches on. Otherwise it finishes **off**, with
+the existing refusal reason ("Needs 5 MW; 0 MW spare."), and nothing else changes: a Capacitor
+Bank is on or off at a fixed 25 MW, so taking power from it would stop charging whole. The
+player switches something off to run it. *(Superseded: the earlier PO ruling lowered charging
+by just enough.)* "Switch off the newest switchable rooms first" applies only to losing a plant
+and to demolition, and banks go off before any room there.
 
 **Projects.** One at a time. Each has a money cost, paid in full when started, and a time in
 days. There are no staff, so speed is fixed: a project takes exactly its listed time while

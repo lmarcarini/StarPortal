@@ -10,7 +10,6 @@ extends PanelContainer
 const _ACTION_TOGGLE: StringName = &"debug_toggle_cheats"
 const _BUTTONS: Array[Array] = [
 	["+$1,000k funds", &"funds", 1000],
-	["Set Confidence (value)", &"confidence", -1],
 	["Fill capacitors", &"charge", 0],
 	["Finish research", &"finish_research", 0],
 	["Finish sites and digs", &"finish_sites", 0],

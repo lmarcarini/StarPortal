@@ -31,7 +31,6 @@ func test_valid_defs_load_with_every_field() -> void:
 	var kindred: FactionDef = _registry.get_def(&"faction_kindred")
 	assert_str(String(kindred.kind)).is_equal("alien")
 	assert_int(kindred.start_alignment).is_equal(FactionRules.Attitude.NEUTRAL)
-	assert_bool(kindred.uses_confidence).is_false()
 	var request: RequestDef = _registry.get_def(&"request_survey")
 	assert_int(request.objective.size()).is_equal(1)
 	assert_int(request.deadline_days).is_equal(10)
@@ -77,23 +76,21 @@ func test_world_references() -> void:
 	assert_array(WorldDef.new().get_references()).is_empty()
 
 
-## Exactly one faction must use Confidence; none loaded is fine.
-func test_exactly_one_committee() -> void:
+## The Committee faction must be loaded; none loaded is fine.
+func test_the_committee_must_be_loaded() -> void:
 	var known: Dictionary[StringName, DefBase] = {}
 	var none: Array[FactionDef] = []
 	assert_array(ContentCheckFactions.check(none, known)).is_empty()
-	var first := FactionDef.new()
-	first.uses_confidence = true
-	var second := FactionDef.new()
-	second.uses_confidence = true
-	var two: Array[FactionDef] = [first, second]
-	assert_array(ContentCheckFactions.check(two, known)).contains(
-		["expected exactly one faction with uses_confidence, found 2"]
+	var other := FactionDef.new()
+	other.id = &"faction_other"
+	var without: Array[FactionDef] = [other]
+	assert_array(ContentCheckFactions.check(without, known)).contains(
+		["expected the Committee faction 'faction_committee'"]
 	)
-	var zero: Array[FactionDef] = [FactionDef.new()]
-	assert_array(ContentCheckFactions.check(zero, known)).contains(
-		["expected exactly one faction with uses_confidence, found 0"]
-	)
+	var committee := FactionDef.new()
+	committee.id = FactionRules.COMMITTEE
+	var with: Array[FactionDef] = [committee, other]
+	assert_array(ContentCheckFactions.check(with, known)).is_empty()
 
 
 ## A ModifierEffect in an artefact's hazard is an error.

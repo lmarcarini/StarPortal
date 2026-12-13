@@ -5,7 +5,7 @@ extends RefCounted
 ## Bible: docs/content/m4c-incursions.md section 8
 
 
-## The title for [param cause]: "OVERRUN", "SHUT DOWN" or "BANKRUPT".
+## The title for [param cause]: "OVERRUN" or "BANKRUPT".
 static func title(cause: StringName) -> String:
 	return _tr(StringName("GAME_OVER_%s" % String(cause).to_upper()))
 
@@ -28,7 +28,7 @@ static func figures(state: GameState) -> String:
 		. format(
 			{
 				"days": days,
-				"worlds": ConfidenceRules.locked_worlds(state).size(),
+				"worlds": FundingRules.locked_worlds(state).size(),
 				"research": state.research.done.size(),
 			}
 		)

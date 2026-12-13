@@ -1,6 +1,6 @@
 class_name DebugStoryCommand
 extends Command
-## Debug builds only: sets a faction's alignment step (the Committee's Confidence), meets a
+## Debug builds only: sets a faction's alignment step, meets a
 ## faction, sets a flag, offers a request or queues a conversation as a pending contact, so
 ## story states can be tested quickly. Each writes a Log line marked "(debug)". Refused in
 ## release builds.
@@ -17,7 +17,7 @@ const ACTIONS: Array[StringName] = [
 var action: StringName = &""
 ## Faction, flag, request or conversation id.
 var id: StringName = &""
-## Alignment step 0..4 (Confidence for the Committee) or flag value (an int when it reads as
+## Alignment step 0..4 or flag value (an int when it reads as
 ## one, "true"/"false" as a bool).
 var value: String = ""
 

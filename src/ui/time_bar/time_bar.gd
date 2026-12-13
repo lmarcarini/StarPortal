@@ -1,8 +1,7 @@
 class_name TimeBar
 extends HBoxContainer
 ## Shows the in-game date and time and the clock speed (or "Paused"), with pause, slower and faster
-## buttons, and the slow lamp (SlowLamp) while an event slows the clock: the speed shown is always
-## the player's cruise speed, and Faster overrides a slow when it can. Reads the clock of
+## buttons; the speed shown is always the player's speed. Reads the clock of
 ## SimClock.simulation and redraws on EventBus signals only; it never polls. The time actions
 ## (time_toggle_pause, time_faster, time_slower) are read in _input, before the GUI, so Space pauses
 ## instead of pressing the focused button, and once per press ([method InputActions.is_new_press]),
@@ -17,7 +16,6 @@ const _ACTION_FASTER: StringName = &"time_faster"
 const _ACTION_SLOWER: StringName = &"time_slower"
 
 var _call_button := Button.new()
-var _slow_lamp := SlowLamp.new()
 
 @onready var _pause_button: Button = %PauseButton
 @onready var _slower_button: Button = %SlowerButton
@@ -34,15 +32,12 @@ func _ready() -> void:
 	_call_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_call_button.pressed.connect(_on_call_pressed)
 	add_child(_call_button)
-	add_child(_slow_lamp)
-	move_child(_slow_lamp, _speed_label.get_index() + 1)
 	refresh()
 
 
 func _enter_tree() -> void:
 	EventBus.tick_advanced.connect(_on_tick_advanced)
 	EventBus.speed_changed.connect(_on_speed_changed)
-	EventBus.slow_changed.connect(_on_slow_changed)
 	EventBus.paused_changed.connect(_on_paused_changed)
 	EventBus.contact_pending.connect(_on_call_changed)
 	EventBus.call_missed.connect(_on_call_changed)
@@ -53,7 +48,6 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	EventBus.tick_advanced.disconnect(_on_tick_advanced)
 	EventBus.speed_changed.disconnect(_on_speed_changed)
-	EventBus.slow_changed.disconnect(_on_slow_changed)
 	EventBus.paused_changed.disconnect(_on_paused_changed)
 	EventBus.contact_pending.disconnect(_on_call_changed)
 	EventBus.call_missed.disconnect(_on_call_changed)
@@ -145,17 +139,7 @@ func _show_speed(clock: ClockState) -> void:
 	var index: int = clampi(clock.speed_index, 0, SimClock.SPEEDS.size() - 1)
 	var speed: String = _format_speed(SimClock.SPEEDS[index])
 	_speed_label.text = tr("UI_SPEED_MULTIPLIER").format({"speed": speed})
-	_slow_lamp.show_clock(clock)
-	_faster_button.tooltip_text = _faster_hint(clock, speed)
-
-
-func _faster_hint(clock: ClockState, speed: String) -> String:
-	var key: StringName = SlowLamp.shown_key(clock)
-	if key.is_empty():
-		return tr(&"UI_FASTER_HINT")
-	if TimeControl.can_override(clock):
-		return tr(&"UI_FASTER_OVERRIDE").format({"speed": speed})
-	return tr(&"UI_FASTER_NO_OVERRIDE").format({"reason": tr(SlowLamp.label_key(key))})
+	_faster_button.tooltip_text = tr(&"UI_FASTER_HINT")
 
 
 ## Returns [param speed] without a trailing ".0": "0.5", "1", "10".
@@ -173,24 +157,9 @@ func _on_speed_changed(_speed_index: int) -> void:
 	refresh()
 
 
-func _on_slow_changed(_reasons: Array[StringName]) -> void:
-	refresh()
-
-
-## Faster: while slowed by a reason the player may override, overrides it (back to cruise
-## speed) instead of raising the cruise speed.
+## Faster: raises the player's speed.
 func faster() -> void:
-	var clock: ClockState = _get_clock()
-	if clock != null and TimeControl.is_slowed(clock) and TimeControl.can_override(clock):
-		SimClock.simulation.submit(OverrideSlowCommand.create())
-		refresh()
-		return
 	SimClock.faster()
-
-
-## The slow lamp.
-func get_slow_lamp() -> SlowLamp:
-	return _slow_lamp
 
 
 func _on_paused_changed(_is_paused: bool) -> void:

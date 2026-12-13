@@ -68,7 +68,6 @@ FRAME_FAST_10,"Run the clock at 10× speed, overriding a slow-down.","Roda o rel
 FRAME_FUNDS_HINT,"Funds and today's net change. Opens Command.","Verba e o saldo de hoje. Abre o Comando."
 FRAME_POWER_HINT,"Power switched on over supply. Opens Base › Energy.","Energia ligada sobre a oferta. Abre Base › Energia."
 FRAME_CHARGE_HINT,"Energy stored in the capacitors. Opens the Gate.","Energia nos capacitores. Abre o Portal."
-FRAME_CONFIDENCE_HINT,"Committee Confidence. Opens Command.","Confiança do Comitê. Abre o Comando."
 REQUEST_TERMS_DAYS,{days} days,{days} dias
 WIRE_FUNDS_RED,FUNDS RED,VERBA NEGATIVA
 WIRE_LAB_IDLE,LAB IDLE,LAB PARADO
@@ -80,7 +79,6 @@ WIRE_REQUEST_DUE,REQUEST DUE,PEDIDO VENCE
 WIRE_MISSION_ORDER_FAILED,ORDER FAILED,ORDEM FALHOU
 WIRE_TEAM_OVERDUE,TEAM OVERDUE,EQUIPE ATRASADA
 WIRE_INCURSION,INCURSION,INCURSÃO
-WIRE_SHUTDOWN_COUNTDOWN,SHUTDOWN,FECHAMENTO
 WIRE_BANKRUPTCY_COUNTDOWN,BANKRUPTCY,FALÊNCIA
 WIRE_WORMHOLE_OPEN,GATE OPEN,PORTAL ABERTO
 WIRE_ARTEFACT_AT_GATE,ARTEFACT,ARTEFATO
@@ -123,7 +121,6 @@ STATION_KEY_LAB,"The Lab: research (F3).","O Laboratório: pesquisa (F3)."
 STATION_KEY_OFFICE,"The Office: Command, Archive and hiring (F4).","O Escritório: Comando, Arquivo e contratação (F4)."
 FRAME_MONITOR_IDLE,IDLE,PARADO
 FRAME_MONITOR_HINT,"The Ring, live while it dials, is open or something comes through. Opens the Gate.","O Anel, ao vivo enquanto disca, está aberto ou algo atravessa. Abre o Portal."
-UI_SLOW_SHORT,SLOW,LENTO
 FRAME_SITE_TITLE,SITE CAIRN,SÍTIO CAIRN
 FRAME_SITE_LINE,RING PROGRAMME · LEVEL 27,PROGRAMA ANEL · NÍVEL 27
 FRAME_NO_CALL,NO CALL,SEM LIGAÇÃO
@@ -209,11 +206,12 @@ TEAM_STARS_HELP_BACKUPS,{count} more of this profession: +5% each.,Mais {count} 
 TEAM_STARS_HELP_MEDICAL,A medic softens serious injuries to light ones.,Um médico abranda ferimentos graves para leves.
 TEAM_BRINGS_BACK,Brings back: {sections},Traz de volta: {sections}
 TEAM_BRINGS_BACK_NONE,Pick a team to see what it brings back.,Escolha uma equipe para ver o que ela traz.
-TEAM_BRINGS_OVERVIEW,Overview,Visão geral
-TEAM_BRINGS_ENVIRONMENT,Environment,Ambiente
 TEAM_BRINGS_THREATS,Threats,Ameaças
-TEAM_BRINGS_DISCOVERIES,Discoveries,Descobertas
-TEAM_BRINGS_RESOURCES,Resources,Recursos
+TEAM_BRINGS_ROLE_SOLDIER,"Threats, landmarks and the Ring site","Ameaças, marcos e o local do Anel"
+TEAM_BRINGS_ROLE_ENGINEER,"Terrain, hazards and technology","Terreno, perigos e tecnologia"
+TEAM_BRINGS_ROLE_SCIENTIST,"Climate, life, minerals and the sky","Clima, vida, minerais e o céu"
+TEAM_BRINGS_ROLE_MEDIC,"Water, biohazards and medicines","Água, riscos biológicos e remédios"
+TEAM_BRINGS_ROLE_ANALYST,"Ruins, inscriptions and objects","Ruínas, inscrições e objetos"
 TEAM_STARS_LEVEL_NONE,NONE,NENH.
 TEAM_STARS_LEVEL_LOW,LOW,BAIXA
 TEAM_STARS_LEVEL_MODERATE,MOD,MOD.
@@ -221,6 +219,8 @@ TEAM_STARS_LEVEL_HIGH,HIGH,ALTA
 TEAM_STARS_LEVEL_UNCLEAR,?,?
 TEAM_STARS_HELP_KNOWN,Known threat here: {level} ({knowledge}).,Ameaça conhecida aqui: {level} ({knowledge}).
 TEAM_STARS_HELP_UNKNOWN,Threat here unknown.,Ameaça aqui desconhecida.
+TEAM_STARS_UNKNOWN,Unknown threats,Ameaças desconhec.
+TEAM_STARS_HELP_UNKNOWN_COUNT,Nothing is known yet of {count} threat categories here. Drone flights and trips reveal them.,Nada se sabe ainda de {count} categorias de ameaça aqui. Voos do Drone e viagens as revelam.
 TEAM_STARS_HELP_LAMP,The team needs a star more than the known threat to be at even odds.,A equipe precisa de uma estrela a mais que a ameaça conhecida para ter chances iguais.
 WIRE_OPENING_CHECKLIST,RING CHECKLIST,LISTA DO ANEL
 WIRE_LINE_CHECKLIST,Ring running · {n} of {total},Anel em operação · {n} de {total}
@@ -239,6 +239,7 @@ LOADOUT_BAND_HARSH,Harsh,Severo
 LOADOUT_BAND_EXTREME,Extreme,Extremo
 LOADOUT_BAND_BEYOND,Beyond,Além
 LOADOUT_NEEDS,Needs {kit},Precisa de {kit}
+LOADOUT_PACKED,Packed: {kit},Levando: {kit}
 LOADOUT_BEYOND,Only the Drone can go,Só o Drone pode ir
 LOADOUT_WARN,{needs}. Without it the team steps through and comes straight home. Press GO again to send anyway.,{needs}. Sem isso a equipe atravessa e volta direto. Aperte GO de novo para enviar mesmo assim.
 SAVED_TEAM_SAVE,SAVE TEAM,SALVAR EQUIPE
@@ -275,6 +276,7 @@ DEBRIEF_SECTION_DAYS,FIELD DAYS,DIAS EM CAMPO
 DEBRIEF_SECTION_FOUND,BROUGHT BACK,TROUXE DE VOLTA
 DEBRIEF_SECTION_TEAM,THE TEAM,A EQUIPE
 DEBRIEF_ADDED,Added to the world report,Acrescentado ao relatório do mundo
+DEBRIEF_ADDED_ROLE,{role} +{n},{role} +{n}
 DEBRIEF_NOTHING,Nothing new,Nada de novo
 DEBRIEF_NO_DAYS,No field days,Nenhum dia em campo
 DEBRIEF_FOUND_SURVEYED,World surveyed,Mundo explorado

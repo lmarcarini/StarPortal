@@ -20,7 +20,6 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"team_overdue": &"rescue",
 	&"team_waiting": &"team",
 	&"incursion": &"threat",
-	&"shutdown_countdown": &"confidence",
 	&"bankruptcy_countdown": &"funds",
 	&"wormhole_open": &"gate",
 	&"artefact_at_gate": &"crate",
@@ -137,9 +136,12 @@ static func _request_card(state: GameState, record: RequestRecord) -> WireCardDa
 
 
 ## One dismissible card per faction alignment move in the last day of the Log, its line "The
-## Kindred are now Friendly."; its key opens the Factions panel.
+## Kindred are now Friendly."; its key opens the Factions panel. None before people are found
+## anywhere: the Factions panel is hidden until then (noise audit, 2026-12-12).
 static func alignment_moves(state: GameState) -> Array[WireCardData]:
 	var found: Array[WireCardData] = []
+	if not state.worlds.people_found():
+		return found
 	var since: int = state.clock.tick - AlertRules.EVENT_TICKS
 	var entries: Array[LogEntry] = state.operations_log.entries
 	for index: int in range(entries.size() - 1, -1, -1):

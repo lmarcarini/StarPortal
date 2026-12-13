@@ -136,7 +136,7 @@ static func new_game(base_seed: int, balance: BalanceConfig = null) -> GameState
 	state.base = StartingBase.build(rules)
 	state.unlocks = UnlockState.starting(rules)
 	state.staff = StartingStaff.build(state.base, rules)
-	state.committee = CommitteeState.starting(state)
+	state.committee = CommitteeState.new()
 	state.recruitment.replace_list(RecruitmentRules.first_list(rules))
 	state.flags[PlantHold.FLAG] = true
 	if balance != null:

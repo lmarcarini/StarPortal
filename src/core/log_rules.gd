@@ -87,8 +87,8 @@ static func entries_for(
 			return [LogEntry.create(tick, &"research", &"", {"project_id": _text(args)})]
 		&"staff_changed":
 			return _staff_entries(args, tick)
-		&"reports_filed", &"committee_commendation", &"committee_warning":
-			return [_committee_entry(event_name, args, state, tick)]
+		&"committee_warning":
+			return [_committee_entry(args, state, tick)]
 		&"staff_arrived", ExpeditionUnlock.LENT_EVENT:
 			return _arrival_entries(args, state, tick, event_name != &"staff_arrived")
 		&"incursion_ended":
@@ -221,21 +221,9 @@ static func _report_entry(args: Array, tick: int) -> LogEntry:
 	)
 
 
-## The "committee" entry of reports filed ("reason" "reports", "count" analysts), the
-## commendation ("reason" "commendation", "amount_k") or a warning ("reason" the warning,
-## "days" in the red in a row).
-static func _committee_entry(
-	event_name: StringName, args: Array, state: GameState, tick: int
-) -> LogEntry:
-	var value: int = args[0] if args.size() == 1 and args[0] is int else 0
-	var details: Dictionary = {}
-	match event_name:
-		&"reports_filed":
-			details = {"reason": "reports", "count": value}
-		&"committee_commendation":
-			details = {"reason": "commendation", "amount_k": value}
-		_:
-			details = {"reason": _text(args), "days": state.committee.days_in_red}
+## The "committee" entry of a warning ("reason" the warning, "days" in the red in a row).
+static func _committee_entry(args: Array, state: GameState, tick: int) -> LogEntry:
+	var details: Dictionary = {"reason": _text(args), "days": state.committee.days_in_red}
 	return LogEntry.create(tick, &"committee", &"", details)
 
 

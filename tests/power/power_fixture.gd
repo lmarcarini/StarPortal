@@ -21,8 +21,9 @@ static func load_room_defs(state: GameState) -> void:
 			state.room_defs[def.id] = def
 
 
-## Adds a built Capacitor Bank to [param state]'s base charging at [param rate_mw] and returns
-## it. Its placement is not checked: tests only need it to stand.
+## Adds a built Capacitor Bank to [param state]'s base and returns it: off for [param rate_mw]
+## 0, else on, with every bank's fixed rate set to [param rate_mw] (bank_rate()). Its placement
+## is not checked: tests only need it to stand.
 static func add_bank(state: GameState, rate_mw: int = 0) -> RoomState:
 	load_room_defs(state)
 	var column: int = state.power.charge_rates.size() * 4
@@ -30,7 +31,21 @@ static func add_bank(state: GameState, rate_mw: int = 0) -> RoomState:
 		StartingBase.CAPACITOR_BANK_DEF, 1, Vector2i(column, BANK_ROW)
 	)
 	state.power.charge_rates[bank.id] = rate_mw
+	if rate_mw > 0:
+		bank_rate(state, rate_mw)
 	return bank
+
+
+## Gives [param state]'s banks a fixed rate of [param mw] (a copy of the real def, so the
+## loaded resource is untouched). Does nothing when it already is.
+static func bank_rate(state: GameState, mw: int) -> void:
+	load_room_defs(state)
+	var def: RoomDef = state.room_defs[StartingBase.CAPACITOR_BANK_DEF]
+	if roundi(def.max_charge_rate_mw) == mw:
+		return
+	var copy: RoomDef = def.duplicate()
+	copy.max_charge_rate_mw = float(mw)
+	state.room_defs[copy.id] = copy
 
 
 ## Returns [param state]'s first Research Lab, adding a built, switched-on one at LAB_ORIGIN
@@ -61,8 +76,11 @@ static func build_first_bank(state: GameState) -> PlaceRoomCommand:
 	return PlaceRoomCommand.create(StartingBase.CAPACITOR_BANK_DEF, gate.level, spot)
 
 
-## Sets every bank's charge rate in [param state] to [param mw].
+## Charges every bank of [param state] at [param mw]: off for 0, else on at a fixed rate of
+## [param mw] (bank_rate()).
 static func set_charge(state: GameState, mw: int) -> void:
+	if mw > 0:
+		bank_rate(state, mw)
 	for room_id: StringName in state.power.charge_rates:
 		state.power.charge_rates[room_id] = mw
 

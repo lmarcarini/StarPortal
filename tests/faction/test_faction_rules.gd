@@ -1,4 +1,4 @@
-## Tests for FactionRules (M4-04, M12-05): saved alignment steps, the Committee on Confidence,
+## Tests for FactionRules (M4-04, M12-05): saved alignment steps, the Committee as a faction,
 ## one step at a time within Hostile..Allied, the cause cap, unknown factions and meeting.
 ## Bible: docs/content/location-record.md section 7; docs/content/m4-core-systems.md section 2
 extends GdUnitTestSuite
@@ -20,19 +20,10 @@ func test_attitude_is_the_saved_step() -> void:
 		assert_int(FactionRules.attitude(_state, KINDRED)).is_equal(step)
 
 
-func test_committee_bands_read_confidence() -> void:
-	var cases: Dictionary[int, int] = {
-		0: A.UNFRIENDLY,
-		299: A.UNFRIENDLY,
-		300: A.NEUTRAL,
-		699: A.NEUTRAL,
-		700: A.FRIENDLY,
-	}
-	for tenths: int in cases:
-		_state.committee.confidence = tenths
-		assert_int(FactionRules.attitude(_state, FactionRules.COMMITTEE)).is_equal(cases[tenths])
-	_state.committee.confidence = 615
-	assert_int(FactionRules.confidence(_state)).is_equal(61)
+func test_committee_starts_neutral_and_is_always_known() -> void:
+	var committee: StringName = FactionRules.COMMITTEE
+	assert_bool(FactionRules.is_known(_state, committee)).is_true()
+	assert_int(FactionRules.attitude(_state, committee)).is_equal(A.NEUTRAL)
 
 
 func test_change_moves_one_step_at_a_time_and_clamps() -> void:
@@ -63,21 +54,17 @@ func test_causes_are_capped_at_ten() -> void:
 	assert_int(first["delta"]).is_equal(1)
 
 
-func test_committee_change_moves_confidence() -> void:
-	_state.committee.confidence = 500
-	var causes_before: int = _state.committee.causes.size()
-	assert_int(FactionRules.change(_state, FactionRules.COMMITTEE, -2, &"CAUSE_IGNORED")).is_equal(
-		-2
-	)
-	assert_int(_state.committee.confidence).is_equal(480)
-	assert_int(_state.committee.causes.size()).is_equal(causes_before + 1)
-	var cause: ConfidenceCause = _state.committee.causes[-1]
-	assert_str(String(cause.cause)).is_equal("story")
-	assert_str(String(cause.subject)).is_equal("CAUSE_IGNORED")
-	assert_int(cause.change).is_equal(-20)
-	assert_bool(_state.factions.alignment.has(FactionRules.COMMITTEE)).is_false()
+func test_committee_moves_by_steps_like_any_faction() -> void:
+	var committee: StringName = FactionRules.COMMITTEE
+	assert_int(FactionRules.change(_state, committee, -2, &"CAUSE_IGNORED")).is_equal(-2)
+	assert_int(FactionRules.attitude(_state, committee)).is_equal(A.HOSTILE)
+	var causes: Array = _state.factions.causes[committee]
+	var last: Dictionary = causes[-1]
+	assert_str(str(last["key"])).is_equal("CAUSE_IGNORED")
+	var names: Array[String] = []
 	for event: SimEvent in _state.events.drain():
-		assert_str(String(event.name)).is_not_equal("alignment_changed")
+		names.append(String(event.name))
+	assert_array(names).is_equal(["alignment_changed", "alignment_changed"])
 
 
 func test_unknown_faction_changes_nothing() -> void:

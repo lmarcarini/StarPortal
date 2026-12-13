@@ -42,25 +42,24 @@ func _speed_text() -> String:
 
 
 func _effective() -> int:
-	return TimeControl.effective_speed_index(_state.clock)
+	return _state.clock.speed_index
 
 
-## The dial is slow (dialling), the lock gives cruise back until the gate is operated, and
-## Stand by gives it back again; the player's cruise speed never changes.
-func test_dial_slows_and_lock_returns_to_cruise() -> void:
+## The dial, the lock, operating the gate and Stand by never change the player's speed.
+func test_dial_and_lock_keep_the_speed() -> void:
 	SimClock.set_speed_index(3)
 	assert_str(_speed_text()).is_equal("10×")
 	var address: GateAddress = DialFixture.address_of(_state.galaxy, DialFixture.OPEN_ID)
 	assert_bool(SimClock.simulation.submit(DialCommand.create(address)).is_ok).is_true()
 	SimClock.step_ticks(1)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.DIALING)
-	assert_int(_effective()).is_equal(1)
+	assert_int(_effective()).is_equal(3)
 	SimClock.step_ticks(_state.balance.dial_duration_ticks)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.LOCKED)
 	assert_int(_effective()).is_equal(3)
 	assert_bool(SimClock.simulation.submit(OperateGateCommand.new()).is_ok).is_true()
 	SimClock.step_ticks(1)
-	assert_int(_effective()).is_equal(1)
+	assert_int(_effective()).is_equal(3)
 	assert_bool(SimClock.simulation.submit(StandByCommand.new()).is_ok).is_true()
 	SimClock.step_ticks(1)
 	assert_int(_effective()).is_equal(3)

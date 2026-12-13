@@ -21,7 +21,6 @@ const OLD_KINDS: Array[StringName] = [
 	&"mission_order_failed",
 	&"team_overdue",
 	&"incursion",
-	&"shutdown_countdown",
 	&"bankruptcy_countdown",
 	&"wormhole_open",
 	&"artefact_at_gate",
@@ -195,6 +194,7 @@ func test_go_to_opens_the_cause() -> void:
 
 func test_two_alignment_moves_in_one_tick_dismiss_apart() -> void:
 	var state: GameState = SimClock.simulation.state
+	state.worlds.statuses[&"world_x"] = WorldsState.WorldStatus.CONTACTED
 	for faction: StringName in [&"faction_kindred", &"faction_ossar"]:
 		state.operations_log.add(
 			LogEntry.create(

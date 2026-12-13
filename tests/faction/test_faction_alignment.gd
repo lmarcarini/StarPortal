@@ -68,12 +68,6 @@ func test_antagonist_never_rises_above_unfriendly() -> void:
 	var errors: Array[String] = def.get_content_errors({})
 	assert_str("\n".join(errors)).contains("cannot start above Unfriendly")
 	assert_str("\n".join(errors)).contains("twice")
-	var committee := FactionDef.new()
-	committee.name_key = &"X"
-	committee.uses_confidence = true
-	assert_array(committee.get_content_errors({})).is_empty()
-	committee.traits = [T.TERRITORIAL]
-	assert_str("\n".join(committee.get_content_errors({}))).contains("Committee takes no traits")
 
 
 func test_steadfast_ignores_requests_but_not_story_choices() -> void:
@@ -179,22 +173,25 @@ func test_request_moves_are_validated() -> void:
 	def.title_key = &"T"
 	def.text_key = &"T"
 	def.objective = [FlagIsCondition.new()]
-	def.reward_moves = {OSSAR: 2, FactionRules.COMMITTEE: 1}
-	var committee := FactionDef.new()
-	committee.uses_confidence = true
+	def.reward_moves = {OSSAR: 2, FactionRules.COMMITTEE: 1, &"world_x": 1}
 	var defs: Dictionary[StringName, DefBase] = {
-		OSSAR: _state.faction_defs[OSSAR], FactionRules.COMMITTEE: committee
+		OSSAR: _state.faction_defs[OSSAR],
+		FactionRules.COMMITTEE: FactionDef.new(),
+		&"world_x": WorldDef.new(),
 	}
 	var text: String = "\n".join(def.get_content_errors(defs))
 	assert_str(text).contains("move of 'faction_ossar' is 2, not one step")
-	assert_str(text).contains("move of 'faction_committee' is not a faction with an alignment")
-	assert_array(def.get_references()).is_equal([OSSAR, FactionRules.COMMITTEE])
+	assert_str(text).not_contains("faction_committee")
+	assert_str(text).contains("move of 'world_x' is not a faction with an alignment")
+	assert_array(def.get_references()).is_equal([OSSAR, FactionRules.COMMITTEE, &"world_x"])
 
 
 func test_each_move_is_a_log_line_and_a_wire_card() -> void:
 	_state.events.drain()
 	FactionRules.change(_state, KINDRED, 2, &"X")
 	_log_events()
+	assert_array(WireRules.alignment_moves(_state)).is_empty()
+	_state.worlds.statuses[&"world_x"] = WorldsState.WorldStatus.CONTACTED
 	var cards: Array[WireCardData] = WireRules.alignment_moves(_state)
 	assert_int(cards.size()).is_equal(2)
 	assert_str(String(cards[0].kind)).is_equal("alignment_changed")
@@ -231,7 +228,6 @@ func test_new_strings_translate() -> void:
 		&"COND_ALIGNMENT_AT_LEAST",
 		&"COND_ALIGNMENT_BELOW",
 		&"FACTION_ALIGNMENT_LINE",
-		&"FACTION_CONFIDENCE_LINE",
 		&"DIALOG_ALIGNMENT",
 	]
 	for locale: String in ["en", "pt_BR"]:

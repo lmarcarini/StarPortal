@@ -1,8 +1,8 @@
 class_name OutcomeSystem
 extends SimSystem
 ## Tracks the failure states (M4c-14, FailureRules): each tick the Overrun count while
-## intruders hold the Control Room; each day, after the settlement, the Confidence-0 and
-## in-the-red counts with the Committee messages; and ends the game when a failure is
+## intruders hold the Control Room; each day, after the settlement, the in-the-red count with
+## its Committee message; and ends the game when a failure is
 ## complete. Counters reset the moment their condition clears. Nothing counts while the
 ## Failure states setting is off.
 ## Bible: docs/content/m4c-incursions.md section 8
@@ -27,15 +27,10 @@ func on_day(state: GameState) -> void:
 	var outcome: OutcomeState = state.outcome
 	if not outcome.enabled or outcome.has_failed():
 		return
-	var confidence: int = ConfidenceRules.whole(state.committee.confidence)
-	outcome.zero_confidence_days = outcome.zero_confidence_days + 1 if confidence <= 0 else 0
 	outcome.negative_funds_days = (
 		outcome.negative_funds_days + 1 if state.budget.funds_k < 0 else 0
 	)
-	for reason: StringName in FailureRules.CONFIDENCE_WARNINGS:
-		_warn_once(state, reason, confidence <= FailureRules.CONFIDENCE_WARNINGS[reason])
 	var balance: BalanceConfig = state.balance
-	_warn_once(state, &"would_close", outcome.zero_confidence_days >= balance.shutdown_days)
 	_warn_once(state, &"would_bankrupt", outcome.negative_funds_days >= balance.bankruptcy_days)
 	_end_if_failed(state)
 

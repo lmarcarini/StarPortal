@@ -1,8 +1,8 @@
 class_name ChargeAtMaximumCommand
 extends Command
 ## Charge at maximum, the rescue alert's button (docs/content/m3-beyond-the-ring.md section 4):
-## sets every Capacitor Bank to its highest rate the supply allows (RescueForecast.max_rates),
-## lowering nothing else. Instant and free. Posts power_allocation_changed().
+## switches on every Capacitor Bank whose rate the spare supply allows (RescueForecast.max_rates),
+## switching nothing off. Instant and free. Posts power_allocation_changed().
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
 
 ## The command's stable type id.
@@ -31,7 +31,7 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Raises every bank to its maximum rate the spare supply allows.
+## Switches on every bank the spare supply allows.
 func apply(state: GameState) -> void:
 	var rates: Dictionary[StringName, int] = RescueForecast.max_rates(state)
 	for room_id: StringName in rates:

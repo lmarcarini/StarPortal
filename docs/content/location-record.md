@@ -40,7 +40,7 @@ milestones M11 to M15 (issues #625 to #660).
 - **Funding:** the government's funding stays but barely covers the base's expenses;
   reports are what lets the base grow. Report prices are placeholders (section 6), to be
   tuned later.
-- **Committee Confidence** feels crunchy but lifeless: to be stripped down or revisited.
+- **Committee Confidence** feels crunchy but lifeless: removed on 2026-12-12 (noise audit).
 - **Faction alignment** (section 7): five steps that mostly do not move for now. Some
   requests move one faction or more. Each faction has its own temperament; more ideas
   later.
@@ -238,13 +238,26 @@ Kind: D = decision, V = value, F = flavour. "Found by" gives the earliest step t
 gives each state: E = Estimated, M = Measured, C = Confirmed. Professions in brackets fill
 the field on any trip (Step 4).
 
+**How the record shows these fields (noise audit, 2026-12-12).** The tables below group the
+fields by subject; the record itself groups them by who brings them back. Its sections are
+Overview, Threat assessment, then one section per profession (Soldier, Engineer, Scientist,
+Medic, Analyst findings), Civilisation once people are found, and Expedition history. Each
+profession's section holds the fields of its line of work (RecordText.ROLE_FACTS: what it fills
+on a trip, plus what the Drone or a purpose fills in that line; the Ring site sits with the
+Soldier, the star system and all of Environment but water with the Scientist, water with the
+Medic, the lore findings and "no inhabitants" with the Analyst) and is folded to one line, "3 of
+14 known", until opened. A field's state of knowledge is a small dial (empty, a third, two
+thirds, full) instead of words; the words and the source are its hover. The Threat assessment
+lists only the categories something is known of, then "Unknown threats: N". The mission sheet's
+stars do the same, and show whole stars only: a backup's +5% is in the hover, not a half star.
+
 ### Overview
 | Field | Kind | Found by |
 | --- | --- | --- |
 | Address | F | Dial (C) |
 | Name | F | Player names it; alien name added when learned |
 | Location type (planet, moon, outpost, ruins) | F | Photo E; Survey C |
-| Star system | V | Sky photo E ("unidentified star"); (scientist) M; Scientific or lab C |
+| Star system (shown with the Scientist's findings) | V | Sky photo E ("unidentified star"); (scientist) M; Scientific or lab C |
 | Discovery date | F | Dial |
 | Classification | F | Derived: Green / Amber / Red from the highest known threat |
 | Record status | F | Preliminary → Imaged → Measured → Visited → Surveyed |
@@ -428,6 +441,9 @@ exactly the same way; the player just wouldn't have known to bring the engineers
 - `FieldEventDef` carries a category instead of a profession. `TeamStars` rows become the
   categories (Engineer covers two), plus the Medic's passive row. The mission sheet adds a
   "brings back" line from the team's professions.
+  *Since 2026-12-12 (noise audit): its hover gives one summary line per profession ("Medic:
+  water, biohazards and medicines"), and the team report and the record's trip pages say what
+  each profession added as a count ("Scientist +7"), not every field.*
 - `ExpeditionReturns` / `PurposeReturns`: each member's profession raises its fields
   (`ProfessionReturns`, new), then the purpose raises its own and does its special action.
   Military becomes Survey; Contact stays with the Medic.

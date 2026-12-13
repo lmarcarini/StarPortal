@@ -107,16 +107,12 @@ func test_demolished_bank_loses_its_energy() -> void:
 
 
 ## Allocation above supply is shed from charging first (m26-staff-and-money.md section 3): the
-## charge rate comes down by just enough and the room stays on.
+## bank switches off and the room stays on.
 func test_over_allocation_is_shed() -> void:
 	var bank: RoomState = PowerFixture.add_bank(_state, 25)
 	var lab: RoomState = _state.base.add_room(&"room_research_lab", 2, Vector2i(20, 2))
 	_tick(1)
 	assert_bool(lab.powered_on).is_true()
-	assert_int(_state.power.charge_rates[bank.id]).is_equal(20)
+	assert_int(_state.power.charge_rates[bank.id]).is_equal(0)
 	assert_int(_state.events.size()).is_equal(1)
-	_state.power.charge_rates[bank.id] = 30
-	_tick(1)
-	assert_bool(lab.powered_on).is_true()
-	assert_int(_state.power.charge_rates[bank.id]).is_equal(20)
-	assert_float(PowerRules.allocated_mw(_state)).is_equal(PowerRules.supply_mw(_state))
+	assert_float(PowerRules.allocated_mw(_state)).is_less_equal(PowerRules.supply_mw(_state))

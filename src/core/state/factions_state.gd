@@ -36,13 +36,12 @@ var used: Array[StringName] = []
 var contact_gained: Array[StringName] = []
 
 
-## Returns the state of a new game over [param factions]: each non-Committee faction at its
-## starting alignment step, Earth factions met.
+## Returns the state of a new game over [param factions]: each faction at its starting
+## alignment step, Earth factions met.
 static func starting(factions: Array[FactionDef]) -> FactionsState:
 	var state := FactionsState.new()
 	for faction: FactionDef in factions:
-		if not faction.uses_confidence:
-			state.alignment[faction.id] = faction.start_alignment
+		state.alignment[faction.id] = faction.start_alignment
 		if faction.kind == &"earth":
 			state.met.append(faction.id)
 	return state

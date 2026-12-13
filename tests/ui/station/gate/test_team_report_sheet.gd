@@ -1,6 +1,6 @@
 ## Tests for the redesigned team report (owner request 2026-12-10): the outcome reads as a title
 ## and a sentence, the trip line names purpose, world and team number, the field days and what
-## each member added come from the trip's page, findings carry their names, each member shows
+## each profession added come from the trip's page, findings carry their names, each member shows
 ## how they came home, the keys are labelled, and the video link shows the leader's own staff
 ## portrait (not the old team-leader placeholder).
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home)
@@ -88,7 +88,7 @@ func test_a_failed_trip_says_so() -> void:
 	assert_str(sheet.get_text_of("Outcome")).is_equal("Mission failed")
 
 
-func test_days_findings_and_added_fields() -> void:
+func test_days_findings_and_added_by_profession() -> void:
 	var sheet: DebriefSheet = _return_with_page(true).get_sheet()
 	var day: Node = sheet.find_child("Day1", true, false)
 	assert_object(day).is_not_null()
@@ -97,8 +97,9 @@ func test_days_findings_and_added_fields() -> void:
 	assert_str((threat.find_child("Text", true, false) as Label).text).is_equal("Threat confirmed")
 	var specimen: Node = sheet.find_child("Found_specimen", true, false)
 	assert_str((specimen.find_child("Text", true, false) as Label).text).contains("1 specimen")
-	var water: String = BringsBackText.field_name(WorldReport.Fact.WATER)
-	assert_str(sheet.get_text_of("Added")).contains(water)
+	var added: String = sheet.get_text_of("Added")
+	assert_str(added).contains(PersonnelText.role_name(_people()[0].role) + " +1")
+	assert_str(added).not_contains(BringsBackText.field_name(WorldReport.Fact.WATER))
 
 
 func test_each_member_shows_role_and_state() -> void:

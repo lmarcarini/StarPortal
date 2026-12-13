@@ -31,9 +31,9 @@ func test_always_on_and_off_rooms() -> void:
 ## Banks add capacity and their charge rate to allocation; one being demolished adds neither.
 func test_banks_add_capacity_and_charging() -> void:
 	PowerFixture.add_bank(_state, 10)
-	var second: RoomState = PowerFixture.add_bank(_state, 5)
+	var second: RoomState = PowerFixture.add_bank(_state, 10)
 	assert_float(PowerRules.capacity_mwh(_state)).is_equal(800.0)
-	assert_float(PowerRules.allocated_mw(_state)).is_equal(20.0)
+	assert_float(PowerRules.allocated_mw(_state)).is_equal(25.0)
 	second.demolish_ticks_left = 5
 	assert_float(PowerRules.capacity_mwh(_state)).is_equal(400.0)
 	assert_float(PowerRules.allocated_mw(_state)).is_equal(15.0)

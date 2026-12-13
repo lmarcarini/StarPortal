@@ -1,7 +1,6 @@
-## Tests for the finishing-room rule (FinishingPower): a room that finishes switches on taking
-## power from charging first, newest bank first and by just enough; it never switches another
-## room off; with not enough even at zero charging it finishes off; plant loss still sheds the
-## newest rooms. Also the opening's bank-then-lab sequence (lock about 17.3 h in).
+## Tests for the finishing-room rule (FinishingPower): a room that finishes switches on when it
+## fits and finishes off otherwise, changing nothing else; plant loss still switches banks off
+## first, then the newest rooms. Also the opening's bank-then-lab sequence (lock about 15.7 h in).
 ## Bible: docs/content/m25-lean-start.md sections 1 and 3
 extends GdUnitTestSuite
 
@@ -37,37 +36,19 @@ func _event(name: StringName) -> SimEvent:
 	return null
 
 
-## Spare 0, banks at 10 then 15: the lab's 5 MW comes off the newest bank only.
-func test_lowers_the_newest_bank_by_just_enough() -> void:
-	var older: RoomState = PowerFixture.add_bank(_state, 10)
-	var newer: RoomState = PowerFixture.add_bank(_state, 15)
+## Spare 1, two banks at 12 MW: the lab finishes off with the refusal reason, and both banks
+## keep charging.
+func test_finishes_off_and_charging_stays() -> void:
+	var older: RoomState = PowerFixture.add_bank(_state, 12)
+	var newer: RoomState = PowerFixture.add_bank(_state, 12)
 	var lab: RoomState = _site(&"room_research_lab")
 	_finish()
-	assert_bool(lab.powered_on).is_true()
-	assert_int(_state.power.charge_rates[older.id]).is_equal(10)
-	assert_int(_state.power.charge_rates[newer.id]).is_equal(10)
-	assert_float(PowerRules.spare_mw(_state)).is_equal(0.0)
-	var event: SimEvent = _event(&"charging_lowered")
+	assert_bool(lab.powered_on).is_false()
+	assert_int(_state.power.charge_rates[older.id]).is_equal(12)
+	assert_int(_state.power.charge_rates[newer.id]).is_equal(12)
+	var event: SimEvent = _event(&"room_finished_off")
 	assert_object(event).is_not_null()
-	assert_array(event.args).is_equal([lab.id, 20])
-
-
-## When the newest bank has less than needed, the next newest gives the rest.
-func test_spans_banks_newest_first() -> void:
-	var older: RoomState = PowerFixture.add_bank(_state, 22)
-	var newer: RoomState = PowerFixture.add_bank(_state, 3)
-	_site(&"room_research_lab")
-	_finish()
-	assert_int(_state.power.charge_rates[newer.id]).is_equal(0)
-	assert_int(_state.power.charge_rates[older.id]).is_equal(20)
-
-
-## Some spare: only the shortfall comes off charging.
-func test_uses_spare_first() -> void:
-	var bank: RoomState = PowerFixture.add_bank(_state, 22)
-	_site(&"room_research_lab")
-	_finish()
-	assert_int(_state.power.charge_rates[bank.id]).is_equal(20)
+	assert_array(event.args).is_equal([lab.id, 5, 1])
 
 
 ## Enough spare: nothing changes and nothing is said.
@@ -77,7 +58,7 @@ func test_enough_spare_changes_nothing() -> void:
 	_finish()
 	assert_bool(lab.powered_on).is_true()
 	assert_int(_state.power.charge_rates[bank.id]).is_equal(10)
-	assert_object(_event(&"charging_lowered")).is_null()
+	assert_object(_event(&"room_finished_off")).is_null()
 
 
 ## A running Workshop, newer than the bank, stays on: no other room is ever switched off.
@@ -87,8 +68,8 @@ func test_never_switches_another_room_off() -> void:
 	var lab: RoomState = _site(&"room_research_lab")
 	_finish()
 	assert_bool(workshop.powered_on).is_true()
-	assert_bool(lab.powered_on).is_true()
-	assert_int(_state.power.charge_rates[bank.id]).is_equal(15)
+	assert_bool(lab.powered_on).is_false()
+	assert_int(_state.power.charge_rates[bank.id]).is_equal(20)
 
 
 ## Rooms already take the whole supply: the lab finishes off with the refusal reason, and the
@@ -111,7 +92,7 @@ func test_finishes_off_when_zero_charging_is_not_enough() -> void:
 
 
 ## Losing a plant takes from charging first too (m26-staff-and-money.md section 3): the rooms
-## stay on and the bank gives up just the lost supply.
+## stay on and the bank switches off.
 func test_plant_loss_takes_from_charging_first() -> void:
 	var plant_b: RoomState = _state.base.add_room(&"room_power_plant", 3, Vector2i(0, 2))
 	var bank: RoomState = PowerFixture.add_bank(_state, 30)
@@ -122,7 +103,7 @@ func test_plant_loss_takes_from_charging_first() -> void:
 	PowerSystem.settle(_state)
 	assert_bool(newer.powered_on).is_true()
 	assert_bool(older.powered_on).is_true()
-	assert_int(_state.power.charge_rates[bank.id]).is_equal(15)
+	assert_int(_state.power.charge_rates[bank.id]).is_equal(0)
 
 
 ## The log gets a "power" line for each case.
@@ -137,13 +118,13 @@ func test_log_lines() -> void:
 	for entry: LogEntry in entries:
 		if entry.kind == &"power":
 			found.append(entry.args)
-	assert_array(found).is_equal([{"room": String(lab.def_id), "charge_mw": 20}])
+	assert_array(found).is_equal([{"room": String(lab.def_id), "need_mw": 5, "spare_mw": 0}])
 
 
-## The opening, bank then lab: the bank is done at 01:00 and charges at its 30 MW maximum (all
-## the 35 MW plant's spare); the lab, started then, finishes at 09:00 and takes 5 MW from
-## charging; SILL's 366.6 MWh is ready about 14 h in (about 844 ticks).
-func test_opening_bank_then_lab_locks_about_14_hours_in() -> void:
+## The opening, bank then lab: the bank is done at 01:00 and charges at its fixed 25 MW; the
+## lab, started then, finishes at 09:00 and fits beside it on the 35 MW plant; SILL's 366.6 MWh
+## is ready about 15.7 h in (about 940 ticks).
+func test_opening_bank_then_lab_locks_about_16_hours_in() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
 	var built: Result = GameSetup.build_new(ClassicStart.new_game(1, defs.balance), defs)
 	var simulation: Simulation = built.value
@@ -159,10 +140,10 @@ func test_opening_bank_then_lab_locks_about_14_hours_in() -> void:
 	assert_int(state.clock.tick).is_equal(540)
 	assert_bool(lab.powered_on).is_true()
 	assert_float(PowerRules.charge_mw(state)).is_equal(25.0)
-	assert_float(state.power.stored_mwh).is_equal_approx(240.0, 1e-6)
+	assert_float(state.power.stored_mwh).is_equal_approx(200.0, 1e-6)
 	while state.power.stored_mwh < SILL_MWH:
 		simulation.advance_tick()
-	assert_int(state.clock.tick).is_between(839, 849)
+	assert_int(state.clock.tick).is_between(935, 945)
 
 
 func _apply(state: GameState, command: Command) -> bool:

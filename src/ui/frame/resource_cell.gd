@@ -12,8 +12,7 @@ var delta: String = ""
 var delta_ink: Color = RefPaint.DIM
 
 
-## The cells of [param state]: funds, power, charge and Confidence; no Confidence cell while
-## it is parked (M11-08).
+## The cells of [param state]: funds, power and charge.
 static func of(state: GameState) -> Array[ResourceCell]:
 	var net: int = TopBarText.net_per_day(state)
 	var funds: ResourceCell = _make(&"funds", MoneyLabel.format_k(state.budget.funds_k), net)
@@ -30,12 +29,7 @@ static func of(state: GameState) -> Array[ResourceCell]:
 	var charge: ResourceCell = _make(&"charge", str(floori(state.power.stored_mwh)), 0)
 	charge.icon_ink = RefPaint.AMBER
 	charge.delta = "MWh"
-	if FundingRules.is_parked(state):
-		return [funds, power, charge]
-	var drift: int = CommitteeText.drift_of(state)
-	var trust: ResourceCell = _make(&"confidence", str(state.committee.whole()), drift)
-	trust.delta = "" if drift == 0 else CommitteeText.signed_tenths(drift)
-	return [funds, power, charge, trust]
+	return [funds, power, charge]
 
 
 ## Draws the cell with its left edge at [param x] on [param item] (60 px high).

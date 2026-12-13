@@ -2,9 +2,10 @@ class_name TeamStarsPanel
 extends Control
 ## The team's stars on the mission sheet and the order sheet (M12-03,
 ## docs/content/location-record.md section 3; M10-05): one TeamStars row per threat category, then
-## the Medic's passive row. Each row: the category, the threat known on the destination ("—"
-## unknown, "LOW–MOD" from the photo, the level once measured), a red lamp where the stars are not
-## at least one above that threat (TeamStars.LAMP_MARGIN), and five stars (half stars for backups).
+## the Medic's passive row. Only the categories the base knows something of on the destination
+## show; the rest fold into one "UNKNOWN THREATS 3" line (noise audit, 2026-12-12). Each row: the
+## category, the threat known ("LOW–MOD" from the photo, the level once measured), a red lamp where
+## the stars are not at least one above that threat (TeamStars.LAMP_MARGIN), and five whole stars.
 ## Rows of the leader's profession are lit in its purpose colour. Under the rows, the "Brings back"
 ## line: the record sections the team's professions fill (BringsBackText). Each row and the line
 ## have a hover card (pointer or focus). Drawn on paper; changes nothing.
@@ -31,6 +32,10 @@ const GREY: Color = Color(0.47, 0.45, 0.38, 0.75)
 const MAX_ROWS: int = 7
 
 var _rows: Array[TeamStars.Row] = []
+## The rows drawn: the known categories, then the Medic's.
+var _shown: Array[TeamStars.Row] = []
+## Categories with nothing known, drawn as one line after the known ones.
+var _unknown: int = 0
 var _names: Dictionary[StringName, String] = {}
 var _roles: Array[StringName] = []
 var _cells: Array[Control] = []
@@ -60,6 +65,13 @@ func _ready() -> void:
 ## [param world_id].
 func show_team(state: GameState, people: Array[StringName], world_id: StringName) -> void:
 	_rows = TeamStars.rows(state, people, world_id)
+	_shown = []
+	_unknown = 0
+	for row: TeamStars.Row in _rows:
+		if row.is_passive() or row.known.confidence != WorldReport.Confidence.NONE:
+			_shown.append(row)
+		else:
+			_unknown += 1
 	_names.clear()
 	_roles.clear()
 	for person_id: StringName in people:
@@ -69,18 +81,36 @@ func show_team(state: GameState, people: Array[StringName], world_id: StringName
 	for row: TeamStars.Row in _rows:
 		var person: PersonState = state.staff.find_person(row.roller_id)
 		_names[row.role] = "" if person == null else person.name
+	var lines: Array[TeamStars.Row] = _lines()
 	for index: int in _cells.size():
-		_cells[index].visible = index < _rows.size()
-		if index < _rows.size():
-			_set_help(_cells[index], help_text(_rows[index], _names[_rows[index].role]))
+		_cells[index].visible = index < lines.size()
+		if index >= lines.size():
+			continue
+		var row: TeamStars.Row = lines[index]
+		var help: String = (
+			tr(&"TEAM_STARS_HELP_UNKNOWN_COUNT").format({"count": _unknown})
+			if row == null
+			else help_text(row, _names[row.role])
+		)
+		_set_help(_cells[index], help)
 	_set_help(_line_cell, BringsBackText.help(_roles))
 	_resize()
 	queue_redraw()
 
 
-## The rows shown.
+## Every row of the team, drawn or not, in TeamStars order.
 func get_rows() -> Array[TeamStars.Row]:
 	return _rows
+
+
+## The rows drawn: the categories known on the destination, then the Medic's.
+func get_shown_rows() -> Array[TeamStars.Row]:
+	return _shown
+
+
+## How many categories fold into the "Unknown threats" line; 0 hides it.
+func unknown_count() -> int:
+	return _unknown
 
 
 ## The Brings back line shown.
@@ -91,7 +121,7 @@ func brings_back() -> String:
 ## The hover texts of the rows with a red lamp, in order.
 func weak_lines() -> Array[String]:
 	var lines: Array[String] = []
-	for row: TeamStars.Row in _rows:
+	for row: TeamStars.Row in _shown:
 		if row.is_weak():
 			var roller_name: String = _names.get(row.role, "")
 			lines.append(help_text(row, roller_name))
@@ -140,13 +170,21 @@ func level_text(row: TeamStars.Row) -> String:
 
 
 func _draw() -> void:
-	for index: int in _rows.size():
-		_draw_row(_rows[index], Vector2(0, index * ROW_HEIGHT))
+	var y: float = 0.0
+	for row: TeamStars.Row in _lines():
+		if row != null:
+			_draw_row(row, Vector2(0, y))
+		else:
+			var label: RefText = RefText.make(RefText.LABEL, 12, GREY, 1.0)
+			label.draw(self, Vector2(0, y), tr(&"TEAM_STARS_UNKNOWN").to_upper())
+			var count: RefText = RefText.make(RefText.LABEL_MEDIUM, 12, GREY, 0.5)
+			count.draw(self, Vector2(LEVEL_X, y), str(_unknown))
+		y += ROW_HEIGHT
 	var text: String = brings_back()
 	var line: RefText = MissionSheetPaint.fitted(
 		RefText.LABEL_MEDIUM, 13, Color8(70, 66, 52), 0.5, text, WIDTH
 	)
-	line.draw(self, Vector2(0, _rows.size() * ROW_HEIGHT + 3.0), text)
+	line.draw(self, Vector2(0, y + 3.0), text)
 
 
 func _draw_row(row: TeamStars.Row, origin: Vector2) -> void:
@@ -168,16 +206,11 @@ func _draw_row(row: TeamStars.Row, origin: Vector2) -> void:
 		_draw_star(centre, amount, fill)
 
 
-## One star at [param centre]: full, half (left half filled) or an empty outline.
+## One star at [param centre]: full, or an empty outline.
 func _draw_star(centre: Vector2, amount: float, ink: Color) -> void:
 	var points: PackedVector2Array = star_points(centre, STAR / 2)
 	if amount >= 1.0:
 		draw_colored_polygon(points, ink)
-	elif amount >= 0.5:
-		var left: PackedVector2Array = (
-			Geometry2D.clip_polygons(points, _right_half(centre, STAR))[0]
-		)
-		draw_colored_polygon(left, ink)
 	var closed: PackedVector2Array = points.duplicate()
 	closed.append(points[0])
 	draw_polyline(closed, Color(ink, 0.8), 1.0, true)
@@ -193,17 +226,6 @@ static func star_points(centre: Vector2, radius: float) -> PackedVector2Array:
 	return points
 
 
-static func _right_half(centre: Vector2, side: float) -> PackedVector2Array:
-	return PackedVector2Array(
-		[
-			Vector2(centre.x, centre.y - side),
-			Vector2(centre.x + side, centre.y - side),
-			Vector2(centre.x + side, centre.y + side),
-			Vector2(centre.x, centre.y + side),
-		]
-	)
-
-
 static func _level_key(level: int) -> StringName:
 	var keys: Array[StringName] = [
 		&"TEAM_STARS_LEVEL_NONE",
@@ -215,10 +237,25 @@ static func _level_key(level: int) -> StringName:
 
 
 func _resize() -> void:
-	var height: float = maxi(_rows.size(), 1) * ROW_HEIGHT + LINE_HEIGHT
-	_line_cell.position = Vector2(0, maxi(_rows.size(), 1) * ROW_HEIGHT)
+	var height: float = maxi(_lines().size(), 1) * ROW_HEIGHT + LINE_HEIGHT
+	_line_cell.position = Vector2(0, maxi(_lines().size(), 1) * ROW_HEIGHT)
 	custom_minimum_size = Vector2(WIDTH, height)
 	size = custom_minimum_size
+
+
+## The lines drawn above Brings back, in order: the known categories, null for the Unknown
+## threats line (with any unknown), then the Medic's row.
+func _lines() -> Array[TeamStars.Row]:
+	var lines: Array[TeamStars.Row] = []
+	for row: TeamStars.Row in _shown:
+		if not row.is_passive():
+			lines.append(row)
+	if _unknown > 0:
+		lines.append(null)
+	for row: TeamStars.Row in _shown:
+		if row.is_passive():
+			lines.append(row)
+	return lines
 
 
 func _set_help(cell: Control, text: String) -> void:

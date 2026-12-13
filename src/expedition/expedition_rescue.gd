@@ -85,16 +85,13 @@ static func is_open_to_team(state: GameState) -> bool:
 
 
 ## Loses the whole team of [param state] for [param reason]: the whole team leaves the roster,
-## Confidence -10, team_lost is posted and the plan clears.
+## team_lost is posted and the plan clears.
 static func lose_team(state: GameState, reason: StringName) -> void:
 	var plan: ExpeditionState = state.expedition
 	var world_id: StringName = plan.world_id
 	TripPages.close(state, plan, "lost")
 	for person_id: StringName in plan.member_ids():
 		ExpeditionUnlock.lose_person(state, person_id)
-	ConfidenceEvents.raise(
-		state, ConfidenceRules.TEAM_LOST, world_id, Vector2i(1, ConfidenceRules.TEAM_LOST_CHANGE)
-	)
 	plan.clear()
 	_end_team_call(state, world_id)
 	state.events.post(&"team_lost", [world_id, reason])
@@ -129,11 +126,6 @@ static func _arrive(state: GameState, rng: RandomNumberGenerator) -> void:
 	for person_id: StringName in deceased:
 		state.events.post(&"member_deceased", [state.staff.find_person(person_id).name, world_id])
 		ExpeditionUnlock.lose_person(state, person_id)
-	if not deceased.is_empty():
-		var change: int = ConfidenceRules.DECEASED_CHANGE * deceased.size()
-		ConfidenceEvents.raise(
-			state, ConfidenceRules.DECEASED, world_id, Vector2i(deceased.size(), change)
-		)
 	plan.clear()
 	_end_team_call(state, world_id)
 	state.events.post(&"team_rescued", [world_id, members.size() - deceased.size()])

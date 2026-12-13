@@ -132,9 +132,9 @@ func _found_section() -> VBoxContainer:
 		chips.add_child(_chip(id, DebriefText.finding(id)))
 	if _debrief.specimens > 0:
 		chips.add_child(_chip(&"specimen", DebriefText.specimens(_debrief.specimens)))
-	var fields: PackedStringArray = DebriefText.added_fields(_debrief.page)
+	var fields: PackedStringArray = DebriefText.added_by_role(_debrief.page)
 	if not fields.is_empty():
-		var text: String = "%s: %s" % [tr(&"DEBRIEF_ADDED"), ", ".join(fields)]
+		var text: String = "%s: %s" % [tr(&"DEBRIEF_ADDED"), " · ".join(fields)]
 		section.add_child(_wrapped(_label("Added", text, 18, UiPalette.TEXT)))
 	if chips.get_child_count() == 0 and fields.is_empty():
 		section.add_child(_label("Added", tr(&"DEBRIEF_NOTHING"), 18, UiPalette.TEXT_DIM))

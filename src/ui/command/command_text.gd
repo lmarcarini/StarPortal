@@ -2,7 +2,7 @@ class_name CommandText
 extends RefCounted
 ## Words and figures of the Command tab (docs/content/m27-daily-rhythm.md section 4) in the
 ## current locale: the header, money line names and amounts, the trend, cause rows with their
-## date, the commendation, the funding summary (M11-08) and each line's breakdown.
+## date, the funding summary (M11-08) and each line's breakdown.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
 
@@ -16,15 +16,12 @@ static func funds_line(state: GameState) -> String:
 	)
 
 
-## The name of [param line]: "Stipend" (or "Allocation (Conf. 61)" without parking),
-## "Power Plant ×2", "Other rooms ×3",
+## The name of [param line]: "Stipend", "Power Plant ×2", "Other rooms ×3",
 ## "Salaries (7 people)", "Net".
 static func line_name(state: GameState, line: CommandLine) -> String:
 	match line.kind:
 		CommandLine.Kind.ALLOCATION:
-			if FundingRules.is_parked(state):
-				return _tr(&"COMMAND_LINE_STIPEND")
-			return _tr(&"COMMAND_LINE_ALLOCATION").format({"value": state.committee.whole()})
+			return _tr(&"COMMAND_LINE_STIPEND")
 		CommandLine.Kind.ROOM_TYPE:
 			var def: RoomDef = state.room_defs.get(line.def_id)
 			var name: String = String(line.def_id) if def == null else _tr(def.name_key)
@@ -55,7 +52,7 @@ static func per_day(line: CommandLine) -> String:
 	return "%s%s.%d" % [sign, group(absi(tenths) / 10), absi(tenths) % 10]
 
 
-## "Stipend: $15k a day" while Confidence is parked (M11-08).
+## "Stipend: $15k a day".
 static func stipend_line(state: GameState) -> String:
 	return _tr(&"COMMAND_STIPEND").format(
 		{"amount": MoneyLabel.format_k(FundingRules.daily_k(state))}
@@ -110,23 +107,6 @@ static func short_date(tick: int) -> String:
 	return "%d %s" % [date["day"], _tr(StringName("COMMAND_MONTH_%d" % date["month"]))]
 
 
-## The commendation line: "At 70: $1,000k", or "Paid. Re-arms below 60.".
-static func commendation(state: GameState) -> String:
-	if state.committee.commendation_paid:
-		return _tr(&"COMMAND_COMMENDATION_PAID").format(
-			{"below": ConfidenceRules.COMMENDATION_REARM_BELOW / ConfidenceRules.TENTHS}
-		)
-	return (
-		_tr(&"COMMAND_COMMENDATION_AT")
-		. format(
-			{
-				"at": ConfidenceRules.COMMENDATION_AT / ConfidenceRules.TENTHS,
-				"amount": MoneyLabel.format_k(ConfidenceRules.COMMENDATION_K),
-			}
-		)
-	)
-
-
 ## The breakdown of [param line], one string per room or person ("Power Plant (Level 1)
 ## -$150k"), or how the allocation and the net are made.
 static func breakdown(state: GameState, line: CommandLine) -> PackedStringArray:
@@ -160,20 +140,8 @@ static func breakdown(state: GameState, line: CommandLine) -> PackedStringArray:
 
 
 static func _allocation_detail(state: GameState) -> String:
-	if FundingRules.is_parked(state):
-		return _tr(&"COMMAND_STIPEND_DETAIL").format(
-			{"amount": MoneyLabel.format_k(FundingRules.daily_k(state))}
-		)
-	var base: int = 0 if state.balance == null else state.balance.daily_allocation_k
-	return (
-		_tr(&"COMMAND_ALLOCATION_DETAIL")
-		. format(
-			{
-				"base": MoneyLabel.format_k(base),
-				"value": state.committee.whole(),
-				"amount": MoneyLabel.format_k(CommandLedger.allocation_k(state)),
-			}
-		)
+	return _tr(&"COMMAND_STIPEND_DETAIL").format(
+		{"amount": MoneyLabel.format_k(FundingRules.daily_k(state))}
 	)
 
 

@@ -13,7 +13,6 @@ func before_test() -> void:
 	_state = ClassicStart.new_game(3, defs.balance)
 	_simulation = GameSetup.build_new(_state, defs).value
 	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(_state)
 
 
 func after_test() -> void:
@@ -26,12 +25,10 @@ func _cheat(action: StringName, id: StringName = &"", value: int = 0) -> Command
 	return result
 
 
-func test_funds_and_confidence() -> void:
+func test_funds() -> void:
 	var before: int = _state.budget.funds_k
 	assert_bool(_cheat(&"funds", &"", 500).is_ok).is_true()
 	assert_int(_state.budget.funds_k).is_greater_equal(before + 400)
-	_cheat(&"confidence", &"", 80)
-	assert_int(_state.committee.confidence).is_equal(80)
 
 
 func test_charge_fills_the_capacitors() -> void:
@@ -81,8 +78,10 @@ func test_standing() -> void:
 	assert_int(FactionRules.attitude(_state, &"faction_kindred")).is_equal(
 		FactionRules.Attitude.ALLIED
 	)
-	_cheat(&"standing", FactionRules.COMMITTEE, 42)
-	assert_int(FactionRules.confidence(_state)).is_equal(42)
+	_cheat(&"standing", FactionRules.COMMITTEE, 1)
+	assert_int(FactionRules.attitude(_state, FactionRules.COMMITTEE)).is_equal(
+		FactionRules.Attitude.UNFRIENDLY
+	)
 
 
 func test_writes_a_cheat_log_line() -> void:

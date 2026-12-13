@@ -79,13 +79,9 @@ static func confirm(
 	return raised
 
 
-## A Survey's special action on [param world_id]: the world Surveyed, and Confidence +3 the
-## first time ("New world surveyed").
+## A Survey's special action on [param world_id]: the world Surveyed.
 static func survey(state: GameState, world_id: StringName) -> void:
-	if WorldProgress.raise_status(state, world_id, WorldsState.WorldStatus.SURVEYED):
-		ConfidenceEvents.raise(
-			state, ConfidenceRules.SURVEYED, world_id, Vector2i(1, ConfidenceRules.SURVEY_CHANGE)
-		)
+	WorldProgress.raise_status(state, world_id, WorldsState.WorldStatus.SURVEYED)
 
 
 ## Marks every object of [param world_id] recoverable and files the targets' marks documents.
