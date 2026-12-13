@@ -90,11 +90,11 @@ plans to make Archaeology the way to retrieve addresses that are "free" today, a
 review that after M10. The
 Medical row shows the medic's stars, with the tooltip "Softens serious injuries."
 
-**Stars per row** (0 to 5, in half stars):
+**Stars per row** (0 to 5, whole stars; the half star per backup was dropped in the noise
+audit, 2026-12-12):
 
 ```
 stars = check_skill(best member of the profession)   # rank 1-5; seriously injured counts 1
-      + 0.5 x (other members of that profession)      # depth bonus
       capped at 5
 ```
 
@@ -108,8 +108,8 @@ red "none" tag, because the check rolls at skill 0 then.
 - **Backups in the roll (owner decision 7):** the best person still rolls, and each other
   member of the same profession adds **+5%** to the chance (`FieldCheck.BACKUP_PERCENT`), up to
   the usual 95% cap. An injured backup still counts; one with a serious injury does not.
-  `FieldCheck.chance(skill, difficulty, backups)`. A half star on the panel is a +5% backup on
-  the roll, so the stars and the odds agree.
+  `FieldCheck.chance(skill, difficulty, backups)`. The backups show in the row's hover, not as
+  stars.
 
 Code: a pure `TeamStars` (`src/expedition/team_stars.gd`):
 `rows(state, pick) -> Array[TeamStarRow]` with `profession`, `stars` (float), `roller_id`,

@@ -1,19 +1,17 @@
 class_name RescueForecast
 extends RefCounted
-## Pure forecast of the charge a rescue needs (docs/content/m3-beyond-the-ring.md section 4,
-## Missed check-in and rescue): the lock energy of the team's world plus 15 minutes of open
-## drain, against the stored charge and the charge rate, and the rates Charge at maximum
-## sets: every standing bank raised to its highest rate the spare supply allows, lowering
-## nothing. The rescue alert (card #233) words these, for team() (M10-04). Reads a GameState
-## whose balance and galaxy are set; no side effects.
+## Pure forecast of the charge a rescue needs (docs/content/m3-beyond-the-ring.md section 4, Missed
+## check-in and rescue): the lock energy of the team's world plus 15 minutes of open drain, against
+## the stored charge and the charge rate, and the rates Charge at maximum sets: every standing bank
+## that is off switched on, in room order, while its rate fits the spare supply, switching nothing
+## off. The rescue alert (card #233) words these, for team() (M10-04). Reads a GameState whose
+## balance and galaxy are set; no side effects.
 ## Bible: docs/content/m3-beyond-the-ring.md section 1 (Lock energy) and section 4
 
 ## The rescue charge is ready in time at the current rate.
 const ON_TIME: StringName = &"on_time"
 ## Too slow at the current rate, but Charge at maximum makes it in time.
 const TOO_SLOW: StringName = &"too_slow"
-## Charge rates move in blocks of this many MW (docs/content/m3-beyond-the-ring.md section 1).
-const RATE_STEP_MW: int = 5
 ## Not in time even at maximum.
 const NOT_ENOUGH: StringName = &"not_enough"
 
@@ -63,17 +61,17 @@ static func status(state: GameState) -> StringName:
 	return NOT_ENOUGH
 
 
-## The charge in MW with max_rates() set.
+## The charge in MW (with the charge_rate_pct modifier) with max_rates() set.
 static func max_charge_mw(state: GameState) -> float:
 	var total: float = 0.0
 	var rates: Dictionary[StringName, int] = max_rates(state)
 	for room_id: StringName in rates:
 		total += rates[room_id]
-	return total
+	return ModifierRules.percent(state, &"charge_rate_pct", total)
 
 
-## Charge at maximum: the rate of every standing bank, each raised in room order by whole
-## RATE_STEP_MW blocks to its maximum or as far as the spare supply left allows; never lowered.
+## Charge at maximum: the rate of every standing bank, each bank that is off switched on in
+## room order when its rate fits the spare supply left; a bank that is on stays on.
 static func max_rates(state: GameState) -> Dictionary[StringName, int]:
 	var rates: Dictionary[StringName, int] = {}
 	var spare: int = floori(PowerRules.spare_mw(state))
@@ -81,18 +79,13 @@ static func max_rates(state: GameState) -> Dictionary[StringName, int]:
 		var def: RoomDef = state.room_defs.get(room.def_id)
 		if not PowerRules.is_bank(def) or not PowerRules.is_standing(room):
 			continue
-		var rate: int = state.power.charge_rates.get(room.id, 0)
-		var raise: int = raise_mw(PowerRules.max_charge_mw(state, def) - rate, spare)
-		spare -= raise
-		rates[room.id] = rate + raise
+		var full: int = PowerRules.bank_draw_mw(def)
+		var on: bool = PowerRules.is_bank_on(state, room)
+		if not on and full <= spare:
+			on = true
+			spare -= full
+		rates[room.id] = full if on else 0
 	return rates
-
-
-## The raise of a bank with [param headroom_mw] left below its maximum given [param spare_mw]
-## of spare supply: the largest whole RATE_STEP_MW block within both (27 MW spare gives 25).
-static func raise_mw(headroom_mw: int, spare_mw: int) -> int:
-	var room_left: int = clampi(headroom_mw, 0, maxi(spare_mw, 0))
-	return room_left - room_left % RATE_STEP_MW
 
 
 static func _in_time(ticks: int, left: int) -> bool:

@@ -1,9 +1,11 @@
 class_name LoadoutPanel
 extends Control
 ## The loadout slip beside the mission sheet (M13-02, docs/content/act1-locations.md section 3):
-## the conditions the record shows for the destination, each with its band and, when the chosen
-## kits do not cover it, a red "Needs <kit>" (or "Only the Drone can go" for a Beyond one), then
-## a toggle for each developed kit, up to LoadoutRules.max_kits(). The bands shown are only those
+## the conditions the record shows for the destination, each with its band with the kits, and
+## under it "Packed: <kit>" for a covered one or a red "Needs <kit>" (or "Only the Drone can go"
+## for a Beyond one). The team packs itself (LoadoutRules.pack(), noise audit 2026-12-12): kit
+## toggles show only when the needed kits outnumber the slots, one per needed kit, so the player
+## chooses what to leave. With no known condition the slip hides. The bands shown are only those
 ## the record knows; the rules apply whatever is shown. When GO has warned of an Extreme
 ## condition, a red line says that pressing it again sends the team anyway. Draws on paper and
 ## asks the sheet for kit changes through [signal kit_toggled]; changes nothing itself.
@@ -36,6 +38,7 @@ const BAND_KEYS: Array[StringName] = [
 ]
 
 var _lines: Array[LoadoutRules.Line] = []
+var _packed: Array[StringName] = []
 var _kits: VBoxContainer = VBoxContainer.new()
 var _count: int = 0
 var _limit: int = LoadoutRules.BASE_KITS
@@ -60,15 +63,16 @@ func _ready() -> void:
 
 
 ## Shows the loadout of [param draft] against its destination in [param state]; hides itself
-## when no kit is developed and no condition is known. [param warned] shows the GO warning.
+## when no condition is known. [param warned] shows the GO warning.
 func show_loadout(state: GameState, draft: ExpeditionPlanDraft, warned: bool) -> void:
 	_lines = LoadoutRules.lines(state, draft.world_id, draft.loadout, true)
 	_limit = LoadoutRules.max_kits(state)
 	_count = draft.loadout.size()
+	_packed = draft.loadout.duplicate()
 	_warned = warned
 	_warn_kit = _first_missing_extreme_kit()
 	_build_kits(state, draft)
-	visible = not _lines.is_empty() or not state.research.kits.is_empty()
+	visible = not _lines.is_empty()
 	_resize()
 	queue_redraw()
 
@@ -78,7 +82,7 @@ func get_lines() -> Array[LoadoutRules.Line]:
 	return _lines
 
 
-## The kit keys shown (one per developed kit).
+## The kit keys shown: one per needed kit, only when they outnumber the slots.
 func get_kit_keys() -> Array[Button]:
 	var keys: Array[Button] = []
 	for child: Node in _kits.get_children():
@@ -103,6 +107,17 @@ func needs_text(line: LoadoutRules.Line) -> String:
 	return tr(&"LOADOUT_NEEDS").format({"kit": tr(LoadoutRules.name_key(line.kit_id))})
 
 
+## "Packed: <kit>" for a [param line] the packed kits cover; "" otherwise.
+func packed_text(line: LoadoutRules.Line) -> String:
+	if line.effective == line.band:
+		return ""
+	var covering: Array = ConditionRules.KITS[line.condition]
+	for kit_id: StringName in _packed:
+		if kit_id in covering:
+			return tr(&"LOADOUT_PACKED").format({"kit": tr(LoadoutRules.name_key(kit_id))})
+	return ""
+
+
 func _first_missing_extreme_kit() -> String:
 	for line: LoadoutRules.Line in _lines:
 		if line.effective >= KitDef.Band.EXTREME and line.band != KitDef.Band.BEYOND:
@@ -114,7 +129,10 @@ func _build_kits(state: GameState, draft: ExpeditionPlanDraft) -> void:
 	for child: Node in _kits.get_children():
 		_kits.remove_child(child)
 		child.queue_free()
-	for kit_id: StringName in state.research.kits:
+	var needed: Array[StringName] = LoadoutRules.needed(state, draft.world_id)
+	if needed.size() <= _limit:
+		return
+	for kit_id: StringName in needed:
 		var key := Button.new()
 		key.name = "Kit_" + String(kit_id)
 		key.toggle_mode = true
@@ -164,3 +182,8 @@ func _draw_line(line: LoadoutRules.Line, y: float) -> void:
 	if not needs.is_empty():
 		var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 14, RED)
 		small.draw(self, Vector2(12, y + 17), needs)
+		return
+	var packed: String = packed_text(line)
+	if not packed.is_empty():
+		var note: RefText = RefText.make(RefText.LABEL_MEDIUM, 14, INK)
+		note.draw(self, Vector2(12, y + 17), packed)

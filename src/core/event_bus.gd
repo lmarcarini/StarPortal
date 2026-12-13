@@ -189,8 +189,6 @@ signal staff_changed(reason: StringName, room_def_id: StringName, count: int)
 signal request_offered(uid: int)
 ## A debug story command ran (action, id; logged "(debug)").
 signal debug_story(action: StringName, id: StringName)
-## The active slow reasons changed (keys "reason" or "reason/source"; empty when none).
-signal slow_changed(reasons: Array[StringName])
 ## A cheat ran (action, id, value; logged "(cheat)").
 signal debug_cheat(action: StringName, id: StringName, value: int)
 ## A request changed state (RequestRecord.RequestState as int).

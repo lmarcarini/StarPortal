@@ -239,7 +239,7 @@ A modifier is a key and an amount. Sources: housed, powered artefacts and finish
 | `allocation_k` | $k per day | daily economy |
 | `upkeep_pct` | % | daily upkeep |
 | `plant_output_mw` | MW per plant | power |
-| `charge_rate_pct` | % | capacitor charging cap |
+| `charge_rate_pct` | % | capacitor charging speed (the bank's draw stays fixed) |
 | `dial_cost_pct` | % | dial and hold energy |
 | `wormhole_minutes` | minutes | maximum open time |
 | `field_check_bonus` | points | expedition field checks |

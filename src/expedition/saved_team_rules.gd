@@ -77,12 +77,13 @@ static func free_count(state: GameState, saved: SavedTeam) -> int:
 	return count
 
 
-## True when [param pick] has the people and the kits of [param saved]: the same leader, the same
-## members in any order, the same kits in any order.
+## True when [param pick] has the people of [param saved]: the same leader and the same members
+## in any order. Kits are left out: a team packs them for each destination (noise audit,
+## 2026-12-12).
 static func equals(saved: SavedTeam, pick: TeamPick) -> bool:
 	if saved.leader_id != pick.leader_id:
 		return false
-	return _same_set(saved.member_ids, pick.member_ids) and _same_set(saved.loadout, pick.loadout)
+	return _same_set(saved.member_ids, pick.member_ids)
 
 
 ## True when [param pick]'s leader leads a saved team that it does not equal (UPDATE TEAM).

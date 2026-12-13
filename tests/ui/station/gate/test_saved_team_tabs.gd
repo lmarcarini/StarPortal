@@ -47,7 +47,8 @@ func _key() -> SavedTeamKey:
 	return _sheet.find_child("SaveTeam", true, false) as SavedTeamKey
 
 
-## Picks the Fixture team (leader first) and the first kit, and presses SAVE TEAM.
+## Picks the Fixture team (leader first), taps a kit (no condition is known, so the team packs
+## none), and presses SAVE TEAM.
 func _pick_and_save(leader_role: StringName = StartingStaff.SCIENTIST) -> TeamPick:
 	var pick: TeamPick = Fixture.team(_simulation.state, leader_role)
 	for person_id: StringName in pick.ids():
@@ -80,7 +81,7 @@ func test_save_then_load_gives_the_same_team_and_keeps_target_and_stay() -> void
 	_tabs().get_tabs()[0].pressed.emit()
 	var draft: ExpeditionPlanDraft = _sheet.get_draft()
 	assert_array(draft.people).is_equal(pick.ids())
-	assert_array(draft.loadout).is_equal([ConditionRules.ARCTIC_HABITAT])
+	assert_array(draft.loadout).is_empty()
 	assert_str(String(draft.target_id)).is_equal("some_target")
 	assert_bool(draft.long_stay).is_true()
 	assert_bool(_tabs().get_tabs()[0].matches).is_true()

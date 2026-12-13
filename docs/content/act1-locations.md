@@ -111,8 +111,15 @@ rule). Developing it once makes it available to every team.
 | Radiation suits | High radiation | 3 | Dosimetry | A record shows high radiation |
 | Sealed suits | Toxic or missing air; severe biohazard | 3 | Rebreathers | A record shows it (mostly after Act 1) |
 
-- **Carrying:** a team takes up to **2 kits** (3 with a Ready Room upgrade). This limit is
-  what makes the loadout a choice; kits are never used up or lost.
+- **Carrying:** a team takes up to **2 kits** (3 with a Ready Room upgrade); kits are never
+  used up or lost.
+- **The team packs itself** (noise audit, 2026-12-12): once the record shows a condition, the
+  right kit is obvious, so picking it was a chore, not a choice. The team takes the developed
+  kits the known conditions call for, Extreme ones first; a Harsh condition takes its Extreme
+  kit when only that is developed. The slip shows "Packed: Arctic habitat" under a covered
+  condition and offers kit keys only when the needed kits outnumber the slots, so the player
+  chooses what to leave behind. Kits are not packed for conditions the record does not show.
+  Saved teams no longer carry kits: the kits follow the destination.
 - **On the mission sheet:** the threat panel shows each known condition with its band. A
   missing kit for an Extreme condition shows a red "Needs Arctic habitat" and the GO key
   warns, but does not refuse, since the player may be wrong about the world.

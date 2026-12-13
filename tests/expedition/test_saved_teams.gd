@@ -129,6 +129,7 @@ func test_load_cuts_to_the_team_size_and_the_kit_limit() -> void:
 	assert_int(loaded.loadout.size()).is_equal(2)
 
 
+## Kits are left out: a team packs them for each destination (noise audit).
 func test_equals_ignores_order_of_members_and_kits() -> void:
 	var pick: TeamPick = _pick()
 	var saved: SavedTeam = SavedTeam.of_pick(pick)
@@ -136,6 +137,8 @@ func test_equals_ignores_order_of_members_and_kits() -> void:
 	same.member_ids.reverse()
 	assert_bool(SavedTeamRules.equals(saved, same)).is_true()
 	same.loadout = []
+	assert_bool(SavedTeamRules.equals(saved, same)).is_true()
+	same.member_ids = []
 	assert_bool(SavedTeamRules.equals(saved, same)).is_false()
 
 

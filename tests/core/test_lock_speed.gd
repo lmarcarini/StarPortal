@@ -1,6 +1,5 @@
-## Event time at the gate (M4.7-04): the dial slows the clock from the first seal to the lock
-## or failure (dialling), a lock never changes the speed, operating the gate slows it
-## (gate_ops) and Stand by or the wormhole closing gives cruise speed back.
+## Event time at the gate since slow reasons were retired (2026-12-12): the dial, a lock and
+## operating the gate never change the speed; Stand by and the wormhole closing stop operating.
 ## Bible: docs/content/event-time.md section 3
 extends GdUnitTestSuite
 
@@ -19,7 +18,7 @@ func before_test() -> void:
 
 
 func _effective() -> int:
-	return TimeControl.effective_speed_index(_state.clock)
+	return _state.clock.speed_index
 
 
 func _address(id: StringName) -> GateAddress:
@@ -42,13 +41,13 @@ func test_normal_speed_index_is_one_times() -> void:
 	assert_float(SimClock.SPEEDS[ClockState.NORMAL_SPEED_INDEX]).is_equal(1.0)
 
 
-func test_the_dial_is_slow_until_it_resolves() -> void:
+func test_the_dial_keeps_the_speed() -> void:
 	for id: StringName in [DialFixture.OPEN_ID, DialFixture.BURIED_ID, &""]:
 		before_test()
 		assert_bool(_submit(DialCommand.create(_address(id)))).is_true()
 		_advance(1)
 		assert_int(_state.gate.mode).is_equal(GateState.RingMode.DIALING)
-		assert_int(_effective()).is_equal(ClockState.NORMAL_SPEED_INDEX)
+		assert_int(_effective()).is_equal(FASTEST)
 		_advance(_state.balance.dial_duration_ticks)
 		assert_int(_effective()).is_equal(FASTEST)
 		assert_int(_state.clock.speed_index).is_equal(FASTEST)
@@ -63,7 +62,7 @@ func test_operate_and_stand_by() -> void:
 	assert_bool(_submit(OperateGateCommand.new())).is_true()
 	_advance(1)
 	assert_bool(_state.gate.operating).is_true()
-	assert_int(_effective()).is_equal(ClockState.NORMAL_SPEED_INDEX)
+	assert_int(_effective()).is_equal(FASTEST)
 	assert_bool(_submit(StandByCommand.new())).is_true()
 	_advance(1)
 	assert_int(_effective()).is_equal(FASTEST)

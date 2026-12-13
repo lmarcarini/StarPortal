@@ -145,12 +145,12 @@ RECORD_CLASS_RED,Red,Vermelho
 RECORD_CLASS_NONE,Unclassified,Não classificado
 RECORD_HISTORY_EMPTY,Nothing yet.,Nada ainda.
 RECORD_SECTION_OVERVIEW,Overview,Visão geral
-RECORD_SECTION_ENVIRONMENT,Environment,Ambiente
 RECORD_SECTION_THREATS,Threat assessment,Avaliação de ameaças
-RECORD_SECTION_DISCOVERIES,Discoveries,Descobertas
 RECORD_SECTION_CIVILISATION,Civilisation,Civilização
-RECORD_SECTION_RESOURCES,Resources and strategic value,Recursos e valor estratégico
 RECORD_SECTION_HISTORY,Expedition history,Histórico de expedições
+RECORD_SECTION_ROLE,{role} findings,Achados: {role}
+RECORD_SECTION_SUMMARY,{known} of {total} known,{known} de {total} conhecidos
+RECORD_THREATS_UNKNOWN,Unknown threats,Ameaças desconhecidas
 RECORD_FACT_ADDRESS,Address,Endereço
 RECORD_FACT_DISCOVERED,Discovered,Descoberto em
 RECORD_FACT_CLASSIFICATION,Classification,Classificação

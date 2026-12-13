@@ -54,9 +54,13 @@ func test_allocation_fits_on_the_tick_a_room_finishes() -> void:
 	assert_float(PowerRules.allocated_mw(_state)).is_less_equal(PowerRules.supply_mw(_state))
 
 
-## A bank that is built but has no rate yet can be given one straight away.
-func test_finished_bank_rate_is_settable_at_once() -> void:
+## A bank that is built but has no rate yet can be switched straight away.
+func test_finished_bank_is_switchable_at_once() -> void:
 	var bank: RoomState = PowerFixture.add_bank(_state)
 	_state.power.charge_rates.erase(bank.id)
-	assert_bool(_run(SetChargeRateCommand.create(bank.id, 10)).is_ok).is_true()
-	assert_int(_state.power.charge_rates[bank.id]).is_equal(10)
+	PowerFixture.set_charge(_state, 0)
+	if PowerRules.spare_mw(_state) >= 25.0:
+		assert_bool(_run(SwitchRoomCommand.create(bank.id, true)).is_ok).is_true()
+		assert_bool(PowerRules.is_bank_on(_state, bank)).is_true()
+	assert_bool(_run(SwitchRoomCommand.create(bank.id, false)).is_ok).is_true()
+	assert_int(_state.power.charge_rates[bank.id]).is_equal(0)

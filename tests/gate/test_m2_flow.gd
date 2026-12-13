@@ -1,14 +1,12 @@
 ## M2 end to end on the M2.5 lean start, headless, over the real data/ content: a new game opens on
-## the Gate Room, whose "BUILD BANK" button switches to the Base tab with the bank's
-## ghost on the nearest valid spot to the Gate Room, and one click builds it. The bank completes
-## after 1 hour and takes 30 MW, all the spare; SILL then charges and locks, and the Drone brings
-## its documents. The player paints a corridor and builds a Research Lab against it on Level 1 (it
-## completes on, taking its 5 MW from charging: "Research Lab on: charging lowered to 25 MW",
-## m25-lean-start.md section 3), is granted Excavation survey through
+## the Gate Room, whose "BUILD BANK" button switches to the Base tab with the bank's ghost on the
+## nearest valid spot to the Gate Room, and one click builds it. The bank completes after 1 hour and
+## switches on at its fixed 25 MW; SILL then charges and locks, and the Drone brings its documents.
+## The player paints a corridor and builds a Research Lab against it on Level 1 (it completes on,
+## beside the charging bank on the 35 MW plant), is granted Excavation survey through
 ## UnlockFixture.apply_project() (no research system yet), digs Level 2, and the next daily
-## settlement pays the allocation less the day's share of the upkeep. Last, with the total
-## charge rate lowered below the open wormhole's 20 MWh/h drain, a lock closes when the
-## capacitors run empty.
+## settlement pays the allocation less the day's share of the upkeep. Last, with the bank switched
+## off under the open wormhole's 20 MWh/h drain, a lock closes when the capacitors run empty.
 ## Bible: roadmap.md (M2 check), technical-architecture.md#testing-and-tooling,
 ## docs/content/m2-base.md sections 2 to 5, docs/content/m25-lean-start.md sections 1 to 6,
 ## docs/content/m27-daily-rhythm.md section 1
@@ -28,8 +26,6 @@ const CORRIDOR_RUN: Array[Vector2i] = [
 ## Where the Research Lab (4 × 3) stands: east of the corridor run, touching it.
 const LAB_DEF: StringName = &"room_research_lab"
 const LAB_ORIGIN: Vector2i = Vector2i(25, 5)
-## A charge rate below the open wormhole's 20 MWh/h drain.
-const LOW_CHARGE_MW: int = 10
 
 var _defs: GameDefs
 var _root: Control = null
@@ -115,18 +111,17 @@ func _assert_bank_completes(player: M15Player) -> void:
 		player.step()
 	assert_bool(player.state().power.charge_rates.is_empty()).is_true()
 	player.step()
-	assert_array(player.state().power.charge_rates.values()).is_equal([30])
-	assert_float(PowerRules.spare_mw(player.state())).is_equal(0.0)
+	assert_array(player.state().power.charge_rates.values()).is_equal([25])
+	assert_float(PowerRules.spare_mw(player.state())).is_equal(5.0)
 
 
-## SILL charges (about 5 hours at 30 MW with the first world's 40% charge, less what the lab
-## took), locks, and the Drone
+## SILL charges (about 6 hours at 25 MW with the first world's 40% charge), locks, and the Drone
 ## brings its documents.
 func _lock_sill_and_fly_drone(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	var started: int = player.state().clock.tick
 	assert_bool(player.wait_for_charge(sill)).is_true()
-	assert_int(player.state().clock.tick - started).is_between(284, 304)
+	assert_int(player.state().clock.tick - started).is_between(342, 362)
 	var entry: DialLogEntry = player.dial(sill)
 	assert_object(entry).is_not_null()
 	assert_int(entry.outcome).is_equal(DialOutcome.Kind.LOCK)
@@ -159,9 +154,6 @@ func _build_lab_with_corridor(player: M15Player) -> void:
 		assert_bool(_corridor_built_at(player.state(), cell)).is_true()
 	assert_bool(lab.powered_on).is_true()
 	assert_float(PowerRules.charge_mw(player.state())).is_equal(25.0)
-	var line: String = "Research Lab on: charging lowered to 25 MW."
-	var entry: LogEntry = player.state().operations_log.entries[-2]
-	assert_str(ArchiveLogRow.line_for(entry, player.state())).is_equal(line)
 	var staffed: LogEntry = player.state().operations_log.entries[-1]
 	assert_str(ArchiveLogRow.line_for(staffed, player.state())).is_equal(
 		"Research Lab staffed: 2 scientists."
@@ -209,9 +201,9 @@ func _assert_daily_settlement(player: M15Player) -> void:
 	assert_int(state.committee.cost_carry).is_equal(owed % 30)
 
 
-## With the lab switched off and charging back at 25 MW, the charge out-runs the open
-## wormhole's 20 MWh/h drain, so a lock stays open. With the charge rate lowered below the
-## drain (the lab switched on with the MW freed), the next lock, dialed as soon as LINTEL's
+## With the lab switched off and the bank on at 25 MW, the charge out-runs the open
+## wormhole's 20 MWh/h drain, so a lock stays open. With the bank switched off (the lab
+## switched on with the MW freed), the next lock, dialed as soon as LINTEL's
 ## charge is ready (full price: SILL's first-world discount would leave charge to spare),
 ## closes for power when the capacitors run empty, before its time runs out.
 func _assert_empty_capacitors_close(player: M15Player) -> void:
@@ -220,7 +212,7 @@ func _assert_empty_capacitors_close(player: M15Player) -> void:
 	var lab: RoomState = PowerFixture.first_room(state, LAB_DEF)
 	var bank: StringName = state.power.charge_rates.keys()[0]
 	assert_bool(player.simulation.submit(SwitchRoomCommand.create(lab.id, false)).is_ok).is_true()
-	assert_bool(player.simulation.submit(SetChargeRateCommand.create(bank, 25)).is_ok).is_true()
+	assert_bool(player.simulation.submit(SwitchRoomCommand.create(bank, true)).is_ok).is_true()
 	assert_bool(player.wait_for_charge(sill)).is_true()
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	var stored: float = state.power.stored_mwh
@@ -229,11 +221,11 @@ func _assert_empty_capacitors_close(player: M15Player) -> void:
 	assert_int(state.gate.mode).is_equal(GateState.RingMode.LOCKED)
 	assert_float(state.power.stored_mwh).is_greater(stored)
 	assert_bool(player.close_wormhole()).is_true()
-	var lower := SetChargeRateCommand.create(bank, LOW_CHARGE_MW)
-	assert_bool(player.simulation.submit(lower).is_ok).is_true()
+	assert_bool(player.wait_for_charge(sill)).is_true()
+	var off := SwitchRoomCommand.create(bank, false)
+	assert_bool(player.simulation.submit(off).is_ok).is_true()
 	assert_bool(player.simulation.submit(SwitchRoomCommand.create(lab.id, true)).is_ok).is_true()
 	assert_bool(lab.powered_on).is_true()
-	assert_bool(player.wait_for_charge(sill)).is_true()
 	_closed_reasons.clear()
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	var opened: int = state.gate.lock_started_tick

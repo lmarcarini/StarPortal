@@ -381,11 +381,46 @@ Each entry has four fields:
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal console)
 
 
+## 2026-12-12 — Capacitor banks switch on or off
+
+- **Decision:** A Capacitor Bank is switched on or off like every other room; on, it charges at a fixed 25 MW (was a 0 to 30 MW slider). The charge-rate slider, the half-click and D-pad steps and the set_charge_rate command are gone. A completed bank switches on when its rate fits the spare supply. Supply drops switch whole banks off, newest first. Charge at maximum (the rescue alert) switches on every bank that fits. 25 MW keeps the minimal portal (Gate Room, one bank, one lab) on one diesel plant. A room that finishes building switches on only when it fits, else it finishes off (it no longer takes power from charging, which would now stop a bank whole). Charge-rate research and artefacts (charge_rate_pct) speed charging without raising the bank's 25 MW draw; raising the draw would have left a researched bank too big to switch on with one plant.
+- **Reason:** Owner, 2026-12-12 (noise audit): the slider's only sensible settings were full and off.
+- **Bible section:** [content/m2-base.md](content/m2-base.md) section 3
+
+
+## 2026-12-12 — Slow reasons and the slow lamp are retired
+
+- **Decision:** The clock has two ways to change: the player's speed keys and holds (full-screen moments stop it). Slow reasons (dialling, gate operations, waiting for an answer, incursion), the SLOW lamp beside the clock, the Faster override and the slow speed balance value are gone, with the saved `slows` and `overridden` lists. Locks, calls, field decisions, rescues and incursions keep their own prompts and alerts and run at the player's speed. The gate's `operating` flag stays and is cleared when the wormhole is no longer an outgoing lock.
+- **Reason:** Owner, 2026-12-12 (noise audit item 6): the portal view and the lock sequence already hold time, so slows overlapped with holds and added a third time mechanism with its own lamp and override.
+- **Bible section:** [content/event-time.md](content/event-time.md) sections 2 and 4
+
+
 ## 2026-12-12 — Committee Confidence is removed
 
 - **Decision:** Committee Confidence is deleted, not parked: the meter, its causes and drift, the commendation, the analysts' 15-day reports, the Confidence 0 warning, the Shutdown failure, the top bar's Confidence cell, the Command tab's Confidence figure and causes, and the Committee's reaction to incursions. Money is the government's only pressure: the fixed stipend plus report income, with the week-in-the-red and bankruptcy warnings. The Committee becomes a faction like any other, with a saved alignment step starting at Neutral: story effects, requests and the Committee liaison research (O07, now at Friendly) move or read that step; the check-in and HEARTH survey moves became one step each. A missed call no longer costs standing. Older saves load; their Confidence keys are ignored.
 - **Reason:** Owner, 2026-12-12 (noise audit item 1): Confidence was already parked and invisible, but every card still had to think about both paths.
 - **Bible section:** [bible/game-design.md](bible/game-design.md) (Resources, Failure states); [content/m27-daily-rhythm.md](content/m27-daily-rhythm.md); [content/m4-core-systems.md](content/m4-core-systems.md) section 2
+
+
+## 2026-12-12 — Expedition texts summarise by profession
+
+- **Decision:** The mission sheet's "Brings back" hover gives one summary line per profession on the team (Soldier: threats, landmarks and the Ring site; Engineer: terrain, hazards and technology; Scientist: climate, life, minerals and the sky; Medic: water, biohazards and medicines; Analyst: ruins, inscriptions and objects) instead of every field. The team report and the location record's trip pages say what each profession added as a count ("Scientist +7 · Medic +2") instead of naming every field. The record itself is unchanged for now.
+- **Reason:** Owner, 2026-12-12 (noise audit item 3): the player decides who goes, not which field gets filled, so listing every field restated the profession table each time.
+- **Bible section:** [content/location-record.md](content/location-record.md) section 3 (mission sheet)
+
+
+## 2026-12-12 — The location record groups by profession; only known threats show
+
+- **Decision:** The location record's Environment, Discoveries and Resources sections become one section per profession (Soldier, Engineer, Scientist, Medic and Analyst findings), each folded to "N of M known" until opened. The star system and Ring site move there from the Overview. A field's state of knowledge is a small dial; the words and the source ("Estimated · Drone 2 Jan") move to its hover, so the source column goes. The Threat assessment and the mission sheet's stars list only the categories the base knows something of, then "Unknown threats: N". The stars are whole: a backup still adds +5% to the roll, said in the hover, but no longer draws a half star, so a backup no longer turns a red lamp off. The Overview's Classification (the overall Green, Amber or Red) stays: it is the one line that sums up the threats at a glance. The "Brings back" line reads "Threats · Soldier · Medic".
+- **Reason:** Owner, 2026-12-12 (noise audit item 3): the record restated every field with its source in a column, and the stars panel drew rows of dashes for threats nobody knew. Grouping by profession matches how the player fills the record: by choosing who goes.
+- **Bible section:** [content/location-record.md](content/location-record.md) section 5 (the record)
+
+
+## 2026-12-12 — Teams pack their own kits
+
+- **Decision:** The mission sheet packs the kits itself: the developed kits for the conditions the record shows on the destination, Extreme ones first, up to the team's slots. A covered condition reads "Packed: <kit>"; a missing one still reads "Needs <kit>". Kit keys appear only when the needed kits outnumber the slots, and the player's pick then stays. No kits are packed for unknown conditions. Saved teams match and load on their people only; their stored kits are ignored. The nine develop projects stay as they are for now.
+- **Reason:** Owner, 2026-12-12 (noise audit item 5): once the photo shows the conditions the right kits are obvious, so picking them was a chore, not a choice. The only real choice left is what to leave behind when the slots run out.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 3 (the loadout)
 
 
 ## 2026-12-12 — Factions show from first contact

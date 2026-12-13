@@ -101,7 +101,6 @@ func test_start_holds_the_clock_and_opens() -> void:
 	assert_bool(ConversationRules.start(_state, CONV, &"wormhole", &"world_lintel")).is_true()
 	assert_int(_state.clock.mode).is_equal(ClockState.Mode.HELD)
 	assert_array(_state.clock.holds).contains([ConversationRules.HOLD])
-	assert_bool(_state.clock.slows.is_empty()).is_true()
 	assert_int(_phase()).is_equal(ActiveConversation.Phase.OPENING)
 	assert_int(_state.budget.funds_k).is_equal(0)
 	assert_bool(ConversationRules.start(_state, CONV, &"wormhole", &"")).is_false()

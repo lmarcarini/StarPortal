@@ -1,24 +1,23 @@
 class_name TeamStars
 extends RefCounted
 ## The team's stars per threat category (M12-03, docs/content/location-record.md section 3; the
-## stars themselves from M10-05, m10-many-teams.md section 4): one row per check category the
-## player sees (Inhabitants once people have been found anywhere), each rolled by the category's
-## lead profession (FieldEventDef.lead_role: the Engineer leads two), then the Medic's passive row
-## (a medic softens serious injuries). A row's stars are the check skill of its best member
-## (InjuryRules.check_skill: a seriously injured person counts as 1) plus half a star per backup
-## (FieldCheck.backups), at most 5; 0 with nobody of the profession. Half a star is the +5% a
-## backup adds to the roll. Each category row carries what the base knows of that threat on the
-## destination (KnownThreats) and lights a red lamp when there is a known threat (the top of an
-## estimate, above None) and the stars are below its level plus LAMP_MARGIN: a rank equal to the
-## level rolls only about 35-50%, so the lamp asks for one star more (owner, 2026-12-03). Pure.
+## stars themselves from M10-05, m10-many-teams.md section 4): one row per check category the player
+## sees (Inhabitants once people have been found anywhere), each rolled by the category's lead
+## profession (FieldEventDef.lead_role: the Engineer leads two), then the Medic's passive row (a
+## medic softens serious injuries). A row's stars are the check skill of its best member
+## (InjuryRules.check_skill: a seriously injured person counts as 1), whole stars only, at most 5; 0
+## with nobody of the profession. Backups (FieldCheck.backups) still add +5% each to the roll, but
+## only the hover says so: no half stars (noise audit, 2026-12-12). Each category row carries what
+## the base knows of that threat on the destination (KnownThreats) and lights a red lamp when there
+## is a known threat (the top of an estimate, above None) and the stars are below its level plus
+## LAMP_MARGIN: a rank equal to the level rolls only about 35-50%, so the lamp asks for one star
+## more (owner, 2026-12-03). Pure.
 ## Bible: docs/content/location-record.md section 3; m10-many-teams.md section 4
 
 ## Text key of the Medic's passive row.
 const MEDICAL_KEY: String = "TEAM_STARS_MEDICAL"
 ## Most stars a row shows.
 const MAX_STARS: float = 5.0
-## Stars each backup adds.
-const BACKUP_STARS: float = 0.5
 ## Stars a row needs above the known threat level to keep its lamp off.
 const LAMP_MARGIN: float = 1.0
 ## Category of the Medic's passive row (no threat category).
@@ -34,7 +33,7 @@ class Row:
 	var role: StringName = &""
 	## Text key of the row's name.
 	var check_key: String = ""
-	## Stars, 0 to MAX_STARS in halves.
+	## Stars, 0 to MAX_STARS, whole.
 	var stars: float = 0.0
 	## The member who would roll the check; &"" with nobody of the profession.
 	var roller_id: StringName = &""
@@ -102,10 +101,10 @@ static func row_for(members: Array[PersonState], role: StringName) -> Row:
 	row.roller_id = roller.id
 	row.skill = FieldCheck.skill_of(roller)
 	row.backups = FieldCheck.backups(members, role, roller)
-	row.stars = stars_of(row.skill, row.backups)
+	row.stars = stars_of(row.skill)
 	return row
 
 
-## Stars for a roller of [param skill] with [param backups].
-static func stars_of(skill: int, backups: int) -> float:
-	return minf(MAX_STARS, skill + BACKUP_STARS * maxi(0, backups))
+## Stars for a roller of [param skill]: whole, at most MAX_STARS.
+static func stars_of(skill: int) -> float:
+	return clampf(skill, 0.0, MAX_STARS)

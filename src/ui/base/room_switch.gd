@@ -1,10 +1,10 @@
 class_name RoomSwitch
 extends VBoxContainer
-## The selected room's on/off switch in the Base tab's panel (docs/content/m2-base.md
-## section 6). A room with a switch shows "ON — switch off" or "OFF — switch on"; an always-on
-## room and the base's last running plant show a locked switch with the reason. Rooms with no
-## switch (banks, lifts, stairs, corridors) hide it. Pressing it asks for the change through
-## [signal toggle_requested]; a refusal is shown under it in plain words.
+## The selected room's on/off switch in the Base tab's panel (docs/content/m2-base.md section 6). A
+## room with a switch shows "ON — switch off" or "OFF — switch on"; an always-on room and the base's
+## last running plant show a locked switch with the reason. Rooms with no switch (lifts, stairs,
+## corridors) hide it. A Capacitor Bank switches like any room. Pressing it asks for the change
+## through [signal toggle_requested]; a refusal is shown under it in plain words.
 ## Bible: docs/content/m2-base.md sections 3 and 6
 
 ## Emitted when the player presses the switch of room [param room_id].
@@ -30,10 +30,12 @@ func _ready() -> void:
 ## room with none.
 func show_room(state: GameState, room: RoomState, def: RoomDef) -> void:
 	var locked: String = PowerText.lock_reason(state, room, def)
-	visible = PowerRules.is_standing(room) and (PowerRules.has_switch(def) or def.always_on)
+	visible = PowerRules.is_standing(room) and (PowerRules.is_switchable(def) or def.always_on)
 	if not visible:
 		return
 	var on: bool = PowerRules.is_running(room, def)
+	if PowerRules.is_bank(def):
+		on = PowerRules.is_bank_on(state, room)
 	_room_id = room.id
 	_button.disabled = not locked.is_empty()
 	if locked.is_empty():
