@@ -2,7 +2,9 @@ class_name DroneScreen
 extends CanvasLayer
 ## The Drone's flight screen (docs/content/location-record.md section 4, Step 3): full screen,
 ## over the frame and its top bar. A flight takes no game time, so the simulation has already
-## landed or lost the Drone when this opens; the screen plays it out. FEED: the live feed
+## landed or lost the Drone when this opens; the screen plays it out. LAUNCH (when
+## [member launch_source] gives a path): the Drone is seen leaving its bay and splashing into
+## the Ring (DroneLaunch), over the hall; then a white flash opens on the feed. FEED: the live feed
 ## (DroneFeed) flies the sweep, with one key, RETURN (or Esc / B), that cuts it short. SUMMARY:
 ## the photo that went into the record, under a card with the outcome and the photo's estimates
 ## (DroneReadings), and BACK (or Esc / B) to the portal. Nothing here changes state.
@@ -11,8 +13,9 @@ extends CanvasLayer
 ## The screen opened or closed.
 signal changed
 
-## Phases: HIDDEN, FEED (the sweep plays), SUMMARY (the card waits for Back).
-enum Phase { HIDDEN, FEED, SUMMARY }
+## Phases: HIDDEN, LAUNCH (seen flying into the Ring), FEED (the sweep plays), SUMMARY (the card
+## waits for Back).
+enum Phase { HIDDEN, LAUNCH, FEED, SUMMARY }
 
 ## Canvas layer: over the frame, under the screen grain.
 const LAYER: int = 40
@@ -24,6 +27,12 @@ const LINE_SIZE: int = 18
 const BUTTON_FONT: int = 22
 ## The buttons' least size.
 const BUTTON_MIN: Vector2 = Vector2(200, 56)
+## Seconds the white flash takes to clear off the feed.
+const FLASH_SECONDS: float = 0.6
+
+## Where the launch flies: returns [the bay's or key's screen Rect2, the Ring's screen centre
+## Vector2, its screen radius float], or [] to skip the launch and open on the feed.
+var launch_source: Callable = Callable()
 
 var _simulation: Simulation = null
 var _phase: Phase = Phase.HIDDEN
@@ -31,6 +40,12 @@ var _world: StringName = &""
 var _outcome: int = DroneRules.Outcome.OK
 
 var _root := Control.new()
+var _black := ColorRect.new()
+var _launch := DroneLaunch.new()
+var _flash := ColorRect.new()
+var _flash_tween: Tween = null
+var _spec: DroneSetSpec = null
+var _lost: bool = false
 var _photo := DroneRecordPhoto.new()
 var _feed := DroneFeed.new()
 var _return_button := Button.new()
@@ -47,11 +62,10 @@ func _init() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_to_group(Wire.COVER_GROUP)
 	add_child(_root)
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(black)
+	_black.color = Color.BLACK
+	_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_black)
 	_photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,6 +82,12 @@ func _init() -> void:
 	_root.add_child(_return_button)
 	_root.add_child(_build_card())
 	_back_button.pressed.connect(close)
+	_flash.color = Color(1, 1, 1, 0)
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_flash)
+	_root.add_child(_launch)
+	_launch.finished.connect(_start_feed.bind(true))
 
 
 func _enter_tree() -> void:
@@ -83,6 +103,7 @@ func _exit_tree() -> void:
 ## Connects the screen to [param simulation].
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
+	_launch.stop()
 	_feed.stop()
 	_set_phase(Phase.HIDDEN)
 
@@ -95,18 +116,38 @@ func play(world_id: StringName, outcome: int) -> void:
 	_outcome = outcome
 	var state: GameState = _simulation.state
 	var scene: WorldScene = SceneNow.of(state, world_id)
-	var spec: DroneSetSpec = DroneSetBuilder.for_scene(scene) if scene != null else null
-	var lost: bool = outcome == DroneRules.Outcome.LOST
+	_spec = DroneSetBuilder.for_scene(scene) if scene != null else null
+	_lost = outcome == DroneRules.Outcome.LOST
 	_feed.set_static_text(
 		GateRoomFormat.translate(&"MOTH_SIGNAL_LOST"), MothText.loss_reason(&"hazard")
 	)
 	_photo.visible = false
-	_set_phase(Phase.FEED)
-	_feed.play(spec, world_id, _stamp(state, world_id), lost)
+	var path: Array = launch_source.call() if launch_source.is_valid() else []
+	if path.size() < 3:
+		_start_feed(false)
+		return
+	var from: Rect2 = path[0]
+	var to: Vector2 = path[1]
+	var radius: float = path[2]
+	_set_phase(Phase.LAUNCH)
+	_launch.start(from, to, radius)
 
 
-## Cuts the feed short: the summary shows at once.
+## True while the Drone is away: seen leaving, or on the feed.
+func is_away() -> bool:
+	return _phase == Phase.LAUNCH or _phase == Phase.FEED
+
+
+## Returns the launch.
+func get_launch() -> DroneLaunch:
+	return _launch
+
+
+## Cuts the launch or the feed short: the summary shows at once.
 func cut_short() -> void:
+	if _phase == Phase.LAUNCH:
+		_launch.stop()
+		_start_feed(false)
 	if _phase == Phase.FEED:
 		_feed.stop()
 
@@ -166,7 +207,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not event.is_action_pressed(&"ui_cancel"):
 		return
 	_root.get_viewport().set_input_as_handled()
-	if _phase == Phase.FEED:
+	if _phase == Phase.LAUNCH or _phase == Phase.FEED:
 		cut_short()
 	else:
 		close()
@@ -208,6 +249,7 @@ func _set_phase(phase: Phase) -> void:
 	var was: Phase = _phase
 	_phase = phase
 	visible = phase != Phase.HIDDEN
+	_black.visible = phase != Phase.LAUNCH
 	_return_button.visible = phase == Phase.FEED
 	_card.visible = phase == Phase.SUMMARY
 	if phase == Phase.SUMMARY:
@@ -240,6 +282,22 @@ func _stamp(state: GameState, world_id: StringName) -> String:
 	return DronePhotoRules.stamp(
 		AddressBookText.name_of_world(world_id, state), ClockPlate.time_text(state.clock.tick)
 	)
+
+
+## Opens the feed, through a white flash when [param flashed] (the Drone just went through).
+func _start_feed(flashed: bool) -> void:
+	_set_phase(Phase.FEED)
+	if _simulation == null:
+		return
+	_feed.play(_spec, _world, _stamp(_simulation.state, _world), _lost)
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	_flash.color.a = 0.0
+	if not flashed or not is_inside_tree():
+		return
+	_flash.color.a = 1.0
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_flash, "color:a", 0.0, FLASH_SECONDS)
 
 
 func _on_feed_finished() -> void:

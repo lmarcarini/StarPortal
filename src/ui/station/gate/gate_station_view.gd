@@ -59,9 +59,7 @@ func _ready() -> void:
 	_rack.destination_selected.connect(_console.select_destination)
 	_rack.report_requested.connect(_show_report)
 	_rack.order_requested.connect(_open_order_sheet)
-	_rack.record_requested.connect(
-		func(world_id: StringName) -> void: record_requested.emit(world_id)
-	)
+	_rack.record_requested.connect(record_requested.emit)
 	_rack.new_address_requested.connect(open_alien_panel)
 	_panel.closed.connect(func() -> void: _console.get_main_key().grab_focus())
 	_panel.hide()
@@ -72,6 +70,8 @@ func _ready() -> void:
 	move_child(_rail, _station.get_index() + 1)
 	add_child(_drone)
 	_drone.changed.connect(_on_drone_changed)
+	_drone.launch_source = DroneLaunchPath.of.bind(_station, _rail, portal)
+	portal.get_desk_layer().drone_away = _drone.is_away
 	_rail.team_opens_sheet = true
 	_rail.team_requested.connect(open_mission_sheet)
 	_sheet.name = "MissionSheet"
@@ -137,8 +137,7 @@ func show_log_report(entry: LogEntry) -> void:
 
 
 ## Shows [param debrief] on the team report: at once (with report_opened) when [param asked]
-## (reopened from the Log) or the setting gameplay/auto_open_team_report is on, else it waits
-## on the team card.
+## (reopened from the Log) or gameplay/auto_open_team_report is on, else on the team card.
 func _show_team_report(debrief: DebriefRules.Debrief, asked: bool = false) -> void:
 	if not asked and not Settings.get_bool(&"gameplay", &"auto_open_team_report"):
 		_report_screen.keep(debrief)

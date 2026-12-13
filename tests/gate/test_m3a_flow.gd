@@ -91,13 +91,15 @@ func _lock_sill(player: M15Player) -> void:
 	assert_bool(_rail().visible).is_true()
 
 
-## DRONE flies at once and opens the feed; Return cuts it short, the summary waits and Back
-## dismisses it. SILL is Probed and Expeditions unlock.
+## DRONE flies at once: the Drone is seen flying into the Ring, then the feed opens; Return cuts
+## it short, the summary waits and Back dismisses it. SILL is Probed and Expeditions unlock.
 func _probe_with_the_drone(player: M15Player) -> void:
 	await UiInput.click(_rail().get_key(&"drone"))
 	if not player.state().clock.is_paused:
 		_steps(player, 1)
 	var screen: DroneScreen = _station().get_drone_screen()
+	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.LAUNCH)
+	screen.get_launch().advance(DroneLaunch.SECONDS)
 	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.FEED)
 	await UiInput.click(screen.get_return_button())
 	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.SUMMARY)

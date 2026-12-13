@@ -10,6 +10,9 @@ const IDLE_TURNS: float = 0.4
 
 const HAZARD: Material = preload("res://src/scenes/stations/materials/hazard.tres")
 
+## Rotor turns per second now (IDLE_TURNS in the bay; faster in flight).
+var turns: float = IDLE_TURNS
+
 var _rotors: Array[Node3D] = []
 var _paint: StandardMaterial3D = _material(Color("#b9b6ac"), 0.5, 0.25)
 var _dark: StandardMaterial3D = _material(Color("#25282b"), 0.55, 0.5)
@@ -43,7 +46,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	for rotor: Node3D in _rotors:
-		rotor.rotation.y += TAU * IDLE_TURNS * delta
+		rotor.rotation.y += TAU * turns * delta
 
 
 func _arm(end: Vector3) -> void:

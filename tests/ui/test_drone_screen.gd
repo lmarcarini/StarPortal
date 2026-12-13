@@ -2,7 +2,7 @@
 ## flies the Drone at once and opens the feed, full screen over the frame; the feed runs the
 ## sweep, takes its photo at PHOTO_AT and ends in the summary; Return (or B) cuts the feed
 ## short; Back (or B) dismisses the summary; a lost Drone's feed cuts to static and its summary
-## says so.
+## says so; the launch flies from the DRONE key into the Ring.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 extends GdUnitTestSuite
 
@@ -42,9 +42,11 @@ func _screen() -> DroneScreen:
 	return _view.get_drone_screen()
 
 
+## Presses DRONE and plays the launch through to the feed.
 func _launch() -> void:
 	_view.get_rail().press(&"drone")
 	await get_tree().process_frame
+	_screen().get_launch().advance(DroneLaunch.SECONDS)
 
 
 func _cancel() -> void:
@@ -54,11 +56,18 @@ func _cancel() -> void:
 	_screen()._unhandled_input(event)
 
 
-## DRONE flies at once, with the clock still, and the feed opens full screen above the frame.
+## DRONE flies at once, with the clock still: the Drone is first seen leaving for the Ring over
+## the hall (no black screen yet), then the feed opens full screen above the frame.
 func test_the_drone_key_opens_the_feed() -> void:
 	var tick: int = _simulation.state.clock.tick
-	await _launch()
+	_view.get_rail().press(&"drone")
 	assert_int(_simulation.state.clock.tick).is_equal(tick)
+	assert_int(_screen().get_phase()).is_equal(DroneScreen.Phase.LAUNCH)
+	assert_bool(_screen().is_away()).is_true()
+	assert_bool(_screen().get_launch().is_running()).is_true()
+	_screen().get_launch().advance(DroneLaunch.SECONDS * 0.5)
+	assert_int(_screen().get_phase()).is_equal(DroneScreen.Phase.LAUNCH)
+	_screen().get_launch().advance(DroneLaunch.SECONDS)
 	assert_bool(_screen().is_open()).is_true()
 	assert_int(_screen().get_phase()).is_equal(DroneScreen.Phase.FEED)
 	assert_int(_screen().layer).is_greater(0)
@@ -109,3 +118,20 @@ func test_a_lost_drone_cuts_to_static() -> void:
 	feed.advance(DroneFeed.STATIC_SECONDS + 0.1)
 	assert_int(_screen().get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
 	assert_str(_screen().get_headline()).contains("Cause unknown")
+
+
+## The launch flies from the DRONE key into the Ring's centre on screen, shrinking.
+func test_the_launch_path() -> void:
+	var path: Array = DroneLaunchPath.of(
+		_view.get_node("%Station") as StationScene, _view.get_rail(), _view.portal
+	)
+	assert_int(path.size()).is_equal(3)
+	var from: Rect2 = path[0]
+	var to: Vector2 = path[1]
+	assert_vector(DroneLaunch.position_at(0.0, from.get_center(), to)).is_equal(from.get_center())
+	var end: float = DroneLaunch.LIFT + DroneLaunch.FLIGHT
+	assert_vector(DroneLaunch.position_at(end, from.get_center(), to)).is_equal_approx(
+		to, Vector2.ONE
+	)
+	assert_float(DroneLaunch.size_at(end, 100.0, 10.0)).is_equal_approx(10.0, 0.01)
+	assert_float(DroneLaunch.size_at(0.0, 100.0, 10.0)).is_equal(100.0)

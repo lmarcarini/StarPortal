@@ -101,6 +101,13 @@ func test_the_drone_bay_launches_the_drone() -> void:
 	_console().drone.press()
 	var world: StringName = _state().gate.connected_world_id
 	assert_bool(_state().worlds.is_horizon_record_taken(world)).is_true()
+	_layer().refresh()
+	assert_bool(_console().drone.docked).is_false()
+	assert_bool(_console().drone.out).is_true()
+	_view.get_drone_screen().cut_short()
+	_view.get_drone_screen().close()
+	_layer().refresh()
+	assert_bool(_console().drone.docked).is_true()
 
 
 func test_the_mission_bay_opens_the_mission_sheet() -> void:
