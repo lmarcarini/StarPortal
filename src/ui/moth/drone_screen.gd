@@ -21,9 +21,9 @@ const CARD_WIDTH: float = 560.0
 const CARD_MARGIN: float = 64.0
 const HEADLINE_SIZE: int = 22
 const LINE_SIZE: int = 18
-const KEY_SIZE: int = 22
-## The keys' least size.
-const KEY_MIN: Vector2 = Vector2(200, 56)
+const BUTTON_FONT: int = 22
+## The buttons' least size.
+const BUTTON_MIN: Vector2 = Vector2(200, 56)
 
 var _simulation: Simulation = null
 var _phase: Phase = Phase.HIDDEN
@@ -59,7 +59,7 @@ func _init() -> void:
 	_root.add_child(_feed)
 	_feed.finished.connect(_on_feed_finished)
 	_return_button.text = &"DRONE_RETURN"
-	_style_key(_return_button)
+	_style_button(_return_button)
 	_return_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_return_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_return_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -193,15 +193,15 @@ func _build_card() -> Control:
 	_lines.add_theme_constant_override(&"separation", 2)
 	column.add_child(_lines)
 	_back_button.text = &"DRONE_BACK"
-	_style_key(_back_button)
+	_style_button(_back_button)
 	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(_back_button)
 	return _card
 
 
-func _style_key(key: Button) -> void:
-	key.custom_minimum_size = KEY_MIN
-	key.add_theme_font_size_override(&"font_size", KEY_SIZE)
+func _style_button(key: Button) -> void:
+	key.custom_minimum_size = BUTTON_MIN
+	key.add_theme_font_size_override(&"font_size", BUTTON_FONT)
 
 
 func _set_phase(phase: Phase) -> void:
