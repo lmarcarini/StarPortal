@@ -203,7 +203,6 @@ static func _redraw_signals() -> Array[StringName]:
 		&"incursion_ended",
 		&"speed_changed",
 		&"paused_changed",
-		&"slow_changed",
 		&"contact_pending",
 		&"call_missed",
 		&"conversation_started",

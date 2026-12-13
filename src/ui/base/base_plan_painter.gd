@@ -14,7 +14,8 @@ const SITE: StringName = &"site"
 const COMING_DOWN: StringName = &"coming_down"
 
 
-## The plan state of [param room] of [param def]: site, coming down, on or off.
+## The plan state of [param room] of [param def]: site, coming down, on or off. A bank shows on
+## when it stands (its charging is shown by the POWER tray).
 static func state_of(room: RoomState, def: RoomDef) -> StringName:
 	if not room.is_built():
 		return SITE

@@ -92,10 +92,9 @@ func test_empty_capacitors_close_even_when_charging_matches_the_drain() -> void:
 	assert_array(_closes).is_equal([[[&"power"], _state.clock.tick]])
 
 
-## Sets every bank's charge rate to [param mw].
+## Charges every bank at [param mw].
 func _set_rate(mw: int) -> void:
-	for room_id: StringName in _state.power.charge_rates:
-		_state.power.charge_rates[room_id] = mw
+	PowerFixture.set_charge(_state, mw)
 
 
 ## The CloseWormholeCommand is rejected with &"not_locked" once the wormhole has closed.

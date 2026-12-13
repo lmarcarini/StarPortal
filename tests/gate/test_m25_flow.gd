@@ -101,11 +101,11 @@ func _build_bank_from_gate_room(player: M15Player) -> void:
 		)
 		. is_equal(60)
 	)
-	assert_array(player.state().power.charge_rates.values()).is_equal([30])
+	assert_array(player.state().power.charge_rates.values()).is_equal([25])
 
 
-## The lab, started when the bank is done, finishes 8 hours later switched on: charging comes
-## down to 25 MW and the log says so.
+## The lab, started when the bank is done, finishes 8 hours later switched on beside the bank,
+## which keeps charging at 25 MW.
 func _build_lab_after_bank(player: M15Player) -> void:
 	var run: Array[Vector2i] = CORRIDOR_RUN.duplicate()
 	_submit(player, PaintCorridorCommand.create(LEVEL, run))
@@ -114,9 +114,6 @@ func _build_lab_after_bank(player: M15Player) -> void:
 	assert_int(_wait(player, lab.is_built)).is_equal(8 * 60)
 	assert_bool(lab.powered_on).is_true()
 	assert_float(PowerRules.charge_mw(player.state())).is_equal(25.0)
-	var entry: LogEntry = player.state().operations_log.entries[-2]
-	var line: String = ArchiveLogRow.line_for(entry, player.state())
-	assert_str(line).is_equal("Research Lab on: charging lowered to 25 MW.")
 	var staffed: LogEntry = player.state().operations_log.entries[-1]
 	assert_str(ArchiveLogRow.line_for(staffed, player.state())).is_equal(
 		"Research Lab staffed: 2 scientists."
@@ -161,13 +158,18 @@ func _research_and_build_lift(player: M15Player) -> void:
 	assert_array(_levels_of(player.state(), StartingBase.LIFT_DEF)).is_equal([1, 2])
 
 
-## The Workshop finishes on, taking its 5 MW from charging.
+## The Workshop (added running by the survey fixture) took the bank's place on the plant; the
+## player switches the lab off and the bank back on, and it charges at 25 MW again.
 func _research_and_build_workshop(player: M15Player) -> void:
 	var workshop: RoomState = PowerFixture.first_room(player.state(), WORKSHOP_DEF)
 	_wait(player, workshop.is_built)
 	assert_bool(workshop.powered_on).is_true()
 	assert_bool(BuildSpeed.has_running_workshop(player.state())).is_true()
-	assert_float(PowerRules.charge_mw(player.state())).is_equal(20.0)
+	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
+	var bank: RoomState = PowerFixture.first_room(player.state(), BANK_DEF)
+	_submit(player, SwitchRoomCommand.create(lab.id, false))
+	_submit(player, SwitchRoomCommand.create(bank.id, true))
+	assert_float(PowerRules.charge_mw(player.state())).is_equal(25.0)
 
 
 ## Bank array allows a second bank; with the Workshop on and its starting engineers (skill 3 and
