@@ -59,6 +59,8 @@ func test_thermal_on_and_off() -> void:
 	var animal: Node3D = root.get_node(^"animal")
 	var world: WorldEnvironment = root.get_child(0) as WorldEnvironment
 	var day: Environment = world.environment
+	var ground: MeshInstance3D = root.get_node(^"Ground") as MeshInstance3D
+	var ground_own: Material = ground.material_override
 	assert_bool(hidden.visible).is_false()
 	DroneThermal.set_on(root, true)
 	assert_bool(hidden.visible).is_true()
@@ -66,14 +68,20 @@ func test_thermal_on_and_off() -> void:
 	var ring: GeometryInstance3D = (
 		root.get_node(^"Ring").find_children("*", "GeometryInstance3D", true, false)[0]
 	)
-	assert_int((hot.material_override as BaseMaterial3D).shading_mode).is_equal(
-		BaseMaterial3D.SHADING_MODE_UNSHADED
-	)
-	assert_int((ring.material_override as BaseMaterial3D).shading_mode).is_equal(
-		BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	)
+	assert_bool((hot.material_override as BaseMaterial3D).emission_enabled).is_true()
+	assert_bool((ring.material_override as BaseMaterial3D).emission_enabled).is_false()
+	assert_object(ground.material_override).is_not_same(ground_own)
 	assert_object(world.environment).is_not_same(day)
 	DroneThermal.set_on(root, false)
 	assert_bool(hidden.visible).is_false()
 	assert_object(hot.material_override).is_null()
 	assert_object(world.environment).is_same(day)
+	assert_object(ground.material_override).is_same(ground_own)
+
+
+## Scenery is cool, and colder when green (plants) or pale blue (ice); bodies are hotter.
+func test_heat_of_colours() -> void:
+	var rock: float = DroneThermal.heat_of(Color("#6b5a48"))
+	assert_float(rock).is_less(DroneThermal.heat_of_kind(&"animal"))
+	assert_float(DroneThermal.heat_of(Color("#3f7a35"))).is_less(rock)
+	assert_float(DroneThermal.heat_of(Color("#cfe6f2"))).is_less(rock)

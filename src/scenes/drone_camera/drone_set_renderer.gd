@@ -108,7 +108,7 @@ static func _prop(prop: DronePropSpec) -> Node3D:
 	if node == null:
 		node = _prop_mesh(prop)
 	if DroneThermal.is_warm(prop.kind):
-		node.set_meta(DroneThermal.WARM, true)
+		node.set_meta(DroneThermal.WARM, DroneThermal.heat_of_kind(prop.kind))
 	node.name = prop.kind
 	node.position = prop.position
 	node.rotation.y = prop.yaw

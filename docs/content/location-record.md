@@ -201,7 +201,7 @@ taken before the cut is kept.
 
 | Upgrade | Research | On the feed | In the record |
 | --- | --- | --- | --- |
-| Thermal camera | E16 (was Long-range flight) | A toggle, off at each flight's start: the scene dark blue, warm bodies white-hot; animals in cover show, and where people live a settlement (warm houses, people) at the edge of the view | Animals and life Fair; Hostile Estimated from animals or guards, Inhabitants from people. The record keeps the plain photo |
+| Thermal camera | E16 (was Long-range flight) | A toggle, off at each flight's start: a thermal palette (navy cold through blue, cyan, green, yellow, orange and red to white hot): scenery cool and varying with its colour and the sun, warm bodies red to white; animals in cover show, and where people live a settlement (warm houses, people) at the edge of the view | Animals and life Fair; Hostile Estimated from animals or guards, Inhabitants from people. The record keeps the plain photo |
 | Relay | E17 (now needs E03) | (unchanged: hail a team without holding your own wormhole open) | |
 
 Later ideas, not built: night vision (a world at night reads instead of black) and a
