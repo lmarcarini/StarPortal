@@ -216,3 +216,14 @@ func test_xenolinguistics_glosses_alien_text() -> void:
 	assert_str(DocumentText.gloss(rubbing, _state)).contains("Partial translation")
 	var note: DocumentDef = Registry.get_def(&"doc_lintel_note") as DocumentDef
 	assert_str(DocumentText.gloss(note, _state)).is_empty()
+
+
+## The defence layer waits for first contact (noise audit, 2026-12-12): the Security Post's
+## plan, which every other defence project hangs off, shows only after a talk with aliens.
+func test_the_security_post_plan_waits_for_first_contact() -> void:
+	_done(&"plan_personnel_office")
+	assert_array(_shown()).not_contains([&"plan_security_post"])
+	ProgressCounters.count(_state, &"conversation_started", [&"c", &"phone"])
+	assert_array(_shown()).not_contains([&"plan_security_post"])
+	ProgressCounters.count(_state, &"conversation_started", [&"c", &"wormhole"])
+	assert_array(_shown()).contains([&"plan_security_post"])
