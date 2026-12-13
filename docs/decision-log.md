@@ -386,3 +386,10 @@ Each entry has four fields:
 - **Decision:** Committee Confidence is deleted, not parked: the meter, its causes and drift, the commendation, the analysts' 15-day reports, the Confidence 0 warning, the Shutdown failure, the top bar's Confidence cell, the Command tab's Confidence figure and causes, and the Committee's reaction to incursions. Money is the government's only pressure: the fixed stipend plus report income, with the week-in-the-red and bankruptcy warnings. The Committee becomes a faction like any other, with a saved alignment step starting at Neutral: story effects, requests and the Committee liaison research (O07, now at Friendly) move or read that step; the check-in and HEARTH survey moves became one step each. A missed call no longer costs standing. Older saves load; their Confidence keys are ignored.
 - **Reason:** Owner, 2026-12-12 (noise audit item 1): Confidence was already parked and invisible, but every card still had to think about both paths.
 - **Bible section:** [bible/game-design.md](bible/game-design.md) (Resources, Failure states); [content/m27-daily-rhythm.md](content/m27-daily-rhythm.md); [content/m4-core-systems.md](content/m4-core-systems.md) section 2
+
+
+## 2026-12-12 — Unbuilt systems dropped from the bible
+
+- **Decision:** The bible's unbuilt systems are dropped: Exposure, morale and stress, Materials, Anterite as a resource, per-person traits, clearance and hidden loyalty (with recruitment pipelines and plants), outposts, artefact fates with Prototype and Production, and quarterly Committee reviews. game-design.md lists them under "Dropped systems"; the arcs keep their story beats without the meters. Anterite stays in the lore as the Builders' metal.
+- **Reason:** Owner, 2026-12-12 (noise audit item 9): "drop them for now"; some ideas (the alien material) may come back, rethought, if the need arises. Left in the bible, future cards would build them by default.
+- **Bible section:** [bible/game-design.md](bible/game-design.md) (Dropped systems)
