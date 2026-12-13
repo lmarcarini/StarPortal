@@ -23,12 +23,6 @@ static func funds(state: GameState, amount_k: int) -> void:
 	state.events.post(&"budget_changed", [state.budget.funds_k])
 
 
-## Sets Confidence to [param value] (0 to 100).
-static func confidence(state: GameState, value: int) -> void:
-	state.committee.confidence = clampi(value, 0, 100)
-	state.events.post(&"confidence_changed", [state.committee.confidence])
-
-
 ## Fills the capacitors.
 static func charge(state: GameState) -> void:
 	state.power.stored_mwh = PowerRules.capacity_mwh(state)
@@ -97,11 +91,7 @@ static func heal_all(state: GameState) -> void:
 
 
 ## Sets [param faction]'s alignment to step [param target] (clamped to 0..4), one step at a
-## time; for the Committee, Committee Confidence to [param target] whole points.
+## time.
 static func set_standing(state: GameState, faction: StringName, target: int) -> void:
-	if faction == FactionRules.COMMITTEE:
-		var by: int = target - FactionRules.confidence(state)
-		FactionRules.change(state, faction, by, &"DEBUG_CAUSE")
-		return
 	var step: int = clampi(target, FactionRules.Attitude.HOSTILE, FactionRules.Attitude.ALLIED)
 	FactionRules.set_step(state, faction, step, &"DEBUG_CAUSE")

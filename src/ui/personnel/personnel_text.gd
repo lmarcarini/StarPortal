@@ -46,7 +46,7 @@ static func skill(skill_level: int) -> String:
 
 ## [param per_period_k] (an amount per 30 days) as a daily amount, rounded to whole $k.
 static func daily_k(per_period_k: int) -> int:
-	return roundi(float(per_period_k) / ConfidenceRules.PERIOD_DAYS)
+	return roundi(float(per_period_k) / FundingRules.PERIOD_DAYS)
 
 
 ## "$30k / 30 d" (per 30 days) for [param salary_k].

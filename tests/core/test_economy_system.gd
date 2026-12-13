@@ -1,4 +1,4 @@
-## Tests for EconomySystem: the daily allocation and upkeep, half for rooms off, none for
+## Tests for EconomySystem: the daily stipend and upkeep, half for rooms off, none for
 ## rooms under construction, and budget_changed through a running Simulation.
 ## Bible: docs/content/m2-base.md section 5, docs/content/m27-daily-rhythm.md section 1
 extends GdUnitTestSuite
@@ -29,11 +29,11 @@ func _state() -> GameState:
 	return state
 
 
-func test_day_adds_allocation_and_subtracts_upkeep() -> void:
+func test_day_adds_stipend_and_subtracts_upkeep() -> void:
 	var state := _state()
 	state.clock.tick = TimeMath.TICKS_PER_DAY
 	EconomySystem.new(BalanceConfig.new(), _defs()).on_day(state)
-	assert_int(state.budget.funds_k).is_equal(4000 + 100 - 210 / 30)
+	assert_int(state.budget.funds_k).is_equal(4000 + 15 - 210 / 30)
 	assert_array(state.events.drain()).is_not_empty()
 
 
@@ -50,10 +50,10 @@ func test_off_room_pays_half_and_unbuilt_pays_nothing() -> void:
 
 func test_upkeep_can_push_balance_negative() -> void:
 	var state := _state()
-	state.budget.funds_k = -100
+	state.budget.funds_k = -10
 	state.clock.tick = TimeMath.TICKS_PER_DAY
 	EconomySystem.new(BalanceConfig.new(), _defs()).on_day(state)
-	assert_int(state.budget.funds_k).is_equal(-7)
+	assert_int(state.budget.funds_k).is_equal(-10 + 15 - 7)
 
 
 func test_simulation_posts_budget_changed_at_day_start() -> void:
@@ -66,7 +66,7 @@ func test_simulation_posts_budget_changed_at_day_start() -> void:
 	)
 	state.clock.tick = TimeMath.TICKS_PER_DAY - 1
 	simulation.advance_tick()
-	assert_array(seen).contains([[&"budget_changed", [4093]]])
+	assert_array(seen).contains([[&"budget_changed", [4008]]])
 
 
 func test_lift_shaft_pays_once() -> void:

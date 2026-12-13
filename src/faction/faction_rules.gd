@@ -1,20 +1,18 @@
 class_name FactionRules
 extends RefCounted
 ## Pure rules of faction alignment: read the step, move it with a cause, meet a faction. A
-## faction's alignment is one of five saved steps (location-record.md section 7); the
-## Committee's is derived from Committee Confidence (whole points), changed through
-## ConfidenceEvents with a story cause, so there is one system, not two.
+## faction's alignment is one of five saved steps (location-record.md section 7). The
+## Committee is a faction like any other, always known (Committee Confidence was removed on
+## 2026-12-12).
 ## Bible: docs/content/location-record.md section 7; docs/content/m4-core-systems.md section 2
 
-## The five alignment steps, saved directly (the Committee's is derived from Confidence).
+## The five alignment steps, saved directly.
 enum Attitude { HOSTILE, UNFRIENDLY, NEUTRAL, FRIENDLY, ALLIED }
 
-## Id of the Committee faction (its FactionDef has uses_confidence).
+## Id of the Committee faction, known from the start.
 const COMMITTEE: StringName = &"faction_committee"
 ## Causes kept per faction.
 const CAUSES_KEPT: int = 10
-## Lowest Confidence (whole points) of the Committee's Neutral and Friendly.
-const COMMITTEE_BANDS: Array[int] = [30, 70]
 ## Text key of each attitude, in enum order.
 const ATTITUDE_KEYS: Array[StringName] = [
 	&"ATTITUDE_HOSTILE",
@@ -30,21 +28,10 @@ static func is_known(state: GameState, faction: StringName) -> bool:
 	return faction == COMMITTEE or state.factions.alignment.has(faction)
 
 
-## The alignment of [param faction]: its saved step, Neutral for an unknown one; the Committee's
-## from its Confidence bands (Unfriendly, Neutral or Friendly).
+## The alignment of [param faction]: its saved step, Neutral when none is saved.
 static func attitude(state: GameState, faction: StringName) -> Attitude:
-	if faction == COMMITTEE:
-		var value: int = confidence(state)
-		if value >= COMMITTEE_BANDS[1]:
-			return Attitude.FRIENDLY
-		return Attitude.NEUTRAL if value >= COMMITTEE_BANDS[0] else Attitude.UNFRIENDLY
 	var step: int = state.factions.alignment.get(faction, Attitude.NEUTRAL)
 	return clampi(step, Attitude.HOSTILE, Attitude.ALLIED) as Attitude
-
-
-## Committee Confidence in whole points (the Committee's standing).
-static func confidence(state: GameState) -> int:
-	return ConfidenceRules.whole(state.committee.confidence)
 
 
 ## Text key of [param value].
@@ -61,14 +48,11 @@ static func top_step(state: GameState, faction: StringName) -> int:
 ## Moves [param faction] by [param delta] steps with [param cause_key] (a translation key) as
 ## the reason, one step at a time within Hostile..its top step (a rise never takes it down,
 ## even when it already stands above that top step): each step keeps a cause (the
-## last ten) and posts alignment_changed, which writes a Log line and a wire card. The
-## Committee moves Confidence by [param delta] whole points with a story cause instead.
+## last ten) and posts alignment_changed, which writes a Log line and a wire card.
 ## Returns the change applied; 0 for an unknown faction or no change.
 static func change(state: GameState, faction: StringName, delta: int, cause_key: StringName) -> int:
 	if not is_known(state, faction) or delta == 0:
 		return 0
-	if faction == COMMITTEE:
-		return _change_confidence(state, delta, cause_key)
 	var before: int = attitude(state, faction)
 	var top: int = maxi(top_step(state, faction), before)
 	var after: int = clampi(before + delta, Attitude.HOSTILE, top)
@@ -105,13 +89,3 @@ static func _step(
 		causes.pop_front()
 	state.factions.causes[faction] = causes
 	state.events.post(&"alignment_changed", [faction, to, delta])
-
-
-static func _change_confidence(state: GameState, delta: int, cause_key: StringName) -> int:
-	var before: int = state.committee.confidence
-	var change_tenths: int = delta * ConfidenceRules.TENTHS
-	var after: int = ConfidenceRules.changed(before, change_tenths)
-	if after == before:
-		return 0
-	ConfidenceEvents.raise(state, ConfidenceRules.STORY, cause_key, Vector2i(1, after - before))
-	return ConfidenceRules.whole(after) - ConfidenceRules.whole(before)

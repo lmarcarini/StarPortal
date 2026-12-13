@@ -82,6 +82,6 @@ static func _move_errors(
 		if absi(moves[id]) != 1:
 			errors.append("move of '%s' is %d, not one step (+1 or -1)" % [id, moves[id]])
 		var def: DefBase = defs.get(id)
-		if def != null and (not def is FactionDef or (def as FactionDef).uses_confidence):
+		if def != null and not def is FactionDef:
 			errors.append("move of '%s' is not a faction with an alignment" % id)
 	return errors

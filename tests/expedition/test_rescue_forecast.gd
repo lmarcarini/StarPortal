@@ -38,9 +38,10 @@ func test_needed_is_lock_energy_plus_fifteen_minutes_of_drain() -> void:
 
 
 func test_ten_megawatts_is_the_minimum_from_an_empty_bank() -> void:
-	_state.power.charge_rates[_bank] = 5
+	PowerFixture.bank_rate(_state, 10)
+	PowerFixture.set_charge(_state, 0)
 	assert_str(String(RescueForecast.status(_state))).is_equal(String(RescueForecast.TOO_SLOW))
-	_state.power.charge_rates[_bank] = 10
+	PowerFixture.set_charge(_state, 10)
 	assert_str(String(RescueForecast.status(_state))).is_equal(String(RescueForecast.ON_TIME))
 	var ticks: int = RescueForecast.ticks_until_ready(_state, 10.0)
 	assert_int(ticks).is_equal(
@@ -48,11 +49,13 @@ func test_ten_megawatts_is_the_minimum_from_an_empty_bank() -> void:
 	)
 
 
-func test_charge_at_maximum_raises_banks_and_lowers_nothing() -> void:
-	_state.power.charge_rates[_bank] = 5
+func test_charge_at_maximum_switches_banks_on_and_nothing_off() -> void:
+	_state.power.charge_rates[_bank] = 0
 	var spare: float = PowerRules.spare_mw(_state)
+	var def: RoomDef = _state.room_defs[StartingBase.CAPACITOR_BANK_DEF]
+	var full: int = PowerRules.max_charge_mw(_state, def)
 	var rates: Dictionary[StringName, int] = RescueForecast.max_rates(_state)
-	var expected: int = 5 + RescueForecast.raise_mw(25, floori(spare))
+	var expected: int = full if full <= spare else 0
 	assert_int(rates[_bank]).is_equal(expected)
 	var command := ChargeAtMaximumCommand.new()
 	assert_bool(command.validate(_state).is_ok).is_true()
@@ -64,12 +67,12 @@ func test_charge_at_maximum_raises_banks_and_lowers_nothing() -> void:
 	)
 
 
-func test_charge_at_maximum_moves_in_five_megawatt_blocks() -> void:
-	assert_int(RescueForecast.raise_mw(30, 27)).is_equal(25)
-	assert_int(RescueForecast.raise_mw(25, 100)).is_equal(25)
-	assert_int(RescueForecast.raise_mw(30, 4)).is_equal(0)
-	assert_int(RescueForecast.raise_mw(12, 40)).is_equal(10)
-	assert_int(RescueForecast.max_rates(_state)[_bank] % 5).is_equal(0)
+func test_charge_at_maximum_keeps_a_bank_that_is_on() -> void:
+	var def: RoomDef = _state.room_defs[StartingBase.CAPACITOR_BANK_DEF]
+	_state.power.charge_rates[_bank] = PowerRules.max_charge_mw(_state, def)
+	assert_int(RescueForecast.max_rates(_state)[_bank]).is_equal(
+		PowerRules.max_charge_mw(_state, def)
+	)
 
 
 func test_not_enough_even_at_maximum() -> void:

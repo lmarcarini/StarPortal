@@ -63,8 +63,8 @@ class SoakRun:
 	var month_close_pending: bool = false
 	## Ticks after which stored power was below 0 or above the capacity.
 	var power_out_of_bounds: int = 0
-	## Month closes after which the budget was below 0 or above the start plus a year's top
-	## daily allocations and commendations, or the Committee state left its bounds.
+	## Month closes after which the budget was below 0 or above the start plus a year's
+	## stipends and report income, or the Committee state left its bounds.
 	var budget_out_of_bounds: int = 0
 
 	## Starts a run on a new game seeded with [param base_seed], built by GameSetup from
@@ -86,27 +86,23 @@ class SoakRun:
 		elif SoakGateOps.overdrawn(state, sums):
 			power_out_of_bounds += 1
 
-	## Counts the month close just run when the budget left 0 .. start + a year of top daily
-	## allocations and a commendation a month, Confidence left 0..1000, the cost carry left
-	## 0..29, the last recorded balance is not the day's or the roster outgrew its beds
-	## (docs/content/m27-daily-rhythm.md sections 1 and 2): the bot only spends what it has.
+	## Counts the month close just run when the budget left 0 .. start + a year of stipends and
+	## report income, the cost carry left 0..29, the last recorded balance is not the day's or the
+	## roster outgrew its beds (docs/content/m27-daily-rhythm.md sections 1 and 2): the bot only
+	## spends what it has.
 	func check_budget() -> void:
 		var state: GameState = simulation.state
 		var balance: BalanceConfig = state.balance
 		var committee: CommitteeState = state.committee
-		var top_k: int = ConfidenceRules.daily_allocation_k(balance.daily_allocation_k, 100)
 		var most: int = (
 			balance.starting_budget_k
-			+ YEAR_DAYS * top_k
-			+ YEAR_MONTHS * ConfidenceRules.COMMENDATION_K
+			+ YEAR_DAYS * balance.daily_stipend_k
 			+ SoakReports.total(report_income)
 		)
 		var funds: int = state.budget.funds_k
 		if funds < 0 or funds > most:
 			budget_out_of_bounds += 1
-		if committee.confidence < ConfidenceRules.MIN or committee.confidence > ConfidenceRules.MAX:
-			budget_out_of_bounds += 1
-		if committee.cost_carry < 0 or committee.cost_carry >= ConfidenceRules.PERIOD_DAYS:
+		if committee.cost_carry < 0 or committee.cost_carry >= FundingRules.PERIOD_DAYS:
 			budget_out_of_bounds += 1
 		if committee.funds_history.is_empty() or committee.funds_history.back() > funds:
 			budget_out_of_bounds += 1
@@ -150,9 +146,6 @@ func before_test() -> void:
 	_service = SaveServiceScript.new()
 	_service.saves_dir = "user://soak_saves_%d_%d" % [Time.get_ticks_usec(), get_instance_id()]
 	_defs = GameDefs.from_registry(Registry)
-	# The bot's spending checks are tuned to the allocation: Confidence not parked (M11-09).
-	_defs.balance = _defs.balance.duplicate() as BalanceConfig
-	_defs.balance.confidence_parked = false
 
 
 func after_test() -> void:
@@ -189,7 +182,7 @@ func _summary(elapsed_msec: int) -> String:
 	template += "%d reloads, %d commands (%d while paused), %d pauses; %d dials (%d locks), "
 	template += "%d closes, %d far-log digs, %d Drone flights, %d book entries; "
 	template += "%d picked (%d from the book, %d targets, %d dropped); "
-	template += "%d staff moves, %d assigns; Confidence %d, funds $%dk; %d reports, $%dk: %s"
+	template += "%d staff moves, %d assigns; funds $%dk; %d reports, $%dk: %s"
 	var bot: SoakBot = _reloaded.bot
 	var values: Array = [
 		YEAR_TICKS,
@@ -212,7 +205,6 @@ func _summary(elapsed_msec: int) -> String:
 		bot.addresses_dropped,
 		bot.staff_moves,
 		bot.staff_assigns,
-		_reloaded.simulation.state.committee.confidence,
 		_reloaded.simulation.state.budget.funds_k,
 		bot.reports_sent,
 		SoakReports.total(_reloaded.report_income),

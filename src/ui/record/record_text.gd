@@ -1,40 +1,57 @@
 class_name RecordText
 extends RefCounted
-## The location record as text, section by section: Overview, Environment, Threat assessment,
-## Discoveries (with "none found" for the inhabitants once a Contact trip has confirmed it, the one
-## mention of people before any are found), Civilisation (only once people have been found on any
-## world), Resources and strategic value, and Expedition history (one page per trip, TripPageText,
-## with the Drone's flights and unanswered hails as one-line entries, newest first; M12-04). Each
-## row is a label, the value as the base knows it (RecordValues, RecordThreats) and its knowledge
-## and source ("Estimated · Drone 2 Jan"); a Confirmed threat adds its reasons. Values are read only
-## through the report's confidences, so the record never shows more than the base knows. Pure: reads
-## the state, changes nothing; translated with the TranslationServer so it stays static.
+## The location record as text, section by section: Overview, Threat assessment (only the
+## categories the base knows, then "Unknown threats: N"), one section per profession with the
+## fields that profession fills (ROLE_FACTS; folded to a one-line "3 of 8 known" summary until
+## opened, noise audit 2026-12-12), Civilisation (only once people have been found on any world),
+## and Expedition history (one page per trip, TripPageText, with the Drone's flights and unanswered
+## hails as one-line entries, newest first; M12-04). The Analyst's section ends with the world's
+## lore and, before people are found anywhere, a Contact trip's "none found". Each row is a label,
+## the value as the base knows it (RecordValues, RecordThreats), its knowledge (drawn as an icon)
+## and a note with knowledge and source for the hover ("Estimated · Drone 2 Jan"); a Confirmed
+## threat adds its reasons. Values are read only through the report's confidences, so the record
+## never shows more than the base knows. Pure: reads the state, changes nothing; translated with
+## the TranslationServer so it stays static.
 ## Bible: docs/content/location-record.md section 2 (principles) and section 5 (the record)
 
 ## Most entries (trip pages and one-line entries) the Expedition history lists.
 const HISTORY_LIMIT: int = 12
 
 const _F := WorldReport.Fact
-## Facts of each section, in order.
-const ENVIRONMENT_FACTS: Array[WorldReport.Fact] = [
-	_F.CLIMATE,
-	_F.TERRAIN,
-	_F.WEATHER,
-	_F.ATMOSPHERE,
-	_F.TEMPERATURE,
-	_F.TEMPERATURE_EXTREMES,
-	_F.GRAVITY,
-	_F.RADIATION,
-	_F.BIOHAZARD,
-	_F.WATER,
-	_F.DAY_LENGTH,
+## The professions' sections, in record order.
+const ROLE_ORDER: Array[StringName] = [
+	StartingStaff.SOLDIER,
+	StartingStaff.ENGINEER,
+	StartingStaff.SCIENTIST,
+	StartingStaff.MEDIC,
+	StartingStaff.ANALYST,
 ]
-const DISCOVERY_FACTS: Array[WorldReport.Fact] = [
-	_F.PLANTS, _F.ANIMALS, _F.LANDMARKS, _F.TARGETS, _F.INSCRIPTIONS, _F.STRUCTURES
-]
-const RESOURCE_FACTS: Array[WorldReport.Fact] = [
-	_F.MINERALS, _F.WORKABLE, _F.RARE_MATERIAL, _F.BIOLOGICAL_RESOURCES, _F.ENERGY_POTENTIAL
-]
+## The fields of each profession's section, in order: what that profession fills on a trip
+## (ProfessionReturns.FIELDS, threats aside, which have their own section) and the fields of its
+## line of work that the Drone or a purpose fills.
+const ROLE_FACTS: Dictionary[StringName, Array] = {
+	StartingStaff.SOLDIER: [_F.RING_SITE, _F.LANDMARKS],
+	StartingStaff.ENGINEER: [_F.TERRAIN, _F.WORKABLE],
+	StartingStaff.SCIENTIST:
+	[
+		_F.STAR_SYSTEM,
+		_F.CLIMATE,
+		_F.WEATHER,
+		_F.ATMOSPHERE,
+		_F.TEMPERATURE,
+		_F.TEMPERATURE_EXTREMES,
+		_F.GRAVITY,
+		_F.RADIATION,
+		_F.DAY_LENGTH,
+		_F.PLANTS,
+		_F.ANIMALS,
+		_F.MINERALS,
+		_F.RARE_MATERIAL,
+		_F.ENERGY_POTENTIAL,
+	],
+	StartingStaff.MEDIC: [_F.WATER, _F.BIOHAZARD, _F.BIOLOGICAL_RESOURCES],
+	StartingStaff.ANALYST: [_F.TARGETS, _F.INSCRIPTIONS, _F.STRUCTURES],
+}
 ## Label keys of the record's fields.
 const FACT_KEYS: Dictionary = {
 	_F.LOCATION_TYPE: &"RECORD_FACT_LOCATION_TYPE",
@@ -73,7 +90,9 @@ class Row:
 	var label: String = ""
 	## The value as the base knows it.
 	var value: String = ""
-	## Knowledge and source ("Estimated · Drone 2 Jan"); "" while Unknown.
+	## How well the base knows it (WorldReport.Confidence); NONE for a row with no knowledge.
+	var knowledge: WorldReport.Confidence = WorldReport.Confidence.NONE
+	## Knowledge and source ("Estimated · Drone 2 Jan"), for the hover; "" while Unknown.
 	var note: String = ""
 	## The reasons of a Confirmed threat; "" otherwise.
 	var reasons: String = ""
@@ -88,6 +107,10 @@ class Section:
 	var title: String = ""
 	## The rows, in order.
 	var rows: Array[Row] = []
+	## True for a profession's section: shown folded to [member summary] until opened.
+	var folds: bool = false
+	## The folded line: "3 of 8 known"; "" for a section that does not fold.
+	var summary: String = ""
 
 
 ## The record of [param world_id] section by section; empty when the galaxy does not hold it.
@@ -97,21 +120,38 @@ static func sections(state: GameState, world_id: StringName) -> Array[Section]:
 		return []
 	var result: Array[Section] = [
 		_section(&"RECORD_SECTION_OVERVIEW", overview_rows(state, world_id, facts)),
-		_facts_section(&"RECORD_SECTION_ENVIRONMENT", state, world_id, ENVIRONMENT_FACTS),
 		_section(&"RECORD_SECTION_THREATS", threat_rows(state, world_id, facts)),
-		_facts_section(&"RECORD_SECTION_DISCOVERIES", state, world_id, DISCOVERY_FACTS),
 	]
-	result[3].rows.append_array(RecordLore.rows(state, world_id))
-	var inhabitants_known: bool = WorldReportRules.is_known(
-		state.worlds.report_of(world_id), _F.INHABITANTS
-	)
-	if not people_found(state) and inhabitants_known:
-		result[3].rows.append(fact_row(state, world_id, facts, _F.INHABITANTS))
+	for role: StringName in ROLE_ORDER:
+		result.append(role_section(state, world_id, role))
 	if people_found(state):
 		result.append(_section(&"RECORD_SECTION_CIVILISATION", _civilisation(state, world_id)))
-	result.append(_facts_section(&"RECORD_SECTION_RESOURCES", state, world_id, RESOURCE_FACTS))
 	result.append(_section(&"RECORD_SECTION_HISTORY", history_rows(state, world_id)))
 	return result
+
+
+## The section of [param role]'s fields on [param world_id], folded to "N of M known"; the
+## Analyst's adds the world's lore and, before people are found anywhere, a known "none found".
+static func role_section(state: GameState, world_id: StringName, role: StringName) -> Section:
+	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
+	var rows: Array[Row] = []
+	for fact: WorldReport.Fact in ROLE_FACTS[role]:
+		rows.append(fact_row(state, world_id, facts, fact))
+	var known: int = 0
+	for row: Row in rows:
+		known += 1 if row.knowledge != WorldReport.Confidence.NONE else 0
+	var total: int = rows.size()
+	if role == StartingStaff.ANALYST:
+		rows.append_array(RecordLore.rows(state, world_id))
+		var report: WorldReport = state.worlds.report_of(world_id)
+		if not people_found(state) and WorldReportRules.is_known(report, _F.INHABITANTS):
+			rows.append(fact_row(state, world_id, facts, _F.INHABITANTS))
+	var section := Section.new()
+	section.title = _tr(&"RECORD_SECTION_ROLE").format({"role": PersonnelText.role_name(role)})
+	section.rows = rows
+	section.folds = true
+	section.summary = _tr(&"RECORD_SECTION_SUMMARY").format({"known": known, "total": total})
+	return section
 
 
 ## The record's title: the player's name for [param world_id], else "Unnamed location".
@@ -134,8 +174,8 @@ static func people_found(state: GameState) -> bool:
 	return state.worlds.people_found()
 
 
-## Overview: address, location type, star system, discovery date, classification, record status
-## and last update.
+## Overview: address, location type, discovery date, classification, record status and last
+## update.
 static func overview_rows(state: GameState, world_id: StringName, facts: WorldFacts) -> Array[Row]:
 	var address: GateAddress = WorldReportText.address_of(world_id, state)
 	var address_row: Row = _row(&"RECORD_FACT_ADDRESS", RecordValues.UNKNOWN_TEXT)
@@ -144,8 +184,6 @@ static func overview_rows(state: GameState, world_id: StringName, facts: WorldFa
 		address_row.address = address
 	var rows: Array[Row] = [address_row]
 	rows.append(fact_row(state, world_id, facts, _F.LOCATION_TYPE))
-	rows.append(fact_row(state, world_id, facts, _F.STAR_SYSTEM))
-	rows.append(fact_row(state, world_id, facts, _F.RING_SITE))
 	rows.append(_row(&"RECORD_FACT_DISCOVERED", _date_or_unknown(discovered_tick(state, world_id))))
 	rows.append(
 		_row(&"RECORD_FACT_CLASSIFICATION", RecordThreats.classification(state, world_id, facts))
@@ -155,17 +193,26 @@ static func overview_rows(state: GameState, world_id: StringName, facts: WorldFa
 	return rows
 
 
-## Threat assessment: each category the record lists, with its knowledge and reasons.
+## Threat assessment: each category the base knows something of, with its knowledge and
+## reasons, then "Unknown threats: N" for the rest (none when all are known).
 static func threat_rows(state: GameState, world_id: StringName, facts: WorldFacts) -> Array[Row]:
 	var report: WorldReport = state.worlds.report_of(world_id)
 	var rows: Array[Row] = []
+	var unknown: int = 0
 	for category: ThreatRules.Category in RecordThreats.categories(people_found(state)):
+		var entry: WorldReport.Entry = report.entry_of(WorldProgress.category_fact(category))
+		if entry == null or entry.confidence == WorldReport.Confidence.NONE:
+			unknown += 1
+			continue
 		var row := Row.new()
 		row.label = _tr(ThreatRules.category_key(category))
 		row.value = RecordThreats.shown_level(state, world_id, facts, category)
-		row.note = note(report.entry_of(WorldProgress.category_fact(category)))
+		row.knowledge = entry.confidence
+		row.note = note(entry)
 		row.reasons = RecordThreats.reasons(state, world_id, facts, category)
 		rows.append(row)
+	if unknown > 0:
+		rows.append(_row(&"RECORD_THREATS_UNKNOWN", str(unknown)))
 	return rows
 
 
@@ -177,7 +224,9 @@ static func fact_row(
 	var row := Row.new()
 	var label_key: StringName = FACT_KEYS[fact]
 	row.label = _tr(label_key)
-	row.note = note(report.entry_of(fact))
+	var entry: WorldReport.Entry = report.entry_of(fact)
+	row.note = note(entry)
+	row.knowledge = WorldReport.Confidence.NONE if entry == null else entry.confidence
 	if fact == _F.TARGETS:
 		row.value = RecordValues.UNKNOWN_TEXT
 		if WorldReportRules.is_known(report, fact):
@@ -254,16 +303,6 @@ static func _civilisation(state: GameState, world_id: StringName) -> Array[Row]:
 	var held_name: String = held["name"]
 	rows.append(_row(&"RECORD_FACT_HELD_BY", held_name if held_name != "" else "—"))
 	return rows
-
-
-static func _facts_section(
-	title_key: StringName, state: GameState, world_id: StringName, facts_list: Array
-) -> Section:
-	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
-	var rows: Array[Row] = []
-	for fact: WorldReport.Fact in facts_list:
-		rows.append(fact_row(state, world_id, facts, fact))
-	return _section(title_key, rows)
 
 
 static func _section(title_key: StringName, rows: Array[Row]) -> Section:

@@ -181,7 +181,7 @@ func test_stars_follow_the_pick_and_light_the_leader_rows() -> void:
 	assert_bool(stars.get_rows()[2].is_purpose).is_true()
 	assert_str(stars.help_text(rows[0], engineer.name)).contains(engineer.name)
 	assert_str(stars.brings_back()).contains("Threats")
-	assert_str(stars.brings_back()).contains("Environment")
+	assert_str(stars.brings_back()).contains("Engineer")
 
 
 func test_gamepad_y_makes_the_focused_person_leader() -> void:

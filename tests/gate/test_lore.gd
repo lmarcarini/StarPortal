@@ -1,6 +1,6 @@
-## Tests for lore findings (M13-06, LoreRules): a world's lore list says which profession,
-## purpose or the Drone uncovers each entry; a returning team, a purpose and a Drone photo reveal
-## them once; they show under Discoveries, pay as a historical discovery when reported, and save
+## Tests for lore findings (M13-06, LoreRules): a world's lore list says which profession, purpose
+## or the Drone uncovers each entry; a returning team, a purpose and a Drone photo reveal them once;
+## they show under the Analyst's findings, pay as a historical discovery when reported, and save
 ## (optionally). Also checks the authored Act 1 lore: every entry has a finder, en and pt_BR text,
 ## and never names another location.
 ## Bible: docs/content/act1-locations.md section 4 (Lore, found by)
@@ -91,14 +91,14 @@ func test_a_drone_photo_reveals_the_drone_entry() -> void:
 	assert_array(_game.worlds.lore.known_ids(W)).contains_exactly([&"by_drone"])
 
 
-func test_the_record_shows_only_known_lore_under_discoveries() -> void:
+func test_the_record_shows_only_known_lore_under_the_analyst() -> void:
 	assert_int(RecordLore.rows(_game, W).size()).is_equal(0)
 	LoreRules.reveal_role(_game, W, StartingStaff.ANALYST)
 	var rows: Array[RecordText.Row] = RecordLore.rows(_game, W)
 	assert_int(rows.size()).is_equal(1)
 	assert_str(rows[0].value).starts_with("The slab's carvings")
 	assert_str(rows[0].note).contains("team")
-	var discoveries: RecordText.Section = RecordText.sections(_game, W)[3]
+	var discoveries: RecordText.Section = RecordText.role_section(_game, W, StartingStaff.ANALYST)
 	(
 		assert_array(
 			discoveries.rows.filter(func(r: RecordText.Row) -> bool: return r.label == "Finding")

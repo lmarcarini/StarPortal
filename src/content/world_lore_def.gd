@@ -1,7 +1,7 @@
 class_name WorldLoreDef
 extends Resource
-## One lore finding of an authored world: a line of the world's past that the location record
-## shows under Discoveries once a team of the right profession, a purpose or the Drone has
+## One lore finding of an authored world: a line of the world's past that the location record shows
+## under the Analyst's findings once a team of the right profession, a purpose or the Drone has
 ## uncovered it, and that pays as a historical discovery when reported. Embedded in its WorldDef,
 ## not a file of its own. The mechanism is general: any world may list several entries, and later
 ## content (the traveller's marks) reads which ones are known.

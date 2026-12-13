@@ -1,23 +1,17 @@
 class_name EconomySystem
 extends SimSystem
-## Daily money and Committee Confidence (docs/content/m27-daily-rhythm.md sections 1 and 2).
-## Each tick it credits new locks, surveys and finished projects at once
-## (ConfidenceEvents.credit_new()). At each day start, from 2 January, it runs the daily
-## settlement (DailySettlement.settle()): the allocation set by Confidence, every built room's
-## upkeep (half, rounded down, for a room switched off) and every salary, arriving people
-## included, charged per 30 days with a carried remainder; then, every 15th day, the analysts'
-## reports. Rooms under construction pay nothing. A lift is one RoomState per level at the
-## same cells, but one shaft pays its upkeep once.
-## Bible: docs/content/m2-base.md section 5, docs/content/m27-daily-rhythm.md sections 1 and 2
+## Daily money (docs/content/m27-daily-rhythm.md section 1). At each day start, from 2
+## January, it runs the daily settlement (DailySettlement.settle()): the fixed stipend, every
+## built room's upkeep (half, rounded down, for a room switched off) and every salary,
+## arriving people included, charged per 30 days with a carried remainder. Rooms under
+## construction pay nothing. A lift is one RoomState per level at the same cells, but one shaft
+## pays its upkeep once.
+## Bible: docs/content/m2-base.md section 5, docs/content/m27-daily-rhythm.md section 1
 
 ## Defs whose rooms stack into one shaft across levels: same def and origin pay once.
 const SHAFT_DEFS: Array[StringName] = [&"room_lift"]
 
 var _balance: BalanceConfig
-## Dial Log, horizon record and finished project counts at the last credit check: a lock,
-## survey or project changes one of them, so other ticks skip the check. Transient: a new
-## system checks on its first tick, and crediting is idempotent.
-var _seen: Vector3i = Vector3i(-1, -1, -1)
 ## RoomDef by id.
 var _room_defs: Dictionary[StringName, RoomDef] = {}
 
@@ -33,28 +27,18 @@ func get_id() -> StringName:
 	return &"economy"
 
 
-## Credits any new lock, survey or finished project.
-func tick(state: GameState) -> void:
-	var counts := Vector3i(
-		state.gate.dial_log.size(),
-		state.worlds.horizon_records.size(),
-		state.research.done.size(),
-	)
-	if counts == _seen:
-		return
-	_seen = counts
-	ConfidenceEvents.credit_new(state)
+## Nothing happens per tick: money moves at the day start.
+func tick(_state: GameState) -> void:
+	pass
 
 
-## Runs the daily settlement, then files reports on every 15th day.
+## Runs the daily settlement, then adds the allocation_k modifier and contract work.
 func on_day(state: GameState) -> void:
-	DailySettlement.settle(state, _balance.daily_allocation_k, costs_k(state))
+	DailySettlement.settle(state, _balance.daily_stipend_k, costs_k(state))
 	var bonus_k: int = ModifierRules.total(state, &"allocation_k") + ContractWork.daily_k(state)
 	if bonus_k != 0:
 		state.budget.funds_k += bonus_k
 		state.events.post(&"budget_changed", [state.budget.funds_k])
-	if ConfidenceRules.is_report_day(TimeMath.day_index(state.clock.tick)):
-		ConfidenceEvents.file_reports(state)
 
 
 ## Today's costs per 30 days in $k: room upkeep (with the upkeep modifier) plus salaries

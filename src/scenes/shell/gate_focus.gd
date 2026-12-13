@@ -2,7 +2,7 @@ class_name GateFocus
 extends Node
 ## Brings the gate to the front on a lock (docs/content/event-time.md section 3): with the
 ## gameplay/switch_to_gate_on_lock setting on and no conversation or incursion running, a
-## lock opens the Gate Room tab and operates the gate (OperateGateCommand, slow). Otherwise
+## lock opens the Gate Room tab and operates the gate (OperateGateCommand). Otherwise
 ## the open wormhole shows as an alert. Leaving the Gate Room tab stands by.
 ## Bible: docs/content/event-time.md section 3
 
@@ -32,9 +32,8 @@ func _exit_tree() -> void:
 static func should_switch(state: GameState, setting_on: bool) -> bool:
 	if not setting_on or state.conversations.active != null:
 		return false
-	for key: StringName in state.clock.slows:
-		if TimeControl.reason_of(key) == &"incursion":
-			return false
+	if state.incursion.is_active():
+		return false
 	return state.gate.mode == GateState.RingMode.LOCKED and not state.gate.operating
 
 

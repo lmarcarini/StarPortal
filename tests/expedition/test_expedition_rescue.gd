@@ -1,8 +1,8 @@
 ## Tests for the rescue (ExpeditionRescue; HAIL TEAM's Come through, M9-06, which replaced Signal
 ## T-1): it needs the window and a wormhole open to the world; closing it early fails it; the team
 ## reaches the Ring 15 minutes later and each member rolls (seeded, the same after save and load);
-## the deceased leave with Confidence -3 each and a Log line; nobody surviving gives "No answer from
-## T-1." and a lost team, as does a window that runs out (Confidence -10, lent soldiers replaced).
+## the deceased leave with a Log line each; nobody surviving gives "No answer from
+## T-1." and a lost team, as does a window that runs out (lent soldiers replaced).
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
 extends GdUnitTestSuite
 
@@ -84,19 +84,13 @@ func test_team_comes_through_fifteen_minutes_after_the_signal() -> void:
 	assert_array(_reasons()).is_equal(["departed", "missed", "rescued"])
 
 
-func test_deceased_leave_with_confidence_and_a_log_line_each() -> void:
+func test_deceased_leave_with_a_log_line_each() -> void:
 	var team: Array[StringName] = _team()
 	_state.random.stream(ExpeditionSystem.ID).seed = RescueFixture.seed_for(_state, 0, 2)
-	var confidence: int = _state.committee.confidence
 	RescueFixture.signal_team(_simulation)
 	Fixture.advance(_simulation, ExpeditionRescue.SIGNAL_TICKS + 1)
 	assert_int(_on_roster(team)).is_equal(2)
 	assert_array(_reasons()).is_equal(["departed", "missed", "deceased", "deceased", "rescued"])
-	var cause: ConfidenceCause = _state.committee.causes.back()
-	assert_str(String(cause.cause)).is_equal(String(ConfidenceRules.DECEASED))
-	assert_int(cause.count).is_equal(2)
-	assert_int(cause.change).is_equal(-60)
-	assert_int(_state.committee.confidence).is_equal(confidence - 60)
 
 
 func test_nobody_surviving_is_no_answer_and_a_lost_team() -> void:
@@ -109,8 +103,6 @@ func test_nobody_surviving_is_no_answer_and_a_lost_team() -> void:
 	assert_int(_on_roster(team)).is_equal(0)
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
 	assert_array(_reasons()).is_equal(["departed", "missed", "no_answer"])
-	var cause: ConfidenceCause = _state.committee.causes.back()
-	assert_str(String(cause.cause)).is_equal(String(ConfidenceRules.TEAM_LOST))
 	assert_str(ExpeditionLogText.line({"reason": "no_answer"}, "")).is_equal(
 		tr(&"LOG_LINE_TEAM_NO_ANSWER")
 	)
@@ -118,14 +110,12 @@ func test_nobody_surviving_is_no_answer_and_a_lost_team() -> void:
 
 func test_window_running_out_loses_the_team() -> void:
 	var team: Array[StringName] = _team()
-	var confidence: int = _state.committee.confidence
 	var end: int = ExpeditionRescue.window_end_tick(_state.expedition)
 	Fixture.advance(_simulation, end - _state.clock.tick)
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.MISSING)
 	_simulation.advance_tick()
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
 	assert_int(_on_roster(team)).is_equal(0)
-	assert_int(_state.committee.confidence).is_equal(confidence - 100)
 	assert_array(_reasons()).is_equal(["departed", "missed", "lost"])
 	assert_array(_state.staff.lent_due).has_size(1)
 
@@ -172,4 +162,4 @@ func test_rolls_are_the_same_after_save_and_load() -> void:
 	for person: PersonState in loaded.staff.people:
 		loaded_names.append(person.name)
 	assert_array(loaded_names).is_equal(names)
-	assert_int(loaded.committee.confidence).is_equal(_state.committee.confidence)
+	assert_dict(loaded.committee.to_dict()).is_equal(_state.committee.to_dict())
