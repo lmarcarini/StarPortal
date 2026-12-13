@@ -59,4 +59,4 @@ static func total(income: Array[int]) -> int:
 
 ## The 30-day block (0 for days 1 to 30) that [param tick] falls in.
 static func period_of(tick: int) -> int:
-	return TimeMath.day_index(tick) / ConfidenceRules.PERIOD_DAYS
+	return TimeMath.day_index(tick) / FundingRules.PERIOD_DAYS

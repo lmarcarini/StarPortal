@@ -55,12 +55,13 @@ func _layout() -> void:
 		panel.position = Vector2(18, PANEL_Y)
 		panel.size = Vector2(size.x - 36, size.y - PANEL_Y - 16)
 	var state: GameState = _state()
-	var power: String = "" if _room == null or _def == null else RoomCardText.power(_room, _def)
+	var known: bool = state != null and _room != null and _def != null
+	var power: String = RoomCardText.power(state, _room, _def) if known else ""
 	power_key.visible = not power.is_empty()
 	power_key.label = power
-	var on: bool = _room != null and _room.powered_on
+	var on: bool = known and PowerRules.is_switched_on(state, _room, _def)
 	power_key.style = RefPaint.KeyStyle.LIT if on else RefPaint.KeyStyle.STEEL
-	power_key.disabled = state == null or _def == null or _def.power_draw_mw <= 0.0
+	power_key.disabled = not known or PowerRules.switch_mw(state, _def) <= 0.0
 
 
 func _state() -> GameState:

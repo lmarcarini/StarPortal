@@ -6,5 +6,4 @@
 script = ExtResource("1")
 kind = &"earth"
 name_key = &"FACTION_COMMITTEE"
-uses_confidence = true
 id = &"faction_committee"

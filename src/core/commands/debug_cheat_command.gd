@@ -1,6 +1,6 @@
 class_name DebugCheatCommand
 extends Command
-## A cheat for testing (M4.6-04): funds, confidence, charge, finish_research, finish_sites,
+## A cheat for testing (M4.6-04): funds, charge, finish_research, finish_sites,
 ## add_staff, standing, grant_artefact, unlock_all_research, heal_all. Goes through the command
 ## queue like any command and writes a Log line marked "(cheat)". Refused unless cheats are on
 ## (a debug build, or --cheats on the command line).
@@ -11,7 +11,6 @@ const TYPE: StringName = &"debug_cheat"
 ## The actions.
 const ACTIONS: Array[StringName] = [
 	&"funds",
-	&"confidence",
 	&"charge",
 	&"finish_research",
 	&"finish_sites",
@@ -32,8 +31,7 @@ static var force_enabled: int = -1
 var action: StringName = &""
 ## Role (add_staff), faction (standing) or artefact def (grant_artefact).
 var id: StringName = &""
-## $k (funds), Confidence, skill (add_staff) or alignment step 0..4 (standing; Confidence for
-## the Committee).
+## $k (funds), skill (add_staff) or alignment step 0..4 (standing).
 var value: int = 0
 
 
@@ -95,8 +93,6 @@ func apply(state: GameState) -> void:
 	match action:
 		&"funds":
 			CheatRules.funds(state, value)
-		&"confidence":
-			CheatRules.confidence(state, value)
 		&"charge":
 			CheatRules.charge(state)
 		&"finish_research":

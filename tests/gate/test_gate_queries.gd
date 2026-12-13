@@ -44,7 +44,7 @@ func test_ticks_until_ready_never() -> void:
 	var bank: StringName = _state.power.charge_rates.keys()[0]
 	_state.power.charge_rates[bank] = 0
 	assert_int(GateQueries.ticks_until_ready(_state, _address)).is_equal(-1)
-	_state.power.charge_rates[bank] = roundi(_state.balance.open_drain_mw_8)
+	PowerFixture.set_charge(_state, roundi(_state.balance.open_drain_mw_8))
 	_state.gate.mode = GateState.RingMode.LOCKED
 	assert_int(GateQueries.ticks_until_ready(_state, _address)).is_equal(-1)
 

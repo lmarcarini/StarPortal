@@ -103,7 +103,7 @@ static func blocks_of(state: GameState) -> Array[Dictionary]:
 		var kind: Kind = Kind.ALWAYS_ON if def.always_on else Kind.ROOM
 		var name: String = TranslationServer.translate(def.name_key)
 		found.append({"id": room.id, "kind": kind, "mw": def.power_draw_mw, "name": name})
-	var charge: float = PowerRules.charge_mw(state)
+	var charge: float = PowerRules.charge_draw_mw(state)
 	if charge > 0.0:
 		var label: String = TranslationServer.translate(&"BASE_POWER_BAR_CHARGE")
 		found.append({"id": &"", "kind": Kind.CHARGE, "mw": charge, "name": label})

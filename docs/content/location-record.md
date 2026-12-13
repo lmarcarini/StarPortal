@@ -40,7 +40,7 @@ milestones M11 to M15 (issues #625 to #660).
 - **Funding:** the government's funding stays but barely covers the base's expenses;
   reports are what lets the base grow. Report prices are placeholders (section 6), to be
   tuned later.
-- **Committee Confidence** feels crunchy but lifeless: to be stripped down or revisited.
+- **Committee Confidence** feels crunchy but lifeless: removed on 2026-12-12 (noise audit).
 - **Faction alignment** (section 7): five steps that mostly do not move for now. Some
   requests move one faction or more. Each faction has its own temperament; more ideas
   later.

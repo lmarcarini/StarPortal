@@ -1,9 +1,8 @@
 class_name FactionsPanel
 extends ScrollContainer
 ## The Command tab's Factions sub-tab: every met faction with its name in its accent colour, a
-## bar (the alignment step, Hostile to Allied; the Committee's Confidence 0..100), the step's
-## name (with Confidence for the Committee), its open requests and its last ten causes with
-## dates. Read only; rebuilt on alignment_changed and faction_met while shown.
+## bar (the alignment step, Hostile to Allied), the step's name, its open requests and its
+## last ten causes with dates. Read only; rebuilt on alignment_changed and faction_met while shown.
 ## Bible: docs/content/m4-core-systems.md section 2; docs/content/location-record.md section 7
 
 var _simulation: Simulation = null
@@ -71,27 +70,19 @@ func _block(state: GameState, faction: FactionDef) -> VBoxContainer:
 	var step: FactionRules.Attitude = FactionRules.attitude(state, faction.id)
 	var bar := ProgressBar.new()
 	bar.min_value = 0
-	bar.max_value = 100 if faction.uses_confidence else FactionRules.Attitude.ALLIED
-	bar.value = FactionRules.confidence(state) if faction.uses_confidence else step
+	bar.max_value = FactionRules.Attitude.ALLIED
+	bar.value = step
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(0, 12)
 	block.add_child(bar)
 	var fields: Dictionary = {
-		"value": FactionRules.confidence(state),
 		"attitude": tr(FactionRules.attitude_key(step)),
 		"requests": _open_requests(state, faction),
 	}
-	var key: StringName = &"FACTION_CONFIDENCE_LINE"
-	if not faction.uses_confidence:
-		key = &"FACTION_ALIGNMENT_LINE"
-	block.add_child(_label(tr(key).format(fields)))
-	if faction.uses_confidence:
-		for cause: ConfidenceCause in state.committee.causes:
-			block.add_child(_label(CommitteeText.cause_line(cause, state)))
-	else:
-		var causes: Array = state.factions.causes.get(faction.id, [])
-		for cause: Dictionary in causes:
-			block.add_child(_label(cause_line(cause)))
+	block.add_child(_label(tr(&"FACTION_ALIGNMENT_LINE").format(fields)))
+	var causes: Array = state.factions.causes.get(faction.id, [])
+	for cause: Dictionary in causes:
+		block.add_child(_label(cause_line(cause)))
 	return block
 
 

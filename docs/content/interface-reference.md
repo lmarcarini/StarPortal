@@ -113,11 +113,12 @@ minimum.
 
 **Top bar** (`top_bar`): a dark band with five steel plates.
 - `top_site`: the Ring icon, SITE CAIRN (28), a second line (15, dim).
-- `top_clock`: clock icon, the date (26), the time below in amber mono (18), the slow lamp
-  at the right end (green when normal, amber with its reason on hover when slowed).
-- `top_resources`: four cells of 240, 180, 160 and 180 px separated by 2 px dark rules: an
+- `top_clock`: clock icon, the date (26), the time below in amber mono (18), no slow lamp
+  (retired 2026-12-12).
+- `top_resources`: three cells of 240, 180 and 160 px separated by 2 px dark rules: an
   icon, the value in mono 24, and the delta or unit in mono 16 (green rising, red falling,
-  dim for units). Funds, power used/supply, charge, Confidence. Hover gives the
+  dim for units). Funds, power used/supply, charge (the Confidence cell went with Committee
+  Confidence, 2026-12-12). Hover gives the
   breakdown; click goes to the owning station.
 - `top_call`: a lamp and the phone icon; the caller in amber when a call waits, dim NO
   CALL otherwise. Click answers.

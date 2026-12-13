@@ -3,8 +3,7 @@ extends Control
 ## The top bar's speed plate (interface-reference.md section 4, top_speed): five 40 px keys,
 ## pause, one key per speed (1×, 3×, 10×, each labelled with its speed) and settings. The key
 ## of the current speed is amber, so the player always sees how fast time runs. A speed key
-## runs the clock at its speed, resuming a paused clock; a speed key above the slow speed
-## also overrides a slow the player may override.
+## runs the clock at its speed, resuming a paused clock.
 ## Bible: docs/content/interface-reference.md section 4, game-design.md#time-real-time-with-pause
 
 ## The settings key was pressed.
@@ -67,15 +66,10 @@ static func speed_label(index: int) -> String:
 
 
 ## Runs the clock at SimClock.SPEEDS[[param index]]: resumes a paused clock (while a hold
-## lasts, the clock runs when it ends) and, when [param index] is above the slow speed,
-## overrides a slow the player may override.
+## lasts, the clock runs when it ends).
 func select_speed(index: int) -> void:
-	var simulation: Simulation = SimClock.simulation
-	if simulation == null:
+	if SimClock.simulation == null:
 		return
-	var clock: ClockState = simulation.state.clock
-	if index > _slow_index(simulation) and TimeControl.can_override(clock):
-		simulation.submit(OverrideSlowCommand.create())
 	SimClock.set_speed_index(index)
 	SimClock.resume()
 	refresh()
@@ -111,8 +105,3 @@ func get_buttons() -> Array[Button]:
 
 func _draw() -> void:
 	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
-
-
-static func _slow_index(simulation: Simulation) -> int:
-	var balance: BalanceConfig = simulation.state.balance
-	return ClockState.NORMAL_SPEED_INDEX if balance == null else balance.slow_speed_index

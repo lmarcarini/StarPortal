@@ -2,8 +2,8 @@
 ## from a base that is already open (ClassicStart: the Drone bay built and the classic crew):
 ## SILL is dialled, the Drone takes its first photo (the record goes from Preliminary to
 ## Imaged), the player names the location, the REPORT pays at once and a second report has
-## nothing new to pay; then a month of daily settlements pays the fixed $15k stipend
-## (Confidence parked, M11-08) while the running costs are charged, the report income shows in
+## nothing new to pay; then a month of daily settlements pays the fixed $15k stipend while the
+## running costs are charged, the report income shows in
 ## the last 30 days and then rolls off.
 ## Bible: docs/content/location-record.md sections 4 and 6
 extends GdUnitTestSuite
@@ -33,7 +33,6 @@ func _state() -> GameState:
 
 
 func test_dial_drone_record_report_and_a_month_of_stipend() -> void:
-	assert_bool(FundingRules.is_parked(_state())).is_true()
 	_dial(SILL)
 	_fly_the_drone()
 	_name_the_location()
@@ -82,11 +81,10 @@ func _report() -> int:
 	return due_k
 
 
-## Thirty settlements: each pays the stipend and charges the running costs; Confidence does
-## not move; the report stays in the last 30 days until it rolls off.
+## Thirty settlements: each pays the stipend and charges the running costs; the report stays in the
+## last 30 days until it rolls off.
 func _a_month_of_stipend(paid_k: int) -> void:
 	var state: GameState = _state()
-	var confidence: int = state.committee.confidence
 	var room_defs: Array[RoomDef] = []
 	room_defs.assign(state.room_defs.values())
 	var economy := EconomySystem.new(state.balance, room_defs)
@@ -100,8 +98,6 @@ func _a_month_of_stipend(paid_k: int) -> void:
 	assert_int(FundingRules.reports_last_period_k(state.committee)).is_equal(paid_k)
 	_settle(day + 29, economy, stipend_k)
 	assert_int(FundingRules.reports_last_period_k(state.committee)).is_equal(0)
-	assert_int(state.committee.confidence).is_equal(confidence)
-	assert_array(state.committee.causes).is_empty()
 
 
 ## Runs the settlement of [param day] and checks it paid [param stipend_k] less the day's charge.
@@ -109,7 +105,7 @@ func _settle(day: int, economy: EconomySystem, stipend_k: int) -> void:
 	var state: GameState = _state()
 	state.clock.tick = day * TimeMath.TICKS_PER_DAY
 	var owed: int = economy.costs_k(state) + state.committee.cost_carry
-	var charge: int = owed / ConfidenceRules.PERIOD_DAYS
+	var charge: int = owed / FundingRules.PERIOD_DAYS
 	var funds: int = state.budget.funds_k
 	economy.on_day(state)
 	assert_int(state.budget.funds_k).is_equal(funds + stipend_k - charge)

@@ -20,13 +20,9 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		return _flag_equals(state.flags.get(flag_is.flag, false), flag_is.value)
 	if condition is StandingAtLeastCondition:
 		var at_least: StandingAtLeastCondition = condition
-		if at_least.faction == FactionRules.COMMITTEE:
-			return FactionRules.confidence(state) >= at_least.amount
 		return FactionRules.attitude(state, at_least.faction) >= at_least.step
 	if condition is StandingBelowCondition:
 		var below: StandingBelowCondition = condition
-		if below.faction == FactionRules.COMMITTEE:
-			return FactionRules.confidence(state) < below.amount
 		return FactionRules.attitude(state, below.faction) < below.step
 	if condition is FactionMetCondition:
 		return state.factions.met.has((condition as FactionMetCondition).faction)

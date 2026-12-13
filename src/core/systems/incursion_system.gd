@@ -4,8 +4,8 @@ extends SimSystem
 ## daily chance (seeded, faction id order, never within the cooldown); each tick of the
 ## warning counts down, and at zero the intruders breach into the Gate Room; then they go
 ## about their objective and leave (IntruderRules). While one is
-## under way no outgoing wormhole stays open. The clock's incursion slow reason follows the
-## phase (SlowRules).
+## under way no outgoing wormhole stays open. The clock is never slowed (slow reasons retired
+## 2026-12-12).
 ## Bible: docs/content/m4c-incursions.md section 1
 
 ## The randomness stream.

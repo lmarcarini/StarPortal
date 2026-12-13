@@ -89,7 +89,8 @@ func advance_tick() -> void:
 		return
 	for system: SimSystem in _systems:
 		system.tick(state)
-	SlowRules.sync(state)
+	if state.gate.mode != GateState.RingMode.LOCKED or state.gate.is_incoming_lock():
+		state.gate.operating = false
 	state.clock.tick += 1
 	var new_tick: int = state.clock.tick
 	if TimeMath.is_day_start(new_tick):

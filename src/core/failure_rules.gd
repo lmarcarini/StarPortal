@@ -1,33 +1,26 @@
 class_name FailureRules
 extends RefCounted
 ## Losing the game, pure (M4c-14). Overrun: intruders alone in the Control Room for
-## overrun_ticks ticks in a row ends the game. Shutdown (Confidence 0 at shutdown_days daily
-## settlements in a row) and Bankruptcy (funds below zero at bankruptcy_days in a row) are
-## counted and warned about; they end the game only when their balance flag is on (both off:
-## owner decision 2026-11-14). Nothing counts while the Failure states setting is off.
+## overrun_ticks ticks in a row ends the game. Bankruptcy (funds below zero at bankruptcy_days
+## daily settlements in a row) is counted and warned about; it ends the game only when its
+## balance flag is on (off: owner decision 2026-11-14). Shutdown went with Committee
+## Confidence (2026-12-12). Nothing counts while the Failure states setting is off.
 ## Bible: docs/content/m4c-incursions.md section 8
 
 ## Causes.
 const OVERRUN: StringName = &"overrun"
-const SHUTDOWN: StringName = &"shutdown"
 const BANKRUPTCY: StringName = &"bankruptcy"
 ## Days in the red from which the Bankruptcy countdown alert shows.
 const BANKRUPTCY_ALERT_FROM: int = 15
-## Confidence levels (whole points) that bring a Committee message.
-const CONFIDENCE_WARNINGS: Dictionary[StringName, int] = {
-	&"confidence_20": 20, &"confidence_10": 10
-}
 
 
-## The cause that ends the game now, or &"": overrun, or shutdown / bankruptcy when their
-## flags are on and their counts are complete.
+## The cause that ends the game now, or &"": overrun, or bankruptcy when its flag is on and
+## its count is complete.
 static func check(state: GameState) -> StringName:
 	var outcome: OutcomeState = state.outcome
 	var balance: BalanceConfig = state.balance
 	if outcome.overrun_ticks >= balance.overrun_ticks:
 		return OVERRUN
-	if balance.shutdown_ends_game and outcome.zero_confidence_days >= balance.shutdown_days:
-		return SHUTDOWN
 	if balance.bankruptcy_ends_game and outcome.negative_funds_days >= balance.bankruptcy_days:
 		return BANKRUPTCY
 	return &""
@@ -64,12 +57,6 @@ static func overrun_left(state: GameState) -> int:
 	if state.outcome.overrun_ticks <= 0:
 		return -1
 	return maxi(0, state.balance.overrun_ticks - state.outcome.overrun_ticks)
-
-
-## Days left before Shutdown would come, or −1 when the count has not started.
-static func shutdown_left(state: GameState) -> int:
-	var days: int = state.outcome.zero_confidence_days
-	return -1 if days <= 0 else maxi(0, state.balance.shutdown_days - days)
 
 
 ## Days left before Bankruptcy would come, or −1 before day BANKRUPTCY_ALERT_FROM in the red.

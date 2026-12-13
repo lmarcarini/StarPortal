@@ -18,7 +18,7 @@ const TREND_LONG_DAYS: int = 30
 static func lines(state: GameState) -> Array[CommandLine]:
 	var allocation: int = allocation_k(state)
 	var out: Array[CommandLine] = [
-		CommandLine.create(CommandLine.Kind.ALLOCATION, allocation * ConfidenceRules.PERIOD_DAYS)
+		CommandLine.create(CommandLine.Kind.ALLOCATION, allocation * FundingRules.PERIOD_DAYS)
 	]
 	out.append_array(room_lines(state))
 	var salaries := CommandLine.create(CommandLine.Kind.SALARIES, -StaffRules.salaries_k(state))
@@ -30,13 +30,13 @@ static func lines(state: GameState) -> Array[CommandLine]:
 	var modifier: int = modifiers_k(state)
 	if modifier != 0:
 		out.append(CommandLine.create(CommandLine.Kind.MODIFIERS, modifier))
-	var contracts: int = ContractWork.daily_k(state) * ConfidenceRules.PERIOD_DAYS
+	var contracts: int = ContractWork.daily_k(state) * FundingRules.PERIOD_DAYS
 	if contracts != 0:
 		out.append(CommandLine.create(CommandLine.Kind.CONTRACTS, contracts))
 	var costs: int = costs_k(state)
-	var income: int = allocation * ConfidenceRules.PERIOD_DAYS + modifier + contracts
+	var income: int = allocation * FundingRules.PERIOD_DAYS + modifier + contracts
 	var net := CommandLine.create(CommandLine.Kind.NET, income - costs)
-	net.per_day_tenths = roundi((income - costs) * 10.0 / ConfidenceRules.PERIOD_DAYS)
+	net.per_day_tenths = roundi((income - costs) * 10.0 / FundingRules.PERIOD_DAYS)
 	out.append(net)
 	return out
 
@@ -61,7 +61,7 @@ static func costs_k(state: GameState) -> int:
 static func modifiers_k(state: GameState) -> int:
 	var upkeep: int = EconomySystem.upkeep_k(state.base, state.room_defs, state.unlocks)
 	var upkeep_change: int = EconomySystem.modified_upkeep_k(state, upkeep) - upkeep
-	return ModifierRules.total(state, &"allocation_k") * ConfidenceRules.PERIOD_DAYS - upkeep_change
+	return ModifierRules.total(state, &"allocation_k") * FundingRules.PERIOD_DAYS - upkeep_change
 
 
 ## One line per room type, the most expensive first (by name on a tie), with the types past
@@ -121,7 +121,7 @@ static func trend_k(state: GameState, days: int) -> int:
 	var before: int = starting_k(state)
 	if index >= 0:
 		before = history[index]
-	elif history.size() >= ConfidenceRules.FUNDS_HISTORY_KEPT:
+	elif history.size() >= FundingRules.FUNDS_HISTORY_KEPT:
 		before = history[0]
 	return state.budget.funds_k - before
 

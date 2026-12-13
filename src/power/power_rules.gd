@@ -50,11 +50,13 @@ static func has_switch(def: RoomDef) -> bool:
 static func totals(state: GameState) -> PackedFloat64Array:
 	var power: PowerState = state.power
 	var plant_bonus: float = float(ModifierRules.total(state, &"plant_output_mw"))
+	var rate_pct: float = ModifierRules.percent(state, &"charge_rate_pct", 100.0)
 	if (
 		power.totals_revision == RoomState.revision
 		and _gathered_for(state)
 		and power.totals_rates == power.charge_rates
 		and power.totals_plant_bonus == plant_bonus
+		and power.totals_rate_pct == rate_pct
 	):
 		return power.totals_cache
 	var sums: PackedFloat64Array = _sum(state)
@@ -62,6 +64,7 @@ static func totals(state: GameState) -> PackedFloat64Array:
 	power.totals_revision = RoomState.revision
 	power.totals_rates = power.charge_rates.duplicate()
 	power.totals_plant_bonus = plant_bonus
+	power.totals_rate_pct = rate_pct
 	return sums
 
 
@@ -93,16 +96,19 @@ static func _sum(state: GameState) -> PackedFloat64Array:
 	return PackedFloat64Array([supply, draw, banks, rated, charge])
 
 
-## The charge rates of the standing banks; when [param all_standing] it is the plain sum of
-## the rates, without looking the rooms up.
-static func _sum_charge(state: GameState, all_standing: bool) -> float:
+## MW drawn for charging: each standing bank that is on (a saved rate above 0) draws its
+## fixed bank_draw_mw(), whatever rate was saved. [param _all_standing] is kept for
+## the cache's callers.
+static func _sum_charge(state: GameState, _all_standing: bool) -> float:
 	var total: float = 0.0
 	for room_id: StringName in state.power.charge_rates:
-		if not all_standing:
-			var room: RoomState = state.base.find_room(room_id)
-			if room == null or not is_standing(room):
-				continue
-		total += state.power.charge_rates[room_id]
+		if state.power.charge_rates[room_id] <= 0:
+			continue
+		var room: RoomState = state.base.find_room(room_id)
+		if room == null or not is_standing(room):
+			continue
+		var def: RoomDef = state.room_defs.get(room.def_id)
+		total += bank_draw_mw(def)
 	return total
 
 
@@ -156,26 +162,32 @@ static func room_draw_mw(state: GameState) -> float:
 	return totals(state)[DRAW]
 
 
-## MW allocated to charging: the charge rates of the standing banks.
+## MW allocated to charging: the fixed rates of the standing banks that are on.
 static func charge_mw(state: GameState) -> float:
 	return charge_mw_of(state, totals(state))
 
 
-## charge_mw() given [param _state]'s [param sums] from totals().
-static func charge_mw_of(_state: GameState, sums: PackedFloat64Array) -> float:
-	return sums[CHARGE]
+## charge_mw() given [param state]'s [param sums] from totals(): the banks' draw with the
+## charge_rate_pct modifier.
+static func charge_mw_of(state: GameState, sums: PackedFloat64Array) -> float:
+	return ModifierRules.percent(state, &"charge_rate_pct", sums[CHARGE])
+
+
+## MW the banks that are on draw from the supply (no modifier): what charging allocates.
+static func charge_draw_mw(state: GameState) -> float:
+	return totals(state)[CHARGE]
 
 
 ## MW allocated in all: running rooms' draws plus charging.
 static func allocated_mw(state: GameState) -> float:
 	var sums: PackedFloat64Array = totals(state)
-	return sums[DRAW] + charge_mw_of(state, sums)
+	return sums[DRAW] + sums[CHARGE]
 
 
 ## Spare MW: supply less allocated, never below 0.
 static func spare_mw(state: GameState) -> float:
 	var sums: PackedFloat64Array = totals(state)
-	return maxf(sums[SUPPLY] - sums[DRAW] - charge_mw_of(state, sums), 0.0)
+	return maxf(sums[SUPPLY] - sums[DRAW] - sums[CHARGE], 0.0)
 
 
 ## Capacitor capacity in MWh: BalanceConfig.capacitor_bank_capacity_mwh per standing bank.
@@ -201,10 +213,41 @@ static func net_flow_mw(state: GameState) -> float:
 	return charge_mw(state) - drain_mw(state)
 
 
-## The highest charge rate of a bank of [param def], in whole MW, with the charge_rate_pct
-## modifier (M4).
+## The charge a bank of [param def] stores while it is on, in whole MW (MWh per hour), with
+## the charge_rate_pct modifier (M4). Research makes a bank charge faster, not draw more:
+## its draw stays bank_draw_mw().
 static func max_charge_mw(state: GameState, def: RoomDef) -> int:
 	return floori(ModifierRules.percent(state, &"charge_rate_pct", def.max_charge_rate_mw))
+
+
+## The MW a bank of [param def] draws from the supply while it is on, in whole MW. A bank is
+## either off (0) or drawing this much, like any other room's switch.
+static func bank_draw_mw(def: RoomDef) -> int:
+	return floori(def.max_charge_rate_mw)
+
+
+## True when bank [param room] is switched on (charging at its rate).
+static func is_bank_on(state: GameState, room: RoomState) -> bool:
+	return state.power.charge_rates.get(room.id, 0) > 0
+
+
+## True when the player can switch [param def] on and off: a room with a switch, or a bank.
+static func is_switchable(def: RoomDef) -> bool:
+	return has_switch(def) or is_bank(def)
+
+
+## True when [param room] of [param def] is switched on: a bank that charges, else its switch.
+static func is_switched_on(state: GameState, room: RoomState, def: RoomDef) -> bool:
+	if is_bank(def):
+		return is_bank_on(state, room)
+	return room.powered_on
+
+
+## MW a room of [param def] draws while on: a bank's rate, else the room's draw.
+static func switch_mw(_state: GameState, def: RoomDef) -> float:
+	if is_bank(def):
+		return float(bank_draw_mw(def))
+	return def.power_draw_mw
 
 
 ## The open wormhole's drain in MW with the dial_cost_pct modifier (M4); 0 while not drawing.
