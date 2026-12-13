@@ -39,6 +39,7 @@ static func framed(spec: DroneSetSpec, stamp: String) -> SubViewport:
 	outer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	outer.add_child(inner)
 	var picture := TextureRect.new()
+	picture.name = &"Screen"
 	picture.texture = inner.get_texture()
 	picture.size = Vector2(DronePhotoRules.SIZE)
 	var material := ShaderMaterial.new()
@@ -58,6 +59,15 @@ static func framed(spec: DroneSetSpec, stamp: String) -> SubViewport:
 ## Returns the camera of a picture [method framed] built.
 static func camera_of(picture: SubViewport) -> Camera3D:
 	return picture.get_node_or_null(^"Inner/DroneSet/Camera") as Camera3D
+
+
+## Turns the thermal camera (DroneThermal and the shader's thermal palette) of a picture
+## [method framed] built on or off.
+static func set_thermal(picture: SubViewport, on: bool) -> void:
+	DroneThermal.set_on(picture.get_node_or_null(^"Inner/DroneSet"), on)
+	var screen := picture.get_node_or_null(^"Screen") as TextureRect
+	if screen != null and screen.material is ShaderMaterial:
+		(screen.material as ShaderMaterial).set_shader_parameter(&"thermal", 1.0 if on else 0.0)
 
 
 ## Renders [param spec] and returns the photo with [param stamp] on it; null when it cannot draw.

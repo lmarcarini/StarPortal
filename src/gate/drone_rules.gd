@@ -107,3 +107,8 @@ static func estimate_after_losses(estimate: PhotoCues.Estimate, steps: int) -> P
 		steps -= 1
 	result.high = mini(ThreatRules.Level.HIGH, result.high + steps) as ThreatRules.Level
 	return result
+
+
+## True when people live on the world of [param facts] (the thermal camera shows them warm).
+static func has_people(facts: WorldFacts) -> bool:
+	return facts.life == WorldDef.Life.PEOPLE or facts.structures == WorldDef.Structures.SETTLEMENT

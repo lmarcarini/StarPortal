@@ -23,10 +23,21 @@ static func default_layers() -> Array[DroneSetLayer]:
 	return layers
 
 
+## The default layers and then DroneHeatLayer: the set of a feed with the thermal camera. The
+## plain picture is the same; the heat layer's props are hidden until thermal is on.
+static func thermal_layers() -> Array[DroneSetLayer]:
+	var layers: Array[DroneSetLayer] = default_layers()
+	layers.append(DroneHeatLayer.new())
+	return layers
+
+
 ## Returns the set of [param scene]'s world (its facts; null when the scene has none).
-static func for_scene(scene: WorldScene) -> DroneSetSpec:
+## With [param thermal] the set also has DroneHeatLayer's hidden props.
+static func for_scene(scene: WorldScene, thermal: bool = false) -> DroneSetSpec:
 	if scene == null or scene.facts == null:
 		return null
+	if thermal:
+		return build(scene.facts, thermal_layers())
 	return build(scene.facts)
 
 

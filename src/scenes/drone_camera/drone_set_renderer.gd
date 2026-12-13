@@ -104,7 +104,11 @@ static func _camera(spec: DroneSetSpec) -> Camera3D:
 
 
 static func _prop(prop: DronePropSpec) -> Node3D:
-	var node: Node3D = _prop_mesh(prop)
+	var node: Node3D = DroneThermal.build_hidden(prop)
+	if node == null:
+		node = _prop_mesh(prop)
+	if DroneThermal.is_warm(prop.kind):
+		node.set_meta(DroneThermal.WARM, true)
 	node.name = prop.kind
 	node.position = prop.position
 	node.rotation.y = prop.yaw

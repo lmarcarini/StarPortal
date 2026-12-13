@@ -49,6 +49,8 @@ var _lost: bool = false
 var _photo := DroneRecordPhoto.new()
 var _feed := DroneFeed.new()
 var _return_button := Button.new()
+var _thermal_button := Button.new()
+var _has_thermal: bool = false
 var _card := PanelContainer.new()
 var _headline := Label.new()
 var _lines := VBoxContainer.new()
@@ -80,6 +82,14 @@ func _init() -> void:
 	_return_button.position -= Vector2(CARD_MARGIN, CARD_MARGIN)
 	_return_button.pressed.connect(cut_short)
 	_root.add_child(_return_button)
+	_thermal_button.text = &"DRONE_THERMAL"
+	_thermal_button.toggle_mode = true
+	_style_button(_thermal_button)
+	_thermal_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_thermal_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_thermal_button.position += Vector2(CARD_MARGIN, -CARD_MARGIN)
+	_thermal_button.toggled.connect(_on_thermal_toggled)
+	_root.add_child(_thermal_button)
 	_root.add_child(_build_card())
 	_back_button.pressed.connect(close)
 	_flash.color = Color(1, 1, 1, 0)
@@ -116,7 +126,9 @@ func play(world_id: StringName, outcome: int) -> void:
 	_outcome = outcome
 	var state: GameState = _simulation.state
 	var scene: WorldScene = SceneNow.of(state, world_id)
-	_spec = DroneSetBuilder.for_scene(scene) if scene != null else null
+	_has_thermal = DroneRules.has_thermal(state)
+	_thermal_button.set_pressed_no_signal(false)
+	_spec = DroneSetBuilder.for_scene(scene, _has_thermal) if scene != null else null
 	_lost = outcome == DroneRules.Outcome.LOST
 	_feed.set_static_text(
 		GateRoomFormat.translate(&"MOTH_SIGNAL_LOST"), MothText.loss_reason(&"hazard")
@@ -189,6 +201,11 @@ func get_return_button() -> Button:
 	return _return_button
 
 
+## Returns the thermal camera's toggle (shown in FEED with research E16).
+func get_thermal_button() -> Button:
+	return _thermal_button
+
+
 ## Returns the summary's headline; "" while the feed plays.
 func get_headline() -> String:
 	return _headline.text
@@ -251,6 +268,7 @@ func _set_phase(phase: Phase) -> void:
 	visible = phase != Phase.HIDDEN
 	_black.visible = phase != Phase.LAUNCH
 	_return_button.visible = phase == Phase.FEED
+	_thermal_button.visible = phase == Phase.FEED and _has_thermal
 	_card.visible = phase == Phase.SUMMARY
 	if phase == Phase.SUMMARY:
 		_fill_summary()
@@ -298,6 +316,10 @@ func _start_feed(flashed: bool) -> void:
 	_flash.color.a = 1.0
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_flash, "color:a", 0.0, FLASH_SECONDS)
+
+
+func _on_thermal_toggled(on: bool) -> void:
+	_feed.set_thermal(on, GateRoomFormat.translate(&"DRONE_THERMAL_TAG"))
 
 
 func _on_feed_finished() -> void:
