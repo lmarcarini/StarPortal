@@ -181,7 +181,7 @@ func test_stars_follow_the_pick_and_light_the_leader_rows() -> void:
 	assert_bool(stars.get_rows()[2].is_purpose).is_true()
 	assert_str(stars.help_text(rows[0], engineer.name)).contains(engineer.name)
 	assert_str(stars.brings_back()).contains("Threats")
-	assert_str(stars.brings_back()).contains("Environment")
+	assert_str(stars.brings_back()).contains("Engineer")
 
 
 func test_gamepad_y_makes_the_focused_person_leader() -> void:
@@ -242,7 +242,7 @@ func _know_cold() -> void:
 	WorldProgress.raise_fact(_simulation.state, change)
 
 
-func test_loadout_slip_hides_with_no_kits_and_no_known_condition() -> void:
+func test_loadout_slip_hides_with_no_known_condition() -> void:
 	_cold_world()
 	_view.get_rail().press(&"team")
 	assert_bool(_view.get_mission_sheet().get_loadout().visible).is_false()
@@ -256,27 +256,6 @@ func test_loadout_slip_lists_known_conditions_and_the_missing_kit() -> void:
 	assert_bool(slip.visible).is_true()
 	assert_int(slip.get_lines().size()).is_equal(1)
 	assert_str(slip.needs_text(slip.get_lines()[0])).contains("Arctic habitat")
-
-
-func test_kit_keys_toggle_up_to_the_limit_and_cover_the_condition() -> void:
-	_cold_world()
-	_know_cold()
-	var state: GameState = _simulation.state
-	state.research.kits.append_array(
-		[ConditionRules.ARCTIC_HABITAT, ConditionRules.DESERT_GEAR, ConditionRules.REBREATHERS]
-	)
-	_view.get_rail().press(&"team")
-	var sheet: MissionSheet = _view.get_mission_sheet()
-	assert_int(sheet.get_loadout().get_kit_keys().size()).is_equal(3)
-	sheet.toggle_kit(ConditionRules.ARCTIC_HABITAT)
-	sheet.toggle_kit(ConditionRules.DESERT_GEAR)
-	sheet.toggle_kit(ConditionRules.REBREATHERS)
-	assert_array(sheet.get_draft().loadout).is_equal(
-		[ConditionRules.ARCTIC_HABITAT, ConditionRules.DESERT_GEAR]
-	)
-	assert_str(sheet.get_loadout().needs_text(sheet.get_loadout().get_lines()[0])).is_empty()
-	sheet.toggle_kit(ConditionRules.DESERT_GEAR)
-	assert_array(sheet.get_draft().loadout).is_equal([ConditionRules.ARCTIC_HABITAT])
 
 
 func test_go_warns_once_of_an_extreme_condition_then_sends() -> void:

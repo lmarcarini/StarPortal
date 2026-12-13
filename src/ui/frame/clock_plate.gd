@@ -1,15 +1,14 @@
 class_name ClockPlate
 extends Control
-## The top bar's clock plate (interface-reference.md section 4, top_clock): the clock icon,
-## the date, the time below in amber, and the slow lamp at the right end (unlit green when
-## the clock runs normally, lit amber with its reason on hover while slowed). It holds the
-## time bar, hidden: the time bar still reads the speed actions (Space, the shoulders) and
-## keeps the call lamp's logic; nothing of it shows.
+## The top bar's clock plate (interface-reference.md section 4, top_clock): the clock icon, the date
+## and the time below in amber (the slow lamp went with the slow reasons, 2026-12-12). It holds the
+## time bar, hidden: the time bar still reads the speed actions (Space, the shoulders) and keeps the
+## call lamp's logic; nothing of it shows.
 ## Bible: docs/content/interface-reference.md section 4
 
 const _TIME_BAR_SCENE: PackedScene = preload("res://src/ui/time_bar/time_bar.tscn")
 
-## The clock, speed, slow lamp and call logic (hidden).
+## The clock, speed and call logic (hidden).
 var time_bar: TimeBar = _TIME_BAR_SCENE.instantiate() as TimeBar
 
 
@@ -43,23 +42,9 @@ static func time_text(tick: int) -> String:
 	return "%02d:%02d" % [date["hour"], date["minute"]]
 
 
-## The reason the clock is slowed now, as a translation key, or &"".
-func slow_key() -> StringName:
-	if SimClock.simulation == null:
-		return &""
-	return SlowLamp.shown_key(SimClock.simulation.state.clock)
-
-
 func _draw() -> void:
 	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
 	RefIcons.draw(self, &"clock", Rect2(17, 15, 30, 30), RefPaint.TEXT)
-	var lamp: Vector2 = Vector2(size.x - 28, 30)
-	var reason: StringName = slow_key()
-	tooltip_text = "" if reason.is_empty() else tr(SlowLamp.label_key(reason))
-	if reason.is_empty():
-		RefPaint.lamp_off(self, lamp, 7.0, true)
-	else:
-		RefPaint.lamp_on(self, lamp, 7.0, RefPaint.AMBER)
 	if SimClock.simulation == null:
 		return
 	var tick: int = SimClock.simulation.state.clock.tick

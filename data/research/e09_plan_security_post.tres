@@ -2,8 +2,16 @@
 
 [ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/effects/unlock_room_effect.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/conditions/count_at_least_condition.gd" id="3"]
 
-; docs/content/research-and-progression.md section 10 (E09).
+; docs/content/research-and-progression.md section 10 (E09). Shows after the first conversation
+; with aliens (noise audit, 2026-12-12): Act 1 has nobody to defend against, and the whole
+; defence layer (blast doors, sentry guns, plating, squads) hangs off this project.
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("3")
+counter = &"count_alien_conversations"
+amount = 1
 
 [sub_resource type="Resource" id="fx0"]
 script = ExtResource("2")
@@ -17,7 +25,7 @@ tier = 2
 cost_k = 500
 hours = 36
 needs = Array[StringName]([&"plan_personnel_office"])
-reveal_when = Array[Resource]([])
+reveal_when = Array[Resource]([SubResource("c1")])
 requires = Array[Resource]([])
 story = false
 effects = Array[Resource]([SubResource("fx0")])

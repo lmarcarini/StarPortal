@@ -140,15 +140,7 @@ SCENARIO_FRESH_BASE_LINE,"Day 1: the Power Plant is off, nobody is hired.","Dia 
 SCENARIO_GATE_STATION_TITLE,Gate station,Estação do Portal
 SCENARIO_GATE_STATION_LINE,"Two worlds known, a team ready, the bank full.","Dois mundos conhecidos, uma equipe pronta, o banco cheio."
 ALERT_WORMHOLE_OPEN,Wormhole open: the gate is on stand-by,Buraco de minhoca aberto: o portal está em espera
-UI_SLOW,SLOW · {reason},LENTO · {reason}
-UI_SLOW_GATE_OPS,gate,portal
-UI_SLOW_DIALLING,dialling,discando
-UI_SLOW_CALL,call waiting,chamada em espera
-UI_SLOW_DECISION,decision waiting,decisão pendente
-UI_SLOW_INCURSION,intruders,intrusos
 UI_FASTER_HINT,Faster,Mais rápido
-UI_FASTER_OVERRIDE,Faster: ignore the slow and go back to {speed}×,Mais rápido: ignorar a lentidão e voltar a {speed}×
-UI_FASTER_NO_OVERRIDE,Faster sets your speed; the {reason} keeps the game slow until it ends,Mais rápido define sua velocidade; {reason} mantém o jogo lento até terminar
 UNIT_RAIDER_NAME,Raider,Invasor
 UNIT_BREACHER_NAME,Breacher,Arrombador
 TOPBAR_GATE_SHUTTER,GATE: SHUTTER,ANEL: OBTURADOR

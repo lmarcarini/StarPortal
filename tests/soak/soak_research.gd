@@ -4,8 +4,6 @@ extends RefCounted
 ## Bible: technical-architecture.md#testing-and-tooling (Soak test),
 ## docs/content/m25-lean-start.md section 3
 
-## Power comes in 5 MW blocks; the bot lowers charging by whole blocks.
-const BLOCK_MW: int = 5
 ## The Engineering projects the bot researches in the Workshop, in order (M7: the Security
 ## Post and blast door plans first, E02, E09, E10; then E01, E04, E03, E06, E07, E05; none
 ## needs a reveal beyond its needs).
@@ -22,8 +20,8 @@ const ORDER: Array[StringName] = [
 ]
 
 
-## When the lab stands off: lowers the bank's charge rate by just enough whole blocks, or,
-## with enough spare, switches the lab on. True when it sent a command.
+## When the lab stands off: switches the bank off when the lab would not fit, or, with enough
+## spare, switches the lab on. True when it sent a command.
 static func work_lab(simulation: Simulation, lab_def: StringName) -> bool:
 	var state: GameState = simulation.state
 	var lab: RoomState = PowerFixture.first_room(state, lab_def)
@@ -34,8 +32,7 @@ static func work_lab(simulation: Simulation, lab_def: StringName) -> bool:
 	var next: Command = SwitchRoomCommand.create(lab.id, true)
 	if short > 0:
 		var bank: StringName = state.power.charge_rates.keys()[0]
-		var lower: int = ceili(float(short) / BLOCK_MW) * BLOCK_MW
-		next = SetChargeRateCommand.create(bank, maxi(0, state.power.charge_rates[bank] - lower))
+		next = SwitchRoomCommand.create(bank, false)
 	if not next.validate(state).is_ok:
 		return false
 	simulation.submit(next)

@@ -53,17 +53,19 @@ func _titles() -> PackedStringArray:
 ## Unknown shows "—" with no note; Estimated the value "(from photo)"; Measured the plain value.
 func test_values_follow_the_state_of_knowledge() -> void:
 	var climate: String = RecordValues.true_value(_facts, F.CLIMATE)
-	assert_str(_row("Environment", "Climate").value).is_equal("—")
-	assert_str(_row("Environment", "Climate").note).is_empty()
+	assert_str(_row("Scientist findings", "Climate").value).is_equal("—")
+	assert_str(_row("Scientist findings", "Climate").note).is_empty()
+	assert_int(_row("Scientist findings", "Climate").knowledge).is_equal(C.NONE)
 	_raise(F.CLIMATE, C.POOR)
-	assert_str(_row("Environment", "Climate").value).is_equal("%s (from photo)" % climate)
-	assert_str(_row("Environment", "Climate").note).starts_with("Estimated · Drone ")
+	assert_str(_row("Scientist findings", "Climate").value).is_equal("%s (from photo)" % climate)
+	assert_str(_row("Scientist findings", "Climate").note).starts_with("Estimated · Drone ")
 	_raise(F.CLIMATE, C.FAIR)
-	assert_str(_row("Environment", "Climate").value).is_equal(climate)
-	assert_str(_row("Environment", "Climate").note).starts_with("Measured · ")
+	assert_str(_row("Scientist findings", "Climate").value).is_equal(climate)
+	assert_str(_row("Scientist findings", "Climate").note).starts_with("Measured · ")
+	assert_int(_row("Scientist findings", "Climate").knowledge).is_equal(C.FAIR)
 	_raise(F.MINERALS, C.POOR)
 	var minerals: String = RecordValues.true_value(_facts, F.MINERALS)
-	assert_str(_row("Resources and strategic value", "Mineral deposits").value).is_equal(
+	assert_str(_row("Scientist findings", "Mineral deposits").value).is_equal(
 		"%s (estimated)" % minerals
 	)
 
@@ -101,13 +103,16 @@ func test_numbers_are_worded() -> void:
 	assert_str(RecordValues.true_value(facts, F.TEMPERATURE_EXTREMES)).is_equal("-41 to -12 °C")
 
 
-## A threat category: "—", the photo's range "(from photo)", the real level when measured, and
-## its reasons once confirmed.
+## A threat category: hidden in "Unknown threats: N" while unknown (noise audit), the photo's range
+## "(from photo)", the real level when measured, and its reasons once confirmed.
 func test_threats_by_state() -> void:
 	var category := ThreatRules.Category.ENVIRONMENTAL
 	var label: String = tr(ThreatRules.category_key(category))
-	assert_str(_row("Threat assessment", label).value).is_equal("—")
+	assert_object(_row("Threat assessment", label)).is_null()
+	var categories: int = RecordThreats.categories(false).size()
+	assert_str(_row("Threat assessment", "Unknown threats").value).is_equal(str(categories))
 	_raise(F.THREAT_ENVIRONMENTAL, C.POOR)
+	assert_str(_row("Threat assessment", "Unknown threats").value).is_equal(str(categories - 1))
 	var estimate: PhotoCues.Estimate = RecordThreats.photo_estimate(_game, W, _facts, category)
 	var shown: String = _row("Threat assessment", label).value
 	if estimate.is_known:
@@ -136,42 +141,45 @@ func test_classification() -> void:
 ## No Civilisation section and no Inhabitants threat until a world is Contacted.
 func test_civilisation_appears_with_people() -> void:
 	assert_bool(_titles().has("Civilisation")).is_false()
-	assert_object(_row("Threat assessment", "Inhabitants")).is_null()
+	var unknown: String = _row("Threat assessment", "Unknown threats").value
 	WorldProgress.raise_status(_game, DialFixture.GUARDED_ID, WorldsState.WorldStatus.CONTACTED)
 	assert_bool(_titles().has("Civilisation")).is_true()
-	assert_object(_row("Threat assessment", "Inhabitants")).is_not_null()
+	assert_str(_row("Threat assessment", "Unknown threats").value).is_equal(str(int(unknown) + 1))
 	assert_object(_row("Civilisation", "Inhabitants")).is_not_null()
 
 
-## Before anyone is found, a Contact trip's "none found" shows under Discoveries (M12-02); a
+## Before anyone is found, a Contact trip's "none found" shows under the Analyst's (M12-02); a
 ## visited world reads "Visited"; workable minerals have words.
 func test_no_inhabitants_and_visited() -> void:
-	assert_object(_row("Discoveries", "Inhabitants")).is_null()
+	assert_object(_row("Analyst findings", "Inhabitants")).is_null()
 	_raise(F.INHABITANTS, C.GOOD)
-	var row: RecordText.Row = _row("Discoveries", "Inhabitants")
+	var row: RecordText.Row = _row("Analyst findings", "Inhabitants")
 	assert_object(row).is_not_null()
 	if _facts.life != WorldDef.Life.PEOPLE:
 		assert_str(row.value).is_equal("none found")
 	WorldProgress.raise_status(_game, W, WorldsState.WorldStatus.VISITED)
 	assert_str(_row("Overview", "Record status").value).is_equal("Visited")
 	_raise(F.WORKABLE, C.FAIR)
-	var workable: String = _row("Resources and strategic value", "Minerals workable").value
+	var workable: String = _row("Engineer findings", "Minerals workable").value
 	assert_bool(workable in ["yes", "no"]).is_true()
 	WorldProgress.raise_status(_game, DialFixture.GUARDED_ID, WorldsState.WorldStatus.CONTACTED)
-	assert_object(_row("Discoveries", "Inhabitants")).is_null()
+	assert_object(_row("Analyst findings", "Inhabitants")).is_null()
 
 
-## Sections in order; the title is the player's name or "Unnamed location".
+## Sections in order (one per profession, noise audit); the title is the player's name or "Unnamed
+## location".
 func test_sections_and_title() -> void:
 	(
 		assert_array(Array(_titles()))
 		. is_equal(
 			[
 				"Overview",
-				"Environment",
 				"Threat assessment",
-				"Discoveries",
-				"Resources and strategic value",
+				"Soldier findings",
+				"Engineer findings",
+				"Scientist findings",
+				"Medic findings",
+				"Analyst findings",
 				"Expedition history",
 			]
 		)
@@ -199,3 +207,19 @@ func test_history_lists_log_lines() -> void:
 	assert_str(rows[0].value).is_equal(ArchiveLogRow.line_for(newest, _game))
 	assert_str(rows[1].value).is_equal("Drone flight over Unknown world")
 	assert_int(RecordText.discovered_tick(_game, W)).is_equal(10)
+
+
+## A profession's section folds to "N of M known" and holds its fields; every non-threat field a
+## profession fills on a trip is in its own section.
+func test_profession_sections_fold_to_a_summary() -> void:
+	var scientist: RecordText.Section = RecordText.role_section(_game, W, StartingStaff.SCIENTIST)
+	var total: int = RecordText.ROLE_FACTS[StartingStaff.SCIENTIST].size()
+	assert_bool(scientist.folds).is_true()
+	assert_str(scientist.summary).is_equal("0 of %d known" % total)
+	_raise(F.CLIMATE, C.POOR)
+	scientist = RecordText.role_section(_game, W, StartingStaff.SCIENTIST)
+	assert_str(scientist.summary).is_equal("1 of %d known" % total)
+	for role: StringName in ProfessionReturns.FIELDS:
+		for fact: WorldReport.Fact in ProfessionReturns.FIELDS[role]:
+			if not BringsBackText.is_threat(fact):
+				assert_bool(fact in RecordText.ROLE_FACTS[role]).is_true()

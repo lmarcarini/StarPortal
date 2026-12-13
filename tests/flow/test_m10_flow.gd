@@ -66,7 +66,7 @@ func test_many_teams_flow() -> void:
 	_t2_missing_and_brought_home()
 
 
-## Two soldiers: the Hostile row is lit at the best rank plus half a star; nobody rolls the
+## Two soldiers: the Hostile row is lit at the best rank (whole stars); nobody rolls the
 ## Environmental checks, and every red lamp is a weak spot. GO sends T-1; CLOSE.
 func _stars_then_t1_to_sill() -> void:
 	_dial(SILL)
@@ -77,7 +77,7 @@ func _stars_then_t1_to_sill() -> void:
 	var rows: Array[TeamStars.Row] = sheet.get_stars().get_rows()
 	var best: int = maxi(_person("Maj. Ruth Adair").skill, _person("Sgt Owen Hale").skill)
 	var hostile: TeamStars.Row = rows[ThreatRules.Category.HOSTILE]
-	assert_float(hostile.stars).is_equal(minf(5.0, best + 0.5))
+	assert_float(hostile.stars).is_equal(minf(5.0, best))
 	assert_bool(hostile.is_purpose).is_true()
 	assert_float(rows[ThreatRules.Category.ENVIRONMENTAL].stars).is_zero()
 	var lamped: Array[TeamStars.Row] = rows.filter(

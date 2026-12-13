@@ -1,12 +1,11 @@
 class_name BaseViewPower
 extends Node
-## The power part of the Base tab (docs/content/m2-base.md section 6), kept apart from
-## [BaseView]: the power strip above the plan, the selected room's switch and charge-rate
-## control in the panel, and the energy layer over the plan. The base_energy_layer action
-## (P, the gamepad View button) or the strip's button toggles the layer. On the layer a click
-## or (A) on a room toggles it; on a bank a click on its left or right half, or left and right
-## on the D-pad, steps its charge rate. Every change is a command; refusals are shown plainly,
-## and one for lack of power outlines the bar's spare part for a moment.
+## The power part of the Base tab (docs/content/m2-base.md section 6), kept apart from [BaseView]:
+## the power strip above the plan, the selected room's switch and a bank's stored charge in the
+## panel, and the energy layer over the plan. The base_energy_layer action (P, the gamepad View
+## button) or the strip's button toggles the layer. On the layer a click or (A) on a room toggles
+## it, a Capacitor Bank included. Every change is a command; refusals are shown plainly, and one for
+## lack of power outlines the bar's spare part for a moment.
 ## Bible: docs/content/m2-base.md sections 3 and 6
 
 var strip: PowerStrip = PowerStrip.new()
@@ -32,7 +31,6 @@ func attach(column: Control, plan: BasePlan, panel: Control) -> void:
 	plan.add_child(layer)
 	strip.energy_pressed.connect(toggle_layer)
 	room_switch.toggle_requested.connect(_toggle)
-	charge.rate_requested.connect(_set_rate)
 	plan.gui_input.connect(_on_plan_input)
 
 
@@ -93,7 +91,6 @@ func toggle_layer() -> void:
 func select(selected: StringName) -> void:
 	if selected != _selected:
 		room_switch.show_notice("")
-		charge.show_notice("")
 	_selected = selected
 	_show_selection()
 
@@ -138,12 +135,6 @@ func _toggle(room_id: StringName) -> void:
 	room_switch.show_notice(refused)
 
 
-func _set_rate(room_id: StringName, rate_mw: int) -> void:
-	var refused: String = PowerActions.set_rate(_simulation, room_id, rate_mw)
-	_after(room_id, refused)
-	charge.show_notice(refused)
-
-
 ## Refreshes after a power action on [param room_id]; marks the room on the layer when it
 ## was [param refused].
 func _after(room_id: StringName, refused: String) -> void:
@@ -151,11 +142,11 @@ func _after(room_id: StringName, refused: String) -> void:
 	var need: float = 0.0
 	var room: RoomState = state.base.find_room(room_id)
 	var def: RoomDef = null if room == null else state.room_defs.get(room.def_id)
-	if not refused.is_empty() and def != null and not PowerRules.is_bank(def):
-		need = def.power_draw_mw
+	if not refused.is_empty() and def != null:
+		need = PowerRules.switch_mw(state, def)
 	layer.mark_refused(room_id if need > 0.0 else &"", need)
 	refresh()
-	var short_of_power: bool = need > PowerRules.spare_mw(state) or PowerRules.is_bank(def)
+	var short_of_power: bool = need > PowerRules.spare_mw(state)
 	if not refused.is_empty() and short_of_power:
 		strip.bar.flash_spare()
 
@@ -164,51 +155,23 @@ func _on_plan_input(event: InputEvent) -> void:
 	if not layer.visible or _simulation == null:
 		return
 	var target: StringName = &""
-	var step: int = 0
 	if event is InputEventMouseButton:
 		var click := event as InputEventMouseButton
 		if click.button_index != MOUSE_BUTTON_LEFT or not click.pressed:
 			return
 		target = _plan.item_at(_plan.cell_at(click.position))
-		step = _half_step(target, click.position)
 	elif event.is_action_pressed(&"ui_accept"):
 		target = _plan.item_at(_plan.cursor)
-	elif event.is_action_pressed(&"ui_left", true) or event.is_action_pressed(&"ui_right", true):
-		target = _plan.item_at(_plan.cursor)
-		if not _is_bank(target):
-			return
-		step = 1 if event.is_action_pressed(&"ui_right", true) else -1
-		_plan.accept_event()
-	_act(target, step)
+	_act(target)
 
 
-## Toggles [param target], or steps its charge rate by [param step] when it is a bank.
-func _act(target: StringName, step: int) -> void:
+## Selects [param target] and toggles it when it has a switch (a bank included).
+func _act(target: StringName) -> void:
 	if target == &"":
 		return
 	_plan.select(target)
-	if _is_bank(target):
-		if step != 0:
-			var rate: int = _simulation.state.power.charge_rates.get(target, 0)
-			_set_rate(target, rate + step * ChargeControl.STEP_MW)
-		return
-	if PowerRules.has_switch(_def_of(target)):
+	if PowerRules.is_switchable(_def_of(target)):
 		_toggle(target)
-
-
-## -1 for a click on the left half of bank [param target], +1 on the right half, else 0.
-func _half_step(target: StringName, point: Vector2) -> int:
-	if not _is_bank(target):
-		return 0
-	var room: RoomState = _simulation.state.base.find_room(target)
-	var cells: Rect2i = BaseRules.footprint(room, _def_of(target))
-	var middle: float = (float(cells.position.x) + cells.size.x * 0.5) * BasePlanPainter.CELL
-	var plan_x: float = (point.x - _plan.view.offset.x) / _plan.view.scale()
-	return -1 if plan_x < middle else 1
-
-
-func _is_bank(target: StringName) -> bool:
-	return PowerRules.is_bank(_def_of(target))
 
 
 ## The RoomDef of room [param target], or null.

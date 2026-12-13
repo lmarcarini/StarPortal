@@ -1,7 +1,9 @@
 class_name SwitchRoomCommand
 extends Command
 ## The player switches a room on or off (docs/content/m2-base.md section 3). Instant and free.
-## Switching on is refused when the room's draw would push allocation over supply. Switching a
+## Switching on is refused when the room's draw would push allocation over supply. A Capacitor
+## Bank switches the same way: on, it charges at its fixed rate (PowerRules.max_charge_mw());
+## off, it charges nothing (owner, 2026-12-12: no charge-rate slider). Switching a
 ## plant off takes from charging first (docs/content/m26-staff-and-money.md section 3): it is
 ## refused when even zero charging would leave rooms without power ("Switch rooms off first");
 ## otherwise the charge rates come down, newest bank first, by just enough (PowerSystem.settle(),
@@ -44,7 +46,7 @@ func get_type() -> StringName:
 
 
 ## Rejects an unknown room (&"unknown_room"), a site or a room coming down (&"not_built"), a
-## room with no switch: always on, a bank, a lift, stairs or a corridor (&"no_switch"), and
+## room with no switch: always on, a lift, stairs or a corridor (&"no_switch"), and
 ## a change that would leave allocation above supply (&"no_spare_power"; for a plant, above
 ## supply even with charging at zero; never for the last running plant: it blacks out).
 ## Switching to the state the room is already in is accepted.
@@ -55,6 +57,13 @@ func validate(state: GameState) -> CommandResult:
 		return CommandResult.fail(&"unknown_room", String(room_id))
 	if not PowerRules.is_standing(room):
 		return CommandResult.fail(&"not_built")
+	if PowerRules.is_bank(def):
+		return _bank_check(state, room, def)
+	return _room_check(state, room, def)
+
+
+## The switch of a room that is not a bank: it must have one, be undamaged to go on, and fit.
+func _room_check(state: GameState, room: RoomState, def: RoomDef) -> CommandResult:
 	if not PowerRules.has_switch(def):
 		return CommandResult.fail(&"no_switch")
 	if on and room.damaged:
@@ -79,8 +88,24 @@ func _power_check(state: GameState, def: RoomDef) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Sets the room's switch.
+## A bank going on must fit its rate in the spare supply; going off always fits.
+func _bank_check(state: GameState, room: RoomState, def: RoomDef) -> CommandResult:
+	if not on or PowerRules.is_bank_on(state, room):
+		return CommandResult.ok()
+	var needed: int = PowerRules.bank_draw_mw(def)
+	var spare: float = PowerRules.supply_mw(state) - PowerRules.allocated_mw(state)
+	if needed > spare:
+		return CommandResult.fail(&"no_spare_power", "needs %d MW; %s MW spare" % [needed, spare])
+	return CommandResult.ok()
+
+
+## Sets the room's switch (a bank's charge rate).
 func apply(state: GameState) -> void:
+	var def: RoomDef = state.room_defs[state.base.find_room(room_id).def_id]
+	if PowerRules.is_bank(def):
+		state.power.charge_rates[room_id] = PowerRules.bank_draw_mw(def) if on else 0
+		state.events.post(&"power_allocation_changed", [])
+		return
 	var is_plant: bool = state.room_defs[state.base.find_room(room_id).def_id].power_output_mw > 0.0
 	state.base.find_room(room_id).powered_on = on
 	if on and is_plant:

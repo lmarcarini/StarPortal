@@ -59,9 +59,9 @@ half (section 3).
   off removes its output and halves its fuel upkeep. Tier upgrades (fission and later) are not
   in M2.
 - **Capacitor Bank.** Each adds 400 MWh of storage for the Ring. It replaces the M1.5 "Install
-  capacitor bank" action. A bank has no on/off switch; instead it has a **charge rate**: the MW
-  of output allocated to charging it, 0 to 30 (section 3). Demolishing a bank loses its stored
-  energy.
+  capacitor bank" action. A bank is switched on or off like any room: on, it charges at a fixed
+  25 MW (section 3; owner, 2026-12-12: the charge-rate slider is gone). Demolishing a bank loses
+  its stored energy.
 - **Quarters, Physics Lab, Workshop, Infirmary.** Quarters draw nothing (lights only). No effect
   until staff, research and prototypes arrive; the panel says so ("Labs open when research
   does."). They give building choices and power demand.
@@ -131,29 +131,32 @@ out between rooms. The capacitors are the Ring's store and are charged from that
 ```
 supply    = sum of outputs of plants that are on and built
 allocated = sum of draws of rooms that are on and built
-          + sum of the charge rates of all Capacitor Banks
+          + 25 MW for each Capacitor Bank that is on
 spare     = supply - allocated      (never below zero)
 ```
 
 - A room is either **powered** (takes its full draw) or **off**. There is nothing in between.
 - **Switching on is refused** if it would make allocated exceed supply: "Needs 4 MW; 2 MW
-  spare." The same applies to raising a bank's charge rate.
-- The Gate Room and Control Room are **always on**. Capacitor Banks, Lifts, Stairs and
-  Corridors have no on/off switch (a bank has its charge rate instead).
+  spare." The same applies to switching a bank on.
+- The Gate Room and Control Room are **always on**. Lifts, Stairs and Corridors have no on/off
+  switch.
 - Every other room can be switched off, including a Power Plant, except the **last running
   plant**: its switch is locked ("The base's last running plant."). Switching a plant off is
   refused if the remaining supply could not cover what is allocated; the player first switches
-  rooms off or lowers charge rates.
+  rooms or banks off.
 - There is no shortfall, no brownout and no auto-pause: allocation can never exceed supply.
 - Building sites and digging draw no power.
 
 **Capacitors.**
 
-- Each Capacitor Bank stores up to **400 MWh** and has a **charge rate**: the MW of supply
-  allocated to charging it, from 0 to 30 MW. A bank gains its charge rate in MWh per in-game
-  hour (per tick, rate / 60 MWh) until full; a full bank keeps its allocation but gains nothing.
-- **Default.** When a bank is completed, the spare supply (up to 30 MW) is allocated to it.
-  The player changes the rate on the energy layer or the selected-room panel.
+- Each Capacitor Bank stores up to **400 MWh** and is **on or off**. On, it charges at a fixed
+  25 MW, gaining that many MWh per in-game hour (per tick, rate / 60 MWh) until full. The Bank
+  array research and some artefacts make it charge faster (more MWh per hour) while it still
+  draws 25 MW, so an upgrade never leaves a bank too big to switch on; a full bank keeps its allocation but gains nothing.
+- **Default.** A completed bank switches on when its 25 MW fits the spare supply, else it
+  finishes off. The player switches it on the POWER tray or the room card, like any room.
+- **Supply drops** (a plant goes off or is demolished) switch banks off, newest first, before
+  any room. A room that finishes building switches on only if it fits.
 - The banks' stored energy is pooled for the Ring.
 
 **The Ring uses only the capacitors.**

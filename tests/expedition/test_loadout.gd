@@ -174,3 +174,38 @@ func test_lines_show_only_what_the_record_knows() -> void:
 	assert_int(lines[0].band).is_equal(KitDef.Band.EXTREME)
 	assert_str(String(lines[0].kit_id)).is_equal(String(ConditionRules.ARCTIC_HABITAT))
 	assert_bool(lines[0].needs_kit()).is_true()
+
+
+## The team packs itself (noise audit): developed kits for the known conditions, Extreme first, a
+## Harsh condition falling back on its Extreme kit, never a repeat; the player's pick only counts
+## when the needed kits outnumber the slots.
+func test_needed_and_pack() -> void:
+	_facts().temperature_coldest_c = -30
+	_facts().atmosphere = WorldDef.Atmosphere.TOXIC
+	_facts().radiation = WorldDef.Radiation.RAISED
+	for fact: WorldReport.Fact in [
+		WorldReport.Fact.TEMPERATURE_EXTREMES,
+		WorldReport.Fact.ATMOSPHERE,
+		WorldReport.Fact.RADIATION
+	]:
+		WorldProgress.raise_fact(
+			_state,
+			WorldProgress.FactChange.create(
+				Fixture.WORLD_ID, fact, WorldReport.Confidence.GOOD, &"test"
+			)
+		)
+	assert_array(LoadoutRules.needed(_state, Fixture.WORLD_ID)).is_empty()
+	_develop([ConditionRules.ARCTIC_HABITAT, ConditionRules.SEALED_SUITS, ConditionRules.DOSIMETRY])
+	assert_array(LoadoutRules.needed(_state, Fixture.WORLD_ID)).is_equal(
+		[ConditionRules.SEALED_SUITS, ConditionRules.ARCTIC_HABITAT, ConditionRules.DOSIMETRY]
+	)
+	var none: Array[StringName] = []
+	assert_array(LoadoutRules.pack(_state, Fixture.WORLD_ID, none, false)).is_equal(
+		[ConditionRules.SEALED_SUITS, ConditionRules.ARCTIC_HABITAT]
+	)
+	var chosen: Array[StringName] = [ConditionRules.DOSIMETRY, &"kit_unneeded"]
+	assert_array(LoadoutRules.pack(_state, Fixture.WORLD_ID, chosen, true)).is_equal(
+		[ConditionRules.DOSIMETRY]
+	)
+	_state.flags[LoadoutRules.EXTRA_KIT_FLAG] = true
+	assert_int(LoadoutRules.pack(_state, Fixture.WORLD_ID, chosen, true).size()).is_equal(3)

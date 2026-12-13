@@ -2,7 +2,7 @@ class_name DebriefText
 extends RefCounted
 ## The words of the team report (owner request 2026-12-10: the icon-only report was hard to
 ## read): the outcome as a title and a sentence on what it means, the trip in one line (purpose,
-## world, days, dates), each finding named, what the members added to the world report, and each
+## world, days, dates), each finding named, what each profession added to the world report, and each
 ## member's state. Reads the debrief and its trip page; pure, translated with the
 ## TranslationServer so it stays static.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home)
@@ -105,22 +105,39 @@ static func specimens(count: int) -> String:
 	return _tr(key).format({"n": count})
 
 
-## The world report fields the members added, without repeats: ["Water", "Landmarks"].
-static func added_fields(page: TripPage) -> PackedStringArray:
-	var fields: PackedStringArray = []
+## What each profession added to the world report, in team order (noise audit, 2026-12-12:
+## a count per profession, not every field): ["Scientist +7", "Medic +2"].
+static func added_by_role(page: TripPage) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var counts: Dictionary[String, int] = added_counts(page)
+	for role: String in counts:
+		var fields: Dictionary = {
+			"role": PersonnelText.role_name(StringName(role)), "n": counts[role]
+		}
+		out.append(_tr(&"DEBRIEF_ADDED_ROLE").format(fields))
+	return out
+
+
+## The number of world report fields each profession on [param page] added, without repeats
+## within a profession, by role id in team order; professions that added nothing are left out.
+static func added_counts(page: TripPage) -> Dictionary[String, int]:
+	var fields: Dictionary[String, Array] = {}
 	if page == null:
-		return fields
+		return {}
 	for person: Dictionary in page.people:
+		var role: String = str(person.get("role", ""))
 		var saved: Variant = page.added.get(str(person.get("id", "")), [])
 		var names: Array = saved if saved is Array else []
+		var known: Array = fields.get(role, [])
 		for fact_name: Variant in names:
-			var fact: int = WorldReport.FACT_NAMES.find(str(fact_name))
-			var field: String = (
-				"" if fact < 0 else BringsBackText.field_name(fact as WorldReport.Fact)
-			)
-			if not field.is_empty() and not field in fields:
-				fields.append(field)
-	return fields
+			if WorldReport.FACT_NAMES.has(str(fact_name)) and not str(fact_name) in known:
+				known.append(str(fact_name))
+		fields[role] = known
+	var counts: Dictionary[String, int] = {}
+	for role: String in fields:
+		if not fields[role].is_empty():
+			counts[role] = fields[role].size()
+	return counts
 
 
 ## The state of member [param person_id] after the trip: "Fit", "Light injury", "Serious

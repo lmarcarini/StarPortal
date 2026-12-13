@@ -162,7 +162,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E06 | Lift shaft | 2 | Plan: lift; levels connect | E01 | |
 | E07 | Deep excavation | 3 | Dig levels 3 and 4 | E06 | |
 | E08 | Second plant | 2 | Plan: second power plant | | Base uses over 80% of supply |
-| E09 | Security Post | 2 | Plan: Security Post | | |
+| E09 | Security Post | 2 | Plan: Security Post | | After the first talk with aliens (noise audit, 2026-12-12: the whole defence layer waits for first contact) |
 | E10 | Blast doors | 2 | Plan: blast door | E09 | |
 | E11 | Sentry gun | 3 | Installation: sentry gun | E09 | |
 | E12 | Door plating | 3 | Installation: door plating | E10 | |
@@ -213,7 +213,7 @@ four projects (S01, S15, S16, S17) instead of one.
 | O04 | Headhunter network II | 3 | Candidate tier 3, specialists | O01 | |
 | O05 | Recruitment drive II | 3 | 7 candidates per batch | O02 | |
 | O06 | Fast-track II | 3 | Board refreshes every 3 days | O03 | |
-| O07 | Committee liaison | 2 | A new call to the Committee: emergency funds, once a month | | Confidence over 60 |
+| O07 | Committee liaison | 2 | A new call to the Committee: emergency funds, once a month | | The first report sent (noise audit, 2026-12-12: nothing in Act 1 depends on standing) |
 | O08 | Squad doctrine | 2 | Squads hold doorways and fall back by themselves when losing | | Security Post built |
 | O09 | Rapid response | 3 | Squads move twice as fast | O08 | |
 | O10 | Expedition training | 2 | Teams of five | | Ready Room built |
