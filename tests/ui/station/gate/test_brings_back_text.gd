@@ -38,15 +38,15 @@ func test_sections_in_record_order() -> void:
 	assert_str(BringsBackText.line(analyst)).is_equal("Brings back: Discoveries")
 
 
-func test_help_names_each_professions_fields_once() -> void:
+func test_help_gives_each_profession_one_summary_line() -> void:
 	var roles: Array[StringName] = [StartingStaff.MEDIC, StartingStaff.MEDIC]
 	var help: String = BringsBackText.help(roles)
 	assert_int(help.split("\n").size()).is_equal(1)
-	assert_str(help).contains("Biological")
-	assert_str(help).contains("Water")
+	assert_str(help).is_equal("Medic: Water, biohazards and medicines")
 	for locale: String in ["en", "pt_BR"]:
 		TranslationServer.set_locale(locale)
 		for role: StringName in ProfessionReturns.FIELDS:
+			assert_str(BringsBackText.summary(role)).not_contains("TEAM_BRINGS")
 			for fact: WorldReport.Fact in ProfessionReturns.FIELDS[role]:
 				var name: String = BringsBackText.field_name(fact)
 				assert_bool(name.is_empty() or name.begins_with("RECORD_")).is_false()

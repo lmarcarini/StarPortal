@@ -2,7 +2,7 @@ class_name BringsBackText
 extends RefCounted
 ## The mission sheet's "Brings back" line (M12-03, docs/content/location-record.md section 3):
 ## the record sections the team's professions fill on any trip (ProfessionReturns.FIELDS),
-## in record order, and a hover text naming each profession's fields. Pure; translated with the
+## in record order, and a hover text with one summary line per profession. Pure; translated with the
 ## TranslationServer so it stays static.
 ## Bible: docs/content/location-record.md sections 3 and 4 (Step 4)
 
@@ -54,7 +54,8 @@ static func line(roles: Array[StringName]) -> String:
 	return _tr(&"TEAM_BRINGS_BACK").format({"sections": value})
 
 
-## One line per profession of [param roles] (each once, in order): "Soldier: Hostile, ...".
+## One line per profession of [param roles] (each once, in order), its summary rather than
+## every field (noise audit, 2026-12-12): "Soldier: Threats, landmarks and the Ring site".
 static func help(roles: Array[StringName]) -> String:
 	var lines: PackedStringArray = []
 	var seen: Array[StringName] = []
@@ -62,11 +63,17 @@ static func help(roles: Array[StringName]) -> String:
 		if role in seen or not ProfessionReturns.FIELDS.has(role):
 			continue
 		seen.append(role)
-		var fields: PackedStringArray = []
-		for fact: WorldReport.Fact in ProfessionReturns.FIELDS[role]:
-			fields.append(field_name(fact))
-		lines.append("%s: %s" % [PersonnelText.role_name(role), ", ".join(fields)])
+		lines.append("%s: %s" % [PersonnelText.role_name(role), summary(role)])
 	return "\n".join(lines) if not lines.is_empty() else _tr(&"TEAM_BRINGS_BACK_NONE")
+
+
+## What [param role] brings back, in a few words: "Water, biohazards and medicines"; "" for a
+## role that fills no fields.
+static func summary(role: StringName) -> String:
+	if not ProfessionReturns.FIELDS.has(role):
+		return ""
+	var key: String = "TEAM_BRINGS_ROLE_%s" % String(role).trim_prefix("role_").to_upper()
+	return _tr(StringName(key))
 
 
 ## The record's name of [param fact]: its field label, the threat category's name, or "Overall

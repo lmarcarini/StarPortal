@@ -400,3 +400,10 @@ Each entry has four fields:
 - **Decision:** Committee Confidence is deleted, not parked: the meter, its causes and drift, the commendation, the analysts' 15-day reports, the Confidence 0 warning, the Shutdown failure, the top bar's Confidence cell, the Command tab's Confidence figure and causes, and the Committee's reaction to incursions. Money is the government's only pressure: the fixed stipend plus report income, with the week-in-the-red and bankruptcy warnings. The Committee becomes a faction like any other, with a saved alignment step starting at Neutral: story effects, requests and the Committee liaison research (O07, now at Friendly) move or read that step; the check-in and HEARTH survey moves became one step each. A missed call no longer costs standing. Older saves load; their Confidence keys are ignored.
 - **Reason:** Owner, 2026-12-12 (noise audit item 1): Confidence was already parked and invisible, but every card still had to think about both paths.
 - **Bible section:** [bible/game-design.md](bible/game-design.md) (Resources, Failure states); [content/m27-daily-rhythm.md](content/m27-daily-rhythm.md); [content/m4-core-systems.md](content/m4-core-systems.md) section 2
+
+
+## 2026-12-12 — Expedition texts summarise by profession
+
+- **Decision:** The mission sheet's "Brings back" hover gives one summary line per profession on the team (Soldier: threats, landmarks and the Ring site; Engineer: terrain, hazards and technology; Scientist: climate, life, minerals and the sky; Medic: water, biohazards and medicines; Analyst: ruins, inscriptions and objects) instead of every field. The team report and the location record's trip pages say what each profession added as a count ("Scientist +7 · Medic +2") instead of naming every field. The record itself is unchanged for now.
+- **Reason:** Owner, 2026-12-12 (noise audit item 3): the player decides who goes, not which field gets filled, so listing every field restated the profession table each time.
+- **Bible section:** [content/location-record.md](content/location-record.md) section 3 (mission sheet)

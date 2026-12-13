@@ -73,26 +73,11 @@ static func day(entry: Dictionary) -> String:
 	return "%s (%s)" % [line, _tr(check)]
 
 
-## What each member added: "Maj. Ruth Adair: Hostile, Landmarks; Dr Ana Reis: Water"; "Nothing
+## What each profession added (noise audit, 2026-12-12): "Soldier +4 · Scientist +7"; "Nothing
 ## new" when nobody added anything.
 static func added(page: TripPage, _state: GameState) -> String:
-	var parts: PackedStringArray = []
-	for person: Dictionary in page.people:
-		var person_id: String = str(person.get("id", ""))
-		var saved: Variant = page.added.get(person_id, [])
-		var names: Array = saved if saved is Array else []
-		if names.is_empty():
-			continue
-		var fields: PackedStringArray = []
-		for fact_name: Variant in names:
-			var fact: int = WorldReport.FACT_NAMES.find(str(fact_name))
-			var field: String = (
-				"" if fact < 0 else BringsBackText.field_name(fact as WorldReport.Fact)
-			)
-			if not field.is_empty():
-				fields.append(field)
-		parts.append("%s: %s" % [str(person.get("name", "")), ", ".join(fields)])
-	return "; ".join(parts) if not parts.is_empty() else _tr(&"RECORD_TRIP_NOTHING")
+	var parts: PackedStringArray = DebriefText.added_by_role(page)
+	return " · ".join(parts) if not parts.is_empty() else _tr(&"RECORD_TRIP_NOTHING")
 
 
 ## The injuries: "Dr Ana Reis: light injury"; "None".
