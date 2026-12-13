@@ -381,6 +381,13 @@ Each entry has four fields:
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal console)
 
 
+## 2026-12-12 — Capacitor banks switch on or off
+
+- **Decision:** A Capacitor Bank is switched on or off like every other room; on, it charges at a fixed 25 MW (was a 0 to 30 MW slider). The charge-rate slider, the half-click and D-pad steps and the set_charge_rate command are gone. A completed bank switches on when its rate fits the spare supply. Supply drops switch whole banks off, newest first. Charge at maximum (the rescue alert) switches on every bank that fits. 25 MW keeps the minimal portal (Gate Room, one bank, one lab) on one diesel plant. A room that finishes building switches on only when it fits, else it finishes off (it no longer takes power from charging, which would now stop a bank whole). Charge-rate research and artefacts (charge_rate_pct) speed charging without raising the bank's 25 MW draw; raising the draw would have left a researched bank too big to switch on with one plant.
+- **Reason:** Owner, 2026-12-12 (noise audit): the slider's only sensible settings were full and off.
+- **Bible section:** [content/m2-base.md](content/m2-base.md) section 3
+
+
 ## 2026-12-12 — Slow reasons and the slow lamp are retired
 
 - **Decision:** The clock has two ways to change: the player's speed keys and holds (full-screen moments stop it). Slow reasons (dialling, gate operations, waiting for an answer, incursion), the SLOW lamp beside the clock, the Faster override and the slow speed balance value are gone, with the saved `slows` and `overridden` lists. Locks, calls, field decisions, rescues and incursions keep their own prompts and alerts and run at the player's speed. The gate's `operating` flag stays and is cleared when the wormhole is no longer an outgoing lock.

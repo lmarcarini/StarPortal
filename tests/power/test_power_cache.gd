@@ -47,17 +47,17 @@ func test_unchanged_state_reuses_the_cache() -> void:
 	assert_float(PowerRules.supply_mw(_state)).is_equal(999.0)
 
 
-## A room finishing with no spare power lowers charging (the finishing-room rule): the cached
-## totals match a fresh sum after the rebalance.
+## A room finishing with no spare power finishes off (the finishing-room rule): the cached
+## totals match a fresh sum after it.
 func test_finishing_room_rebalance() -> void:
-	_state.power.charge_rates[_state.power.charge_rates.keys()[0]] = 25
+	PowerFixture.set_charge(_state, 25)
 	_tick(1)
 	var lab: RoomState = _state.base.add_room(&"room_research_lab", 2, Vector2i(20, 2))
 	lab.build_ticks_left = 1
 	_assert_cache_is_fresh()
 	ConstructionSystem.new().tick(_state)
-	assert_bool(lab.powered_on).is_true()
-	assert_float(PowerRules.charge_mw(_state)).is_equal(20.0)
+	assert_bool(lab.powered_on).is_false()
+	assert_float(PowerRules.charge_mw(_state)).is_equal(25.0)
 	_assert_cache_is_fresh()
 
 
@@ -109,12 +109,12 @@ func test_plant_change() -> void:
 	_assert_cache_is_fresh()
 
 
-## A charge rate set, by command and directly.
+## A bank switched, by command and directly.
 func test_rate_set() -> void:
 	var bank: StringName = _state.power.charge_rates.keys()[0]
-	_run(SetChargeRateCommand.create(bank, 4))
+	_run(SwitchRoomCommand.create(bank, false))
 	_assert_cache_is_fresh()
-	_state.power.charge_rates[bank] = 7
+	_state.power.charge_rates[bank] = 25
 	_assert_cache_is_fresh()
 
 
