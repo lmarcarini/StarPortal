@@ -77,7 +77,7 @@ Story is data, not code: events are conditions plus effects, and arcs change gam
 
 - **`EventDef`** = trigger conditions + a list of effects + optional presentation (a briefing, a radio call, a cutscene, a choice).
 - **Conditions and effects** are small typed Resource classes, such as `FlagIs`, `StandingAtLeast`, `AddClue`, `ChangeStanding`, `StartArc` and `UnlockTech`. There is no evaluation of script strings, which keeps events safe, testable and checkable by tools.
-- **`ArcDef`** lists phases, entry and exit conditions, and the feature flags it sets, such as `budget_frozen`, `ring_lockdown` or `exposure_is_public_opinion`. Systems read flags; they never check which arc is running. This is how arcs change the rules.
+- **`ArcDef`** lists phases, entry and exit conditions, and the feature flags it sets, such as `budget_frozen`, `ring_lockdown` or `disclosure_made`. Systems read flags; they never check which arc is running. This is how arcs change the rules.
 - **Flags** live in a typed key-value store in `GameState`.
 - **Dialogue** uses a minimal in-house format: conversations are `ConversationDef` data (nodes, choices, typed conditions such as `WordKnown`, effects such as `SetFlag`, `AddAddress`, `UnlockCodexEntry`, `ChangeStanding`), with `LanguageDef` and `WordDef` for partial translation and `CodexEntryDef` for the Codex; strings carry word tokens and gloss keys per locale (docs/content/presentation-and-systems.md, section 6). The Content Validator rejects documents no system produces and token mismatches between locales.
 

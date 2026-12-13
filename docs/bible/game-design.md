@@ -31,27 +31,23 @@ Real time earns its place through windows and drains:
 - **Maximum open time.** A wormhole closes itself after 60 in-game minutes. Teams must reach the far Ring and dial home in time.
 - **Incoming wormholes.** When someone else dials CAIRN, the klaxon sounds and a notice goes up, but the clock keeps the player's speed. Within 30 in-game minutes the player closes the Shutter, checks for an identification code, or lets it open.
 - **Check-ins.** Teams report on a schedule. A missed check-in opens a rescue window.
-- **Calendar.** Budget arrives on the 1st of each month; the Committee reviews every quarter.
+- **Calendar.** Money settles daily; there are no monthly or quarterly reviews.
 - **Parallel clocks.** Research, recruitment, construction and faction plans all advance at once, so priorities matter.
 
 Nothing demands reflexes, but events never pause the game. A finished research project, a new capacitor bank or a document arriving shows a short toast and a tone, and stays on the Wire and in the Log. Only full-screen interactions stop the clock: a call or conversation, the expedition report and the pause menu hold time while they are open, and on closing the clock runs again at the speed the player had chosen. An incoming wormhole does not pause either; it waits 30 in-game minutes for an answer at the player's speed (the slow-down to 1× was retired on 2026-12-12). It would only pause if it opened full screen by itself. A setting to pause on chosen events may come later, off by default.
 
 ## Resources and economy
 
-Money and power are the two hard limits; the political meters decide how much of each the player gets.
+Money and power are the two hard limits; faction standing decides what else the player can get.
 
 | Resource | Comes from | Spent on | Edge case |
 | --- | --- | --- | --- |
-| Budget ($M) | Committee stipend, reports, technology licences, Halcyon contracts, black funds | Salaries, construction, upkeep, research, purchases | Below zero at three month-ends in a row = bankruptcy |
+| Budget ($M) | Committee stipend, reports, Halcyon contracts, black funds | Salaries, construction, upkeep, research, purchases | Below zero at three month-ends in a row = bankruptcy |
 | Power (MW output, MWh stored) | Generators and reactors; capacitor banks store it | Rooms, research, dialing, the Shutter, defences | A lock and an open wormhole draw only from the capacitors; rooms draw only from output |
 | Personnel | Recruitment pipelines, alien volunteers | Staffing rooms and teams | See Personnel below |
-| Materials (t) | Purchases, salvage, outposts | Construction, prototypes | Ordered with a delivery delay |
-| Anterite (kg) | Expeditions, trade, outposts | Advanced technology, reactors, long-range dialing | The rarest resource |
-| Exposure (0–100) | Leaks, incidents, declassification, grid taps | Raises scrutiny and helps rivals | 100 before Arc 5 = exposure failure |
 | Faction alignment (five steps: Hostile to Allied) | Some requests and story choices, one step at a time | Unlocks trade, gifts and joint operations | Low standing invites incursions |
-| Morale (0–100, per person and base) | Rest, wins, quarters, losses | Work speed and loyalty | Low morale causes resignations and leaks |
 
-Funding is the stipend: a fixed $15k a day, enough to run a minimal portal (see the location record section). Growth is paid for by reports. Money is the government's only pressure: Committee Confidence was removed on 2026-12-12. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
+Funding is the stipend: a fixed $15k a day, enough to run a minimal portal (see the location record section). Growth is paid for by reports. Money is the government's only pressure: Committee Confidence was removed on 2026-12-12. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal. There is no second material currency and no Exposure or morale meter: see "Dropped systems" below.
 
 ## Base building and power
 
@@ -70,24 +66,24 @@ The base is a straight top-down plan in the lit-diorama look (concept B, decided
 | Labs: physics, xenobiology, linguistics, engineering | Research |
 | Analysis Centre | Analysts work clues and verify sources |
 | Archive | Stores dossiers and artefacts; holds the Codex |
-| Workshop | Builds prototypes and equipment |
+| Workshop | Builds equipment |
 | Barracks and Armoury | House and equip soldiers |
 | Infirmary | Treats injuries, illness and contamination |
-| Quarters and Mess | Morale |
+| Quarters and Mess | Housing |
 | Containment and Quarantine | Hold dangerous artefacts, prisoners and the exposed |
 | Hangar (late) | Vehicles and, later, alien craft |
 
 **Power** is supply against demand, settled every tick. The player shares the plant output among rooms and the capacitor charging, FTL style; there is no shortfall, because nothing can be switched on beyond the output. Dialing needs a full charge in the capacitors before the first seal. The base starts with no capacitors: building the first bank, anywhere near the Gate Room, is the first thing the player does. The console never states what an address will cost until the lock estimator is researched. On a lock the player may push a camera and sampling line through the horizon on a pole (one 5-minute push per lock; the horizon record): the first look at a new world. On a hostile lock the camera can be dragged through and lost. It stays for the whole game; probes from M3 go further, they do not replace it.
 
-Power plants upgrade through four tiers: diesel, fission, anterite cell, and the Halvane tap from Arc 4. In an emergency the player can tap the national grid. It gives instant energy, but raises Exposure and costs money.
+Power plants upgrade through tiers: diesel, fission, and the Halvane tap from Arc 4. In an emergency the player can tap the national grid: instant energy, at a price.
 
 ## Personnel, military and expeditions
 
 People are the scarcest thing in the base: they take weeks to recruit and clear, and every one can be lost, hurt, or turned.
 
 - **Roles:** scientist (physics, xenobiology or linguistics), engineer, soldier, medic, analyst.
-- **Each person has** a name, two traits, skills rated 1 to 5, stress, injuries, clearance level, and a hidden loyalty. Some recruits are Continuity or Halcyon plants.
-- **Recruitment** runs through pipelines: military, academia and intelligence. Each has a lead time and a cost. Skipping the clearance check is faster but riskier.
+- **Each person has** a name, a role, a skill rated 1 to 5 and injuries.
+- **Recruitment** brings candidates to the Personnel Office; each has a cost.
 - **Military assets** are lent by the Directorate: security squads defend the base, Threshold teams go off-world, vehicles arrive mid-game. Using them on faction business costs Committee standing.
 
 A Threshold team has four members: a leader, a scientist, a soldier and a specialist. An expedition runs in six steps:
@@ -113,38 +109,28 @@ Every dialled address gets a **location record**, filled in step by step (design
 - **Faction alignment** has five steps (Hostile, Unfriendly, Neutral, Friendly, Allied) that mostly stay put; some requests and story choices move a faction one step, and each faction has temperament traits.
 - **The Committee** is a faction with an alignment step like any other; it pays the stipend and calls, but no Confidence meter (removed 2026-12-12).
 
-Results can include artefacts, clues, first contact, resources, injuries, deaths, and Exposure if something follows the team home. A surveyed world can host an **outpost** that produces resources but must be supplied and defended.
+Results can include artefacts, clues, first contact, injuries and deaths.
 
 ## Research, artefacts and transformations
 
 Everything the player finds changes state, and most state changes are choices; this is the transformation engine of the game.
 
-An artefact moves through **Recovered, Catalogued, Analysed, Understood**. At Understood the player picks one fate:
-
-- **Weaponise:** military technology. The Committee's standing rises; the Ossar notice.
-- **Declassify:** a public product with monthly licence income and a step with the Committee. Exposure rises, and Halcyon or the Dravian Federation gains a copy.
-- **Trade:** give it to a faction for standing, anterite or clues.
-- **Seal away:** store it in Containment. Safe, but nothing gained, and some sealed items do not stay quiet.
-
-A technology then goes **Prototype, then Production**. The tech tree has four branches:
+Artefacts are recovered on Salvage trips and studied at home; what becomes of them after that is open (see "Dropped systems"). The tech tree has four branches:
 
 | Branch | Examples |
 | --- | --- |
 | Gate | Seal telemetry, the Shutter, Ring memory, the domain glyph, the Keystone cradle |
-| Power | Fission plant, anterite cell, capacitor lattice, Halvane tap |
+| Power | Fission plant, capacitor lattice, Halvane tap |
 | Defence | Body armour, energy weapons, point defence, Shutter reinforcement |
 | Life and language | Field medicine, xeno-pathology, translation matrices, Murmur screening |
-
-Some technologies cannot be declassified without revealing the program; the UI says so before the choice.
 
 The same idea, a thing moving through states, runs through the whole game:
 
 | Thing | States |
 | --- | --- |
 | Clue | Found, read, solved |
-| World | Unknown, locked, probed, surveyed, contacted, then allied, outpost, hostile or quarantined |
-| Technology | Secret, military, public |
-| Person | Recruit, veteran, specialist; injured, changed by alien exposure, or turned |
+| World | Unknown, locked, probed, surveyed, contacted, then allied, hostile or quarantined |
+| Person | Recruit, veteran, specialist; injured |
 | Base | New levels and rooms; the Ring gains the Shutter, telemetry, a ninth-seal capacitor, the Keystone cradle |
 | Faction | Stranger, contact, then ally or enemy; internal splits during its arc |
 
@@ -154,16 +140,15 @@ Every faction, the government included, wants something from the player, and hel
 
 - **Alignment** is one of five saved steps per faction (Hostile, Unfriendly, Neutral, Friendly, Allied); the number underneath is gone. Thresholds unlock trade, gifts and joint operations, or trigger incursions and sabotage.
 - **Requests** come from the Directorate, the Committee and every faction. Each has a deadline, a reward, a cost and ripples to other factions. The ripples are shown before the player accepts, but hidden ones exist.
-- **Committee reviews** happen each quarter. The player chooses which results to present. Overstating them buys Committee standing now and risks a scandal later.
 - **Dossiers** are created when the player first meets something the Directorate has a file on, never on request; they are a main source of clues. Each is a written document about a world or a faction: its history, its dangers, what it is good for, sometimes part of an address. A dossier can lie about motives or about what waits on the far side, never about an address; catching a lie gives the player leverage over whoever told it.
 - **Contact** is a conversation system (built in M3, deepened into diplomacy in M4). Conversations happen through an open wormhole, over the radio, or during expeditions; each is a set of choices that changes standing and unlocks requests, trade or clues. Early contact is partly untranslated: the linguistics lab and translation research reveal more of what was said, so understanding a people is itself a discovery.
 
 | Example request | From | Reward | Ripple |
 | --- | --- | --- | --- |
-| Arm a Kindred village against an Ossar patrol | Kindred | Kindred +20, a clue | Ossar −15, Exposure +2 |
+| Arm a Kindred village against an Ossar patrol | Kindred | Kindred one step up, a clue | Ossar one step down |
 | Hand over the first energy weapon for testing | Committee (Sen. Vosk) | Committee standing +1, $40M | Halcyon gets a copy |
 | Close the Ring for 30 days during a toll dispute | Ossar | Ossar +15, no incursions for the period | Kindred −10, research delayed |
-| Let Continuity interview a returned team alone | Continuity | Black funds | Team morale −20, one hidden fact lost |
+| Let Continuity interview a returned team alone | Continuity | Black funds | One hidden fact lost |
 | Escort a Halvane archivist to a dead world and back | Halvane | A sky chart of a key world | None visible; the Halvane remember broken promises |
 
 ## Threats, invasions and failure states
@@ -171,8 +156,6 @@ Every faction, the government included, wants something from the player, and hel
 Threats come through the Ring, from inside the base, and from the surface; each failure state has warning signs well before it ends the game.
 
 - **Incursions** come through the Ring. The Shutter stops most of them, until the Ossar learn to breach it in Arc 3.
-- **Sabotage and leaks** come from plants, low morale or careless declassification.
-- **Outpost raids** hit worlds the player holds.
 - **Accidents:** reactor faults, and overloads when dialing nine or ten seals.
 - **Contamination** by the Murmur, from Arc 6.
 
@@ -183,11 +166,23 @@ Incursions play out on the base plan in real time. The player assigns squads to 
 | Bankruptcy | Budget below zero at three month-ends in a row |
 | Overrun | Enemies hold the Control Room for 30 in-game minutes |
 | Destruction | Reactor meltdown, Ring overload, or the self-destruct |
-| Exposure | Exposure reaches 100 before Arc 5; after that Exposure becomes public opinion |
 | Takeover | Continuity's coup succeeds in Arc 2 |
 | Contagion | A Murmur breach spreads past Quarantine |
 
-Losing a team, an ally or an outpost hurts but never ends the game. Saving is free by default; an optional Ironman mode keeps one save that updates every in-game day.
+Losing a team or an ally hurts but never ends the game. Saving is free by default; an optional Ironman mode keeps one save that updates every in-game day.
+
+## Dropped systems
+
+Dropped by the owner on 2026-12-12 (noise audit item 9). They are not planned; a future card does not build them by default. Some ideas may come back, rethought, if the story needs them (the alien metal, for one).
+
+- **Exposure** (a 0–100 secrecy meter, with a failure at 100 and public opinion after Arc 5).
+- **Morale and stress**, per person and per base.
+- **Materials**, a second currency in tonnes with delivery delays.
+- **Anterite** as a resource in kilograms (the Builders' metal may stay in the lore).
+- **Two traits, clearance and hidden loyalty** per person, recruitment pipelines and planted recruits.
+- **Outposts** on surveyed worlds, their supply and their raids.
+- **Artefact fates** (Weaponise, Declassify, Trade, Seal away) and **Prototype, then Production** for technology.
+- **Quarterly Committee reviews** and Confidence costs (Committee Confidence itself was removed the same day).
 
 ## Campaign and sandbox
 

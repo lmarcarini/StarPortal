@@ -51,7 +51,7 @@ Deputy Director Simon Ashby runs it. Its dossiers are mostly true, with key lies
 
 ### Halcyon Dynamics: "Private Sector"
 
-CEO Victoria Lund buys declassified technology and wants more. Halcyon goes from contractor to partner to rival. In the late game it builds its own dialing device from the player's own technology. Its reckless dialing draws the Murmur toward Earth.
+CEO Victoria Lund buys what technology the program lets out and wants more. Halcyon goes from contractor to partner to rival. In the late game it builds its own dialing device from the player's own technology. Its reckless dialing draws the Murmur toward Earth.
 
 ### The Ossar: "The Toll"
 
@@ -71,7 +71,7 @@ It begins as telemetry noise and staff with shared dreams. It grows into contami
 
 ### The Dravian Federation: "Cold Front"
 
-A rival power that learns of the program early. Its agents slip in among recruits in Arc 2, and it copies declassified technology in Arc 3. In Arcs 4 and 5 it recovers an Ossar dialing relic and starts making unsanctioned dials of its own. The arc ends in a shared program, a standoff held by deterrence, or sabotage that the player must answer for.
+A rival power that learns of the program early. Its agents slip in among recruits in Arc 2, and it copies the program's technology in Arc 3. In Arcs 4 and 5 it recovers an Ossar dialing relic and starts making unsanctioned dials of its own. The arc ends in a shared program, a standoff held by deterrence, or sabotage that the player must answer for.
 
 ### The Meridian Accord: "Partners"
 
@@ -86,9 +86,9 @@ Each arc asks one question, changes at least one rule, and most take something a
 | Prologue: Cold Ring | Can the Ring be dialed safely? | Tutorial: the 1958 field note and carving rubbing, the dial console, power, dialing, the Drone | None | The first Threshold team returns |
 | 1: First Light | Who is out there? | Act 1: exploration of the Waste and research. Act 2: Kindred contact (diplomacy) and the first incursion | No Shutter yet: every incoming wormhole is dangerous | Act 1 ends at first contact with the Kindred; the arc ends when the Shutter is online and five worlds are surveyed |
 | 2: The Gallow File | Who is lying? | Source grades, plants among staff, lie detection, Halcyon contracts | The Continuity audit freezes the official budget; the base runs on black funds and Halcyon money | Continuity is exposed, absorbed or bargained with |
-| 3: The Toll | What does the network cost? | Outposts, defence, request ripples, the Unbound | The Ossar seize a Kindred world that supplies anterite; the Shutter can now be breached | The Ossar push is broken, or a truce holds |
-| 4: Ninth Seal | Where did the Halvane go? | The domain glyph, 9-seal dialing, large power projects | The first 9-seal dial blacks out a region, and Exposure spikes | A team reaches the Halvane Refuge |
-| 5: Daylight | What happens when the world knows? | Disclosure: Exposure becomes public opinion; Meridian Accord partners and a bigger budget; Dravian pressure | If disclosure is a leak, not a vote, a month of hearings restricts dialing | A new public mandate is in place |
+| 3: The Toll | What does the network cost? | Defence, request ripples, the Unbound | The Ossar seize a Kindred world that supplies anterite; the Shutter can now be breached | The Ossar push is broken, or a truce holds |
+| 4: Ninth Seal | Where did the Halvane go? | The domain glyph, 9-seal dialing, large power projects | The first 9-seal dial blacks out a region, and the secret starts to slip | A team reaches the Halvane Refuge |
+| 5: Daylight | What happens when the world knows? | Disclosure; Meridian Accord partners and a bigger budget; Dravian pressure | If disclosure is a leak, not a vote, a month of hearings restricts dialing | A new public mandate is in place |
 | 6: The Murmur | What lives in the network? | Quarantine rules, contaminated staff, limits on dialing; puzzles solved from old logs and Ring memory | Ring lockdown for most of the arc | The Keystone pattern is recovered |
 | 7: Tenth Seal | What was the Ring for? | Keystone crafting, the 10-seal power project, a faction coalition | A final incursion during the dial | The ending |
 

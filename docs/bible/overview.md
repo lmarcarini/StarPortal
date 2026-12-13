@@ -21,7 +21,7 @@ Every feature must serve at least one of these six pillars; a feature that serve
 1. **Discovery, not guessing.** Addresses are earned by reading and noticing, each from a hand-made puzzle with its own story. Brute force exists but is ruinously expensive.
 2. **Trust is a resource.** Every source has an agenda. The government lies sometimes, and so do allies.
 3. **Every door opens both ways.** Dialing exposes the base. Power, risk and reward all run through the Ring.
-4. **Everything transforms.** Clues become addresses, worlds become allies or outposts, artefacts become technology, technology becomes money or secrecy.
+4. **Everything transforms.** Clues become addresses, worlds become allies or enemies, artefacts become technology.
 5. **Arcs change the rules.** Each arc adds, removes or bends a system. Some take something away for a while.
 6. **Lore rewards curiosity.** The full truth is optional, layered and consistent. Every faction is right about something.
 
@@ -62,7 +62,7 @@ These are settled; changing one means editing this table first, then every tab t
 | The Shutter | The armoured barrier over the Ring, built in Arc 1 |
 | Drone | The one probe: it replaces the pole camera, the canister and the MOTH (Mobile Optical Telemetry Hover). Researched first, then upgraded with modules |
 | Threshold teams | Off-world teams, designated T-1, T-2 and so on |
-| Anterite | The Builders' metal; fuel and material for advanced technology |
+| Anterite | The Builders' metal (lore only; not a resource since 2026-12-12) |
 | The Directorate | The government agency that runs the program; the player is its Director |
 | The Committee | The Joint Oversight Committee, which sets the budget |
 | Continuity | A hidden intelligence office inside the government |

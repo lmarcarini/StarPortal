@@ -435,3 +435,10 @@ Each entry has four fields:
 - **Decision:** The Security Post's plan (E09) shows only after the first conversation with aliens. Every other defence project hangs off it (blast doors E10, sentry gun E11, door plating E12, and through the built post Squad doctrine O08 and Rapid response O09), and the build palette, the blast UPGRADE key and the Security sub-tab already stay hidden until research unlocks them. So in Act 1 none of the defence layer shows. Room doors stay, since they shape the paths. Keeping a single door system (room doors with a blast upgrade, dropping the M4c corridor blast doors) is left for when Act 2 brings incursions back.
 - **Reason:** Owner, 2026-12-12 (noise audit item 7): Act 1 has no living aliens, and incursions through the open wormhole were removed, so the defence layer had nothing to defend against. It opens at first contact rather than at the first incursion, so the player is not caught by that incursion with no way to prepare.
 - **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10 (E09)
+
+
+## 2026-12-12 — Unbuilt systems dropped from the bible
+
+- **Decision:** The bible's unbuilt systems are dropped: Exposure, morale and stress, Materials, Anterite as a resource, per-person traits, clearance and hidden loyalty (with recruitment pipelines and plants), outposts, artefact fates with Prototype and Production, and quarterly Committee reviews. game-design.md lists them under "Dropped systems"; the arcs keep their story beats without the meters. Anterite stays in the lore as the Builders' metal.
+- **Reason:** Owner, 2026-12-12 (noise audit item 9): "drop them for now"; some ideas (the alien material) may come back, rethought, if the need arises. Left in the bible, future cards would build them by default.
+- **Bible section:** [bible/game-design.md](bible/game-design.md) (Dropped systems)
