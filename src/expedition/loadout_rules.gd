@@ -8,8 +8,10 @@ extends RefCounted
 ## of its category (harsh_penalty); an Extreme one by turning back at once, unhurt, with the
 ## condition confirmed in the record (turned_back_by); a Beyond one by being refused (the sheet and
 ## SendTeamCommand; only the Drone can go). These rules apply whether or not the player knows the
-## condition; what the sheet shows is only what the record knows (lines with known_only). No side
-## effects.
+## condition; what the sheet shows is only what the record knows (lines with known_only). The
+## team packs itself (noise audit, 2026-12-12): needed() gives the developed kits the known
+## conditions call for, Extreme ones first, and pack() fills the slots with them; the player only
+## chooses when more are needed than there are slots. No side effects.
 ## Bible: docs/content/act1-locations.md section 3 (the loadout)
 
 ## Refusals.
@@ -98,6 +100,52 @@ static func lines(
 		if line.known or not known_only:
 			found.append(line)
 	return found
+
+
+## The developed kits the conditions a record shows on [param world_id] call for, without
+## repeats: those for Extreme conditions first, then Harsh ones. A Harsh condition whose own kit is
+## not developed takes its Extreme kit when that is (it covers the Harsh band too).
+static func needed(state: GameState, world_id: StringName) -> Array[StringName]:
+	var found: Array[StringName] = []
+	var known: Array[Line] = lines(state, world_id, [], true)
+	for band: KitDef.Band in [KitDef.Band.EXTREME, KitDef.Band.HARSH]:
+		for line: Line in known:
+			if line.band != band:
+				continue
+			var kit: StringName = _developed_kit(state, line.condition, band)
+			if not kit.is_empty() and not kit in found:
+				found.append(kit)
+	return found
+
+
+## The kits a team takes to [param world_id]: every needed() kit when they fit in max_kits();
+## otherwise [param chosen] where the player has picked (only needed kits, at most max_kits()),
+## else the first needed kits that fit.
+static func pack(
+	state: GameState, world_id: StringName, chosen: Array[StringName], has_chosen: bool
+) -> Array[StringName]:
+	var want: Array[StringName] = needed(state, world_id)
+	var limit: int = max_kits(state)
+	if want.size() <= limit or not has_chosen:
+		return want.slice(0, limit)
+	var kept: Array[StringName] = []
+	for kit: StringName in chosen:
+		if kit in want and kept.size() < limit:
+			kept.append(kit)
+	return kept
+
+
+static func _developed_kit(
+	state: GameState, condition: KitDef.Condition, band: KitDef.Band
+) -> StringName:
+	var kit: StringName = ConditionRules.kit_for(condition, band)
+	if not kit.is_empty() and kit in state.research.kits:
+		return kit
+	if band == KitDef.Band.HARSH:
+		var extreme: StringName = ConditionRules.kit_for(condition, KitDef.Band.EXTREME)
+		if not extreme.is_empty() and extreme in state.research.kits:
+			return extreme
+	return &""
 
 
 ## The conditions of [param facts] that send a team with [param loadout] straight home: still

@@ -16,8 +16,11 @@ var people: Array[StringName] = []
 var target_id: StringName = &""
 ## Twice the field days (Field camp).
 var long_stay: bool = false
-## The kits chosen (M13-02), in the order chosen.
+## The kits the team takes (M13-02): packed by LoadoutRules.pack() for the destination.
 var loadout: Array[StringName] = []
+## True once the player has picked kits themselves (only offered when the needed kits outnumber
+## the slots).
+var kits_chosen: bool = false
 
 
 ## An empty draft for [param world].
@@ -76,17 +79,23 @@ func choose_target(target: StringName) -> void:
 ## Takes [param kit_id] into the loadout, or out when chosen. Does nothing with [param limit] kits
 ## chosen already.
 func toggle_kit(kit_id: StringName, limit: int) -> void:
+	kits_chosen = true
 	if kit_id in loadout:
 		loadout.erase(kit_id)
 	elif loadout.size() < limit:
 		loadout.append(kit_id)
 
 
-## Replaces the people and the kits with those of [param loaded] (SavedTeamRules.load_team());
-## the target and the long stay stay.
+## Packs the kits for the destination in [param state] (LoadoutRules.pack()), keeping the
+## player's own picks where there are more needed kits than slots.
+func pack_kits(state: GameState) -> void:
+	loadout = LoadoutRules.pack(state, world_id, loadout, kits_chosen)
+
+
+## Replaces the people with those of [param loaded] (SavedTeamRules.load_team()); the kits pack
+## themselves for the destination, and the target and the long stay stay.
 func load_team(loaded: SavedTeamRules.Loaded) -> void:
 	people = loaded.people.duplicate()
-	loadout = loaded.loadout.duplicate()
 
 
 ## The team to send.

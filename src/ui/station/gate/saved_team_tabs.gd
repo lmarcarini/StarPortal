@@ -4,8 +4,8 @@ extends Control
 ## #587, docs/content/m9-expeditions-first.md section 10). Up to SavedTeamRules.MAX_SAVED tabs,
 ## oldest on the left, each with a band in the leader's purpose colour, the leader's surname
 ## and, when not everyone is free, free over team size in amber (0 free dims the tab and it
-## cannot load). The tab whose people and kits equal the draft looks pressed. A hover or focus
-## card lists the members in saved order with their state, then the kits. A small x shows on
+## cannot load). The tab whose people equal the draft looks pressed. A hover or focus
+## card lists the members in saved order with their state. A small x shows on
 ## hover or focus (gamepad X): the first press turns the tab red with FORGET?, a second within
 ## three seconds forgets it, anything else cancels. Loading only asks: the sheet fills its draft.
 ## Bible: docs/content/m9-expeditions-first.md section 10
@@ -193,7 +193,8 @@ static func reason_text(state: GameState, person_id: StringName, code: StringNam
 	return TranslationServer.translate(&"SAVED_TEAM_OFF_BASE")
 
 
-## The hover card text of [param saved]: a line per person in saved order, then the kits.
+## The hover card text of [param saved]: a line per person in saved order (kits pack themselves
+## for each destination, so the card does not list them).
 static func card_text(state: GameState, saved: SavedTeam) -> String:
 	var lines: PackedStringArray = []
 	for person_id: StringName in saved.ids():
@@ -203,11 +204,6 @@ static func card_text(state: GameState, saved: SavedTeam) -> String:
 			name += " (%s)" % TranslationServer.translate(&"SAVED_TEAM_LEADER").to_lower()
 		var code: StringName = ExpeditionRules.person_error(state, person_id)
 		lines.append("%s · %s" % [name, reason_text(state, person_id, code)])
-	var kits: PackedStringArray = []
-	for kit_id: StringName in saved.loadout:
-		kits.append(TranslationServer.translate(LoadoutRules.name_key(kit_id)))
-	if not kits.is_empty():
-		lines.append(", ".join(kits))
 	return "\n".join(lines)
 
 
