@@ -48,7 +48,7 @@ func _enter_tree() -> void:
 		_on_team_sent,
 		_on_team_returned,
 		_on_simple.bind(&"drone_launched").unbind(1),
-		_on_simple.bind(&"drone_landed").unbind(3),
+		_on_simple.bind(&"drone_landed").unbind(1),
 		_on_simple.bind(&"artefact_arrived").unbind(1),
 		_on_simple.bind(&"incursion_breached"),
 	]

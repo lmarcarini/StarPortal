@@ -108,8 +108,6 @@ func _dial_and_send(world: StringName) -> void:
 	assert_bool(portal.visible).is_true()
 	portal.get_rail().refresh()
 	portal.get_rail().press(&"drone")
-	assert_bool(_state().probes.is_flight_out()).is_true()
-	_until(func() -> bool: return not _state().probes.is_flight_out())
 	assert_bool(_state().worlds.is_horizon_record_taken(world)).is_true()
 	portal.get_rail().press(&"team")
 	var sheet: MissionSheet = _view.get_mission_sheet()

@@ -5,12 +5,13 @@ extends RefCounted
 ## a re-render would give, never part of a save game.
 ## Bible: docs/content/act1-locations.md section 6 (way 1)
 
-## The photo's size in pixels: low resolution, like the security cameras.
-const SIZE: Vector2i = Vector2i(320, 240)
+## The photo's and the live feed's size in pixels (16:9; the feed is this picture, scaled to the
+## screen).
+const SIZE: Vector2i = Vector2i(1280, 720)
 ## Folder of saved photos.
 const FOLDER: String = "user://drone_photos"
 ## Changes when the set's look changes, so older saved photos are drawn again.
-const LOOK_VERSION: int = 5
+const LOOK_VERSION: int = 6
 
 
 ## The text stamped on a photo: "DRONE  <world name>  REC <time>".

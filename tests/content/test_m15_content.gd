@@ -183,8 +183,6 @@ func test_dialing_each_answer_from_a_new_game_locks_its_world_and_delivers_the_n
 		assert_str(String(entry.world_id)).is_equal(String(WORLDS[index]))
 		assert_int(state.archive.received.size()).is_equal(held)
 		assert_bool(simulation.submit(LaunchDroneCommand.new()).is_ok).is_true()
-		for _tick: int in DroneRules.FLIGHT_TICKS:
-			simulation.advance_tick()
 		assert_array(state.archive.received.slice(held)).is_equal(ON_LOCK[index])
 		assert_bool(simulation.submit(CloseWormholeCommand.new()).is_ok).is_true()
 

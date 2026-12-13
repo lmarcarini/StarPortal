@@ -54,7 +54,7 @@ func _dial(world: StringName) -> void:
 func _fly_the_drone() -> void:
 	var state: GameState = _state()
 	assert_bool(_submit(LaunchDroneCommand.new())).is_true()
-	_until(func() -> bool: return not state.probes.is_flight_out())
+	_until(func() -> bool: return state.worlds.horizon_records.has(SILL))
 	assert_bool(state.worlds.horizon_records.has(SILL)).is_true()
 	assert_int(_record_status(SILL)).is_equal(WorldsState.RecordStatus.IMAGED)
 	assert_int(ReportRules.total_k(ReportRules.due(state, SILL))).is_greater(0)

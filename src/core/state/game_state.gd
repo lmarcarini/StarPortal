@@ -65,7 +65,7 @@ var staff: StaffState = StaffState.new()
 var committee: CommitteeState = CommitteeState.new()
 ## The rolling candidate list.
 var recruitment: RecruitmentState = RecruitmentState.new()
-## The sample canister, the MOTH run, the rack and the probe photos.
+## The Drone: its bay, its photos and its losses.
 var probes: ProbesState = ProbesState.new()
 ## The teams through the Ring, the documents they brought back and the mission order (M10).
 var expeditions: ExpeditionsState = ExpeditionsState.new()
@@ -97,8 +97,7 @@ var balance: BalanceConfig = null
 var galaxy: GalaxyCatalogue = null
 ## Every RoomDef by id, read only. Transient: not in to_dict(); GameSetup.build() sets it.
 var room_defs: Dictionary[StringName, RoomDef] = {}
-## Every ResearchDef by id, projects and locked slots, read only. Transient: not in
-## to_dict(); GameSetup.build() sets it.
+## Every ResearchDef by id, projects and locked slots, read only. Transient: GameSetup.build().
 var research_defs: Dictionary[StringName, ResearchDef] = {}
 ## Every RequestDef by id, read only. Transient: GameSetup.build() sets it.
 var request_defs: Dictionary[StringName, RequestDef] = {}
@@ -113,9 +112,10 @@ var conversation_defs: Dictionary[StringName, ConversationDef] = {}
 ## Every SpeakerDef and PortraitDef by id, read only (M4.8). Transient: GameSetup.build().
 var speaker_defs: Dictionary[StringName, SpeakerDef] = {}
 var portrait_defs: Dictionary[StringName, PortraitDef] = {}
-## Every IncursionDef and UnitDef by id, read only (M4c). Transient: GameSetup.build() sets them.
+## Every IncursionDef and UnitDef by id, and every DocumentDef, read only. Transient: GameSetup.
 var incursion_defs: Dictionary[StringName, IncursionDef] = {}
 var unit_defs: Dictionary[StringName, UnitDef] = {}
+var document_defs: Array[DocumentDef] = []
 ## Every InstallationDef by id, read only (M4c-18). Transient: GameSetup.build() sets it.
 var installation_defs: Dictionary[StringName, InstallationDef] = {}
 

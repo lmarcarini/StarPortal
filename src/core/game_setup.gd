@@ -68,6 +68,7 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 	state.installation_defs.clear()
 	for installation: InstallationDef in defs.installations:
 		state.installation_defs[installation.id] = installation
+	state.document_defs.assign(defs.documents)
 	state.research_defs.clear()
 	for def: ResearchDef in defs.research:
 		state.research_defs[def.id] = def
@@ -79,7 +80,7 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 		MissionOrderSystem.new(),
 		ConversationSystem.new(),
 		RequestSystem.new(),
-		ProbeSystem.new(defs.documents),
+		ProbeSystem.new(),
 		ExpeditionSystem.new(),
 		EconomySystem.new(defs.balance, defs.rooms),
 		ConstructionSystem.new(),

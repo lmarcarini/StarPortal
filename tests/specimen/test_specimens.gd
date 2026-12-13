@@ -68,25 +68,16 @@ func test_projects_spend_specimens_or_refuse() -> void:
 	def.specimen_count = 0
 
 
-## A Drone flight brings a specimen only with the Sampler arm fitted (M11-04).
-func test_sampler_arm_brings_a_specimen_once_fitted() -> void:
+## A Drone flight brings no specimen (the Sampler arm was dropped, 2026-12-13): they come with
+## teams.
+func test_drone_brings_no_specimen() -> void:
 	var world: StringName = _world(&"animals")
 	_state.balance = _state.balance.duplicate()
-	_state.balance.drone_failure_percent = [0, 0, 0, 0]
 	_state.balance.drone_loss_percent = [0, 0, 0, 0]
 	_state.gate.connected_world_id = world
 	_state.gate.mode = GateState.RingMode.LOCKED
-	_state.probes.flight = DroneFlight.create(world, 1)
-	ProbeSystem.new().tick(_state)
+	DroneFlightEffects.fly(_state, world)
 	assert_int(_state.artefacts.specimens.size()).is_equal(0)
-	for room: RoomState in _state.base.rooms:
-		if room.def_id == StartingBase.GATE_ROOM_DEF:
-			var arm := InstallationState.new()
-			arm.def = DroneRules.MODULE_DEFS[DroneRules.Module.SAMPLER]
-			room.installations.append(arm)
-	_state.probes.flight = DroneFlight.create(world, 1)
-	ProbeSystem.new().tick(_state)
-	assert_int(_state.artefacts.specimens.size()).is_equal(1)
 
 
 func test_saved_and_validated() -> void:

@@ -95,13 +95,12 @@ func test_the_rail_setting_brings_the_keys_back() -> void:
 	assert_str(_view.portal.get_leave_key().label).is_equal("PORTAL_LEAVE_OPEN")
 
 
-func test_the_drone_bay_launches_the_drone_and_empties() -> void:
+func test_the_drone_bay_launches_the_drone() -> void:
 	_open()
 	assert_bool(_console().drone.docked).is_true()
 	_console().drone.press()
-	assert_bool(_state().probes.is_flight_out()).is_true()
-	assert_bool(_console().drone.docked).is_false()
-	assert_bool(_console().drone.out).is_true()
+	var world: StringName = _state().gate.connected_world_id
+	assert_bool(_state().worlds.is_horizon_record_taken(world)).is_true()
 
 
 func test_the_mission_bay_opens_the_mission_sheet() -> void:
@@ -141,19 +140,6 @@ func test_the_cut_off_shuts_the_wormhole() -> void:
 	_console().cutoff.press()
 	assert_int(_state().gate.mode).is_not_equal(GateState.RingMode.LOCKED)
 	assert_bool(_view.portal.visible).is_false()
-
-
-func test_with_the_drone_out_the_cut_off_lifts_its_guard_first() -> void:
-	_open()
-	_console().drone.press()
-	_view.get_floor().snap_all()
-	assert_bool(_view.portal.is_busy()).is_false()
-	_console().cutoff.press()
-	assert_bool(_layer().is_armed()).is_true()
-	assert_bool(_console().cutoff.armed).is_true()
-	assert_int(_state().gate.mode).is_equal(GateState.RingMode.LOCKED)
-	_console().cutoff.press()
-	assert_int(_state().gate.mode).is_not_equal(GateState.RingMode.LOCKED)
 
 
 func test_the_portal_light_falls_on_the_panel_while_open() -> void:

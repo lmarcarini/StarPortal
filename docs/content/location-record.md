@@ -17,11 +17,12 @@ milestones M11 to M15 (issues #625 to #660).
   next to the player's name.
 - **Three things to do through an open Ring:** Hail, send the Drone, send a team (or hail the
   team when one is already there).
-- **One Drone replaces the pole camera, the canister and the MOTH.** It is researched
-  first, then upgraded with modules. Each module adds what it brings back on every
-  flight. Its main job is the first photo, so the player can judge the biome, threats and
-  hazards before sending a team. The photo goes into the record. **The Drone can fail or
-  be lost: a small risk at Moderate, a real one at High.**
+- **One Drone replaces the pole camera, the canister and the MOTH.** It is a scout: it goes
+  through, the player watches its live feed, and its photo goes into the record, so the
+  player can judge the biome, threats and hazards and choose who to send. Flights are free and
+  take no game time. Upgrades are ways of seeing (thermal vision first), not hidden readings.
+  **The Drone can be lost: a small risk at Moderate, a real one at High.** (Owner,
+  2026-12-13; the earlier measuring modules are dropped.)
 - **No hidden penalty for going blind.** The player may send a team anywhere without a
   Drone flight. Going blind is a risk the player weighs, nothing more: the team faces the
   location's real threats, which the player simply didn't know. The blind penalty
@@ -118,8 +119,10 @@ language.
   itself.
 
 ### Step 2: Drone, basic camera (the first research)
-The Drone goes through, takes a wide photo and a sky photo, and comes back. The photos
-go into the record as its large visual.
+The Drone goes through, makes one slow sweep of the site on a live feed, and comes back.
+A photo is taken by itself at the best-framed moment of the sweep and goes into the record
+as its large visual. The flight is instant in game time and costs nothing (owner,
+2026-12-13): it runs while the portal view holds the clock.
 
 Fields Estimated from the photo: location type, climate, terrain, weather (at that
 moment), water, plants, animal signs, structures, Ring site, sky.
@@ -150,38 +153,64 @@ visible. A category with nothing visible stays Unknown; Anomalous usually stays 
 **Tells the player:** the shape of the danger, and so which professions to bring. The
 precise numbers are still unknown.
 
-### Step 3: Drone modules (research chain)
-Each module adds its reading to every flight, from then on.
+### Step 3: The Drone's flight and feed (owner, 2026-12-13)
 
-| Module | Replaces today's | Measures | Brings home |
-| --- | --- | --- | --- |
-| Survey Drone (camera) | Pole camera, E03 | Photos; the estimates above | Photos |
-| Atmospheric sensor | S03 Atmospheric sampling | Atmosphere, temperature, radiation, gravity → **Environmental Measured** | |
-| Sampler arm | Canister, E15 | Biohazard → **Biological Measured**; hints at mineral deposits | One soil or air sample (specimen) |
-| Long-range flight | MOTH Mk II | A short flight around the Ring site: landmarks, water, fauna sightings → **Hostile Measured**; Technological Estimated | Close-look photos of landmarks |
-| Field spectrometer | (new) | Energy signatures → **Technological and Anomalous Measured**; hints at rare materials and energy potential | |
-| Relay | MOTH Mk III | (unchanged: hail a team without holding your own wormhole open) | |
+**Purpose:** a scout. The player sends it to see what the place looks like before
+deciding who to take. It measures nothing; exact levels come from a team's professions.
 
-**Failure and loss** (owner decision): each flight rolls against the location's real
-Environmental and Hostile levels (and Technological for the long-range flight).
+**The flight, as seen:**
+1. In the portal view the Drone lifts from its bay on the right of the console, flies into
+   the event horizon and splashes through.
+2. A white flash, then the feed, full screen (over the top bar too). It opens looking out
+   from the far-side Ring.
+3. The Drone rises and makes one slow, pre-set sweep across the site (about 12 seconds),
+   then comes back through. The only keys are Skip and Return (Esc or B); there is no
+   free flight. The photo is taken by itself at the sweep's best-framed moment.
+4. Back at the portal view. The record holds the photo and the estimates.
 
-| Highest of those levels | Failure (partial readings) | Loss |
-| --- | --- | --- |
-| None or Low | none | none |
-| Moderate | about 10% | about 3% |
-| High | about 25% | about 12% |
+**One camera, one look:** the feed is the world's 3D set (DroneSetSpec, the same set the
+team photos use) drawn live at screen resolution with smooth filtering, and the record
+photo is a frame of that same feed. The 2D camcorder sketch is gone.
 
-- **Failure:** the Drone comes back with only part of its readings; the photo is always
-  taken.
-- **Loss:** the Drone does not come back. It is rebuilt in the Workshop (time and money),
-  as the MOTH is replaced today.
+**Impressive and readable, with limits:**
+- The set is staged in three planes: the Ring ledge in front, the cues in the middle
+  (animals, ruins, water, plants), a skyline behind. The sweep is aimed across the cues so
+  each one reads large enough.
+- One sun with shadows, a sky gradient and depth fog; filmic tone mapping.
+- Motion: a slow drift and a slight rotor wobble; weather, plants and animals move a little.
+- A light overlay: thin scanlines, a vignette, REC time, the world's name and a compass
+  strip. No grey wash.
+- Limits: no free flight, no physics, one sweep template fitted to the set, one photo per
+  flight, the existing set pieces only, and a fixed object budget per set.
+
+**Loss:** each flight rolls once, at launch, against the location's real Environmental and
+Hostile levels. On a loss the feed cuts to static partway through the sweep, and the photo
+taken before the cut is kept.
+
+| Highest of those levels | Loss |
+| --- | --- |
+| None or Low | none |
+| Moderate | about 3% |
+| High | about 12% |
+
+- **Loss:** the Drone does not come back. It is rebuilt in the Workshop (time and money).
 - **The loss itself tells the player something:** the record gets "Drone lost: cause
   unknown" and the likely category is Estimated one step higher.
-- Numbers are starting values to tune. Later modules can add hardening (a research
-  chain).
 
-**Tells the player:** exact levels for the categories the modules cover, so the player
-can choose the team's stars for that danger instead of guessing.
+**Upgrades are ways of seeing.** Each one adds something to look at on the feed:
+
+| Upgrade | Research | On the feed | In the record |
+| --- | --- | --- | --- |
+| Thermal camera | E16 (was Long-range flight) | A toggle: the scene dark blue, warm bodies glowing; animals and people hidden in cover show | Hostile and Inhabitants Estimated from what shows warm; later, settlements |
+| Relay | E17 (now needs E03) | (unchanged: hail a team without holding your own wormhole open) | |
+
+Later ideas, not built: night vision (a world at night reads instead of black) and a
+long-range lens (the sweep reaches the horizon). The Atmospheric sensor (S03), Sampler arm
+(E15), Long-range flight and Field spectrometer (S14) are dropped with their installations;
+specimens, close looks and exact levels come from teams.
+
+**Tells the player:** what the place looks like, and so which professions to bring. The
+precise numbers are still unknown.
 
 ### Step 4: An expedition
 
@@ -449,11 +478,9 @@ exactly the same way; the player just wouldn't have known to bring the engineers
   Military becomes Survey; Contact stays with the Medic.
 - **Scripted first trip:** `ExpeditionState` gains a `scripted` flag, set on the opening's
   trip. `FieldCheck` returns success for it, and its returns always copy the far log.
-- The pole camera, the canister and the MOTH merge into one Drone with module
-  installations; flights can fail or lose the Drone (`MothRules` losses carry over, with
-  the table above). Research is renamed: E03 becomes Survey Drone, S03 the atmospheric
-  sensor, E15 the sampler arm, E16 long-range flight, E17 the relay, and a new project
-  adds the spectrometer.
+- The pole camera, the canister and the MOTH merge into one Drone (`MothRules` losses carry
+  over, with the table above). E03 becomes Survey Drone. Since 2026-12-13 the Drone has no
+  measuring modules: E16 becomes the thermal camera and E17 the relay.
 - The blind-expedition rule is removed (M4c-22's threat step and late first check-in).
   **O11 Survival training is retired** from the research list.
 - `WorldsState.WorldStatus` maps to the record statuses.

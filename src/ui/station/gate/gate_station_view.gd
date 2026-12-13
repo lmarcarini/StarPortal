@@ -71,7 +71,6 @@ func _ready() -> void:
 	add_child(_rail)
 	move_child(_rail, _station.get_index() + 1)
 	add_child(_drone)
-	_drone.z_index = 5
 	_drone.changed.connect(_on_drone_changed)
 	_rail.team_opens_sheet = true
 	_rail.team_requested.connect(open_mission_sheet)

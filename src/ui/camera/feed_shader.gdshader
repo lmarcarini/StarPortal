@@ -9,6 +9,10 @@ uniform float grain_strength : hint_range(0.0, 0.3) = 0.06;
 uniform float bloom : hint_range(0.0, 1.0) = 0.25;
 uniform float lines = 240.0;
 uniform float roll : hint_range(0.0, 1.0) = 0.0;
+// Share of grey mixed in (the security cameras' washed look); the Drone's feed uses none.
+uniform float wash : hint_range(0.0, 1.0) = 0.35;
+// Darkening towards the corners.
+uniform float vignette : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -27,5 +31,8 @@ void fragment() {
 	float band = fract(UV.y - TIME * 0.12);
 	colour *= 1.0 + roll * 0.12 * smoothstep(0.0, 0.04, band) * (1.0 - smoothstep(0.04, 0.1, band));
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
-	COLOR = vec4(mix(colour, vec3(grey), 0.35), 1.0);
+	colour = mix(colour, vec3(grey), wash);
+	vec2 centred = UV - vec2(0.5);
+	colour *= 1.0 - vignette * smoothstep(0.25, 0.75, length(centred * vec2(1.2, 1.0)));
+	COLOR = vec4(colour, 1.0);
 }

@@ -75,10 +75,6 @@ func test_gate_room_equipment_takes_no_slot() -> void:
 	for id: StringName in [
 		&"installation_shutter",
 		&"installation_moth_rack",
-		&"installation_drone_sensor",
-		&"installation_drone_sampler",
-		&"installation_drone_long_range",
-		&"installation_drone_spectrometer",
 	]:
 		var def: InstallationDef = _state.installation_defs[id]
 		assert_bool(def.uses_slot).override_failure_message(String(id)).is_false()

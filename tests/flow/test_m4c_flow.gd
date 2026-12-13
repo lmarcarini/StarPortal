@@ -218,18 +218,9 @@ func test_the_shutter_stops_a_wave() -> void:
 	assert_str(str(_ended.back()["outcome"])).is_equal("shutter")
 
 
-func test_the_drone_is_fitted_lost_rebuilt_and_launched() -> void:
+func test_the_drone_is_lost_rebuilt_and_launched() -> void:
 	assert_bool(DroneRules.has_bay(_state)).is_true()
 	assert_int(DroneRules.owned(_state)).is_equal(1)
-	_submit(DebugCheatCommand.create(&"unlock_all_research"))
-	var gate: RoomState = _room(StartingBase.GATE_ROOM_DEF)
-	var sensor: StringName = DroneRules.MODULE_DEFS[DroneRules.Module.SENSOR]
-	_submit(InstallCommand.create(gate.id, sensor))
-	for guard: int in 10 * TimeMath.TICKS_PER_DAY:
-		if not DroneRules.fitted(_state).is_empty():
-			break
-		_ticks(1)
-	assert_array(DroneRules.fitted(_state)).is_equal([DroneRules.Module.SENSOR])
 	_state.probes.rack = 0
 	_submit(OrderDroneCommand.new())
 	_ticks(TimeMath.TICKS_PER_DAY + 2)
@@ -239,8 +230,8 @@ func test_the_drone_is_fitted_lost_rebuilt_and_launched() -> void:
 	_ticks(_state.balance.dial_duration_ticks + 1)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.LOCKED)
 	_submit(LaunchDroneCommand.new())
-	assert_bool(_state.probes.is_flight_out()).is_true()
-	assert_int(DroneRules.owned(_state)).is_equal(1)
+	_ticks(1)
+	assert_bool(_state.worlds.is_horizon_record_taken(&"world_hearth")).is_true()
 
 
 func test_a_sentry_gun_holds_its_room() -> void:

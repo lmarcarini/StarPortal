@@ -2,8 +2,8 @@ class_name SpecimenRules
 extends RefCounted
 ## Specimens of alien life (docs/content/research-and-progression.md sections 3 and 10):
 ## what a world gives (plants, or animals where animals or people live; nothing on a dead
-## world), the two ways they come home (a returning team, and the Drone's Sampler arm, M11-04:
-## DroneFlightEffects), spoiling after SPOIL_DAYS
+## world), how they come home (with a returning team; the Drone's Sampler arm was dropped on
+## 2026-12-13), spoiling after SPOIL_DAYS
 ## unless a Bio Lab's cold store is running, and spending the oldest first. Changes the state
 ## only in add(), spoil() and spend(), called from systems and commands.
 ## Bible: docs/content/research-and-progression.md sections 3, 9 and 10

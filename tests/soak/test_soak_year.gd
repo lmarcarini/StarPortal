@@ -242,11 +242,12 @@ func _play(run: SoakRun, reload_each_month: bool) -> void:
 			_reload(run)
 
 
-## True when the Drone is out and the run has had fewer mid-flight reloads than month closes:
-## about one extra save and load per month, taken mid-flight.
+## True when a wormhole is open and the run has had fewer such reloads than month closes: about
+## one extra save and load per month, taken with the wormhole open (a Drone flight takes no
+## game time since 2026-12-13, so there is no mid-flight left to reload in).
 func _wants_mid_scan_reload(run: SoakRun) -> bool:
-	var is_out: bool = run.simulation.state.probes.is_flight_out()
-	return is_out and run.mid_scan_switches < run.months_closed.size()
+	var is_open: bool = run.simulation.state.gate.mode == GateState.RingMode.LOCKED
+	return is_open and run.mid_scan_switches < run.months_closed.size()
 
 
 ## Saves the run's state, loads it into a new Simulation and switches the run to it, then

@@ -73,12 +73,11 @@ signal world_target_changed(world_id: StringName, target_id: StringName, state: 
 ## Emitted when the Drone is sent through (M11-04), with the world id (posted through the
 ## outbox).
 signal drone_launched(world_id: StringName)
-## Emitted when the Drone is back in the bay, with the world id, the DroneRules.Outcome (OK or
-## FAILED) and the DroneRules.Module values whose readings it brought (posted through the
-## outbox).
-signal drone_landed(world_id: StringName, outcome: int, modules: Array)
+## Emitted when the Drone is back in the bay, with the world id (posted through the outbox,
+## right after drone_launched: a flight takes no game time).
+signal drone_landed(world_id: StringName)
 ## Emitted when the Drone is lost, with the world id and the reason: &"hazard" (the flight's
-## roll) or &"wormhole_closed" (posted through the outbox).
+## roll) (posted through the outbox, right after drone_launched).
 signal drone_lost(world_id: StringName, reason: StringName)
 ## Emitted when a rebuilt Drone arrives in the bay, with the Drones now in it (posted through
 ## the outbox).
