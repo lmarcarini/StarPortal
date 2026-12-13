@@ -97,7 +97,6 @@ static func register_defaults() -> void:
 	_types[PinAddressCommand.TYPE] = PinAddressCommand
 	_types[SetAddressDraftCommand.TYPE] = SetAddressDraftCommand
 	_types[SwitchRoomCommand.TYPE] = SwitchRoomCommand
-	_types[SetChargeRateCommand.TYPE] = SetChargeRateCommand
 	_types[PlaceRoomCommand.TYPE] = PlaceRoomCommand
 	_types[PaintCorridorCommand.TYPE] = PaintCorridorCommand
 	_types[CancelBuildCommand.TYPE] = CancelBuildCommand

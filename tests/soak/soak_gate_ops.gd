@@ -47,5 +47,5 @@ static func lost_mw(state: GameState) -> float:
 
 ## True when [param state] draws and charges more than its supply plus what sabotage cut.
 static func overdrawn(state: GameState, sums: PackedFloat64Array) -> bool:
-	var used: float = sums[PowerRules.DRAW] + PowerRules.charge_mw_of(state, sums)
+	var used: float = sums[PowerRules.DRAW] + sums[PowerRules.CHARGE]
 	return used > sums[0] + lost_mw(state)

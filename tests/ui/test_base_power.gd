@@ -91,19 +91,20 @@ func test_refused_switch_on_is_shown_plainly() -> void:
 	assert_str(_power.layer.tag_of(lab.id)).is_equal("NEEDS 5")
 
 
-func test_charge_control_steps_and_refuses() -> void:
-	var bank: RoomState = PowerFixture.add_bank(_simulation.state, 20)
+func test_bank_switches_like_a_room_and_refuses() -> void:
+	var bank: RoomState = PowerFixture.add_bank(_simulation.state, 0)
 	_view.get_plan().select(bank.id)
 	assert_bool(_power.charge.visible).is_true()
-	assert_bool(_power.room_switch.visible).is_false()
-	var steps: Array[Button] = _power.charge.get_steps()
-	steps[0].pressed.emit()
-	assert_int(_simulation.state.power.charge_rates[bank.id]).is_equal(15)
-	assert_int(_power.charge.get_rate()).is_equal(15)
+	assert_str(_power.charge.get_text()).is_not_empty()
+	PowerFixture.lab(_simulation.state).powered_on = true
+	_power.room_switch.toggle_requested.emit(bank.id)
+	assert_bool(PowerRules.is_bank_on(_simulation.state, bank)).is_false()
+	assert_str(_power.room_switch.get_note()).contains("25 MW")
 	PowerFixture.lab(_simulation.state).powered_on = false
-	_power.charge.rate_requested.emit(bank.id, 30)
-	assert_int(_simulation.state.power.charge_rates[bank.id]).is_equal(15)
-	assert_str(_power.charge.get_note()).is_equal("Needs 15 MW; 10 MW spare.")
+	_power.room_switch.toggle_requested.emit(bank.id)
+	assert_bool(PowerRules.is_bank_on(_simulation.state, bank)).is_true()
+	_power.room_switch.toggle_requested.emit(bank.id)
+	assert_bool(PowerRules.is_bank_on(_simulation.state, bank)).is_false()
 
 
 func test_energy_layer_action_click_and_dpad() -> void:
@@ -119,13 +120,10 @@ func test_energy_layer_action_click_and_dpad() -> void:
 	plan.show_level(1)
 	var plant: RoomState = PowerFixture.first_room(_simulation.state, &"room_power_plant")
 	assert_str(_power.layer.tag_of(plant.id)).is_equal("+30")
-	assert_str(_power.layer.tag_of(bank.id)).is_equal("− CHG 10 +")
-	plan.cursor = bank.origin
-	plan.gui_input.emit(_action(&"ui_right"))
-	assert_int(_simulation.state.power.charge_rates[bank.id]).is_equal(15)
-	assert_vector(Vector2(plan.cursor)).is_equal(Vector2(bank.origin))
+	assert_str(_power.layer.tag_of(bank.id)).is_equal("CHG 10")
 	_click(plan, bank.origin)
-	assert_int(_simulation.state.power.charge_rates[bank.id]).is_equal(10)
+	assert_bool(PowerRules.is_bank_on(_simulation.state, bank)).is_false()
+	assert_str(_power.layer.tag_of(bank.id)).is_equal("OFF")
 	plan.show_level(1)
 	var lab: RoomState = PowerFixture.lab(_simulation.state)
 	_click(plan, lab.origin)
