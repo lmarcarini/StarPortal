@@ -1,5 +1,7 @@
 # M4c Incursions and failure states
 
+> **Note (2026-12-12, noise audit):** Committee Confidence was removed, and with it the Committee's reaction to incursions, the report's Confidence line and the Shutdown failure. See the decision log.
+
 Design for M4c: hostile forces come through the Ring and the player defends the base on the
 plan, and the game can now be lost. It builds on the interface pass
 (`interface-pass.md`: tokens, walking, camera feeds, alerts) and on the bible's

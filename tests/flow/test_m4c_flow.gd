@@ -1,8 +1,7 @@
 ## The M4c loop on the real content through commands (M4c-17): (a) sabotage beaten at a sealed
 ## door; (b) theft succeeds and the artefact is lost; (c) assault holds the Control Room, the
-## game ends in Overrun and the last save loads; (d) the Shutter stops a wave; (e) Confidence
-## 0 for 7 days warns and play goes on; (f) the Drone (M11-04): a module researched and fitted,
-## the Drone lost, rebuilt and launched;
+## game ends in Overrun and the last save loads; (d) the Shutter stops a wave; (f) the Drone
+## (M11-04): a module researched and fitted, the Drone lost, rebuilt and launched;
 ## (g) a sentry gun holds a room (the intruders do not finish the job).
 ## Bible: docs/content/m4c-incursions.md
 extends GdUnitTestSuite
@@ -217,20 +216,6 @@ func test_the_shutter_stops_a_wave() -> void:
 	assert_bool(_state.incursion.is_active()).is_false()
 	assert_bool(_room(ObjectiveRules.POWER_PLANT_DEF).damaged).is_false()
 	assert_str(str(_ended.back()["outcome"])).is_equal("shutter")
-
-
-func test_zero_confidence_for_a_week_only_warns() -> void:
-	var warned: Array[StringName] = []
-	_simulation.event_posted.connect(
-		func(event_name: StringName, args: Array) -> void:
-			if event_name == &"committee_warning" and not args.is_empty():
-				warned.append(StringName(str(args[0])))
-	)
-	_submit(DebugCheatCommand.create(&"confidence", &"", 0))
-	_ticks(8 * TimeMath.TICKS_PER_DAY)
-	assert_int(_state.outcome.zero_confidence_days).is_greater_equal(7)
-	assert_bool(_state.outcome.has_failed()).is_false()
-	assert_array(warned).contains([&"would_close"])
 
 
 func test_the_drone_is_fitted_lost_rebuilt_and_launched() -> void:

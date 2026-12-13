@@ -9,7 +9,6 @@ var _state: GameState
 func before_test() -> void:
 	_state = StoryFixture.state()
 	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(_state)
 	TranslationServer.set_locale("en")
 
 
@@ -41,10 +40,11 @@ func test_change_standing_and_committee() -> void:
 		FactionRules.Attitude.FRIENDLY
 	)
 	effect.faction = FactionRules.COMMITTEE
-	effect.delta = -2
-	var before: int = _state.committee.confidence
+	effect.delta = -1
 	assert_bool(_apply(effect)).is_true()
-	assert_int(_state.committee.confidence).is_equal(before - 20)
+	assert_int(FactionRules.attitude(_state, FactionRules.COMMITTEE)).is_equal(
+		FactionRules.Attitude.UNFRIENDLY
+	)
 	effect.faction = &"faction_nobody"
 	assert_bool(_apply(effect)).is_false()
 

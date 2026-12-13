@@ -1,7 +1,7 @@
 ## Tests for the Command tab: every figure read from the state, refreshing while paused on
 ## events and on showing, the money line breakdown by (A), click and hover with (B) closing it,
-## the D-pad along the rows with the causes scrolling, and the worst case (10 money lines, 2
-## visible causes, both warnings) fitting 1280 × 720 in en and pt_BR with the real font.
+## the D-pad along the rows, and the worst case (10 money lines and a warning) fitting
+## 1280 × 720 in en and pt_BR with the real font.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 extends GdUnitTestSuite
 
@@ -57,29 +57,21 @@ func test_shows_figures_from_the_state() -> void:
 	assert_array(rows[0].texts()).is_equal(["Stipend", "+15", "+450"])
 	assert_str(rows[rows.size() - 1].texts()[0]).is_equal("Net")
 	assert_array(_board().warning_texts()).is_equal(["none"])
-	assert_array(_board().cause_rows()).is_empty()
 	assert_array(_view.get_panel().texts()).is_equal(
-		["FUNDING", "Stipend: $15k a day", "Reports, last 30 days: $0k", "", ""]
+		["FUNDING", "Stipend: $15k a day", "Reports, last 30 days: $0k"]
 	)
 
 
 func test_refreshes_while_paused_on_events_and_on_showing() -> void:
-	ConstructionFixture.with_confidence(_state())
 	_state().budget.funds_k = 4125
-	_state().committee.confidence = 614
-	EventBus.confidence_changed.emit(614)
-	assert_str(_board().texts()[2]).is_equal("Conf. 61.4")
+	EventBus.budget_changed.emit(4125)
 	assert_str(_board().texts()[1]).starts_with("Funds $4,125k")
-	assert_str(_view.get_panel().texts()[2]).is_equal("Today -0.1: settling toward 50")
 	_view.visible = false
 	_state().committee.add_funds_record(4125)
-	_state().committee.add_cause(
-		ConfidenceCause.create(0, ConfidenceRules.RESEARCH, &"", Vector2i(1, 30))
-	)
+	_state().committee.add_report_payment(300)
 	_view.visible = true
 	assert_array(_board().get_sparkline().get_balances()).is_equal([4125])
-	assert_int(_board().cause_rows().size()).is_equal(1)
-	assert_str(_board().cause_rows()[0].texts()[0]).starts_with("1 Jan  Research finished")
+	assert_str(_view.get_panel().texts()[2]).is_equal("Reports, last 30 days: $300k")
 
 
 func test_a_opens_breakdown_b_closes_and_click_and_hover_do_the_same() -> void:
@@ -101,30 +93,18 @@ func test_a_opens_breakdown_b_closes_and_click_and_hover_do_the_same() -> void:
 	assert_str(rows[room].tooltip_text).is_equal("\n".join(panel.texts().slice(1)))
 
 
-func test_d_pad_moves_along_rows_and_causes_scroll() -> void:
-	ConstructionFixture.with_confidence(_state())
-	_add_causes(10)
-	_view.refresh()
-	await _runner.simulate_frames(2)
+func test_d_pad_moves_along_rows() -> void:
 	var chain: Array[CommandRow] = _board().line_rows()
-	chain.append_array(_board().cause_rows())
-	assert_int(_board().cause_rows().size()).is_equal(10)
 	chain[0].grab_focus()
 	for index: int in range(1, chain.size()):
 		await _press_action(&"ui_down")
 		assert_object(_root.get_viewport().gui_get_focus_owner()).is_same(chain[index])
-	await _runner.simulate_frames(2)
-	var last: CommandRow = chain[chain.size() - 1]
-	var scroll: ScrollContainer = last.get_parent().get_parent() as ScrollContainer
-	assert_int(scroll.scroll_vertical).is_greater(0)
 	await _press_action(&"ui_up")
 	assert_object(_root.get_viewport().gui_get_focus_owner()).is_same(chain[chain.size() - 2])
 
 
 func test_worst_case_fits_in_both_languages() -> void:
 	_add_room_types()
-	_add_causes(10)
-	_state().committee.confidence = 0
 	_state().committee.days_in_red = 7
 	_state().budget.funds_k = -1234567
 	for locale: String in ["en", "pt_BR"]:
@@ -132,7 +112,7 @@ func test_worst_case_fits_in_both_languages() -> void:
 		_view.refresh()
 		await _runner.simulate_frames(2)
 		assert_int(_board().lines().size()).is_equal(10)
-		assert_int(_board().warning_texts().size()).is_equal(2)
+		assert_int(_board().warning_texts().size()).is_equal(1)
 		var columns: Control = _view.get_node("Columns") as Control
 		var needed: Vector2 = columns.get_combined_minimum_size()
 		assert_float(needed.x).is_less_equal(VIEW_SIZE.x - 32)
@@ -172,15 +152,6 @@ func _assert_fits(label: Label, locale: String) -> void:
 		)
 		. is_less_equal(label.size.x + 0.5)
 	)
-
-
-func _add_causes(count: int) -> void:
-	for index: int in count:
-		_state().committee.add_cause(
-			ConfidenceCause.create(
-				index * TimeMath.TICKS_PER_DAY, ConfidenceRules.REPORTS, &"", Vector2i(3, 30)
-			)
-		)
 
 
 func _index_of(kind: CommandLine.Kind) -> int:

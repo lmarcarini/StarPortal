@@ -68,7 +68,6 @@ FRAME_FAST_10,"Run the clock at 10× speed, overriding a slow-down.","Roda o rel
 FRAME_FUNDS_HINT,"Funds and today's net change. Opens Command.","Verba e o saldo de hoje. Abre o Comando."
 FRAME_POWER_HINT,"Power switched on over supply. Opens Base › Energy.","Energia ligada sobre a oferta. Abre Base › Energia."
 FRAME_CHARGE_HINT,"Energy stored in the capacitors. Opens the Gate.","Energia nos capacitores. Abre o Portal."
-FRAME_CONFIDENCE_HINT,"Committee Confidence. Opens Command.","Confiança do Comitê. Abre o Comando."
 REQUEST_TERMS_DAYS,{days} days,{days} dias
 WIRE_FUNDS_RED,FUNDS RED,VERBA NEGATIVA
 WIRE_LAB_IDLE,LAB IDLE,LAB PARADO
@@ -80,7 +79,6 @@ WIRE_REQUEST_DUE,REQUEST DUE,PEDIDO VENCE
 WIRE_MISSION_ORDER_FAILED,ORDER FAILED,ORDEM FALHOU
 WIRE_TEAM_OVERDUE,TEAM OVERDUE,EQUIPE ATRASADA
 WIRE_INCURSION,INCURSION,INCURSÃO
-WIRE_SHUTDOWN_COUNTDOWN,SHUTDOWN,FECHAMENTO
 WIRE_BANKRUPTCY_COUNTDOWN,BANKRUPTCY,FALÊNCIA
 WIRE_WORMHOLE_OPEN,GATE OPEN,PORTAL ABERTO
 WIRE_ARTEFACT_AT_GATE,ARTEFACT,ARTEFATO

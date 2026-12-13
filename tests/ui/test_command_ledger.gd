@@ -1,6 +1,6 @@
 ## Tests for the Command tab's figures: the money lines match what the settlement charges,
 ## room types beyond six go to Other rooms, rows with nobody are left out, the trend against
-## the history or the starting balance, and today's drift in the settlement's order.
+## the history or the starting balance.
 ## Bible: docs/content/m27-daily-rhythm.md sections 1 and 4
 extends GdUnitTestSuite
 
@@ -102,29 +102,11 @@ func test_trend_uses_starting_balance_then_history() -> void:
 	assert_str(CommandText.trend_line(state)).is_equal("TREND   7 d +$978k   30 d +$1,000k")
 
 
-## The settlement pays the allocation and charges today's costs before it checks the red: a
-## small positive balance that today's costs will sink already drifts -0.2.
-func test_drift_follows_the_settlement_order() -> void:
-	var state: GameState = ConstructionFixture.with_confidence(_new_game())
-	state.committee.confidence = 0
-	state.budget.funds_k = 10
-	state.staff.people[0].salary_k = 30000
-	assert_bool(CommitteeText.settles_in_red(state)).is_true()
-	assert_int(CommitteeText.drift_of(state)).is_equal(ConfidenceRules.IN_RED_STEP)
-	state.staff.people[0].salary_k = 0
-	state.budget.funds_k = -10
-	assert_bool(CommitteeText.settles_in_red(state)).is_false()
-	assert_str(CommitteeText.drift_reason(state)).is_equal("settling toward 50")
-
-
-func test_header_dates_and_commendation() -> void:
+func test_header_and_dates() -> void:
 	var state: GameState = _new_game()
 	state.budget.funds_k = 4125
 	assert_str(CommandText.funds_line(state)).starts_with("Funds $4,125k (")
 	assert_str(CommandText.short_date(8 * TimeMath.TICKS_PER_DAY)).is_equal("9 Jan")
-	assert_str(CommandText.commendation(state)).is_equal("At 70: $1,000k")
-	state.committee.commendation_paid = true
-	assert_str(CommandText.commendation(state)).is_equal("Paid. Re-arms below 60.")
 	TranslationServer.set_locale("pt_BR")
 	assert_str(CommandText.short_date(40 * TimeMath.TICKS_PER_DAY)).is_equal("10 fev")
 

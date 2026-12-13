@@ -161,13 +161,6 @@ static func _failure_alerts(state: GameState, found: Array[AlertEntry]) -> void:
 		var alarm := AlertEntry.create(&"incursion", AlertEntry.ALARM, ViewSwitcher.BASE, now)
 		alarm.sub_tab = &"security"
 		found.append(alarm)
-	var shutdown: int = FailureRules.shutdown_left(state)
-	if shutdown >= 0:
-		var entry := AlertEntry.create(
-			&"shutdown_countdown", AlertEntry.ALARM, ViewSwitcher.COMMAND, now
-		)
-		entry.args = {"days": shutdown}
-		found.append(entry)
 	var bankrupt: int = FailureRules.bankruptcy_left(state)
 	if bankrupt >= 0:
 		var entry := AlertEntry.create(

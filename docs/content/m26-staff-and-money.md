@@ -1,5 +1,7 @@
 # M2.6 Staff and money
 
+> **Note (2026-12-12, noise audit):** Committee Confidence, its allocation formula, the analysts' reports and the Confidence 0 warning were removed. Funding is the fixed stipend (location-record.md section 6). See the decision log.
+
 Design for the M2.6 cards: people who work in rooms, hiring, salaries, Committee Confidence
 driving the monthly allocation, and the month-end report. It is the second half of the
 roadmap's M2 and builds on `docs/content/m25-lean-start.md`, which wins wherever this

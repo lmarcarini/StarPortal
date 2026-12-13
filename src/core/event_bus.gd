@@ -245,18 +245,9 @@ signal incoming_wormhole(faction: StringName)
 signal incoming_answered(faction: StringName)
 ## Emitted when an incoming wormhole is ignored or gives up, with the faction id (outbox; logged).
 signal incoming_ignored(faction: StringName)
-## Emitted whenever Committee Confidence changes (an event or the daily settlement's drift),
-## with the new value in tenths (posted through the outbox).
-signal confidence_changed(confidence_tenths: int)
-## Emitted when analysts file their reports (every 15th day), with how many filed (posted
-## through the outbox; logged).
-signal reports_filed(analysts: int)
-## Emitted when the Committee pays its commendation, with the amount in $k (posted through
-## the outbox; logged).
-signal committee_commendation(amount_k: int)
 ## Emitted when the Committee warns (DailySettlement: &"red_days" every 7 settlements in a
-## row in the red, &"confidence_zero" when Confidence first reaches 0). A warning only: the
-## game goes on (posted through the outbox; logged).
+## row in the red; OutcomeSystem: &"would_bankrupt"). A warning only: the game goes on
+## (posted through the outbox; logged).
 signal committee_warning(reason: StringName)
 ## Emitted on the tick a hired person arrives on base (RecruitmentSystem; logged).
 signal staff_arrived(person_id: StringName)

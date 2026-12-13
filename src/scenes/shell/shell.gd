@@ -16,7 +16,7 @@ const QUICK_SLOT: StringName = &"quick"
 const DEBUG_FLAG_KEY: StringName = &"debug_counter"
 ## Seconds a toast stays on screen.
 const TOAST_SECONDS: float = 2.0
-## Seconds a Committee message (commendation, warning) stays on screen.
+## Seconds a Committee message (a warning) stays on screen.
 const COMMITTEE_MESSAGE_SECONDS: float = 6.0
 
 const _DEBUG_OVERLAY_SCENE: String = "res://src/ui/debug/debug_overlay.tscn"
@@ -43,7 +43,6 @@ var time_bar: TimeBar = frame.time_bar
 ## The funds number on the frame.
 var money_label: MoneyLabel = frame.money_label
 ## The Committee Confidence number on the frame.
-var confidence_readout: ConfidenceReadout = frame.confidence_readout
 
 var _simulation: Simulation = null
 ## Why the last [method _start] failed.
@@ -104,7 +103,6 @@ func _ready() -> void:
 
 func _enter_tree() -> void:
 	EventBus.day_started.connect(_on_day_started)
-	EventBus.committee_commendation.connect(_on_commendation)
 	EventBus.committee_warning.connect(_on_committee_warning)
 	EventBus.team_checked_in.connect(_on_team_checked_in)
 	EventBus.prologue_completed.connect(_on_prologue_completed)
@@ -115,7 +113,6 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	EventBus.day_started.disconnect(_on_day_started)
-	EventBus.committee_commendation.disconnect(_on_commendation)
 	EventBus.committee_warning.disconnect(_on_committee_warning)
 	EventBus.team_checked_in.disconnect(_on_team_checked_in)
 	EventBus.prologue_completed.disconnect(_on_prologue_completed)
@@ -333,16 +330,12 @@ func _show_toast(key: StringName) -> void:
 
 
 ## Shows [param line] in the toast for [param seconds]; the game never pauses for it. Used for
-## save results and the Committee's commendation and warnings
+## save results and the Committee's warnings
 ## (docs/content/m27-daily-rhythm.md section 2).
 func show_message(line: String, seconds: float) -> void:
 	_toast.text = line
 	_toast.show()
 	_toast_timer.start(seconds)
-
-
-func _on_commendation(amount_k: int) -> void:
-	show_message(CommitteeText.commendation_line(amount_k), COMMITTEE_MESSAGE_SECONDS)
 
 
 func _on_committee_warning(reason: StringName) -> void:

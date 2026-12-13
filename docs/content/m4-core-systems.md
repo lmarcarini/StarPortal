@@ -1,5 +1,7 @@
 # M4 Core systems
 
+> **Note (2026-12-12, noise audit):** Committee Confidence was removed. The Committee is a faction with a saved alignment step like the others (starting Neutral); effects, conditions and requests on it move or read that step. A missed call no longer costs standing. See the decision log.
+
 The last core systems of FAR SIDE PROTOCOL: factions, conversations, requests, artefacts and a
 tech tree that can grow large. Owner direction (2026-11-11): finish the core functionality
 first, then refine it from playtests, then the interface, then graphics, and content last.

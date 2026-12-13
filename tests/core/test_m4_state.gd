@@ -88,19 +88,26 @@ func test_new_game_sections_are_empty() -> void:
 	assert_bool(state.gate.has_incoming()).is_false()
 
 
-## FactionsState.starting sets alignment steps (not the Committee's) and meets Earth factions.
+## FactionsState.starting sets alignment steps and meets Earth factions.
 func test_starting_factions() -> void:
 	var committee := FactionDef.new()
 	committee.id = &"faction_committee"
 	committee.kind = &"earth"
-	committee.uses_confidence = true
 	committee.start_alignment = FactionRules.Attitude.ALLIED
 	var kindred := FactionDef.new()
 	kindred.id = &"faction_kindred"
 	kindred.start_alignment = FactionRules.Attitude.UNFRIENDLY
 	var defs: Array[FactionDef] = [committee, kindred]
 	var factions: FactionsState = FactionsState.starting(defs)
-	assert_dict(factions.alignment).is_equal({&"faction_kindred": FactionRules.Attitude.UNFRIENDLY})
+	(
+		assert_dict(factions.alignment)
+		. is_equal(
+			{
+				&"faction_committee": FactionRules.Attitude.ALLIED,
+				&"faction_kindred": FactionRules.Attitude.UNFRIENDLY,
+			}
+		)
+	)
 	assert_array(factions.met).is_equal([&"faction_committee"])
 
 

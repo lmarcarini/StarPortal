@@ -30,34 +30,14 @@ LOG_KIND_DOCUMENT,Documents,Documentos
 LOG_KIND_CONSOLE,Far logs,Registros distantes
 LOG_KIND_HORIZON,Horizon records,Registros do horizonte
 LOG_KIND_POWER,Power,Energia
-CONFIDENCE_READOUT,Conf. {value},Conf. {value}
-CONFIDENCE_READOUT_DRIFT,Conf. {value} {drift},Conf. {value} {drift}
-CONFIDENCE_TOOLTIP,Committee Confidence {value} (0–100). Today {drift}: {why}.,Confiança do Comitê {value} (0–100). Hoje {drift}: {why}.
-CONFIDENCE_DRIFT_SETTLING,settling toward 50,voltando para 50
-CONFIDENCE_DRIFT_STEADY,steady at 50,estável em 50
-CONFIDENCE_DRIFT_IN_RED,in the red,no vermelho
-CONFIDENCE_CAUSE_LOCKED,New world locked: {name}  {amount},Novo mundo conectado: {name}  {amount}
-CONFIDENCE_CAUSE_HORIZON_RECORD,Horizon record taken: {name}  {amount},Registro do horizonte obtido: {name}  {amount}
-CONFIDENCE_CAUSE_SURVEYED,New world surveyed: {name}  {amount},Novo mundo explorado: {name}  {amount}
-CONFIDENCE_CAUSE_RESEARCH,Research finished: {name}  {amount},Pesquisa concluída: {name}  {amount}
-CONFIDENCE_CAUSE_TEAM_LOST,Team lost: {name}  {amount},Equipe perdida: {name}  {amount}
-CONFIDENCE_CAUSE_DECEASED,Team members lost in a rescue: {name} ({count})  {amount},Membros da equipe perdidos em um resgate: {name} ({count})  {amount}
-CONFIDENCE_CAUSE_REPORTS,Reports filed ({count} analysts)  {amount},Relatórios entregues ({count} analistas)  {amount}
-CONFIDENCE_CAUSE_REPORTS_ONE,Reports filed (1 analyst)  {amount},Relatórios entregues (1 analista)  {amount}
-COMMITTEE_LOG_REPORTS,Reports filed ({count} analysts): Committee Confidence +{count}.,Relatórios entregues ({count} analistas): Confiança do Comitê +{count}.
-COMMITTEE_LOG_REPORTS_ONE,Reports filed (1 analyst): Committee Confidence +1.,Relatórios entregues (1 analista): Confiança do Comitê +1.
-COMMITTEE_COMMENDATION,Committee commendation: {amount}.,Elogio do Comitê: {amount}.
 COMMITTEE_WARN_RED_DAYS,{count} days in the red. The Committee is concerned.,{count} dias no vermelho. O Comitê está preocupado.
 LOG_KIND_COMMITTEE,Committee,Comitê
-COMMITTEE_WARN_CONFIDENCE_ZERO,Warning: Committee Confidence is 0. The Committee has lost faith in the programme.,Aviso: a Confiança do Comitê é 0. O Comitê perdeu a fé no programa.
 COMMAND_TITLE,Command,Comando
 COMMAND_HEADING,COMMAND,COMANDO
 COMMAND_FUNDS,Funds {funds} ({net} a day),Fundos {funds} ({net} por dia)
-COMMAND_CONFIDENCE_SHORT,Conf. {value},Conf. {value}
 COMMAND_MONEY,MONEY,DINHEIRO
 COMMAND_PER_DAY,per day,por dia
 COMMAND_PER_PERIOD,per 30 days,por 30 dias
-COMMAND_LINE_ALLOCATION,Allocation (Conf. {value}),Verba (Conf. {value})
 COMMAND_LINE_STIPEND,Stipend,Repasse
 COMMAND_LINE_ROOM,{name} ×{count},{name} ×{count}
 COMMAND_LINE_OTHER,Other rooms ×{count},Outras salas ×{count}
@@ -65,23 +45,14 @@ COMMAND_LINE_SALARIES,Salaries ({count} people),Salários ({count} pessoas)
 COMMAND_LINE_SALARIES_ONE,Salaries (1 person),Salários (1 pessoa)
 COMMAND_LINE_NET,Net,Saldo
 COMMAND_TREND,TREND   7 d {short}   30 d {long},TENDÊNCIA   7 d {short}   30 d {long}
-COMMAND_CAUSES,RECENT CAUSES,CAUSAS RECENTES
-COMMAND_CAUSES_NONE,No changes yet,Nenhuma mudança ainda
 COMMAND_WARNINGS,WARNINGS,AVISOS
 COMMAND_WARNINGS_NONE,none,nenhum
-COMMAND_COMMITTEE,COMMITTEE,COMITÊ
-COMMAND_CONFIDENCE,Confidence {value},Confiança {value}
-COMMAND_TODAY,Today {drift}: {why},Hoje {drift}: {why}
 COMMAND_FUNDING,FUNDING,FINANCIAMENTO
 COMMAND_STIPEND,Stipend: {amount} a day,Repasse: {amount} por dia
 COMMAND_REPORTS_PERIOD,"Reports, last 30 days: {amount}","Relatórios, últimos 30 dias: {amount}"
 COMMAND_STIPEND_DETAIL,Fixed government stipend: {amount} a day,Repasse fixo do governo: {amount} por dia
-COMMAND_COMMENDATION,Commendation,Elogio
-COMMAND_COMMENDATION_AT,At {at}: {amount},Aos {at}: {amount}
-COMMAND_COMMENDATION_PAID,Paid. Re-arms below {below}.,Pago. Rearma abaixo de {below}.
 COMMAND_LATER,"(Committee requests and factions: later)","(Pedidos do Comitê e facções: depois)"
 COMMAND_BREAKDOWN_CLOSE,(B) Close,(B) Fechar
-COMMAND_ALLOCATION_DETAIL,Base {base} × (0.5 + {value} ÷ 100) = {amount} a day,Base {base} × (0.5 + {value} ÷ 100) = {amount} por dia
 COMMAND_NET_DETAIL,"Allocation {income}, costs {costs}, per 30 days","Verba {income}, custos {costs}, por 30 dias"
 COMMAND_MONTH_1,Jan,jan
 COMMAND_MONTH_2,Feb,fev
@@ -95,7 +66,6 @@ COMMAND_MONTH_9,Sep,set
 COMMAND_MONTH_10,Oct,out
 COMMAND_MONTH_11,Nov,nov
 COMMAND_MONTH_12,Dec,dez
-CONFIDENCE_CAUSE_STORY,{name}  {amount},{name}  {amount}
 LOG_KIND_FACTION,Factions,Facções
 LOG_LINE_FACTION_MET,First contact: {name}.,Primeiro contato: {name}.
 LOG_LINE_WORLD_REPORT,"Report on {world}: {amount} for {count} findings.","Relatório sobre {world}: {amount} por {count} descobertas."
@@ -106,7 +76,6 @@ ATTITUDE_FRIENDLY,Friendly,Amistoso
 ATTITUDE_ALLIED,Allied,Aliado
 LOG_LINE_ALIGNMENT,{name} are now {step}.,Novo alinhamento de {name}: {step}.
 LOG_LINE_CALL_MISSED,Missed a call from {name}. Committee Confidence -1.,Ligação perdida de {name}. Confiança do Comitê -1.
-CAUSE_CALL_MISSED,Missed call,Ligação perdida
 UI_CALL_WAITING,Call waiting: {name},Ligação em espera: {name}
 TOPBAR_NET_PER_DAY,{net}/d,{net}/dia
 TOPBAR_POWER,PWR {used}/{supply} MW,ENER {used}/{supply} MW
@@ -174,20 +143,11 @@ ALERT_WORMHOLE_OPEN,Wormhole open: the gate is on stand-by,Buraco de minhoca abe
 UI_FASTER_HINT,Faster,Mais rápido
 UNIT_RAIDER_NAME,Raider,Invasor
 UNIT_BREACHER_NAME,Breacher,Arrombador
-CONFIDENCE_CAUSE_INCURSION_DAMAGE,Intruders damaged or stole something  {amount},Intrusos danificaram ou roubaram algo  {amount}
-CONFIDENCE_CAUSE_INCURSION_DOWN,Soldiers down and the intruders not stopped  {amount},Soldados abatidos e os intrusos não foram detidos  {amount}
-CONFIDENCE_CAUSE_INCURSION_STOPPED,Every intruder stopped with no loss  {amount},Todos os intrusos detidos sem perdas  {amount}
 TOPBAR_GATE_SHUTTER,GATE: SHUTTER,ANEL: OBTURADOR
-COMMITTEE_WARN_CONFIDENCE_20,The Committee's Confidence has fallen to 20. Questions are being asked.,A Confiança do Comitê caiu para 20. Perguntas estão sendo feitas.
-COMMITTEE_WARN_CONFIDENCE_10,The Committee's Confidence has fallen to 10. The site's future is in doubt.,A Confiança do Comitê caiu para 10. O futuro do local está em dúvida.
-COMMITTEE_WARN_WOULD_CLOSE,The Committee would close the site.,O Comitê fecharia o local.
 COMMITTEE_WARN_WOULD_BANKRUPT,The site would be bankrupt.,O local estaria falido.
-ALERT_SHUTDOWN_COUNTDOWN,Confidence 0: the Committee would close the site in {days} days,Confiança 0: o Comitê fecharia o local em {days} dias
 ALERT_BANKRUPTCY_COUNTDOWN,In the red: the site would be bankrupt in {days} days,No vermelho: o local estaria falido em {days} dias
 GAME_OVER_OVERRUN,OVERRUN,INVADIDO
 GAME_OVER_OVERRUN_LINE,Intruders held the Control Room. The site is lost.,Intrusos tomaram a Sala de Controle. O local está perdido.
-GAME_OVER_SHUTDOWN,SHUT DOWN,FECHADO
-GAME_OVER_SHUTDOWN_LINE,The Committee has closed the site.,O Comitê fechou o local.
 GAME_OVER_BANKRUPTCY,BANKRUPT,FALIDO
 GAME_OVER_BANKRUPTCY_LINE,The site has run out of money.,O local ficou sem dinheiro.
 GAME_OVER_FIGURES,Days survived: {days} · Worlds locked: {worlds} · Research done: {research},Dias sobrevividos: {days} · Mundos travados: {worlds} · Pesquisas concluídas: {research}
@@ -216,7 +176,6 @@ AAR_DAMAGED,Damaged: {list},Danificado: {list}
 AAR_LOST,Artefacts lost: {count},Artefatos perdidos: {count}
 AAR_RECOVERED,Artefacts recovered: {count},Artefatos recuperados: {count}
 AAR_INJURED,Injured: {count},Feridos: {count}
-AAR_CONFIDENCE,Confidence: {change},Confiança: {change}
 AAR_OBJ_SABOTAGE,sabotage,sabotagem
 AAR_OBJ_THEFT,theft,roubo
 AAR_OBJ_ASSAULT,assault,assalto

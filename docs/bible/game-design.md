@@ -42,17 +42,16 @@ Money and power are the two hard limits; the political meters decide how much of
 
 | Resource | Comes from | Spent on | Edge case |
 | --- | --- | --- | --- |
-| Budget ($M) | Committee allocation, technology licences, Halcyon contracts, black funds | Salaries, construction, upkeep, research, purchases | Below zero at three month-ends in a row = bankruptcy |
+| Budget ($M) | Committee stipend, reports, technology licences, Halcyon contracts, black funds | Salaries, construction, upkeep, research, purchases | Below zero at three month-ends in a row = bankruptcy |
 | Power (MW output, MWh stored) | Generators and reactors; capacitor banks store it | Rooms, research, dialing, the Shutter, defences | A lock and an open wormhole draw only from the capacitors; rooms draw only from output |
 | Personnel | Recruitment pipelines, alien volunteers | Staffing rooms and teams | See Personnel below |
 | Materials (t) | Purchases, salvage, outposts | Construction, prototypes | Ordered with a delivery delay |
 | Anterite (kg) | Expeditions, trade, outposts | Advanced technology, reactors, long-range dialing | The rarest resource |
-| Committee Confidence (0–100) | Results, compliance, quiet operation | Parked: it no longer sets funding (see the stipend below); to be stripped down or revisited | 0 = shutdown |
 | Exposure (0–100) | Leaks, incidents, declassification, grid taps | Raises scrutiny and helps rivals | 100 before Arc 5 = exposure failure |
 | Faction alignment (five steps: Hostile to Allied) | Some requests and story choices, one step at a time | Unlocks trade, gifts and joint operations | Low standing invites incursions |
 | Morale (0–100, per person and base) | Rest, wins, quarters, losses | Work speed and loyalty | Low morale causes resignations and leaks |
 
-Funding is the stipend: a fixed $15k a day, enough to run a minimal portal (see the location record section). Growth is paid for by reports. Confidence is parked and does not scale it. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
+Funding is the stipend: a fixed $15k a day, enough to run a minimal portal (see the location record section). Growth is paid for by reports. Money is the government's only pressure: Committee Confidence was removed on 2026-12-12. Licences pay monthly. Black funds come from Continuity or covert sales, and each use raises the chance of a scandal.
 
 ## Base building and power
 
@@ -80,7 +79,7 @@ The base is a straight top-down plan in the lit-diorama look (concept B, decided
 
 **Power** is supply against demand, settled every tick. The player shares the plant output among rooms and the capacitor charging, FTL style; there is no shortfall, because nothing can be switched on beyond the output. Dialing needs a full charge in the capacitors before the first seal. The base starts with no capacitors: building the first bank, anywhere near the Gate Room, is the first thing the player does. The console never states what an address will cost until the lock estimator is researched. On a lock the player may push a camera and sampling line through the horizon on a pole (one 5-minute push per lock; the horizon record): the first look at a new world. On a hostile lock the camera can be dragged through and lost. It stays for the whole game; probes from M3 go further, they do not replace it.
 
-Power plants upgrade through four tiers: diesel, fission, anterite cell, and the Halvane tap from Arc 4. In an emergency the player can tap the national grid. It gives instant energy, but raises Exposure and costs Confidence.
+Power plants upgrade through four tiers: diesel, fission, anterite cell, and the Halvane tap from Arc 4. In an emergency the player can tap the national grid. It gives instant energy, but raises Exposure and costs money.
 
 ## Personnel, military and expeditions
 
@@ -89,7 +88,7 @@ People are the scarcest thing in the base: they take weeks to recruit and clear,
 - **Roles:** scientist (physics, xenobiology or linguistics), engineer, soldier, medic, analyst.
 - **Each person has** a name, two traits, skills rated 1 to 5, stress, injuries, clearance level, and a hidden loyalty. Some recruits are Continuity or Halcyon plants.
 - **Recruitment** runs through pipelines: military, academia and intelligence. Each has a lead time and a cost. Skipping the clearance check is faster but riskier.
-- **Military assets** are lent by the Directorate: security squads defend the base, Threshold teams go off-world, vehicles arrive mid-game. Using them on faction business costs Confidence.
+- **Military assets** are lent by the Directorate: security squads defend the base, Threshold teams go off-world, vehicles arrive mid-game. Using them on faction business costs Committee standing.
 
 A Threshold team has four members: a leader, a scientist, a soldier and a specialist. An expedition runs in six steps:
 
@@ -112,7 +111,7 @@ Every dialled address gets a **location record**, filled in step by step (design
 - **Kits** fit a whole team for one condition (cold, heat, thin air, radiation, extreme terrain and so on). They are researched in Engineering, developed once, then available to every team, which carries two (three with a Ready Room upgrade). A Harsh condition without its kit adds +1 difficulty; an Extreme one sends the team home at once with nothing lost; a Beyond one only the Drone can visit. From depth 4 of the Waste some places need a kit the player must research first.
 - **Reports and stipend.** The government stipend is a fixed $15k a day, set at design time: enough to run a minimal portal (one team, one lab, one bank), and nothing more. Growth is paid for by **reports**: the Report button sends every new or newly raised finding and pays at once (10% Estimated, 50% Measured, 100% Confirmed of each finding's value, with bonuses for firsts and reductions for repeats). Prices are placeholders to tune in playtest.
 - **Faction alignment** has five steps (Hostile, Unfriendly, Neutral, Friendly, Allied) that mostly stay put; some requests and story choices move a faction one step, and each faction has temperament traits.
-- **Committee Confidence** feels lifeless and is to be stripped down or revisited.
+- **The Committee** is a faction with an alignment step like any other; it pays the stipend and calls, but no Confidence meter (removed 2026-12-12).
 
 Results can include artefacts, clues, first contact, resources, injuries, deaths, and Exposure if something follows the team home. A surveyed world can host an **outpost** that produces resources but must be supplied and defended.
 
@@ -122,8 +121,8 @@ Everything the player finds changes state, and most state changes are choices; t
 
 An artefact moves through **Recovered, Catalogued, Analysed, Understood**. At Understood the player picks one fate:
 
-- **Weaponise:** military technology. Confidence rises; the Ossar notice.
-- **Declassify:** a public product with monthly licence income and a Confidence boost. Exposure rises, and Halcyon or the Dravian Federation gains a copy.
+- **Weaponise:** military technology. The Committee's standing rises; the Ossar notice.
+- **Declassify:** a public product with monthly licence income and a step with the Committee. Exposure rises, and Halcyon or the Dravian Federation gains a copy.
 - **Trade:** give it to a faction for standing, anterite or clues.
 - **Seal away:** store it in Containment. Safe, but nothing gained, and some sealed items do not stay quiet.
 
@@ -155,14 +154,14 @@ Every faction, the government included, wants something from the player, and hel
 
 - **Alignment** is one of five saved steps per faction (Hostile, Unfriendly, Neutral, Friendly, Allied); the number underneath is gone. Thresholds unlock trade, gifts and joint operations, or trigger incursions and sabotage.
 - **Requests** come from the Directorate, the Committee and every faction. Each has a deadline, a reward, a cost and ripples to other factions. The ripples are shown before the player accepts, but hidden ones exist.
-- **Committee reviews** happen each quarter. The player chooses which results to present. Overstating them buys Confidence now and risks a scandal later.
+- **Committee reviews** happen each quarter. The player chooses which results to present. Overstating them buys Committee standing now and risks a scandal later.
 - **Dossiers** are created when the player first meets something the Directorate has a file on, never on request; they are a main source of clues. Each is a written document about a world or a faction: its history, its dangers, what it is good for, sometimes part of an address. A dossier can lie about motives or about what waits on the far side, never about an address; catching a lie gives the player leverage over whoever told it.
 - **Contact** is a conversation system (built in M3, deepened into diplomacy in M4). Conversations happen through an open wormhole, over the radio, or during expeditions; each is a set of choices that changes standing and unlocks requests, trade or clues. Early contact is partly untranslated: the linguistics lab and translation research reveal more of what was said, so understanding a people is itself a discovery.
 
 | Example request | From | Reward | Ripple |
 | --- | --- | --- | --- |
 | Arm a Kindred village against an Ossar patrol | Kindred | Kindred +20, a clue | Ossar −15, Exposure +2 |
-| Hand over the first energy weapon for testing | Committee (Sen. Vosk) | Confidence +10, $40M | Halcyon gets a copy |
+| Hand over the first energy weapon for testing | Committee (Sen. Vosk) | Committee standing +1, $40M | Halcyon gets a copy |
 | Close the Ring for 30 days during a toll dispute | Ossar | Ossar +15, no incursions for the period | Kindred −10, research delayed |
 | Let Continuity interview a returned team alone | Continuity | Black funds | Team morale −20, one hidden fact lost |
 | Escort a Halvane archivist to a dead world and back | Halvane | A sky chart of a key world | None visible; the Halvane remember broken promises |
@@ -182,7 +181,6 @@ Incursions play out on the base plan in real time. The player assigns squads to 
 | Failure | Trigger |
 | --- | --- |
 | Bankruptcy | Budget below zero at three month-ends in a row |
-| Shutdown | Committee Confidence reaches 0 |
 | Overrun | Enemies hold the Control Room for 30 in-game minutes |
 | Destruction | Reactor meltdown, Ring overload, or the self-destruct |
 | Exposure | Exposure reaches 100 before Arc 5; after that Exposure becomes public opinion |

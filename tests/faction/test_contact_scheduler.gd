@@ -35,7 +35,6 @@ func _faction(id: StringName, kind: StringName, contacts: Array[StringName]) -> 
 func before_test() -> void:
 	_state = StoryFixture.state()
 	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(_state)
 	_state.faction_defs.clear()
 	_conversation(&"conv_low", KINDRED, &"incoming", 1)
 	_conversation(&"conv_high", KINDRED, &"incoming", 5).once = true
@@ -102,10 +101,9 @@ func test_conditions_must_hold() -> void:
 	assert_array(_state.factions.pending).is_empty()
 
 
-func test_missed_call_costs_confidence_once() -> void:
+func test_missed_call_is_dropped_once() -> void:
 	_state.factions.met.append(SENATE)
 	_day()
-	var confidence: int = _state.committee.confidence
 	_state.clock.tick += TimeMath.TICKS_PER_DAY
 	ContactRules.expire_calls(_state)
 	assert_int(_state.factions.pending.size()).is_equal(1)
@@ -114,6 +112,5 @@ func test_missed_call_costs_confidence_once() -> void:
 	ContactRules.expire_calls(_state)
 	ContactRules.expire_calls(_state)
 	assert_array(_state.factions.pending).is_empty()
-	assert_int(_state.committee.confidence).is_equal(confidence - 10)
 	var names: Array[StringName] = StoryFixture.event_names(_state)
 	assert_int(names.count(&"call_missed")).is_equal(1)

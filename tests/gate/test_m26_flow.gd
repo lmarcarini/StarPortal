@@ -4,8 +4,8 @@
 ## by the two starting scientists. SILL locks on time. In the Personnel tab (F5) the first
 ## candidate is hired with the Hire button and, on base at once, assigned to the lab with Assign…:
 ## the tech tree's Start then runs Excavation survey at 150% (total skill 9). The clock runs,
-## unpaused, to 1 February: every daily settlement arrives without a pause, and the lock and
-## the project raised Confidence at once (docs/content/m27-daily-rhythm.md sections 1 and 2).
+## unpaused, to 1 February: every daily settlement arrives without a pause
+## (docs/content/m27-daily-rhythm.md section 1).
 ## Bible: roadmap.md (M2 check), technical-architecture.md#testing-and-tooling,
 ## docs/content/m26-staff-and-money.md sections 2 to 7, docs/content/m27-daily-rhythm.md
 extends GdUnitTestSuite
@@ -45,8 +45,8 @@ var _simulation: Simulation = null
 
 func before() -> void:
 	_defs = GameDefs.from_registry(Registry)
-	# This flow predates factions (M4): without them no phone call waits unanswered and
-	# costs Confidence while the player plays on.
+	# This flow predates factions (M4): without them no phone call waits unanswered while
+	# the player plays on.
 	_defs.factions.clear()
 
 
@@ -68,8 +68,6 @@ func test_new_game_to_1_february() -> void:
 	var built: Result = GameSetup.build_new(ClassicStart.new_game(SEED, _defs.balance), _defs)
 	assert_bool(built.is_ok).override_failure_message(str(built.error_code)).is_true()
 	var simulation: Simulation = built.value
-	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(simulation.state)
 	_simulation = simulation
 	ClassicStart.restore_beds(simulation.state)
 	EventBus.bind_simulation(simulation)
@@ -88,7 +86,6 @@ func test_new_game_to_1_february() -> void:
 func _assert_starting_crew(state: GameState) -> void:
 	assert_int(state.staff.people.size()).is_equal(5)
 	assert_int(StaffRules.beds_free(state)).is_equal(1)
-	assert_int(state.committee.confidence).is_equal(ConfidenceRules.START)
 	assert_int(state.recruitment.candidates.size()).is_equal(8)
 	assert_str(state.recruitment.candidates[0].name).is_equal(HIRED_NAME)
 
@@ -212,9 +209,8 @@ func _start_survey_from_the_tree(player: M15Player) -> void:
 	assert_int(_wait(player, done)).is_less(SURVEY_TICKS)
 
 
-## With the clock running to 1 February, every daily settlement arrives without a pause; SILL's
-## lock (+5) and the project (+3) are causes, the salaries are six people's $175k per 30 days
-## and Confidence is above 50.
+## With the clock running to 1 February, every daily settlement arrives without a pause; the
+## salaries are six people's $175k per 30 days
 func _settle_to_february(player: M15Player) -> void:
 	var state: GameState = player.state()
 	state.clock.is_paused = false
@@ -229,15 +225,9 @@ func _settle_to_february(player: M15Player) -> void:
 	assert_int(_reports.back()["tick"]).is_equal(FEB_1_TICK)
 	assert_bool(_reports.back()["paused"]).is_false()
 	assert_int(_pause_requests).is_equal(0)
-	var changes: Dictionary[StringName, int] = {}
-	for cause: ConfidenceCause in state.committee.causes:
-		changes[cause.cause] = cause.change
-	assert_int(changes.get(ConfidenceRules.LOCKED, 0)).is_equal(ConfidenceRules.LOCK_CHANGE)
-	assert_int(changes.get(ConfidenceRules.RESEARCH, 0)).is_equal(ConfidenceRules.RESEARCH_CHANGE)
 	# Two soldiers are lent when the first world is locked (M4c-22).
 	assert_int(StaffRules.headcount(state)).is_equal(8)
 	assert_int(StaffRules.salaries_k(state)).is_equal(SALARIES_WITH_LENT)
-	assert_int(state.committee.whole()).is_greater(50)
 
 
 func _on_pause_requested(_reason: StringName) -> void:

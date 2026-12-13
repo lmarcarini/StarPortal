@@ -393,3 +393,10 @@ Each entry has four fields:
 - **Decision:** The clock has two ways to change: the player's speed keys and holds (full-screen moments stop it). Slow reasons (dialling, gate operations, waiting for an answer, incursion), the SLOW lamp beside the clock, the Faster override and the slow speed balance value are gone, with the saved `slows` and `overridden` lists. Locks, calls, field decisions, rescues and incursions keep their own prompts and alerts and run at the player's speed. The gate's `operating` flag stays and is cleared when the wormhole is no longer an outgoing lock.
 - **Reason:** Owner, 2026-12-12 (noise audit item 6): the portal view and the lock sequence already hold time, so slows overlapped with holds and added a third time mechanism with its own lamp and override.
 - **Bible section:** [content/event-time.md](content/event-time.md) sections 2 and 4
+
+
+## 2026-12-12 — Committee Confidence is removed
+
+- **Decision:** Committee Confidence is deleted, not parked: the meter, its causes and drift, the commendation, the analysts' 15-day reports, the Confidence 0 warning, the Shutdown failure, the top bar's Confidence cell, the Command tab's Confidence figure and causes, and the Committee's reaction to incursions. Money is the government's only pressure: the fixed stipend plus report income, with the week-in-the-red and bankruptcy warnings. The Committee becomes a faction like any other, with a saved alignment step starting at Neutral: story effects, requests and the Committee liaison research (O07, now at Friendly) move or read that step; the check-in and HEARTH survey moves became one step each. A missed call no longer costs standing. Older saves load; their Confidence keys are ignored.
+- **Reason:** Owner, 2026-12-12 (noise audit item 1): Confidence was already parked and invisible, but every card still had to think about both paths.
+- **Bible section:** [bible/game-design.md](bible/game-design.md) (Resources, Failure states); [content/m27-daily-rhythm.md](content/m27-daily-rhythm.md); [content/m4-core-systems.md](content/m4-core-systems.md) section 2
