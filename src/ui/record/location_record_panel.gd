@@ -6,8 +6,8 @@ extends PanelContainer
 ## [signal dial_requested]), **REPORT** with what a report would pay now (ReportWorldCommand,
 ## M11-07; greyed with nothing new) and **Plan expedition** (enabled once Expeditions unlock on a
 ## world Probed or beyond; emits [signal plan_requested]). Below, scrolling: the large visual (the
-## Drone's latest photo, or a note that none was taken), then each section of RecordText with its
-## rows (field, value as known, knowledge and source; a Confirmed threat's reasons under it). Reads
+## Drone's latest photo, or a note that none was taken), then each section of RecordText
+## (RecordSectionsView: a profession's section folded to its one-line summary until opened). Reads
 ## state only; it submits the rename and the report.
 ## Bible: docs/content/location-record.md section 5 (the record), section 1 (first dial: the
 ## player names it)
@@ -20,11 +20,6 @@ signal dial_requested(world_id: StringName)
 ## Size of the large visual.
 const VISUAL_SIZE: Vector2 = Vector2(480, 270)
 const _TITLE_SIZE: int = 22
-const _SECTION_SIZE: int = 18
-const _NOTE_SIZE: int = 13
-const _VALUE_WIDTH: float = 220.0
-const _LABEL_WIDTH: float = 190.0
-const _STRIP_SCENE: PackedScene = preload("res://src/ui/gate_room/address_strip.tscn")
 
 var _simulation: Simulation = null
 var _world_id: StringName = &""
@@ -42,10 +37,8 @@ var _scroll: ScrollContainer = ScrollContainer.new()
 var _frame: MothFrame = MothFrame.new()
 var _no_photo: Label = Label.new()
 var _drone_photo: DroneRecordPhoto = DroneRecordPhoto.new()
-var _body: VBoxContainer = VBoxContainer.new()
+var _body: RecordSectionsView = RecordSectionsView.new()
 var _ground_photos: GroundPhotoStrip = GroundPhotoStrip.new()
-var _rows: PackedStringArray = []
-var _titles: PackedStringArray = []
 
 
 func _init() -> void:
@@ -75,7 +68,6 @@ func _init() -> void:
 	_no_photo.text = &"RECORD_NO_PHOTO"
 	_no_photo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inner.add_child(_no_photo)
-	_body.add_theme_constant_override(&"separation", 6)
 	inner.add_child(_body)
 	inner.add_child(_ground_photos)
 	_scroll.add_child(inner)
@@ -109,7 +101,7 @@ func show_world(world_id: StringName, state: GameState) -> void:
 		_name_field.text = state.worlds.name_of(world_id)
 		_name_world = world_id
 	_show_visual(state, world_id)
-	_show_sections(RecordText.sections(state, world_id))
+	_body.show_sections(RecordText.sections(state, world_id))
 	_ground_photos.show_world(state, world_id)
 	_show_dial(world_id, state)
 	_show_report(world_id, state)
@@ -124,7 +116,7 @@ func clear() -> void:
 	_subtitle.text = ""
 	_name_field.text = ""
 	_name_world = &""
-	_show_sections([])
+	_body.show_sections([])
 	_ground_photos.visible = false
 	_set_shown(false)
 
@@ -146,18 +138,18 @@ func get_subtitle_text() -> String:
 
 ## Returns the section titles shown, in order.
 func get_section_titles() -> PackedStringArray:
-	return _titles
+	return _body.get_section_titles()
 
 
 ## Returns every row shown as "label | value | note", in order (a reasons line as
 ## "  | reasons |").
 func get_rows_text() -> PackedStringArray:
-	return _rows
+	return _body.get_rows_text()
 
 
 ## Returns the value shown in the row labelled [param label] (the first match), or "" with none.
 func get_value_of(label: String) -> String:
-	for line: String in _rows:
+	for line: String in _body.get_rows_text():
 		var parts: PackedStringArray = line.split(" | ")
 		if parts.size() >= 2 and parts[0] == label:
 			return parts[1]
@@ -295,68 +287,6 @@ func _wide_photo_tick(state: GameState, world_id: StringName) -> int:
 		if photo["world_id"] == String(world_id) and photo["kind"] == "wide":
 			return type_convert(photo["tick"], TYPE_INT)
 	return state.clock.tick
-
-
-func _show_sections(sections: Array[RecordText.Section]) -> void:
-	for child: Node in _body.get_children():
-		_body.remove_child(child)
-		child.queue_free()
-	_rows = []
-	_titles = []
-	for section: RecordText.Section in sections:
-		var title := _label(section.title)
-		title.add_theme_font_size_override(&"font_size", _SECTION_SIZE)
-		title.add_theme_color_override(&"font_color", RefPaint.AMBER)
-		_body.add_child(title)
-		_titles.append(section.title)
-		var grid := GridContainer.new()
-		grid.columns = 3
-		grid.add_theme_constant_override(&"h_separation", 12)
-		for row: RecordText.Row in section.rows:
-			_add_row(grid, row)
-		_body.add_child(grid)
-
-
-func _add_row(grid: GridContainer, row: RecordText.Row) -> void:
-	var label := _label(row.label)
-	label.custom_minimum_size.x = _LABEL_WIDTH
-	grid.add_child(label)
-	grid.add_child(_value_of(row))
-	var note := _label(row.note)
-	note.add_theme_font_size_override(&"font_size", _NOTE_SIZE)
-	grid.add_child(note)
-	_rows.append("%s | %s | %s" % [row.label, row.value, row.note])
-	if row.reasons.is_empty():
-		return
-	grid.add_child(_label(""))
-	var reasons := _label(row.reasons)
-	reasons.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	reasons.custom_minimum_size.x = _VALUE_WIDTH
-	reasons.add_theme_font_size_override(&"font_size", _NOTE_SIZE)
-	grid.add_child(reasons)
-	grid.add_child(_label(""))
-	_rows.append("  | %s | " % row.reasons)
-
-
-## The value cell of [param row]: its address as drawn glyphs, or its text.
-func _value_of(row: RecordText.Row) -> Control:
-	if row.address != null:
-		var strip: AddressStrip = _STRIP_SCENE.instantiate() as AddressStrip
-		strip.icon_size = 24
-		strip.setup(row.address)
-		return strip
-	var value := _label(row.value)
-	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	value.custom_minimum_size.x = _VALUE_WIDTH
-	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return value
-
-
-func _label(text: String) -> Label:
-	var label := Label.new()
-	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label.text = text
-	return label
 
 
 func _set_shown(is_shown: bool) -> void:
