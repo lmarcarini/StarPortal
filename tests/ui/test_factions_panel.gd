@@ -28,6 +28,7 @@ func before_test() -> void:
 	_state.faction_defs[FactionRules.COMMITTEE] = committee
 	_state.factions.met.clear()
 	_state.factions.met.append(FactionRules.COMMITTEE)
+	_state.worlds.statuses[&"world_x"] = WorldsState.WorldStatus.CONTACTED
 	_simulation = Simulation.new(_state, [])
 	EventBus.bind_simulation(_simulation)
 	_root = Control.new()

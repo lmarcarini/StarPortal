@@ -36,6 +36,12 @@ func test_sub_tabs_by_id() -> void:
 	assert_bool(command.get_requests().visible).is_true()
 	assert_bool(command.get_board().visible).is_false()
 	command.show_sub_tab(CommandView.FACTIONS_ID)
+	assert_bool(command.get_factions().visible).is_false()
+	assert_bool(command.get_board().visible).is_true()
+	var state: GameState = SimClock.simulation.state
+	state.worlds.statuses[&"world_x"] = WorldsState.WorldStatus.CONTACTED
+	command.refresh()
+	command.show_sub_tab(CommandView.FACTIONS_ID)
 	assert_bool(command.get_factions().visible).is_true()
 	command.show_sub_tab(CommandView.FINANCES_ID)
 	assert_bool(command.get_board().visible).is_true()

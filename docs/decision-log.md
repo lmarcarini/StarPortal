@@ -421,3 +421,10 @@ Each entry has four fields:
 - **Decision:** The mission sheet packs the kits itself: the developed kits for the conditions the record shows on the destination, Extreme ones first, up to the team's slots. A covered condition reads "Packed: <kit>"; a missing one still reads "Needs <kit>". Kit keys appear only when the needed kits outnumber the slots, and the player's pick then stays. No kits are packed for unknown conditions. Saved teams match and load on their people only; their stored kits are ignored. The nine develop projects stay as they are for now.
 - **Reason:** Owner, 2026-12-12 (noise audit item 5): once the photo shows the conditions the right kits are obvious, so picking them was a chore, not a choice. The only real choice left is what to leave behind when the slots run out.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 3 (the loadout)
+
+
+## 2026-12-12 — Factions show from first contact
+
+- **Decision:** The Command tab's Factions sub-tab and the wire's "alignment changed" cards appear once people have been found on some world. Committee liaison (O07) shows once the first report is sent instead of at Committee standing Friendly, so nothing in Act 1 depends on standing. The Committee's standing still moves in Act 1 and is there when the panel appears. The Requests sub-tab stays from the start, since the Committee's Act 1 requests begin on day one.
+- **Reason:** Owner, 2026-12-12 (noise audit item 8): in Act 1 the only faction is the Committee, so the panel was a single bar for a meter that decided nothing.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 2 (Factions)

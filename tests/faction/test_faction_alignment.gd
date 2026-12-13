@@ -190,6 +190,8 @@ func test_each_move_is_a_log_line_and_a_wire_card() -> void:
 	_state.events.drain()
 	FactionRules.change(_state, KINDRED, 2, &"X")
 	_log_events()
+	assert_array(WireRules.alignment_moves(_state)).is_empty()
+	_state.worlds.statuses[&"world_x"] = WorldsState.WorldStatus.CONTACTED
 	var cards: Array[WireCardData] = WireRules.alignment_moves(_state)
 	assert_int(cards.size()).is_equal(2)
 	assert_str(String(cards[0].kind)).is_equal("alignment_changed")
