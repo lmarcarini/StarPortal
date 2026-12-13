@@ -15,6 +15,12 @@ it. It is the saved `speed_index`, as now.
 
 ## 2. Slow reasons
 
+*Retired 2026-12-12 (noise audit): the clock always runs at the player's cruise speed. Slow
+reasons, the override, the SLOW lamp and their saved `slows` and `overridden` lists are gone;
+a lock, call, decision or incursion now asks for attention through its own prompt or alert,
+and the player sets the speed. The `gate.operating` flag (sections 3 and 5) stays. See the
+decision log.*
+
 Events no longer overwrite the speed. They add a **slow reason** to the clock, the same way
 holds work today. While at least one slow reason is active, the clock runs at 1× (or at the
 cruise speed if that is slower). When the last reason is released the clock is back at
@@ -60,6 +66,8 @@ A setting, **Switch to the Gate Room on a lock** (on by default), turns the auto
 switch off; the slow reason then starts only when the player opens the panel.
 
 ## 4. What the player sees
+
+*Retired 2026-12-12 with section 2: there is no slow lamp.*
 
 The top bar's clock shows the cruise speed always, and while slowed a lamp beside it with
 the reason: "SLOW · gate", "SLOW · call waiting", "SLOW · intruders". The Faster button

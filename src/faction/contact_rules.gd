@@ -5,10 +5,6 @@ extends RefCounted
 ## dropping expired phone calls. Deterministic: priority and conditions decide.
 ## Bible: docs/content/m4-core-systems.md section 2 (Faction-initiated contact), section 3
 
-## Committee Confidence lost per missed call, and the cause key.
-const MISSED_CALL_CHANGE: int = -1
-const MISSED_CALL_CAUSE: StringName = &"CAUSE_CALL_MISSED"
-
 
 ## The channel [param faction] contacts on: &"phone" for Earth, &"incoming" for aliens.
 static func channel_of(faction: FactionDef) -> StringName:
@@ -77,16 +73,13 @@ static func next_pending(state: GameState, channel: StringName) -> int:
 	return -1
 
 
-## Drops every phone contact past its expiry: Committee Confidence −1 each and call_missed.
+## Drops every phone contact past its expiry, posting call_missed for each.
 static func expire_calls(state: GameState) -> void:
 	var index: int = 0
 	while index < state.factions.pending.size():
 		var contact: PendingContact = state.factions.pending[index]
 		if contact.expires_tick >= 0 and state.clock.tick >= contact.expires_tick:
 			state.factions.pending.remove_at(index)
-			FactionRules.change(
-				state, FactionRules.COMMITTEE, MISSED_CALL_CHANGE, MISSED_CALL_CAUSE
-			)
 			state.events.post(&"call_missed", [contact.faction])
 		else:
 			index += 1

@@ -12,7 +12,6 @@ func before_test() -> void:
 	_state = ClassicStart.new_game(6, Registry.balance())
 	_simulation = GameSetup.build_new(_state, GameDefs.from_registry(Registry)).value
 	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(_state)
 	var unit := UnitDef.new()
 	unit.id = &"unit_raider"
 	unit.health = 8
@@ -71,13 +70,11 @@ func test_a_closed_shutter_stops_the_wave() -> void:
 	_state.power.stored_mwh = 150.0
 	IncursionRules.start(_state, &"incursion_test")
 	SetShutterCommand.create(true).apply(_state)
-	var before: int = _state.committee.confidence
 	var system := IncursionSystem.new()
 	for index: int in 3:
 		system.tick(_state)
 	assert_bool(_state.incursion.is_active()).is_false()
 	assert_float(_state.power.stored_mwh).is_less_equal(50.0)
-	assert_int(_state.committee.confidence).is_equal(before + 30)
 
 
 func test_too_little_energy_or_breaches_shutter_gets_through() -> void:

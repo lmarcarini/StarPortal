@@ -1,6 +1,6 @@
 ## Failure states (M4c-14): Overrun after 30 ticks of intruders alone in the Control Room
-## ends the game for good (no ticks, no commands, no autosave); Shutdown and Bankruptcy are
-## counted, warned about and only say what would happen; counters reset; the setting off
+## ends the game for good (no ticks, no commands, no autosave); Bankruptcy is counted, warned
+## about and only says what would happen; counters reset; the setting off
 ## stops everything; no Control Room, no Overrun.
 ## Bible: docs/content/m4c-incursions.md section 8
 extends GdUnitTestSuite
@@ -91,24 +91,17 @@ func test_no_control_room_no_overrun() -> void:
 	assert_bool(FailureRules.control_room_held(_state)).is_false()
 
 
-func test_shutdown_and_bankruptcy_only_warn() -> void:
+func test_bankruptcy_only_warns() -> void:
 	var system := OutcomeSystem.new()
-	_state.committee.confidence = 150
-	system.on_day(_state)
-	_collect()
-	assert_array(_warnings).is_equal([&"confidence_20"])
-	_state.committee.confidence = 0
 	_state.budget.funds_k = -5
 	for day: int in 31:
 		system.on_day(_state)
 	_collect()
-	assert_int(_state.outcome.zero_confidence_days).is_equal(31)
 	assert_bool(_state.outcome.has_failed()).is_false()
-	assert_array(_warnings).contains([&"confidence_10", &"would_close", &"would_bankrupt"])
-	var once: int = _warnings.count(&"would_close")
+	assert_array(_warnings).is_equal([&"would_bankrupt"])
 	system.on_day(_state)
 	_collect()
-	assert_int(_warnings.count(&"would_close")).is_equal(once)
+	assert_int(_warnings.count(&"would_bankrupt")).is_equal(1)
 	var data: Dictionary = JSON.parse_string(JSON.stringify(_state.to_dict()))
 	assert_int(GameState.from_dict(data).outcome.negative_funds_days).is_equal(32)
 	_state.budget.funds_k = 10

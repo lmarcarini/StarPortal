@@ -138,7 +138,6 @@ func test_contacts_must_name_conversations() -> void:
 	for def: DefBase in _registry.get_all_of(DefBase):
 		known[def.id] = def
 	var committee := FactionDef.new()
-	committee.uses_confidence = true
 	committee.contacts = [&"conv_greeting", &"faction_kindred"]
 	committee.id = &"faction_committee"
 	var factions: Array[FactionDef] = [committee]

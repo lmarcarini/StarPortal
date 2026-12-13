@@ -1,5 +1,7 @@
 # M3 Beyond the Ring
 
+> **Note (2026-12-12, noise audit):** the Committee Confidence causes below (surveys, losses, deaths) were removed with Confidence. See the decision log.
+
 > **Superseded in part (M4.9, 2026-11).** The Gate Room view, its Address Book drawer and
 > glyph palette, and the Expeditions tab are retired. The Gate tab now hosts the Gate station
 > (`docs/content/interface-rethink.md` section 4): destination cards, the alien panel, the

@@ -56,6 +56,19 @@ func test_charge_rate_cap() -> void:
 	assert_int(PowerRules.max_charge_mw(_state, def)).is_equal(5)
 
 
+func test_charge_rate_speeds_charging_without_drawing_more() -> void:
+	var bank: RoomState = PowerFixture.add_bank(_state)
+	var def: RoomDef = _state.room_defs[bank.def_id]
+	var draw: int = PowerRules.bank_draw_mw(def)
+	_state.power.charge_rates[bank.id] = draw
+	var spare: float = PowerRules.spare_mw(_state)
+	_give(&"charge_rate_pct", 100)
+	assert_int(PowerRules.bank_draw_mw(def)).is_equal(draw)
+	assert_float(PowerRules.charge_draw_mw(_state)).is_equal(float(draw))
+	assert_float(PowerRules.charge_mw(_state)).is_equal(2.0 * draw)
+	assert_float(PowerRules.spare_mw(_state)).is_equal(spare)
+
+
 func test_dial_cost_and_drain() -> void:
 	var address: GateAddress = DialFixture.address_of(_state.galaxy, &"world_lintel")
 	var energy: float = GateQueries.lock_energy_mwh(_state, address)

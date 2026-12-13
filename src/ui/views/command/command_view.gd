@@ -222,9 +222,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _connect_events(on: bool) -> void:
 	var signals: Array[Signal] = [
 		EventBus.budget_changed,
-		EventBus.confidence_changed,
 		EventBus.day_started,
-		EventBus.committee_commendation,
 		EventBus.committee_warning,
 		EventBus.staff_changed,
 		EventBus.staff_arrived,

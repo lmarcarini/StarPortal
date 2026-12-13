@@ -19,14 +19,16 @@ static func work(state: GameState, room: RoomState, def: RoomDef) -> Array:
 	return ["", -1.0]
 
 
-## "ON · 5 MW", "OFF · 5 MW", "+30 MW" or "" for [param room] of [param def].
-static func power(room: RoomState, def: RoomDef) -> String:
+## "ON · 5 MW", "OFF · 5 MW", "+30 MW" or "" for [param room] of [param def] in [param state]
+## (a bank shows its charge rate).
+static func power(state: GameState, room: RoomState, def: RoomDef) -> String:
 	if def.power_output_mw > 0.0:
 		return "+%d MW" % roundi(def.power_output_mw)
-	if def.power_draw_mw <= 0.0:
+	var draw: float = PowerRules.switch_mw(state, def)
+	if draw <= 0.0:
 		return ""
-	var on: String = _tr(&"BASE_POWER_ON" if room.powered_on else &"BASE_POWER_OFF")
-	return "%s · %d MW" % [on, roundi(def.power_draw_mw)]
+	var on: bool = PowerRules.is_switched_on(state, room, def)
+	return "%s · %d MW" % [_tr(&"BASE_POWER_ON" if on else &"BASE_POWER_OFF"), roundi(draw)]
 
 
 ## The people assigned to [param room]: those inside it first (StaffRules.present), then the

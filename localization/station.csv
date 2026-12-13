@@ -68,7 +68,6 @@ FRAME_FAST_10,"Run the clock at 10× speed, overriding a slow-down.","Roda o rel
 FRAME_FUNDS_HINT,"Funds and today's net change. Opens Command.","Verba e o saldo de hoje. Abre o Comando."
 FRAME_POWER_HINT,"Power switched on over supply. Opens Base › Energy.","Energia ligada sobre a oferta. Abre Base › Energia."
 FRAME_CHARGE_HINT,"Energy stored in the capacitors. Opens the Gate.","Energia nos capacitores. Abre o Portal."
-FRAME_CONFIDENCE_HINT,"Committee Confidence. Opens Command.","Confiança do Comitê. Abre o Comando."
 REQUEST_TERMS_DAYS,{days} days,{days} dias
 WIRE_FUNDS_RED,FUNDS RED,VERBA NEGATIVA
 WIRE_LAB_IDLE,LAB IDLE,LAB PARADO
@@ -80,7 +79,6 @@ WIRE_REQUEST_DUE,REQUEST DUE,PEDIDO VENCE
 WIRE_MISSION_ORDER_FAILED,ORDER FAILED,ORDEM FALHOU
 WIRE_TEAM_OVERDUE,TEAM OVERDUE,EQUIPE ATRASADA
 WIRE_INCURSION,INCURSION,INCURSÃO
-WIRE_SHUTDOWN_COUNTDOWN,SHUTDOWN,FECHAMENTO
 WIRE_BANKRUPTCY_COUNTDOWN,BANKRUPTCY,FALÊNCIA
 WIRE_WORMHOLE_OPEN,GATE OPEN,PORTAL ABERTO
 WIRE_ARTEFACT_AT_GATE,ARTEFACT,ARTEFATO
@@ -123,7 +121,6 @@ STATION_KEY_LAB,"The Lab: research (F3).","O Laboratório: pesquisa (F3)."
 STATION_KEY_OFFICE,"The Office: Command, Archive and hiring (F4).","O Escritório: Comando, Arquivo e contratação (F4)."
 FRAME_MONITOR_IDLE,IDLE,PARADO
 FRAME_MONITOR_HINT,"The Ring, live while it dials, is open or something comes through. Opens the Gate.","O Anel, ao vivo enquanto disca, está aberto ou algo atravessa. Abre o Portal."
-UI_SLOW_SHORT,SLOW,LENTO
 FRAME_SITE_TITLE,SITE CAIRN,SÍTIO CAIRN
 FRAME_SITE_LINE,RING PROGRAMME · LEVEL 27,PROGRAMA ANEL · NÍVEL 27
 FRAME_NO_CALL,NO CALL,SEM LIGAÇÃO

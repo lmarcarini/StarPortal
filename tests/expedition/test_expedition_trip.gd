@@ -52,9 +52,8 @@ func test_team_out_of_its_room_and_back_on_return() -> void:
 	assert_bool(StaffRules.working(_state, room).has(member)).is_true()
 
 
-## A soldier-led Survey (M12-02) makes the world Surveyed and raises Confidence once.
-func test_survey_brings_back_state_report_and_confidence() -> void:
-	var confidence: int = _state.committee.confidence
+## A soldier-led Survey (M12-02) makes the world Surveyed.
+func test_survey_brings_back_state_and_report() -> void:
 	_send(SendTeamCommand.create(Fixture.team(_state, StartingStaff.SOLDIER)))
 	Fixture.advance(_simulation, 2 * DAY + 1)
 	assert_int(_state.worlds.status_of(Fixture.WORLD_ID)).is_equal(WorldsState.WorldStatus.SURVEYED)
@@ -63,16 +62,6 @@ func test_survey_brings_back_state_report_and_confidence() -> void:
 	assert_int(report.confidence_of(WorldReport.Fact.THREAT_BIOLOGICAL)).is_equal(
 		WorldReport.Confidence.GOOD
 	)
-	var cause: ConfidenceCause = _state.committee.causes.back()
-	assert_str(String(cause.cause)).is_equal("surveyed")
-	assert_bool(ConfidenceRules.CAUSES.has(ConfidenceRules.HORIZON_RECORD)).is_true()
-	assert_str(String(ConfidenceRules.HORIZON_RECORD)).is_not_equal("surveyed")
-	assert_int(cause.change).is_equal(30)
-	assert_bool(_state.committee.confidence >= confidence + 29).is_true()
-	var after: int = _state.committee.confidence
-	_send(SendTeamCommand.create(Fixture.team(_state, StartingStaff.SOLDIER)))
-	Fixture.advance(_simulation, 2 * DAY + 1)
-	assert_bool(_state.committee.confidence < after + 30).is_true()
 
 
 func test_recover_marks_target_recovered() -> void:

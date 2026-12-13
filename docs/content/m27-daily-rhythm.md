@@ -14,6 +14,12 @@ Choices beyond the bible are PO proposals; numbers are starting values for playt
 as before: money in whole $k, one tick is one in-game minute. **The daily settlement** runs at
 00:00 each day (the first on 2 January).
 
+> **Superseded in part (2026-12-12, noise audit):** Committee Confidence is gone. The
+> settlement pays the fixed stipend (location-record.md section 6), charges the day's costs
+> with the carry, records the balance and warns every 7 days in the red. Section 2
+> (Confidence, causes, drift, commendation, the Confidence 0 warning), the allocation formula
+> of section 1 and the Confidence parts of section 4 no longer apply. See the decision log.
+
 ---
 
 ## 1. Money per day

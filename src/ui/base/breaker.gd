@@ -22,13 +22,13 @@ func show_room(state: GameState, room: RoomState) -> void:
 	room_id = room.id
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	_title = BuildCardText.title(def)
-	_on = room.powered_on
+	_on = PowerRules.is_switched_on(state, room, def)
 	var locked: String = PowerText.lock_reason(state, room, def)
 	disabled = not locked.is_empty()
 	var help: String = (
 		locked
 		if not locked.is_empty()
-		else "%s · %s" % [tr(def.name_key), PowerText.mw(def.power_draw_mw)]
+		else "%s · %s" % [tr(def.name_key), PowerText.mw(PowerRules.switch_mw(state, def))]
 	)
 	if _card == null:
 		_card = HoverCard.attach(self, help)

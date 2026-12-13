@@ -2,11 +2,10 @@
 ## (docs/content/m27-daily-rhythm.md): a new game; Quarters is in the Base tab's Build palette
 ## and a placement is put away with a right click on the plan. The bank is built from the Gate
 ## Room's button, the lab's corridor is painted with a drag and the lab placed from the palette.
-## SILL locks on time and Confidence rises at once by 5, then drifts 0.1 toward 50 at the next
-## daily settlement, which pays the day's allocation less a thirtieth of the costs. The tech
-## tree's Start runs Excavation survey and N2 is dug from the Build sub-tab's Dig. On 4 January
-## a new candidate arrives and is hired from the Personnel tab (F5). A click on Conf. opens the
-## Command tab, whose figures match the state.
+## SILL locks on time; the next daily settlement pays the day's stipend less a thirtieth of the
+## costs. The tech tree's Start runs Excavation survey and N2 is dug from the Build sub-tab's
+## Dig. On 4 January a new candidate arrives and is hired from the Personnel tab (F5). A click
+## on the funds opens the Command tab, whose figures match the state.
 ## Bible: roadmap.md (M2 check), technical-architecture.md#testing-and-tooling,
 ## docs/content/m27-daily-rhythm.md sections 1 to 4, docs/content/m2-base.md section 6
 extends GdUnitTestSuite
@@ -47,9 +46,6 @@ func before_test() -> void:
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 	ClassicStart.restore_beds(SimClock.simulation.state)
-	# Tests the Confidence code, kept for a later revisit: Confidence not parked (M11-08).
-	ConstructionFixture.with_confidence(SimClock.simulation.state)
-	_shell.frame.resources_plate.bind(SimClock.simulation.state)
 
 
 func after_test() -> void:
@@ -72,7 +68,7 @@ func test_new_game_to_the_command_tab() -> void:
 	var arrived: StringName = _wait_for_a_candidate(player)
 	await _hire(player, arrived)
 	await _dig_n2_from_the_build_sub_tab(player)
-	await _open_command_from_conf(player)
+	await _open_command_from_funds(player)
 	assert_array(player.rejections).is_empty()
 
 
@@ -126,33 +122,23 @@ func _build_lab_from_the_palette(player: M15Player) -> void:
 	assert_int(_wait(player, lab.is_built)).is_equal(8 * 60)
 
 
-## SILL locks about 14 hours in; Confidence rises by 5 at once. The next settlement pays the
-## allocation at the new Confidence, charges a thirtieth of the costs and drifts 0.1 to 50.
+## SILL locks about 14 hours in. The next settlement pays the stipend and charges a thirtieth
+## of the costs.
 func _lock_sill_and_settle_a_day(player: M15Player) -> void:
 	var state: GameState = player.state()
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(player.wait_for_charge(sill)).is_true()
 	assert_int(state.clock.tick).is_greater(800)
-	var before: int = state.committee.confidence
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
-	var locked: int = before + ConfidenceRules.LOCK_CHANGE
-	assert_int(state.committee.confidence).is_equal(locked)
 	assert_bool(player.close_wormhole()).is_true()
-	assert_str(_shell.confidence_readout.text).starts_with("Conf. 5")
 	var eve: int = (TimeMath.day_index(state.clock.tick) + 1) * TimeMath.TICKS_PER_DAY - 1
 	_wait(player, func() -> bool: return state.clock.tick == eve)
-	assert_int(state.committee.confidence).is_equal(locked)
-	var allocation: int = ConfidenceRules.daily_allocation_k(
-		state.balance.daily_allocation_k, ConfidenceRules.whole(locked)
-	)
-	var charge: Vector2i = ConfidenceRules.daily_charge(
+	var charge: Vector2i = FundingRules.daily_charge(
 		CommandLedger.costs_k(state), state.committee.cost_carry
 	)
 	var funds: int = state.budget.funds_k
 	player.step()
-	assert_int(state.budget.funds_k).is_equal(funds + allocation - charge.x)
-	assert_int(state.committee.confidence).is_equal(locked - ConfidenceRules.SETTLING_STEP)
-	assert_str(_shell.confidence_readout.text).starts_with("Conf. 5")
+	assert_int(state.budget.funds_k).is_equal(funds + FundingRules.daily_k(state) - charge.x)
 
 
 ## F4, the Excavation survey node and Start begin the survey while the bank charges.
@@ -161,13 +147,11 @@ func _start_survey_from_the_tree(player: M15Player) -> void:
 	assert_array(player.state().research.running()).is_equal([SURVEY])
 
 
-## The survey finishes and, on the next tick, adds +3.
+## The survey finishes.
 func _finish_survey(player: M15Player) -> void:
 	var done: Callable = func() -> bool: return player.state().research.is_done(SURVEY)
 	_wait(player, done)
-	var before: int = player.state().committee.confidence
-	player.step()
-	assert_int(player.state().committee.confidence).is_greater_equal(before)
+	assert_bool(player.state().research.is_done(SURVEY)).is_true()
 
 
 ## Back on Base, the Build sub-tab's Dig is now available; holding it starts N2 as a
@@ -223,23 +207,20 @@ func _hire(player: M15Player, candidate_id: StringName) -> void:
 	assert_int(player.state().budget.funds_k).is_equal(funds - fee)
 
 
-## A click on Conf. opens the Command tab; its header, allocation and Committee summary match.
-func _open_command_from_conf(player: M15Player) -> void:
+## A click on the funds opens the Command tab; its header, stipend and funding summary match.
+func _open_command_from_funds(player: M15Player) -> void:
 	await _key(KEY_F1)
-	await UiInput.click(_shell.confidence_readout)
+	await UiInput.click(_shell.frame.money_label)
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("command")
 	var state: GameState = player.state()
 	var view := _shell.view_switcher.get_view(&"command") as CommandView
-	var conf: String = CommitteeText.one_decimal(state.committee.confidence)
-	var board: Array[String] = view.get_board().texts()
-	assert_array(board).contains([CommandText.funds_line(state), "Conf. %s" % conf])
-	var allocation: CommandLine = view.get_board().lines()[0]
-	assert_int(allocation.kind).is_equal(CommandLine.Kind.ALLOCATION)
-	var daily: int = ConfidenceRules.daily_allocation_k(
-		state.balance.daily_allocation_k, state.committee.whole()
+	assert_array(view.get_board().texts()).contains([CommandText.funds_line(state)])
+	var stipend: CommandLine = view.get_board().lines()[0]
+	assert_int(stipend.kind).is_equal(CommandLine.Kind.ALLOCATION)
+	assert_int(stipend.per_period_k).is_equal(
+		FundingRules.daily_k(state) * FundingRules.PERIOD_DAYS
 	)
-	assert_int(allocation.per_period_k).is_equal(daily * ConfidenceRules.PERIOD_DAYS)
-	assert_array(view.get_panel().texts()).contains(["Confidence %s" % conf])
+	assert_array(view.get_panel().texts()).contains([CommandText.stipend_line(state)])
 
 
 func _open_base() -> BaseView:

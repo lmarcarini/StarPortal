@@ -10,8 +10,8 @@ extends SimSystem
 ## opened at tick L drains through ticks L .. L + max_open_ticks - 1 and closes at
 ## L + max_open_ticks. Every outcome takes the same time, so timing reveals nothing.
 ## [br][br]
-## The gate never writes the speed: dialling and operating the gate slow the clock through
-## slow reasons (SlowRules, docs/content/event-time.md section 3).
+## The gate never writes the speed (slow reasons retired 2026-12-12: the player's speed is the
+## only speed; full-screen moments hold the clock).
 ## [br][br]
 ## Posts dial_resolved(outcome, address key), address_book_changed() and
 ## wormhole_closed(reason), reason &"timeout" or &"power"; a dial_resolved event carries

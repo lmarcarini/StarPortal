@@ -43,11 +43,9 @@ func test_standing_at_least_and_below() -> void:
 	assert_bool(_check(at_least)).is_true()
 	assert_bool(_check(below)).is_false()
 	at_least.faction = FactionRules.COMMITTEE
-	at_least.amount = 50
-	_state.committee.confidence = 500
-	assert_bool(_check(at_least)).is_true()
-	_state.committee.confidence = 490
 	assert_bool(_check(at_least)).is_false()
+	_state.factions.alignment[FactionRules.COMMITTEE] = FactionRules.Attitude.FRIENDLY
+	assert_bool(_check(at_least)).is_true()
 
 
 func test_faction_met() -> void:
@@ -136,8 +134,8 @@ func test_reason_lines() -> void:
 	assert_str(StoryText.reason(below)).is_equal("Requires The Kindred below Neutral")
 	var committee := StandingAtLeastCondition.new()
 	committee.faction = FactionRules.COMMITTEE
-	committee.amount = 60
-	assert_str(StoryText.reason(committee)).is_equal("Requires The Committee standing 60")
+	committee.step = FactionRules.Attitude.FRIENDLY
+	assert_str(StoryText.reason(committee)).is_equal("Requires The Committee at Friendly or better")
 	var world := WorldStatusAtLeastCondition.new()
 	world.world = &"world_lintel"
 	world.status = WorldStatusAtLeastCondition.WorldStatus.PROBED

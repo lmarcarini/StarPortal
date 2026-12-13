@@ -25,8 +25,6 @@ static func preview(effect: EffectDef) -> String:
 		return _tr(&"STORY_HIDDEN")
 	if effect is ChangeStandingEffect:
 		var standing: ChangeStandingEffect = effect
-		if standing.faction == FactionRules.COMMITTEE:
-			return _tr(&"STORY_FX_CONFIDENCE").format({"amount": signed(standing.delta)})
 		return move_line(standing.faction, standing.delta)
 	if effect is ChangeMoneyEffect:
 		var money: int = (effect as ChangeMoneyEffect).amount_k
@@ -47,17 +45,13 @@ static func reason(condition: ConditionDef) -> String:
 	var key: StringName = condition.reason_key()
 	var refs: Array[StringName] = condition.get_references()
 	var id: StringName = refs[0] if not refs.is_empty() else &""
-	var amount: String = ""
 	if condition is StandingAtLeastCondition or condition is StandingBelowCondition:
-		var at_least: bool = condition is StandingAtLeastCondition
-		if id != FactionRules.COMMITTEE:
-			return _alignment_reason(condition, at_least)
-		amount = str(condition.get(&"amount"))
+		return _alignment_reason(condition, condition is StandingAtLeastCondition)
 	var status: String = ""
 	if condition is WorldStatusAtLeastCondition:
 		var status_index: int = (condition as WorldStatusAtLeastCondition).status
 		status = _tr(STATUS_KEYS[clampi(status_index, 0, STATUS_KEYS.size() - 1)])
-	return _tr(key).format({"name": name_of(id), "amount": amount, "status": status})
+	return _tr(key).format({"name": name_of(id), "status": status})
 
 
 ## The translated name of the definition [param id], or the id itself when unknown.

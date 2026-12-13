@@ -130,11 +130,8 @@ BASE_POWER_TAG_ON,ON {mw},LIG {mw}
 BASE_POWER_TAG_OFF,OFF,DESL
 BASE_POWER_TAG_LOCK,LOCK {mw},TRAVA {mw}
 BASE_POWER_TAG_PLANT,+{mw},+{mw}
-BASE_POWER_TAG_CHARGE,− CHG {mw} +,− CRG {mw} +
+BASE_POWER_TAG_CHARGE,CHG {mw},CRG {mw}
 BASE_POWER_TAG_NEED,NEEDS {mw},PRECISA {mw}
-BASE_POWER_CHARGE_RATE,Charge rate {mw} / {max} MW,Taxa de carga {mw} / {max} MW
-BASE_POWER_RATE_DOWN,−,−
-BASE_POWER_RATE_UP,+,+
 BASE_MSG_CHARGING_LOWERED,{room} on: charging lowered to {mw} MW.,Em funcionamento: {room}. Carga reduzida para {mw} MW.
 BASE_MSG_FINISHED_OFF,{room} finished off. {reason},{room}: obra concluída sem energia. {reason}
 BASE_MSG_SUPPLY_CHARGING,{room} off: charging lowered to {mw} MW.,{room} desligada: carga reduzida para {mw} MW.

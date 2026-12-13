@@ -2,21 +2,20 @@ extends RefCounted
 ## Seeded stand-in player for the soak test. It sets random flags (SetFlagCommand) about 20 times a
 ## day, pauses and resumes at random, and adds and releases system holds (TimeControl), a dozen or
 ## so a month. First it builds the first Capacitor Bank on the nearest valid spot to the Gate Room,
-## waits for it, then gives it all the spare supply as its charge rate once. It then works the Ring
-## on every call with no command waiting: with the Ring idle and no address picked it picks one (a
+## waits for it, then switches it on (again whenever it is off and fits). It then works the Ring on
+## every call with no command waiting: with the Ring idle and no address picked it picks one (a
 ## console's Address Book entry the bank can power sometimes, a real world's true address now and
 ## then, a missing team's world first, otherwise a random well-formed one whose seal 1 the bank can
 ## reach) and dials it once charged (one it can never charge is dropped). On a lock it works the
-## Drone (SoakProbes, which takes a world's first photo, M11-04) and expeditions
-## (SoakExpeditions, which send Archaeological teams to copy far logs, M9-04), then closes the
-## wormhole. Once a day it reports the first world with something new to pay (SoakReports,
-## M11-09). Once the bank charges it builds a
-## corridor off the Level 1 spine and a Research Lab, lowers the bank's charge rate by just enough
-## to switch the lab on, researches R1-R6 in list order as each may start, and digs each extra level
-## as research and money allow, one at a time. Every random draw comes from the run's own GameState
-## stream &"soak_bot", so two runs from the same seed act identically, and a saved and reloaded
-## state carries the stream on. The picked address is the bot's own, not game state: it carries on
-## across reloads with the bot.
+## Drone (SoakProbes, which takes a world's first photo, M11-04) and expeditions (SoakExpeditions,
+## which send Archaeological teams to copy far logs, M9-04), then closes the wormhole. Once a day it
+## reports the first world with something new to pay (SoakReports, M11-09). Once the bank charges it
+## builds a corridor off the Level 1 spine and a Research Lab, switches the bank off when the lab
+## would not fit, switches the lab on, researches R1-R6 in list order as each may start, and digs
+## each extra level as research and money allow, one at a time. Every random draw comes from the
+## run's own GameState stream &"soak_bot", so two runs from the same seed act identically, and a
+## saved and reloaded state carries the stream on. The picked address is the bot's own, not game
+## state: it carries on across reloads with the bot.
 ## Bible: technical-architecture.md#testing-and-tooling (Soak test),
 ## gate-and-address-spec.md#where-addresses-come-from (far Ring logs)
 
@@ -147,7 +146,7 @@ func act(simulation: Simulation) -> void:
 	_submit_random_flag(simulation, rng)
 
 
-## Builds the first Capacitor Bank and waits for it, then sets its charge rate; then, on a
+## Builds the first Capacitor Bank and waits for it, then switches it on; then, on a
 ## lock, works the wormhole; with the Ring idle, picks, drops or dials.
 func _work_ring(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 	var state: GameState = simulation.state
@@ -157,7 +156,7 @@ func _work_ring(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 			installs += 1
 		return
 	var starved: bool = state.power.charge_rates.values().max() == 0
-	if charge_sets == 0 or (starved and PowerRules.spare_mw(state) >= 1.0):
+	if charge_sets == 0 or (starved and _bank_fits(state)):
 		_set_full_charge(simulation)
 		return
 	var gate: GateState = state.gate
@@ -367,12 +366,15 @@ func _work_base(simulation: Simulation) -> void:
 		digs += 1
 
 
-## Gives the first bank all the spare supply, up to its maximum, as its charge rate.
+## True when the first bank's draw fits the spare supply.
+func _bank_fits(state: GameState) -> bool:
+	var bank: StringName = state.power.charge_rates.keys()[0]
+	return SwitchRoomCommand.create(bank, true).validate(state).is_ok
+
+
+## Switches the first bank on.
 func _set_full_charge(simulation: Simulation) -> void:
 	var state: GameState = simulation.state
 	var bank: StringName = state.power.charge_rates.keys()[0]
-	var def: RoomDef = state.room_defs[StartingBase.CAPACITOR_BANK_DEF]
-	var rate: int = state.power.charge_rates[bank] + floori(PowerRules.spare_mw(state))
-	rate = mini(rate, floori(def.max_charge_rate_mw))
-	simulation.submit(SetChargeRateCommand.create(bank, rate))
+	simulation.submit(SwitchRoomCommand.create(bank, true))
 	charge_sets += 1

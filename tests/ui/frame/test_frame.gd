@@ -42,8 +42,6 @@ func test_every_item_is_focusable_and_in_the_ring() -> void:
 	for item: Button in [bar.power_readout, bar.money_label]:
 		assert_bool(buttons.has(item)).is_true()
 		assert_int(item.focus_mode).is_equal(Control.FOCUS_ALL)
-	# Confidence is parked in the game's balance (M11-08): no readout in the ring.
-	assert_bool(buttons.has(bar.confidence_readout)).is_false()
 
 
 func test_power_opens_base_on_energy() -> void:
@@ -140,20 +138,5 @@ func test_a_speed_key_resumes_at_the_speed_kept_through_a_pause() -> void:
 	plate.pause_key.pressed.emit()
 	assert_int(clock.speed_index).is_equal(3)
 	SimClock.resume()
-	assert_int(clock.speed_index).is_equal(3)
-	SimClock.pause()
-
-
-func test_a_fast_key_overrides_a_slow_the_player_may_override() -> void:
-	var plate: SpeedPlate = _shell.frame.speed_plate
-	var clock: ClockState = SimClock.simulation.state.clock
-	SimClock.pause()
-	TimeControl.add_slow(clock, &"dialling")
-	plate.speed_keys[0].pressed.emit()
-	assert_bool(TimeControl.is_slowed(clock)).is_true()
-	SimClock.pause()
-	plate.speed_keys[2].pressed.emit()
-	assert_bool(TimeControl.is_slowed(clock)).is_false()
-	assert_array(clock.overridden).is_equal([&"dialling"])
 	assert_int(clock.speed_index).is_equal(3)
 	SimClock.pause()

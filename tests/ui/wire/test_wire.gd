@@ -21,7 +21,6 @@ const OLD_KINDS: Array[StringName] = [
 	&"mission_order_failed",
 	&"team_overdue",
 	&"incursion",
-	&"shutdown_countdown",
 	&"bankruptcy_countdown",
 	&"wormhole_open",
 	&"artefact_at_gate",
