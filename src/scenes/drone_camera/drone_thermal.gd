@@ -111,6 +111,12 @@ static func _colour_of(geometry: GeometryInstance3D) -> Color:
 	var mesh_node := geometry as MeshInstance3D
 	if own == null and mesh_node != null and mesh_node.mesh != null:
 		own = mesh_node.get_active_material(0)
+	if own is ShaderMaterial:
+		var tint: Variant = (own as ShaderMaterial).get_shader_parameter(&"tint")
+		if tint is Color:
+			return tint
+		if mesh_node != null and mesh_node.mesh != null:
+			return _vertex_average(mesh_node.mesh)
 	var base := own as BaseMaterial3D
 	if base == null:
 		return Color(0.5, 0.5, 0.5)

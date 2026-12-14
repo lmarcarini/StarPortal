@@ -23,9 +23,7 @@ static func build(prop: DronePropSpec) -> Node3D:
 		&"tuft":
 			return _tuft(prop)
 		&"rock":
-			return _holder(
-				[DroneShapes.blob(prop.size, Vector3(0, prop.size.y * 0.4, 0), prop.color)]
-			)
+			return _rock(prop)
 		&"crack":
 			return _holder(
 				[DroneShapes.box(prop.size, Vector3(0, prop.size.y / 2.0, 0), prop.color)]
@@ -51,6 +49,15 @@ static func build(prop: DronePropSpec) -> Node3D:
 		&"animal":
 			return _animal(prop)
 	return null
+
+
+## A bare rock: a low blob wearing the rock texture over its colour.
+static func _rock(prop: DronePropSpec) -> Node3D:
+	var rock: MeshInstance3D = DroneShapes.blob(
+		prop.size, Vector3(0, prop.size.y * 0.4, 0), prop.color
+	)
+	rock.material_override = DroneGroundSurfaces.textured(prop.color, DroneGroundSurfaces.ROCK)
+	return _holder([rock])
 
 
 static func _sides(prop: DronePropSpec) -> int:

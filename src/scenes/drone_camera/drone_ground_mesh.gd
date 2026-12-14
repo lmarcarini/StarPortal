@@ -1,8 +1,11 @@
 class_name DroneGroundMesh
 extends RefCounted
 ## The ground's mesh: a grid of the set's size whose heights come from the spec and whose
-## vertices are tinted by height (DroneTerrainRules.vertex_color).
+## vertices are tinted by height (DroneTerrainRules.vertex_color), textured by DroneGroundSurfaces
+## through drone_ground.gdshader.
 ## Bible: docs/content/act1-locations.md section 6 (way 1, terrain)
+
+const _SHADER: String = "res://src/scenes/drone_camera/drone_ground.gdshader"
 
 
 ## Returns the ground node of [param spec].
@@ -38,7 +41,25 @@ static func build(spec: DroneSetSpec) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = &"Ground"
 	node.mesh = smooth.commit()
-	var material := SetKit.material(Color.WHITE)
-	material.vertex_color_use_as_albedo = true
-	node.material_override = material
+	node.material_override = material_of(spec)
 	return node
+
+
+## The ground's material: its textures (DroneGroundSurfaces) over the vertex colours.
+static func material_of(spec: DroneSetSpec) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load(_SHADER) as Shader
+	material.set_shader_parameter(
+		&"ground_colour", DroneGroundSurfaces.colour_texture(spec.ground_surface)
+	)
+	material.set_shader_parameter(
+		&"ground_normal", DroneGroundSurfaces.normal_texture(spec.ground_surface)
+	)
+	material.set_shader_parameter(
+		&"top_colour", DroneGroundSurfaces.colour_texture(spec.top_surface)
+	)
+	material.set_shader_parameter(
+		&"top_normal", DroneGroundSurfaces.normal_texture(spec.top_surface)
+	)
+	material.set_shader_parameter(&"relief_height", spec.relief_height)
+	return material

@@ -1,7 +1,8 @@
 class_name DroneGroundLayer
 extends DroneSetLayer
 ## The ground: its colour from the biome and climate (snow and ice white, dunes ochre), and its
-## relief from the terrain (flat, broken, mountainous, marsh, ice, dunes). Cues: snow and ice,
+## relief from the terrain (flat, broken, mountainous, marsh, ice, dunes), its textures
+## (DroneGroundSurfaces). Cues: snow and ice,
 ## heat, rough ground, flat ground, bare ground.
 ## Bible: docs/content/location-record.md section 4 (photo cues)
 
@@ -38,6 +39,8 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 		colour = colour.lerp(Color(0.22, 0.28, 0.17), 0.5)
 	spec.ground_color = colour.darkened(rng.randf_range(0.0, 0.15))
 	spec.terrain = facts.terrain
+	spec.ground_surface = DroneGroundSurfaces.ground_of(facts)
+	spec.top_surface = DroneGroundSurfaces.top_of(facts)
 	spec.ground_accent = _accent(facts, spec.ground_color)
 	var relief: Vector2 = _RELIEF[facts.terrain]
 	spec.relief_height = relief.x
