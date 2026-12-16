@@ -66,8 +66,7 @@ FRAME_PLAY,"Run the clock at normal speed (1×).","Roda o relógio na velocidade
 FRAME_FAST_3,"Run the clock at 3× speed, overriding a slow-down.","Roda o relógio a 3×, ignorando uma redução."
 FRAME_FAST_10,"Run the clock at 10× speed, overriding a slow-down.","Roda o relógio a 10×, ignorando uma redução."
 FRAME_FUNDS_HINT,"Funds and today's net change. Opens Command.","Verba e o saldo de hoje. Abre o Comando."
-FRAME_POWER_HINT,"Power switched on over supply. Opens Base › Energy.","Energia ligada sobre a oferta. Abre Base › Energia."
-FRAME_CHARGE_HINT,"Energy stored in the capacitors. Opens the Gate.","Energia nos capacitores. Abre o Portal."
+FRAME_BEDS_HINT,"Beds taken over beds built. Quarters add beds. Opens the Base.","Camas ocupadas sobre camas construídas. Alojamentos acrescentam camas. Abre a Base."
 REQUEST_TERMS_DAYS,{days} days,{days} dias
 WIRE_FUNDS_RED,FUNDS RED,VERBA NEGATIVA
 WIRE_LAB_IDLE,LAB IDLE,LAB PARADO
@@ -121,9 +120,6 @@ STATION_KEY_LAB,"The Lab: research (F3).","O Laboratório: pesquisa (F3)."
 STATION_KEY_OFFICE,"The Office: Command, Archive and hiring (F4).","O Escritório: Comando, Arquivo e contratação (F4)."
 FRAME_MONITOR_IDLE,IDLE,PARADO
 FRAME_MONITOR_HINT,"The Ring, live while it dials, is open or something comes through. Opens the Gate.","O Anel, ao vivo enquanto disca, está aberto ou algo atravessa. Abre o Portal."
-FRAME_SITE_TITLE,SITE CAIRN,SÍTIO CAIRN
-FRAME_SITE_LINE,RING PROGRAMME · LEVEL 27,PROGRAMA ANEL · NÍVEL 27
-FRAME_NO_CALL,NO CALL,SEM LIGAÇÃO
 FRAME_SETTINGS,"Settings, save and load (Esc).","Ajustes, salvar e carregar (Esc)."
 FRAME_MONITOR_GATE,GATE,PORTAL
 FRAME_MONITOR_DIALLING,DIALLING,DISCANDO

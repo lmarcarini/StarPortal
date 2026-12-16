@@ -12,24 +12,18 @@ var delta: String = ""
 var delta_ink: Color = RefPaint.DIM
 
 
-## The cells of [param state]: funds, power and charge.
+## The cells of [param state]: funds and beds.
 static func of(state: GameState) -> Array[ResourceCell]:
 	var net: int = TopBarText.net_per_day(state)
 	var funds: ResourceCell = _make(&"funds", MoneyLabel.format_k(state.budget.funds_k), net)
 	funds.delta = "%s/d" % _signed(net)
 	if state.budget.funds_k < 0:
 		funds.value_ink = RefPaint.RED
-	var used: int = roundi(PowerRules.allocated_mw(state))
-	var supply: int = roundi(PowerRules.supply_mw(state))
-	var power: ResourceCell = _make(&"power", "%d/%d" % [used, supply], 0)
-	power.icon_ink = RefPaint.AMBER
-	power.delta = "MW"
-	if used > supply:
-		power.value_ink = RefPaint.RED
-	var charge: ResourceCell = _make(&"charge", str(floori(state.power.stored_mwh)), 0)
-	charge.icon_ink = RefPaint.AMBER
-	charge.delta = "MWh"
-	return [funds, power, charge]
+	var beds: ResourceCell = _make(&"bed", TopBarText.beds_text(state), 0)
+	var free: int = StaffRules.beds_free(state)
+	if free <= 0:
+		beds.value_ink = RefPaint.RED if free < 0 else RefPaint.AMBER
+	return [funds, beds]
 
 
 ## Draws the cell with its left edge at [param x] on [param item] (60 px high).

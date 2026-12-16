@@ -39,17 +39,26 @@ func after_test() -> void:
 func test_every_item_is_focusable_and_in_the_ring() -> void:
 	var bar: Frame = _shell.frame
 	var buttons: Array[Button] = _shell.get_focus_order()
-	for item: Button in [bar.power_readout, bar.money_label]:
+	for item: Button in [bar.beds_readout, bar.money_label]:
 		assert_bool(buttons.has(item)).is_true()
 		assert_int(item.focus_mode).is_equal(Control.FOCUS_ALL)
 
 
-func test_power_opens_base_on_energy() -> void:
-	_shell.frame.power_readout.pressed.emit()
+func test_beds_open_the_base() -> void:
+	_shell.frame.beds_readout.pressed.emit()
 	await _runner.simulate_frames(2)
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("base")
-	var base: BaseView = _shell.view_switcher.get_view(ViewSwitcher.BASE) as BaseView
-	assert_str(String(base.get_sub_tabs().shown())).is_equal("energy")
+
+
+## Power and charge left the top bar, and so did the site plate (owner, 2026-12-16).
+func test_the_top_bar_has_no_power_charge_or_site() -> void:
+	var cells: Array[ResourceCell] = ResourceCell.of(SimClock.simulation.state)
+	var icons: Array[StringName] = []
+	for cell: ResourceCell in cells:
+		icons.append(cell.icon)
+	assert_array(icons).is_equal([&"funds", &"bed"])
+	assert_int(_shell.frame.get_plates().size()).is_equal(4)
+	assert_float(_shell.frame.call_plate.size.x).is_equal_approx(92.0, 0.5)
 
 
 func test_gate_chip_opens_the_gate_room() -> void:
@@ -63,7 +72,7 @@ func test_readouts_show_state_while_paused_and_after_a_load() -> void:
 	var bar: Frame = _shell.frame
 	var state: GameState = SimClock.simulation.state
 	assert_str(bar.money_label.text).contains(TopBarText.net_text(TopBarText.net_per_day(state)))
-	assert_str(bar.power_readout.text).starts_with(TopBarText.power_text(state))
+	assert_str(bar.beds_readout.text).is_equal(TopBarText.beds_text(state))
 	assert_str(bar.gate_chip.text).is_equal("GATE: IDLE")
 	_shell.quick_save()
 	SimClock.simulation.state.gate.incoming_faction = &"kindred"
@@ -84,7 +93,7 @@ func test_wider_windows_add_space_and_nothing_stretches() -> void:
 		for i: int in plates.size() - 1:
 			var next: Rect2 = plates[i + 1].get_global_rect()
 			assert_bool(plates[i].get_global_rect().intersects(next)).is_false()
-		var speed: Rect2 = plates[4].get_global_rect()
+		var speed: Rect2 = plates[3].get_global_rect()
 		assert_float(speed.end.x).is_equal_approx(width - 8.0, 0.5)
 		assert_float(speed.size.x).is_equal_approx(232.0, 0.5)
 		assert_float(plates[0].get_global_rect().position.x).is_equal_approx(8.0, 0.5)

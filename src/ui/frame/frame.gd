@@ -2,7 +2,8 @@ class_name Frame
 extends Control
 ## The frame bolted round every station, laid out exactly as the interface reference
 ## (interface-reference.md sections 2 and 4; regions at 1920 x 1080). The top bar: a dark
-## band with five steel plates (site, clock, resources, call, speed). The wire on the left
+## band with four steel plates (clock, resources, call, speed); the site plate went
+## (owner, 2026-12-16). The wire on the left
 ## under it. The bottom bar, full width, with the four station keys; on every station but the
 ## Gate the station console and the gate monitor (the Gate draws its own console there). The
 ## scene shows full bleed behind. Wider windows add space between the left group and the
@@ -24,7 +25,6 @@ signal settings_requested
 ## The bands behind the plates.
 var band := FrameBand.new()
 ## The top plates.
-var site_plate := SitePlate.new()
 var clock_plate := ClockPlate.new()
 var resources_plate := ResourcesPlate.new()
 var call_plate := CallPlate.new()
@@ -33,7 +33,7 @@ var speed_plate := SpeedPlate.new()
 var time_bar: TimeBar = clock_plate.time_bar
 ## The resource cells (the old readouts, drawn by the resources plate).
 var money_label: MoneyLabel = resources_plate.money_label
-var power_readout: PowerReadout = resources_plate.power_readout
+var beds_readout: Button = resources_plate.beds_readout
 ## The gate's state (hidden: the gate monitor and the Gate station show it).
 var gate_chip := GateChip.new()
 ## The alerts the wire reads (a model: never shown).
@@ -56,7 +56,7 @@ func _init() -> void:
 	name = &"Frame"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for child: Control in [band, site_plate, clock_plate, resources_plate, call_plate, speed_plate]:
+	for child: Control in [band, clock_plate, resources_plate, call_plate, speed_plate]:
 		add_child(child)
 	gate_chip.visible = false
 	add_child(gate_chip)
@@ -142,13 +142,12 @@ func get_focus_buttons(extra: Array[Button]) -> Array[Button]:
 
 ## The top plates (for tests).
 func get_plates() -> Array[Control]:
-	return [site_plate, clock_plate, resources_plate, call_plate, speed_plate]
+	return [clock_plate, resources_plate, call_plate, speed_plate]
 
 
 func _layout() -> void:
 	var right: float = size.x - FrameLayout.WIDTH
 	var left_group: Dictionary[Control, StringName] = {
-		site_plate: &"top_site",
 		clock_plate: &"top_clock",
 		resources_plate: &"top_resources",
 		wire: &"wire",
@@ -175,7 +174,6 @@ func _on_alert_chosen(entry: AlertEntry) -> void:
 
 
 func _refresh_live() -> void:
-	resources_plate.show_power(_state)
 	gate_chip.show_state(_state)
 	alarm_strip.show_state(_state)
 	call_plate.refresh()
