@@ -2,7 +2,7 @@ class_name RequestRecord
 extends RefCounted
 ## One request instance: which RequestDef, its state and its ticks. Ticks not reached yet are −1.
 ## Saved shape: {"uid", "request", "state", "offered_tick", "accepted_tick", "deadline_tick",
-## "closed_tick"}.
+## "closed_tick"} plus the optional "worked_on" (saves from before it load as false).
 ## Bible: docs/content/m4-core-systems.md sections 4 and 9
 
 ## Lifecycle states; the same ints as RequestIsCondition.RequestState.
@@ -12,6 +12,8 @@ enum RequestState { OFFERED = 0, ACTIVE = 1, FULFILLED = 2, FAILED = 3, DECLINED
 const KEYS: Array[String] = [
 	"uid", "request", "state", "offered_tick", "accepted_tick", "deadline_tick", "closed_tick"
 ]
+## Optional saved key: the player marked the ACTIVE request as being worked on.
+const WORKED_ON_KEY: String = "worked_on"
 ## Keys of ticks that must not be later than the clock (the deadline may be).
 const PAST_TICKS: Array[String] = ["offered_tick", "accepted_tick", "closed_tick"]
 
@@ -29,6 +31,8 @@ var accepted_tick: int = -1
 var deadline_tick: int = -1
 ## Tick it closed (fulfilled, failed, declined, lapsed), or −1.
 var closed_tick: int = -1
+## True once the player pinned this ACTIVE request under IN PROGRESS on the request board.
+var worked_on: bool = false
 
 
 ## True while it is OFFERED or ACTIVE.
@@ -46,6 +50,7 @@ func to_dict() -> Dictionary:
 		"accepted_tick": accepted_tick,
 		"deadline_tick": deadline_tick,
 		"closed_tick": closed_tick,
+		WORKED_ON_KEY: worked_on,
 	}
 
 
@@ -59,11 +64,12 @@ static func from_dict(data: Dictionary) -> RequestRecord:
 	record.accepted_tick = SaveFields.read_int(data.get("accepted_tick"), -1)
 	record.deadline_tick = SaveFields.read_int(data.get("deadline_tick"), -1)
 	record.closed_tick = SaveFields.read_int(data.get("closed_tick"), -1)
+	record.worked_on = data.get(WORKED_ON_KEY, false) == true
 	return record
 
 
 ## Errors of saved [param data]: keys, a uid of at least 0, a request id, a known state, an
-## offered tick, and the other ticks either ticks or −1.
+## offered tick, the other ticks either ticks or −1, and "worked_on", when present, a bool.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = SaveFields.missing(data, KEYS)
 	if not errors.is_empty():
@@ -79,4 +85,6 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	for key: String in ["accepted_tick", "deadline_tick", "closed_tick"]:
 		if not SaveFields.is_tick_or_unset(data[key]):
 			errors.append("'%s' is not a tick or -1" % key)
+	if data.has(WORKED_ON_KEY) and not data[WORKED_ON_KEY] is bool:
+		errors.append("'worked_on' is not a bool")
 	return errors
