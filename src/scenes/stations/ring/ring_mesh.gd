@@ -1,43 +1,19 @@
 class_name RingMesh
 extends RefCounted
-## Builds the Ring's 3D mesh in code (M5-03), centred on the origin, facing +z: the thick
-## band (an annulus with a front, back, inner and outer face), the game's own 36 glyphs
-## engraved as raised strokes on its front face, and eight wedge clamps. Pure: returns
-## ArrayMeshes, one surface each.
+## The Ring's sizes and its glyphs (M5-03): the game's own 36 glyphs as raised strokes on the
+## glyph track's front face, centred on the origin, facing +z. The rest of the Ring is the
+## Blender model (see [Ring3DBuild]). Pure: returns an ArrayMesh with one surface.
 ## Bible: docs/content/interface-reference.md sections 5 and 7
 
-## Band radii and depth, in metres.
+## Hole and glyph band radii, and the band's depth (the glyph track's face is at DEPTH / 2), in
+## metres.
 const R_IN: float = 2.9
 const R_OUT: float = 3.7
 const DEPTH: float = 0.7
-## Segments round the band.
-const SEGMENTS: int = 96
 ## Glyph stroke width and relief, in metres; glyph square side.
 const STROKE: float = 0.035
 const RELIEF: float = 0.025
 const GLYPH_SIDE: float = 0.42
-## Clamp size (radial, tangential, depth).
-const CLAMP: Vector3 = Vector3(0.95, 0.75, 1.0)
-
-
-## The band.
-static func band() -> ArrayMesh:
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var half: float = DEPTH * 0.5
-	for i: int in SEGMENTS:
-		var a0: float = TAU * i / SEGMENTS
-		var a1: float = TAU * (i + 1) / SEGMENTS
-		_quad(st, _p(R_IN, a0, half), _p(R_OUT, a0, half), _p(R_OUT, a1, half), _p(R_IN, a1, half))
-		_quad(
-			st, _p(R_OUT, a0, -half), _p(R_IN, a0, -half), _p(R_IN, a1, -half), _p(R_OUT, a1, -half)
-		)
-		_quad(
-			st, _p(R_OUT, a0, half), _p(R_OUT, a0, -half), _p(R_OUT, a1, -half), _p(R_OUT, a1, half)
-		)
-		_quad(st, _p(R_IN, a0, -half), _p(R_IN, a0, half), _p(R_IN, a1, half), _p(R_IN, a1, -half))
-	st.generate_normals()
-	return st.commit()
 
 
 ## The 36 glyphs of [param glyphs] (GlyphDef by index) as raised strokes round the front face.
@@ -52,23 +28,6 @@ static func glyphs(glyphs: Array[GlyphDef]) -> ArrayMesh:
 		_glyph(st, glyphs[i], Transform3D(basis, centre))
 	st.generate_normals()
 	return st.commit()
-
-
-## The eight clamps, at 45 degree steps from the top.
-static func clamps() -> ArrayMesh:
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in 8:
-		var angle: float = TAU * i / 8.0
-		var at: Vector3 = _p(R_OUT - 0.15, angle, 0.1)
-		_box(st, Transform3D(Basis(Vector3.BACK, -angle), at), CLAMP)
-	st.generate_normals()
-	return st.commit()
-
-
-## Where clamp [param i]'s lamp sits (in front of the clamp, mid band).
-static func lamp_position(i: int) -> Vector3:
-	return _p((R_IN + R_OUT) * 0.5 + 0.35, TAU * i / 8.0, DEPTH * 0.5 + 0.55)
 
 
 static func _glyph(st: SurfaceTool, glyph: GlyphDef, at: Transform3D) -> void:

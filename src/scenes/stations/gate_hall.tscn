@@ -116,7 +116,7 @@ size = Vector3(12, 0.9, 2.6)
 [sub_resource type="BoxMesh" id="s16"]
 lightmap_size_hint = Vector2i(60, 43)
 add_uv2 = true
-size = Vector3(4.2, 0.2, 7.05762)
+size = Vector3(2.2, 0.2, 8.0523)
 
 [sub_resource type="BoxMesh" id="s17"]
 lightmap_size_hint = Vector2i(5, 16)
@@ -126,7 +126,7 @@ size = Vector3(0.07, 1.05, 0.07)
 [sub_resource type="BoxMesh" id="s18"]
 lightmap_size_hint = Vector2i(39, 41)
 add_uv2 = true
-size = Vector3(0.06, 0.06, 7.05762)
+size = Vector3(0.06, 0.06, 7.1232)
 
 [sub_resource type="PlaneMesh" id="s19"]
 lightmap_size_hint = Vector2i(35, 5)
@@ -270,7 +270,7 @@ height = 7.4
 
 [sub_resource type="Curve3D" id="s45"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.9, 1.1, 0, 0, 0, 0, 0, 0, 0, 0, 8.1),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 2, 0.3, 0, 0, 0, 0, 0, 0, 0, 0, 8.1),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
@@ -436,77 +436,77 @@ material_override = ExtResource("e3")
 mesh = SubResource("s15")
 
 [node name="Ramp" type="MeshInstance3D" parent="Shell" unique_id=1214797035]
-transform = Transform3D(1, 0, 0, 0, 0.9918, -0.1275, 0, 0.1275, 0.9918, 0, 0.35, 4.6)
+transform = Transform3D(1, 0, 0, 0, 0.9687, -0.2484, 0, 0.2484, 0.9687, 0, 0.9031, 4.1752)
 material_override = ExtResource("e8")
 mesh = SubResource("s16")
 
 [node name="RampPost-1_0" type="MeshInstance3D" parent="Shell" unique_id=1723543168]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.407, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 2.2892, 1.2)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost-1_1" type="MeshInstance3D" parent="Shell" unique_id=1170322102]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.189, 2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.8533, 2.9)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost-1_2" type="MeshInstance3D" parent="Shell" unique_id=1574879294]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.97, 4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.4174, 4.6)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost-1_3" type="MeshInstance3D" parent="Shell" unique_id=1494439689]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.7514, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.9815, 6.3)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost-1_4" type="MeshInstance3D" parent="Shell" unique_id=1721151496]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.5329, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.5456, 8)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampRail-1_0.55" type="MeshInstance3D" parent="Shell" unique_id=1453905527]
-transform = Transform3D(1, 0, 0, 0, 0.9918, -0.1275, 0, 0.1275, 0.9918, -2.1, 1, 4.6)
+transform = Transform3D(1, 0, 0, 0, 0.9687, -0.2484, 0, 0.2484, 0.9687, -1.1, 1.4474, 4.6)
 material_override = ExtResource("e9")
 mesh = SubResource("s18")
 
 [node name="RampRail-1_1.05" type="MeshInstance3D" parent="Shell" unique_id=1233780027]
-transform = Transform3D(1, 0, 0, 0, 0.9918, -0.1275, 0, 0.1275, 0.9918, -2.1, 1.5, 4.6)
+transform = Transform3D(1, 0, 0, 0, 0.9687, -0.2484, 0, 0.2484, 0.9687, -1.1, 1.9474, 4.6)
 material_override = ExtResource("e9")
 mesh = SubResource("s18")
 
 [node name="RampPost1_0" type="MeshInstance3D" parent="Shell" unique_id=481937592]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.407, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.2892, 1.2)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost1_1" type="MeshInstance3D" parent="Shell" unique_id=657806396]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.189, 2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.8533, 2.9)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost1_2" type="MeshInstance3D" parent="Shell" unique_id=1733407545]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.97, 4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.4174, 4.6)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost1_3" type="MeshInstance3D" parent="Shell" unique_id=60517300]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.7514, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.9815, 6.3)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampPost1_4" type="MeshInstance3D" parent="Shell" unique_id=1262810536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.5329, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.5456, 8)
 material_override = ExtResource("e9")
 mesh = SubResource("s17")
 
 [node name="RampRail1_0.55" type="MeshInstance3D" parent="Shell" unique_id=811952315]
-transform = Transform3D(1, 0, 0, 0, 0.9918, -0.1275, 0, 0.1275, 0.9918, 2.1, 1, 4.6)
+transform = Transform3D(1, 0, 0, 0, 0.9687, -0.2484, 0, 0.2484, 0.9687, 1.1, 1.4474, 4.6)
 material_override = ExtResource("e9")
 mesh = SubResource("s18")
 
 [node name="RampRail1_1.05" type="MeshInstance3D" parent="Shell" unique_id=1529225741]
-transform = Transform3D(1, 0, 0, 0, 0.9918, -0.1275, 0, 0.1275, 0.9918, 2.1, 1.5, 4.6)
+transform = Transform3D(1, 0, 0, 0, 0.9687, -0.2484, 0, 0.2484, 0.9687, 1.1, 1.9474, 4.6)
 material_override = ExtResource("e9")
 mesh = SubResource("s18")
 
@@ -1300,28 +1300,28 @@ omni_attenuation = 0.9
 [node name="Markers" type="Node3D" parent="." unique_id=1947833164]
 
 [node name="clamp_0" type="Marker3D" parent="Markers" unique_id=443568792]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2629, 7.9488, 0.1)
 
 [node name="clamp_1" type="Marker3D" parent="Markers" unique_id=1489221655]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.333, 7.233, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0488, 6.1629, 0.1)
 
 [node name="clamp_2" type="Marker3D" parent="Markers" unique_id=21645882]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 4.9, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0488, 3.6371, 0.1)
 
 [node name="clamp_3" type="Marker3D" parent="Markers" unique_id=1077145957]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.333, 2.567, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2629, 1.8512, 0.1)
 
 [node name="clamp_4" type="Marker3D" parent="Markers" unique_id=316147856]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.041e-16, 1.6, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2629, 1.8512, 0.1)
 
 [node name="clamp_5" type="Marker3D" parent="Markers" unique_id=2112267712]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.333, 2.567, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0488, 3.6371, 0.1)
 
 [node name="clamp_6" type="Marker3D" parent="Markers" unique_id=102137691]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 4.9, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0488, 6.1629, 0.1)
 
 [node name="clamp_7" type="Marker3D" parent="Markers" unique_id=1855894372]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.333, 7.233, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2629, 7.9488, 0.1)
 
 [node name="ring_inner" type="Marker3D" parent="Markers" unique_id=899466180]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -0.2)
@@ -1350,16 +1350,16 @@ curve = SubResource("s45")
 curve = SubResource("s46")
 
 [node name="ramp_slot_0" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.707, 2.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.4103, 2.6)
 
 [node name="ramp_slot_1" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.553, 3.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1026, 3.8)
 
 [node name="ramp_slot_2" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.399, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.7949, 5)
 
 [node name="ramp_slot_3" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.244, 6.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.4872, 6.2)
 
 [node name="post_console_left" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0, 2.7)

@@ -1,7 +1,10 @@
 class_name Ring3D
 extends Node3D
-## The Ring in 3D (M5-03): the band with the game's 36 glyphs, eight clamps whose lamps light
-## with the seals (a failed dial flashes them and goes dark), the event horizon with its
+## The Ring in 3D (M5-03; the Blender model since 2026-12-16): the band with the game's 36 glyphs
+## on a track that turns while the Ring dials and stops as each seal locks, eight clamps whose
+## lamps light with the seals while their bolts slide in and their jaws close on the lamp (a
+## failed dial flashes them and lets go; an incoming wormhole holds them all shut), the event
+## horizon with its
 ## opening surge, a Ring-blue light that spills on the hall while open and flickers with the
 ## surface, and the Shutter as an iris of eight blades closing over the hole. Follows the
 ## [RingLayer]'s animation (open amount, shimmer, look, failure flash) so 2D and 3D agree.
@@ -13,12 +16,24 @@ const LIGHT_ENERGY: float = 10.0
 const LIGHT_RANGE: float = 22.0
 ## Iris blades.
 const BLADES: int = 8
+## Clamps: how fast one locks or lets go (share per second).
+const LOCK_SPEED: float = 3.0
+## Glyph track: top speed while dialing (radians a second, clockwise), how fast it speeds up or
+## slows down, and how long it stops as a seal locks (seconds).
+const TRACK_SPEED: float = 0.7
+const TRACK_ACCEL: float = 2.5
+const TRACK_HOLD: float = 0.7
 
 var _ring: RingLayer = null
 var _horizon: MeshInstance3D = MeshInstance3D.new()
 var _horizon_material: ShaderMaterial = ShaderMaterial.new()
 var _light: OmniLight3D = OmniLight3D.new()
 var _lamps: Array[MeshInstance3D] = []
+var _locks: Array[Node3D] = []
+var _track: Node3D = null
+var _track_speed: float = 0.0
+var _track_hold: float = 0.0
+var _seals_seen: int = 0
 var _blades: Array[Node3D] = []
 var _burst_age: float = -1.0
 var _was_open: float = 0.0
@@ -27,7 +42,10 @@ var _was_open: float = 0.0
 func _init() -> void:
 	name = &"Ring3D"
 	Ring3DBuild.body(self)
-	_lamps = Ring3DBuild.lamps(self)
+	_track = get_node("Track") as Node3D
+	_locks = Ring3DBuild.locks(self)
+	for lock: Node3D in _locks:
+		_lamps.append(Ring3DBuild.lens_of(lock))
 	_blades = Ring3DBuild.iris(self, BLADES)
 	_horizon_material.shader = preload("res://src/scenes/stations/ring/horizon_3d.gdshader")
 	_horizon.mesh = Ring3DBuild.disc()
@@ -46,6 +64,9 @@ func _init() -> void:
 func bind(ring: RingLayer) -> void:
 	_ring = ring
 	advance(0.0)
+	_seals_seen = _ring.look.seals
+	for i: int in _locks.size():
+		Ring3DBuild.set_lock(_locks[i], 1.0 if _clamped(i) else 0.0, false)
 
 
 ## The horizon's material (for tests).
@@ -65,6 +86,16 @@ func lit_lamps() -> int:
 		if lamp.material_override == Ring3DBuild.lamp_on:
 			count += 1
 	return count
+
+
+## How far clamp [param i] is locked, 0 (open) to 1.
+func lock_amount(i: int) -> float:
+	return _locks[i].get_meta(&"amount", 0.0)
+
+
+## How fast the glyph track turns now (radians a second).
+func track_speed() -> float:
+	return _track_speed
 
 
 ## How far the iris is closed, 0 to 1.
@@ -94,6 +125,8 @@ func advance(delta: float) -> void:
 	_light.visible = open > 0.0
 	_light.light_color = Color(0.95, 0.4, 0.3) if _ring.look.hostile else Color(0.36, 0.66, 1.0)
 	_show_lamps()
+	_step_locks(delta)
+	_step_track(delta)
 	Ring3DBuild.set_iris(_blades, _ring.shutter_amount)
 
 
@@ -105,6 +138,43 @@ func _show_lamps() -> void:
 		if _ring.is_flashing_failure():
 			lit = Ring3DBuild.flash_on(_ring)
 		_lamps[i].material_override = Ring3DBuild.lamp_on if lit else Ring3DBuild.lamp_off
+
+
+## Whether clamp [param i] should be locked: its seal has locked, or a wormhole is coming in.
+func _clamped(i: int) -> bool:
+	if _ring.look.phase == RingLook.Phase.INCOMING:
+		return true
+	return i < _ring.look.seals and _ring.look.phase != RingLook.Phase.IDLE
+
+
+## Moves each clamp toward its state (at once with reduced motion).
+func _step_locks(delta: float) -> void:
+	var still: bool = not Settings.get_bool(&"display", &"ambient_movement")
+	for i: int in _locks.size():
+		var target: float = 1.0 if _clamped(i) else 0.0
+		var now: float = lock_amount(i)
+		if is_equal_approx(now, target):
+			continue
+		var step: float = 1.0 if still else delta * LOCK_SPEED
+		Ring3DBuild.set_lock(_locks[i], move_toward(now, target, step), target > now)
+
+
+## Turns the glyph track while the Ring dials, stopping briefly as each seal locks (never with
+## reduced motion).
+func _step_track(delta: float) -> void:
+	var seals: int = _ring.look.seals
+	var dialing: bool = _ring.look.phase == RingLook.Phase.DIALING
+	if dialing and seals > _seals_seen:
+		_track_hold = TRACK_HOLD
+	_seals_seen = seals
+	_track_hold = maxf(0.0, _track_hold - delta)
+	var want: float = TRACK_SPEED if dialing and _track_hold <= 0.0 else 0.0
+	if not Settings.get_bool(&"display", &"ambient_movement"):
+		want = 0.0
+		_track_speed = 0.0
+	var rate: float = TRACK_ACCEL * (3.0 if want < _track_speed else 1.0)
+	_track_speed = move_toward(_track_speed, want, rate * delta)
+	_track.rotation.z -= _track_speed * delta
 
 
 ## Starts the surge as the horizon begins to open (not with reduced motion) and ages it.
