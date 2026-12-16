@@ -49,6 +49,7 @@ static func spread(healths: Array[int], amount: int) -> Array[int]:
 	return out
 
 
-## A soldier's attack per tick: 1 + skill ÷ 2.
+## A soldier's attack per tick: 1 + skill ÷ 2, a Base lean counting one more skill (defending
+## the base is their room's work, LeanRules.room_skill()).
 static func soldier_attack(person: PersonState) -> float:
-	return 1.0 + float(person.skill) / 2.0
+	return 1.0 + float(LeanRules.room_skill(person)) / 2.0

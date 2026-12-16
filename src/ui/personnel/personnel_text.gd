@@ -89,10 +89,33 @@ static func room_name(state: GameState, room: RoomState) -> String:
 	return _tr(&"STAFF_ROOM").format({"room": name, "level": room.level})
 
 
-## "Leaves in 5 d · Academia · Fee: 30 days' pay ($30k)" for
-## [param candidate] in [param state] (docs/content/m27-daily-rhythm.md section 3).
+## "Base: +1 skill in their room · Leaves in 5 d · Academia · Fee: 30 days' pay ($30k)" for
+## [param candidate] in [param state] (docs/content/m27-daily-rhythm.md section 3); no lean
+## part for a candidate without one.
 static func candidate_line(state: GameState, candidate: CandidateState) -> String:
-	return "%s · %s" % [leaves(state, candidate), offer(candidate)]
+	var line: String = "%s · %s" % [leaves(state, candidate), offer(candidate)]
+	var hint: String = lean_hint(candidate.lean)
+	return line if hint.is_empty() else "%s · %s" % [hint, line]
+
+
+## "Base" or "Field" for [param lean] (LeanRules), or "" for none.
+static func lean_name(lean: StringName) -> String:
+	match lean:
+		LeanRules.BASE:
+			return _tr(&"STAFF_LEAN_BASE")
+		LeanRules.FIELD:
+			return _tr(&"STAFF_LEAN_FIELD")
+	return ""
+
+
+## "Base: +1 skill in their room" or "Field: +1 skill on expeditions" for [param lean], or "".
+static func lean_hint(lean: StringName) -> String:
+	match lean:
+		LeanRules.BASE:
+			return _tr(&"STAFF_LEAN_BASE_HINT")
+		LeanRules.FIELD:
+			return _tr(&"STAFF_LEAN_FIELD_HINT")
+	return ""
 
 
 ## "Leaves in 5 d": whole days from today to [param candidate]'s leave day in [param state].

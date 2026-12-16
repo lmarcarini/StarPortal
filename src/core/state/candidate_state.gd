@@ -4,7 +4,7 @@ extends RefCounted
 ## section 3): who they are, what they would cost, how long they take to arrive and the day
 ## they leave the list. Hiring turns a candidate into a PersonState; the fee is 30 days' salary.
 ## Saved shape: {"id", "name", "role", "skill", "salary_k", "arrival_ticks", "leaves_day",
-## "appearance"}
+## "appearance"}, plus the optional "lean" (written only when set)
 ## ("leaves_day" may be missing from an older v14 save; it then reads as day 0).
 ## Bible: docs/content/m27-daily-rhythm.md section 3, technical-architecture.md#data-model
 
@@ -31,6 +31,9 @@ var leaves_day: int = 0
 ## The appearance record (AppearanceRules), rolled when the candidate was drawn; hiring
 ## copies it to the person.
 var appearance: Dictionary = {}
+## LeanRules.BASE or FIELD (owner decision 2026-12-16); empty in older saves. Saved as the
+## optional key "lean", written only when set.
+var lean: StringName = &""
 
 
 ## Returns a candidate with the given values and an empty id (RecruitmentState.add_candidate()
@@ -48,7 +51,7 @@ static func create(
 
 ## Returns JSON-safe data for saving.
 func to_dict() -> Dictionary:
-	return {
+	var data: Dictionary = {
 		"id": String(id),
 		"name": name,
 		"role": String(role),
@@ -58,6 +61,9 @@ func to_dict() -> Dictionary:
 		"leaves_day": leaves_day,
 		"appearance": appearance.duplicate(),
 	}
+	if not lean.is_empty():
+		data["lean"] = String(lean)
+	return data
 
 
 ## Builds a CandidateState from saved [param data] (whole floats become ints). Call
@@ -76,6 +82,7 @@ static func from_dict(data: Dictionary) -> CandidateState:
 	var record: Variant = data.get("appearance", {})
 	var saved: Dictionary = record if record is Dictionary else {}
 	candidate.appearance = AppearanceRules.from_saved(saved)
+	candidate.lean = StringName(str(data.get("lean", "")))
 	return candidate
 
 
@@ -111,4 +118,6 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	else:
 		var record: Dictionary = data["appearance"]
 		errors.append_array(AppearanceRules.validate(record))
+	if data.has("lean") and not LeanRules.is_saved(data["lean"]):
+		errors.append("'lean' is not one of %s" % ", ".join(LeanRules.ALL))
 	return errors

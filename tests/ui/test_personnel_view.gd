@@ -50,13 +50,13 @@ func _rows() -> Array[PersonnelRow]:
 
 func test_roster_and_header_from_the_start() -> void:
 	var board: PersonnelBoard = _view.get_board()
-	assert_array(board.header()).is_equal(["PERSONNEL", "Staff 5 · Beds 5/6 · Salaries $5k a day"])
+	assert_array(board.header()).is_equal(["PERSONNEL", "Staff 5 · Beds 5/6 · Salaries $7k a day"])
 	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8)"])
 	assert_int(_rows().size()).is_equal(5)
 	var first: Array[String] = _rows()[0].texts()
 	assert_str(first[1]).is_equal("Scientist")
 	assert_str(first[2]).is_equal("***")
-	assert_str(first[3]).is_equal("$30k / 30 d")
+	assert_str(first[3]).is_equal("$45k / 30 d")
 	assert_str(first[4]).is_equal("Research Lab (Level 1)")
 	assert_str(_rows()[0].labels()[2].tooltip_text).is_equal("Skill 3")
 	var where: Array[String] = []
@@ -70,7 +70,7 @@ func test_candidates_show_fee_and_arrival() -> void:
 	assert_int(_rows().size()).is_equal(8)
 	assert_str(_rows()[0].texts()[0]).is_equal("Dr Ines Moreau")
 	assert_str(_rows()[0].texts()[4]).is_equal(
-		"Leaves in 5 d · Academia · Fee: 30 days' pay ($30k)"
+		"Base: +1 skill in their room · Leaves in 5 d · Academia · Fee: 30 days' pay ($72k)"
 	)
 
 
@@ -91,8 +91,8 @@ func test_new_candidate_dot_and_countdown() -> void:
 	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8)"])
 	assert_bool(_view.needs_attention()).is_false()
 	assert_int(titles[0]).is_equal(1)
-	assert_str(_rows()[0].texts()[4]).starts_with("Leaves in 4 d · ")
-	assert_str(_rows()[7].texts()[4]).starts_with("Leaves in 12 d · ")
+	assert_str(_rows()[0].texts()[4]).contains("Leaves in 4 d · ")
+	assert_str(_rows()[7].texts()[4]).contains("Leaves in 12 d · ")
 
 
 func test_hire_then_no_free_bed_is_shown_plainly() -> void:
@@ -100,7 +100,7 @@ func test_hire_then_no_free_bed_is_shown_plainly() -> void:
 	_rows()[0].grab_focus()
 	var hire: Button = _view.get_panel().get_hire_button()
 	assert_bool(hire.visible and not hire.disabled).is_true()
-	assert_str(hire.text).is_equal("Hire (fee $30k)")
+	assert_str(hire.text).is_equal("Hire (fee $72k)")
 	hire.pressed.emit()
 	assert_int(_state().staff.people.size()).is_equal(6)
 	assert_int(_rows().size()).is_equal(7)

@@ -121,9 +121,13 @@ static func salary_k(person: PersonState) -> int:
 	return person.salary_k
 
 
-## The salary for [param skill] under [param balance]: base + per skill × skill, in $k.
+## The salary for [param skill] under [param balance], in $k per 30 days: its entry in
+## salary_by_skill_k (skill clamped to the table); 0 with an empty table.
 static func salary_for_skill(balance: BalanceConfig, skill: int) -> int:
-	return balance.salary_base_k + balance.salary_per_skill_k * skill
+	var table: Array[int] = balance.salary_by_skill_k
+	if table.is_empty():
+		return 0
+	return table[clampi(skill, PersonState.MIN_SKILL, table.size()) - 1]
 
 
 ## Salaries per 30 days, in $k, charged daily: everyone on the roster, arriving people

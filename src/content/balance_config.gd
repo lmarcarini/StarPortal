@@ -112,11 +112,11 @@ const BALANCE_ID: StringName = &"balance"
 ## 2026-12-09, location-record.md section 6): a minimal portal costs about $12.3k a day, so it
 ## leaves a small margin and growth is paid by reports.
 @export var daily_stipend_k: int = 15
-## Salary of a skill-0 person, in $k per 30 days: salary = base + per skill × skill
-## (m26-staff-and-money.md section 1: skill 1 = $20k, skill 3 = $30k, skill 5 = $40k).
-@export var salary_base_k: int = 15
-## Salary added per skill point, in $k per 30 days.
-@export var salary_per_skill_k: int = 5
+## Salary per 30 days in $k for skill 1 to 5 (index 0 is skill 1). Steeper than skill
+## (owner decision 2026-12-16, docs/content/m26-staff-and-money.md section 1): about $0.4k,
+## $0.9k, $1.5k, $2.4k and $3.5k a day, so a cheap hire is better value per dollar and a strong
+## one better value per bed. The hiring fee is 30 days of it.
+@export var salary_by_skill_k: Array[int] = [12, 27, 45, 72, 105]
 
 @export_group("Recruitment")
 ## Candidates the rolling list holds (m27-daily-rhythm.md section 3).

@@ -187,7 +187,7 @@ func _dig_level_2(player: M15Player) -> void:
 
 ## At the next daily settlement the budget gains the stipend less a 30th of the costs
 ## per 30 days, with the carry: the starting $190k, the bank's $10k and the lab's $60k (it is
-## on); corridors pay nothing. The five starting staff are paid $145k (m27-daily-rhythm.md
+## on); corridors pay nothing. The five starting staff are paid $207k (m27-daily-rhythm.md
 ## section 1).
 func _assert_daily_settlement(player: M15Player) -> void:
 	var state: GameState = player.state()
