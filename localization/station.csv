@@ -312,3 +312,9 @@ PORTAL_STATUS_READY,READY,PRONTA
 PORTAL_STATUS_NOT_READY,NOT READY,NÃO PRONTA
 PORTAL_STATUS_THROUGH,TEAM THROUGH,EQUIPE DO OUTRO LADO
 PORTAL_STATUS_DESTINATION,DESTINATION: {world},DESTINO: {world}
+FRAME_NO_POWER,NO POWER,SEM ENERGIA
+FRAME_OVERLOAD,OVERLOAD,SOBRECARGA
+FRAME_POWER_ALARM_HINT,"No plant is running, or more is switched on than the plants supply. Opens Base › Energy.","Nenhuma usina em operação, ou há mais ligado do que as usinas fornecem. Abre Base › Energia."
+WIRE_BLACKOUT,BLACKOUT,APAGÃO
+WIRE_LINE_BLACKOUT,Power Plant off,Usina desligada
+WIRE_BLACKOUT_DETAIL,"Nothing on mains works until a Power Plant runs. Start it on the Base.","Nada na rede funciona até uma usina operar. Ligue-a na Base."

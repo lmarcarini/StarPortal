@@ -3,8 +3,8 @@ extends Button
 ## The gate monitor, bottom right on every station but the Gate (interface-reference.md
 ## section 4, gate_monitor): a steel plate with a CRT showing GATE, the gate's state (OPEN ·
 ## the world, in Ring blue, while a wormhole is open), the time left, and the Ring drawn at
-## the right, its horizon lit blue while open. Redraws only while shown. A click goes to the
-## Gate.
+## the right, its horizon lit blue while open. In a blackout the glass is dead: dark, no
+## text, a faint reflection. Redraws only while shown. A click goes to the Gate.
 ## Bible: docs/content/interface-reference.md section 4
 
 ## True on every station but the Gate (the shell sets it).
@@ -12,6 +12,13 @@ var wanted: bool = true:
 	set(value):
 		wanted = value
 		_update()
+
+## True in a blackout: the screen is dead glass (the frame sets it).
+var dead: bool = false:
+	set(value):
+		if value != dead:
+			dead = value
+			queue_redraw()
 
 var _simulation: Simulation = null
 var _active: bool = false
@@ -73,8 +80,10 @@ static func is_active(state: GameState) -> bool:
 func _draw() -> void:
 	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
 	var screen: Rect2 = Rect2(Vector2(12, 12), size - Vector2(24, 24))
-	draw_rect(screen, Color8(6, 10, 14))
-	if _simulation != null:
+	draw_rect(screen, Color8(6, 10, 14) if not dead else Color8(12, 13, 13))
+	if dead:
+		_draw_glare(screen)
+	elif _simulation != null:
 		GateMonitorText.draw_screen(self, screen, _simulation.state)
 	for y: int in range(int(screen.position.y), int(screen.end.y), 3):
 		draw_line(
@@ -88,3 +97,15 @@ func _draw() -> void:
 	draw_style_box(bezel, screen)
 	if has_focus():
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(2.0), RefPaint.AMBER_HI, 2.0)
+
+
+## A dead screen's reflection: a pale band across the top left corner.
+func _draw_glare(screen: Rect2) -> void:
+	var a: Vector2 = screen.position
+	var glare: PackedVector2Array = [
+		a + Vector2(screen.size.x * 0.10, 0),
+		a + Vector2(screen.size.x * 0.32, 0),
+		a + Vector2(0, screen.size.y * 0.75),
+		a + Vector2(0, screen.size.y * 0.30),
+	]
+	draw_colored_polygon(glare, Color(1, 1, 1, 0.04))

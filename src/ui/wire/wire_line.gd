@@ -23,6 +23,8 @@ static func of(card: WireCardData, state: GameState) -> String:
 			)
 		&"incoming_call":
 			return _tr(&"WIRE_LINE_INCOMING")
+		&"blackout":
+			return _tr(&"WIRE_LINE_BLACKOUT")
 	return ""
 
 

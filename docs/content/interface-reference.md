@@ -39,6 +39,7 @@ The images use the Gate hall plate as a stand-in for the 3D scene that will repl
 | `top_bar` | 0 | 0 | 1920 | 76 |
 | `top_clock` | 8 | 8 | 304 | 60 |
 | `top_resources` | 320 | 8 | 400 | 60 |
+| `top_power` | 728 | 8 | 196 | 60 |
 | `top_call` | 1580 | 8 | 92 | 60 |
 | `top_speed` | 1680 | 8 | 232 | 60 |
 | `wire` | 16 | 92 | 368 | 600 |
@@ -120,6 +121,8 @@ and the programme line, went on 2026-12-16: it told the player nothing.)
   Power and charge left the top bar on 2026-12-16: the player reads them on the Base's
   Energy tab and the Gate's charge gauge. Hover gives the breakdown; click goes to the
   owning station.
+- `top_power`: only while the power is wrong: a red lamp and NO POWER (no plant running)
+  or OVERLOAD (more switched on than supplied), in red. Click opens Base › Energy.
 - `top_call`: one square key, the handset centred and a small lamp in its corner, both
   amber while a call waits and dark otherwise. The caller is the hover text; no name or
   portrait on the key. Click answers.
@@ -137,7 +140,13 @@ nothing to pick): its strip drains over 6 seconds of running time and the card t
 by itself. The timer stops while the game is paused or the mouse is on the card, and the
 corner close key still clears it at once. **Optional action** (a candidate, an offered
 request, anything with a command key): stays until acted on or until its cause is gone.
-**Pinned** (blackout): stays until resolved, with no close key.
+**Pinned** (blackout): stays until resolved, with no close key and a hazard-striped edge.
+
+**Blackout** (no plant running, as at the start of a new game): NO POWER on the top bar;
+a pinned BLACKOUT card on the wire whose key opens Base › Energy; the station keys lose
+their backlight and the Base key gets a red lamp and outline; the gate monitor is dead
+glass; the Gate hall's dark wash gains a slow red emergency pulse. All of it goes when a
+plant runs.
 
 **Bottom bar** (`bottom_bar`): full width, 200 px, steel with a hazard-patterned lip on top.
 - `station_keys`: four keys 148 × 168, 10 px apart: a 56 px icon over a 26 px label. The

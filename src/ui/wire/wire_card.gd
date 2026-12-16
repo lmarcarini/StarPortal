@@ -7,7 +7,8 @@ extends Control
 ## card may be dismissed). The full sentence is on the hover card. A key whose
 ## command would be refused is off with the refusal as its hover reason. A new card slides in
 ## from the left. Presses go out as [signal action_pressed]; the wire acts on them. An
-## info-only card's strip drains from the top as its time runs out ([method set_drain]).
+## info-only card's strip drains from the top as its time runs out ([method set_drain]). A
+## pinned card (not dismissible) has no close key and a hazard-striped edge.
 ## Bible: docs/content/interface-reference.md section 4
 
 ## The player pressed [param action] on this card.
@@ -142,7 +143,9 @@ func _draw() -> void:
 		return
 	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, SIZE), true, false)
 	var strip: Color = strip_of(_data)
-	if _drain < 0.0:
+	if not _data.dismissible:
+		_draw_hazard_edge()
+	elif _drain < 0.0:
 		draw_rect(Rect2(2, 2, 6, SIZE.y - 4), strip)
 	else:
 		var full: float = SIZE.y - 4.0
@@ -153,3 +156,23 @@ func _draw() -> void:
 		self, Vector2(70, 22), tr(_data.title_key)
 	)
 	RefText.make(RefText.LABEL_MEDIUM, 17, RefPaint.DIM, 1.0).draw(self, Vector2(70, 52), _line)
+
+
+## Yellow and black stripes down the left edge of a pinned card.
+func _draw_hazard_edge() -> void:
+	var edge: Rect2 = Rect2(2, 2, 10, SIZE.y - 4)
+	draw_rect(edge, Color8(20, 19, 15))
+	var box: PackedVector2Array = [
+		edge.position, Vector2(edge.end.x, edge.position.y), edge.end, Vector2(2, edge.end.y)
+	]
+	var y: float = edge.position.y - edge.size.x
+	while y < edge.end.y:
+		var stripe: PackedVector2Array = [
+			Vector2(edge.position.x, y + edge.size.x),
+			Vector2(edge.end.x, y),
+			Vector2(edge.end.x, y + 6.0),
+			Vector2(edge.position.x, y + edge.size.x + 6.0),
+		]
+		for piece: PackedVector2Array in Geometry2D.intersect_polygons(stripe, box):
+			draw_colored_polygon(piece, RefPaint.HAZARD_YELLOW)
+		y += 12.0

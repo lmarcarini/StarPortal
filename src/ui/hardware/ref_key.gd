@@ -2,7 +2,8 @@ class_name RefKey
 extends Button
 ## A key of the interface reference: a raised plate on a 4 px dark base, in one of five
 ## styles (steel, amber, lit, off, hazard), with an icon over a label, a label alone or an
-## icon alone, and an optional red lamp in its top right corner. Disabled keys draw off.
+## icon alone, an optional red lamp in its top right corner and an optional red
+## outline. Disabled keys draw off.
 ## Hover lightens it, focus rings it in amber. Draws itself: the theme's boxes are cleared.
 ## Bible: docs/content/interface-reference.md sections 3 and 4
 
@@ -20,6 +21,11 @@ var icon_id: StringName = &"":
 var label: String = "":
 	set(value):
 		label = value
+		queue_redraw()
+## Red outline round the key (where the fix for an alarm is: the Base key in a blackout).
+var alarm: bool = false:
+	set(value):
+		alarm = value
 		queue_redraw()
 ## Label size, in pixels.
 var label_size: int = 22
@@ -88,6 +94,8 @@ func _draw() -> void:
 		)
 	if lamp:
 		RefPaint.lamp_on(self, Vector2(size.x - 20, 18), 6.0, RefPaint.RED)
+	if alarm:
+		RefPaint.outline(self, rect.grow(1.0), RefPaint.RED, 3.0)
 	if has_focus():
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 

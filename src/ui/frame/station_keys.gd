@@ -4,8 +4,9 @@ extends Control
 ## station_keys): Gate, Base, Lab and Office, 148 x 168 and 10 px apart, each a 56 px icon
 ## over a 26 px label. The current station's key is amber; a red lamp in its top right corner
 ## when something there needs the player (the hosted views' needs_attention()). The Lab key is
-## off (dim, unavailable) until a Research Lab exists. Keyboard (F1-F4, Q/E), mouse and
-## gamepad.
+## off (dim, unavailable) until a Research Lab exists. In a blackout the keys lose their
+## backlight and the Base key, where the fix is, gets a red lamp and outline. Keyboard
+## (F1-F4, Q/E), mouse and gamepad.
 ## Bible: docs/content/interface-reference.md section 4
 
 ## The player pressed the key of [param station].
@@ -16,10 +17,13 @@ const KEY: Vector2 = Vector2(148, 168)
 const GAP: float = 10.0
 ## Seconds between two reads of the attention lamps.
 const POLL_SECONDS: float = 0.5
+## How the keys look with no backlight.
+const UNLIT: Color = Color(0.62, 0.62, 0.6)
 
 var _switcher: ViewSwitcher = null
 var _keys: Dictionary[StringName, RefKey] = {}
 var _poll: float = 0.0
+var _blackout: bool = false
 
 
 func _init() -> void:
@@ -64,7 +68,23 @@ func refresh() -> void:
 		key.disabled = not _switcher.is_station_available(station)
 		var current: bool = station == _switcher.current_station()
 		key.style = RefPaint.KeyStyle.AMBER if current else RefPaint.KeyStyle.STEEL
-		key.lamp = _switcher.station_needs_attention(station)
+		var flagged: bool = _blackout and station == &"base"
+		key.lamp = _switcher.station_needs_attention(station) or flagged
+		key.alarm = flagged
+		key.modulate = UNLIT if _blackout and not flagged else Color.WHITE
+
+
+## Shows the blackout look while [param on].
+func set_blackout(on: bool) -> void:
+	if on == _blackout:
+		return
+	_blackout = on
+	refresh()
+
+
+## Whether the keys show the blackout look.
+func is_blackout() -> bool:
+	return _blackout
 
 
 ## The key of [param station].

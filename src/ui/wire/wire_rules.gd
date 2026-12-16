@@ -35,6 +35,7 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"alignment_changed": &"hail",
 	&"world_reported": &"funds",
 	&"opening_checklist": &"base",
+	&"blackout": &"power",
 }
 ## Kinds that wait for the player even with only navigation keys (optional action cards:
 ## interface-rethink.md section 6, owner 2026-12-16).
@@ -102,6 +103,8 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 		var low: WireCardData = _condition(&"charge_low", state, AlertEntry.WARN)
 		low.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
 		found.append(low)
+	if PowerAlarm.is_blackout(state):
+		found.append(blackout(state))
 	if OpeningChecklist.is_open(state):
 		found.append(checklist(state))
 	found.append_array(_returns(state))
@@ -111,6 +114,17 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 	if fresh != null:
 		found.append(fresh)
 	return found
+
+
+## The pinned BLACKOUT card while no plant runs (owner, 2026-12-16): an alarm with a hazard
+## edge and no close key; its key opens the Base on Energy, where the plant is started. A
+## condition card: it goes when a plant runs.
+static func blackout(state: GameState) -> WireCardData:
+	var card: WireCardData = _condition(&"blackout", state, AlertEntry.ALARM)
+	card.dismissible = false
+	card.detail = TranslationServer.translate(&"WIRE_BLACKOUT_DETAIL")
+	card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
+	return card
 
 
 ## The opening checklist card (M14-02): "Ring running · 1 of 3", its hover text the three
