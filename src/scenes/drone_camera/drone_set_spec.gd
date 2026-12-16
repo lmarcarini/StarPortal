@@ -51,6 +51,9 @@ var shimmer: float = 0.0
 var ground_color: Color = Color.GRAY
 ## The colour of peaks, dune crests, marsh pools and ice cracks (see DroneTerrainRules).
 var ground_accent: Color = Color.GRAY
+## The ground's texture, and that of its peaks and steep slopes (DroneGroundSurfaces).
+var ground_surface: StringName = DroneGroundSurfaces.GRAVEL
+var top_surface: StringName = DroneGroundSurfaces.ROCK
 ## The ground's shape (WorldDef.Terrain).
 var terrain: int = WorldDef.Terrain.FLAT
 var ground_size: float = 120.0
@@ -114,6 +117,8 @@ func to_array() -> Array:
 		[
 			ground_color.to_html(),
 			ground_accent.to_html(),
+			ground_surface,
+			top_surface,
 			terrain,
 			ground_size,
 			relief_height,

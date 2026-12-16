@@ -2,8 +2,8 @@ class_name DroneSetRenderer
 extends RefCounted
 ## Turns a DroneSetSpec into nodes: the ground mesh, the Ring, the props, the sun, the sky and
 ## fog, the weather (DroneWeatherRenderer) and the Drone's
-## camera. Flat-coloured primitives (SetKit) keep import time and memory small; the CC0 kits in
-## art/3d/ stay unused here. Props are built by kind in
+## camera. Flat-coloured primitives (SetKit) keep import time and memory small; the ground,
+## rocks and the Ring wear CC0 textures (DroneGroundSurfaces). Props are built by kind in
 ## [method _prop_mesh]; a kind it does not know shows as a box.
 ## Bible: docs/content/act1-locations.md section 6 (way 1)
 
@@ -11,6 +11,8 @@ extends RefCounted
 const RING_COLOUR: Color = Color("#6d747a")
 ## The Ring's glow (the event-horizon blue is kept for the open Gate, so this is dull).
 const RING_GLYPH: Color = Color("#9a5b2f")
+## The texture the Ring's metal wears (CC0, art/3d/textures/).
+const RING_SURFACE: StringName = &"MetalPlates006"
 
 
 ## Returns the root node of the set of [param spec]: ground, Ring, props, light and camera
@@ -66,7 +68,7 @@ static func _ring(spec: DroneSetSpec) -> Node3D:
 	torus.inner_radius = spec.ring_radius * 0.82
 	torus.rings = 32
 	torus.ring_segments = 8
-	torus.material = SetKit.material(RING_COLOUR)
+	torus.material = DroneGroundSurfaces.textured(RING_COLOUR, RING_SURFACE)
 	var band := MeshInstance3D.new()
 	band.mesh = torus
 	band.position = Vector3(0, spec.ring_radius * 0.95, 0)
