@@ -11,3 +11,12 @@ All CC0 (public domain), by Quaternius (https://quaternius.com), supplied by the
 No characters are included in these packs.
 
 `textures/`: CC0 PBR sets from ambientCG for the Gate hall (see its README.txt).
+
+Drone sets (supplied by the owner on 2026-12-16), CC0 by Quaternius; only the pieces the sets
+use, textures downscaled to 1024 px:
+
+- `nature/`: a subset of the Stylized Nature MegaKit (Standard): common, pine, twisted and dead
+  trees, a bush, grass, a fern, plants, rocks and two mushrooms. The animal kit was left out on
+  purpose, so the worlds do not look too much like Earth.
+- `village/`: a subset of the Medieval Village MegaKit (Standard): brick and plaster wall panels,
+  an arch, a corner, loose bricks, a chimney and a tiled roof, with the kit's Godot normal maps.

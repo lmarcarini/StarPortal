@@ -63,7 +63,7 @@ static func build_hidden(prop: DronePropSpec) -> Node3D:
 			node = SetKit.figure(&"scientist")
 			node.scale = Vector3.ONE * (prop.size.y / 1.41)
 		DroneHeatLayer.HOUSE:
-			node = DroneShapes.box(prop.size, Vector3(0, prop.size.y / 2.0, 0), prop.color)
+			node = DroneModels.house(prop.size)
 	if node != null:
 		node.set_meta(HIDDEN, true)
 		node.visible = false

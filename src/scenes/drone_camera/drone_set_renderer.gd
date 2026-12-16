@@ -117,10 +117,12 @@ static func _prop(prop: DronePropSpec) -> Node3D:
 	return node
 
 
-## One node for [param prop], from the nature meshes, then the site meshes, then the set
-## pieces' (DroneSetPieceMeshes); a kind none knows shows as a box.
+## One node for [param prop], from its kit model (DroneModels), the nature meshes, then the site
+## meshes, then the set pieces' (DroneSetPieceMeshes); a kind none knows shows as a box.
 static func _prop_mesh(prop: DronePropSpec) -> Node3D:
-	var built: Node3D = DroneNatureMeshes.build(prop)
+	var built: Node3D = DroneModels.build(prop)
+	if built == null:
+		built = DroneNatureMeshes.build(prop)
 	if built == null:
 		built = DroneSiteMeshes.build(prop)
 	if built == null:

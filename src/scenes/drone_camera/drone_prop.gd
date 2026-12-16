@@ -15,6 +15,8 @@ var yaw: float = 0.0
 var size: Vector3 = Vector3.ONE
 ## Flat colour.
 var color: Color = Color.WHITE
+## The kit model it wears (DroneModels); empty for its kind's default.
+var model: StringName = &""
 
 
 ## Returns a prop of [param prop_kind] at [param at] with [param prop_size] and [param prop_color].
@@ -35,6 +37,12 @@ func with_yaw(angle: float) -> DronePropSpec:
 	return self
 
 
+## Sets the kit model and returns the prop (for chaining).
+func with_model(name: StringName) -> DronePropSpec:
+	model = name
+	return self
+
+
 ## The prop as plain values, for comparing two sets.
 func to_array() -> Array:
-	return [kind, position, snappedf(yaw, 0.0001), size, color.to_html()]
+	return [kind, position, snappedf(yaw, 0.0001), size, color.to_html(), model]

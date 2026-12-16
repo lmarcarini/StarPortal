@@ -51,14 +51,34 @@ func _leaf(facts: WorldFacts, rng: RandomNumberGenerator) -> Color:
 func _stand(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
 	var is_fungus: bool = facts.climate == WorldDef.Climate.TOXIC
 	var is_jungle: bool = facts.climate == WorldDef.Climate.TROPICAL
-	for _index: int in DENSE_COUNT:
+	var family: StringName = _family(facts)
+	for index: int in DENSE_COUNT:
 		var height: float = rng.randf_range(4.0, 8.0) * (1.4 if is_jungle else 1.0)
 		var width: float = height * rng.randf_range(0.4, 0.55)
 		var at: Vector3 = DroneScatter.in_view(spec, rng, 6.0, 42.0, 5.0)
 		var kind: StringName = &"fungus" if is_fungus else &"tree"
 		var size := Vector3(width, height * (0.6 if is_fungus else 1.0), width)
 		var prop := DronePropSpec.create(kind, at, size, _leaf(facts, rng))
+		if not is_fungus:
+			prop.with_model(DroneModels.tree(family, index))
 		spec.props.append(prop.with_yaw(rng.randf_range(0.0, TAU)))
+
+
+## The kind of tree a stand grows: pines in the cold, twisted trees in dry heat, broad trees in
+## the tropics, broad trees and pines mixed elsewhere.
+static func _family(facts: WorldFacts) -> StringName:
+	match facts.climate:
+		WorldDef.Climate.FROZEN:
+			return DroneModels.PINE
+		WorldDef.Climate.ARID:
+			return DroneModels.TWISTED_TREE
+		WorldDef.Climate.TROPICAL:
+			return DroneModels.COMMON_TREE
+	return (
+		DroneModels.PINE
+		if facts.terrain == WorldDef.Terrain.MOUNTAINOUS
+		else DroneModels.COMMON_TREE
+	)
 
 
 func _scrub(rng: RandomNumberGenerator, spec: DroneSetSpec, count: int, leaf: Color) -> void:
