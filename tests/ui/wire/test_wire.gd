@@ -227,3 +227,57 @@ func _has_kind(kind: StringName) -> bool:
 		if card.kind == kind:
 			return true
 	return false
+
+
+## Info-only cards (owner, 2026-12-16): events of info severity whose keys only go somewhere.
+func test_info_only_is_an_info_event_without_commands() -> void:
+	var state: GameState = SimClock.simulation.state
+	var report: WireCardData = _world_report_card(state)
+	assert_bool(WireRules.is_info_only(report)).is_true()
+	report.condition = true
+	assert_bool(WireRules.is_info_only(report)).is_false()
+	report.condition = false
+	report.severity = AlertEntry.ALARM
+	assert_bool(WireRules.is_info_only(report)).is_false()
+	var offer: WireCardData = WireCardData.new()
+	offer.kind = &"request_offered"
+	offer.actions = WireActions.request(1)
+	assert_bool(WireRules.is_info_only(offer)).is_false()
+	var candidate: WireCardData = WireCardData.new()
+	candidate.kind = &"candidate_waiting"
+	candidate.actions = WireActions.candidate()
+	assert_bool(WireRules.is_info_only(candidate)).is_false()
+
+
+## An info-only card drains and leaves after INFO_SECONDS of running time, not while paused;
+## its corner key still dismisses it at once.
+func test_an_info_only_card_leaves_by_itself_but_not_while_paused() -> void:
+	var state: GameState = SimClock.simulation.state
+	var report: WireCardData = _world_report_card(state)
+	var wire: Wire = _wire()
+	wire.refresh()
+	assert_float(wire.seconds_left(report)).is_equal_approx(Wire.INFO_SECONDS, 0.01)
+	state.clock.is_paused = true
+	wire.run_timers(Wire.INFO_SECONDS + 1.0)
+	assert_object(wire.card_of(&"world_reported")).is_not_null()
+	state.clock.is_paused = false
+	wire.run_timers(Wire.INFO_SECONDS * 0.5)
+	assert_float(wire.card_of(&"world_reported").get_drain()).is_equal_approx(0.5, 0.01)
+	assert_object(wire.card_of(&"world_reported").get_keys().back()).is_not_null()
+	wire.run_timers(Wire.INFO_SECONDS)
+	assert_object(wire.card_of(&"world_reported")).is_null()
+	(
+		assert_bool(
+			wire.get_cards().any(func(c: WireCardData) -> bool: return c.key() == report.key())
+		)
+		. is_false()
+	)
+
+
+## Puts a paid world report in the Log now and returns its card.
+func _world_report_card(state: GameState) -> WireCardData:
+	var details: Dictionary = {"reason": "world_report", "amount_k": 120}
+	state.operations_log.entries.append(
+		LogEntry.create(state.clock.tick, &"committee", &"sill", details)
+	)
+	return WireRules.world_reports(state)[0]

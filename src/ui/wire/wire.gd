@@ -6,7 +6,9 @@ extends Control
 ## the full log.
 ## Every card can be dismissed: an event card for the session, a condition card while its cause
 ## holds (it comes back once the cause has cleared and returns); condition cards also go when
-## their cause does. It never pauses
+## their cause does. An info-only card ([method WireRules.is_info_only]) dismisses itself
+## after [constant INFO_SECONDS] of real time, its strip draining meanwhile; the timer stops
+## while the game is paused or the mouse is on the card (owner, 2026-12-16). It never pauses
 ## the game. A key's command is submitted here (the UI builds commands, never mutates);
 ## screens and the shell's own steps (rescue, report) go out as signals.
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
@@ -31,6 +33,8 @@ const GAP: float = 10.0
 const STACK_SIZE: Vector2 = Vector2(120, 44)
 ## Cards shown at most; the rest are in the stack.
 const VISIBLE: int = 5
+## Seconds an info-only card stays on the wire.
+const INFO_SECONDS: float = 6.0
 
 ## The alerts the wire reads (the old alert list, now a model only).
 var alerts: AlertList = null
@@ -40,6 +44,8 @@ var _cards: Array[WireCardData] = []
 var _shown: Dictionary[String, bool] = {}
 var _signature: String = ""
 var _dismissed: Dictionary[String, bool] = {}
+## Seconds left of each shown info-only card, by card key.
+var _left: Dictionary[String, float] = {}
 var _stack: RefKey = RefKey.new()
 var _column: Control = Control.new()
 
@@ -78,6 +84,29 @@ func _process(_delta: float) -> void:
 		var screen: CanvasItem = node as CanvasItem
 		covered = covered or (screen != null and screen.is_visible_in_tree())
 	visible = not covered
+	run_timers(_delta)
+
+
+## Runs the info-only cards' timers by [param seconds] (stopped while paused or hovered) and
+## dismisses the cards whose time is up.
+func run_timers(seconds: float) -> void:
+	if _simulation == null or _simulation.state.clock.is_paused:
+		return
+	var mouse: Vector2 = get_global_mouse_position()
+	for card: WireCard in get_card_nodes():
+		var data: WireCardData = card.get_data()
+		if not _left.has(data.key()) or card.get_global_rect().has_point(mouse):
+			continue
+		_left[data.key()] -= seconds
+		card.set_drain(maxf(0.0, _left[data.key()]) / INFO_SECONDS)
+		if _left[data.key()] <= 0.0:
+			press(data, WireCard.dismiss_action())
+			return
+
+
+## Seconds left before info-only card [param data] leaves by itself; -1 for a card that stays.
+func seconds_left(data: WireCardData) -> float:
+	return _left.get(data.key(), -1.0)
 
 
 ## Reads [param simulation] and [param model] (after a start or a load).
@@ -147,6 +176,7 @@ func get_keys() -> Array[Button]:
 func press(card: WireCardData, action: WireAction) -> void:
 	if action.special == &"dismiss":
 		_dismissed[card.key()] = true
+		_left.erase(card.key())
 		if card.entry != null:
 			alerts.dismiss(card.entry)
 		_signature = ""
@@ -187,7 +217,11 @@ func _rebuild(state: GameState) -> void:
 		_column.add_child(card)
 		var fresh: bool = not _shown.has(data.key())
 		_shown[data.key()] = true
+		if WireRules.is_info_only(data) and not _left.has(data.key()):
+			_left[data.key()] = INFO_SECONDS
 		card.show_card(data, state, fresh)
+		if _left.has(data.key()):
+			card.set_drain(_left[data.key()] / INFO_SECONDS)
 		card.action_pressed.connect(press)
 		y += WireCard.SIZE.y + GAP
 	var stacked: int = maxi(0, _cards.size() - VISIBLE)

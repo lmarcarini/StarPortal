@@ -6,7 +6,8 @@ extends Control
 ## the right, the primary one amber, and a small dismiss key in the top right corner (every
 ## card may be dismissed). The full sentence is on the hover card. A key whose
 ## command would be refused is off with the refusal as its hover reason. A new card slides in
-## from the left. Presses go out as [signal action_pressed]; the wire acts on them.
+## from the left. Presses go out as [signal action_pressed]; the wire acts on them. An
+## info-only card's strip drains from the top as its time runs out ([method set_drain]).
 ## Bible: docs/content/interface-reference.md section 4
 
 ## The player pressed [param action] on this card.
@@ -29,6 +30,8 @@ const GOOD: Array[StringName] = [
 var _data: WireCardData = null
 var _line: String = ""
 var _keys: Array[RefKey] = []
+## Share of an info-only card's time left (1 full, 0 gone); -1 for a card that stays.
+var _drain: float = -1.0
 
 
 func _init() -> void:
@@ -76,6 +79,17 @@ static func shown_actions(data: WireCardData) -> Array[WireAction]:
 ## The corner key's action: dismiss the card.
 static func dismiss_action() -> WireAction:
 	return WireAction.step(&"dismiss", &"dismiss", &"dismiss")
+
+
+## Shows [param share] (0 to 1) of an info-only card's time left on its strip.
+func set_drain(share: float) -> void:
+	_drain = clampf(share, 0.0, 1.0)
+	queue_redraw()
+
+
+## The share of time left drawn on the strip; -1 for a card that stays.
+func get_drain() -> float:
+	return _drain
 
 
 ## The card's data.
@@ -128,7 +142,12 @@ func _draw() -> void:
 		return
 	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, SIZE), true, false)
 	var strip: Color = strip_of(_data)
-	draw_rect(Rect2(2, 2, 6, SIZE.y - 4), strip)
+	if _drain < 0.0:
+		draw_rect(Rect2(2, 2, 6, SIZE.y - 4), strip)
+	else:
+		var full: float = SIZE.y - 4.0
+		draw_rect(Rect2(2, 2, 6, full), strip.darkened(0.7))
+		draw_rect(Rect2(2, 2 + full * (1.0 - _drain), 6, full * _drain), strip)
 	RefIcons.draw(self, _data.icon_id, Rect2(23, 31, 34, 34), strip)
 	RefText.make(RefText.LABEL, 22, RefPaint.TEXT, 2.0).draw(
 		self, Vector2(70, 22), tr(_data.title_key)
