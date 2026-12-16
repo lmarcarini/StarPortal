@@ -92,7 +92,6 @@ var _desk_key: RefKey = RefKey.new()
 
 func _ready() -> void:
 	_desk_key.name = "DeskKey"
-	_desk_key.icon_id = &"arrow_left"
 	_desk_key.label = "DESK_BACK"
 	_desk_key.label_size = 20
 	_desk_key.custom_minimum_size = Vector2(150, 48)

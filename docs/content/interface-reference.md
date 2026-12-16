@@ -299,7 +299,17 @@ object on the desk is a control; there are no props.
   much is known and who to send ("Send a Medic"). A yellow slip shows the money the
   findings would bring if reported now. A click opens the world's record, where REPORT
   sends them. Before any world is known the spot is an empty dashed outline.
-- **Candidate files** (`files`) are added by a later card.
+- **Candidate files** (`files`): the candidates' manila files fanned on a leather blotter
+  (Leather030), each with a role tab in its role's colour (Plastic007), the top one showing
+  the face, name, role and skill, and a tag counting the files ("8 FILES"). A click opens
+  the **dossier** over the desk: one large open folder for the chosen candidate (photo,
+  name, role, skill, preferred work, pay, fee, days left on the list), with a tab clipped
+  along the top for every candidate (a click moves between them) and a stand of two rubber
+  stamps beside it. HIRE files the person onto the roster (the bed count is on the top
+  bar); REJECT takes the candidate off the list at no cost (`RejectCandidateCommand`). The
+  next file then opens; with none left, or on DESK, the dossier closes. A refused HIRE is
+  greyed and says why in red (no free bed, not enough funds). The wire's REVIEW key opens
+  the dossier. Current staff stay in the Personnel drawer and on the Base.
 
 Textures: `art/ui/desk/` (CC0, ambientCG), tinted in code; paper is Paper006 over a flat
 paper colour.

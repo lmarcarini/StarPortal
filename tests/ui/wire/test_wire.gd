@@ -66,7 +66,7 @@ func test_every_old_alert_kind_has_a_card_with_a_title_and_keys() -> void:
 
 func test_a_candidate_card_opens_the_candidates_sub_tab() -> void:
 	var keys: Array[WireAction] = WireActions.candidate()
-	assert_str(String(keys[0].view_id)).is_equal(String(ViewSwitcher.PERSONNEL))
+	assert_str(String(keys[0].view_id)).is_equal(String(ViewSwitcher.OFFICE))
 	assert_str(String(keys[0].sub_tab)).is_equal("candidates")
 	assert_object(keys[0].command).is_null()
 

@@ -344,3 +344,16 @@ DESK_SUBJECT_RUINS,Ruins & writing,Ruínas e escrita
 DESK_SUBJECT_NONE,nothing known yet.,nada conhecido ainda.
 DESK_SUBJECT_SOME,{known} of {total} known.,{known} de {total} conhecidos.
 DESK_SUBJECT_SEND,Send a {role}.,Envie um {role}.
+DESK_FILES,{n} FILES,{n} FICHAS
+DESK_FILES_HINT,"Candidates for the base. Opens their files to compare and stamp them.","Candidatos para a base. Abre as fichas para comparar e carimbar."
+DESK_STAMP_HIRE,HIRE,CONTRATAR
+DESK_STAMP_REJECT,REJECT,RECUSAR
+DESK_DOSSIER_ROLE,Role,Função
+DESK_DOSSIER_SKILL,Skill,Perícia
+DESK_DOSSIER_PREFERS,Prefers,Prefere
+DESK_DOSSIER_PAY,Pay,Salário
+DESK_DOSSIER_FEE,Fee,Taxa
+DESK_DOSSIER_LIST,On the list,Na lista
+DESK_REFUSED_NO_FREE_BED,NO FREE BED: BUILD QUARTERS,SEM CAMA LIVRE: CONSTRUA ALOJAMENTOS
+DESK_REFUSED_INSUFFICIENT_FUNDS,NOT ENOUGH FUNDS FOR THE FEE,VERBA INSUFICIENTE PARA A TAXA
+DESK_REFUSED_UNKNOWN_CANDIDATE,NO LONGER ON THE LIST,NÃO ESTÁ MAIS NA LISTA

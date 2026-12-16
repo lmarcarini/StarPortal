@@ -38,11 +38,11 @@ static func research(state: GameState) -> Array[WireAction]:
 	return keys
 
 
-## REVIEW opens the Candidates sub-tab of Personnel, where every candidate can be compared;
-## PASS dismisses the card.
+## REVIEW opens the candidate dossier on the Office desk, where every file can be compared
+## and stamped (owner, 2026-12-16); PASS dismisses the card.
 static func candidate() -> Array[WireAction]:
 	return [
-		WireAction.go(&"review", &"candidate", ViewSwitcher.PERSONNEL, &"candidates"),
+		WireAction.go(&"review", &"candidate", ViewSwitcher.OFFICE, &"candidates"),
 		WireAction.step(&"pass", &"pass", &"dismiss"),
 	]
 
