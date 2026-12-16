@@ -21,7 +21,54 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"orbit": orbit,
 		&"spectrum": spectrum,
 		&"bed": bed,
+		&"pin": pin,
+		&"peaks": peaks,
+		&"weather": weather,
+		&"drop": drop,
+		&"column": column,
 	}
+
+
+## A map pin: a ring on a point (the Ring site and landmarks).
+static func pin(p: RefPen) -> void:
+	p.ellipse(Vector2(-0.55, -0.95), Vector2(0.55, 0.15))
+	p.line([Vector2(-0.48, -0.15), Vector2(0, 0.95), Vector2(0.48, -0.15)])
+	p.item.draw_circle(p.at(0, -0.4), p.r * 0.16, p.ink)
+
+
+## Two mountain peaks (terrain).
+static func peaks(p: RefPen) -> void:
+	p.line([Vector2(-1, 0.8), Vector2(-0.35, -0.5), Vector2(0.1, 0.2)])
+	p.line([Vector2(-0.2, 0.8), Vector2(0.4, -0.2), Vector2(1, 0.8)])
+	p.line([Vector2(-1, 0.8), Vector2(1, 0.8)])
+
+
+## A sun behind a cloud (the environment).
+static func weather(p: RefPen) -> void:
+	p.arc(Vector2(-0.75, -0.95), Vector2(0.15, -0.05), 180.0, 360.0)
+	for a: int in [200, 245, 290, 335]:
+		var t: float = deg_to_rad(a)
+		var c: Vector2 = Vector2(-0.3, -0.5)
+		p.line([c + Vector2(cos(t), sin(t)) * 0.6, c + Vector2(cos(t), sin(t)) * 0.8])
+	p.arc(Vector2(-0.7, -0.05), Vector2(0.1, 0.75), 90.0, 270.0)
+	p.arc(Vector2(-0.2, -0.35), Vector2(0.6, 0.45), 180.0, 330.0)
+	p.arc(Vector2(0.3, 0.05), Vector2(1.0, 0.75), 270.0, 450.0)
+	p.line([Vector2(-0.3, 0.75), Vector2(0.65, 0.75)])
+
+
+## A drop of water (water and biology).
+static func drop(p: RefPen) -> void:
+	p.line([Vector2(0, -0.95), Vector2(-0.55, 0.15)])
+	p.line([Vector2(0, -0.95), Vector2(0.55, 0.15)])
+	p.arc(Vector2(-0.6, -0.35), Vector2(0.6, 0.95), 0.0, 180.0)
+
+
+## A classical column (ruins and writing).
+static func column(p: RefPen) -> void:
+	p.line([Vector2(-0.8, -0.8), Vector2(0.8, -0.8)])
+	p.line([Vector2(-0.7, 0.8), Vector2(0.7, 0.8)])
+	for x: float in [-0.45, 0.0, 0.45]:
+		p.line([Vector2(x, -0.65), Vector2(x, 0.65)])
 
 
 ## A bunk seen from the side: headboard, mattress with a pillow, two legs.

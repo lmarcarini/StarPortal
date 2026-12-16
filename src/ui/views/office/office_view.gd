@@ -3,14 +3,17 @@ extends GameView
 ## The Office (owner, 2026-12-16): the director's desk, drawn top-down over the station area,
 ## in place of the old folder tabs. Every object on it is a control: the request rail across
 ## the top (the opening orders hang there while the checklist is open), the ledger (opens
-## the money breakdown) and the filing cabinet in the right panel's slot (Documents, Worlds,
-## Personnel, Artefacts and Log open their folder). Field reports and candidate files join
-## the desk later. In a blackout the desk is on emergency light. Reads state only; opening
-## something goes out as [signal folder_requested], which the switcher follows.
+## the money breakdown), the field reports (a folder per recent world; opens its record) and
+## the filing cabinet in the right panel's slot (Documents, Worlds, Personnel, Artefacts and
+## Log open their folder). Candidate files join the desk later. In a blackout the desk is
+## on emergency light. Reads state only; opening something goes out as
+## [signal folder_requested] or [signal record_requested], which the switcher follows.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
 ## Asks to show [param view_id] on [param section] (a drawer, a sub-tab or a Base mode).
 signal folder_requested(view_id: StringName, section: StringName)
+## Asks to open the location record of [param world_id].
+signal record_requested(world_id: StringName)
 
 ## Seconds between two reads of the state while shown.
 const POLL_SECONDS: float = 0.5
@@ -27,6 +30,7 @@ var surface := DeskSurface.new()
 var ledger := LedgerSheet.new()
 var cabinet := FilingCabinet.new()
 var orders := OpeningOrders.new()
+var reports := FieldReports.new()
 
 var _simulation: Simulation = null
 var _poll: float = 0.0
@@ -35,11 +39,12 @@ var _poll: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for child: Control in [surface, orders, ledger, cabinet]:
+	for child: Control in [surface, orders, ledger, reports, cabinet]:
 		add_child(child)
 	ledger.pressed.connect(func() -> void: folder_requested.emit(ViewSwitcher.COMMAND, &""))
 	cabinet.drawer_opened.connect(_on_drawer)
 	orders.open_view.connect(folder_requested.emit)
+	reports.record_requested.connect(record_requested.emit)
 	resized.connect(_layout)
 	_layout()
 
@@ -59,6 +64,7 @@ func refresh() -> void:
 	ledger.show_state(state)
 	cabinet.show_state(state)
 	orders.show_state(state)
+	reports.show_state(state)
 
 
 func get_default_focus() -> Control:
@@ -88,6 +94,9 @@ func _layout() -> void:
 	var cabinet_rect: Rect2 = DeskLayout.region(&"cabinet", width)
 	cabinet.position = cabinet_rect.position
 	cabinet.size = cabinet_rect.size
+	var field: Rect2 = DeskLayout.region(&"reports", width)
+	reports.position = field.position
+	reports.size = field.size
 	var rail: Rect2 = DeskLayout.region(&"rail", width)
 	orders.position = rail.position + Vector2(24, 22)
 	orders.size = Vector2(330, 250)
