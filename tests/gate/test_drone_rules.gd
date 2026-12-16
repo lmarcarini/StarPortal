@@ -1,6 +1,6 @@
-## Tests for DroneRules (M11-04): the risk table (None and Low safe; Moderate 10% / 3%; High
-## 25% / 12%), the outcome of a roll, the categories a flight rolls against and the one a loss
-## points at, the flight's length, the bay and the modules, and a loss raising an estimate.
+## Tests for DroneRules (M11-04; a scout since 2026-12-13): the loss table (None and Low safe;
+## Moderate 3%; High 12%), the outcome of a roll, the categories a flight rolls against and the
+## one a loss points at, the bay, the thermal camera, and a loss raising an estimate.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 extends GdUnitTestSuite
 
@@ -11,87 +11,64 @@ const _C := ThreatRules.Category
 
 
 ## The default table matches the doc's starting values, with or without a balance.
-func test_risk_table() -> void:
+func test_loss_table() -> void:
 	var balance := BalanceConfig.new()
 	for config: BalanceConfig in [balance, null]:
-		assert_int(DroneRules.failure_percent(config, _L.NONE)).is_equal(0)
-		assert_int(DroneRules.failure_percent(config, _L.LOW)).is_equal(0)
-		assert_int(DroneRules.failure_percent(config, _L.MODERATE)).is_equal(10)
-		assert_int(DroneRules.failure_percent(config, _L.HIGH)).is_equal(25)
+		assert_int(DroneRules.loss_percent(config, _L.NONE)).is_equal(0)
 		assert_int(DroneRules.loss_percent(config, _L.LOW)).is_equal(0)
 		assert_int(DroneRules.loss_percent(config, _L.MODERATE)).is_equal(3)
 		assert_int(DroneRules.loss_percent(config, _L.HIGH)).is_equal(12)
 
 
-## A roll below the loss chance loses the Drone; below loss and failure together, fails.
+## A roll below the loss chance loses the Drone; anything else brings it back.
 func test_outcome_of_a_roll() -> void:
-	assert_int(DroneRules.outcome(0, 25, 12)).is_equal(DroneRules.Outcome.LOST)
-	assert_int(DroneRules.outcome(11, 25, 12)).is_equal(DroneRules.Outcome.LOST)
-	assert_int(DroneRules.outcome(12, 25, 12)).is_equal(DroneRules.Outcome.FAILED)
-	assert_int(DroneRules.outcome(36, 25, 12)).is_equal(DroneRules.Outcome.FAILED)
-	assert_int(DroneRules.outcome(37, 25, 12)).is_equal(DroneRules.Outcome.OK)
-	assert_int(DroneRules.outcome(0, 0, 0)).is_equal(DroneRules.Outcome.OK)
+	assert_int(DroneRules.outcome(0, 12)).is_equal(DroneRules.Outcome.LOST)
+	assert_int(DroneRules.outcome(11, 12)).is_equal(DroneRules.Outcome.LOST)
+	assert_int(DroneRules.outcome(12, 12)).is_equal(DroneRules.Outcome.OK)
+	assert_int(DroneRules.outcome(0, 0)).is_equal(DroneRules.Outcome.OK)
 
 
-## Environmental and Hostile always; Technological with the Long-range flight, which also
-## makes the flight longer.
-func test_risk_categories_and_length() -> void:
-	var none: Array[DroneRules.Module] = []
-	var long_range: Array[DroneRules.Module] = [DroneRules.Module.LONG_RANGE]
-	assert_array(DroneRules.risk_categories(none)).is_equal([_C.ENVIRONMENTAL, _C.HOSTILE])
-	assert_array(DroneRules.risk_categories(long_range)).is_equal(
-		[_C.ENVIRONMENTAL, _C.HOSTILE, _C.TECHNOLOGICAL]
-	)
-	assert_int(DroneRules.flight_ticks(none)).is_equal(DroneRules.FLIGHT_TICKS)
-	assert_int(DroneRules.flight_ticks(long_range)).is_equal(
-		DroneRules.FLIGHT_TICKS + DroneRules.LONG_RANGE_TICKS
-	)
-
-
-## The risk level is the highest real level rolled against, and a loss points at the first
-## category at that level; Technological counts only with the Long-range flight.
+## A flight rolls against Environmental and Hostile only: the risk level is the higher of the
+## two, and a loss points at the first category at that level.
 func test_risk_level_and_likeliest_category() -> void:
+	assert_array(DroneRules.RISK_CATEGORIES).is_equal([_C.ENVIRONMENTAL, _C.HOSTILE])
 	var facts: WorldFacts = ProbeFixture.facts()
 	facts.animals = WorldDef.Animals.LARGE
 	facts.location_type = WorldDef.LocationType.RUINS
 	facts.energy_potential = WorldDef.Amount.HIGH
-	var none: Array[DroneRules.Module] = []
-	var long_range: Array[DroneRules.Module] = [DroneRules.Module.LONG_RANGE]
 	var hostile: int = ThreatRules.level_of(facts, _C.HOSTILE)
+	var environmental: int = ThreatRules.level_of(facts, _C.ENVIRONMENTAL)
 	assert_int(hostile).is_equal(_L.MODERATE)
 	assert_int(ThreatRules.level_of(facts, _C.TECHNOLOGICAL)).is_equal(_L.HIGH)
-	assert_int(DroneRules.risk_level(facts, none)).is_equal(
-		maxi(hostile, ThreatRules.level_of(facts, _C.ENVIRONMENTAL))
-	)
-	assert_int(DroneRules.risk_level(facts, long_range)).is_equal(_L.HIGH)
-	assert_int(DroneRules.likeliest_category(facts, long_range)).is_equal(_C.TECHNOLOGICAL)
+	assert_int(DroneRules.risk_level(facts)).is_equal(maxi(hostile, environmental))
+	var expected: ThreatRules.Category = _C.HOSTILE if hostile > environmental else _C.ENVIRONMENTAL
+	assert_int(DroneRules.likeliest_category(facts)).is_equal(expected)
 
 
-## A new game has the bay and its Drone; modules show once built.
-func test_bay_and_modules() -> void:
+## A new game has the bay and its Drone, without the thermal camera until E16 is done.
+func test_bay_and_thermal() -> void:
 	var state: GameState = ProbeFixture.state()
 	assert_bool(DroneRules.has_bay(state)).is_true()
 	assert_int(state.probes.rack).is_equal(DroneRules.BAY_SIZE)
 	assert_int(DroneRules.owned(state)).is_equal(1)
-	assert_array(DroneRules.fitted(state)).is_empty()
-	ProbeFixture.fit(state, DroneRules.Module.SPECTROMETER)
-	ProbeFixture.fit(state, DroneRules.Module.SENSOR)
-	assert_array(DroneRules.fitted(state)).is_equal(
-		[DroneRules.Module.SENSOR, DroneRules.Module.SPECTROMETER]
-	)
+	assert_bool(DroneRules.has_thermal(state)).is_false()
+	state.research.done.append(DroneRules.THERMAL_RESEARCH)
+	assert_bool(DroneRules.has_thermal(state)).is_true()
 
 
-## Every module's installation exists, in the Gate Room, behind its research.
-func test_module_installations() -> void:
-	var research: Array[StringName] = [
-		&"atmospheric_sampling", &"sample_canister", &"moth_mk2", &"field_spectrometer"
-	]
-	for module: int in DroneRules.MODULE_DEFS.size():
-		var def := Registry.get_def(DroneRules.MODULE_DEFS[module]) as InstallationDef
-		assert_object(def).is_not_null()
-		assert_array(def.hosts).is_equal([StartingBase.GATE_ROOM_DEF])
-		assert_str(String(def.requires_research)).is_equal(String(research[module]))
-		assert_object(Registry.get_def(def.requires_research)).is_not_null()
+## The measuring modules are gone: no installation is left for them, and E16 is the thermal
+## camera.
+func test_modules_dropped() -> void:
+	for id: StringName in [
+		&"installation_drone_sensor",
+		&"installation_drone_sampler",
+		&"installation_drone_long_range",
+		&"installation_drone_spectrometer",
+	]:
+		assert_object(Registry.get_def(id)).is_null()
+	var thermal := Registry.get_def(DroneRules.THERMAL_RESEARCH) as ResearchDef
+	assert_object(thermal).is_not_null()
+	assert_str(String(thermal.name_key)).is_equal("RESEARCH_MOTH_MK2_NAME")
 
 
 ## Losses raise an estimate's top a step each, never past High; an Unknown category becomes

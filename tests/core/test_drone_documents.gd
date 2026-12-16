@@ -25,7 +25,6 @@ func before_test() -> void:
 		_document(&"doc_never", DocumentDef.Arrival.NEVER, &""),
 	]
 	_state = DialFixture.state(null, true)
-	_state.balance.drone_failure_percent = [0, 0, 0, 0]
 	_state.balance.drone_loss_percent = [0, 0, 0, 0]
 	_simulation = _simulation_over(_state)
 
@@ -44,8 +43,9 @@ func _simulation_over(game: GameState) -> Simulation:
 	_events.clear()
 	_pauses.clear()
 	_notices.clear()
+	game.document_defs.assign(_documents)
 	var systems: Array[SimSystem] = [
-		PowerSystem.new(game.balance), GateSystem.new(), ProbeSystem.new(_documents)
+		PowerSystem.new(game.balance), GateSystem.new(), ProbeSystem.new()
 	]
 	var simulation := Simulation.new(game, systems)
 	simulation.event_posted.connect(
@@ -105,18 +105,14 @@ func test_lock_alone_delivers_nothing() -> void:
 	assert_array(_notices).is_empty()
 
 
-## A flight delivers both of the world's documents in id order when the Drone is back on its
-## fifth tick, after horizon_record_taken, each posted once, with one notice and no pause; the
-## record is marked taken.
+## A flight delivers both of the world's documents in id order the moment it is launched (a
+## flight takes no game time), after horizon_record_taken, each posted once, with one notice and
+## no pause; the record is marked taken.
 func test_first_flight_delivers_the_worlds_documents_once() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_events.clear()
-	assert_bool(_fly().is_ok).is_true()
-	_run(DroneRules.FLIGHT_TICKS - 1)
-	assert_array(_state.archive.received).is_empty()
-	assert_bool(_state.probes.is_flight_out()).is_true()
 	var record_tick: int = _state.clock.tick
-	_run(1)
+	assert_bool(_fly().is_ok).is_true()
 	assert_array(_state.archive.received).is_equal([&"doc_a_open", &"doc_b_open"])
 	assert_int(_events.count(&"horizon_record_taken")).is_equal(1)
 	assert_int(_events.count(&"document_received")).is_equal(2)
@@ -130,12 +126,11 @@ func test_first_flight_delivers_the_worlds_documents_once() -> void:
 	assert_array(GameState.validate_dict(_state.to_dict())).is_empty()
 
 
-## The photo raises what a photo shows to Estimated, from the Drone, and leaves what only the
-## modules measure (temperature, radiation) unknown.
+## The photo raises what a photo shows to Estimated, from the Drone, and leaves what it cannot
+## show (temperature, radiation) unknown.
 func test_photo_raises_the_report() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_fly()
-	_run(DroneRules.FLIGHT_TICKS)
 	var report: WorldReport = _state.worlds.report_of(DialFixture.OPEN_ID)
 	for fact: WorldReport.Fact in DroneFlightEffects.PHOTO_FACTS:
 		assert_int(report.confidence_of(fact)).is_equal(WorldReport.Confidence.POOR)
@@ -148,7 +143,6 @@ func test_photo_raises_the_report() -> void:
 func test_other_worlds_and_never_do_not_arrive() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_fly()
-	_run(DroneRules.FLIGHT_TICKS)
 	assert_bool(_state.archive.has_document(&"doc_guarded")).is_false()
 	assert_bool(_state.archive.has_document(&"doc_never")).is_false()
 
@@ -157,7 +151,6 @@ func test_other_worlds_and_never_do_not_arrive() -> void:
 func test_hostile_lock_delivers() -> void:
 	_dial(DialFixture.GUARDED_ID)
 	_fly()
-	_run(DroneRules.FLIGHT_TICKS)
 	assert_array(_state.archive.received).is_equal([&"doc_guarded"])
 
 
@@ -167,7 +160,6 @@ func test_world_without_documents_gives_a_record_and_no_pause() -> void:
 	_simulation = _simulation_over(_state)
 	_dial(DialFixture.OPEN_ID)
 	_fly()
-	_run(DroneRules.FLIGHT_TICKS)
 	assert_bool(_state.worlds.is_horizon_record_taken(DialFixture.OPEN_ID)).is_true()
 	assert_int(_events.count(&"horizon_record_taken")).is_equal(1)
 	assert_array(_notices).is_empty()
@@ -177,73 +169,32 @@ func test_world_without_documents_gives_a_record_and_no_pause() -> void:
 func test_second_flight_delivers_nothing_new() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_fly()
-	_run(DroneRules.FLIGHT_TICKS)
 	_events.clear()
 	_notices.clear()
 	_dial(DialFixture.OPEN_ID)
 	assert_bool(_fly().is_ok).is_true()
-	_run(DroneRules.FLIGHT_TICKS)
 	assert_array(_state.archive.received).is_equal([&"doc_a_open", &"doc_b_open"])
 	assert_int(_events.count(&"document_received")).is_equal(0)
 	assert_int(_events.count(&"horizon_record_taken")).is_equal(0)
 	assert_array(_notices).is_empty()
 
 
-## The player closing the wormhole mid-flight loses the Drone with nothing taken; once it is
-## rebuilt, a later lock can complete the record.
-func test_close_mid_flight_loses_the_drone_and_a_later_flight_completes() -> void:
+## A save and reload after a flight keeps the record and its documents.
+func test_reload_after_a_flight_keeps_the_record() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_fly()
-	_run(DroneRules.FLIGHT_TICKS - 1)
-	_simulation.submit(CloseWormholeCommand.new())
-	_run(DroneRules.FLIGHT_TICKS)
-	assert_array(_state.archive.received).is_empty()
-	assert_bool(_state.probes.is_flight_out()).is_false()
-	assert_bool(_state.worlds.is_horizon_record_taken(DialFixture.OPEN_ID)).is_false()
-	assert_int(_events.count(&"horizon_record_taken")).is_equal(0)
-	assert_int(_events.count(&"drone_lost")).is_equal(1)
-	assert_int(_state.probes.rack).is_equal(0)
-	assert_bool(_simulation.submit(OrderDroneCommand.new()).is_ok).is_true()
-	_run(DroneRules.REBUILD_TICKS + 1)
-	_dial(DialFixture.OPEN_ID)
-	assert_bool(_fly().is_ok).is_true()
-	_run(DroneRules.FLIGHT_TICKS)
-	assert_array(_state.archive.received).is_equal([&"doc_a_open", &"doc_b_open"])
-
-
-## A time-out on the flight's last tick closes the wormhole first: nothing is taken.
-func test_timeout_on_the_last_tick_delivers_nothing() -> void:
-	_dial(DialFixture.OPEN_ID)
-	var open_left: int = GateQueries.open_ticks_left(_state)
-	_run(open_left - DroneRules.FLIGHT_TICKS)
-	assert_bool(_fly().is_ok).is_true()
-	_run(DroneRules.FLIGHT_TICKS)
-	assert_int(_state.gate.mode).is_equal(GateState.RingMode.IDLE)
-	assert_array(_state.archive.received).is_empty()
-	assert_bool(_state.probes.is_flight_out()).is_false()
-
-
-## A save and reload mid-flight keeps its progress: the record comes on time, once.
-func test_reload_mid_flight_keeps_progress() -> void:
-	_dial(DialFixture.OPEN_ID)
-	_fly()
-	_run(2)
-	_reload()
-	assert_int(_state.probes.flight.ticks_left).is_equal(DroneRules.FLIGHT_TICKS - 2)
-	assert_str(_fly().error_code).is_equal(&"drone_busy")
-	_run(DroneRules.FLIGHT_TICKS - 3)
-	assert_array(_state.archive.received).is_empty()
-	_run(1)
-	assert_array(_state.archive.received).is_equal([&"doc_a_open", &"doc_b_open"])
 	_reload()
 	assert_bool(_state.worlds.is_horizon_record_taken(DialFixture.OPEN_ID)).is_true()
+	assert_array(_state.archive.received).is_equal([&"doc_a_open", &"doc_b_open"])
 
 
-## The delivery posts a notice on the record's tick and never pauses a running clock.
+## With the clock running the launch applies on the next tick: the delivery posts its notice
+## then and never pauses the clock.
 func test_delivery_notices_without_pausing() -> void:
 	_dial(DialFixture.OPEN_ID)
-	_fly()
 	_state.clock.is_paused = false
+	_fly()
+	assert_array(_notices).is_empty()
 	var ticks: int = 0
 	while _notices.is_empty() and ticks < 10:
 		_simulation.advance_tick()
@@ -251,7 +202,7 @@ func test_delivery_notices_without_pausing() -> void:
 	assert_array(_notices).is_equal([&"document_received"])
 	assert_array(_pauses).is_empty()
 	assert_bool(_state.clock.is_paused).is_false()
-	assert_int(ticks).is_equal(DroneRules.FLIGHT_TICKS)
+	assert_int(ticks).is_equal(1)
 
 
 # --- GameSetup -------------------------------------------------------------

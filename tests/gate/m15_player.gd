@@ -165,7 +165,7 @@ func fly_drone() -> Array[StringName]:
 	var before: int = state().archive.received.size()
 	if not simulation.submit(LaunchDroneCommand.new()).is_ok:
 		return arrived
-	while state().probes.is_flight_out():
+	if not state().clock.is_paused:
 		step()
 	arrived.assign(state().archive.received.slice(before))
 	return arrived

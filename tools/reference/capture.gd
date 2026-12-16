@@ -1,9 +1,9 @@
 extends Node
 ## Captures the game in the three reference states at the window size (1920 x 1080 in
 ## scripts/reference.sh), the clock running at fast speed: gate_idle (SILL selected),
-## gate_open (SILL dialled and open, send rail and mission sheet), the Drone over SILL with
-## the Atmospheric sensor and the Long-range flight fitted (drone_flight in flight,
-## drone_report landed with its readings; M11-05), SILL's location record in the Archive
+## gate_open (SILL dialled and open, send rail and mission sheet), the Drone over SILL
+## (drone_flight: the live feed; drone_report: the summary over the photo; 2026-12-13), SILL's
+## location record in the Archive
 ## (record, then scrolled to its threats: record_threats; M11-06), other_station (Base) and
 ## the Base states base_build, base_power, base_staff and base_security (BaseCapture),
 ## the Lab (LabCapture),
@@ -115,15 +115,6 @@ func _to_drone_flight() -> void:
 	var gate_view: GateStationView = _gate()
 	gate_view.get_mission_sheet().close()
 	var state: GameState = SimClock.simulation.state
-	for room: RoomState in state.base.rooms:
-		if room.def_id == StartingBase.GATE_ROOM_DEF:
-			for module: DroneRules.Module in [
-				DroneRules.Module.SENSOR, DroneRules.Module.LONG_RANGE
-			]:
-				var item := InstallationState.new()
-				item.def = DroneRules.MODULE_DEFS[module]
-				room.installations.append(item)
-	state.balance.drone_failure_percent = [0, 0, 0, 0]
 	state.balance.drone_loss_percent = [0, 0, 0, 0]
 	SimClock.pause()
 	gate_view.get_rail().press(&"drone")
@@ -131,7 +122,7 @@ func _to_drone_flight() -> void:
 
 
 func _to_drone_report() -> void:
-	SimClock.step_ticks(DroneRules.flight_ticks(DroneRules.fitted(SimClock.simulation.state)))
+	_gate().get_drone_screen().cut_short()
 
 
 func _close_drone() -> void:

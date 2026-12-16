@@ -91,16 +91,17 @@ func _lock_sill(player: M15Player) -> void:
 	assert_bool(_rail().visible).is_true()
 
 
-## DRONE opens the flight screen; the Drone lands, its report waits and Close dismisses it.
-## SILL is Probed and Expeditions unlock.
+## DRONE flies at once and opens the feed; Return cuts it short, the summary waits and Back
+## dismisses it. SILL is Probed and Expeditions unlock.
 func _probe_with_the_drone(player: M15Player) -> void:
 	await UiInput.click(_rail().get_key(&"drone"))
+	if not player.state().clock.is_paused:
+		_steps(player, 1)
 	var screen: DroneScreen = _station().get_drone_screen()
-	assert_bool(screen.is_open()).is_true()
-	_steps(player, DroneRules.flight_ticks(DroneRules.fitted(player.state())) + 1)
-	screen.refresh()
-	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.LANDED)
-	await UiInput.click(screen.get_close_button())
+	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.FEED)
+	await UiInput.click(screen.get_return_button())
+	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
+	await UiInput.click(screen.get_back_button())
 	assert_bool(screen.is_open()).is_false()
 	assert_bool(player.state().worlds.has_reached(SILL, WorldsState.WorldStatus.PROBED)).is_true()
 	assert_bool(player.state().probes.has_photo(SILL, "wide")).is_true()

@@ -1,14 +1,13 @@
-## Tests that the Drone's flight screen (M11-05) fits the minimum window (the 1280 x 600 view
-## area under the top bar at 1280 x 720) in en and pt_BR with the real font: no text is clipped
-## and every character has a glyph, live, landed with every module's readings, and at SIGNAL
-## LOST.
-## Bible: docs/content/m3-beyond-the-ring.md section 7 (the scan screen),
+## Tests that the Drone's summary card (2026-12-13) fits the minimum window (1280 x 720) in en
+## and pt_BR with the real font: no text is clipped and every character has a glyph.
+## Bible: docs/content/location-record.md section 4 (Step 3),
 ## technical-architecture.md#input-accessibility-and-localisation
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/ui/gate_room_fixture.gd")
 const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
 const SLACK: float = 1.0
+const WINDOW: Vector2 = Vector2(1280, 720)
 
 var _simulation: Simulation = null
 var _holder: Control = null
@@ -27,9 +26,7 @@ func _build(locale: String) -> void:
 	_real_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale(locale)
 	var game: GameState = ProbeFixture.state()
-	ProbeFixture.set_chances(game, 0, 0)
-	for module: int in DroneRules.MODULE_DEFS.size():
-		ProbeFixture.fit(game, module as DroneRules.Module)
+	ProbeFixture.set_loss(game, 100)
 	_simulation = ProbeFixture.simulation(game)
 	SimClock.start(_simulation)
 	_holder = Fixture.mount_view()
@@ -39,7 +36,7 @@ func _build(locale: String) -> void:
 	ProbeFixture.open(_simulation)
 	SimClock.pause()
 	_simulation.submit(LaunchDroneCommand.new())
-	SimClock.step_ticks(1)
+	_view.get_drone_screen().cut_short()
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -57,8 +54,6 @@ func _assert_fits(root: Node, locale: String) -> void:
 			width = INF
 	elif root is Button:
 		text = (root as Button).tr((root as Button).text)
-		if (root as Button).autowrap_mode != TextServer.AUTOWRAP_OFF:
-			width = INF
 	if text.is_empty():
 		return
 	var control: Control = root as Control
@@ -78,32 +73,15 @@ func _assert_fits(root: Node, locale: String) -> void:
 	)
 
 
-func _assert_screen_fits(locale: String) -> void:
-	var screen: DroneScreen = _view.get_drone_screen()
-	assert_bool(screen.is_visible_in_tree()).is_true()
-	var needed: Vector2 = screen.get_combined_minimum_size()
-	assert_float(needed.x).is_less_equal(Fixture.VIEW_SIZE.x)
-	assert_float(needed.y).is_less_equal(Fixture.VIEW_SIZE.y)
-	assert_bool(_holder.get_global_rect().encloses(screen.get_global_rect())).is_true()
-	_assert_fits(screen, locale)
-
-
 @warning_ignore("unused_parameter")
-func test_the_screen_fits_live_landed_and_lost(
+func test_the_summary_card_fits_in_both_locales(
 	locale: String, test_parameters: Array = [["en"], ["pt_BR"]]  # gdlint: ignore=unused-argument
 ) -> void:
 	await _build(locale)
-	_assert_screen_fits(locale)
-	SimClock.step_ticks(DroneRules.FLIGHT_TICKS + DroneRules.LONG_RANGE_TICKS)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	assert_int(_view.get_drone_screen().get_phase()).is_equal(DroneScreen.Phase.LANDED)
-	assert_int(_view.get_drone_screen().get_readings_text().size()).is_equal(21)
-	_assert_screen_fits(locale)
-	_simulation.submit(LaunchDroneCommand.new())
-	SimClock.step_ticks(1)
-	_simulation.submit(CloseWormholeCommand.new())
-	SimClock.step_ticks(1)
-	await get_tree().process_frame
-	assert_int(_view.get_drone_screen().get_phase()).is_equal(DroneScreen.Phase.LOST)
-	_assert_screen_fits(locale)
+	var screen: DroneScreen = _view.get_drone_screen()
+	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
+	var card: Control = screen.get_back_button().get_parent().get_parent() as Control
+	var needed: Vector2 = card.get_combined_minimum_size()
+	assert_float(needed.x).is_less_equal(WINDOW.x)
+	assert_float(needed.y).is_less_equal(WINDOW.y)
+	_assert_fits(card, locale)

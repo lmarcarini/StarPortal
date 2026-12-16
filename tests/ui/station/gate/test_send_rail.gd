@@ -50,20 +50,17 @@ func test_rail_follows_the_wormhole() -> void:
 	assert_bool(_view.get_rail().visible).is_false()
 
 
-## One DRONE key replaces CAMERA, CANISTER and MOTH (M11-04): it operates the gate and sends
-## the Drone, then shows ACTIVE while it is out.
+## One DRONE key replaces CAMERA, CANISTER and MOTH (M11-04): it operates the gate and flies the
+## Drone at once (2026-12-13), which is back in the bay and ready again.
 func test_drone_key_operates_and_launches() -> void:
 	_lock()
 	assert_array(SendRailRules.KEYS).is_equal([&"drone", &"team", &"hail"])
 	_view.get_rail().press(&"drone")
-	assert_bool(_simulation.state.gate.operating).is_true()
-	assert_bool(_simulation.state.probes.is_flight_out()).is_true()
-	assert_int(_view.get_rail().get_key(&"drone").get_state()).is_equal(IconKey.KeyState.ACTIVE)
-	_simulation.state.probes.flight = null
+	var state: GameState = _simulation.state
+	assert_bool(state.gate.operating).is_true()
+	assert_bool(state.worlds.is_horizon_record_taken(state.gate.connected_world_id)).is_true()
 	_view.get_rail().refresh()
-	assert_int(_view.get_rail().get_key(&"drone").get_state()).is_equal(
-		IconKey.KeyState.UNAVAILABLE
-	)
+	assert_int(_view.get_rail().get_key(&"drone").get_state()).is_equal(IconKey.KeyState.READY)
 
 
 func test_team_unavailable_with_reason() -> void:

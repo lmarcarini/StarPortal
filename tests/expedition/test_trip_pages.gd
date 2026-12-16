@@ -111,7 +111,7 @@ func test_the_record_shows_pages_and_drone_lines_newest_first() -> void:
 	var world: StringName = Fixture.WORLD_ID
 	assert_str(RecordText.history_rows(_state, world)[0].label).is_equal("Nothing yet.")
 	_state.clock.tick = 10
-	for entry: LogEntry in LogRules.entries_for(&"drone_landed", [world, 1, []], _state, 10):
+	for entry: LogEntry in LogRules.entries_for(&"drone_lost", [world, &"hazard"], _state, 10):
 		_state.operations_log.entries.append(entry)
 	_state.clock.tick = 20
 	Fixture.set_trip(_state, ExpeditionState.Purpose.SURVEY, world)
@@ -119,7 +119,7 @@ func test_the_record_shows_pages_and_drone_lines_newest_first() -> void:
 	var rows: Array[RecordText.Row] = RecordText.history_rows(_state, world)
 	assert_str(rows[0].value).starts_with("T-%d · Survey" % _state.expedition.number)
 	assert_str(rows[1].value).contains("(leader, ")
-	assert_str(rows.back().value).contains("partial readings")
+	assert_str(rows.back().value).contains("cause unknown")
 	var lines: PackedStringArray = []
 	for row: RecordText.Row in rows:
 		lines.append(row.value)

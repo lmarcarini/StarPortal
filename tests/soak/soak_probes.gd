@@ -3,15 +3,13 @@ extends RefCounted
 ## The soak bot's Drone (M11-04): on an open wormhole to a world not yet Probed, or a Probed
 ## one whose report shows a MED or HIGH threat while money allows and the Drone has flown over
 ## it fewer than MAX_FLIGHTS times, it sends the Drone, first rebuilding a lost one when the bay
-## is empty. While the Drone is out it reports itself busy,
-## so the bot keeps the wormhole open; flights land, fail or are lost, and only the wormhole's
-## own limits cut one off. Deterministic: no random draws.
+## is empty. A flight takes no game time (2026-12-13): it lands or is lost at once.
+## Deterministic: no random draws.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 
 ## Drone outcomes the soak must see at least once (outcome_key()).
 const OUTCOMES: Array[String] = [
 	"drone_landed:ok",
-	"drone_landed:failed",
 	"drone_lost:hazard",
 ]
 ## Funds a Probed world's further flights need, in $k.
@@ -40,7 +38,7 @@ static func work(simulation: Simulation) -> bool:
 
 
 ## True when a Probed world is worth another flight: its report shows a MED or HIGH threat
-## (where Drones fail and are lost) and the budget holds REPROBE_FUNDS_K.
+## (where Drones are lost) and the budget holds REPROBE_FUNDS_K.
 static func _probe_again(state: GameState, world_id: StringName, report: WorldReport) -> bool:
 	if state.budget.funds_k < REPROBE_FUNDS_K or _flights_over(state, world_id) >= MAX_FLIGHTS:
 		return false
@@ -72,8 +70,7 @@ static func _try(simulation: Simulation, command: Command) -> bool:
 static func outcome_key(event_name: StringName, args: Array) -> String:
 	match event_name:
 		&"drone_landed":
-			var outcome: int = args[1]
-			return "drone_landed:" + DroneRules.OUTCOME_NAMES[outcome]
+			return "drone_landed:ok"
 		&"drone_lost":
 			return "drone_lost:" + str(args[1])
 	return ""

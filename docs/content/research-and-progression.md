@@ -168,9 +168,9 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E12 | Door plating | 3 | Installation: door plating | E10 | |
 | E13 | Iris studies | 3 | Installation: the Shutter | | Ten locks made |
 | E14 | Shutter Mk II | 4 | A stopped wave costs no charge | E13 | |
-| E15 | Sample canister | 2 | The canister brings back specimens | | First canister sent |
-| E16 | MOTH Mk II | 3 | MOTH range doubled; sampler arm (specimens) | E03 | |
-| E17 | MOTH Mk III | 4 | MOTH relay: hail a team without opening your own wormhole for long | E16 | |
+| ~~E15~~ | ~~Sample canister~~ | | Dropped 2026-12-13 (the Drone is a scout; specimens come with teams) | | |
+| E16 | Drone thermal camera | 3 | A thermal toggle on the Drone's feed: warm bodies show through cover (location-record.md section 4, Step 3) | E03 | |
+| E17 | Drone relay | 4 | Relay: hail a team without opening your own wormhole for long | E03 | |
 | E18 | Ready Room | 2 | Plan: Ready Room | | First expedition sent |
 | E19 | Field camp | 3 | Teams can stay up to twice as long | E18 | |
 | E20 | Artefact Vault | 2 | Plan: Vault | | An artefact in holding |
@@ -185,7 +185,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | --- | --- | --- | --- | --- | --- |
 | S01 | Gate calibration | 1 | The charge gauge shows what a dial needs | | Start |
 | S02 | Horizon photography | 1 | The pole camera brings a world picture and its sky | | First lock |
-| S03 | Atmospheric sampling | 2 | A world's hazards known before a team goes | S02 | First MOTH run |
+| ~~S03~~ | ~~Atmospheric sampling~~ | | Dropped 2026-12-13 (the Drone measures nothing; exact levels come from teams) | | |
 | S04 | Glyph frequency | 2 | The alien panel marks glyphs seen in the clipped document | | Three addresses deduced |
 | S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S01 | |
 | S06 | Origin tracing | 3 | An incoming wormhole shows where it comes from; an incursion warning shows its objective | S01 | First incursion warning |

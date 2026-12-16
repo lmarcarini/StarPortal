@@ -348,11 +348,7 @@ static func _log_safe(report: Dictionary) -> Dictionary:
 	return out
 
 
-## A Drone flight's one line (M12-04): its world and "ok", "failed" (partial readings) or
-## "lost".
+## A Drone flight's one line (M12-04): its world and "ok" or "lost".
 static func _drone_entry(event_name: StringName, args: Array, tick: int) -> LogEntry:
-	var result: String = "lost"
-	if event_name == &"drone_landed":
-		var outcome: int = type_convert(args[1], TYPE_INT)
-		result = "failed" if outcome == DroneRules.Outcome.FAILED else "ok"
+	var result: String = "ok" if event_name == &"drone_landed" else "lost"
 	return LogEntry.create(tick, &"drone", StringName(_text(args)), {"result": result})

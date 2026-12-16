@@ -1,14 +1,18 @@
 class_name DroneCamera
 extends Node
-## The Drone's camera: renders a DroneSetSpec at 320 x 240 in its own world, through the feed
-## shader (scanlines, grain, bloom) with the timestamp over it, and returns the picture as an
-## Image. One-shot: build it, add it to the tree, [method capture], free it. Needs a renderer;
-## under the headless display driver [method capture] returns null.
-## Bible: docs/content/act1-locations.md section 6 (way 1)
+## The Drone's camera: renders a DroneSetSpec at DronePhotoRules.SIZE in its own world, through
+## the feed shader (light scanlines, grain, a vignette, no grey wash) with the timestamp over
+## it. [method framed] builds that picture as a SubViewport, which the Drone's live feed
+## (DroneFeed) shows and moves the camera in, so a photo and the feed are the same image.
+## [method capture] is the one-shot photo: build it, add it to the tree, capture, free it.
+## Needs a renderer; under the headless display driver [method capture] returns null.
+## Bible: docs/content/act1-locations.md section 6 (way 1); location-record.md section 4 (Step 3)
 
 const _FEED_SHADER: String = "res://src/ui/camera/feed_shader.gdshader"
 ## Frames to wait after the set is added, so the renderer draws it fully.
 const _SETTLE_FRAMES: int = 3
+## The stamp's font size, at the photo's height.
+const _STAMP_SIZE: int = 26
 
 
 ## True when this display driver can draw (false for headless).
@@ -16,20 +20,52 @@ static func can_render() -> bool:
 	return DisplayServer.get_name() != "headless"
 
 
+## Returns the framed picture of [param spec] with [param stamp] on it: an outer SubViewport
+## (the set's own world drawn through the feed shader, then the stamp) of DronePhotoRules.SIZE.
+## The set's camera is the node "Inner/DroneSet/Camera".
+static func framed(spec: DroneSetSpec, stamp: String) -> SubViewport:
+	var inner := SubViewport.new()
+	inner.name = &"Inner"
+	inner.size = DronePhotoRules.SIZE
+	inner.own_world_3d = true
+	inner.msaa_3d = Viewport.MSAA_4X
+	inner.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var set_root: Node3D = DroneSetRenderer.build(spec)
+	inner.add_child(set_root)
+	(set_root.get_node("Camera") as Camera3D).make_current()
+	var outer := SubViewport.new()
+	outer.size = DronePhotoRules.SIZE
+	outer.transparent_bg = false
+	outer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	outer.add_child(inner)
+	var picture := TextureRect.new()
+	picture.texture = inner.get_texture()
+	picture.size = Vector2(DronePhotoRules.SIZE)
+	var material := ShaderMaterial.new()
+	material.shader = load(_FEED_SHADER) as Shader
+	material.set_shader_parameter(&"scanline_strength", 0.08)
+	material.set_shader_parameter(&"grain_strength", 0.025)
+	material.set_shader_parameter(&"bloom", 0.2)
+	material.set_shader_parameter(&"lines", float(DronePhotoRules.SIZE.y) / 3.0)
+	material.set_shader_parameter(&"wash", 0.0)
+	material.set_shader_parameter(&"vignette", 0.35)
+	picture.material = material
+	outer.add_child(picture)
+	outer.add_child(_stamp(stamp))
+	return outer
+
+
+## Returns the camera of a picture [method framed] built.
+static func camera_of(picture: SubViewport) -> Camera3D:
+	return picture.get_node_or_null(^"Inner/DroneSet/Camera") as Camera3D
+
+
 ## Renders [param spec] and returns the photo with [param stamp] on it; null when it cannot draw.
 ## The camera node must be in the scene tree.
 func capture(spec: DroneSetSpec, stamp: String) -> Image:
 	if not can_render() or not is_inside_tree():
 		return null
-	var inner := SubViewport.new()
-	inner.size = DronePhotoRules.SIZE
-	inner.own_world_3d = true
-	inner.msaa_3d = Viewport.MSAA_DISABLED
-	inner.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	var set_root: Node3D = DroneSetRenderer.build(spec)
-	inner.add_child(set_root)
-	(set_root.get_node("Camera") as Camera3D).make_current()
-	var outer := _framed(inner, stamp)
+	var outer: SubViewport = framed(spec, stamp)
 	add_child(outer)
 	for frame: int in _SETTLE_FRAMES:
 		await get_tree().process_frame
@@ -39,27 +75,13 @@ func capture(spec: DroneSetSpec, stamp: String) -> Image:
 	return image
 
 
-func _framed(inner: SubViewport, stamp: String) -> SubViewport:
-	var outer := SubViewport.new()
-	outer.size = DronePhotoRules.SIZE
-	outer.transparent_bg = false
-	outer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	outer.add_child(inner)
-	var picture := TextureRect.new()
-	picture.texture = inner.get_texture()
-	picture.size = Vector2(DronePhotoRules.SIZE)
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var material := ShaderMaterial.new()
-	material.shader = load(_FEED_SHADER) as Shader
-	picture.material = material
-	outer.add_child(picture)
+static func _stamp(text: String) -> Label:
 	var label := Label.new()
-	label.text = stamp
+	label.text = text
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label.position = Vector2(8, 4)
-	label.add_theme_font_size_override(&"font_size", 12)
+	label.position = Vector2(20, 14)
+	label.add_theme_font_size_override(&"font_size", _STAMP_SIZE)
 	label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
-	label.add_theme_constant_override(&"shadow_offset_x", 1)
-	label.add_theme_constant_override(&"shadow_offset_y", 1)
-	outer.add_child(label)
-	return outer
+	label.add_theme_constant_override(&"shadow_offset_x", 2)
+	label.add_theme_constant_override(&"shadow_offset_y", 2)
+	return label

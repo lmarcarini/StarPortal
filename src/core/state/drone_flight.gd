@@ -1,9 +1,13 @@
 class_name DroneFlight
 extends RefCounted
 ## Saved state of the Drone out through the wormhole (M11-04): the world it flies over and the
-## ticks until it is back. The modules it carries are read when it lands (DroneRules.fitted).
+## ticks until it is back. Since 2026-12-13 a flight takes no game time, so only an older save
+## holds one; ProbeSystem puts it back in the bay on the next tick.
 ## Saved shape: {"world_id", "ticks_left"}.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
+
+## The longest flight an older save can hold (the old flight with the Long-range module).
+const LONGEST_TICKS: int = 10
 
 ## The world the Drone is over.
 var world_id: StringName = &""
@@ -33,12 +37,12 @@ static func from_dict(data: Dictionary) -> DroneFlight:
 
 
 ## Errors for saved [param data], empty when valid: a non-empty "world_id" and "ticks_left"
-## from 1 to the longest flight.
+## from 1 to LONGEST_TICKS.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if not data.get("world_id") is String or str(data.get("world_id")).is_empty():
 		errors.append("flight 'world_id' is not a non-empty string")
-	var longest: int = DroneRules.FLIGHT_TICKS + DroneRules.LONG_RANGE_TICKS
+	var longest: int = LONGEST_TICKS
 	var ticks: Variant = data.get("ticks_left")
 	var count: float = type_convert(ticks, TYPE_FLOAT) if JsonLimits.is_exact_int(ticks) else 0.0
 	if count < 1 or count > longest:

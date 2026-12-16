@@ -1,135 +1,121 @@
 class_name DroneScreen
-extends PanelContainer
-## The Drone's flight screen (M11-05, on the MOTH scan screen's frame), a mode over the Gate
-## Room below the top bar, which stays. While the Drone is out: the camcorder still (MothFrame)
-## generated from the world scene as it stands now, the REC time and the minutes to landing.
-## When it lands: the photo, with keys for its views (wide, sky, and each close look the
-## Long-range flight took), the outcome said plainly (complete, or failed with part of the
-## readings lost), and the READINGS grouped by module (DroneReadings). When it is lost: SIGNAL
-## LOST with the reason; lost to the world, the photo still came through and the Camera's
-## readings show. Close (or B) dismisses a landed or lost flight. Nothing here changes state. It
-## refreshes on every Drone event and tick, and when it is shown.
-## Bible: docs/content/location-record.md section 4 (Steps 2 and 3); m3-beyond-the-ring.md
-## section 7 (the scan screen)
+extends CanvasLayer
+## The Drone's flight screen (docs/content/location-record.md section 4, Step 3): full screen,
+## over the frame and its top bar. A flight takes no game time, so the simulation has already
+## landed or lost the Drone when this opens; the screen plays it out. FEED: the live feed
+## (DroneFeed) flies the sweep, with one key, RETURN (or Esc / B), that cuts it short. SUMMARY:
+## the photo that went into the record, under a card with the outcome and the photo's estimates
+## (DroneReadings), and BACK (or Esc / B) to the portal. Nothing here changes state.
+## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 
 ## The screen opened or closed.
 signal changed
 
-## Phases: HIDDEN, LIVE (the Drone is out), LANDED (back; its report waits for Close), LOST
-## (the signal was lost; waits for Close).
-enum Phase { HIDDEN, LIVE, LANDED, LOST }
+## Phases: HIDDEN, FEED (the sweep plays), SUMMARY (the card waits for Back).
+enum Phase { HIDDEN, FEED, SUMMARY }
 
-## Width of the READINGS column.
-const COLUMN_WIDTH: float = 360.0
-
-## Font sizes of a group's title and of its lines.
-const GROUP_TITLE_SIZE: int = 17
-const LINE_SIZE: int = 14
+## Canvas layer: over the frame, under the screen grain.
+const LAYER: int = 40
+## The summary card's width, and its gap from the bottom.
+const CARD_WIDTH: float = 560.0
+const CARD_MARGIN: float = 64.0
+const HEADLINE_SIZE: int = 22
+const LINE_SIZE: int = 18
+const BUTTON_FONT: int = 22
+## The buttons' least size.
+const BUTTON_MIN: Vector2 = Vector2(200, 56)
 
 var _simulation: Simulation = null
 var _phase: Phase = Phase.HIDDEN
 var _world: StringName = &""
 var _outcome: int = DroneRules.Outcome.OK
-var _reason: StringName = &""
-var _read: Array[int] = []
-var _fitted: Array[int] = []
-var _flown: int = 0
-var _view: MothFrameRules.View = MothFrameRules.View.WIDE
-var _view_target: StringName = &""
 
-var _frame := MothFrame.new()
-var _views := HBoxContainer.new()
+var _root := Control.new()
+var _photo := DroneRecordPhoto.new()
+var _feed := DroneFeed.new()
+var _return_button := Button.new()
+var _card := PanelContainer.new()
 var _headline := Label.new()
-var _readings := VBoxContainer.new()
-var _landing := Label.new()
-var _close_button := Button.new()
+var _lines := VBoxContainer.new()
+var _back_button := Button.new()
 
 
 func _init() -> void:
-	add_to_group(Wire.COVER_GROUP)
+	layer = LAYER
 	visible = false
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	offset_top = FrameLayout.REGIONS[&"top_bar"].size.y
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 12)
-	add_child(row)
-	var middle := VBoxContainer.new()
-	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(middle)
-	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	middle.add_child(_frame)
-	_views.add_theme_constant_override(&"separation", 8)
-	middle.add_child(_views)
-	_headline.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	middle.add_child(_headline)
-	row.add_child(_build_column())
-	_close_button.pressed.connect(close)
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_to_group(Wire.COVER_GROUP)
+	add_child(_root)
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(black)
+	_photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_photo)
+	_root.add_child(_feed)
+	_feed.finished.connect(_on_feed_finished)
+	_return_button.text = &"DRONE_RETURN"
+	_style_button(_return_button)
+	_return_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_return_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_return_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_return_button.position -= Vector2(CARD_MARGIN, CARD_MARGIN)
+	_return_button.pressed.connect(cut_short)
+	_root.add_child(_return_button)
+	_root.add_child(_build_card())
+	_back_button.pressed.connect(close)
 
 
 func _enter_tree() -> void:
-	for event: Signal in [EventBus.tick_advanced, EventBus.drone_launched]:
-		event.connect(_on_event)
 	EventBus.drone_landed.connect(_on_drone_landed)
 	EventBus.drone_lost.connect(_on_drone_lost)
 
 
 func _exit_tree() -> void:
-	for event: Signal in [EventBus.tick_advanced, EventBus.drone_launched]:
-		event.disconnect(_on_event)
 	EventBus.drone_landed.disconnect(_on_drone_landed)
 	EventBus.drone_lost.disconnect(_on_drone_lost)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
-		refresh()
-	elif what == NOTIFICATION_TRANSLATION_CHANGED:
-		refresh()
 
 
 ## Connects the screen to [param simulation].
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
-	_phase = Phase.HIDDEN
-	refresh()
+	_feed.stop()
+	_set_phase(Phase.HIDDEN)
 
 
-## Reads the simulation again and shows the Drone out, its report, the lost signal, or nothing.
-func refresh() -> void:
+## Plays the flight over [param world_id] that ended with [param outcome] (DroneRules.Outcome).
+func play(world_id: StringName, outcome: int) -> void:
 	if _simulation == null:
 		return
+	_world = world_id
+	_outcome = outcome
 	var state: GameState = _simulation.state
-	var was: Phase = _phase
-	if state.probes.is_flight_out():
-		_phase = Phase.LIVE
-	elif _phase == Phase.LIVE:
-		_phase = Phase.HIDDEN
-	visible = _phase != Phase.HIDDEN
-	match _phase:
-		Phase.LIVE:
-			_show_live(state)
-		Phase.LANDED, Phase.LOST:
-			_show_report(state)
-	if was != _phase:
-		changed.emit()
+	var scene: WorldScene = SceneNow.of(state, world_id)
+	var spec: DroneSetSpec = DroneSetBuilder.for_scene(scene) if scene != null else null
+	var lost: bool = outcome == DroneRules.Outcome.LOST
+	_feed.set_static_text(
+		GateRoomFormat.translate(&"MOTH_SIGNAL_LOST"), MothText.loss_reason(&"hazard")
+	)
+	_photo.visible = false
+	_set_phase(Phase.FEED)
+	_feed.play(spec, world_id, _stamp(state, world_id), lost)
 
 
-## Dismisses a landed or lost flight.
+## Cuts the feed short: the summary shows at once.
+func cut_short() -> void:
+	if _phase == Phase.FEED:
+		_feed.stop()
+
+
+## Dismisses the summary.
 func close() -> void:
-	if _phase != Phase.LANDED and _phase != Phase.LOST:
+	if _phase != Phase.SUMMARY:
 		return
-	_phase = Phase.HIDDEN
-	visible = false
-	changed.emit()
-
-
-## Shows the photo's [param view] (of [param target_id] for a close look).
-func show_view(view: MothFrameRules.View, target_id: StringName = &"") -> void:
-	_view = view
-	_view_target = target_id
-	refresh()
+	_set_phase(Phase.HIDDEN)
 
 
 ## Returns the phase.
@@ -142,209 +128,128 @@ func is_open() -> bool:
 	return _phase != Phase.HIDDEN
 
 
-## Returns the control that should hold focus: Close.
+## Returns the control that should hold focus: Return during the feed, then Back.
 func get_default_focus() -> Control:
-	return _close_button
+	return _back_button if _phase == Phase.SUMMARY else _return_button
 
 
-## Returns the camcorder still.
-func get_frame() -> MothFrame:
-	return _frame
+## Returns the live feed.
+func get_feed() -> DroneFeed:
+	return _feed
 
 
-## Returns the Close button.
-func get_close_button() -> Button:
-	return _close_button
+## Returns the summary's Back button.
+func get_back_button() -> Button:
+	return _back_button
 
 
-## Returns the minutes-to-landing line.
-func get_landing_text() -> String:
-	return _landing.text
+## Returns the feed's Return button.
+func get_return_button() -> Button:
+	return _return_button
 
 
-## Returns the outcome said plainly; "" while the Drone is out.
+## Returns the summary's headline; "" while the feed plays.
 func get_headline() -> String:
 	return _headline.text
 
 
-## Returns the readings as shown: each group's title, then each of its lines.
-func get_readings_text() -> PackedStringArray:
+## Returns the summary's estimate lines, in order.
+func get_lines() -> PackedStringArray:
 	var texts: PackedStringArray = []
-	for child: Node in _readings.get_children():
-		if child is Label:
+	for child: Node in _lines.get_children():
+		if child is Label and not child.is_queued_for_deletion():
 			texts.append((child as Label).text)
 	return texts
 
 
-## Returns the view keys under the photo, in order.
-func get_view_keys() -> Array[Button]:
-	var keys: Array[Button] = []
-	for child: Node in _views.get_children():
-		if child is Button and not child.is_queued_for_deletion():
-			keys.append(child as Button)
-	return keys
-
-
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not event.is_action_pressed(&"ui_cancel"):
+	if not visible or not event.is_action_pressed(&"ui_cancel"):
 		return
-	get_viewport().set_input_as_handled()
-	close()
+	_root.get_viewport().set_input_as_handled()
+	if _phase == Phase.FEED:
+		cut_short()
+	else:
+		close()
 
 
-func _build_column() -> Control:
+func _build_card() -> Control:
+	_card.custom_minimum_size = Vector2(CARD_WIDTH, 0.0)
+	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_card.position.y -= CARD_MARGIN
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(0.05, 0.06, 0.07, 0.85)
+	panel.set_corner_radius_all(4)
+	panel.set_content_margin_all(24.0)
+	_card.add_theme_stylebox_override(&"panel", panel)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(COLUMN_WIDTH, 0.0)
 	column.add_theme_constant_override(&"separation", 8)
-	var heading := HBoxContainer.new()
-	var title := Label.new()
-	title.text = &"DRONE_READINGS"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(title)
-	_close_button.text = &"MOTH_CLOSE"
-	heading.add_child(_close_button)
-	column.add_child(heading)
-	_landing.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_landing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(_landing)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(scroll)
-	_readings.add_theme_constant_override(&"separation", 2)
-	_readings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_readings)
-	return column
+	_card.add_child(column)
+	_headline.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_headline.add_theme_font_size_override(&"font_size", HEADLINE_SIZE)
+	column.add_child(_headline)
+	_lines.add_theme_constant_override(&"separation", 2)
+	column.add_child(_lines)
+	_back_button.text = &"DRONE_BACK"
+	_style_button(_back_button)
+	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	column.add_child(_back_button)
+	return _card
 
 
-func _show_live(state: GameState) -> void:
-	var flight: DroneFlight = state.probes.flight
-	_world = flight.world_id
-	var total: int = DroneRules.flight_ticks(DroneRules.fitted(state))
-	_flown = maxi(0, total - flight.ticks_left)
-	_landing.text = MothText.landing_in(flight.ticks_left)
-	_headline.text = ""
-	_close_button.visible = false
-	_set_readings([])
-	_set_view_keys(state, false)
-	var header: String = "%s   %s" % [MothText.rec(_flown), MothText.world_name(state, _world)]
-	var scene: WorldScene = SceneNow.of(state, _world)
-	if scene == null:
-		_frame.show_lost(header, "", "")
-		return
-	var caption: String = GateRoomFormat.translate(&"DRONE_IN_FLIGHT")
-	_frame.show_frame(MothFrameRules.params_for(scene), header, caption)
+func _style_button(key: Button) -> void:
+	key.custom_minimum_size = BUTTON_MIN
+	key.add_theme_font_size_override(&"font_size", BUTTON_FONT)
 
 
-func _show_report(state: GameState) -> void:
-	_landing.text = ""
-	_close_button.visible = true
-	var header: String = "%s   %s" % [MothText.rec(_flown), MothText.world_name(state, _world)]
-	var has_photo: bool = _phase == Phase.LANDED or _reason == &"hazard"
-	_set_view_keys(state, has_photo)
-	if not has_photo:
-		_headline.text = MothText.loss_reason(_reason)
-		_set_readings([])
-		var title: String = GateRoomFormat.translate(&"MOTH_SIGNAL_LOST")
-		_frame.show_lost(header, title, _headline.text)
-		return
-	var outcome: int = DroneRules.Outcome.LOST if _phase == Phase.LOST else _outcome
-	_headline.text = DroneReadings.headline(outcome)
-	_set_readings(DroneReadings.groups(state, _world, outcome, _read, _fitted))
-	var scene: WorldScene = SceneNow.of(state, _world)
-	if scene == null:
-		_frame.show_lost(header, "", "")
-		return
-	var caption: String = ""
-	if _phase == Phase.LOST:
-		caption = GateRoomFormat.translate(&"MOTH_SIGNAL_LOST")
-	_frame.show_frame(MothFrameRules.params_for(scene, _view, _view_target), header, caption)
+func _set_phase(phase: Phase) -> void:
+	var was: Phase = _phase
+	_phase = phase
+	visible = phase != Phase.HIDDEN
+	_return_button.visible = phase == Phase.FEED
+	_card.visible = phase == Phase.SUMMARY
+	if phase == Phase.SUMMARY:
+		_fill_summary()
+	if was != phase:
+		changed.emit()
 
 
-func _set_readings(groups: Array[DroneReadings.Group]) -> void:
-	for child: Node in _readings.get_children():
-		_readings.remove_child(child)
+func _fill_summary() -> void:
+	_headline.text = DroneReadings.headline(_outcome)
+	for child: Node in _lines.get_children():
+		_lines.remove_child(child)
 		child.queue_free()
-	for group: DroneReadings.Group in groups:
-		var title := _label(group.title)
-		title.add_theme_font_size_override(&"font_size", GROUP_TITLE_SIZE)
-		_readings.add_child(title)
-		for line: String in group.lines:
-			var label := _label(line)
-			label.add_theme_font_size_override(&"font_size", LINE_SIZE)
-			_readings.add_child(label)
-
-
-## Rebuilds the view keys: Wide, Sky and each close look of the world, when [param has_photo].
-func _set_view_keys(state: GameState, has_photo: bool) -> void:
-	for child: Node in _views.get_children():
-		_views.remove_child(child)
-		child.queue_free()
-	_views.visible = has_photo
-	if not has_photo:
+	if _simulation == null:
 		return
-	_add_view_key(GateRoomFormat.translate(&"DRONE_VIEW_WIDE"), MothFrameRules.View.WIDE, &"")
-	_add_view_key(GateRoomFormat.translate(&"DRONE_VIEW_SKY"), MothFrameRules.View.SKY, &"")
-	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, _world)
-	for photo: Dictionary in state.probes.photos:
-		if photo["world_id"] != String(_world) or photo["kind"] != "close_look":
-			continue
-		var target_id := StringName(str(photo["target_id"]))
-		var target: WorldTarget = facts.find_target(target_id) if facts != null else null
-		if target == null:
-			continue
-		var name: String = GateRoomFormat.translate(target.name_key)
-		var text: String = GateRoomFormat.translate(&"DRONE_VIEW_CLOSE").format({"target": name})
-		_add_view_key(text, MothFrameRules.View.CLOSE_LOOK, target_id)
+	var state: GameState = _simulation.state
+	var scene: WorldScene = SceneNow.of(state, _world)
+	if scene != null:
+		_photo.show_photo(scene, _stamp(state, _world))
+	for line: String in DroneReadings.lines(state, _world):
+		var label := Label.new()
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override(&"font_size", LINE_SIZE)
+		label.text = line
+		_lines.add_child(label)
 
 
-func _add_view_key(text: String, view: MothFrameRules.View, target_id: StringName) -> void:
-	var key := Button.new()
-	key.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	key.text = text
-	key.toggle_mode = true
-	key.button_pressed = view == _view and target_id == _view_target
-	key.pressed.connect(show_view.bind(view, target_id))
-	_views.add_child(key)
+func _stamp(state: GameState, world_id: StringName) -> String:
+	return DronePhotoRules.stamp(
+		AddressBookText.name_of_world(world_id, state), ClockPlate.time_text(state.clock.tick)
+	)
 
 
-func _label(text: String) -> Label:
-	var label := Label.new()
-	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size = Vector2(COLUMN_WIDTH - 16.0, 0.0)
-	label.text = text
-	return label
+func _on_feed_finished() -> void:
+	if _phase == Phase.FEED:
+		_set_phase(Phase.SUMMARY)
 
 
-func _on_event(..._args: Array) -> void:
-	refresh()
+func _on_drone_landed(world_id: StringName) -> void:
+	play(world_id, DroneRules.Outcome.OK)
 
 
-func _on_drone_landed(world_id: StringName, outcome: int, modules: Array) -> void:
-	_start_report(world_id)
-	_outcome = outcome
-	_read.assign(modules)
-	_phase = Phase.LANDED
-	refresh()
-	changed.emit()
-
-
-func _on_drone_lost(world_id: StringName, reason: StringName) -> void:
-	_start_report(world_id)
-	_reason = reason
-	_phase = Phase.LOST
-	refresh()
-	changed.emit()
-
-
-func _start_report(world_id: StringName) -> void:
-	_world = world_id
-	_reason = &""
-	_read.clear()
-	_fitted.clear()
-	if _simulation != null:
-		for module: DroneRules.Module in DroneRules.fitted(_simulation.state):
-			_fitted.append(module as int)
-	_view = MothFrameRules.View.WIDE
-	_view_target = &""
+func _on_drone_lost(world_id: StringName, _reason: StringName) -> void:
+	play(world_id, DroneRules.Outcome.LOST)
