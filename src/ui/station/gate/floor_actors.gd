@@ -1,9 +1,9 @@
 class_name FloorActors
 extends Control
 ## The Gate floor's live layer: plays a short cue for each event from [ActorCues]. Teams walk
-## from the left door up the ramp into the horizon and come back down it; the Drone flies
-## across the hall from the left door into the horizon and back (M11-05); a crate lands at the
-## ramp foot;
+## from the left door up the ramp into the horizon and come back down it; a crate lands at the
+## ramp foot (the Drone's flight is no longer a floor cue: DroneLaunch shows it leaving its bay,
+## 2026-12-13);
 ## intruders come out. The hall is lived in: staff on base stand at the console banks and a
 ## soldier at the blast door (nobody when the base has no one), someone walks across the floor
 ## every half minute or so, they step aside while a cue plays and take cover in an incursion.
@@ -39,16 +39,12 @@ func _enter_tree() -> void:
 	_signals = [
 		EventBus.team_sent,
 		EventBus.team_returned,
-		EventBus.drone_launched,
-		EventBus.drone_landed,
 		EventBus.artefact_arrived,
 		EventBus.incursion_breached,
 	]
 	_calls = [
 		_on_team_sent,
 		_on_team_returned,
-		_on_simple.bind(&"drone_launched").unbind(1),
-		_on_simple.bind(&"drone_landed").unbind(1),
 		_on_simple.bind(&"artefact_arrived").unbind(1),
 		_on_simple.bind(&"incursion_breached"),
 	]

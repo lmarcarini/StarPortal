@@ -15,6 +15,10 @@ signal breaker_pulled
 ## Seconds the cut-off's guard stays up waiting for the press.
 const ARMED_SECONDS: float = 3.0
 
+## True while the Drone is away on its flight (seen leaving, or on its feed): the bay shows
+## empty with its strips blinking amber. Set by the Gate station (DroneScreen.is_away).
+var drone_away: Callable = Callable()
+
 var _simulation: Simulation = null
 var _station: StationScene = null
 var _rail: SendRail = null
@@ -76,8 +80,9 @@ func refresh() -> void:
 	_mission_screen(state, team, team_hail)
 	var drone: SendRailRules.KeyLook = looks[&"drone"]
 	_apply(_console.drone, drone, "PORTAL_HINT_DRONE", true)
-	_console.drone.docked = drone.state == IconKey.KeyState.READY
-	_console.drone.out = drone.state == IconKey.KeyState.ACTIVE
+	var away: bool = drone_away.is_valid() and drone_away.call()
+	_console.drone.docked = drone.state == IconKey.KeyState.READY and not away
+	_console.drone.out = drone.state == IconKey.KeyState.ACTIVE or away
 	_console.cutoff.armed = is_armed()
 	_console.cutoff.hint = "PORTAL_DESK_ARMED" if is_armed() else "PORTAL_HINT_CUTOFF"
 
