@@ -18,6 +18,10 @@ STAFF_LEAVES,Leaves in {days} d,Sai em {days} d
 STAFF_ARRIVING,Arriving in {time},Chega em {time}
 STAFF_ROOM,{room} (Level {level}),{room} (Nível {level})
 STAFF_OFFER,{pipeline} · Fee: 30 days' pay ({fee}),{pipeline} · Taxa: 30 dias de salário ({fee})
+STAFF_LEAN_BASE,Base,Base
+STAFF_LEAN_FIELD,Field,Campo
+STAFF_LEAN_BASE_HINT,Base: +1 skill in their room,Base: +1 de nível na sala
+STAFF_LEAN_FIELD_HINT,Field: +1 skill on expeditions,Campo: +1 de nível em expedições
 STAFF_ROOM_SLOTS,{room}: {used}/{slots},{room}: {used}/{slots}
 STAFF_EFFECT_SPEED,speed {before}% to {after}%,velocidade de {before}% para {after}%
 STAFF_EFFECT_BUILD,building +{before}% to +{after}%,obras de +{before}% para +{after}%

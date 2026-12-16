@@ -36,11 +36,12 @@ static func injure(person: PersonState, injury: PersonState.Injury) -> void:
 	person.recovery_left = days * TimeMath.TICKS_PER_DAY
 
 
-## The skill [param person] counts as in field checks: 1 while seriously injured.
+## The skill [param person] counts as in field checks: 1 while seriously injured, else skill
+## plus a Field lean's point (LeanRules.field_bonus(), owner decision 2026-12-16).
 static func check_skill(person: PersonState) -> int:
 	if person.injury == PersonState.Injury.SERIOUS:
 		return mini(person.skill, SERIOUS_CHECK_SKILL)
-	return person.skill
+	return person.skill + LeanRules.field_bonus(person)
 
 
 ## Recovery speed of every injured person on base in [param state], by person id; people in

@@ -56,7 +56,10 @@ func test_thirty_days_roll_the_list() -> void:
 	assert_array(leaves).is_equal([39, 39, 40, 40, 41, 41, 42, 42])
 	assert_str(list[7].id).is_equal(&"candidate_68")
 	for candidate: CandidateState in list:
-		assert_int(candidate.salary_k).is_equal(15 + 5 * candidate.skill)
+		assert_int(candidate.salary_k).is_equal(
+			StaffRules.salary_for_skill(_defs.balance, candidate.skill)
+		)
+		assert_str(candidate.lean).is_equal(LeanRules.for_name(candidate.name))
 		var days: int = _defs.balance.hire_arrival_days[candidate.role]
 		assert_int(candidate.arrival_ticks).is_equal(days * 1440)
 
@@ -176,7 +179,7 @@ func test_hire_arrives_at_once_and_logs_a_line() -> void:
 	)
 	assert_int(entries.size()).is_equal(1)
 	assert_str(ArchiveLogRow.staff_line(entries[0].args)).is_equal(
-		"Sgt Dan Kowalski (Engineer, skill 3) has arrived."
+		"Sgt Dan Kowalski (Engineer, skill 2) has arrived."
 	)
 	_system.tick(_game)
 	assert_array(_game.events.drain()).is_empty()

@@ -18,7 +18,8 @@ const MIN_SPEED: int = 3
 const MAX_SPEED: int = 24
 
 
-## Total skill of [param room]'s present staff of its own field (on or off).
+## Total skill of [param room]'s present staff of its own field (on or off), Base lean
+## counting one more (LeanRules.room_skill()).
 static func skill(state: GameState, room: RoomState) -> int:
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	if def == null:
@@ -26,7 +27,7 @@ static func skill(state: GameState, room: RoomState) -> int:
 	var total: int = 0
 	for person: PersonState in StaffRules.working(state, room):
 		if person.role == def.staff_role:
-			total += person.skill
+			total += LeanRules.room_skill(person)
 	return total
 
 

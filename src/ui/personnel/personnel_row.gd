@@ -55,6 +55,7 @@ func show_person(state: GameState, person: PersonState) -> void:
 	_fill(person.name, person.role, person.skill, person.salary_k)
 	_portrait.show_record(person.id, person.appearance)
 	_where.text = PersonnelText.where(state, person)
+	_add_lean_tooltip(person.lean)
 	modulate = Color(1, 1, 1, 0.6) if not person.is_on_base(state.clock.tick) else Color.WHITE
 
 
@@ -64,6 +65,7 @@ func show_candidate(state: GameState, candidate: CandidateState) -> void:
 	_fill(candidate.name, candidate.role, candidate.skill, candidate.salary_k)
 	_portrait.show_record(candidate.id, candidate.appearance)
 	_where.text = PersonnelText.candidate_line(state, candidate)
+	_add_lean_tooltip(candidate.lean)
 	modulate = Color.WHITE
 
 
@@ -91,6 +93,13 @@ func _fill(name: String, role: StringName, skill: int, salary_k: int) -> void:
 	_stars.text = PersonnelText.stars(skill)
 	_stars.tooltip_text = PersonnelText.skill(skill)
 	_salary.text = PersonnelText.salary(salary_k)
+
+
+## Adds the lean's effect ("Base: +1 skill in their room") under the stars' "Skill 3" tooltip.
+func _add_lean_tooltip(lean: StringName) -> void:
+	var hint: String = PersonnelText.lean_hint(lean)
+	if not hint.is_empty():
+		_stars.tooltip_text += "\n" + hint
 
 
 func _gui_input(event: InputEvent) -> void:

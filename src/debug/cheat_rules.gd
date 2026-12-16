@@ -56,7 +56,7 @@ static func add_staff(state: GameState, role: StringName, skill: int) -> void:
 		% [String(role).trim_prefix("role_").capitalize(), state.staff.people.size() + 1]
 	)
 	var balance: BalanceConfig = state.balance if state.balance != null else BalanceConfig.new()
-	person.salary_k = balance.salary_base_k + balance.salary_per_skill_k * person.skill
+	person.salary_k = StaffRules.salary_for_skill(balance, person.skill)
 	person.arrives_tick = state.clock.tick
 	state.staff.add_person(person)
 	state.events.post(&"staff_changed", [&"cheat", &"", 1])

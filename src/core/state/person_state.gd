@@ -5,7 +5,7 @@ extends RefCounted
 ## (or none) and the tick they arrive on base. Points at its RoleDef and room by id.
 ## M3 adds whether the Directorate lent them (no bed) and their injury with the recovery left.
 ## Saved shape: {"id", "name", "role", "skill", "salary_k", "room_id", "arrives_tick", "lent",
-## "injury", "recovery_left", "appearance"}; "appearance" is an
+## "injury", "recovery_left", "appearance"} and the optional "lean"; "appearance" is an
 ## AppearanceRules record (docs/content/portraits.md, M8-01).
 ## M16-04 adds where the person stands and walks (cell, level, walk_state, purpose, dest,
 ## stay_ticks, path_index), all optional keys written only once the person has a position.
@@ -68,6 +68,9 @@ var injury: Injury = Injury.NONE
 var recovery_left: int = 0
 ## The appearance record (AppearanceRules), rolled once when the person was drawn.
 var appearance: Dictionary = {}
+## LeanRules.BASE or FIELD, copied from the candidate; empty for older saves and lent people.
+## Saved as the optional key "lean", written only when set.
+var lean: StringName = &""
 ## Cell on the base grid the person stands on; meaningful only when has_position().
 var cell: Vector2i = Vector2i.ZERO
 ## Level the person stands on; [constant NO_LEVEL] until placed (WalkSystem places them).
@@ -119,6 +122,8 @@ func is_on_base(now: int) -> bool:
 ## Returns JSON-safe data for saving.
 func to_dict() -> Dictionary:
 	var data: Dictionary = _base_dict()
+	if not lean.is_empty():
+		data["lean"] = String(lean)
 	if has_position() or walk_state == WalkState.AWAY:
 		data.merge(_walk_dict())
 	return data
@@ -175,6 +180,7 @@ static func from_dict(data: Dictionary) -> PersonState:
 	var record: Variant = data.get("appearance", {})
 	var saved: Dictionary = record if record is Dictionary else {}
 	person.appearance = AppearanceRules.from_saved(saved)
+	person.lean = StringName(str(data.get("lean", "")))
 	_read_walk(person, data)
 	return person
 
@@ -226,7 +232,7 @@ static func _walk_errors(data: Dictionary) -> Array[String]:
 ## number from [constant MIN_SKILL] to [constant MAX_SKILL]; "salary_k", "arrives_tick" and
 ## "recovery_left" whole numbers of at least 0; "appearance" a valid AppearanceRules
 ## record; the walk keys ("cell", "level", "walk_state", "purpose", "dest", "dest_level",
-## "stay_ticks", "path_index") are optional and checked only when present. Role and room
+## "stay_ticks", "path_index") and "lean" are optional and checked only when present. Role and room
 ## ids are checked against the content and the base by StaffSaveChecks.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
@@ -256,4 +262,6 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 		var record: Dictionary = data["appearance"]
 		errors.append_array(AppearanceRules.validate(record))
 	errors.append_array(_walk_errors(data))
+	if data.has("lean") and not LeanRules.is_saved(data["lean"]):
+		errors.append("'lean' is not one of %s" % ", ".join(LeanRules.ALL))
 	return errors

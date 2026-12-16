@@ -12,7 +12,7 @@ func test_fresh_game_has_no_staff() -> void:
 
 
 ## The classic crew (ClassicStart): five people with the section 7 names, roles, skills and
-## salaries, $145k per 30 days; the
+## salaries, $207k per 30 days; the
 ## analyst in the Control Room, everyone else Unassigned and on base.
 func test_new_game_has_the_section_7_crew() -> void:
 	var game: GameState = ConstructionFixture.state()
@@ -23,15 +23,15 @@ func test_new_game_has_the_section_7_crew() -> void:
 		assert_array(rows)
 		. is_equal(
 			[
-				["Dr Ana Ferreira", &"role_scientist", 3, 30],
-				["Dr Tom Okafor", &"role_scientist", 3, 30],
-				["Sgt Lena Brandt", &"role_engineer", 3, 30],
-				["Cpl Raul Mendes", &"role_engineer", 2, 25],
-				["Mira Kovacs", &"role_analyst", 3, 30],
+				["Dr Ana Ferreira", &"role_scientist", 3, 45],
+				["Dr Tom Okafor", &"role_scientist", 3, 45],
+				["Sgt Lena Brandt", &"role_engineer", 3, 45],
+				["Cpl Raul Mendes", &"role_engineer", 2, 27],
+				["Mira Kovacs", &"role_analyst", 3, 45],
 			]
 		)
 	)
-	assert_int(StaffRules.salaries_k(game)).is_equal(145)
+	assert_int(StaffRules.salaries_k(game)).is_equal(207)
 	var control: RoomState = PowerFixture.first_room(game, &"room_control")
 	assert_array(StaffRules.assigned(game, control)).is_equal([game.staff.people[4]])
 	for index: int in 4:
@@ -48,12 +48,17 @@ func test_crew_is_the_same_for_every_seed() -> void:
 	assert_dict(one.staff.to_dict()).is_equal(two.staff.to_dict())
 
 
-## Salary is 15 + 5 × skill: $20k at 1, $30k at 3, $40k at 5.
+## Salary rises faster than skill (owner decision 2026-12-16): $12k, $27k, $45k, $72k and
+## $105k per 30 days; skill outside the table is clamped to it, and no table pays nothing.
 func test_salary_for_skill() -> void:
 	var balance := BalanceConfig.new()
-	assert_int(StaffRules.salary_for_skill(balance, 1)).is_equal(20)
-	assert_int(StaffRules.salary_for_skill(balance, 3)).is_equal(30)
-	assert_int(StaffRules.salary_for_skill(balance, 5)).is_equal(40)
+	var found: Array[int] = []
+	for skill: int in range(1, 6):
+		found.append(StaffRules.salary_for_skill(balance, skill))
+	assert_array(found).is_equal([12, 27, 45, 72, 105])
+	assert_int(StaffRules.salary_for_skill(balance, 9)).is_equal(105)
+	balance.salary_by_skill_k = []
+	assert_int(StaffRules.salary_for_skill(balance, 3)).is_equal(0)
 
 
 ## The base starts with 6 beds, 5 used; a Quarters adds 4 once built, none while building.
@@ -79,7 +84,7 @@ func test_arriving_people_count_for_beds_and_salaries() -> void:
 	person.arrives_tick = 100
 	game.staff.add_person(person)
 	assert_int(StaffRules.beds_free(game)).is_equal(0)
-	assert_int(StaffRules.salaries_k(game)).is_equal(180)
+	assert_int(StaffRules.salaries_k(game)).is_equal(242)
 	assert_bool(person.is_on_base(game.clock.tick)).is_false()
 
 

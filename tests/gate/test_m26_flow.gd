@@ -11,7 +11,7 @@
 extends GdUnitTestSuite
 
 ## Salaries after the hire, with the two lent soldiers (M4c-22).
-const SALARIES_WITH_LENT: int = 235
+const SALARIES_WITH_LENT: int = 369
 
 const M15Player := preload("res://tests/gate/m15_player.gd")
 const UiInput := preload("res://tests/ui/fixtures/ui_input.gd")
@@ -164,13 +164,13 @@ func _hire_first_candidate(player: M15Player) -> StringName:
 	view.get_board().rows()[0].grab_focus()
 	await UiInput.settle(switcher)
 	var hire: Button = view.get_panel().get_hire_button()
-	assert_str(hire.text).is_equal("Hire (fee $30k)")
+	assert_str(hire.text).is_equal("Hire (fee $72k)")
 	var funds: int = player.state().budget.funds_k
 	await UiInput.click(hire)
 	_free_ui()
 	var person: PersonState = player.state().staff.people.back()
 	assert_str(person.name).is_equal(HIRED_NAME)
-	assert_int(player.state().budget.funds_k).is_equal(funds - 30)
+	assert_int(player.state().budget.funds_k).is_equal(funds - 72)
 	var arrived: Callable = func() -> bool: return person.is_on_base(player.state().clock.tick)
 	assert_int(_wait(player, arrived)).is_equal(0)
 	return person.id
@@ -189,14 +189,14 @@ func _assign_to_the_lab(player: M15Player, person_id: StringName) -> void:
 	assert_str(assign.text).is_equal("Assign…")
 	await UiInput.click(assign)
 	var picks: Array[Button] = view.get_panel().room_buttons()
-	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · speed 100% to 150%")
+	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · speed 100% to 183%")
 	await UiInput.click(picks[0])
 	_free_ui()
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
 	assert_str(player.state().staff.find_person(person_id).room_id).is_equal(lab.id)
 	var arrived: Callable = func() -> bool: return ResearchSpeed.percent(player.state(), lab) > 100
 	_wait(player, arrived)
-	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(150)
+	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(183)
 
 
 ## The tech tree's Excavation survey node and Start begin the survey ($400k); at 150% its

@@ -11,7 +11,7 @@ extends RefCounted
 static func of_assign(state: GameState, room: RoomState, person: PersonState) -> String:
 	if person.room_id == room.id:
 		return ""
-	var gain: int = person.skill
+	var gain: int = LeanRules.room_skill(person)
 	var leaving: RoomState = state.base.find_room(person.room_id)
 	if leaving != null and leaving.def_id == room.def_id:
 		gain = 0
@@ -19,7 +19,9 @@ static func of_assign(state: GameState, room: RoomState, person: PersonState) ->
 		var skill: int = ResearchSpeed.skill(state, room)
 		if leaving == room:
 			return ""
-		return _line(&"STAFF_EFFECT_SPEED", _speed(skill), _speed(skill + person.skill))
+		return _line(
+			&"STAFF_EFFECT_SPEED", _speed(skill), _speed(skill + LeanRules.room_skill(person))
+		)
 	match room.def_id:
 		BuildSpeed.WORKSHOP_DEF:
 			var crew: int = _engineer_skill(state)
@@ -48,7 +50,7 @@ static func _engineer_skill(state: GameState) -> int:
 	for room: RoomState in state.base.rooms:
 		if room.def_id == BuildSpeed.WORKSHOP_DEF and PowerRules.is_standing(room):
 			for person: PersonState in StaffRules.assigned(state, room):
-				total += person.skill
+				total += LeanRules.room_skill(person)
 	return total
 
 

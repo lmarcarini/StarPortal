@@ -32,7 +32,8 @@ until those labs exist (M4); in M2.6 every scientist is a physics scientist, sho
 | Name | Given name and surname | Drawn from a name list per pipeline |
 | Role | Scientist, Engineer, Analyst | Fixed for life |
 | Skill | 1 to 5 | One number; it is the role's skill |
-| Salary | $k a month | 15 + 5 × skill: skill 1 = $20k, skill 3 = $30k, skill 5 = $40k |
+| Salary | $k a month | Steeper than skill (revised 2026-12-16): skill 1 = $12k, 2 = $27k, 3 = $45k, 4 = $72k, 5 = $105k (about $0.4k, $0.9k, $1.5k, $2.4k and $3.5k a day) |
+| Lean | Base or Field | Added 2026-12-16: Base counts one skill point more in their room's work (research, building, defending the base); Field one more in expedition checks |
 | Assignment | A room, or Unassigned | |
 
 Nothing is hidden: the player sees every field.
@@ -69,9 +70,26 @@ The list always holds at least one scientist and one engineer; the other two are
 any pipeline. Skill is drawn 1–5: skill 1 10%, 2 35%, 3 35%, 4 15%, 5 5%. Draws use the
 recruitment system's seeded generator.
 
-**The first list is fixed** so every new game opens the same way: Dr Ines Moreau (Scientist,
-skill 3), Dr Kenji Arai (Scientist, skill 3), Sgt Dan Kowalski (Engineer, skill 3) and Cpl Sara
-Lind (Engineer, skill 3), each $30k a month. The examples in section 7 hire from it.
+**The first list is fixed** so every new game opens the same way. Revised 2026-12-16 (owner:
+"I don't need to make any choice, basically build a quarter and hire everyone"): each field's
+pair sets a strong candidate against a cheap one with the other lean, so the two are a choice.
+
+| Candidate | Role | Skill | Lean | Salary a day |
+| --- | --- | --- | --- | --- |
+| Dr Ines Moreau | Scientist | 4 | Base | $2.4k |
+| Dr Kenji Arai | Scientist | 2 | Field | $0.9k |
+| Sgt Dan Kowalski | Engineer | 2 | Base | $0.9k |
+| Cpl Sara Lind | Engineer | 4 | Field | $2.4k |
+| Lt Paulo Viana | Soldier | 4 | Field | $2.4k |
+| Sgt Amira Haddad | Soldier | 2 | Base | $0.9k |
+| Nadia Petrova | Analyst | 2 | Base | $0.9k |
+| Owen Clarke | Analyst | 4 | Field | $2.4k |
+
+Hiring all eight costs $396k in fees and $13.2k a day; with a Lab running, the $15k stipend
+leaves about $6k a day for people (about four skill-3 hires). A drawn candidate's lean comes
+from their name (no draw from the seeded stream). The salary table is steeper than skill
+because skill counts linearly in rooms: cheap staff are better value per dollar, strong staff
+better value per bed. The examples in section 7 predate this revision.
 
 - **Hiring:** pick a candidate, press **Hire**. The fee is paid at once, a bed is reserved, and
   the person appears in the roster as "Arriving in 3 d 4 h". On arrival they are Unassigned,

@@ -1,5 +1,5 @@
 ## Tests for the daily settlement, simulated day by day on a real new game through
-## EconomySystem.on_day(): the start's $335k of costs over 30 settlements with the carry (and
+## EconomySystem.on_day(): the start's $397k of costs over 30 settlements with the carry (and
 ## the carry across a save and load), the fixed stipend, the red warning and the report
 ## history.
 ## Bible: docs/content/m27-daily-rhythm.md sections 1 and 7,
@@ -50,19 +50,19 @@ func _warnings(state: GameState) -> Array[StringName]:
 	return reasons
 
 
-func test_start_pays_335k_over_30_settlements() -> void:
+func test_start_pays_397k_over_30_settlements() -> void:
 	var state := _new_game()
 	var economy := _economy()
-	assert_int(economy.costs_k(state)).is_equal(335)
+	assert_int(economy.costs_k(state)).is_equal(397)
 	var charges: Array[int] = []
 	for day: int in range(1, 31):
 		state.clock.tick = day * TimeMath.TICKS_PER_DAY
 		var before: int = state.budget.funds_k
 		economy.on_day(state)
 		charges.append(before + 15 - state.budget.funds_k)
-	assert_int(charges.count(11)).is_equal(25)
-	assert_int(charges.count(12)).is_equal(5)
-	assert_int(state.budget.funds_k).is_equal(4000 + 30 * 15 - 335)
+	assert_int(charges.count(13)).is_equal(23)
+	assert_int(charges.count(14)).is_equal(7)
+	assert_int(state.budget.funds_k).is_equal(4000 + 30 * 15 - 397)
 	assert_int(state.committee.cost_carry).is_equal(0)
 	assert_int(state.committee.funds_history.size()).is_equal(30)
 
@@ -110,7 +110,7 @@ func test_pays_the_fixed_stipend() -> void:
 	assert_int(FundingRules.daily_k(state)).is_equal(15)
 	var funds: int = state.budget.funds_k
 	_settle_days(state, 1, 30)
-	assert_int(state.budget.funds_k).is_equal(funds + 30 * 15 - 335)
+	assert_int(state.budget.funds_k).is_equal(funds + 30 * 15 - 397)
 
 
 func test_old_save_confidence_keys_are_ignored() -> void:

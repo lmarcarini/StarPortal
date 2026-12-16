@@ -45,7 +45,8 @@ static func step_at(tick: int, bonus_40ths: int) -> int:
 
 
 ## The bonus of [param state]'s base, in fortieths of normal speed: 0 with no running Workshop,
-## else EMPTY_BONUS plus BONUS_PER_SKILL per skill point of their engineers, at most MAX_BONUS.
+## else EMPTY_BONUS plus BONUS_PER_SKILL per skill point of their engineers (Base lean counts
+## one more, LeanRules.room_skill()), at most MAX_BONUS.
 static func bonus(state: GameState) -> int:
 	var def: RoomDef = state.room_defs.get(WORKSHOP_DEF)
 	if def == null:
@@ -56,7 +57,7 @@ static func bonus(state: GameState) -> int:
 		if room.def_id == WORKSHOP_DEF and PowerRules.is_running(room, def):
 			running = true
 			for person: PersonState in StaffRules.working(state, room):
-				skill += person.skill
+				skill += LeanRules.room_skill(person)
 	if not running:
 		return 0
 	return mini(MAX_BONUS, EMPTY_BONUS + BONUS_PER_SKILL * skill)

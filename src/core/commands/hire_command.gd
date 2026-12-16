@@ -56,6 +56,7 @@ func apply(state: GameState) -> void:
 	person.skill = candidate.skill
 	person.salary_k = candidate.salary_k
 	person.appearance = candidate.appearance.duplicate()
+	person.lean = candidate.lean
 	person.arrives_tick = state.clock.tick
 	var entrance: Vector3i = WalkRules.entrance(state)
 	if entrance.z != PersonState.NO_LEVEL:

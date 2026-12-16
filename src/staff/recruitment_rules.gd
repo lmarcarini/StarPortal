@@ -19,19 +19,20 @@ const UNKNOWN_PERSON: StringName = &"unknown_person"
 const HIRED: StringName = &"hired"
 ## staff_changed reason of a dismissal (count 1; the def of the room left, or empty).
 const DISMISSED: StringName = &"dismissed"
-## The fixed first list (section 2), as [name, role id, skill, sex]: two scientists, two
+## The fixed first list (section 2), as [name, role id, skill, sex, lean]: two scientists, two
 ## engineers, two soldiers (military from the start, so a Survey can go out: owner playtest
-## 2026-12-10) and two analysts. The analysts come last, so they are the last to leave: the
-## Control Room needs one.
+## 2026-12-10) and two analysts. Each pair sets a strong candidate against a cheap one with the
+## other lean, so the two are a choice (owner decision 2026-12-16). The analysts come last, so
+## they are the last to leave: the Control Room needs one.
 const FIRST_LIST: Array = [
-	["Dr Ines Moreau", StartingStaff.SCIENTIST, 3, "female"],
-	["Dr Kenji Arai", StartingStaff.SCIENTIST, 3, "male"],
-	["Sgt Dan Kowalski", StartingStaff.ENGINEER, 3, "male"],
-	["Cpl Sara Lind", StartingStaff.ENGINEER, 3, "female"],
-	["Lt Paulo Viana", StartingStaff.SOLDIER, 3, "male"],
-	["Sgt Amira Haddad", StartingStaff.SOLDIER, 3, "female"],
-	["Nadia Petrova", StartingStaff.ANALYST, 3, "female"],
-	["Owen Clarke", StartingStaff.ANALYST, 3, "male"],
+	["Dr Ines Moreau", StartingStaff.SCIENTIST, 4, "female", LeanRules.BASE],
+	["Dr Kenji Arai", StartingStaff.SCIENTIST, 2, "male", LeanRules.FIELD],
+	["Sgt Dan Kowalski", StartingStaff.ENGINEER, 2, "male", LeanRules.BASE],
+	["Cpl Sara Lind", StartingStaff.ENGINEER, 4, "female", LeanRules.FIELD],
+	["Lt Paulo Viana", StartingStaff.SOLDIER, 4, "male", LeanRules.FIELD],
+	["Sgt Amira Haddad", StartingStaff.SOLDIER, 2, "female", LeanRules.BASE],
+	["Nadia Petrova", StartingStaff.ANALYST, 2, "female", LeanRules.BASE],
+	["Owen Clarke", StartingStaff.ANALYST, 4, "male", LeanRules.FIELD],
 ]
 ## Leave day of the first list's first candidate; each next one stays a day longer.
 const FIRST_LEAVE_DAY: int = 5
@@ -72,6 +73,7 @@ static func first_list(balance: BalanceConfig) -> Array[CandidateState]:
 		var skill: int = entry[2]
 		var candidate: CandidateState = _candidate(balance, display_name, role, skill)
 		candidate.leaves_day = FIRST_LEAVE_DAY + index
+		candidate.lean = entry[4]
 		var sex: String = entry[3]
 		candidate.appearance = AppearanceRules.roll_seeded(
 			display_name, AppearanceRules.field_for_role(role), sex
@@ -114,8 +116,9 @@ static func unlocked_arrival_role(
 
 
 ## A candidate of [param role] drawn with [param rng]: the skill, the sex, a name that fits it
-## (StaffNames.draw()), then the appearance record of that sex (AppearanceRules.roll(), M8-01).
-## No id or leave day yet. Same generator state, same candidate.
+## (StaffNames.draw()), then the appearance record of that sex (AppearanceRules.roll(), M8-01);
+## the lean comes from the name (LeanRules.for_name(), no draw). No id or leave day yet.
+## Same generator state, same candidate.
 static func draw_candidate(
 	rng: RandomNumberGenerator, balance: BalanceConfig, role: RoleDef, names: StaffNameListDef
 ) -> CandidateState:
@@ -124,6 +127,7 @@ static func draw_candidate(
 	var display_name: String = StaffNames.draw(rng, names, role, sex)
 	var candidate: CandidateState = _candidate(balance, display_name, role.id, skill)
 	candidate.appearance = AppearanceRules.roll(rng, AppearanceRules.field_for_role(role.id), sex)
+	candidate.lean = LeanRules.for_name(display_name)
 	return candidate
 
 
