@@ -135,3 +135,24 @@ func test_the_launch_path() -> void:
 	)
 	assert_float(DroneLaunch.size_at(end, 100.0, 10.0)).is_equal_approx(10.0, 0.01)
 	assert_float(DroneLaunch.size_at(0.0, 100.0, 10.0)).is_equal(100.0)
+
+
+## The THERMAL toggle shows on the feed only with the thermal camera (E16), turns the feed's
+## thermal camera on, and is off again at the next flight.
+func test_the_thermal_toggle() -> void:
+	await _launch()
+	assert_bool(_screen().get_thermal_button().visible).is_false()
+	_screen().cut_short()
+	_screen().close()
+	_simulation.state.research.done.append(DroneRules.THERMAL_RESEARCH)
+	await _launch()
+	var toggle: Button = _screen().get_thermal_button()
+	assert_bool(toggle.visible).is_true()
+	toggle.button_pressed = true
+	assert_bool(_screen().get_feed().is_thermal()).is_true()
+	_screen().cut_short()
+	assert_bool(toggle.visible).is_false()
+	_screen().close()
+	await _launch()
+	assert_bool(toggle.button_pressed).is_false()
+	assert_bool(_screen().get_feed().is_thermal()).is_false()

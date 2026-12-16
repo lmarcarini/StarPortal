@@ -13,9 +13,22 @@ uniform float roll : hint_range(0.0, 1.0) = 0.0;
 uniform float wash : hint_range(0.0, 1.0) = 0.35;
 // Darkening towards the corners.
 uniform float vignette : hint_range(0.0, 1.0) = 0.0;
+// The Drone's thermal camera: brightness read as heat and mapped to the thermal palette.
+uniform float thermal : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// The thermal palette (cold to hot): navy, blue, cyan, green, yellow, orange, red, white.
+vec3 heat_colour(float t) {
+	const int COUNT = 8;
+	vec3 stops[COUNT] = vec3[](vec3(0.0, 0.0, 0.18), vec3(0.0, 0.12, 0.85), vec3(0.0, 0.75, 0.95),
+		vec3(0.1, 0.85, 0.25), vec3(0.95, 0.95, 0.1), vec3(1.0, 0.55, 0.0), vec3(0.95, 0.08, 0.05),
+		vec3(1.0, 1.0, 1.0));
+	float at = clamp(t, 0.0, 1.0) * float(COUNT - 1);
+	int low = min(int(floor(at)), COUNT - 2);
+	return mix(stops[low], stops[low + 1], at - float(low));
 }
 
 void fragment() {
@@ -25,6 +38,8 @@ void fragment() {
 		+ texture(TEXTURE, UV + vec2(0.0, px.y)).rgb + texture(TEXTURE, UV - vec2(0.0, px.y)).rgb) * 0.25;
 	float bright = max(max(blur.r, blur.g), blur.b);
 	vec3 colour = base + blur * smoothstep(0.6, 1.0, bright) * bloom;
+	float heat = dot(colour, vec3(0.299, 0.587, 0.114));
+	colour = mix(colour, heat_colour(heat), thermal);
 	float line = 0.5 + 0.5 * sin(UV.y * lines * 3.14159 * 2.0);
 	colour *= 1.0 - scanline_strength * (1.0 - line);
 	colour += (hash(UV * 512.0 + floor(TIME * 18.0)) - 0.5) * grain_strength;

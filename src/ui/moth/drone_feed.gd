@@ -35,6 +35,8 @@ var _screen := TextureRect.new()
 var _heading: float = 0.0
 var _static_title: String = ""
 var _static_reason: String = ""
+var _thermal: bool = false
+var _thermal_tag: String = ""
 
 
 func _init() -> void:
@@ -61,6 +63,7 @@ func play(spec: DroneSetSpec, world_id: StringName, stamp: String, lost: bool) -
 	_is_lost = lost
 	_seconds = 0.0
 	_photo_taken = false
+	_thermal = false
 	_phase = Phase.FLYING
 	if spec != null and DroneCamera.can_render():
 		_picture = DroneCamera.framed(spec, stamp)
@@ -75,6 +78,21 @@ func play(spec: DroneSetSpec, world_id: StringName, stamp: String, lost: bool) -
 func set_static_text(title: String, reason: String) -> void:
 	_static_title = title
 	_static_reason = reason
+
+
+## Turns the thermal camera on or off (the screen offers it only with research E16), and sets
+## the [param tag] shown over the picture while it is on.
+func set_thermal(on: bool, tag: String = "") -> void:
+	_thermal = on
+	_thermal_tag = tag
+	if _picture != null:
+		DroneCamera.set_thermal(_picture, on)
+	queue_redraw()
+
+
+## True while the thermal camera is on.
+func is_thermal() -> bool:
+	return _thermal
 
 
 ## Ends the feed now: frees the set and emits finished once.
@@ -147,8 +165,14 @@ func _pose_camera() -> void:
 			camera.transform = pose.transform()
 
 
+## A thermal frame is not the record's photo: the old photo is dropped so the record draws the
+## plain picture again (the set is the same) with this flight's stamp.
 func _take_photo() -> void:
 	_photo_taken = true
+	if _thermal:
+		if DronePhotoRules.has_saved(_world_id):
+			DirAccess.remove_absolute(DronePhotoRules.path_of(_world_id))
+		return
 	if _picture == null:
 		return
 	_save_frame.call_deferred(_world_id, _picture)
@@ -179,6 +203,8 @@ func _draw() -> void:
 		_draw_static()
 		return
 	_draw_compass()
+	if _thermal:
+		_text(_thermal_tag, Vector2(size.x - 260.0, 28.0), HORIZONTAL_ALIGNMENT_RIGHT, 220.0)
 
 
 func _draw_compass() -> void:

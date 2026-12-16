@@ -9,6 +9,9 @@ extends RefCounted
 ##   sky, atmosphere, life) and every category the photo cues bear on (PhotoCues) Estimated.
 ## - A loss: one more "Drone lost: cause unknown" on the world (ProbesState.losses), pointing at
 ##   the likeliest category, which is Estimated at least.
+## - With the thermal camera (research E16, DroneRules.has_thermal): animals and life Fair, and
+##   what shows warm Estimated: Hostile for animals or guards, Inhabitants for
+##   people.
 ## Every flight makes its world PROBED. Events: drone_landed(world id) or drone_lost(world id,
 ## &"hazard"), and the photo's horizon_record_taken, world_fact_raised and document_received.
 ## Call only from Command.apply().
@@ -21,6 +24,7 @@ const SOURCE: StringName = &"drone"
 
 const _F := WorldReport.Fact
 const _POOR := WorldReport.Confidence.POOR
+const _FAIR := WorldReport.Confidence.FAIR
 ## Facts the photo gives Estimated.
 const PHOTO_FACTS: Array[WorldReport.Fact] = [
 	_F.LOCATION_TYPE,
@@ -70,6 +74,8 @@ static func photograph(
 		for estimate: PhotoCues.Estimate in PhotoCues.estimates(cues, false):
 			if estimate.is_known:
 				_raise_category(state, world_id, estimate.category, _POOR)
+		if DroneRules.has_thermal(state):
+			_read_heat(state, world_id, facts)
 	LoreRules.reveal_drone(state, world_id)
 	if not state.worlds.is_horizon_record_taken(world_id):
 		state.worlds.horizon_records[world_id] = true
@@ -84,6 +90,16 @@ static func record_loss(
 ) -> void:
 	state.probes.add_loss(world_id, category)
 	_raise_category(state, world_id, category, _POOR)
+
+
+## The thermal camera's reading of [param facts]: what shows warm.
+static func _read_heat(state: GameState, world_id: StringName, facts: WorldFacts) -> void:
+	_raise(state, world_id, _F.ANIMALS, _FAIR)
+	_raise(state, world_id, _F.LIFE, _FAIR)
+	if facts.animals != WorldDef.Animals.NONE or facts.is_guarded:
+		_raise_category(state, world_id, ThreatRules.Category.HOSTILE, _POOR)
+	if DroneRules.has_people(facts):
+		_raise_category(state, world_id, ThreatRules.Category.INHABITANTS, _POOR)
 
 
 static func _roll(state: GameState, facts: WorldFacts) -> DroneRules.Outcome:

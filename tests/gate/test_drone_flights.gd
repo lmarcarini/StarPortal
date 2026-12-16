@@ -195,3 +195,22 @@ func _reload() -> void:
 	loaded.clock.is_paused = true
 	_state = loaded
 	_simulation = _simulation_over(loaded)
+
+
+## With the thermal camera (E16) a flight reads what shows warm: animals and life Fair, Hostile
+## from guards and Inhabitants from people Estimated. Without it those stay as the photo gives.
+func test_thermal_camera_reads_warm_bodies() -> void:
+	var facts: WorldFacts = WorldFactRules.facts_for_id(_state.galaxy, WORLD)
+	facts.life = WorldDef.Life.PEOPLE
+	facts.is_guarded = true
+	var hostile: WorldReport.Fact = WorldProgress.category_fact(ThreatRules.Category.HOSTILE)
+	var people: WorldReport.Fact = WorldProgress.category_fact(ThreatRules.Category.INHABITANTS)
+	_fly()
+	assert_int(_confidence(_F.LIFE)).is_equal(WorldReport.Confidence.POOR)
+	assert_int(_confidence(people)).is_equal(WorldReport.Confidence.NONE)
+	_state.research.done.append(DroneRules.THERMAL_RESEARCH)
+	_fly()
+	assert_int(_confidence(_F.LIFE)).is_equal(WorldReport.Confidence.FAIR)
+	assert_int(_confidence(_F.ANIMALS)).is_equal(WorldReport.Confidence.FAIR)
+	assert_int(_confidence(hostile)).is_greater_equal(WorldReport.Confidence.POOR)
+	assert_int(_confidence(people)).is_equal(WorldReport.Confidence.POOR)
