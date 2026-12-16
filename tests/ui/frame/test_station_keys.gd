@@ -48,7 +48,7 @@ func test_keys_light_the_current_station_and_the_lab_is_off() -> void:
 	assert_bool(_keys().get_key(&"lab").disabled).is_true()
 	assert_bool(_keys().get_buttons().has(_keys().get_key(&"lab"))).is_false()
 	_keys().get_key(&"office").pressed.emit()
-	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("command")
+	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("office")
 	_keys().refresh()
 	assert_bool(_keys().is_current(&"office")).is_true()
 	assert_bool(_keys().is_current(&"gate")).is_false()

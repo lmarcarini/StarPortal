@@ -179,8 +179,7 @@ func test_time_bar_text_comes_from_translation_keys() -> void:
 
 
 ## Focus navigation alone walks the top bar ring, goes down into the Gate (no tab strip) or
-## to a station's folder tabs and into the shown view, moves along the tabs to the other view
-## and through it, and back up.
+## onto the Office desk, and into a desk folder.
 func test_focus_navigation_reaches_every_button_the_tabs_and_each_view() -> void:
 	var buttons: Array[Button] = _shell.get_focus_order()
 	assert_int(buttons.size()).is_greater_equal(8)
@@ -202,20 +201,15 @@ func test_focus_navigation_reaches_every_button_the_tabs_and_each_view() -> void
 	assert_bool(tabs.visible).is_false()
 	await _press_action(&"ui_down")
 	assert_object(_focus_owner()).is_same(switcher.get_view(&"gate_room").get_default_focus())
-	# The Office's folders: from Command back along its tabs to Archive.
+	# The Office has no tab strip: down goes onto the desk, and a drawer's folder has the
+	# DESK key in the strip's place.
 	switcher.show_station(&"office")
-	tabs.grab_focus()
-	await _press_action(&"ui_left")
-	assert_str(String(switcher.current_view_id())).is_equal("archive")
-	await _press_action(&"ui_down")
-	assert_object(_focus_owner()).is_same(archive.get_default_focus())
-	# A new game's Archive holds the opening documents: up goes back through it to the tabs.
-	for _step: int in 4:
-		if _focus_owner() != tabs:
-			await _press_action(&"ui_up")
-	assert_object(_focus_owner()).is_same(tabs)
-	await _press_action(&"ui_up")
-	assert_object(_focus_owner()).is_same(buttons[0])
+	assert_object(ShellLayout.focus_below(switcher)).is_same(
+		switcher.get_view(&"office").get_default_focus()
+	)
+	switcher.show_view(ViewSwitcher.ARCHIVE)
+	assert_bool(switcher.get_desk_key().visible).is_true()
+	assert_object(ShellLayout.focus_below(switcher)).is_same(archive.get_default_focus())
 
 
 func test_gamepad_a_presses_the_focused_button() -> void:

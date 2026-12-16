@@ -46,7 +46,9 @@ func _archive() -> ArchiveView:
 
 
 func _title() -> String:
-	return _switcher.get_tab_bar().get_tab_title(4)
+	return _switcher.get_tab_bar().get_tab_title(
+		_switcher.get_view_ids().find(ViewSwitcher.ARCHIVE)
+	)
 
 
 func test_a_new_game_counts_its_start_documents() -> void:
