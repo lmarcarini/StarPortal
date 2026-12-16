@@ -11,7 +11,7 @@ const SIZE: Vector2i = Vector2i(1280, 720)
 ## Folder of saved photos.
 const FOLDER: String = "user://drone_photos"
 ## Changes when the set's look changes, so older saved photos are drawn again.
-const LOOK_VERSION: int = 7
+const LOOK_VERSION: int = 8
 
 
 ## The text stamped on a photo: "DRONE  <world name>  REC <time>".
