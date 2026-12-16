@@ -136,22 +136,13 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 		st.add_vertex(v)
 
 
-## The Ring's band, glyphs and clamps as one mesh with three surfaces, centred on its middle.
+## The Ring as one mesh (the Gate hall's model, clamps locked, no cradle), one surface per
+## material, centred on its middle.
 static func _ring() -> Mesh:
-	var holder := Node3D.new()
 	# Loaded by path, not by class name: Ring3DBuild needs the Registry autoload, and a static
 	# reference would pull it into every script that sees PropGen (breaks validate.sh).
 	var build: Script = load(RING_BUILD)
-	build.call(&"body", holder)
-	var out := ArrayMesh.new()
-	for child: Node in holder.get_children():
-		var part: MeshInstance3D = child as MeshInstance3D
-		if part == null or part.mesh == null or part.mesh.get_surface_count() == 0:
-			continue
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.mesh.surface_get_arrays(0))
-		out.surface_set_material(out.get_surface_count() - 1, part.material_override)
-	holder.free()
-	return out
+	return build.call(&"merged")
 
 
 static func _ramp_mat() -> StandardMaterial3D:

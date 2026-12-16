@@ -18,19 +18,24 @@ const HEIGHT: float = 1.8
 var _body: StandardMaterial3D = StandardMaterial3D.new()
 var _limbs: Dictionary[String, Node3D] = {}
 var _pack: MeshInstance3D = null
+## Holds every part: the walk bob moves it, never the figure itself, so the figure's height
+## stays where it is placed (on the ramp, not the floor).
+var _rig: Node3D = Node3D.new()
 
 
 func _init() -> void:
 	var skin: StandardMaterial3D = StandardMaterial3D.new()
 	skin.albedo_color = SKIN
 	_body.roughness = 0.8
-	_part("Torso", _capsule(0.2, 0.75), Vector3(0, 1.15, 0), _body, self)
-	_part("Head", _sphere(0.12), Vector3(0, 1.66, 0), skin, self)
+	_rig.name = "Rig"
+	add_child(_rig)
+	_part("Torso", _capsule(0.2, 0.75), Vector3(0, 1.15, 0), _body, _rig)
+	_part("Head", _sphere(0.12), Vector3(0, 1.66, 0), skin, _rig)
 	for side: float in [-1.0, 1.0]:
 		var key: String = "L" if side < 0 else "R"
 		_limbs["arm" + key] = _limb(Vector3(side * 0.26, 1.42, 0), Vector3(0.09, 0.62, 0.09))
 		_limbs["leg" + key] = _limb(Vector3(side * 0.1, 0.86, 0), Vector3(0.12, 0.84, 0.12))
-	_pack = _part("Pack", _box(Vector3(0.32, 0.4, 0.16)), Vector3(0, 1.2, -0.2), _body, self)
+	_pack = _part("Pack", _box(Vector3(0.32, 0.4, 0.16)), Vector3(0, 1.2, -0.2), _body, _rig)
 
 
 ## Colours the figure as [param kind] (a FigureSprite.Kind).
@@ -46,13 +51,13 @@ func set_pose(phase: float, walking: bool) -> void:
 	_limbs["armR"].rotation.x = -swing
 	_limbs["legL"].rotation.x = -swing * 0.8
 	_limbs["legR"].rotation.x = swing * 0.8
-	position.y = absf(sin(phase * 7.0)) * 0.04 if walking else 0.0
+	_rig.position.y = absf(sin(phase * 7.0)) * 0.04 if walking else 0.0
 
 
 func _limb(pivot: Vector3, size: Vector3) -> Node3D:
 	var hinge: Node3D = Node3D.new()
 	hinge.position = pivot
-	add_child(hinge)
+	_rig.add_child(hinge)
 	_part("Limb", _box(size), Vector3(0, -size.y * 0.5, 0), _body, hinge)
 	return hinge
 

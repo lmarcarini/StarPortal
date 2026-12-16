@@ -20,3 +20,8 @@ use, textures downscaled to 1024 px:
   purpose, so the worlds do not look too much like Earth.
 - `village/`: a subset of the Medieval Village MegaKit (Standard): brick and plaster wall panels,
   an arch, a corner, loose bricks, a chimney and a tiled roof, with the kit's Godot normal maps.
+
+`gate/`: the Ring (the gate), made for this game in Blender by `tools/gate/build_ring_gate.py`
+(2026-12-16). `ring_gate.glb` is what the game loads; `source/ring_gate.blend` is the editable
+file (Godot skips that folder). Run the script again with Blender, or with Python and the `bpy`
+module, after changing it; the game swaps the model's materials for its own by name.

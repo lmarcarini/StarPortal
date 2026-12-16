@@ -1,4 +1,6 @@
-## Tests for the 3D Ring (M5-03): built from the game's 36 glyphs, lamps light with the seals,
+## Tests for the 3D Ring (M5-03): the Blender model with eight clamps clear of the ramp, built
+## with the game's 36 glyphs, lamps light with the seals while the clamps lock, the glyph track
+## turns while dialing,
 ## a failed dial flashes, a lock opens the horizon with its surge and lights the hall, the
 ## Shutter's iris closes over the hole, reduced motion stills the horizon, and the 2D ring
 ## layers stand down while the 3D Ring shows.
@@ -49,7 +51,7 @@ func _step(seconds: float) -> void:
 func test_the_ring_is_3d_and_the_2d_layers_stand_down() -> void:
 	assert_object(_ring.ring_3d).is_not_null()
 	assert_bool((_station.find_child("Horizon", true, false) as CanvasItem).visible).is_false()
-	var glyphs: MeshInstance3D = _ring.ring_3d.get_node("Glyphs") as MeshInstance3D
+	var glyphs: MeshInstance3D = _ring.ring_3d.get_node("Track/Glyphs") as MeshInstance3D
 	assert_int(glyphs.mesh.get_surface_count()).is_equal(1)
 	assert_int(GateAddress.GLYPH_COUNT).is_equal(36)
 
@@ -107,3 +109,58 @@ func test_a_ripple_ring_runs_out_as_the_surge_settles() -> void:
 	assert_float(Ring3D.settle_at(0.1)).is_equal(0.0)
 	assert_float(Ring3D.settle_at(HorizonLayer.BURST_SECONDS * 0.7)).is_between(0.01, 0.99)
 	assert_float(Ring3D.settle_at(HorizonLayer.BURST_SECONDS)).is_equal(0.0)
+
+
+func test_the_ring_is_the_blender_model_with_eight_clamps_clear_of_the_ramp() -> void:
+	for part: String in ["GateBody", "GateCradle", "GateCrown", "Track/GlyphTrack"]:
+		var mesh: MeshInstance3D = _ring.ring_3d.get_node(part) as MeshInstance3D
+		assert_object(mesh).is_not_null()
+		assert_object(mesh.mesh).is_not_null()
+	for i: int in RingLook.SEALS:
+		assert_object(_ring.ring_3d.get_node("Clamp%d/Bolt" % i)).is_not_null()
+		# The bottom, where the ramp meets the Ring, stays clear.
+		assert_float(absf(Ring3DBuild.lock_angle(i) - 180.0)).is_greater(10.0)
+
+
+func test_clamps_lock_as_their_seals_do_and_let_go_once_idle() -> void:
+	_dial(DialOutcome.Kind.LOCK)
+	_run_dial()
+	for i: int in 10:
+		_step(0.1)
+	for i: int in RingLook.SEALS:
+		assert_float(_ring.ring_3d.lock_amount(i)).is_equal(1.0)
+	var bolt: Node3D = _ring.ring_3d.get_node("Clamp0/Bolt") as Node3D
+	var rest: Transform3D = bolt.get_meta(&"rest")
+	assert_float(rest.origin.y - bolt.position.y).is_equal_approx(Ring3DBuild.BOLT_TRAVEL, 0.001)
+	assert_float((_ring.ring_3d.get_node("Clamp0/JawL") as Node3D).rotation.z).is_equal(0.0)
+	_simulation.state.gate.mode = GateState.RingMode.IDLE
+	for i: int in 10:
+		_step(0.1)
+	assert_float(_ring.ring_3d.lock_amount(0)).is_equal(0.0)
+	var jaw: Node3D = _ring.ring_3d.get_node("Clamp0/JawL") as Node3D
+	assert_float(jaw.rotation.z).is_equal_approx(-Ring3DBuild.JAW_OPEN, 0.001)
+
+
+func test_the_glyph_track_turns_while_dialing_and_stops_once_open() -> void:
+	_dial(DialOutcome.Kind.LOCK)
+	_simulation.advance_tick()
+	var track: Node3D = _ring.ring_3d.get_node("Track") as Node3D
+	for i: int in 4:
+		_step(0.5)
+	assert_float(_ring.ring_3d.track_speed()).is_greater(0.0)
+	assert_float(track.rotation.z).is_less(0.0)
+	_run_dial()
+	_step(2.0)
+	assert_float(_ring.ring_3d.track_speed()).is_equal(0.0)
+
+
+func test_reduced_motion_stills_the_track_and_snaps_the_clamps() -> void:
+	Settings.set_value(&"display", &"ambient_movement", false)
+	_dial(DialOutcome.Kind.LOCK)
+	_simulation.advance_tick()
+	_step(0.05)
+	_step(1.0)
+	assert_float(_ring.ring_3d.track_speed()).is_equal(0.0)
+	assert_float((_ring.ring_3d.get_node("Track") as Node3D).rotation.z).is_equal(0.0)
+	if _ring.look.seals > 0:
+		assert_float(_ring.ring_3d.lock_amount(0)).is_equal(1.0)

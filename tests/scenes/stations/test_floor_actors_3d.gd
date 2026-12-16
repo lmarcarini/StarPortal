@@ -79,3 +79,25 @@ func test_idle_staff_have_no_mannequins() -> void:
 	_floor.get_idle().append(idle)
 	_floor.get_floor_3d().refresh()
 	assert_int(_floor.get_floor_3d().shown_figures()).is_equal(0)
+
+
+## The ramp climbs to the Ring's inner edge, so a team walks into the hole, not through the
+## band (owner report 2026-12-16).
+func test_the_ramp_meets_the_hole_at_the_rings_inner_edge() -> void:
+	var view: Station3D = _station.get_3d()
+	var ring: Vector3 = view.marker(&"ring_inner").global_position
+	var path: PackedVector3Array = FloorPaths3D.path_of(view, Actor.Route.RAMP_UP, &"")
+	var edge: float = ring.y - RingMesh.R_IN
+	assert_float(path[1].y).is_equal_approx(edge, 0.05)
+	assert_float(path[2].y).is_equal_approx(edge, 0.05)
+	assert_float(path[2].z).is_less(ring.z)
+
+
+## The walk bob moves the mannequin's parts, never the figure: it keeps the ramp's height.
+func test_a_walking_mannequin_keeps_its_height() -> void:
+	var figure: Figure3D = Figure3D.new()
+	add_child(figure)
+	figure.position = Vector3(0, 1.5, 2.0)
+	figure.set_pose(0.3, true)
+	assert_float(figure.position.y).is_equal(1.5)
+	figure.free()

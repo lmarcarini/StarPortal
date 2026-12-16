@@ -102,14 +102,18 @@ for i, (x, y) in enumerate([(12.5, 12.6), (13.4, 12.2), (-12.8, 12.8)]):
     node("Pipe%d" % i, "MeshInstance3D", "Shell", {"transform": xf((x, y, 10), rot_x=90), "mesh": 'SubResource("%s")' % pipe, "material_override": MAT("gunmetal")})
 # pedestal, ramp, railings and the hazard border at the ramp's foot
 box("Pedestal", (12, PED, 2.6), (0, PED / 2, -0.2), "gunmetal")
-L = 7.0; ang = math.degrees(math.atan2(PED, L)); RW = 4.2
-box("Ramp", (RW, 0.2, math.hypot(L, PED)), (0, PED / 2 - 0.1, 1.1 + L / 2), "tread", rot_x=ang)
+# the ramp climbs to the Ring's inner edge (RING_Y - R_IN), so a team walks into the hole
+# instead of through the band; narrow enough to leave the two lower clamps in view
+TOP = RING_Y - R_IN; TOP_Z = 0.3; L = 8.1 - TOP_Z; ang = math.degrees(math.atan2(TOP, L)); RW = 2.2
+SLOPE = math.hypot(L, TOP)
+box("Ramp", (RW, 0.2, SLOPE), (0, TOP / 2 - 0.1 * L / SLOPE, TOP_Z + L / 2 - 0.1 * TOP / SLOPE), "tread", rot_x=ang)
 for side in (-1, 1):
     for k in range(5):
-        z = 1.2 + k * 1.7; y = PED - PED * (z - 1.1) / L
+        z = 1.2 + k * 1.7; y = TOP - TOP * (z - TOP_Z) / L
         box("RampPost%d_%d" % (side, k), (0.07, 1.05, 0.07), (side * RW / 2, y + 0.52, z), "rail")
     for h in (0.55, 1.05):
-        box("RampRail%d_%g" % (side, h), (0.06, 0.06, math.hypot(L, PED)), (side * RW / 2, PED / 2 + h, 1.1 + L / 2), "rail", rot_x=ang)
+        y = TOP - TOP * (4.6 - TOP_Z) / L
+        box("RampRail%d_%g" % (side, h), (0.06, 0.06, 6.9 * SLOPE / L), (side * RW / 2, y + h, 4.6), "rail", rot_x=ang)
 node("Hazard", "Node3D", "Shell", {})
 for nm, size, pos in (("Foot", (RW + 2.4, 0.7), (0, 0.01, 8.6)), ("SideL", (0.7, 7.6), (-(RW / 2 + 0.85), 0.01, 4.9)), ("SideR", (0.7, 7.6), (RW / 2 + 0.85, 0.01, 4.9))):
     q = sub("PlaneMesh", {"add_uv2": "true", "size": "Vector2(%g, %g)" % size})
@@ -186,9 +190,10 @@ if os.path.exists("src/scenes/stations/gate_hall.lmbake"):
     lm["light_data"] = 'ExtResource("lmbake")'
     ext.append(("LightmapGIData", "res://src/scenes/stations/gate_hall.lmbake", "lmbake"))
 node("LightmapGI", "LightmapGI", ".", lm)
-# the Ring itself is built in code (src/scenes/stations/ring/ring_3d.gd, M5-03)
+# the Ring itself is loaded in code (src/scenes/stations/ring/ring_3d.gd); its clamps sit at
+# 22.5 + 45 i degrees, leaving the top and the bottom (where the ramp meets it) clear
 for i in range(8):
-    a = math.radians(i * 45)
+    a = math.radians(22.5 + i * 45)
     marker("clamp_%d" % i, (((R_IN + R_OUT) / 2) * math.sin(a), RING_Y + ((R_IN + R_OUT) / 2) * math.cos(a), 0.1))
 # markers
 marker("ring_inner", (0, RING_Y, -0.2), R_IN)
@@ -197,7 +202,7 @@ marker("door_left", (-13.6, 0, 1.3))
 marker("rail", (4, 0, 8))
 marker("console_left", (-6.9, 1.9, 1.6))
 marker("console_right", (6.9, 1.9, 1.6))
-path("ramp", [(0, PED, 1.1), (0, 0, 8.1)])
+path("ramp", [(0, TOP, TOP_Z), (0, 0, 8.1)])
 path("crossing", [(-10, 0, 9.5), (10, 0, 9.5)])
 
 head = '[gd_scene load_steps=%d format=3]\n\n' % (len(ext) + len(subs) + 2)
