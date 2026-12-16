@@ -1,5 +1,5 @@
-## Tests for EconomySystem: the daily stipend and upkeep, half for rooms off, none for
-## rooms under construction, and budget_changed through a running Simulation.
+## Tests for EconomySystem: the daily stipend and upkeep, half for rooms off (none for a plant
+## off), none for rooms under construction, and budget_changed through a running Simulation.
 ## Bible: docs/content/m2-base.md section 5, docs/content/m27-daily-rhythm.md section 1
 extends GdUnitTestSuite
 
@@ -46,6 +46,8 @@ func test_off_room_pays_half_and_unbuilt_pays_nothing() -> void:
 	for def: RoomDef in _defs():
 		by_id[def.id] = def
 	assert_int(EconomySystem.upkeep_k(state.base, by_id)).is_equal(30 + 75)
+	by_id[&"room_plant"].power_output_mw = 35.0
+	assert_int(EconomySystem.upkeep_k(state.base, by_id)).is_equal(30)
 
 
 func test_upkeep_can_push_balance_negative() -> void:

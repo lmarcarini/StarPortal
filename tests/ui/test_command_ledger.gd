@@ -79,13 +79,23 @@ func test_no_staff_hides_salaries_and_switched_off_room_pays_half() -> void:
 	state.staff.people.clear()
 	for line: CommandLine in CommandLedger.lines(state):
 		assert_int(line.kind).is_not_equal(CommandLine.Kind.SALARIES)
-	var room: RoomState = state.base.rooms[0]
+	var room: RoomState = null
+	var plant: RoomState = null
 	for other: RoomState in state.base.rooms:
-		if state.room_defs[other.def_id].upkeep_k > state.room_defs[room.def_id].upkeep_k:
+		var def: RoomDef = state.room_defs[other.def_id]
+		if def.power_output_mw > 0.0:
+			plant = other
+		elif (
+			def.upkeep_k > 0
+			and (room == null or def.upkeep_k > state.room_defs[room.def_id].upkeep_k)
+		):
 			room = other
+	room.powered_on = true
 	var full: int = CommandLedger.room_upkeeps(state)[room.id]
 	room.powered_on = false
 	assert_int(CommandLedger.room_upkeeps(state)[room.id]).is_equal(full / 2)
+	plant.powered_on = false
+	assert_int(CommandLedger.room_upkeeps(state)[plant.id]).is_equal(0)
 
 
 func test_trend_uses_starting_balance_then_history() -> void:

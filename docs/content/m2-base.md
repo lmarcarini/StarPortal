@@ -172,7 +172,8 @@ spare     = supply - allocated      (never below zero)
 starting supply. Today it is Gate 2 + Control 1 = 3 MW against 30 MW.
 
 **An off room** draws nothing, has no effect (no adjacency bonus, no beds or research later)
-and pays **half upkeep**. It goes dark on the plan: the diorama lights inside it go out. Its
+and pays **half upkeep**; a Power Plant switched off pays **no upkeep**, since it burns no
+fuel (owner decision 2026-12-16). It goes dark on the plan: the diorama lights inside it go out. Its
 staff, later, idle. Switching on or off is instant and free.
 
 **The meter.** An FTL-style power bar, always shown in the Base tab's top strip and in the
