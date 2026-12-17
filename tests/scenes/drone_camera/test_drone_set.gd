@@ -73,6 +73,7 @@ func test_the_layers_listed_run_in_order() -> void:
 				&"anomaly",
 				&"set_piece",
 				&"ring_site",
+				&"horizon",
 			]
 		)
 	)
