@@ -24,6 +24,9 @@ static func build(spec: DroneSetSpec) -> Node3D:
 	environment.environment = environment_of(spec)
 	root.add_child(environment)
 	root.add_child(DroneGroundMesh.build(spec))
+	var horizon: Node3D = DroneHorizonMesh.build(spec)
+	if horizon != null:
+		root.add_child(horizon)
 	root.add_child(_ring(spec))
 	for prop: DronePropSpec in spec.props:
 		root.add_child(_prop(prop))
@@ -100,7 +103,7 @@ static func _camera(spec: DroneSetSpec) -> Camera3D:
 	var camera := Camera3D.new()
 	camera.name = &"Camera"
 	camera.fov = spec.camera_fov
-	camera.far = 900.0
+	camera.far = 2600.0
 	camera.look_at_from_position(spec.camera_position, spec.camera_target, Vector3.UP)
 	return camera
 

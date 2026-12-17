@@ -76,6 +76,8 @@ var props: Array[DronePropSpec] = []
 var camera_position: Vector3 = Vector3(0, 3, 12)
 var camera_target: Vector3 = Vector3(0, 2, 0)
 var camera_fov: float = 60.0
+## The far distance past the set's edge (DroneHorizonLayer); null when no layer wrote it.
+var horizon: DroneHorizonSpec = null
 
 
 ## Height of the ground at ([param x], [param z]): value noise from the set's offsets, held flat
@@ -128,6 +130,7 @@ func to_array() -> Array:
 		[relief_offset.snappedf(0.001), ring_position.snappedf(0.001), ring_radius, ring_yaw],
 		[camera_position.snappedf(0.001), camera_target.snappedf(0.001), camera_fov],
 		prop_values,
+		horizon.to_array() if horizon != null else [],
 	]
 
 

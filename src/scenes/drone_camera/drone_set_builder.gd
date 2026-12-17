@@ -20,6 +20,7 @@ static func default_layers() -> Array[DroneSetLayer]:
 	layers.append(DroneAnomalyLayer.new())
 	layers.append(DroneSetPieceLayer.new())
 	layers.append(DroneRingSiteLayer.new())
+	layers.append(DroneHorizonLayer.new())
 	return layers
 
 
