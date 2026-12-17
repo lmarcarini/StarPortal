@@ -32,6 +32,7 @@ func install(view: Control, portal: PortalView, console: GateConsole, panel: Ali
 	_panel = panel
 	name = "DialFlow"
 	view.add_child(self)
+	view.add_child(CoverShield.new())
 	_portal.name = "PortalView"
 	_portal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.add_child(portal)

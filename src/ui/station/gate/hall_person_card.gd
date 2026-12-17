@@ -3,7 +3,7 @@ extends Node
 ## The PersonCard over the Gate hall's staff (owner playtest 2026-12-09): hovering one of
 ## TeamOnRamp's sprites (a real person at a post, on the ramp or walking) shows their card by
 ## the pointer; clicking one pins it until a click elsewhere. Never takes the click. The card is
-## a child of the station view it follows.
+## a child of the station view it follows. Nothing shows while a screen covers the hall.
 ## Bible: docs/content/m26-staff-and-money.md section 6
 
 ## Pixels from a sprite (feet to head) within which the pointer picks it.
@@ -52,7 +52,7 @@ func person_at(point: Vector2) -> StringName:
 
 
 func _process(_delta: float) -> void:
-	if _station == null or _view == null or not _view.is_visible_in_tree():
+	if _station == null or _view == null or not _view.is_visible_in_tree() or _is_covered():
 		if _card.visible:
 			_card.visible = false
 		return
@@ -74,9 +74,18 @@ func _input(event: InputEvent) -> void:
 		return
 	if click.button_index != MOUSE_BUTTON_LEFT or not _station.is_visible_in_tree():
 		return
+	if _is_covered():
+		return
 	var local: Vector2 = _station.get_local_mouse_position()
 	if Rect2(Vector2.ZERO, _station.size).has_point(local):
 		_card.click(person_at(local))
+
+
+## True while a screen covers the hall (the alien panel, the team report, the Drone's flight);
+## the portal view still shows the ramp, so its staff keep their cards there.
+func _is_covered() -> bool:
+	var gate: GateStationView = _view as GateStationView
+	return CoverShield.covered(get_tree(), gate.portal if gate != null else null)
 
 
 func _sprites() -> Array[StaffSprite3D]:
