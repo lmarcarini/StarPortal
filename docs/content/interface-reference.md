@@ -288,7 +288,18 @@ object on the desk is a control; there are no props.
   drawer, one sheet each, at most three, with no count. A drawer opens its folder.
 - **DESK key**: while a folder opened from the desk is shown, a DESK key stands where the
   tab strip was and goes back. F4 and the Office key always open the desk.
-- **Field reports** (`reports`) and **candidate files** (`files`) are added by later cards.
+- **Field reports** (`reports`): a FIELD REPORTS tag and a manila folder for each of the
+  three most recently changed known worlds (home never). Each folder: a tab in its
+  classification colour (green, amber, red; grey while unclassified), the world's picture
+  clipped on (the horizon picture once Horizon photography is done, else the dark frame),
+  its name and record status, and five subject icons: Ring site and landmarks (pin),
+  terrain (peaks), environment (sun and cloud), water and biology (drop), ruins and writing
+  (column). One subject is one profession's section of the record; its icon is inked once
+  anything in it is known and faded (30 %) until then; its hover names the subject, how
+  much is known and who to send ("Send a Medic"). A yellow slip shows the money the
+  findings would bring if reported now. A click opens the world's record, where REPORT
+  sends them. Before any world is known the spot is an empty dashed outline.
+- **Candidate files** (`files`) are added by a later card.
 
 Textures: `art/ui/desk/` (CC0, ambientCG), tinted in code; paper is Paper006 over a flat
 paper colour.

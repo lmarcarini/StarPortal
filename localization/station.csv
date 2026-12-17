@@ -335,3 +335,12 @@ DESK_DRAWER_ARTEFACTS_HINT,Artefacts brought back through the Ring.,Artefatos tr
 DESK_DRAWER_LOG_HINT,The operations log.,O registro de operações.
 DESK_ORDERS_FROM,THE COMMITTEE · ORDERS,O COMITÊ · ORDENS
 DESK_ORDERS_TITLE,GET THE RING RUNNING,PONHA O ANEL PARA FUNCIONAR
+DESK_FIELD_REPORTS,FIELD REPORTS,RELATÓRIOS DE CAMPO
+DESK_SUBJECT_SITE,Ring site & landmarks,Local do Anel e marcos
+DESK_SUBJECT_TERRAIN,Terrain,Terreno
+DESK_SUBJECT_ENVIRONMENT,Environment,Ambiente
+DESK_SUBJECT_WATER,Water & biology,Água e biologia
+DESK_SUBJECT_RUINS,Ruins & writing,Ruínas e escrita
+DESK_SUBJECT_NONE,nothing known yet.,nada conhecido ainda.
+DESK_SUBJECT_SOME,{known} of {total} known.,{known} de {total} conhecidos.
+DESK_SUBJECT_SEND,Send a {role}.,Envie um {role}.

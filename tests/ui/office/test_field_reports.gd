@@ -1,0 +1,90 @@
+## The field reports on the Office desk (owner, 2026-12-16): the most recently changed known
+## worlds (never home), five subjects each inked once anything in them is known, a hover that
+## names who to send, the slip with the unreported money, the empty outline before any world
+## is known, and a folder opening its record.
+## Bible: docs/content/interface-reference.md section 10
+extends GdUnitTestSuite
+
+const ShellScript := preload("res://src/scenes/shell/shell.gd")
+const SHELL_SCENE: String = "res://src/scenes/shell/shell.tscn"
+
+var _shell: ShellScript = null
+var _runner: GdUnitSceneRunner = null
+var _real_locale: String = ""
+
+
+func before_test() -> void:
+	_real_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	_shell = (load(SHELL_SCENE) as PackedScene).instantiate() as ShellScript
+	_shell.new_game_seed = 6
+	_runner = scene_runner(_shell)
+	await _runner.await_input_processed()
+
+
+func after_test() -> void:
+	if is_instance_valid(_shell):
+		_shell.free()
+	GameStart.reset()
+	TranslationServer.set_locale(_real_locale)
+
+
+func _state() -> GameState:
+	return SimClock.simulation.state
+
+
+func _desk() -> OfficeView:
+	return _shell.view_switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+
+
+## Marks [param count] worlds known (not home), each with [param facts] known at its own tick.
+func _know_worlds(count: int, facts: Array[WorldReport.Fact]) -> Array[StringName]:
+	var state: GameState = _state()
+	var ids: Array[StringName] = []
+	for record: WorldRecord in state.galaxy.all_worlds():
+		if record.id == state.galaxy.home().id or ids.size() >= count:
+			continue
+		state.worlds.statuses[record.id] = WorldsState.WorldStatus.PROBED
+		var report: WorldReport = WorldReport.new()
+		for fact: WorldReport.Fact in facts:
+			report.raise(fact, WorldReport.Confidence.FAIR, &"drone", 10 + ids.size())
+		state.worlds.reports[record.id] = report
+		ids.append(record.id)
+	return ids
+
+
+func test_no_known_world_leaves_the_empty_outline() -> void:
+	_desk().refresh()
+	assert_array(FieldReportRules.recent_worlds(_state())).is_empty()
+	assert_array(_desk().reports.get_folders()).is_empty()
+
+
+func test_the_newest_three_known_worlds_get_folders() -> void:
+	var ids: Array[StringName] = _know_worlds(4, [WorldReport.Fact.TERRAIN])
+	var recent: Array[StringName] = FieldReportRules.recent_worlds(_state())
+	assert_int(recent.size()).is_equal(FieldReportRules.SHOWN)
+	assert_str(String(recent[0])).is_equal(String(ids[3]))
+	assert_bool(recent.has(_state().galaxy.home().id)).is_false()
+	_desk().refresh()
+	assert_int(_desk().reports.get_folders().size()).is_equal(3)
+
+
+func test_a_subject_is_inked_once_anything_in_it_is_known() -> void:
+	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.WATER])
+	var subjects: Array[FieldReportRules.Subject] = FieldReportRules.subjects(_state(), ids[0])
+	assert_int(subjects.size()).is_equal(5)
+	for subject: FieldReportRules.Subject in subjects:
+		assert_int(subject.known).is_equal(1 if subject.id == &"water" else 0)
+	var water: FieldReportRules.Subject = subjects[3]
+	assert_str(FieldReportRules.hover(water)).contains("1 of 3 known")
+	assert_str(FieldReportRules.hover(subjects[0])).contains("nothing known yet")
+	assert_str(FieldReportRules.hover(water)).contains("Send a Medic")
+
+
+func test_the_slip_shows_the_unreported_money_and_a_folder_opens_the_record() -> void:
+	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
+	_desk().refresh()
+	var folder: ReportFolder = _desk().reports.get_folders()[0]
+	assert_int(folder.get_slip_k()).is_equal(FieldReportRules.unreported_k(_state(), ids[0]))
+	folder.pressed.emit()
+	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("archive")
