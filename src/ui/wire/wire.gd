@@ -79,11 +79,7 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
-	var covered: bool = false
-	for node: Node in get_tree().get_nodes_in_group(COVER_GROUP):
-		var screen: CanvasItem = node as CanvasItem
-		covered = covered or (screen != null and screen.is_visible_in_tree())
-	visible = not covered
+	visible = not CoverShield.covered(get_tree())
 	run_timers(_delta)
 
 

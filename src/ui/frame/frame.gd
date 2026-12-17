@@ -88,6 +88,18 @@ func _ready() -> void:
 	_layout()
 
 
+## While a screen covers the station whole (CoverShield.covered), the frame is hidden under it
+## and takes no hovers or clicks.
+func _process(_delta: float) -> void:
+	var want: Control.MouseBehaviorRecursive = (
+		Control.MOUSE_BEHAVIOR_DISABLED
+		if CoverShield.covered(get_tree())
+		else Control.MOUSE_BEHAVIOR_INHERITED
+	)
+	if mouse_behavior_recursive != want:
+		mouse_behavior_recursive = want
+
+
 func _enter_tree() -> void:
 	for signal_name: StringName in _redraw_signals():
 		EventBus.connect(signal_name, _on_event)
