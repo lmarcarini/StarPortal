@@ -15,6 +15,8 @@ const PAPER: Texture2D = preload("res://art/ui/desk/Paper006_Color.jpg")
 const DRAWER: Texture2D = preload("res://art/ui/desk/Metal054A_Color.jpg")
 ## Cabinet body.
 const CABINET: Texture2D = preload("res://art/ui/desk/Metal024_Color.jpg")
+## Request board.
+const CORK: Texture2D = preload("res://art/ui/desk/Cork004_Color.jpg")
 ## Folder tabs.
 const PLASTIC: Texture2D = preload("res://art/ui/desk/Plastic007_Color.jpg")
 
