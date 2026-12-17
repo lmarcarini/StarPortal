@@ -32,6 +32,8 @@ const DEFAULT_TYPES: Array[StringName] = [
 	&"advance_conversation",
 	&"hail",
 	&"hire",
+	&"reject_candidate",
+	&"work_on_request",
 	&"house_artefact",
 	&"ignore_incoming",
 	&"install",
@@ -164,6 +166,8 @@ func _samples() -> Array[Command]:
 		MusterCommand.create(&"person_1"),
 		ReleaseCommand.create(&"person_1"),
 		HireCommand.create(&"candidate_1"),
+		RejectCandidateCommand.create(&"candidate_2"),
+		WorkOnRequestCommand.create(3, true),
 		DismissCommand.create(&"person_2"),
 		RaiseWorldStatusCommand.create(&"world_0001", WorldsState.WorldStatus.PROBED),
 		RaiseWorldFactCommand.create(

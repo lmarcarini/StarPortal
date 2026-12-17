@@ -277,8 +277,23 @@ object on the desk is a control; there are no props.
 - **Desk** (`desk`): Wood027, darker towards the edges. In a blackout the room is on
   emergency light: darker, with a red tint.
 - **Request rail** (`rail`): a steel rod across the top. While the opening checklist is
-  open, the Committee's orders hang there: GET THE RING RUNNING with a tick box per line
-  that ticks itself. A click opens Base › Energy.
+  open, the Committee's orders hang there first: GET THE RING RUNNING with a tick box per
+  line that ticks itself. A click opens Base › Energy. The requests in progress hang after
+  it as paper cards, newest first, overlapping when more than fit: a letterhead in the
+  party's colour with its name, the title, the time left, and a red ORDER corner on an
+  issued order. At the rod's right end a small cork board with one note pinned per
+  accepted request not started yet (up to three) opens the **request board**; so does a
+  card.
+- **Request board**: a cork board (Cork004) in a wooden frame over the desk, with three
+  columns. ACCEPTED: requests accepted in a call and not started. IN PROGRESS: the ones
+  the player moved there, and every issued order from the start (an order cannot be moved
+  back). CLOSED: fulfilled, failed and lapsed requests with a result stamp; the newest two
+  are pinned and a slip counts the rest ("+3 FILED IN LOG"). A click on an ACCEPTED card,
+  or a drag to IN PROGRESS, starts it; a drag back to ACCEPTED undoes it
+  (`WorkOnRequestCommand`, a saved `worked_on` mark on the request with no rule effect and
+  no limit). Cards stack down a column, overlapping more as more are pinned; a hovered
+  card lifts. Offers are accepted or declined in the call that brings them, never on the
+  board, so offered and declined requests are not on it. DESK goes back.
 - **Ledger** (`ledger`): one sheet of paper: FUNDS, the balance, today's net change and a
   plot of the last 30 daily balances, with a folded corner. A click opens the full money
   breakdown (the Command folder).
@@ -299,7 +314,17 @@ object on the desk is a control; there are no props.
   much is known and who to send ("Send a Medic"). A yellow slip shows the money the
   findings would bring if reported now. A click opens the world's record, where REPORT
   sends them. Before any world is known the spot is an empty dashed outline.
-- **Candidate files** (`files`) are added by a later card.
+- **Candidate files** (`files`): the candidates' manila files fanned on a leather blotter
+  (Leather030), each with a role tab in its role's colour (Plastic007), the top one showing
+  the face, name, role and skill, and a tag counting the files ("8 FILES"). A click opens
+  the **dossier** over the desk: one large open folder for the chosen candidate (photo,
+  name, role, skill, preferred work, pay, fee, days left on the list), with a tab clipped
+  along the top for every candidate (a click moves between them) and a stand of two rubber
+  stamps beside it. HIRE files the person onto the roster (the bed count is on the top
+  bar); REJECT takes the candidate off the list at no cost (`RejectCandidateCommand`). The
+  next file then opens; with none left, or on DESK, the dossier closes. A refused HIRE is
+  greyed and says why in red (no free bed, not enough funds). The wire's REVIEW key opens
+  the dossier. Current staff stay in the Personnel drawer and on the Base.
 
 Textures: `art/ui/desk/` (CC0, ambientCG), tinted in code; paper is Paper006 over a flat
 paper colour.

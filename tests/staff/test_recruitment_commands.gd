@@ -126,3 +126,22 @@ func test_commands_round_trip_through_the_factory() -> void:
 		assert_dict(back.to_dict()).is_equal(command.to_dict())
 	assert_bool(CommandFactory.from_dict({"type": "hire"}).is_ok).is_false()
 	assert_bool(CommandFactory.from_dict({"type": "dismiss", "person_id": 3}).is_ok).is_false()
+
+
+## REJECT on the Office desk (owner, 2026-12-16): the candidate leaves the list, nothing is
+## paid, and an unknown candidate is refused; the command round-trips through the factory.
+func test_reject_takes_the_candidate_off_the_list_for_free() -> void:
+	var funds: int = _game.budget.funds_k
+	var count: int = _game.recruitment.candidates.size()
+	assert_str(String(_code(RejectCandidateCommand.create(MOREAU)))).is_empty()
+	assert_object(_game.recruitment.find_candidate(MOREAU)).is_null()
+	assert_int(_game.recruitment.candidates.size()).is_equal(count - 1)
+	assert_int(_game.budget.funds_k).is_equal(funds)
+	assert_str(String(_code(RejectCandidateCommand.create(MOREAU)))).is_equal(
+		String(RecruitmentRules.UNKNOWN_CANDIDATE)
+	)
+	var data: Dictionary = RejectCandidateCommand.create(KOWALSKI).to_dict()
+	var rebuilt: Result = CommandFactory.from_dict(data)
+	assert_bool(rebuilt.is_ok).is_true()
+	var command: RejectCandidateCommand = rebuilt.value
+	assert_str(String(command.candidate_id)).is_equal(String(KOWALSKI))

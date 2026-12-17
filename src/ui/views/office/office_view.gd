@@ -2,11 +2,13 @@ class_name OfficeView
 extends GameView
 ## The Office (owner, 2026-12-16): the director's desk, drawn top-down over the station area,
 ## in place of the old folder tabs. Every object on it is a control: the request rail across
-## the top (the opening orders hang there while the checklist is open), the ledger (opens
+## the top (the requests in progress hang there, after the opening orders while the checklist
+## is open; its cork board opens the [RequestBoard]), the ledger (opens
 ## the money breakdown), the field reports (a folder per recent world; opens its record) and
 ## the filing cabinet in the right panel's slot (Documents, Worlds, Personnel, Artefacts and
-## Log open their folder). Candidate files join the desk later. In a blackout the desk is
-## on emergency light. Reads state only; opening something goes out as
+## Log open their folder), and the candidate files on the leather blotter, which open the
+## dossier with its HIRE and REJECT stamps. In a blackout the desk is on emergency light.
+## Reads state; a stamp is submitted as a command, and opening something goes out as
 ## [signal folder_requested] or [signal record_requested], which the switcher follows.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
@@ -31,6 +33,10 @@ var ledger := LedgerSheet.new()
 var cabinet := FilingCabinet.new()
 var orders := OpeningOrders.new()
 var reports := FieldReports.new()
+var files := CandidateFiles.new()
+var dossier := CandidateDossier.new()
+var rail := RequestRail.new()
+var board := RequestBoard.new()
 
 var _simulation: Simulation = null
 var _poll: float = 0.0
@@ -39,12 +45,18 @@ var _poll: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for child: Control in [surface, orders, ledger, reports, cabinet]:
+	for child: Control in [surface, rail, orders, ledger, reports, files, cabinet, dossier, board]:
 		add_child(child)
 	ledger.pressed.connect(func() -> void: folder_requested.emit(ViewSwitcher.COMMAND, &""))
 	cabinet.drawer_opened.connect(_on_drawer)
 	orders.open_view.connect(folder_requested.emit)
 	reports.record_requested.connect(record_requested.emit)
+	files.pressed.connect(func() -> void: open_dossier(files.get_top()))
+	dossier.stamped.connect(_on_stamped)
+	dossier.closed.connect(_show_desk.bind(true))
+	rail.board_requested.connect(open_board)
+	board.moved.connect(_on_stamped)
+	board.closed.connect(_show_desk.bind(true))
 	resized.connect(_layout)
 	_layout()
 
@@ -65,10 +77,56 @@ func refresh() -> void:
 	cabinet.show_state(state)
 	orders.show_state(state)
 	reports.show_state(state)
+	files.show_state(state)
+	rail.show_state(state)
+	if dossier.visible:
+		dossier.show_state(state)
+	if board.visible:
+		board.show_state(state)
+	if dossier.visible or board.visible:
+		for object: Control in [rail, orders, ledger, reports, files]:
+			object.visible = false
+
+
+## Opens the dossier on [param candidate_id] (the first file when empty or unknown).
+func open_dossier(candidate_id: StringName) -> void:
+	if _simulation == null or _simulation.state.recruitment.candidates.is_empty():
+		return
+	var state: GameState = _simulation.state
+	if state.recruitment.find_candidate(candidate_id) == null:
+		candidate_id = state.recruitment.candidates[0].id
+	board.close()
+	_show_desk(false)
+	dossier.open(state, candidate_id)
+
+
+## Lays the request board over the desk.
+func open_board() -> void:
+	if _simulation == null:
+		return
+	if dossier.visible:
+		dossier.close()
+	_show_desk(false)
+	board.open(_simulation.state)
+
+
+## Opens [param section] of the desk: &"candidates" opens the dossier, &"requests" the
+## request board; anything else shows the desk.
+func show_sub_tab(section: StringName) -> void:
+	if section == &"candidates":
+		board.close()
+		open_dossier(&"")
+	elif section == &"requests":
+		open_board()
+	else:
+		dossier.close()
+		board.close()
 
 
 func get_default_focus() -> Control:
-	return ledger
+	if board.visible:
+		return board.desk_key
+	return dossier.desk_key if dossier.visible else ledger
 
 
 func get_title_key() -> StringName:
@@ -80,6 +138,19 @@ func _process(delta: float) -> void:
 	if _poll <= 0.0:
 		_poll = POLL_SECONDS
 		refresh()
+
+
+func _on_stamped(command: Command) -> void:
+	if _simulation == null:
+		return
+	_simulation.submit(command)
+	refresh()
+
+
+func _show_desk(on: bool) -> void:
+	for object: Control in [rail, ledger, reports, files]:
+		object.visible = on
+	orders.visible = on and _simulation != null and DeskRules.shows_orders(_simulation.state)
 
 
 func _on_drawer(drawer: StringName) -> void:
@@ -94,9 +165,19 @@ func _layout() -> void:
 	var cabinet_rect: Rect2 = DeskLayout.region(&"cabinet", width)
 	cabinet.position = cabinet_rect.position
 	cabinet.size = cabinet_rect.size
+	var blotter: Rect2 = DeskLayout.region(&"files", width)
+	files.position = blotter.position
+	files.size = blotter.size
+	var desk: Rect2 = DeskLayout.region(&"desk", width)
+	dossier.position = desk.position
+	dossier.size = desk.size
+	board.position = desk.position
+	board.size = desk.size
 	var field: Rect2 = DeskLayout.region(&"reports", width)
 	reports.position = field.position
 	reports.size = field.size
-	var rail: Rect2 = DeskLayout.region(&"rail", width)
-	orders.position = rail.position + Vector2(24, 22)
+	var rail_rect: Rect2 = DeskLayout.region(&"rail", width)
+	orders.position = rail_rect.position + Vector2(24, 22)
 	orders.size = Vector2(330, 250)
+	rail.position = rail_rect.position
+	rail.size = rail_rect.size

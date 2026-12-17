@@ -192,6 +192,9 @@ func open_view(view_id: StringName, sub_tab: StringName = &"") -> void:
 	var personnel: PersonnelView = view_switcher.get_view(view_id) as PersonnelView
 	if personnel != null:
 		personnel.show_sub_tab(sub_tab)
+	var office: OfficeView = view_switcher.get_view(view_id) as OfficeView
+	if office != null and view_switcher.current_view_id() == view_id:
+		office.show_sub_tab(sub_tab)
 	var lab: ResearchView = view_switcher.get_view(view_id) as ResearchView
 	if lab != null and sub_tab != &"":
 		lab.show_discipline(sub_tab)

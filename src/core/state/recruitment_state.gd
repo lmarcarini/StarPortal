@@ -3,7 +3,7 @@ extends RefCounted
 ## Saved state of recruitment (docs/content/m27-daily-rhythm.md section 3): the rolling
 ## candidate list and the number of the next candidate id. People hired and still arriving
 ## live on the roster (StaffState, PersonState.arrives_tick), so they are saved there.
-## Only HireCommand and RecruitmentSystem change it.
+## Only HireCommand, RejectCandidateCommand and RecruitmentSystem change it.
 ## Saved shape: {"candidates": [CandidateState...], "next_candidate_number"}.
 ## Bible: docs/content/m27-daily-rhythm.md section 3, m26-staff-and-money.md section 8,
 ## technical-architecture.md#data-model

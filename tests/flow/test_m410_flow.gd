@@ -61,16 +61,17 @@ func test_the_frame_end_to_end() -> void:
 	await _station_keys_reach_every_screen()
 
 
-## From the Base: the candidate card's REVIEW opens Personnel on the Candidates sub-tab.
+## From the Base: the candidate card's REVIEW opens the candidate dossier on the Office desk
+## (owner, 2026-12-16).
 func _hire_from_the_base() -> void:
 	_shell.frame.station_keys.get_key(&"base").pressed.emit()
 	await _runner.simulate_frames(1)
 	assert_str(String(_shell.view_switcher.current_station())).is_equal("base")
 	await _press(&"candidate_waiting", &"review")
-	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("personnel")
-	var node: GameView = _shell.view_switcher.get_view(ViewSwitcher.PERSONNEL)
-	var view: PersonnelView = node as PersonnelView
-	assert_int(view.get_board().get_page()).is_equal(PersonnelBoard.Page.CANDIDATES)
+	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("office")
+	var node: GameView = _shell.view_switcher.get_view(ViewSwitcher.OFFICE)
+	var view: OfficeView = node as OfficeView
+	assert_bool(view.dossier.visible).is_true()
 
 
 ## A finished, powered lab with nothing to do: the lab idle card's TREE key (the one before
