@@ -31,7 +31,6 @@ func _init() -> void:
 	for box: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	_thumb.custom_minimum_size = Vector2.ZERO
-	_thumb.drone_only = true
 	add_child(_thumb)
 	for i: int in FieldReportRules.SUBJECTS.size():
 		var icon: Control = Control.new()

@@ -79,7 +79,6 @@ func _days_row() -> HBoxContainer:
 	row.add_theme_constant_override(&"separation", 20)
 	var thumb := WorldThumb.new()
 	thumb.custom_minimum_size = Vector2(220, 124)
-	thumb.drone_only = true
 	thumb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(thumb)
 	thumb.show_world(_debrief.world_id)

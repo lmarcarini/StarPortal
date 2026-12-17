@@ -97,7 +97,6 @@ func test_folder_picture_is_only_the_drones_photo() -> void:
 	_desk().refresh()
 	var folder: ReportFolder = _desk().reports.get_folders()[0]
 	var thumb: WorldThumb = folder.find_children("*", "WorldThumb", true, false)[0] as WorldThumb
-	assert_bool(thumb.drone_only).is_true()
 	assert_bool(thumb.has_picture()).is_false()
 	var image: Image = Image.create(16, 9, false, Image.FORMAT_RGB8)
 	assert_bool(DronePhotoRules.save(ids[0], image)).is_true()
