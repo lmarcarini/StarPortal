@@ -264,3 +264,31 @@ comes first, so the Base is a lit 2D plan table for now.
   there are more: the building and its staff of the right field, the current project with
   a progress bar, its queue as small icon chips; an idle bench says IDLE with a lit amber
   lamp.
+
+## 10. Office station (owner decision 2026-12-16: the director's desk)
+
+**Mock-ups:** `docs/playtest/ui-redesign/` (from the UI redesign thread). Regions at
+1920 × 1080 are in `DeskLayout`.
+
+The Office opens on one top-down desk drawn in 2D, filling the station area; it replaces
+the old Command, Archive and Personnel folder tabs (no tab strip on the Office). Every
+object on the desk is a control; there are no props.
+
+- **Desk** (`desk`): Wood027, darker towards the edges. In a blackout the room is on
+  emergency light: darker, with a red tint.
+- **Request rail** (`rail`): a steel rod across the top. While the opening checklist is
+  open, the Committee's orders hang there: GET THE RING RUNNING with a tick box per line
+  that ticks itself. A click opens Base › Energy.
+- **Ledger** (`ledger`): one sheet of paper: FUNDS, the balance, today's net change and a
+  plot of the last 30 daily balances, with a folded corner. A click opens the full money
+  breakdown (the Command folder).
+- **Filing cabinet** (`cabinet`, the right panel's slot): five drawers, DOCUMENTS, WORLDS,
+  PERSONNEL, ARTEFACTS and LOG, steel faces (Metal054A) on a steel body (Metal024), each
+  with a paper label card and a pull. Unread documents stick up out of the Documents
+  drawer, one sheet each, at most three, with no count. A drawer opens its folder.
+- **DESK key**: while a folder opened from the desk is shown, a DESK key stands where the
+  tab strip was and goes back. F4 and the Office key always open the desk.
+- **Field reports** (`reports`) and **candidate files** (`files`) are added by later cards.
+
+Textures: `art/ui/desk/` (CC0, ambientCG), tinted in code; paper is Paper006 over a flat
+paper colour.

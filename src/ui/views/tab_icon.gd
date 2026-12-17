@@ -44,6 +44,7 @@ static func has_icon(view_id: StringName) -> bool:
 			&"personnel",
 			&"archive",
 			&"command",
+			&"office",
 		]
 	)
 
@@ -78,6 +79,12 @@ static func _distance(view_id: StringName, p: Vector2) -> float:
 			var back: float = absf(_box(p, Vector2(0.58, 0.42), Vector2(0.26, 0.3))) - line
 			var front: float = _box(p, Vector2(0.44, 0.58), Vector2(0.26, 0.3))
 			return minf(maxf(back, -front - line), absf(front) - line)
+		&"office":
+			var top: float = _segment(p, Vector2(0.14, 0.38), Vector2(0.86, 0.38)) - line * 1.4
+			var left_leg: float = _segment(p, Vector2(0.22, 0.38), Vector2(0.22, 0.82)) - line
+			var right_leg: float = _segment(p, Vector2(0.78, 0.38), Vector2(0.78, 0.82)) - line
+			var drawer: float = absf(_box(p, Vector2(0.62, 0.52), Vector2(0.12, 0.1))) - line
+			return minf(minf(top, drawer), minf(left_leg, right_leg))
 		&"command":
 			var left: float = _segment(p, Vector2(0.18, 0.5), Vector2(0.5, 0.2)) - line * 1.4
 			var right: float = _segment(p, Vector2(0.5, 0.2), Vector2(0.82, 0.5)) - line * 1.4

@@ -35,20 +35,20 @@ func after_test() -> void:
 
 func test_starts_on_the_gate_room_with_translated_tabs() -> void:
 	assert_array(_switcher.get_view_ids()).is_equal(
-		[&"gate_room", &"base", &"research", &"personnel", &"archive", &"command"]
+		[&"gate_room", &"base", &"research", &"office", &"personnel", &"archive", &"command"]
 	)
 	assert_str(String(_switcher.current_view_id())).is_equal("gate_room")
 	var tabs: TabBar = _switcher.get_tab_bar()
-	assert_int(tabs.tab_count).is_equal(6)
+	assert_int(tabs.tab_count).is_equal(7)
 	assert_str(tabs.get_tab_title(0)).is_equal("Gate")
-	assert_str(tabs.get_tab_title(4)).is_equal("Archive")
+	assert_str(tabs.get_tab_title(5)).is_equal("Archive")
 	assert_str(tabs.get_tab_title(1)).is_equal("Base")
 	assert_str(tabs.get_tab_title(2)).is_equal("Research")
 	assert_bool(tabs.is_tab_hidden(2)).is_true()
 	TranslationServer.set_locale("pt_BR")
 	await _runner.simulate_frames(2)
 	assert_str(tabs.get_tab_title(0)).is_equal("Portal")
-	assert_str(tabs.get_tab_title(4)).is_equal("Arquivo")
+	assert_str(tabs.get_tab_title(5)).is_equal("Arquivo")
 	assert_str(_view(&"gate_room").get_title_key()).is_equal("STATION_GATE_TITLE")
 	assert_str(_view(&"archive").get_title_key()).is_equal("ARCHIVE_TITLE")
 	assert_str(_view(&"base").get_title_key()).is_equal("BASE_TITLE")
@@ -67,11 +67,12 @@ func test_view_actions_switch_stations_and_wrap() -> void:
 	await _press_action(&"view_base")
 	assert_str(String(_switcher.current_view_id())).is_equal("base")
 	await _press_action(&"view_office")
-	assert_str(String(_switcher.current_view_id())).is_equal("command")
+	assert_str(String(_switcher.current_view_id())).is_equal("office")
+	# The Office opens on its desk, whatever folder was open last (owner, 2026-12-16).
 	_switcher.show_view(ViewSwitcher.ARCHIVE)
 	await _press_action(&"view_gate_room")
 	await _press_action(&"view_office")
-	assert_str(String(_switcher.current_view_id())).is_equal("archive")
+	assert_str(String(_switcher.current_view_id())).is_equal("office")
 
 
 ## Personnel is the Office's folder only (M6-05: the Base's STAFF mode replaces its roster).
@@ -80,11 +81,13 @@ func test_personnel_is_a_folder_of_the_office() -> void:
 	_switcher.show_station(&"office")
 	_switcher.show_view(ViewSwitcher.PERSONNEL)
 	assert_str(String(_switcher.current_station())).is_equal("office")
+	# The Office's folders open from the desk, never from tabs; the DESK key goes back.
 	var tabs: TabBar = _switcher.get_tab_bar()
 	var shown: int = 0
 	for index: int in tabs.tab_count:
 		shown += 0 if tabs.is_tab_hidden(index) else 1
-	assert_int(shown).is_equal(3)
+	assert_int(shown).is_equal(0)
+	assert_bool(_switcher.get_desk_key().visible).is_true()
 
 
 func test_default_keys_and_gamepad_shoulders_switch_views() -> void:
@@ -93,7 +96,7 @@ func test_default_keys_and_gamepad_shoulders_switch_views() -> void:
 	await _runner.simulate_key_pressed(KEY_F1)
 	assert_str(String(_switcher.current_view_id())).is_equal("gate_room")
 	await _runner.simulate_key_pressed(KEY_F4)
-	assert_str(String(_switcher.current_view_id())).is_equal("command")
+	assert_str(String(_switcher.current_view_id())).is_equal("office")
 	await _runner.simulate_key_pressed(KEY_Q)
 	assert_str(String(_switcher.current_station())).is_equal("base")
 
@@ -106,33 +109,21 @@ func test_switching_focuses_the_new_views_default_control() -> void:
 	assert_object(_focus_owner()).is_same(_view(&"archive").get_default_focus())
 
 
-func test_clicking_a_tab_switches_and_focuses_the_view() -> void:
+## The desk's objects open the Office's folders; the DESK key, shown only there, goes back.
+func test_the_desk_opens_folders_and_the_desk_key_goes_back() -> void:
 	_switcher.show_station(&"office")
-	await _runner.await_input_processed()
-	var tabs: TabBar = _switcher.get_tab_bar()
-	var target: Vector2 = tabs.get_global_transform() * tabs.get_tab_rect(4).get_center()
-	for pressed: bool in [true, false]:
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.pressed = pressed
-		click.position = target
-		click.global_position = target
-		_root.get_viewport().push_input(click, true)
-	await _runner.await_input_processed()
+	assert_bool(_switcher.get_desk_key().visible).is_false()
+	var desk: OfficeView = _view(&"office") as OfficeView
+	desk.cabinet.get_drawer(&"documents").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("archive")
-	assert_object(_focus_owner()).is_same(_view(&"archive").get_default_focus())
-
-
-func test_moving_along_the_focused_tabs_keeps_focus_on_them() -> void:
+	assert_bool(_switcher.get_desk_key().visible).is_true()
+	_switcher.get_desk_key().pressed.emit()
+	assert_str(String(_switcher.current_view_id())).is_equal("office")
+	desk.ledger.pressed.emit()
+	assert_str(String(_switcher.current_view_id())).is_equal("command")
 	_switcher.show_station(&"office")
-	var tabs: TabBar = _switcher.get_tab_bar()
-	tabs.grab_focus()
-	# Command, then back along the Office's folders to Archive.
-	await _press_action(&"ui_left")
-	assert_str(String(_switcher.current_view_id())).is_equal("archive")
-	assert_object(_focus_owner()).is_same(tabs)
-	await _press_action(&"ui_down")
-	assert_object(_focus_owner()).is_same(_view(&"archive").get_default_focus())
+	desk.cabinet.get_drawer(&"personnel").pressed.emit()
+	assert_str(String(_switcher.current_view_id())).is_equal("personnel")
 
 
 func test_only_the_shown_view_is_visible_focusable_and_processing() -> void:
@@ -208,6 +199,7 @@ func test_setup_reaches_every_view_again_and_again() -> void:
 				&"gate_room",
 				&"base",
 				&"research",
+				&"office",
 				&"personnel",
 				&"archive",
 				&"command",

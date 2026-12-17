@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/views/research/research_view.tscn" id="5_research"]
 [ext_resource type="PackedScene" path="res://src/ui/views/personnel/personnel_view.tscn" id="6_personnel"]
 [ext_resource type="PackedScene" path="res://src/ui/views/command/command_view.tscn" id="7_command"]
+[ext_resource type="PackedScene" path="res://src/ui/views/office/office_view.tscn" id="8_office"]
 
 [node name="ViewSwitcher" type="Control"]
 layout_mode = 3
@@ -47,6 +48,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="Research" parent="Layout/Views" instance=ExtResource("5_research")]
+layout_mode = 1
+
+[node name="Office" parent="Layout/Views" instance=ExtResource("8_office")]
 layout_mode = 1
 
 [node name="Personnel" parent="Layout/Views" instance=ExtResource("6_personnel")]

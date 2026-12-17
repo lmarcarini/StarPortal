@@ -2,9 +2,10 @@ class_name ShellLayout
 extends RefCounted
 ## Where the shell puts the views under the frame (interface-reference.md sections 1, 2 and
 ## 4): the Gate station full bleed behind every bar and panel (its console drawn over the
-## bottom bar), the Base and the Lab over the whole window (their regions are the reference's,
-## console included); every other station's views in the station area, with their own folder strip
-## inside it when the station has more than one folder, on the plain backdrop.
+## bottom bar), the Base, the Lab and the Office desk over the whole window (their regions
+## are the reference's, console included); every other view in the station area, with its
+## station's folder strip inside it when there is more than one folder (never on the Office,
+## whose folders open from the desk), on the plain backdrop.
 ## Bible: docs/content/interface-reference.md sections 1, 2 and 4
 
 ## Z index of everything the shell puts over the frame (pause menu, conversations, the
@@ -25,12 +26,17 @@ static func raise_overlays(shell: Node, frame: Frame) -> void:
 static func fit(switcher: ViewSwitcher, backdrop: Control, frame: Frame) -> void:
 	var gate: bool = switcher.current_station() == &"gate"
 	var full: bool = (
-		gate or switcher.current_view_id() in [ViewSwitcher.BASE, ViewSwitcher.RESEARCH]
+		gate
+		or (
+			switcher.current_view_id()
+			in [ViewSwitcher.BASE, ViewSwitcher.RESEARCH, ViewSwitcher.OFFICE]
+		)
 	)
 	backdrop.visible = not gate
 	frame.show_station_console(not gate)
 	var folders: Array = ViewSwitcher.STATIONS.get(switcher.current_station(), [])
-	switcher.get_tab_bar().visible = folders.size() > 1 and not full
+	var office: bool = switcher.current_station() == &"office"
+	switcher.get_tab_bar().visible = folders.size() > 1 and not full and not office
 	switcher.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	if full:
 		switcher.position = Vector2.ZERO
