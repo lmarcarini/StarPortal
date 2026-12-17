@@ -16,7 +16,7 @@ const MOTH_RELAY: StringName = &"moth_relay"
 const FIELD_CAMP: StringName = &"field_camp"
 ## S01: the charge gauge marks what a dial needs.
 const GATE_CALIBRATION: StringName = &"gate_calibration"
-## S02: the world thumbnail shows the picture and its sky.
+## S02: world thumbnails (destinations, team reports, field reports) show the Drone's photo.
 const HORIZON_PHOTOGRAPHY: StringName = &"horizon_photography"
 ## S04: the alien panel marks glyphs seen in the clipped document.
 const GLYPH_FREQUENCY: StringName = &"glyph_frequency"
