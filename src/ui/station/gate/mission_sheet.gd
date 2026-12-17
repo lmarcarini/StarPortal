@@ -7,7 +7,7 @@ extends PaperCard
 ## plate, then the other places (four, five with Expedition training); tap a place to take that
 ## person off. Below, everyone free as small faces: tap to add (the first added leads), tap a
 ## picked one to make them leader; gamepad A adds or removes, Y makes the focused person leader.
-## The strip scrolls past two rows; a base badge marks who works in a room (owner playtest).
+## The strip scrolls past two rows; people who work in a room show dimmed and cannot be picked.
 ## Folder tabs above the paper hold the saved teams, and the SAVE TEAM key beside the places saves
 ## one (card #587: SavedTeamTabs, SavedTeamKey; a load fills the draft, never sends). Then the
 ## Salvage target row (SalvageTargetRow) or Search, the team's stars (TeamStarsPanel), the long

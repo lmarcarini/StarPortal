@@ -124,6 +124,10 @@ func dial(target: GateAddress) -> DialLogEntry:
 ## first, or an empty array when the send was refused or the team did not come home.
 func send_archaeologists() -> Array[AddressEntry]:
 	var added: Array[AddressEntry] = []
+	# Room workers cannot go (owner playtest 2026-12-17): unassign the analysts first.
+	for person: PersonState in state().staff.people:
+		if person.role == StartingStaff.ANALYST and person.is_assigned():
+			simulation.submit(UnassignStaffCommand.create(person.id))
 	var free: Array[PersonState] = ExpeditionRules.free_people(state())
 	var leader: PersonState = null
 	var others: Array[StringName] = []

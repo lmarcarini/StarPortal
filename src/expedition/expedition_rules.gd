@@ -19,6 +19,8 @@ const NO_WORMHOLE: StringName = &"no_wormhole"
 const INCOMING_LOCK: StringName = &"incoming_lock"
 const NOT_ENOUGH_TIME: StringName = &"not_enough_open_time"
 const NO_ONE_FREE: StringName = &"no_one_free"
+## Someone who works in a room stays at their post (owner playtest 2026-12-17): unassign first.
+const WORKS_IN_ROOM: StringName = &"works_in_room"
 ## Translation key of the reason shown when the wormhole has too little open time left:
 ## "Not enough open time to send a team (10 minutes needed)."
 const NOT_ENOUGH_TIME_TEXT: String = "EXPEDITION_NOT_ENOUGH_TIME"
@@ -67,7 +69,8 @@ static func team_error(state: GameState, pick: TeamPick) -> StringName:
 
 
 ## Why [param person_id] cannot go in [param state], or &"": known, on base, not out with
-## another team (StaffRules.ON_EXPEDITION), not injured.
+## another team (StaffRules.ON_EXPEDITION), not injured, and not working in a room
+## (WORKS_IN_ROOM: the room would stand idle while they are away).
 static func person_error(state: GameState, person_id: StringName) -> StringName:
 	var person: PersonState = state.staff.find_person(person_id)
 	if person == null:
@@ -78,6 +81,8 @@ static func person_error(state: GameState, person_id: StringName) -> StringName:
 		return StaffRules.ON_EXPEDITION
 	if person.is_injured():
 		return MEMBER_INJURED
+	if person.is_assigned():
+		return WORKS_IN_ROOM
 	return &""
 
 

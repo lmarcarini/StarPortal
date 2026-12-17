@@ -217,6 +217,8 @@ func _send(world: StringName, names: Array, purpose: int, target: StringName = &
 	var sheet: MissionSheet = _view.get_mission_sheet()
 	assert_bool(sheet.visible).is_true()
 	for person_name: Variant in names:
+		# Room workers cannot go (owner playtest 2026-12-17): unassign them first.
+		_simulation.submit(UnassignStaffCommand.create(_id(str(person_name))))
 		sheet.pick(_id(str(person_name)))
 	assert_int(sheet.get_purpose()).is_equal(purpose)
 	if not target.is_empty():
@@ -258,6 +260,8 @@ func _order(world: StringName, names: Array) -> void:
 	var sheet: MissionSheet = _view.get_mission_sheet()
 	assert_bool(sheet.is_order()).is_true()
 	for person_name: Variant in names:
+		# Room workers cannot go (owner playtest 2026-12-17): unassign them first.
+		_simulation.submit(UnassignStaffCommand.create(_id(str(person_name))))
 		sheet.pick(_id(str(person_name)))
 	_until(func() -> bool: return sheet.reason() == &"")
 	sheet.go()

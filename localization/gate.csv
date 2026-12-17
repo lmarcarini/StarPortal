@@ -384,6 +384,7 @@ EXPEDITION_ERR_INCOMING_LOCK,A team cannot go through a wormhole opened from the
 EXPEDITION_ERR_NO_ONE_FREE,Nobody is free to go.,Ninguém está livre para ir.
 EXPEDITION_ERR_DUPLICATE_MEMBER,Someone is in two slots.,Alguém está em duas vagas.
 EXPEDITION_ERR_MEMBER_INJURED,A team member is injured.,Um membro da equipe está ferido.
+EXPEDITION_ERR_WORKS_IN_ROOM,A team member works in a room: unassign them first.,Um membro da equipe trabalha em uma sala: retire-o da sala primeiro.
 EXPEDITION_ERR_UNKNOWN_PERSON,A team member is no longer on the roster.,Um membro da equipe não está mais no quadro.
 EXPEDITION_ERR_NOT_ON_BASE,A team member is not on base yet.,Um membro da equipe ainda não chegou à base.
 EXPEDITION_ERR_TEAM_NOT_AWAY,No team is out to recall.,Nenhuma equipe está fora para chamar de volta.

@@ -176,14 +176,16 @@ func test_send_refused_on_low_charge() -> void:
 	assert_str(_error(Fixture.survey(_state))).is_equal("not_enough_open_time")
 
 
-func test_going_frees_the_members_rooms() -> void:
+func test_someone_who_works_in_a_room_cannot_go() -> void:
 	ProbeFixture.open(_simulation)
 	var pick: TeamPick = _pick_of(StartingStaff.SCIENTIST, 1)
 	var room: RoomState = WalkRules.first_room(_state, &"room_control")
-	for person_id: StringName in pick.ids():
-		_state.staff.find_person(person_id).room_id = room.id
-	var before: int = StaffRules.assigned(_state, room).size()
+	var worker: PersonState = _state.staff.find_person(pick.member_ids[0])
+	worker.room_id = room.id
+	assert_str(_error(SendTeamCommand.create(pick))).is_equal("works_in_room")
+	assert_bool(ExpeditionRules.free_people(_state).has(worker)).is_false()
+	assert_str(String(MusterCommand.create(worker.id).validate(_state).error_code)).is_equal(
+		"works_in_room"
+	)
+	worker.room_id = &""
 	assert_bool(_simulation.submit(SendTeamCommand.create(pick)).is_ok).is_true()
-	for person_id: StringName in pick.ids():
-		assert_bool(_state.staff.find_person(person_id).is_assigned()).is_false()
-	assert_int(StaffRules.assigned(_state, room).size()).is_equal(before - pick.ids().size())

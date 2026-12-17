@@ -190,9 +190,9 @@ func test_a_team_back_from_the_ring_starts_in_the_gate_room_and_walks_home() -> 
 func test_flow_pick_a_team_wait_go_return_and_walk_home() -> void:
 	_open_wormhole()
 	var pick: TeamPick = _pick()
-	var home: RoomState = WalkRules.first_room(_game, &"room_control")
 	for person_id: StringName in pick.ids():
-		_game.staff.find_person(person_id).room_id = home.id
+		# Only people who work in no room can go (owner playtest 2026-12-17).
+		_game.staff.find_person(person_id).room_id = &""
 		assert_str(_sim.submit(MusterCommand.create(person_id)).error_code).is_empty()
 	for tick: int in 120:
 		if MusterRules.gathered(_game, pick.ids()):
@@ -215,8 +215,7 @@ func test_flow_pick_a_team_wait_go_return_and_walk_home() -> void:
 		if person.lent:
 			continue
 		assert_bool(person.purpose == PersonState.Purpose.MUSTER).is_false()
-		# Going freed their room (owner playtest 2026-12-17): they come home Unassigned.
-		assert_bool(person.is_assigned()).is_false()
+		assert_bool(person.walk_state == PersonState.WalkState.AWAY).is_false()
 
 
 func _open_wormhole() -> void:

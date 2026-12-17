@@ -227,7 +227,11 @@ func _visit(world: StringName, kits: Array[StringName] = []) -> void:
 	for attempt: int in 8:
 		_dial_world(world)
 		_heal()
-		assert_bool(_submit(SendTeamCommand.create(_analyst_pick(kits)))).is_true()
+		var pick: TeamPick = _analyst_pick(kits)
+		# Room workers cannot go (owner playtest 2026-12-17): unassign them first.
+		for person_id: StringName in pick.ids():
+			_submit(UnassignStaffCommand.create(person_id))
+		assert_bool(_submit(SendTeamCommand.create(pick))).is_true()
 		_until(
 			func() -> bool:
 				return (
