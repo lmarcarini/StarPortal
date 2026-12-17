@@ -41,3 +41,23 @@ static func face(
 	if not person_id.is_empty():
 		tile.set_meta(&"person_id", String(person_id))
 	return tile
+
+
+## Fills [param flow] with a face per free person of [param state] (dimmed when [param draft]
+## has them; a press calls [param on_press][0], pick, or [param on_press][1], make leader, with
+## the id). Someone who works in a room shows a base badge and the room on the card (owner
+## playtest 2026-12-17: going frees the post, SendTeamCommand).
+static func fill_free(
+	flow: Control, state: GameState, draft: ExpeditionPlanDraft, on_press: Array[Callable]
+) -> void:
+	var side := Vector2.ONE * MissionSheet.FREE_FACE
+	for person: PersonState in ExpeditionRules.free_people(state):
+		var tile: FaceTile = face(state, "Free_" + String(person.id), side, person.id)
+		var picked: bool = person.id in draft.people
+		tile.modulate = Color(1, 1, 1, 0.45) if picked else Color.WHITE
+		tile.pressed.connect(on_press[1 if picked else 0].bind(person.id))
+		if person.is_assigned():
+			var room: RoomState = state.base.find_room(person.room_id)
+			var line: String = TranslationServer.translate(&"STATION_WORKS_IN_ROOM")
+			tile.show_room_work(line.format({"room": PersonnelText.room_name(state, room)}))
+		flow.add_child(tile)

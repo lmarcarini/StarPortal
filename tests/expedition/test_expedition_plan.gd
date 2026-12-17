@@ -174,3 +174,16 @@ func test_send_refused_on_low_charge() -> void:
 	assert_str(_error(Fixture.survey(_state))).is_empty()
 	_state.power.stored_mwh = -net / 60.0 * 9.5
 	assert_str(_error(Fixture.survey(_state))).is_equal("not_enough_open_time")
+
+
+func test_going_frees_the_members_rooms() -> void:
+	ProbeFixture.open(_simulation)
+	var pick: TeamPick = _pick_of(StartingStaff.SCIENTIST, 1)
+	var room: RoomState = WalkRules.first_room(_state, &"room_control")
+	for person_id: StringName in pick.ids():
+		_state.staff.find_person(person_id).room_id = room.id
+	var before: int = StaffRules.assigned(_state, room).size()
+	assert_bool(_simulation.submit(SendTeamCommand.create(pick)).is_ok).is_true()
+	for person_id: StringName in pick.ids():
+		assert_bool(_state.staff.find_person(person_id).is_assigned()).is_false()
+	assert_int(StaffRules.assigned(_state, room).size()).is_equal(before - pick.ids().size())

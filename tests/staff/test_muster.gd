@@ -215,7 +215,8 @@ func test_flow_pick_a_team_wait_go_return_and_walk_home() -> void:
 		if person.lent:
 			continue
 		assert_bool(person.purpose == PersonState.Purpose.MUSTER).is_false()
-		assert_object(ShiftRules.room_at(_game, person)).is_same(home)
+		# Going freed their room (owner playtest 2026-12-17): they come home Unassigned.
+		assert_bool(person.is_assigned()).is_false()
 
 
 func _open_wormhole() -> void:

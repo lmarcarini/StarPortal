@@ -7,6 +7,7 @@ extends PaperCard
 ## plate, then the other places (four, five with Expedition training); tap a place to take that
 ## person off. Below, everyone free as small faces: tap to add (the first added leads), tap a
 ## picked one to make them leader; gamepad A adds or removes, Y makes the focused person leader.
+## The strip scrolls past two rows; a base badge marks who works in a room (owner playtest).
 ## Folder tabs above the paper hold the saved teams, and the SAVE TEAM key beside the places saves
 ## one (card #587: SavedTeamTabs, SavedTeamKey; a load fills the draft, never sends). Then the
 ## Salvage target row (SalvageTargetRow) or Search, the team's stars (TeamStarsPanel), the long
@@ -34,6 +35,9 @@ const FREE_TOP: float = 262.0
 const TABS_POS: Vector2 = Vector2(10, -28)
 const SAVE_KEY_POS: Vector2 = Vector2(112, 214)
 const LOWER_TOP: float = 362.0
+## Side of a free person's face and the gap between faces.
+const FREE_FACE: float = 34.0
+const FREE_GAP: float = 6.0
 
 var _simulation: Simulation = null
 var _draft: ExpeditionPlanDraft = null
@@ -42,6 +46,7 @@ var _purpose_shown: int = -1
 var _stamp_scale: float = 1.0
 var _stamp_tween: Tween = null
 var _free: HFlowContainer = HFlowContainer.new()
+var _free_scroll: ScrollContainer = ScrollContainer.new()
 var _targets: SalvageTargetRow = SalvageTargetRow.new()
 var _places: Control = Control.new()
 var _stars: TeamStarsPanel = TeamStarsPanel.new()
@@ -54,6 +59,7 @@ var _save_key: SavedTeamKey = SavedTeamKey.new()
 var _warned: bool = false
 var _caption_tick: int = -1
 var _body: Control = Control.new()
+var _days_help: StampDaysHelp = StampDaysHelp.new()
 
 
 func _ready() -> void:
@@ -66,11 +72,16 @@ func _ready() -> void:
 	add_child(_body)
 	_places.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.add_child(_places)
-	_free.position = Vector2(16, FREE_TOP + 20)
-	_free.custom_minimum_size = Vector2(SIZE.x - 32, 0)
-	_free.add_theme_constant_override(&"h_separation", 6)
-	_free.add_theme_constant_override(&"v_separation", 6)
-	_body.add_child(_free)
+	_body.add_child(_days_help)
+	_free_scroll.position = Vector2(16, FREE_TOP + 20)
+	_free_scroll.size = Vector2(SIZE.x - 32, FREE_FACE * 2.0 + FREE_GAP)
+	_free_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(_free_scroll)
+	_free.custom_minimum_size = Vector2(SIZE.x - 32 - 12, 0)
+	_free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_free.add_theme_constant_override(&"h_separation", int(FREE_GAP))
+	_free.add_theme_constant_override(&"v_separation", int(FREE_GAP))
+	_free_scroll.add_child(_free)
 	_targets.position = Vector2(16, LOWER_TOP)
 	_targets.target_chosen.connect(choose_target)
 	_body.add_child(_targets)
@@ -161,6 +172,7 @@ func _process(_delta: float) -> void:
 	if tick != _caption_tick:
 		_caption_tick = tick
 		_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
+	_days_help.show_for(get_purpose(), _draft.long_stay)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -351,14 +363,7 @@ func _set_stamp_scale(value: float) -> void:
 
 func _render_free() -> void:
 	_clear(_free)
-	for person: PersonState in ExpeditionRules.free_people(_simulation.state):
-		var face: FaceTile = MissionSheetPlaces.face(
-			_simulation.state, "Free_" + String(person.id), Vector2(34, 34), person.id
-		)
-		var picked: bool = person.id in _draft.people
-		face.modulate = Color(1, 1, 1, 0.45) if picked else Color.WHITE
-		face.pressed.connect(make_leader.bind(person.id) if picked else pick.bind(person.id))
-		_free.add_child(face)
+	MissionSheetPlaces.fill_free(_free, _simulation.state, _draft, [pick, make_leader])
 
 
 func _render_lower() -> void:

@@ -2,6 +2,8 @@ class_name FaceTile
 extends Button
 ## A team member as a face tile (interface-reference.md section 5): a coloured tile with the
 ## head and shoulders and an injury cross when hurt; the name and role on the hover card.
+## A person who works in a room (owner playtest 2026-12-17) shows a base badge and a line on
+## the card saying where (show_room_work).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Teams)
 
 ## Background colours of a face, picked by the person's id.
@@ -11,6 +13,7 @@ const TONES: Array[Color] = [
 
 var _person: PersonState = null
 var _card: HoverCard = null
+var _room_work: bool = false
 
 
 func _init() -> void:
@@ -31,6 +34,15 @@ func show_person(person: PersonState) -> void:
 		_card = HoverCard.attach(self, help if help != "" else "STATION_EMPTY_SLOT")
 	else:
 		_card.set_text(help)
+	queue_redraw()
+
+
+## Marks the person as working in a room: a base badge on the tile and [param line] under the
+## name on the hover card.
+func show_room_work(line: String) -> void:
+	_room_work = true
+	if _card != null and _person != null:
+		_card.set_text("%s · %s\n%s" % [_person.name, tr(String(_person.role)), line])
 	queue_redraw()
 
 
@@ -66,5 +78,10 @@ static func _draw_stand_in(item: CanvasItem, rect: Rect2) -> void:
 
 func _draw() -> void:
 	draw_face(self, Rect2(Vector2.ZERO, size), _person)
+	if _room_work:
+		var badge := Rect2(2, size.y - 18, 16, 16)
+		draw_rect(badge, RefPaint.PAPER)
+		draw_rect(badge, RefPaint.INK, false, 1.0)
+		HardwareIcons.draw(self, &"base", badge.grow(-2.0), RefPaint.INK)
 	if has_focus():
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(3.0), RefPaint.AMBER, 2.0)
