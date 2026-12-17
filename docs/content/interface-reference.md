@@ -131,6 +131,14 @@ attention, green good news, red danger), a 34 px icon in the strip colour, a tit
 one line (17, dim), and up to two 46 × 52 action keys on the right (amber for the primary
 action). New cards slide in from the left.
 
+Cards come in three kinds (owner, 2026-12-16). **Info only** (an event of info severity
+whose keys only go somewhere, such as a paid report, a team check-in or research done with
+nothing to pick): its strip drains over 6 seconds of running time and the card then leaves
+by itself. The timer stops while the game is paused or the mouse is on the card, and the
+corner close key still clears it at once. **Optional action** (a candidate, an offered
+request, anything with a command key): stays until acted on or until its cause is gone.
+**Pinned** (blackout): stays until resolved, with no close key.
+
 **Bottom bar** (`bottom_bar`): full width, 200 px, steel with a hazard-patterned lip on top.
 - `station_keys`: four keys 148 × 168, 10 px apart: a 56 px icon over a 26 px label. The
   current station is amber; a red lamp in the top right corner when something there needs

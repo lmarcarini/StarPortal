@@ -36,6 +36,9 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"world_reported": &"funds",
 	&"opening_checklist": &"base",
 }
+## Kinds that wait for the player even with only navigation keys (optional action cards:
+## interface-rethink.md section 6, owner 2026-12-16).
+const WAITS: Array[StringName] = [&"candidate_waiting", &"request_offered", &"opening_checklist"]
 ## Charge below this share of the capacity is low.
 const LOW_CHARGE: float = 0.1
 ## Next projects offered on a lab card.
@@ -50,6 +53,20 @@ static func cards(state: GameState, entries: Array[AlertEntry]) -> Array[WireCar
 	found.append_array(extra_cards(state))
 	found.sort_custom(func(a: WireCardData, b: WireCardData) -> bool: return a.tick > b.tick)
 	return found
+
+
+## Whether [param card] is info only (owner, 2026-12-16): an event, not a condition, of info
+## severity, whose keys only go somewhere or dismiss it, and not of a kind that waits. Such a
+## card leaves the wire by itself after [constant Wire.INFO_SECONDS].
+static func is_info_only(card: WireCardData) -> bool:
+	if card.condition or card.severity != AlertEntry.INFO or WAITS.has(card.kind):
+		return false
+	for action: WireAction in card.actions:
+		if action.command != null:
+			return false
+		if not action.special.is_empty() and action.special != &"dismiss":
+			return false
+	return true
 
 
 ## The card of alert [param entry].
