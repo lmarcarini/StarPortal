@@ -1,10 +1,10 @@
 class_name ReportFolder
 extends Button
-## One world's folder among the Office desk's field reports (owner, 2026-12-16): a manila
-## folder with a tab in its classification colour, the world's picture clipped on, its name
-## and record status, a row of five subject icons (inked once anything in that subject is
-## known, faded until then, each with its own hover), and a yellow slip with the money its
-## findings would bring if reported now. A click opens the world's record.
+## One world's folder among the Office desk's field reports (owner, 2026-12-16): a manila folder
+## with a tab in its classification colour, the Drone's photo of the world clipped on (2026-12-17),
+## its name and record status, a row of five subject icons (inked once anything in that subject is
+## known, faded until then, each with its own hover), and a yellow slip with the money its findings
+## would bring if reported now. A click opens the world's record.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
 ## Subject icon size and pitch, in pixels.
@@ -31,6 +31,7 @@ func _init() -> void:
 	for box: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	_thumb.custom_minimum_size = Vector2.ZERO
+	_thumb.drone_only = true
 	add_child(_thumb)
 	for i: int in FieldReportRules.SUBJECTS.size():
 		var icon: Control = Control.new()

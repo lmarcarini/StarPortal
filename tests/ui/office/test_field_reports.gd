@@ -88,3 +88,22 @@ func test_the_slip_shows_the_unreported_money_and_a_folder_opens_the_record() ->
 	assert_int(folder.get_slip_k()).is_equal(FieldReportRules.unreported_k(_state(), ids[0]))
 	folder.pressed.emit()
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("archive")
+
+
+func test_folder_picture_is_only_the_drones_photo() -> void:
+	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
+	var state: GameState = _state()
+	state.flags[ResearchPerks.HORIZON_PHOTOGRAPHY] = true
+	_desk().refresh()
+	var folder: ReportFolder = _desk().reports.get_folders()[0]
+	var thumb: WorldThumb = folder.find_children("*", "WorldThumb", true, false)[0] as WorldThumb
+	assert_bool(thumb.drone_only).is_true()
+	assert_bool(thumb.has_picture()).is_false()
+	var image: Image = Image.create(16, 9, false, Image.FORMAT_RGB8)
+	assert_bool(DronePhotoRules.save(ids[0], image)).is_true()
+	state.probes.add_photo(ids[0], "wide", &"", 5)
+	_desk().refresh()
+	folder = _desk().reports.get_folders()[0]
+	thumb = folder.find_children("*", "WorldThumb", true, false)[0] as WorldThumb
+	assert_bool(thumb.has_picture()).is_true()
+	DirAccess.remove_absolute(DronePhotoRules.path_of(ids[0]))

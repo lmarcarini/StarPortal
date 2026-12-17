@@ -1,11 +1,11 @@
 class_name DebriefSheet
 extends VBoxContainer
-## The right side of the team report (owner request 2026-12-10): what the trip did, readable at
-## a glance. From the top: the outcome banner (icon, title in the outcome's colour, what it
-## means, the purpose, world and team number, the days and dates, the purpose stamp); the
-## world's picture beside the field days, one line each; what came back (each finding as an
-## icon with its name, the specimens, and the world report fields the members added); the team
-## (face, name, role, and how each came home). Presentation only.
+## The right side of the team report (owner request 2026-12-10): what the trip did, readable at a
+## glance. From the top: the outcome banner (icon, title in the outcome's colour, what it means,
+## the purpose, world and team number, the days and dates, the purpose stamp); the Drone's photo of
+## the world beside the field days, one line each; what came back (each finding as an icon with its
+## name, the specimens, and the world report fields the members added); the team (face, name, role,
+## and how each came home). Presentation only.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home)
 
 ## Width of the text columns, at UI scale 1.
@@ -79,6 +79,7 @@ func _days_row() -> HBoxContainer:
 	row.add_theme_constant_override(&"separation", 20)
 	var thumb := WorldThumb.new()
 	thumb.custom_minimum_size = Vector2(220, 124)
+	thumb.drone_only = true
 	thumb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(thumb)
 	thumb.show_world(_debrief.world_id)
