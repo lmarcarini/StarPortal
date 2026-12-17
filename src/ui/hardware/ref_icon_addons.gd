@@ -1,7 +1,8 @@
 class_name RefIconAddons
 extends RefCounted
 ## Reference line icons for room and door addons (playtest 2026-12-10): one per
-## InstallationDef.icon and for the blast door keys. Same pen and units as RefIconShapes.
+## InstallationDef.icon and for the blast door keys, and the top bar's bed. Same pen and
+## units as RefIconShapes.
 ## Bible: docs/content/interface-reference.md section 3 (Icons)
 
 
@@ -19,7 +20,16 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"thermometer": thermometer,
 		&"orbit": orbit,
 		&"spectrum": spectrum,
+		&"bed": bed,
 	}
+
+
+## A bunk seen from the side: headboard, mattress with a pillow, two legs.
+static func bed(p: RefPen) -> void:
+	p.line([Vector2(-0.95, -0.7), Vector2(-0.95, 0.75)])
+	p.line([Vector2(-0.95, 0.35), Vector2(0.95, 0.35), Vector2(0.95, 0.75)])
+	p.box(Vector2(-0.95, 0.0), Vector2(0.95, 0.35))
+	p.box(Vector2(-0.75, -0.35), Vector2(-0.25, 0.0))
 
 
 ## A sentry's sights: a ring, four ticks and a dot.

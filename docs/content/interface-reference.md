@@ -37,10 +37,9 @@ The images use the Gate hall plate as a stand-in for the 3D scene that will repl
 | Region | x | y | w | h |
 | --- | --- | --- | --- | --- |
 | `top_bar` | 0 | 0 | 1920 | 76 |
-| `top_site` | 8 | 8 | 392 | 60 |
-| `top_clock` | 408 | 8 | 304 | 60 |
-| `top_resources` | 720 | 8 | 760 | 60 |
-| `top_call` | 1488 | 8 | 184 | 60 |
+| `top_clock` | 8 | 8 | 304 | 60 |
+| `top_resources` | 320 | 8 | 400 | 60 |
+| `top_call` | 1580 | 8 | 92 | 60 |
 | `top_speed` | 1680 | 8 | 232 | 60 |
 | `wire` | 16 | 92 | 368 | 600 |
 | `team_card` | 16 | 716 | 368 | 148 |
@@ -111,17 +110,19 @@ minimum.
 
 ## 4. The frame (every station)
 
-**Top bar** (`top_bar`): a dark band with five steel plates.
-- `top_site`: the Ring icon, SITE CAIRN (28), a second line (15, dim).
+**Top bar** (`top_bar`): a dark band with four steel plates. (The site plate, SITE CAIRN
+and the programme line, went on 2026-12-16: it told the player nothing.)
 - `top_clock`: clock icon, the date (26), the time below in amber mono (18), no slow lamp
   (retired 2026-12-12).
-- `top_resources`: three cells of 240, 180 and 160 px separated by 2 px dark rules: an
+- `top_resources`: two cells of 240 and 160 px separated by a 2 px dark rule: an
   icon, the value in mono 24, and the delta or unit in mono 16 (green rising, red falling,
-  dim for units). Funds, power used/supply, charge (the Confidence cell went with Committee
-  Confidence, 2026-12-12). Hover gives the
-  breakdown; click goes to the owning station.
-- `top_call`: a lamp and the phone icon; the caller in amber when a call waits, dim NO
-  CALL otherwise. Click answers.
+  dim for units). Funds, and beds taken over beds built (amber when full, red when over).
+  Power and charge left the top bar on 2026-12-16: the player reads them on the Base's
+  Energy tab and the Gate's charge gauge. Hover gives the breakdown; click goes to the
+  owning station.
+- `top_call`: one square key, the handset centred and a small lamp in its corner, both
+  amber while a call waits and dark otherwise. The caller is the hover text; no name or
+  portrait on the key. Click answers.
 - `top_speed`: five 40 px keys: pause, one key per speed labelled with it (1×, 3×, 10×), settings. The key of the current speed is amber.
 
 **The wire** (`wire`): cards 368 × 96, 10 px apart, at most five, then a `+N` key that

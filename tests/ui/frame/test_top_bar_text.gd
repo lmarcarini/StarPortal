@@ -31,19 +31,9 @@ func test_net_text_has_a_sign() -> void:
 	assert_str(TopBarText.net_text(0)).is_equal("±0/d")
 
 
-func test_power_text_is_switched_on_over_supply() -> void:
-	var expected: String = (
-		"PWR %d/%d MW"
-		% [roundi(PowerRules.allocated_mw(_state)), roundi(PowerRules.supply_mw(_state))]
-	)
-	assert_str(TopBarText.power_text(_state)).is_equal(expected)
-
-
-func test_stored_text_is_empty_without_capacitors() -> void:
-	if PowerRules.capacity_mwh(_state) > 0.0:
-		assert_str(TopBarText.stored_text(_state)).starts_with("CAP ")
-	else:
-		assert_str(TopBarText.stored_text(_state)).is_empty()
+func test_beds_text_is_taken_over_built() -> void:
+	var expected: String = "%d/%d" % [StaffRules.beds_used(_state), StaffRules.beds(_state)]
+	assert_str(TopBarText.beds_text(_state)).is_equal(expected)
 
 
 func test_gate_follows_all_four_states() -> void:

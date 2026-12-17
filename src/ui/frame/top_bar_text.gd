@@ -1,8 +1,8 @@
 class_name TopBarText
 extends RefCounted
 ## Text and states of the top bar's readouts, read from the simulation state with no side
-## effects: today's net change of the funds (the Command ledger's rules), power and stored
-## energy, and the gate chip.
+## effects: today's net change of the funds (the Command ledger's rules), the beds, and the
+## gate chip.
 ## Bible: docs/content/interface-pass.md section 3
 
 ## Gate chip states.
@@ -31,20 +31,9 @@ static func net_text(net_k: int) -> String:
 	return _tr(&"TOPBAR_NET_PER_DAY").format({"net": "%s%d" % [sign, absi(net_k)]})
 
 
-## "PWR 25/30 MW", switched-on draw over supply.
-static func power_text(state: GameState) -> String:
-	var values: Dictionary = {
-		"used": roundi(PowerRules.allocated_mw(state)),
-		"supply": roundi(PowerRules.supply_mw(state)),
-	}
-	return _tr(&"TOPBAR_POWER").format(values)
-
-
-## "CAP 310 MWh", the energy stored; "" when the base has no capacitors.
-static func stored_text(state: GameState) -> String:
-	if PowerRules.capacity_mwh(state) <= 0.0:
-		return ""
-	return _tr(&"TOPBAR_STORED").format({"stored": floori(state.power.stored_mwh)})
+## "3/4": beds taken over beds built (lent soldiers sleep off-base).
+static func beds_text(state: GameState) -> String:
+	return "%d/%d" % [StaffRules.beds_used(state), StaffRules.beds(state)]
 
 
 ## The gate chip state of [param state]: open (LOCKED), dialling, incoming (a wormhole waits

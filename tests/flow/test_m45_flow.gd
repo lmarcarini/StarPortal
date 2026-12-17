@@ -53,7 +53,7 @@ func test_the_interface_pass_end_to_end() -> void:
 	var state: GameState = SimClock.simulation.state
 	assert_str(bar.money_label.text).starts_with(MoneyLabel.format_k(state.budget.funds_k))
 	assert_str(bar.gate_chip.text).is_equal("GATE: IDLE")
-	assert_str(bar.power_readout.text).starts_with("PWR ")
+	assert_str(bar.beds_readout.text).contains("/")
 	# Follow an alert (its wire card's GO TO).
 	var entries: Array[AlertEntry] = bar.alert_list.entries()
 	assert_array(entries).is_not_empty()

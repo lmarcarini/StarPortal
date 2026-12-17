@@ -10,10 +10,9 @@ const WIDTH: float = 1920.0
 ## Every frame region as x, y, w, h.
 const REGIONS: Dictionary[StringName, Rect2] = {
 	&"top_bar": Rect2(0, 0, 1920, 76),
-	&"top_site": Rect2(8, 8, 392, 60),
-	&"top_clock": Rect2(408, 8, 304, 60),
-	&"top_resources": Rect2(720, 8, 760, 60),
-	&"top_call": Rect2(1488, 8, 184, 60),
+	&"top_clock": Rect2(8, 8, 304, 60),
+	&"top_resources": Rect2(320, 8, 400, 60),
+	&"top_call": Rect2(1580, 8, 92, 60),
 	&"top_speed": Rect2(1680, 8, 232, 60),
 	&"wire": Rect2(16, 92, 368, 600),
 	&"bottom_bar": Rect2(0, 880, 1920, 200),
