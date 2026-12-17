@@ -2,7 +2,8 @@ class_name EconomySystem
 extends SimSystem
 ## Daily money (docs/content/m27-daily-rhythm.md section 1). At each day start, from 2
 ## January, it runs the daily settlement (DailySettlement.settle()): the fixed stipend, every
-## built room's upkeep (half, rounded down, for a room switched off) and every salary,
+## built room's upkeep (half, rounded down, for a room switched off; nothing for a power
+## plant switched off, which burns no fuel) and every salary,
 ## arriving people included, charged per 30 days with a carried remainder. Rooms under
 ## construction pay nothing. A lift is one RoomState per level at the same cells, but one shaft
 ## pays its upkeep once.
@@ -54,7 +55,8 @@ static func modified_upkeep_k(state: GameState, upkeep: int) -> int:
 
 
 ## Total upkeep per 30 days of [param base]'s built rooms, in $k, with [param room_defs] by
-## id: a room switched off pays half (rounded down), a lift shaft pays once and unknown defs
+## id: a room switched off pays half (rounded down) and a plant switched off (power output
+## above 0) pays nothing (owner, 2026-12-16), a lift shaft pays once and unknown defs
 ## pay nothing. With [param unlocks], a research upkeep override replaces the def's upkeep
 ## (UnlockRules.upkeep_k(), e.g. Fuel contracts).
 static func upkeep_k(
@@ -72,5 +74,11 @@ static func upkeep_k(
 				continue
 			shafts_seen[shaft] = true
 		var upkeep: int = def.upkeep_k if unlocks == null else UnlockRules.upkeep_k(unlocks, def)
-		total += upkeep if room.powered_on else upkeep / 2
+		total += upkeep if room.powered_on else off_upkeep_k(def, upkeep)
 	return total
+
+
+## What a switched-off room of [param def] with full [param upkeep] pays: nothing for a power
+## plant (no fuel burned; owner, 2026-12-16), half (rounded down) for anything else.
+static func off_upkeep_k(def: RoomDef, upkeep: int) -> int:
+	return 0 if def.power_output_mw > 0.0 else upkeep / 2

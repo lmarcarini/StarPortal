@@ -108,7 +108,7 @@ static func room_upkeeps(state: GameState) -> Dictionary[StringName, int]:
 				continue
 			shafts_seen[shaft] = true
 		var upkeep: int = UnlockRules.upkeep_k(state.unlocks, def)
-		out[room.id] = upkeep if room.powered_on else upkeep / 2
+		out[room.id] = upkeep if room.powered_on else EconomySystem.off_upkeep_k(def, upkeep)
 	return out
 
 
