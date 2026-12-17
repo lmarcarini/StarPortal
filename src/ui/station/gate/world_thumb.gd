@@ -1,9 +1,9 @@
 class_name WorldThumb
 extends Control
 ## A small picture of a world (destination cards, the team report, the Office's field reports):
-## the Drone's photo of the world, cropped to fill, and nothing else (owner, 2026-12-17); a
-## generic dark frame with the Ring's mark until the Drone has photographed it. A photo not yet
-## saved is drawn and saved here.
+## the Drone's photo of the world, cropped to fill, and nothing else (owner, 2026-12-17), once
+## Horizon photography (S02) is done; a generic dark frame with the Ring's mark before that, or
+## until the Drone has photographed the world. A photo not yet saved is drawn and saved here.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Destinations)
 
 var _photo: Texture2D = null
@@ -25,7 +25,7 @@ func _enter_tree() -> void:
 
 
 ## Shows [param world_id] (&"" for a never-reached address): its Drone photo once the Drone
-## has taken one, else the dark frame.
+## has taken one and Horizon photography (S02) is done, else the dark frame.
 func show_world(world_id: StringName) -> void:
 	var state: GameState = SimClock.simulation.state if SimClock.simulation != null else null
 	_world_id = world_id
@@ -41,6 +41,8 @@ func has_picture() -> bool:
 
 func _show_drone_photo(state: GameState) -> void:
 	if state == null or _world_id.is_empty() or not state.probes.has_photo(_world_id, "wide"):
+		return
+	if not ResearchPerks.has(state, ResearchPerks.HORIZON_PHOTOGRAPHY):
 		return
 	_photo = DronePhotoRules.load_saved(_world_id)
 	if _photo == null and not _capturing and DroneCamera.can_render() and is_inside_tree():
