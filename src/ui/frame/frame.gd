@@ -2,8 +2,10 @@ class_name Frame
 extends Control
 ## The frame bolted round every station, laid out exactly as the interface reference
 ## (interface-reference.md sections 2 and 4; regions at 1920 x 1080). The top bar: a dark
-## band with four steel plates (clock, resources, call, speed); the site plate went
-## (owner, 2026-12-16). The wire on the left
+## band with four steel plates (clock, resources, call, speed), and a fifth, NO POWER or
+## OVERLOAD, only while the power is wrong; the site plate went (owner, 2026-12-16). In a
+## blackout the station keys lose their light and the Base key is flagged, and the gate
+## monitor's glass is dead. The wire on the left
 ## under it. The bottom bar, full width, with the four station keys; on every station but the
 ## Gate the station console and the gate monitor (the Gate draws its own console there). The
 ## scene shows full bleed behind. Wider windows add space between the left group and the
@@ -29,6 +31,8 @@ var clock_plate := ClockPlate.new()
 var resources_plate := ResourcesPlate.new()
 var call_plate := CallPlate.new()
 var speed_plate := SpeedPlate.new()
+## The power warning plate (only while the power is wrong).
+var power_plate := PowerAlarmPlate.new()
 ## Clock and call logic (hidden, on the clock plate).
 var time_bar: TimeBar = clock_plate.time_bar
 ## The resource cells (the old readouts, drawn by the resources plate).
@@ -56,12 +60,15 @@ func _init() -> void:
 	name = &"Frame"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for child: Control in [band, clock_plate, resources_plate, call_plate, speed_plate]:
+	for child: Control in [
+		band, clock_plate, resources_plate, power_plate, call_plate, speed_plate
+	]:
 		add_child(child)
 	gate_chip.visible = false
 	add_child(gate_chip)
 	gate_chip.pressed.connect(open_view.emit.bind(ViewSwitcher.GATE_ROOM, &""))
 	resources_plate.open_view.connect(open_view.emit)
+	power_plate.open_view.connect(open_view.emit)
 	call_plate.setup(time_bar.get_call_button())
 	speed_plate.settings_requested.connect(settings_requested.emit)
 	add_child(alarm_strip)
@@ -135,6 +142,7 @@ func get_focus_buttons(extra: Array[Button]) -> Array[Button]:
 	if call_plate.is_waiting():
 		buttons.append(call_plate)
 	buttons.append_array(resources_plate.get_buttons())
+	buttons.append(power_plate)
 	buttons.append_array(wire.get_keys())
 	buttons.append_array(station_keys.get_buttons())
 	return buttons.filter(func(b: Button) -> bool: return b.visible)
@@ -150,6 +158,7 @@ func _layout() -> void:
 	var left_group: Dictionary[Control, StringName] = {
 		clock_plate: &"top_clock",
 		resources_plate: &"top_resources",
+		power_plate: &"top_power",
 		wire: &"wire",
 		station_keys: &"station_keys",
 		station_console: &"station_console",
@@ -174,6 +183,10 @@ func _on_alert_chosen(entry: AlertEntry) -> void:
 
 
 func _refresh_live() -> void:
+	power_plate.show_state(_state)
+	var blackout: bool = PowerAlarm.is_blackout(_state)
+	station_keys.set_blackout(blackout)
+	gate_monitor.dead = blackout
 	gate_chip.show_state(_state)
 	alarm_strip.show_state(_state)
 	call_plate.refresh()
