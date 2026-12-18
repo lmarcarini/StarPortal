@@ -77,9 +77,12 @@ func _second_call_and_the_photo() -> void:
 func _dial_sill_and_send_the_scripted_trip() -> void:
 	var state: GameState = _state()
 	_dial(SILL)
-	var leader: PersonState = state.staff.people[0]
-	# Room workers cannot go (owner playtest 2026-12-17): the analyst leaves the Control Room.
-	assert_bool(_submit(UnassignStaffCommand.create(leader.id))).is_true()
+	# The analyst stays in the Control Room (owner playtest 2026-12-17: room workers cannot go);
+	# the Directorate's lent soldiers, on base since the first Lock, make the first trip.
+	var free: Array[PersonState] = ExpeditionRules.free_people(state)
+	assert_bool(free.is_empty()).is_false()
+	var leader: PersonState = free[0]
+	assert_bool(leader.lent).is_true()
 	assert_bool(_submit(SendTeamCommand.create(TeamPick.create(leader.id, [])))).is_true()
 	# The team walks to the Gate Room first and leaves when the last arrives (M16-07).
 	_until(func() -> bool: return state.expedition.is_out())

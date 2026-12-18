@@ -52,7 +52,7 @@ static func from_name(saved_name: String) -> ExpeditionState.Purpose:
 	return maxi(0, ExpeditionState.PURPOSE_NAMES.find(saved_name)) as ExpeditionState.Purpose
 
 
-## The field days of [param purpose] (doubled on [param long_stay]).
-static func days(purpose: int, long_stay: bool = false) -> int:
+## The field days of [param purpose].
+static func days(purpose: int) -> int:
 	var table: Array[int] = ExpeditionState.PURPOSE_DAYS
-	return table[clampi(purpose, 0, table.size() - 1)] * (2 if long_stay else 1)
+	return table[clampi(purpose, 0, table.size() - 1)]

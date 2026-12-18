@@ -126,14 +126,3 @@ func test_the_first_call_rings_as_the_game_starts() -> void:
 	assert_int(phone).is_greater_equal(0)
 	var call: PendingContact = _state.factions.pending[phone]
 	assert_str(String(call.conversation)).is_equal(String(OpeningChecklist.BRIEFING))
-
-
-func test_it_stays_complete_once_the_second_call_was_made() -> void:
-	_hear_the_briefing()
-	_do_all()
-	_state.flags[OpeningChecklist.EXCAVATION_FLAG] = true
-	# The analyst leaves on the first trip and frees the Control Room (owner playtest 2026-12-17).
-	_state.staff.people[0].room_id = &""
-	assert_bool(OpeningChecklist.is_done(_state, OpeningChecklist.STAFF)).is_false()
-	assert_bool(OpeningChecklist.is_complete(_state)).is_true()
-	assert_bool(OpeningChecklist.is_open(_state)).is_false()

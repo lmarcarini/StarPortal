@@ -10,8 +10,8 @@ extends PaperCard
 ## The strip scrolls past two rows; people who work in a room show dimmed and cannot be picked.
 ## Folder tabs above the paper hold the saved teams, and the SAVE TEAM key beside the places saves
 ## one (card #587: SavedTeamTabs, SavedTeamKey; a load fills the draft, never sends). Then the
-## Salvage target row (SalvageTargetRow) or Search, the team's stars (TeamStarsPanel), the long
-## stay (Field camp), the loadout slip on the left edge (LoadoutPanel, M13-02; GO warns once
+## Salvage target row (SalvageTargetRow) or Search, the team's stars (TeamStarsPanel), the
+## loadout slip on the left edge (LoadoutPanel, M13-02; GO warns once
 ## before an Extreme condition would turn the team back), and the GO hazard key, which submits
 ## SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows beside GO.
 ## M16-07: adding someone submits MUSTER (they walk to the Gate Room), taking them off or closing
@@ -50,7 +50,6 @@ var _free_scroll: ScrollContainer = ScrollContainer.new()
 var _targets: SalvageTargetRow = SalvageTargetRow.new()
 var _places: Control = Control.new()
 var _stars: TeamStarsPanel = TeamStarsPanel.new()
-var _long_stay: IconKey = IconKey.new()
 var _warning: IconKey = IconKey.new()
 var _go: BigKey = BigKey.new()
 var _loadout: LoadoutPanel = LoadoutPanel.new()
@@ -106,16 +105,6 @@ func _ready() -> void:
 
 
 func _build_keys() -> void:
-	_long_stay.name = "LongStay"
-	_long_stay.icon_id = &"clock"
-	_long_stay.look = IconKey.Look.PAPER
-	_long_stay.label = "STATION_LONG_STAY"
-	_long_stay.label_size = 14
-	_long_stay.set_help("STATION_LONG_STAY_HELP")
-	_long_stay.pressed.connect(toggle_long_stay)
-	_long_stay.position = Vector2(16, SIZE.y - 84)
-	_body.add_child(_long_stay)
-	_long_stay.custom_minimum_size = Vector2(68, 68)
 	_warning.name = "Warning"
 	_warning.icon_id = &"threat"
 	_warning.look = IconKey.Look.PAPER
@@ -172,7 +161,7 @@ func _process(_delta: float) -> void:
 	if tick != _caption_tick:
 		_caption_tick = tick
 		_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
-	_days_help.show_for(get_purpose(), _draft.long_stay)
+	_days_help.show_for(get_purpose())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -244,7 +233,7 @@ func _forget_saved_team(leader_id: StringName) -> void:
 
 
 ## Loads the saved team led by [param leader_id] into the draft: the people free now and the kits
-## (the target and the long stay stay), and names who was left out. Nothing is sent.
+## (the target stays), and names who was left out. Nothing is sent.
 func _load_saved_team(leader_id: StringName) -> void:
 	var saved: SavedTeam = SavedTeamRules.find(_simulation.state, leader_id)
 	if saved == null:
@@ -272,13 +261,6 @@ func get_loadout() -> LoadoutPanel:
 ## LoadoutRules.max_kits()).
 func toggle_kit(kit_id: StringName) -> void:
 	_draft.toggle_kit(kit_id, LoadoutRules.max_kits(_simulation.state))
-	_render()
-
-
-## Turns the long stay (twice the days, Field camp) on or off.
-func toggle_long_stay() -> void:
-	if ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP):
-		_draft.long_stay = not _draft.long_stay
 	_render()
 
 
@@ -331,8 +313,6 @@ func _render() -> void:
 	_save_key.show_pick(_simulation.state, _draft.to_pick())
 	_warned = false
 	_loadout.show_loadout(_simulation.state, _draft, false)
-	_long_stay.visible = ResearchPerks.has(_simulation.state, ResearchPerks.FIELD_CAMP)
-	_long_stay.set_state(IconKey.KeyState.ACTIVE if _draft.long_stay else IconKey.KeyState.READY)
 	_show_reason(reason())
 	_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
 	_restamp()

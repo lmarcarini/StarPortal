@@ -211,19 +211,15 @@ func test_salvage_offers_search_and_targets() -> void:
 	assert_str(String(state.expedition.target_id)).is_equal(String(Fixture.ANCHOR_ID))
 
 
-func test_long_stay_needs_field_camp_and_training_adds_a_place() -> void:
+func test_training_adds_a_place() -> void:
 	var state: GameState = _simulation.state
 	var sheet: MissionSheet = _sheet_with_team()
-	sheet.toggle_long_stay()
-	assert_bool(sheet.get_draft().long_stay).is_false()
-	state.flags[ResearchPerks.FIELD_CAMP] = true
 	state.flags[OfficePerks.TEAMS_OF_FIVE] = true
 	sheet.pick(_id(StartingStaff.SCIENTIST))
-	sheet.toggle_long_stay()
-	assert_bool(sheet.get_draft().long_stay).is_true()
 	assert_object(sheet.find_child("Face_4", true, false)).is_not_null()
+	assert_object(sheet.find_child("LongStay", true, false)).is_null()
 	sheet.go()
-	assert_int(state.expedition.days()).is_equal(4)
+	assert_int(state.expedition.days()).is_equal(2)
 
 
 func _cold_world() -> WorldFacts:

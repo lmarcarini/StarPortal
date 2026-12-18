@@ -46,11 +46,8 @@ static func done_count(state: GameState) -> int:
 	return count
 
 
-## True when every line holds (the signal M14-03 waits for), and for good once the liaison's
-## second call was made: a team leaving frees its rooms, so a line can stop holding later.
+## True when every line holds (the signal M14-03 waits for).
 static func is_complete(state: GameState) -> bool:
-	if state.flags.get(EXCAVATION_FLAG, false):
-		return true
 	return done_count(state) == LINES.size()
 
 

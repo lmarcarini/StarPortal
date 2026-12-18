@@ -98,7 +98,7 @@ static func page(
 	var purpose: int = draft.purpose(state)
 	var days: String = ""
 	if purpose != ExpeditionState.Purpose.NONE:
-		var count: int = PurposeRules.days(purpose, draft.long_stay)
+		var count: int = PurposeRules.days(purpose)
 		var unit: StringName = &"STATION_DAY" if count == 1 else &"STATION_DAYS"
 		days = "%d %s" % [count, TranslationServer.translate(unit)]
 	var words: PackedStringArray = [

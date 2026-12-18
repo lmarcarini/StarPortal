@@ -53,7 +53,7 @@ base, not injured). The hover reason names the first that fails.
 sheet closes. There is no planning step any more: the `PLANNED` mode goes, and so does the
 plan memory (`last_plans`, `MissionDefaults`).
 
-A long stay (twice the days) still needs Field camp (E19). There is no duration dial.
+There is no long stay and no duration dial: the long stay and its Field camp research (E19) were removed until they have a real reward (owner, 2026-12-18).
 
 ## 3. The team
 

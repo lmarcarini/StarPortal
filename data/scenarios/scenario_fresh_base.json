@@ -818,7 +818,6 @@
 				"phase_tick": -1,
 				"pick": {
 					"leader_id": "",
-					"long_stay": false,
 					"member_ids": [],
 					"target_id": ""
 				},

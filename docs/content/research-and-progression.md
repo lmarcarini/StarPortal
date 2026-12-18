@@ -172,12 +172,12 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E16 | Drone thermal camera | 3 | A thermal toggle on the Drone's feed: warm bodies show through cover (location-record.md section 4, Step 3) | E03 | |
 | E17 | Drone relay | 4 | Relay: hail a team without opening your own wormhole for long | E03 | |
 | E18 | Ready Room | 2 | Plan: Ready Room | | First expedition sent |
-| E19 | Field camp | 3 | Teams can stay up to twice as long | E18 | |
+| E19 | *(removed 2026-12-18: Field camp, the long stay)* | | | | |
 | E20 | Artefact Vault | 2 | Plan: Vault | | An artefact in holding |
 | E21 | Containment | 3 | Plan: Containment | E20 | A hazardous artefact in holding |
 | E22 | Contract work | 2 | Installation: Workshop earns money when idle | E02 | |
 | E23 | Capacitor lattice | 4 | Boost: bank capacity 2× | E04, X02 | |
-| E24 | Outpost kit | 4 | *story* | E19 | *story* |
+| E24 | Outpost kit | 4 | *story* | E18 | *story* |
 
 ### Science (Research Lab, scientists)
 

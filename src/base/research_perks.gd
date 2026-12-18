@@ -12,8 +12,6 @@ const DOOR_ID: StringName = &"blast_door"
 const SHUTTER_MK2: StringName = &"shutter_mk2"
 ## E17: the Drone's relay passes a hail on to a team away.
 const MOTH_RELAY: StringName = &"moth_relay"
-## E19: teams can stay up to twice as long.
-const FIELD_CAMP: StringName = &"field_camp"
 ## S01: the charge gauge marks what a dial needs.
 const GATE_CALIBRATION: StringName = &"gate_calibration"
 ## S02: world thumbnails (destinations, team reports, field reports) show the Drone's photo.

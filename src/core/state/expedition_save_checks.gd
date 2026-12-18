@@ -120,8 +120,9 @@ static func _trip_errors(data: Dictionary, mode: int, purpose: int) -> Array[Str
 		return found + ["'day_results' is not an array of results"]
 	if not results.all(func(result: String) -> bool: return result in ExpeditionState.DAY_RESULTS):
 		found.append("'day_results' is not an array of %s" % str(ExpeditionState.DAY_RESULTS))
-	var stay: bool = data.get("long_stay", false) == true
-	var limit: int = PurposeRules.days(purpose, stay) if is_away else 1
+	# A trip saved on a long stay (removed 2026-12-18) may have twice the field days done.
+	var stay: int = 2 if data.get("long_stay", false) == true else 1
+	var limit: int = PurposeRules.days(purpose) * stay if is_away else 1
 	if results.size() >= limit + (1 if is_missing else 0):
 		found.append("'day_results' has more field days than the trip")
 	var missed_at: int = results.find(ExpeditionState.DAY_MISSED)
