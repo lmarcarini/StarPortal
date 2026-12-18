@@ -8,7 +8,7 @@ extends GdUnitTestSuite
 func test_fresh_game_has_no_staff() -> void:
 	var game: GameState = GameState.new_game(3, BalanceConfig.new())
 	assert_int(game.staff.people.size()).is_equal(0)
-	assert_array(game.staff.auto_assign).is_equal([&"room_research_lab", &"room_workshop"])
+	assert_bool(game.staff.to_dict().has("auto_assign")).is_false()
 
 
 ## The classic crew (ClassicStart): five people with the section 7 names, roles, skills and
@@ -38,7 +38,6 @@ func test_new_game_has_the_section_7_crew() -> void:
 		assert_bool(game.staff.people[index].is_assigned()).is_false()
 	for person: PersonState in game.staff.people:
 		assert_bool(person.is_on_base(game.clock.tick)).is_true()
-	assert_array(game.staff.auto_assign).is_equal([&"room_research_lab", &"room_workshop"])
 
 
 ## The crew does not depend on the seed: every new game opens the same way.

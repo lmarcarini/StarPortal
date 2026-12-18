@@ -455,3 +455,9 @@ Each entry has four fields:
 - **Decision:** Someone who works in a room cannot join a team until they are unassigned (`works_in_room`); the mission sheet lists them dimmed with a base badge. The long stay and its research, Field camp (E19), are removed; Outpost kit (E24) now needs Ready Room (E18). A trip's field days come from its purpose alone.
 - **Reason:** Owner playtest, 2026-12-17: a worker sent through the Ring left their room idle with no way to restaff it. The long stay only doubled the risk and the time away for more field events, with no larger reward, so it goes until it has a real purpose.
 - **Bible section:** [content/m9-expeditions-first.md](content/m9-expeditions-first.md) sections 2 and 4
+
+## 2026-12-18 — Staffing is always manual
+
+- **Decision:** No one is placed in a room automatically. The first Research Lab and the first Workshop no longer take the Unassigned scientists and engineers when they finish building; every room is staffed by hand. `StaffChanges.auto_assign()` and the saved `staff.auto_assign` list are removed; older saves that still carry the key load and ignore it. The `auto_assigned` log reason stays only so old log entries still read.
+- **Reason:** Owner, 2026-12-17: with no starting crew, the rule only fired when scientists or engineers had been hired before the first Lab or Workshop finished, so some professions looked auto-placed and others not. "I would rather the assignment to be manual always."
+- **Bible section:** [content/m26-staff-and-money.md](content/m26-staff-and-money.md) section 7

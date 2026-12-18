@@ -15,13 +15,13 @@ const WORKSHOP_ORIGIN: Vector2i = Vector2i(24, 11)
 
 
 ## A new game (ConstructionFixture.state()) with every real ResearchDef and, when
-## [param with_lab], a built Research Lab that is on (PowerFixture.lab()), which takes the
+## [param with_lab], a built Research Lab that is on (PowerFixture.lab()), staffed by hand with the
 ## waiting scientists.
 static func state(with_lab: bool = true) -> GameState:
 	var game: GameState = ConstructionFixture.state()
 	load_research_defs(game)
 	if with_lab:
-		StaffChanges.auto_assign(game, PowerFixture.lab(game))
+		StaffFixture.fill(game, PowerFixture.lab(game))
 		game.events.drain()
 	return game
 
@@ -41,7 +41,7 @@ static func workshop(game: GameState) -> RoomState:
 	var found: RoomState = PowerFixture.first_room(game, &"room_workshop")
 	if found == null:
 		found = game.base.add_room(&"room_workshop", 1, WORKSHOP_ORIGIN)
-		StaffChanges.auto_assign(game, found)
+		StaffFixture.fill(game, found)
 		StaffFixture.seat(game, found)
 		game.events.drain()
 	return found

@@ -1,4 +1,4 @@
-## Tests for staff and the base: the first lab and Workshop take the waiting crew, demolition
+## Tests for staff and the base: no room takes the waiting crew by itself, demolition
 ## unassigns with a Log line, Quarters needed for beds stay up, and salaries at month-end
 ## (docs/content/m26-staff-and-money.md sections 3, 4 and 7).
 ## Bible: docs/content/m26-staff-and-money.md sections 3, 4 and 7
@@ -22,38 +22,37 @@ func _scientists_in(game: GameState, room: RoomState) -> Array[String]:
 	return names
 
 
-## The first lab takes both scientists ("Research Lab staffed: 2 scientists."); a second lab
-## takes no one.
-func test_first_lab_takes_the_scientists_once() -> void:
+## Staffing is always manual (owner decision 2026-12-17): neither the first lab nor the first
+## Workshop takes the waiting scientists or engineers, and nothing posts staff_changed.
+func test_first_rooms_take_no_one() -> void:
 	var game: GameState = ConstructionFixture.grown()
 	var lab: RoomState = _build(game, LAB, Vector2i(20, 16))
-	assert_array(_scientists_in(game, lab)).is_equal(["Dr Ana Ferreira", "Dr Tom Okafor"])
-	assert_array(game.staff.auto_assign).is_equal([WORKSHOP])
+	var workshop: RoomState = _build(game, WORKSHOP, Vector2i(20, 12))
+	assert_array(StaffRules.assigned(game, lab)).is_empty()
+	assert_array(StaffRules.assigned(game, workshop)).is_empty()
 	var staffed: Array[SimEvent] = game.events.drain().filter(
 		func(event: SimEvent) -> bool: return event.name == &"staff_changed"
 	)
-	assert_array(staffed[0].args).is_equal([&"auto_assigned", LAB, 2])
-	var entries: Array[LogEntry] = LogRules.entries_for(&"staff_changed", staffed[0].args, game, 7)
+	assert_array(staffed).is_empty()
+	assert_int(StaffRules.unassigned_of_role(game, StartingStaff.SCIENTIST).size()).is_equal(2)
+	assert_int(StaffRules.unassigned_of_role(game, StartingStaff.ENGINEER).size()).is_equal(2)
+
+
+## An old save's "auto_assigned" Log line still reads.
+func test_old_auto_assigned_log_line_still_reads() -> void:
+	var game: GameState = ConstructionFixture.grown()
+	var args: Array = [StaffChanges.AUTO_ASSIGNED, LAB, 2]
+	var entries: Array[LogEntry] = LogRules.entries_for(&"staff_changed", args, game, 7)
 	assert_str(ArchiveLogRow.line_for(entries[0], game)).is_equal(
 		"Research Lab staffed: 2 scientists."
 	)
-	ConstructionFixture.run(game, UnassignStaffCommand.create(&"person_1"))
-	var second: RoomState = _build(game, LAB, Vector2i(20, 12))
-	assert_array(StaffRules.assigned(game, second)).is_empty()
-
-
-## The first Workshop takes both engineers.
-func test_first_workshop_takes_the_engineers() -> void:
-	var game: GameState = ConstructionFixture.grown()
-	var workshop: RoomState = _build(game, WORKSHOP, Vector2i(20, 16))
-	assert_int(StaffRules.assigned(game, workshop).size()).is_equal(2)
-	assert_array(game.staff.auto_assign).is_equal([LAB])
 
 
 ## Demolishing a room unassigns its people at once, with a Log line.
 func test_demolition_unassigns_with_a_log_line() -> void:
 	var game: GameState = ConstructionFixture.grown()
 	var lab: RoomState = _build(game, LAB, Vector2i(20, 16))
+	StaffFixture.fill(game, lab)
 	game.events.drain()
 	assert_bool(ConstructionFixture.run(game, DemolishRoomCommand.create(lab.id)).is_ok).is_true()
 	assert_array(StaffRules.assigned(game, lab)).is_empty()

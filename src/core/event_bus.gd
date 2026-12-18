@@ -179,7 +179,7 @@ signal research_cancelled(project_id: StringName, room_id: StringName)
 ## id of its bench (&"" when finished outside a bench) (posted through the outbox).
 signal research_done(project_id: StringName, room_id: StringName)
 ## Emitted when people change rooms or join or leave the roster, with the reason
-## (StaffChanges: &"assigned", &"unassigned", &"auto_assigned", &"released"; RecruitmentRules:
+## (StaffChanges: &"assigned", &"unassigned", &"released"; RecruitmentRules:
 ## &"hired", &"dismissed"), the def id of the room concerned and how many people moved
 ## (posted through the outbox).
 signal staff_changed(reason: StringName, room_def_id: StringName, count: int)

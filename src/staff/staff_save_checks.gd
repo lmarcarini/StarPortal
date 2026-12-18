@@ -24,9 +24,9 @@ static func roster_errors(data: Dictionary) -> Array[String]:
 	return errors
 
 
-## Errors of the ids in valid [param data] against [param defs]: unknown room def ids (rooms
-## and auto_assign), unknown research ids (active and done), unknown role ids, and people in a
-## room whose slots take another role or more people than it has slots.
+## Errors of the ids in valid [param data] against [param defs]: unknown room def ids, unknown
+## research ids (active and done), unknown role ids, and people in a room whose slots take
+## another role or more people than it has slots.
 static func content_errors(data: Dictionary, defs: GameDefs) -> Array[String]:
 	var room_defs: Dictionary[StringName, RoomDef] = {}
 	for def: RoomDef in defs.rooms:
@@ -37,9 +37,6 @@ static func content_errors(data: Dictionary, defs: GameDefs) -> Array[String]:
 	for index: int in base.rooms.size():
 		if not room_defs.has(base.rooms[index].def_id):
 			errors.append("base: rooms %d has unknown def '%s'" % [index, base.rooms[index].def_id])
-	for def_id: StringName in staff.auto_assign:
-		if not room_defs.has(def_id):
-			errors.append("staff: auto_assign has unknown room def '%s'" % def_id)
 	errors.append_array(_research_errors(ResearchState.from_dict(_section(data, "research")), defs))
 	errors.append_array(_people_errors(staff, base, room_defs, defs))
 	return errors

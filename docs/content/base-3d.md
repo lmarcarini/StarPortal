@@ -147,7 +147,7 @@ across a 36-cell level takes about 18 ticks. Injured people walk 1 cell a tick.
   (research, workshop, power plant, infirmary, security post) are the people assigned
   to it **and inside it**. All of these rules go through one function, so the change is
   made once.
-- **Assigning someone** (any way: slot button, drag, auto-assign) sends them walking to
+- **Assigning someone** (any way: slot button or drag) sends them walking to
   the room. Unassigning sends them to rest.
 - **Arrivals:** a new hire appears at the base entrance (the top cell of the first lift or
   stairs on L1, or else the Control Room's first door) and walks to their room.

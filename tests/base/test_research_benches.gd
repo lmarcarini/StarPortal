@@ -25,7 +25,7 @@ func before_test() -> void:
 	_add(&"t_office", &"office", [], [])
 	_add(&"t_story", &"science", [], []).story = true
 	_lab = PowerFixture.lab(_state)
-	StaffChanges.auto_assign(_state, _lab)
+	StaffFixture.fill(_state, _lab)
 	_state.events.drain()
 
 

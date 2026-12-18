@@ -2,10 +2,10 @@ class_name StartingStaff
 extends RefCounted
 ## Builds the crew a new game starts with (docs/content/m26-staff-and-money.md section 7, then
 ## docs/content/location-record.md section 1): nobody, since M14-01. CREW holds the entries
-## (fixed names, the analyst in the Control Room) and stays for the roster code; the scientists
-## wait for the first Research Lab and the engineers for the first Workshop
-## (StaffChanges.auto_assign()). Each appearance record is seeded from the fixed name
-## (M8-01). Pure: depends only on the base and the BalanceConfig.
+## (fixed names, the analyst in the Control Room) and stays for the roster code; everyone else
+## starts Unassigned and is staffed by hand (owner decision 2026-12-17). Each appearance
+## record is seeded from the fixed name (M8-01). Pure: depends only on the base and the
+## BalanceConfig.
 ## Bible: docs/content/m26-staff-and-money.md section 7
 
 ## Scientist role id.
@@ -18,8 +18,6 @@ const ANALYST: StringName = &"role_analyst"
 const SOLDIER: StringName = &"role_soldier"
 ## Medic role id (M3, section 4).
 const MEDIC: StringName = &"role_medic"
-## Room def ids whose first finished room takes the Unassigned people of its role.
-const AUTO_ASSIGN_DEFS: Array[StringName] = [&"room_research_lab", &"room_workshop"]
 ## Def id of the room the analyst starts in.
 const CONTROL_ROOM_DEF: StringName = &"room_control"
 ## The crew, as [name, role id, skill, starts in the Control Room, sex]. Empty since M14-01:
@@ -29,7 +27,7 @@ const CREW: Array = []
 
 ## Returns the starting StaffState for [param base] under [param balance]: CREW on base from
 ## tick 0, salaries from StaffRules.salary_for_skill(), the analyst in [param base]'s Control
-## Room (Unassigned when it has none) and AUTO_ASSIGN_DEFS pending.
+## Room (Unassigned when it has none).
 static func build(base: BaseState, balance: BalanceConfig, crew: Array = CREW) -> StaffState:
 	var staff := StaffState.new()
 	var control_id: StringName = _control_room_id(base)
@@ -47,7 +45,6 @@ static func build(base: BaseState, balance: BalanceConfig, crew: Array = CREW) -
 		if in_control:
 			person.room_id = control_id
 		staff.add_person(person)
-	staff.auto_assign = AUTO_ASSIGN_DEFS.duplicate()
 	return staff
 
 

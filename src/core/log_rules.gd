@@ -228,7 +228,7 @@ static func _committee_entry(args: Array, state: GameState, tick: int) -> LogEnt
 
 
 ## The "staff" entry of a staff_changed event that is logged: the first room of a type took
-## the waiting crew (&"auto_assigned") or a room coming down released its people
+## the waiting crew (&"auto_assigned", only in old saves) or a room coming down released its people
 ## (&"released"); args "reason", "room" (def id) and "count". Player moves are not logged.
 static func _staff_entries(args: Array, tick: int) -> Array[LogEntry]:
 	if args.size() != 3 or not args[2] is int:
