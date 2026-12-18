@@ -81,7 +81,6 @@ func test_ten_locks_reveal_iris_studies_and_story_never_shows() -> void:
 	assert_array(_shown()).not_contains([&"iris_studies"])
 	ProgressCounters.bump(_state, ProgressCounters.LOCKS)
 	assert_array(_shown()).contains([&"iris_studies"])
-	_done(&"field_camp")
 	_done(&"wormhole_stabiliser")
 	assert_array(_shown()).not_contains([&"outpost_kit", &"long_range_dialing"])
 
@@ -119,18 +118,13 @@ func test_shutter_mk2_stops_a_wave_for_free() -> void:
 	assert_float(_state.power.stored_mwh).is_equal(0.0)
 
 
-func test_field_camp_doubles_a_stay_and_is_refused_before() -> void:
-	var command := SendTeamCommand.new()
-	command.pick.long_stay = true
-	assert_str(String(command.validate(_state).error_code)).is_not_empty()
-	assert_str(ExpeditionRules.team_error(_state, command.pick)).is_equal("no_leader")
+func test_the_long_stay_is_gone() -> void:
+	# Removed until it has a real reward (owner 2026-12-18): no Field camp, days by purpose only.
+	assert_bool(_state.research_defs.has(&"field_camp")).is_false()
+	var outpost: ResearchDef = _state.research_defs.get(&"outpost_kit")
+	assert_array(outpost.needs).is_equal([&"plan_ready_room"])
 	_state.expedition.purpose = ExpeditionState.Purpose.SCIENTIFIC
-	var days: int = _state.expedition.days()
-	_state.expedition.long_stay = true
-	assert_int(_state.expedition.days()).is_equal(days * 2)
-	var data: Dictionary = JSON.parse_string(JSON.stringify(command.to_dict()))
-	var rebuilt: SendTeamCommand = CommandFactory.from_dict(data).value
-	assert_bool(rebuilt.pick.long_stay).is_true()
+	assert_int(_state.expedition.days()).is_equal(2)
 
 
 func test_moth_relay_hails_through_any_wormhole() -> void:

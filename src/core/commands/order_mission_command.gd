@@ -68,8 +68,6 @@ func validate(state: GameState) -> CommandResult:
 		error = ExpeditionRules.target_error(state, world_id, pick)
 	if not error.is_empty():
 		return CommandResult.fail(error)
-	if pick.long_stay and not ResearchPerks.has(state, ResearchPerks.FIELD_CAMP):
-		return CommandResult.fail(&"needs_research", "field_camp")
 	return CommandResult.ok()
 
 

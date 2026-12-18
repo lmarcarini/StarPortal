@@ -178,7 +178,7 @@ static func surname(person: PersonState) -> String:
 	return words[words.size() - 1] if not words.is_empty() else person.name
 
 
-## The state of [param person_id] as a word: free, on Team N, injured or off base
+## The state of [param person_id] as a word: free, on Team N, injured, in a room or off base
 ## ([param code] is ExpeditionRules.person_error()).
 static func reason_text(state: GameState, person_id: StringName, code: StringName) -> String:
 	match code:
@@ -190,6 +190,8 @@ static func reason_text(state: GameState, person_id: StringName, code: StringNam
 			return text.format({"n": number})
 		ExpeditionRules.MEMBER_INJURED:
 			return TranslationServer.translate(&"SAVED_TEAM_INJURED")
+		ExpeditionRules.WORKS_IN_ROOM:
+			return TranslationServer.translate(&"SAVED_TEAM_IN_ROOM")
 	return TranslationServer.translate(&"SAVED_TEAM_OFF_BASE")
 
 

@@ -82,8 +82,6 @@ var calling: bool = false
 var overdue: bool = false
 ## Come home now was ordered on a hail: the team walks through the open wormhole.
 var coming_home: bool = false
-## A long stay (Field camp, E19): the purpose's field days doubled.
-var long_stay: bool = false
 ## The kits the team carries (KitDef ids, developed ones), each at most once; empty while IDLE.
 var loadout: Array[StringName] = []
 ## The scripted first trip to SILL (M14-04, ScriptedTrip): every check succeeds and the far log
@@ -91,9 +89,9 @@ var loadout: Array[StringName] = []
 var scripted: bool = false
 
 
-## Field days of the purpose (twice as many on a long stay).
+## Field days of the purpose.
 func days() -> int:
-	return PURPOSE_DAYS[purpose] * (2 if long_stay else 1)
+	return PURPOSE_DAYS[purpose]
 
 
 ## The person ids of the whole team: the leader first, then the members; empty while IDLE.
@@ -143,7 +141,6 @@ func depart(pick: TeamPick, world: StringName, trip_purpose: Purpose, tick: int)
 	target_id = pick.target_id if trip_purpose == Purpose.SALVAGE else &""
 	leader_id = pick.leader_id
 	members = pick.member_ids.duplicate()
-	long_stay = pick.long_stay
 	loadout = pick.loadout.duplicate()
 	departed_tick = tick
 
@@ -162,7 +159,6 @@ func clear() -> void:
 	departed_tick = -1
 	day_results.clear()
 	recalled = false
-	long_stay = false
 	delay_ticks = 0
 	missed_tick = -1
 	signal_tick = -1
@@ -192,7 +188,6 @@ func to_dict() -> Dictionary:
 		"recalled": recalled,
 		"missed_tick": missed_tick,
 		"signal_tick": signal_tick,
-		"long_stay": long_stay,
 		"delay_ticks": delay_ticks,
 		"heard_tick": heard_tick,
 		"heard_days": heard_days,
@@ -227,7 +222,6 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 		for result: Variant in result_list:
 			expedition.day_results.append(str(result))
 	expedition.recalled = data.get("recalled", false) == true
-	expedition.long_stay = data.get("long_stay", false) == true
 	var delay: int = type_convert(data.get("delay_ticks", 0), TYPE_INT)
 	expedition.delay_ticks = maxi(0, delay)
 	expedition.missed_tick = type_convert(data.get("missed_tick", -1), TYPE_INT)

@@ -899,7 +899,6 @@
 				"phase": "none",
 				"pick": {
 					"leader_id": "",
-					"long_stay": false,
 					"member_ids": [],
 					"target_id": ""
 				},

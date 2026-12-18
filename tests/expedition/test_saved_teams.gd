@@ -27,10 +27,9 @@ func _pick(leader_role: StringName = StartingStaff.SCIENTIST) -> TeamPick:
 	return pick
 
 
-func test_save_keeps_people_and_kits_but_not_target_or_stay() -> void:
+func test_save_keeps_people_and_kits_but_not_the_target() -> void:
 	var pick: TeamPick = _pick()
 	pick.target_id = &"anything"
-	pick.long_stay = true
 	assert_bool(_save(pick).is_ok).is_true()
 	var saved: SavedTeam = SavedTeamRules.find(_state, pick.leader_id)
 	assert_array(saved.ids()).is_equal(pick.ids())

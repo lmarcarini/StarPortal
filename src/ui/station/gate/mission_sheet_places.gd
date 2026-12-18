@@ -41,3 +41,42 @@ static func face(
 	if not person_id.is_empty():
 		tile.set_meta(&"person_id", String(person_id))
 	return tile
+
+
+## Fills [param flow] with a face per free person of [param state] (dimmed when [param draft]
+## has them; a press calls [param on_press][0], pick, or [param on_press][1], make leader, with
+## the id), then a dimmed face per person who works in a room (owner playtest 2026-12-17).
+static func fill_free(
+	flow: Control, state: GameState, draft: ExpeditionPlanDraft, on_press: Array[Callable]
+) -> void:
+	var side := Vector2.ONE * MissionSheet.FREE_FACE
+	for person: PersonState in ExpeditionRules.free_people(state):
+		var tile: FaceTile = face(state, "Free_" + String(person.id), side, person.id)
+		var picked: bool = person.id in draft.people
+		tile.modulate = Color(1, 1, 1, 0.45) if picked else Color.WHITE
+		tile.pressed.connect(on_press[1 if picked else 0].bind(person.id))
+		flow.add_child(tile)
+	for person: PersonState in room_bound(state):
+		flow.add_child(room_face(state, person, side))
+
+
+## The people on base who could go but work in a room (ExpeditionRules.WORKS_IN_ROOM), in
+## roster order.
+static func room_bound(state: GameState) -> Array[PersonState]:
+	var found: Array[PersonState] = []
+	for person: PersonState in state.staff.people:
+		if ExpeditionRules.person_error(state, person.id) == ExpeditionRules.WORKS_IN_ROOM:
+			found.append(person)
+	return found
+
+
+## A dimmed face of [param person], who works in a room, of size [param side]: a base badge,
+## the room on the hover card, and no press.
+static func room_face(state: GameState, person: PersonState, side: Vector2) -> FaceTile:
+	var tile: FaceTile = face(state, "Busy_" + String(person.id), side, person.id)
+	var room: String = PersonnelText.room_name(state, state.base.find_room(person.room_id))
+	var line: String = TranslationServer.translate(&"STATION_WORKS_IN_ROOM")
+	tile.show_room_work(line.format({"room": room}))
+	tile.modulate = Color(1, 1, 1, 0.5)
+	tile.focus_mode = Control.FOCUS_NONE
+	return tile

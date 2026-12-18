@@ -14,8 +14,6 @@ var world_id: StringName = &""
 var people: Array[StringName] = []
 ## The Salvage target; &"" to search.
 var target_id: StringName = &""
-## Twice the field days (Field camp).
-var long_stay: bool = false
 ## The kits the team takes (M13-02): packed by LoadoutRules.pack() for the destination.
 var loadout: Array[StringName] = []
 ## True once the player has picked kits themselves (only offered when the needed kits outnumber
@@ -93,7 +91,7 @@ func pack_kits(state: GameState) -> void:
 
 
 ## Replaces the people with those of [param loaded] (SavedTeamRules.load_team()); the kits pack
-## themselves for the destination, and the target and the long stay stay.
+## themselves for the destination, and the target stays.
 func load_team(loaded: SavedTeamRules.Loaded) -> void:
 	people = loaded.people.duplicate()
 
@@ -101,7 +99,7 @@ func load_team(loaded: SavedTeamRules.Loaded) -> void:
 ## The team to send.
 func to_pick() -> TeamPick:
 	var others: Array[StringName] = people.slice(1)
-	var pick: TeamPick = TeamPick.create(leader_id(), others, target_id, long_stay)
+	var pick: TeamPick = TeamPick.create(leader_id(), others, target_id)
 	pick.loadout = loadout.duplicate()
 	return pick
 

@@ -18,6 +18,9 @@ static func state() -> GameState:
 	var game: GameState = ProbeFixture.state()
 	ExpeditionUnlock.unlock(game)
 	game.worlds.statuses[WORLD_ID] = WorldsState.WorldStatus.PROBED
+	# Only people who work in no room can go (owner playtest 2026-12-17).
+	for person: PersonState in game.staff.people:
+		person.room_id = &""
 	game.events.drain()
 	return game
 

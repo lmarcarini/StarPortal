@@ -72,18 +72,16 @@ func test_the_sheet_opens_empty_and_a_tab_never_loads_by_itself() -> void:
 	assert_bool(_key().get_key().disabled).is_true()
 
 
-func test_save_then_load_gives_the_same_team_and_keeps_target_and_stay() -> void:
+func test_save_then_load_gives_the_same_team_and_keeps_the_target() -> void:
 	var pick: TeamPick = _pick_and_save()
 	assert_str(_key().get_key().label).is_equal("SAVED_TEAM_SAVED")
 	_reopen()
 	_sheet.choose_target(&"some_target")
-	_sheet.get_draft().long_stay = true
 	_tabs().get_tabs()[0].pressed.emit()
 	var draft: ExpeditionPlanDraft = _sheet.get_draft()
 	assert_array(draft.people).is_equal(pick.ids())
 	assert_array(draft.loadout).is_empty()
 	assert_str(String(draft.target_id)).is_equal("some_target")
-	assert_bool(draft.long_stay).is_true()
 	assert_bool(_tabs().get_tabs()[0].matches).is_true()
 	assert_str(_key().get_line()).is_empty()
 

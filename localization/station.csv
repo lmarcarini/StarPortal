@@ -155,10 +155,11 @@ STATION_PURPOSE_LINE_ARCHAEOLOGICAL,"Copies the far Ring's log; reads ruins and 
 STATION_PURPOSE_LINE_CONTACT,"Meets whoever lives there; injuries lighter.","Encontra quem vive lá; ferimentos mais leves."
 STATION_LEADER,LEADER,LÍDER
 STATION_AVAILABLE,AVAILABLE,DISPONÍVEIS
+STATION_WORKS_IN_ROOM,"Works in {room}: unassign them to send them.","Trabalha em {room}: retire-o da sala para enviá-lo."
 STATION_WEAK_ROLE,"No {role}: those checks roll at skill 0.","Sem {role}: esses testes rolam com perícia 0."
-STATION_LONG_STAY,LONG,LONGA
-STATION_LONG_STAY_HELP,Long stay: twice the days in the field (Field camp).,Estadia longa: o dobro de dias em campo (Acampamento).
 STATION_DAYS,DAYS,DIAS
+STATION_DAYS_HELP,"{purpose}: {days} field day(s), set by the leader's role. The team checks in each day and comes home after the last.","{purpose}: {days} dia(s) em campo, definido(s) pela função do líder. A equipe faz contato a cada dia e volta depois do último."
+STATION_DAYS_HELP_NONE,"Pick a leader: their role sets the purpose and how many days the team stays.","Escolha um líder: a função dele define o objetivo e quantos dias a equipe fica."
 STATION_DAY,DAY,DIA
 STATION_TEAM_TITLE,{team} · {mission} · {world},{team} · {mission} · {world}
 STATION_TEAM_DUE,DUE {date},PRAZO {date}
@@ -253,6 +254,7 @@ SAVED_TEAM_LEADER,LEADER,LÍDER
 SAVED_TEAM_FREE,free,livre
 SAVED_TEAM_ON_TEAM,on Team {n},na Equipe {n}
 SAVED_TEAM_INJURED,injured,ferido
+SAVED_TEAM_IN_ROOM,works in a room,trabalha em uma sala
 SAVED_TEAM_OFF_BASE,off base,fora da base
 STATION_GO_WAY,{n} ON THE WAY · {m} min,{n} A CAMINHO · {m} min
 AUDIO_TITLE,AUDIO,ÁUDIO
