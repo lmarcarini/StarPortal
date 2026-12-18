@@ -1,10 +1,11 @@
 ## M2.6 end to end, headless, over the real data/ content (docs/content/m26-staff-and-money.md):
 ## a new game opens with the five starting staff. The bank is built from the Gate Room's button;
-## the lab's corridor is painted with a mouse drag on the Base plan and the lab finishes staffed
-## by the two starting scientists. SILL locks on time. In the Personnel tab (F5) the first
-## candidate is hired with the Hire button and, on base at once, assigned to the lab with Assign…:
-## the tech tree's Start then runs Excavation survey at 150% (total skill 9). The clock runs,
-## unpaused, to 1 February: every daily settlement arrives without a pause
+## the lab's corridor is painted with a mouse drag on the Base plan and the finished lab is
+## staffed by hand with the two starting scientists. SILL locks on time. In the Personnel tab
+## (F5) the first candidate is hired with the Hire button and, on base at once, assigned to
+## the lab with Assign…: the tech tree's Start then runs Excavation survey at 150% (total
+## skill 9). The clock runs, unpaused, to 1 February: every daily settlement arrives without
+## a pause
 ## (docs/content/m27-daily-rhythm.md section 1).
 ## Bible: roadmap.md (M2 check), technical-architecture.md#testing-and-tooling,
 ## docs/content/m26-staff-and-money.md sections 2 to 7, docs/content/m27-daily-rhythm.md
@@ -121,7 +122,7 @@ func _build_bank_from_gate_room(player: M15Player) -> void:
 
 
 ## F3, Corridor, a mouse drag from RUN_FROM to RUN_TO; the lab placed against it finishes
-## 8 hours later, on and staffed by the two starting scientists.
+## 8 hours later, on, and is staffed by hand with the two starting scientists.
 func _build_lab_on_a_painted_corridor(player: M15Player) -> void:
 	var switcher: ViewSwitcher = _make_switcher(player)
 	await UiInput.settle(switcher)
@@ -137,6 +138,7 @@ func _build_lab_on_a_painted_corridor(player: M15Player) -> void:
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
 	assert_int(_wait(player, lab.is_built)).is_equal(8 * 60)
 	assert_bool(lab.powered_on).is_true()
+	assert_int(player.staff_room(lab)).is_equal(2)
 	var staffed: Callable = func() -> bool: return ResearchSpeed.percent(player.state(), lab) > 0
 	_wait(player, staffed)
 	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(100)

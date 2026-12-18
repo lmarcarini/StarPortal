@@ -59,7 +59,7 @@ var operations_log: LogState = LogState.new()
 var unlocks: UnlockState = UnlockState.new()
 ## The research project running, its progress and the projects done.
 var research: ResearchState = ResearchState.new()
-## The roster: people, their rooms and the room types waiting to auto-staff.
+## The roster: people and their rooms.
 var staff: StaffState = StaffState.new()
 ## Committee Confidence, the daily settlement's carry, balances, causes and warnings.
 var committee: CommitteeState = CommitteeState.new()

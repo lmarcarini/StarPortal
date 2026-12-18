@@ -23,8 +23,8 @@ func test_room_is_built_after_its_time_and_posts_once() -> void:
 	ConstructionFixture.advance(game, system, 1)
 	assert_bool(lab.is_built()).is_true()
 	ConstructionFixture.advance(game, system, 10)
-	# The first lab also takes the two waiting scientists (StaffChanges.auto_assign()).
-	assert_array(ConstructionFixture.event_names(game)).is_equal([&"staff_changed", &"room_built"])
+	# Nobody is assigned automatically (owner decision 2026-12-17).
+	assert_array(ConstructionFixture.event_names(game)).is_equal([&"room_built"])
 
 
 func test_fourth_site_waits_in_the_queue() -> void:
@@ -71,6 +71,7 @@ func test_demolish_refunds_half_and_takes_a_quarter_of_the_time() -> void:
 	var system := ConstructionSystem.new()
 	var ticks: int = game.room_defs[LAB].build_ticks
 	ConstructionFixture.advance(game, system, ticks)
+	StaffFixture.fill(game, lab)
 	game.events.drain()
 	assert_bool(ConstructionFixture.run(game, DemolishRoomCommand.create(lab.id)).is_ok).is_true()
 	assert_int(game.budget.funds_k).is_equal(12000 - 800 + 400)
@@ -82,7 +83,7 @@ func test_demolish_refunds_half_and_takes_a_quarter_of_the_time() -> void:
 	assert_object(game.base.find_room(lab.id)).is_not_null()
 	ConstructionFixture.advance(game, system, 1)
 	assert_object(game.base.find_room(lab.id)).is_null()
-	# The lab's two auto-assigned scientists are released at once.
+	# The lab's two scientists are released at once.
 	assert_array(ConstructionFixture.event_names(game)).is_equal(
 		[&"staff_changed", &"budget_changed", &"room_demolished"]
 	)

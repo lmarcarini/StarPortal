@@ -79,6 +79,19 @@ func step() -> void:
 	ticks_run += 1
 
 
+## Staffs [param room] by hand, as the player does (nothing is assigned automatically, owner
+## decision 2026-12-17): one AssignStaffCommand per Unassigned person of its role, up to its
+## free slots. Returns how many were assigned.
+func staff_room(room: RoomState) -> int:
+	var waiting: Array[PersonState] = StaffRules.unassigned_of_role(
+		state(), StaffRules.slot_role(state(), room)
+	)
+	var count: int = mini(waiting.size(), StaffRules.free_slots(state(), room))
+	for index: int in count:
+		simulation.submit(AssignStaffCommand.create(waiting[index].id, room.id))
+	return count
+
+
 ## Builds a Capacitor Bank on the nearest valid spot to the Gate Room (docs/content/m2-base.md
 ## section 3) and runs the clock until it is charging; returns the ticks it took, or -1 when the
 ## build was refused or never finished.

@@ -27,7 +27,7 @@ func before_test() -> void:
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
 	var state: GameState = SimClock.simulation.state
-	StaffChanges.auto_assign(state, PowerFixture.lab(state))
+	StaffFixture.fill(state, PowerFixture.lab(state))
 	state.events.drain()
 
 

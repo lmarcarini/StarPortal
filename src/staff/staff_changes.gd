@@ -9,7 +9,9 @@ extends RefCounted
 const ASSIGNED: StringName = &"assigned"
 ## staff_changed reason: a player unassignment (count 1; the room the person left).
 const UNASSIGNED: StringName = &"unassigned"
-## staff_changed reason: the first room of its type took the waiting crew (logged).
+## staff_changed reason: the first room of its type took the waiting crew (logged). No longer
+## posted (staffing is always manual, owner decision 2026-12-17); kept so old saves' log
+## entries still read.
 const AUTO_ASSIGNED: StringName = &"auto_assigned"
 ## staff_changed reason: a room coming down released its people (logged).
 const RELEASED: StringName = &"released"
@@ -42,21 +44,3 @@ static func release(state: GameState, rooms: Array[RoomState]) -> void:
 			person.room_id = &""
 		if not people.is_empty():
 			state.events.post(&"staff_changed", [RELEASED, room.def_id, people.size()])
-
-
-## Called when [param room] finishes building (ConstructionSystem). When its def is still in
-## StaffState.auto_assign, the def leaves the list and the Unassigned people on base of the
-## room's role fill its slots in roster order (section 7: "Research Lab staffed: 2
-## scientists."). Later rooms of that type are staffed by hand.
-static func auto_assign(state: GameState, room: RoomState) -> void:
-	if not room.def_id in state.staff.auto_assign:
-		return
-	state.staff.auto_assign.erase(room.def_id)
-	var waiting: Array[PersonState] = StaffRules.unassigned_of_role(
-		state, StaffRules.slot_role(state, room)
-	)
-	var count: int = mini(waiting.size(), StaffRules.free_slots(state, room))
-	for index: int in count:
-		waiting[index].room_id = room.id
-	if count > 0:
-		state.events.post(&"staff_changed", [AUTO_ASSIGNED, room.def_id, count])

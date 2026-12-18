@@ -42,7 +42,6 @@ func _data(state: GameState) -> Dictionary:
 
 func test_v14_round_trips_the_roster() -> void:
 	var state: GameState = _state()
-	state.staff.auto_assign.erase(&"room_workshop")
 	assert_bool(_service.save_game(state, &"staff").is_ok).is_true()
 	var loaded: Result = _service.load_game(&"staff", _defs)
 	assert_bool(loaded.is_ok).override_failure_message(loaded.detail).is_true()
@@ -124,3 +123,12 @@ func test_bad_person_fields_are_rejected() -> void:
 	assert_str(text).contains("'skill' is not a whole number from 1 to 5")
 	data["staff"]["people"][0]["skill"] = 3
 	assert_str("; ".join(GameState.validate_dict(data))).contains("duplicate id 'person_1'")
+
+
+## An older save that still carries the removed "auto_assign" list loads; the list is ignored.
+func test_old_auto_assign_key_is_ignored() -> void:
+	var data: Dictionary = _data(_state())
+	data["staff"]["auto_assign"] = ["room_research_lab", "room_workshop"]
+	var staff_data: Dictionary = data["staff"]
+	assert_array(StaffState.validate_dict(staff_data)).is_empty()
+	assert_dict(StaffState.from_dict(staff_data).to_dict()).is_equal(_state().staff.to_dict())

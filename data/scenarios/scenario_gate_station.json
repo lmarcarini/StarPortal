@@ -1346,10 +1346,6 @@
 			"squads": []
 		},
 		"staff": {
-			"auto_assign": [
-				"room_research_lab",
-				"room_workshop"
-			],
 			"lent_due": [],
 			"next_person_number": 8,
 			"people": [

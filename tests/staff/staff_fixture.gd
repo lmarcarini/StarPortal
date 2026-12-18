@@ -41,3 +41,13 @@ static func seat(state: GameState, room: RoomState) -> void:
 		if person.has_position():
 			person.place(at)
 			person.walk_state = PersonState.WalkState.AT_ROOM
+
+
+## Assigns the Unassigned people on base of [param room]'s role to its free slots, in roster
+## order (the hand staffing a test needs once nothing is assigned automatically).
+static func fill(state: GameState, room: RoomState) -> void:
+	var waiting: Array[PersonState] = StaffRules.unassigned_of_role(
+		state, StaffRules.slot_role(state, room)
+	)
+	for index: int in mini(waiting.size(), StaffRules.free_slots(state, room)):
+		StaffChanges.assign(state, waiting[index], room)

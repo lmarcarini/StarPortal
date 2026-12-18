@@ -114,10 +114,8 @@ func _build_lab_after_bank(player: M15Player) -> void:
 	assert_int(_wait(player, lab.is_built)).is_equal(8 * 60)
 	assert_bool(lab.powered_on).is_true()
 	assert_float(PowerRules.charge_mw(player.state())).is_equal(25.0)
-	var staffed: LogEntry = player.state().operations_log.entries[-1]
-	assert_str(ArchiveLogRow.line_for(staffed, player.state())).is_equal(
-		"Research Lab staffed: 2 scientists."
-	)
+	assert_int(player.staff_room(lab)).is_equal(2)
+	assert_int(StaffRules.assigned(player.state(), lab).size()).is_equal(2)
 
 
 ## SILL's lock energy (the first world's 40%) is ready about 9 hours into the game (35 MW

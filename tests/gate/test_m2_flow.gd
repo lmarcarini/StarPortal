@@ -154,10 +154,8 @@ func _build_lab_with_corridor(player: M15Player) -> void:
 		assert_bool(_corridor_built_at(player.state(), cell)).is_true()
 	assert_bool(lab.powered_on).is_true()
 	assert_float(PowerRules.charge_mw(player.state())).is_equal(25.0)
-	var staffed: LogEntry = player.state().operations_log.entries[-1]
-	assert_str(ArchiveLogRow.line_for(staffed, player.state())).is_equal(
-		"Research Lab staffed: 2 scientists."
-	)
+	assert_array(StaffRules.assigned(player.state(), lab)).is_empty()
+	assert_int(player.staff_room(lab)).is_equal(2)
 	assert_int(StaffRules.assigned(player.state(), lab).size()).is_equal(2)
 
 

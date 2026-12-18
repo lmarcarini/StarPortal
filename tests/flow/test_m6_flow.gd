@@ -51,7 +51,7 @@ func test_build_a_room_through_the_palette_ghost() -> void:
 
 
 func test_dig_level_two_from_the_level_keys() -> void:
-	StaffChanges.auto_assign(_state(), PowerFixture.lab(_state()))
+	StaffFixture.fill(_state(), PowerFixture.lab(_state()))
 	ResearchFixture.workshop(SimClock.simulation.state)
 	var result: CommandResult = SimClock.simulation.submit(StartResearchCommand.create(SURVEY))
 	assert_bool(result.is_ok).is_true()

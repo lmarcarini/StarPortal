@@ -5,9 +5,8 @@ extends SimSystem
 ## the queue. A site is every room sharing a site key (a corridor run, a lift shaft, stairs).
 ## A lift segment (LiftShafts) builds outside the slots. A dug level extends every lift shaft
 ## (LiftShafts.extend()). A finished room switches on taking power from charging first
-## (FinishingPower) and, when it is the first of its type, takes the waiting crew
-## (StaffChanges.auto_assign()). A running Workshop speeds sites and the dig up by 10% to 35%,
-## by its engineers (BuildSpeed).
+## (FinishingPower); it is staffed by hand only (owner decision 2026-12-17). A running
+## Workshop speeds sites and the dig up by 10% to 35%, by its engineers (BuildSpeed).
 ## Nothing moves during an incursion (M4c). Repairs damaged rooms (RepairRules) and builds
 ## installations (InstallationRules). Builds blast
 ## doors (DoorRules) and drops doors whose corridor was demolished. Draws no
@@ -116,7 +115,6 @@ func _tick_sites(state: GameState, step: int) -> void:
 			LiftShafts.join_shaft(state.base, rooms)
 			for room: RoomState in rooms:
 				FinishingPower.switch_on(state, room)
-				StaffChanges.auto_assign(state, room)
 			PowerSystem.settle(state)
 			state.events.post(&"room_built", [key])
 

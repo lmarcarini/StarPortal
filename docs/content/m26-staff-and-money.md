@@ -345,7 +345,12 @@ an unstaffed lab or Workshop is visible at a glance.
 The scientists wait for the Research Lab and the engineers for the Workshop (R7); each pair is
 **assigned automatically** when the first such room finishes (Log: "Research Lab staffed: 2
 scientists."); after that, assignment is
-manual. With these five, every M2.5 number holds: the lab runs at 100%, the opening lock times are unchanged.
+manual.
+
+> **Revised 2026-12-17:** nobody is ever assigned automatically; every room, the first
+> included, is staffed by hand (see `docs/decision-log.md`).
+
+With these five, every M2.5 number holds: the lab runs at 100%, the opening lock times are unchanged.
 
 - **Salaries at start:** $145k a month. **Beds:** 5 of 6.
 - **Starting Confidence:** 50. **Starting funds:** $6,000k (unchanged).
