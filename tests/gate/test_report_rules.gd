@@ -1,10 +1,11 @@
 ## Tests for reports to the government (M11-07, ReportRules and ReportWorldCommand): a finding
-## pays 10% Estimated, 50% Measured, 100% Confirmed of its full value; a later report pays only
-## the difference; the first location with a kind pays x2, each further one 20% less down to
+## pays its full value once on file (Measured or better, M18); what an older save paid at a lower
+## step pays the rest once; the Drone's three facts pay nothing; the one threat level pays once a
+## Survey learns it; the first location with a kind pays x2, each further one 20% less down to
 ## 40%; findings exist only when present; retrievables and addresses pay in full; the command
 ## pays at once, records what it paid, posts world_reported (Log line, wire card) and refuses
 ## when there is nothing new.
-## Bible: docs/content/location-record.md section 6 (money: reports)
+## Bible: docs/content/m18-simple-record.md section 5; location-record.md section 6
 extends GdUnitTestSuite
 
 const DialFixture := preload("res://tests/gate/dial_fixture.gd")
@@ -43,46 +44,76 @@ func _paid(kind: String, world: StringName) -> void:
 	paid.kind = kind
 	paid.percent = 10
 	paid.rate = 100
-	_game.worlds.reported.record(world, "climate", paid)
+	_game.worlds.reported.record(world, "terrain", paid)
 
 
-## Climate is $30k: Estimated pays 10% at x2 (first of its kind), then Measured and Confirmed
-## pay only the difference.
-func test_state_shares_and_differences() -> void:
-	assert_object(_line("climate")).is_null()
-	_raise(F.CLIMATE, C.POOR)
-	assert_int(_line("climate").rate).is_equal(200)
-	assert_int(_line("climate").amount_k).is_equal(6)
+## Terrain is $20k: Estimated pays nothing; Measured pays it all at x2 (first of its kind);
+## Confirmed adds nothing.
+func test_full_value_once_on_file() -> void:
+	assert_object(_line("terrain")).is_null()
+	_raise(F.TERRAIN, C.POOR)
+	assert_object(_line("terrain")).is_null()
+	_raise(F.TERRAIN, C.FAIR)
+	assert_int(_line("terrain").rate).is_equal(200)
+	assert_int(_line("terrain").amount_k).is_equal(40)
 	_report()
-	assert_object(_line("climate")).is_null()
-	_raise(F.CLIMATE, C.FAIR)
-	assert_int(_line("climate").amount_k).is_equal(24)
-	_report()
-	_raise(F.CLIMATE, C.GOOD)
-	assert_int(_line("climate").amount_k).is_equal(30)
+	_raise(F.TERRAIN, C.GOOD)
+	assert_object(_line("terrain")).is_null()
+
+
+## A finding an older save paid at 10% pays the rest once, at the rate it was paid at.
+func test_old_partial_payment_pays_the_rest() -> void:
+	var paid := ReportedFindings.Paid.new()
+	paid.kind = "terrain:x"
+	paid.percent = 10
+	paid.rate = 100
+	_game.worlds.reported.record(W, "terrain", paid)
+	_raise(F.TERRAIN, C.FAIR)
+	assert_int(_line("terrain").amount_k).is_equal(20 - 2)
+
+
+## Biome (CLIMATE), atmosphere and temperature pay nothing, whatever the knowledge.
+func test_drone_facts_pay_nothing() -> void:
+	for fact: WorldReport.Fact in DroneFlightEffects.DRONE_FACTS:
+		_raise(fact, C.GOOD)
+	assert_array(ReportRules.due(_game, W)).is_empty()
+
+
+## The one threat level is one $200k finding, paid once a Survey confirms it; an old photo
+## estimate of the threat pays nothing.
+func test_threat_level_is_one_finding() -> void:
+	_raise(F.THREAT, C.POOR)
+	_raise(F.THREAT_HOSTILE, C.GOOD)
+	assert_object(_line(ReportRules.THREAT_LEVEL)).is_null()
+	assert_object(_line("threat_hostile")).is_null()
+	var facts: WorldFacts = WorldFactRules.facts_for_id(_game.galaxy, W)
+	WorldProgress.raise_threat_good(_game, W, &"team", facts)
+	var line: ReportRules.Line = _line(ReportRules.THREAT_LEVEL)
+	assert_int(line.amount_k).is_equal(400)
+	assert_int(ReportRules.due(_game, W).size()).is_equal(1)
 
 
 ## The first world with a kind pays 200%; then 80%, 60%, 40%, and never below 40%.
 func test_first_of_a_kind_and_repeats() -> void:
-	var kind: String = "climate:frozen"
+	var kind: String = "terrain:flat"
 	var expected: Array[int] = [200, 80, 60, 40, 40]
 	for index: int in expected.size():
 		assert_int(ReportRules.rate_for(_game, kind, W)).is_equal(expected[index])
 		_paid(kind, StringName("world_other_%d" % index))
-	assert_int(ReportRules.rate_for(_game, "climate:arid", W)).is_equal(200)
+	assert_int(ReportRules.rate_for(_game, "terrain:broken", W)).is_equal(200)
 
 
 ## The rate is fixed when a finding is first reported: a later report keeps it.
 func test_rate_is_kept_on_re_report() -> void:
-	_raise(F.CLIMATE, C.POOR)
+	_raise(F.GRAVITY, C.FAIR)
 	_report()
-	var facts: WorldFacts = WorldFactRules.facts_for_id(_game.galaxy, W)
-	var names: Array = WorldDef.Climate.keys()
-	var climate: String = names[facts.climate]
-	var kind: String = "climate:%s" % climate.to_lower()
-	_paid(kind, &"world_elsewhere")
-	_raise(F.CLIMATE, C.GOOD)
-	assert_int(_line("climate").rate).is_equal(200)
+	_game.worlds.reported.paid_of(W, "gravity").percent = 50
+	var paid := ReportedFindings.Paid.new()
+	paid.kind = "gravity"
+	paid.percent = 100
+	paid.rate = 100
+	_game.worlds.reported.record(&"world_elsewhere", "gravity", paid)
+	assert_int(_line("gravity").rate).is_equal(200)
 
 
 ## Findings exist only when present: no water finding on a dry world, no plants without plants.
@@ -109,10 +140,10 @@ func test_command_pays_and_posts() -> void:
 	assert_str(ReportWorldCommand.create(W).validate(_game).error_code).is_equal(
 		"nothing_to_report"
 	)
-	_raise(F.CLIMATE, C.GOOD)
+	_raise(F.TERRAIN, C.GOOD)
 	_raise(F.GRAVITY, C.FAIR)
 	var total: int = ReportRules.total_k(ReportRules.due(_game, W))
-	assert_int(total).is_equal(60 + 30)
+	assert_int(total).is_equal(40 + 60)
 	var funds: int = _game.budget.funds_k
 	_game.events.drain()
 	_report()
@@ -156,7 +187,7 @@ func test_log_line_and_wire_card() -> void:
 	TranslationServer.set_locale(real_locale)
 
 
-## Workable minerals (M12-02) pay their +100 by state, only where there are minerals.
+## Workable minerals (M12-02) pay their +100 once on file, only where there are minerals.
 func test_workable_minerals_pay_with_minerals_only() -> void:
 	var facts: WorldFacts = WorldFactRules.facts_for_id(_game.galaxy, W)
 	_raise(F.WORKABLE, C.GOOD)

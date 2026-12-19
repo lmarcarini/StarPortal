@@ -28,8 +28,8 @@ func test_outcome_of_a_roll() -> void:
 	assert_int(DroneRules.outcome(0, 0)).is_equal(DroneRules.Outcome.OK)
 
 
-## A flight rolls against Environmental and Hostile only: the risk level is the higher of the
-## two, and a loss points at the first category at that level.
+## A flight rolls against the location's one threat level (M18), and a loss points at the first
+## of Environmental and Hostile at the higher level of the two.
 func test_risk_level_and_likeliest_category() -> void:
 	assert_array(DroneRules.RISK_CATEGORIES).is_equal([_C.ENVIRONMENTAL, _C.HOSTILE])
 	var facts: WorldFacts = ProbeFixture.facts()
@@ -40,7 +40,8 @@ func test_risk_level_and_likeliest_category() -> void:
 	var environmental: int = ThreatRules.level_of(facts, _C.ENVIRONMENTAL)
 	assert_int(hostile).is_equal(_L.MODERATE)
 	assert_int(ThreatRules.level_of(facts, _C.TECHNOLOGICAL)).is_equal(_L.HIGH)
-	assert_int(DroneRules.risk_level(facts)).is_equal(maxi(hostile, environmental))
+	assert_int(DroneRules.risk_level(facts)).is_equal(ThreatRules.highest_level(facts))
+	assert_int(DroneRules.risk_level(facts)).is_equal(_L.HIGH)
 	var expected: ThreatRules.Category = _C.HOSTILE if hostile > environmental else _C.ENVIRONMENTAL
 	assert_int(DroneRules.likeliest_category(facts)).is_equal(expected)
 

@@ -126,17 +126,20 @@ func test_first_flight_delivers_the_worlds_documents_once() -> void:
 	assert_array(GameState.validate_dict(_state.to_dict())).is_empty()
 
 
-## The photo raises what a photo shows to Estimated, from the Drone, and leaves what it cannot
-## show (temperature, radiation) unknown.
+## A flight makes exactly the three Drone facts known (Biome, Atmosphere, Temperature), from the
+## Drone, and nothing else (M18).
 func test_photo_raises_the_report() -> void:
 	_dial(DialFixture.OPEN_ID)
 	_fly()
 	var report: WorldReport = _state.worlds.report_of(DialFixture.OPEN_ID)
-	for fact: WorldReport.Fact in DroneFlightEffects.PHOTO_FACTS:
-		assert_int(report.confidence_of(fact)).is_equal(WorldReport.Confidence.POOR)
+	assert_array(DroneFlightEffects.DRONE_FACTS).is_equal(
+		[WorldReport.Fact.CLIMATE, WorldReport.Fact.ATMOSPHERE, WorldReport.Fact.TEMPERATURE]
+	)
+	for fact: WorldReport.Fact in DroneFlightEffects.DRONE_FACTS:
+		assert_int(report.confidence_of(fact)).is_greater(WorldReport.Confidence.NONE)
 		assert_str(report.entry_of(fact).source).is_equal(DroneFlightEffects.SOURCE)
-	for fact: WorldReport.Fact in [WorldReport.Fact.TEMPERATURE, WorldReport.Fact.RADIATION]:
-		assert_int(report.confidence_of(fact)).is_equal(WorldReport.Confidence.NONE)
+	for fact: WorldReport.Fact in report.entries:
+		assert_bool(DroneFlightEffects.DRONE_FACTS.has(fact)).is_true()
 
 
 ## A document of another world, or with NEVER, does not arrive.

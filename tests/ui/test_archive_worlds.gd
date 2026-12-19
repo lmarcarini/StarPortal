@@ -87,9 +87,9 @@ func test_record_shows_fields_by_state() -> void:
 	var date: Dictionary = TimeMath.date_of(report.entry_of(WorldReport.Fact.CLIMATE).tick)
 	var month: String = tr(StringName("COMMAND_MONTH_%d" % date["month"]))
 	var climate_row: String = _row_starting("Climate | ")
-	assert_str(climate_row).contains("(from photo)")
-	assert_str(climate_row).ends_with("Estimated · Drone %d %s" % [date["day"], month])
-	assert_str(_report().get_value_of("Temperature")).is_equal("—")
+	assert_str(climate_row).not_contains("(from photo)")
+	assert_str(climate_row).ends_with("Measured · Drone %d %s" % [date["day"], month])
+	assert_str(_report().get_value_of("Temperature")).is_not_equal("—")
 	assert_str(_report().get_value_of("Biohazard")).is_equal("—")
 	assert_array(Array(_report().get_section_titles())).not_contains(["Civilisation"])
 	for button: Button in [_report().get_dial_button(), _report().get_plan_button()]:
@@ -116,13 +116,17 @@ func test_name_field_renames() -> void:
 
 ## REPORT shows what a report pays now; pressing it pays at once and greys it (M11-07).
 func test_report_key_pays() -> void:
+	var change := WorldProgress.FactChange.create(
+		SILL, WorldReport.Fact.TERRAIN, WorldReport.Confidence.FAIR, &"team"
+	)
+	WorldProgress.raise_fact(_player.state(), change)
 	_worlds().open_world(SILL)
 	var key: Button = _report().get_report_button()
 	var total: int = ReportRules.total_k(ReportRules.due(_player.state(), SILL))
 	assert_int(total).is_greater(0)
 	assert_str(key.text).is_equal("Report · %s" % MoneyLabel.format_k(total))
 	assert_bool(key.disabled).is_false()
-	assert_str(key.tooltip_text).contains("Climate: $")
+	assert_str(key.tooltip_text).contains("Terrain: $")
 	var funds: int = _player.state().budget.funds_k
 	key.pressed.emit()
 	await UiInput.settle(_view)
