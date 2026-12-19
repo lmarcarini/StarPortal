@@ -232,7 +232,7 @@ static func fact_row(
 		if WorldReportRules.is_known(report, fact):
 			row.value = WorldReportText.targets(facts, report)
 		return row
-	var from_photo: bool = DroneFlightEffects.PHOTO_FACTS.has(fact)
+	var from_photo: bool = DroneFlightEffects.DRONE_FACTS.has(fact)
 	row.value = RecordValues.shown(facts, fact, report.confidence_of(fact), from_photo)
 	return row
 

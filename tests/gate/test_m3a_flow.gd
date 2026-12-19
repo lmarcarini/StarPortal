@@ -112,8 +112,8 @@ func _probe_with_the_drone(player: M15Player) -> void:
 		assert_bool(player.state().staff.people.any(_named(lent))).is_true()
 
 
-## Archive (F6), Worlds, SILL: the record shows a threat; Plan expedition opens the Gate's
-## mission sheet on SILL, empty (M9); a scientist and three others are picked for a
+## Archive (F6), Worlds, SILL: the record shows the Drone's atmosphere; Plan expedition opens
+## the Gate's mission sheet on SILL, empty (M9); a scientist and three others are picked for a
 ## Scientific trip.
 func _plan_from_the_world_report() -> void:
 	_shell.view_switcher.show_view(ViewSwitcher.ARCHIVE)
@@ -122,7 +122,7 @@ func _plan_from_the_world_report() -> void:
 	archive.show_worlds()
 	archive.get_worlds().open_world(SILL)
 	var report: LocationRecordPanel = archive.get_worlds().get_report()
-	assert_str(report.get_value_of("Environmental")).is_not_empty()
+	assert_str(report.get_value_of("Atmosphere")).is_not_equal(RecordValues.UNKNOWN_TEXT)
 	await UiInput.settle(_shell)
 	await UiInput.click(report.get_plan_button())
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("gate_room")
