@@ -1,7 +1,7 @@
-## Tests for DroneReadings (2026-12-13): the headline of each outcome, and the photo's estimate
-## of every category it shows something of (unknown categories left out), a loss over the world
-## raising its estimate; every key resolves in en and pt_BR.
-## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
+## Tests for DroneReadings (2026-12-13; M18-06): the headline of each outcome, and the Drone's
+## three facts (Biome, Temperature, Atmosphere), "—" until on file; every key resolves in en and
+## pt_BR.
+## Bible: docs/content/m18-simple-record.md section 1
 extends GdUnitTestSuite
 
 const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
@@ -26,33 +26,21 @@ func test_headlines() -> void:
 	assert_str(DroneReadings.headline(DroneRules.Outcome.LOST)).contains("Cause unknown")
 
 
-## Worked stone shows as Technological from the photo; Anomalous, unknown on this world, is
-## left out.
+## The three facts, "—" until the Drone has flown, then their values.
 func test_lines() -> void:
 	var lines: PackedStringArray = DroneReadings.lines(_state, WORLD)
-	assert_int(lines.size()).is_greater(0)
-	var technological: String = ""
-	for line: String in lines:
-		assert_str(line).not_contains("unknown")
-		if line.begins_with("Technological: "):
-			technological = line
-	assert_str(technological).starts_with("Technological: Low")
-	assert_str(technological).ends_with("from photo")
-
-
-## A loss over the world pointing at Anomalous makes it Low from the photo.
-func test_a_loss_raises_the_estimate() -> void:
-	_state.probes.add_loss(WORLD, ThreatRules.Category.ANOMALOUS)
-	assert_bool(DroneReadings.lines(_state, WORLD).has("Anomalous: Low, from photo")).is_true()
+	assert_array(Array(lines)).is_equal(["Biome: —", "Temperature: —", "Atmosphere: —"])
+	var report := WorldReport.new()
+	for fact: WorldReport.Fact in DroneFlightEffects.DRONE_FACTS:
+		report.raise(fact, WorldReport.Confidence.FAIR, &"drone", 1)
+	_state.worlds.reports[WORLD] = report
+	for line: String in DroneReadings.lines(_state, WORLD):
+		assert_str(line).not_contains("—")
 
 
 ## Every key the screen uses resolves in en and pt_BR.
 func test_keys_resolve_in_both_locales() -> void:
 	var keys: Array[StringName] = [
-		&"DRONE_LINE_PHOTO",
-		&"DRONE_LINE_CERTAIN",
-		&"DRONE_LINE_UNKNOWN",
-		&"DRONE_LEVEL_RANGE",
 		&"DRONE_RETURN",
 		&"DRONE_BACK",
 		&"MOTH_SIGNAL_LOST",

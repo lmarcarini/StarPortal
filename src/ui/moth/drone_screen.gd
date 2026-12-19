@@ -298,7 +298,7 @@ func _fill_summary() -> void:
 
 func _stamp(state: GameState, world_id: StringName) -> String:
 	return DronePhotoRules.stamp(
-		AddressBookText.name_of_world(world_id, state), ClockPlate.time_text(state.clock.tick)
+		AddressCode.of_world(world_id, state), ClockPlate.time_text(state.clock.tick)
 	)
 
 

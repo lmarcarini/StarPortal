@@ -85,28 +85,6 @@ static func outcome(roll: int, loss: int) -> Outcome:
 	return Outcome.LOST if roll < loss else Outcome.OK
 
 
-## [param estimate] (PhotoCues) raised [param steps] steps for Drone losses that pointed at its
-## category: its top rises, never past High, and an Unknown category becomes Low to that top.
-## A certain estimate does not change. Returns a new estimate.
-static func estimate_after_losses(estimate: PhotoCues.Estimate, steps: int) -> PhotoCues.Estimate:
-	var result := PhotoCues.Estimate.new()
-	result.category = estimate.category
-	result.is_known = estimate.is_known
-	result.low = estimate.low
-	result.high = estimate.high
-	result.is_certain = estimate.is_certain
-	result.cues = estimate.cues.duplicate()
-	if steps <= 0 or result.is_certain:
-		return result
-	if not result.is_known:
-		result.is_known = true
-		result.low = ThreatRules.Level.LOW
-		result.high = ThreatRules.Level.LOW
-		steps -= 1
-	result.high = mini(ThreatRules.Level.HIGH, result.high + steps) as ThreatRules.Level
-	return result
-
-
 ## True when people live on the world of [param facts] (the thermal camera shows them warm).
 static func has_people(facts: WorldFacts) -> bool:
 	return facts.life == WorldDef.Life.PEOPLE or facts.structures == WorldDef.Structures.SETTLEMENT

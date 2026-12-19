@@ -79,10 +79,6 @@ DRONE_BACK,Back to the portal,Voltar ao portal
 DRONE_THERMAL,Thermal,Térmica
 DRONE_THERMAL_TAG,THERMAL,TÉRMICA
 DRONE_OUTCOME_LOST,"The Drone is lost. Cause unknown; the photo came through and is in the record.","O drone foi perdido. Causa desconhecida; a foto chegou e está no registro."
-DRONE_LINE_PHOTO,"{category}: {level}, from photo","{category}: {level}, pela foto"
-DRONE_LINE_CERTAIN,"{category}: {level}, certain","{category}: {level}, certo"
-DRONE_LINE_UNKNOWN,{category}: unknown,{category}: desconhecido
-DRONE_LEVEL_RANGE,{low}–{high},{low}–{high}
 DRONE_LOST_HAZARD,"The Drone did not come back. Cause unknown; the photo came through.","O drone não voltou. Causa desconhecida; a foto chegou."
 MOTH_SIGNAL_LOST,SIGNAL LOST,SINAL PERDIDO
 MOTH_LOST_SHOT_DOWN,The drone was brought down. Its finished scans are kept.,O drone foi derrubado. As varreduras concluídas foram mantidas.

@@ -264,7 +264,6 @@ RECORD_TRIP_TEAM,Team,Equipe
 RECORD_TRIP_DAY,Day {n},Dia {n}
 RECORD_TRIP_DAYS,{n} days in the field,{n} dias em campo
 RECORD_TRIP_ONE_DAY,1 day in the field,1 dia em campo
-RECORD_TRIP_THREAT,Overall threat,Ameaça geral
 RECORD_TRIP_ADDED,Added,Acrescentou
 RECORD_TRIP_INJURIES,Injuries,Ferimentos
 RECORD_TRIP_PHOTOS,Ground photos,Fotos do solo

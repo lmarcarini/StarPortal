@@ -31,8 +31,3 @@ static func icon(purpose: int) -> StringName:
 ## The stamp text key of [param purpose]: "STATION_MISSION_KEY_SURVEY" (NO LEADER for NONE).
 static func stamp_key(purpose: int) -> String:
 	return "STATION_MISSION_KEY_" + PurposeRules.name_of(purpose).to_upper()
-
-
-## The description key of [param purpose]: what it brings back.
-static func line_key(purpose: int) -> String:
-	return "STATION_PURPOSE_LINE_" + PurposeRules.name_of(purpose).to_upper()

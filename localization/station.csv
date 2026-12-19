@@ -147,14 +147,7 @@ STATION_MISSION_KEY_SCIENTIFIC,SCIENTIFIC,CIENTÍFICA
 STATION_MISSION_KEY_SALVAGE,SALVAGE,SALVAMENTO
 STATION_MISSION_KEY_ARCHAEOLOGICAL,ARCHAEOLOGICAL,ARQUEOLÓGICA
 STATION_MISSION_KEY_CONTACT,CONTACT,CONTATO
-STATION_PURPOSE_LINE_NONE,Pick someone to lead: their trade sets the purpose.,Escolha quem lidera: a função define a finalidade.
-STATION_PURPOSE_LINE_SURVEY,"Confirms every threat; names the landmarks.","Confirma todas as ameaças; nomeia os marcos."
-STATION_PURPOSE_LINE_SCIENTIFIC,"Confirms resources and the sky; samples.","Confirma recursos e o céu; amostras."
-STATION_PURPOSE_LINE_SALVAGE,"Brings home the chosen object, or searches.","Traz o objeto escolhido, ou procura um."
-STATION_PURPOSE_LINE_ARCHAEOLOGICAL,"Copies the far Ring's log; reads ruins and marks.","Copia o registro do Anel distante; lê ruínas e marcas."
-STATION_PURPOSE_LINE_CONTACT,"Meets whoever lives there; injuries lighter.","Encontra quem vive lá; ferimentos mais leves."
 STATION_LEADER,LEADER,LÍDER
-STATION_AVAILABLE,AVAILABLE,DISPONÍVEIS
 STATION_WORKS_IN_ROOM,"Works in {room}: unassign them to send them.","Trabalha em {room}: retire-o da sala para enviá-lo."
 STATION_WEAK_ROLE,"No {role}: those checks roll at skill 0.","Sem {role}: esses testes rolam com perícia 0."
 STATION_DAYS,DAYS,DIAS
@@ -197,28 +190,14 @@ SECURITY_DOOR_BY,L{level} · BY {room},N{level} · JUNTO A {room}
 SECURITY_DOOR_CORRIDOR,L{level} · CORRIDOR,N{level} · CORREDOR
 WIRE_NEW_RESEARCH,NEW RESEARCH,NOVA PESQUISA
 TEAM_STARS_MEDICAL,MEDICAL,MÉDICO
-TEAM_STARS_NONE,NONE,NENHUM
 TEAM_STARS_HELP_ROLLER,Rolled by {name} (rank {rank}).,Rolado por {name} (nível {rank}).
 TEAM_STARS_HELP_BACKUPS,{count} more of this profession: +5% each.,Mais {count} desta profissão: +5% cada.
 TEAM_STARS_HELP_MEDICAL,A medic softens serious injuries to light ones.,Um médico abranda ferimentos graves para leves.
-TEAM_BRINGS_BACK,Brings back: {sections},Traz de volta: {sections}
-TEAM_BRINGS_BACK_NONE,Pick a team to see what it brings back.,Escolha uma equipe para ver o que ela traz.
-TEAM_BRINGS_THREATS,Threats,Ameaças
 TEAM_BRINGS_ROLE_SOLDIER,"Threats, landmarks and the Ring site","Ameaças, marcos e o local do Anel"
 TEAM_BRINGS_ROLE_ENGINEER,"Terrain, hazards and technology","Terreno, perigos e tecnologia"
 TEAM_BRINGS_ROLE_SCIENTIST,"Climate, life, minerals and the sky","Clima, vida, minerais e o céu"
 TEAM_BRINGS_ROLE_MEDIC,"Water, biohazards and medicines","Água, riscos biológicos e remédios"
 TEAM_BRINGS_ROLE_ANALYST,"Ruins, inscriptions and objects","Ruínas, inscrições e objetos"
-TEAM_STARS_LEVEL_NONE,NONE,NENH.
-TEAM_STARS_LEVEL_LOW,LOW,BAIXA
-TEAM_STARS_LEVEL_MODERATE,MOD,MOD.
-TEAM_STARS_LEVEL_HIGH,HIGH,ALTA
-TEAM_STARS_LEVEL_UNCLEAR,?,?
-TEAM_STARS_HELP_KNOWN,Known threat here: {level} ({knowledge}).,Ameaça conhecida aqui: {level} ({knowledge}).
-TEAM_STARS_HELP_UNKNOWN,Threat here unknown.,Ameaça aqui desconhecida.
-TEAM_STARS_UNKNOWN,Unknown threats,Ameaças desconhec.
-TEAM_STARS_HELP_UNKNOWN_COUNT,Nothing is known yet of {count} threat categories here. Drone flights and trips reveal them.,Nada se sabe ainda de {count} categorias de ameaça aqui. Voos do Drone e viagens as revelam.
-TEAM_STARS_HELP_LAMP,The team needs a star more than the known threat to be at even odds.,A equipe precisa de uma estrela a mais que a ameaça conhecida para ter chances iguais.
 WIRE_OPENING_CHECKLIST,RING CHECKLIST,LISTA DO ANEL
 WIRE_LINE_CHECKLIST,Ring running · {n} of {total},Anel em operação · {n} de {total}
 CHECKLIST_PLANT,Switch the Power Plant on,Ligar a Usina de energia
@@ -359,3 +338,17 @@ DESK_BOARD_ACCEPTED,ACCEPTED,ACEITOS
 DESK_BOARD_IN_PROGRESS,IN PROGRESS,EM ANDAMENTO
 DESK_BOARD_CLOSED,CLOSED,ENCERRADOS
 DESK_BOARD_FILED,+{n} FILED IN LOG,+{n} NO REGISTRO
+STATION_HAZARDS,HAZARDS,PERIGOS
+STATION_WILL_STUDY,WILL STUDY,VAI ESTUDAR
+STATION_SHEET_THREAT,Threat: {level},Ameaça: {level}
+PICKER_TITLE,CHOOSE A PERSON,ESCOLHA UMA PESSOA
+PICKER_ALL,ALL,TODOS
+PICKER_SOL,SOL,SOL
+PICKER_ENG,ENG,ENG
+PICKER_SCI,SCI,CIE
+PICKER_MED,MED,MED
+PICKER_ANA,ANA,ANA
+PICKER_FREE,FREE,LIVRE
+PICKER_ON_TEAM,ON TEAM,NA EQUIPE
+PICKER_TAKE_OFF,TAKE OFF,RETIRAR
+PICKER_CLOSE,CLOSE,FECHAR

@@ -1,6 +1,6 @@
 ## Tests for DroneRules (M11-04; a scout since 2026-12-13): the loss table (None and Low safe;
 ## Moderate 3%; High 12%), the outcome of a roll, the categories a flight rolls against and the
-## one a loss points at, the bay, the thermal camera, and a loss raising an estimate.
+## one a loss points at, the bay and the thermal camera.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 extends GdUnitTestSuite
 
@@ -70,29 +70,3 @@ func test_modules_dropped() -> void:
 	var thermal := Registry.get_def(DroneRules.THERMAL_RESEARCH) as ResearchDef
 	assert_object(thermal).is_not_null()
 	assert_str(String(thermal.name_key)).is_equal("RESEARCH_MOTH_MK2_NAME")
-
-
-## Losses raise an estimate's top a step each, never past High; an Unknown category becomes
-## Low; a certain one does not move.
-func test_estimate_after_losses() -> void:
-	var estimate := PhotoCues.Estimate.new()
-	estimate.is_known = true
-	estimate.low = _L.LOW
-	estimate.high = _L.MODERATE
-	var once: PhotoCues.Estimate = DroneRules.estimate_after_losses(estimate, 1)
-	assert_int(once.low).is_equal(_L.LOW)
-	assert_int(once.high).is_equal(_L.HIGH)
-	assert_int(DroneRules.estimate_after_losses(estimate, 5).high).is_equal(_L.HIGH)
-	assert_int(estimate.high).is_equal(_L.MODERATE)
-	var unknown := PhotoCues.Estimate.new()
-	var raised: PhotoCues.Estimate = DroneRules.estimate_after_losses(unknown, 1)
-	assert_bool(raised.is_known).is_true()
-	assert_int(raised.low).is_equal(_L.LOW)
-	assert_int(raised.high).is_equal(_L.LOW)
-	assert_int(DroneRules.estimate_after_losses(unknown, 2).high).is_equal(_L.MODERATE)
-	var certain := PhotoCues.Estimate.new()
-	certain.is_known = true
-	certain.is_certain = true
-	certain.low = _L.HIGH
-	certain.high = _L.HIGH
-	assert_int(DroneRules.estimate_after_losses(certain, 3).high).is_equal(_L.HIGH)

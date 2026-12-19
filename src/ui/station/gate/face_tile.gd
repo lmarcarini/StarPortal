@@ -37,6 +37,11 @@ func show_person(person: PersonState) -> void:
 	queue_redraw()
 
 
+## The person shown (null for an empty slot).
+func get_person() -> PersonState:
+	return _person
+
+
 ## Marks the person as working in a room: a base badge on the tile and [param line] under the
 ## name on the hover card.
 func show_room_work(line: String) -> void:
@@ -78,6 +83,12 @@ static func _draw_stand_in(item: CanvasItem, rect: Rect2) -> void:
 
 func _draw() -> void:
 	draw_face(self, Rect2(Vector2.ZERO, size), _person)
+	if _person == null and has_meta(&"slot"):
+		var mid: Vector2 = size * 0.5
+		var arm: float = minf(size.x, size.y) * 0.18
+		var ink := Color(RefPaint.INK, 0.45)
+		draw_line(mid - Vector2(arm, 0), mid + Vector2(arm, 0), ink, 2.0)
+		draw_line(mid - Vector2(0, arm), mid + Vector2(0, arm), ink, 2.0)
 	if _room_work:
 		var badge := Rect2(2, size.y - 18, 16, 16)
 		draw_rect(badge, RefPaint.PAPER)
