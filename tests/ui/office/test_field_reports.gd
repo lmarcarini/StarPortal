@@ -105,7 +105,8 @@ func test_the_slip_shows_the_unreported_money_and_a_folder_opens_the_record() ->
 	var folder: ReportFolder = _desk().reports.get_folders()[0]
 	assert_int(folder.get_slip_k()).is_equal(FieldReportRules.unreported_k(_state(), ids[0]))
 	folder.pressed.emit()
-	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("archive")
+	assert_str(String(_desk().location_desk.get_record().get_world_id())).is_equal(String(ids[0]))
+	assert_bool(_desk().location_desk.visible).is_true()
 
 
 func test_folder_picture_is_only_the_drones_photo() -> void:

@@ -225,12 +225,15 @@ func _build_left() -> Control:
 	for photo: Control in [_drone_photo, _frame]:
 		photo.custom_minimum_size = VISUAL_SIZE
 		photos.add_child(photo)
+	_no_photo.custom_minimum_size = VISUAL_SIZE
+	_no_photo.text = &"RECORD_NO_PHOTO"
+	_no_photo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_no_photo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_no_photo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	photos.add_child(_no_photo)
 	mat.add_child(photos)
 	left.add_child(mat)
 	_drone_photo.visibility_changed.connect(_on_drone_photo_shown)
-	_no_photo.text = &"RECORD_NO_PHOTO"
-	_no_photo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	left.add_child(_no_photo)
 	left.add_child(_build_name_row())
 	_subtitle.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	left.add_child(_subtitle)
@@ -341,16 +344,13 @@ func _show_visual(state: GameState, world_id: StringName) -> void:
 	if scene == null:
 		return
 	var code: String = AddressCode.of_world(world_id, state)
-	var stamp: String = DronePhotoRules.stamp(
-		code, ClockPlate.time_text(_wide_photo_tick(state, world_id))
-	)
-	if _drone_photo.show_photo(scene, stamp):
+	var time: String = ClockPlate.time_text(_wide_photo_tick(state, world_id))
+	if _drone_photo.show_photo(scene, DronePhotoRules.stamp(code, time)):
 		_frame.visible = false
 		return
 	_frame.show_frame(MothFrameRules.params_for(scene), code, "")
 
 
-## The 3D photo replaces the moth frame once its capture lands.
 func _on_drone_photo_shown() -> void:
 	if _drone_photo.visible:
 		_frame.visible = false

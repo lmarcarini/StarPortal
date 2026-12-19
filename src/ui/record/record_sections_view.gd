@@ -49,8 +49,14 @@ func _add_row(row: RecordText.Row) -> void:
 	var line: Label = RecordFolderLook.label(RefText.MONO, 17, DeskPaint.INK)
 	line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.text = row.value if row.label.is_empty() else "%s: %s" % [row.label, row.value]
+	line.text = _line_text(row)
 	line.tooltip_text = row.note
 	line.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(line)
 	_rows.append("%s | %s | %s" % [row.label, row.value, row.note])
+
+
+func _line_text(row: RecordText.Row) -> String:
+	if row.label.is_empty() or row.value.is_empty():
+		return row.label + row.value
+	return "%s: %s" % [row.label, row.value]

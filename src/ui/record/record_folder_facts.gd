@@ -53,7 +53,8 @@ func show_world(state: GameState, world_id: StringName) -> void:
 	_values["RECORD_FACT_TEMPERATURE"].text = RecordFolderText.value(
 		state, world_id, _F.TEMPERATURE
 	)
-	_values["RECORD_FACT_ATMOSPHERE"].text = RecordFolderText.value(state, world_id, _F.ATMOSPHERE)
+	var air: String = RecordFolderText.value(state, world_id, _F.ATMOSPHERE)
+	_values["RECORD_FACT_ATMOSPHERE"].text = air.left(1).to_upper() + air.substr(1)
 	var level: int = RecordFolderText.threat_level(state, world_id)
 	_stamp.show_level(level, RecordFolderText.threat_text(level))
 	var report: WorldReport = state.worlds.report_of(world_id)

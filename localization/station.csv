@@ -305,12 +305,12 @@ DESK_FUNDS,FUNDS,VERBA
 DESK_30_DAYS,30 DAYS,30 DIAS
 DESK_LEDGER_HINT,"Funds, today's change and the last 30 days. Opens the full breakdown.","Verba, o saldo de hoje e os últimos 30 dias. Abre o detalhamento completo."
 DESK_DRAWER_DOCUMENTS,DOCUMENTS,DOCUMENTOS
-DESK_DRAWER_WORLDS,WORLDS,MUNDOS
+DESK_DRAWER_WORLDS,LOCATIONS,LOCAIS
 DESK_DRAWER_PERSONNEL,PERSONNEL,PESSOAL
 DESK_DRAWER_ARTEFACTS,ARTEFACTS,ARTEFATOS
 DESK_DRAWER_LOG,LOG,REGISTRO
 DESK_DRAWER_DOCUMENTS_HINT,"Every document received. Unread ones stick out of the drawer.","Todos os documentos recebidos. Os não lidos ficam para fora da gaveta."
-DESK_DRAWER_WORLDS_HINT,The record of every known world.,O registro de cada mundo conhecido.
+DESK_DRAWER_WORLDS_HINT,"Every known location, as a card index to filter and sort.","Todos os locais conhecidos, num fichário para filtrar e ordenar."
 DESK_DRAWER_PERSONNEL_HINT,The staff on the roster.,A equipe na folha.
 DESK_DRAWER_ARTEFACTS_HINT,Artefacts brought back through the Ring.,Artefatos trazidos pelo Anel.
 DESK_DRAWER_LOG_HINT,The operations log.,O registro de operações.
@@ -352,3 +352,17 @@ PICKER_FREE,FREE,LIVRE
 PICKER_ON_TEAM,ON TEAM,NA EQUIPE
 PICKER_TAKE_OFF,TAKE OFF,RETIRAR
 PICKER_CLOSE,CLOSE,FECHAR
+LOCATIONS_ALL,All,Todos
+LOCATIONS_NOT_SURVEYED,Not surveyed,Não reconhecidos
+LOCATIONS_REPORT_DUE,Report due,Relatório pendente
+LOCATIONS_TEAM_THERE,Team there,Equipe lá
+LOCATIONS_PINNED,Pinned,Fixados
+LOCATIONS_SORT,SORT,ORDEM
+LOCATIONS_SORT_NAME,Name,Nome
+LOCATIONS_SORT_ADDRESS,Address,Endereço
+LOCATIONS_SORT_THREAT,Threat,Ameaça
+LOCATIONS_SORT_LAST_VISIT,Last visit,Última visita
+LOCATIONS_BIOME,BIOME,BIOMA
+LOCATIONS_COUNT,{count} LOCATIONS,{count} LOCAIS
+LOCATIONS_PIN,Pin this location,Fixar este local
+LOCATIONS_UNPIN,Unpin this location,Soltar este local

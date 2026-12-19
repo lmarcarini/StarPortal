@@ -2,7 +2,7 @@ class_name ViewRequests
 extends RefCounted
 ## What the views ask the switcher for: the Gate's first Capacitor Bank (open the Base with its
 ## ghost), a plan from the World Report (the Gate's mission sheet), a team report from the Log,
-## Personnel's show on plan, a destination card's location record (the Archive's Worlds) and
+## Personnel's show on plan, a destination card's location folder (on the Office desk) and
 ## the record's Dial (the Gate, dialing). Split out of ViewSwitcher.
 ## Bible: docs/content/interface-pass.md section 4, docs/content/location-record.md section 5
 
@@ -30,13 +30,13 @@ static func plan(world_id: StringName, switcher: ViewSwitcher) -> void:
 	gate.plan_world(world_id)
 
 
-## Opens the Archive's Worlds section on the location record of [param world_id].
+## Opens the folder of [param world_id] on the Office desk (M18-07).
 static func record(world_id: StringName, switcher: ViewSwitcher) -> void:
-	var archive: ArchiveView = switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	if archive == null:
+	var office: OfficeView = switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+	if office == null:
 		return
-	switcher.show_view(ViewSwitcher.ARCHIVE)
-	archive.open_record(world_id)
+	switcher.show_view(ViewSwitcher.OFFICE)
+	office.open_record(world_id)
 
 
 ## Opens the Gate with [param world_id] chosen, and dials it when the Ring is free.
