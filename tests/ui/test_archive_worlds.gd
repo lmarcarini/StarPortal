@@ -116,13 +116,17 @@ func test_name_field_renames() -> void:
 
 ## REPORT shows what a report pays now; pressing it pays at once and greys it (M11-07).
 func test_report_key_pays() -> void:
+	var change := WorldProgress.FactChange.create(
+		SILL, WorldReport.Fact.TERRAIN, WorldReport.Confidence.FAIR, &"team"
+	)
+	WorldProgress.raise_fact(_player.state(), change)
 	_worlds().open_world(SILL)
 	var key: Button = _report().get_report_button()
 	var total: int = ReportRules.total_k(ReportRules.due(_player.state(), SILL))
 	assert_int(total).is_greater(0)
 	assert_str(key.text).is_equal("Report · %s" % MoneyLabel.format_k(total))
 	assert_bool(key.disabled).is_false()
-	assert_str(key.tooltip_text).contains("Climate: $")
+	assert_str(key.tooltip_text).contains("Terrain: $")
 	var funds: int = _player.state().budget.funds_k
 	key.pressed.emit()
 	await UiInput.settle(_view)

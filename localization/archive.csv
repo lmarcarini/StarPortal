@@ -237,6 +237,7 @@ RECORD_REPORT_HEAD,Send the report now; it pays at once:,Envie o relatório agor
 RECORD_REPORT_MORE,…and {n} more,…e mais {n}
 RECORD_REPORT_LINE,{name}: {amount},{name}: {amount}
 REPORT_FINDING_THREAT,Threat category,Categoria de ameaça
+REPORT_FINDING_THREAT_LEVEL,Threat level,Nível de ameaça
 REPORT_FINDING_CLIMATE,Climate,Clima
 REPORT_FINDING_ATMOSPHERE,Atmosphere,Atmosfera
 REPORT_FINDING_TEMPERATURE,Temperature,Temperatura
