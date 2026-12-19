@@ -100,7 +100,7 @@ func test_a_failed_purpose_still_fills_the_members_fields_and_visits() -> void:
 	_state.expedition.day_results.append(ExpeditionState.DAY_WASTED)
 	var added: Dictionary = {}
 	assert_bool(ExpeditionReturns.apply(_state, RandomNumberGenerator.new(), [], added)).is_false()
-	assert_int(_report().confidence_of(WorldReport.Fact.TERRAIN)).is_equal(
+	assert_int(_report().confidence_of(WorldReport.Fact.WEATHER)).is_equal(
 		WorldReport.Confidence.GOOD
 	)
 	assert_int(_report().confidence_of(WorldReport.Fact.INSCRIPTIONS)).is_equal(
