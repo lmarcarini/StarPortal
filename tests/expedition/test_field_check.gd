@@ -38,20 +38,25 @@ func test_chance_formula_and_clamps() -> void:
 
 
 ## Difficulty is the base plus the category's real level (None 0 .. High 3).
-func test_difficulty_is_base_plus_category_level() -> void:
+func test_difficulty_is_base_plus_the_one_threat_level() -> void:
 	var scree: FieldEventDef = FieldEvents.find(&"loose_scree")
-	var facts: WorldFacts = _calm()
-	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(1)
-	facts.terrain = WorldDef.Terrain.BROKEN
-	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(2)
-	facts.terrain = WorldDef.Terrain.MOUNTAINOUS
-	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(3)
-	facts.radiation = WorldDef.Radiation.HIGH
-	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(4)
 	var stalkers: FieldEventDef = FieldEvents.find(&"stalkers")
-	assert_int(FieldCheck.difficulty(stalkers, facts)).is_equal(3)
+	var facts: WorldFacts = _calm()
+	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(
+		scree.difficulty + ThreatRules.highest_level(facts)
+	)
+	facts.terrain = WorldDef.Terrain.MOUNTAINOUS
+	var level: int = ThreatRules.highest_level(facts)
+	assert_int(level).is_greater(ThreatRules.Level.NONE)
+	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(scree.difficulty + level)
+	# A Hostile event on a world whose only danger is the terrain uses the same one level.
+	assert_int(FieldCheck.difficulty(stalkers, facts)).is_equal(stalkers.difficulty + level)
+	facts.radiation = WorldDef.Radiation.HIGH
 	facts.animals = WorldDef.Animals.LARGE
-	assert_int(FieldCheck.difficulty(stalkers, facts)).is_equal(5)
+	level = ThreatRules.highest_level(facts)
+	assert_int(level).is_equal(ThreatRules.Level.HIGH)
+	assert_int(FieldCheck.difficulty(scree, facts)).is_equal(scree.difficulty + 3)
+	assert_int(FieldCheck.difficulty(stalkers, facts)).is_equal(stalkers.difficulty + 3)
 
 
 ## Each category's lead profession rolls its events.

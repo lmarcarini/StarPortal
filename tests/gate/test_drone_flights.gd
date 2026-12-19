@@ -1,6 +1,6 @@
-## Tests for Drone flights through LaunchDroneCommand and the Drone commands (M11-04; a scout since
-## 2026-12-13): a flight is instant and gives the photo and its estimates; a lost Drone marks the
-## record and points at a category; the refusals, the rebuild, a flight an older save held out,
+## Tests for Drone flights through LaunchDroneCommand and the Drone commands (M11-04; a scout
+## since 2026-12-13): a flight is instant and gives the photo and the three Drone facts (M18); a
+## lost Drone counts on the world; the refusals, the rebuild, a flight an older save held out,
 ## and determinism across a save and load.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 extends GdUnitTestSuite
@@ -48,8 +48,8 @@ func _named(event_name: StringName) -> Array[SimEvent]:
 	return _events.filter(func(event: SimEvent) -> bool: return event.name == event_name)
 
 
-## A flight is over the moment it is launched, with the clock still: the photo and the
-## estimates, back in the bay, the world PROBED; it measures nothing, and no tick passed.
+## A flight is over the moment it is launched, with the clock still: the photo and the three
+## Drone facts, back in the bay, the world PROBED; nothing else is known, and no tick passed.
 func test_flight_is_instant() -> void:
 	ProbeFixture.open(_simulation)
 	var tick: int = _state.clock.tick
@@ -57,8 +57,10 @@ func test_flight_is_instant() -> void:
 	assert_int(_state.clock.tick).is_equal(tick)
 	assert_bool(_state.probes.is_flight_out()).is_false()
 	assert_bool(_state.probes.has_photo(WORLD, "wide")).is_true()
-	assert_int(_confidence(_F.CLIMATE)).is_equal(WorldReport.Confidence.POOR)
-	assert_int(_confidence(_F.TEMPERATURE)).is_equal(WorldReport.Confidence.NONE)
+	assert_int(_confidence(_F.CLIMATE)).is_equal(WorldReport.Confidence.FAIR)
+	assert_int(_confidence(_F.TEMPERATURE)).is_equal(WorldReport.Confidence.FAIR)
+	assert_int(_confidence(_F.TERRAIN)).is_equal(WorldReport.Confidence.NONE)
+	assert_int(_confidence(_F.THREAT_HOSTILE)).is_equal(WorldReport.Confidence.NONE)
 	assert_int(_confidence(_F.BIOHAZARD)).is_equal(WorldReport.Confidence.NONE)
 	assert_int(_state.worlds.status_of(WORLD)).is_equal(WorldsState.WorldStatus.PROBED)
 	assert_int(_state.probes.rack).is_equal(1)
@@ -78,11 +80,12 @@ func test_flight_is_free() -> void:
 	assert_float(_state.power.stored_mwh).is_equal(stored)
 
 
-## The photo makes every category a cue bears on Estimated: worked stone gives Technological.
-func test_photo_estimates_categories() -> void:
+## The photo estimates no threat category any more (M18): worked stone no longer gives
+## Technological.
+func test_photo_estimates_no_category() -> void:
 	_fly()
-	assert_int(_confidence(_F.THREAT_TECHNOLOGICAL)).is_equal(WorldReport.Confidence.POOR)
-	assert_int(_confidence(_F.THREAT_ANOMALOUS)).is_equal(WorldReport.Confidence.NONE)
+	assert_int(_confidence(_F.THREAT_TECHNOLOGICAL)).is_equal(WorldReport.Confidence.NONE)
+	assert_int(_confidence(_F.THREAT)).is_equal(WorldReport.Confidence.NONE)
 
 
 ## No close looks: the Drone flies only the sweep; targets wait for a team.
@@ -96,7 +99,7 @@ func test_no_close_looks() -> void:
 
 
 ## A lost Drone keeps the photo (and the documents it brings), empties the bay, counts the loss
-## on the world pointing at the likeliest category, and makes it Estimated.
+## on the world pointing at the likeliest category, and raises nothing in the record (M18).
 func test_lost_drone_marks_the_record() -> void:
 	ProbeFixture.set_loss(_state, 100)
 	_fly()
@@ -111,8 +114,8 @@ func test_lost_drone_marks_the_record() -> void:
 	var facts: WorldFacts = WorldFactRules.facts_for_id(_state.galaxy, WORLD)
 	var category: ThreatRules.Category = DroneRules.likeliest_category(facts)
 	assert_int(_state.probes.losses_of(WORLD, category)).is_equal(1)
-	assert_int(_confidence(WorldProgress.category_fact(category))).is_greater_equal(
-		WorldReport.Confidence.POOR
+	assert_int(_confidence(WorldProgress.category_fact(category))).is_equal(
+		WorldReport.Confidence.NONE
 	)
 	assert_str(String(LaunchDroneCommand.new().validate(_state).error_code)).is_equal("bay_empty")
 
@@ -197,20 +200,16 @@ func _reload() -> void:
 	_simulation = _simulation_over(loaded)
 
 
-## With the thermal camera (E16) a flight reads what shows warm: animals and life Fair, Hostile
-## from guards and Inhabitants from people Estimated. Without it those stay as the photo gives.
-func test_thermal_camera_reads_warm_bodies() -> void:
+## The thermal camera (E16) is only a way of seeing on the feed (M18): with it or without it a
+## flight raises the same three facts, and nothing about life, animals, guards or people.
+func test_thermal_camera_fills_nothing() -> void:
 	var facts: WorldFacts = WorldFactRules.facts_for_id(_state.galaxy, WORLD)
 	facts.life = WorldDef.Life.PEOPLE
 	facts.is_guarded = true
 	var hostile: WorldReport.Fact = WorldProgress.category_fact(ThreatRules.Category.HOSTILE)
 	var people: WorldReport.Fact = WorldProgress.category_fact(ThreatRules.Category.INHABITANTS)
-	_fly()
-	assert_int(_confidence(_F.LIFE)).is_equal(WorldReport.Confidence.POOR)
-	assert_int(_confidence(people)).is_equal(WorldReport.Confidence.NONE)
 	_state.research.done.append(DroneRules.THERMAL_RESEARCH)
 	_fly()
-	assert_int(_confidence(_F.LIFE)).is_equal(WorldReport.Confidence.FAIR)
-	assert_int(_confidence(_F.ANIMALS)).is_equal(WorldReport.Confidence.FAIR)
-	assert_int(_confidence(hostile)).is_greater_equal(WorldReport.Confidence.POOR)
-	assert_int(_confidence(people)).is_equal(WorldReport.Confidence.POOR)
+	for fact: WorldReport.Fact in [_F.LIFE, _F.ANIMALS, hostile, people]:
+		assert_int(_confidence(fact)).is_equal(WorldReport.Confidence.NONE)
+	assert_int(_confidence(_F.ATMOSPHERE)).is_equal(WorldReport.Confidence.FAIR)

@@ -3,8 +3,8 @@ extends RefCounted
 ## Pure rules of a field event's check (docs/content/m3-beyond-the-ring.md section 4, Risk
 ## model; location-record.md section 3): the best person of the event category's lead
 ## profession rolls Success = 50% + 15% x (skill - difficulty), between 10% and 95%, where
-## difficulty is the event's base plus the location's real level in its category (None 0 to
-## High 3; cold and thin air count in the Environmental level).
+## difficulty is the event's base plus the location's one threat level (the highest of its
+## categories, None 0 to High 3; M18).
 ## A seriously injured person counts as skill 1; with no one of the role on the team, the
 ## check is rolled at skill 0. Each other member of the role (a backup, not seriously injured)
 ## adds BACKUP_PERCENT before the bounds (M10-07).
@@ -37,10 +37,11 @@ static func for_trip(plan: ExpeditionState, percent: int) -> int:
 	return SCRIPTED_PERCENT if plan.scripted else percent
 
 
-## [param def]'s difficulty on a world of [param facts]: its base plus the world's real level in
-## its category (ThreatRules.Level: None 0, Low 1, Moderate 2, High 3).
+## [param def]'s difficulty on a world of [param facts]: its base plus the location's one threat
+## level, whatever the event's category (ThreatRules.highest_level: None 0, Low 1, Moderate 2,
+## High 3; m18-simple-record.md section 1, item 4).
 static func difficulty(def: FieldEventDef, facts: WorldFacts) -> int:
-	return def.difficulty + ThreatRules.level_of(facts, def.category)
+	return def.difficulty + ThreatRules.highest_level(facts)
 
 
 ## The member of [param members] of [param role] with the best check skill (the first on a

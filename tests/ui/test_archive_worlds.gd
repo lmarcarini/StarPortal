@@ -87,9 +87,9 @@ func test_record_shows_fields_by_state() -> void:
 	var date: Dictionary = TimeMath.date_of(report.entry_of(WorldReport.Fact.CLIMATE).tick)
 	var month: String = tr(StringName("COMMAND_MONTH_%d" % date["month"]))
 	var climate_row: String = _row_starting("Climate | ")
-	assert_str(climate_row).contains("(from photo)")
-	assert_str(climate_row).ends_with("Estimated · Drone %d %s" % [date["day"], month])
-	assert_str(_report().get_value_of("Temperature")).is_equal("—")
+	assert_str(climate_row).not_contains("(from photo)")
+	assert_str(climate_row).ends_with("Measured · Drone %d %s" % [date["day"], month])
+	assert_str(_report().get_value_of("Temperature")).is_not_equal("—")
 	assert_str(_report().get_value_of("Biohazard")).is_equal("—")
 	assert_array(Array(_report().get_section_titles())).not_contains(["Civilisation"])
 	for button: Button in [_report().get_dial_button(), _report().get_plan_button()]:
