@@ -10,8 +10,8 @@ extends VBoxContainer
 
 const _SECTION_SIZE: int = 18
 const _NOTE_SIZE: int = 13
-const _VALUE_WIDTH: float = 220.0
-const _LABEL_WIDTH: float = 190.0
+const _VALUE_WIDTH: float = 200.0
+const _LABEL_WIDTH: float = 150.0
 const _STRIP_SCENE: PackedScene = preload("res://src/ui/gate_room/address_strip.tscn")
 
 var _rows: PackedStringArray = []
@@ -111,7 +111,8 @@ func _add_row(grid: GridContainer, row: RecordText.Row) -> void:
 	grid.add_child(_value_of(row))
 	var icon := KnowledgeIcon.new()
 	icon.show_knowledge(row.knowledge, row.note)
-	icon.visible = row.knowledge != WorldReport.Confidence.NONE
+	if row.knowledge == WorldReport.Confidence.NONE:
+		icon.modulate = Color(1, 1, 1, 0)
 	grid.add_child(icon)
 	_rows.append("%s | %s | %s" % [row.label, row.value, row.note])
 	if row.reasons.is_empty():

@@ -304,3 +304,21 @@ STUDY_ON_FILE,on file,registrado
 STUDY_NOT_ON_FILE,not studied yet,ainda não estudado
 STUDY_HOVER,{subject}: {state}. Studied by {who}.,{subject}: {state}. Estudado por {who}.
 STUDY_BY_SURVEY,a Survey (soldier leader),um Reconhecimento (líder soldado)
+RECORD_BIOME_BARREN,Barren,Árido
+RECORD_BIOME_ICE,Ice,Gelo
+RECORD_BIOME_DESERT,Desert,Deserto
+RECORD_BIOME_STEPPE,Steppe,Estepe
+RECORD_BIOME_FOREST,Forest,Floresta
+RECORD_FACT_BIOME,Biome,Bioma
+RECORD_THREAT_LEVEL,THREAT LEVEL,NÍVEL DE AMEAÇA
+RECORD_NOT_SURVEYED,NOT SURVEYED,NÃO RECONHECIDO
+RECORD_STATUS_TRIPS,{status} · {trips} TRIPS,{status} · {trips} VIAGENS
+RECORD_ON_FILE,ON FILE,REGISTRADO
+RECORD_POINTS_OF_INTEREST,POINTS OF INTEREST,PONTOS DE INTERESSE
+RECORD_POINTS_NONE,None found yet.,Nenhum encontrado ainda.
+RECORD_FIELD_NOTES,FIELD NOTES,NOTAS DE CAMPO
+RECORD_NOTES_ENVIRONMENT,Environment,Ambiente
+RECORD_NOTES_LORE,Lore,Lendas
+RECORD_KEY_DIAL,DIAL,DISCAR
+RECORD_KEY_PLAN_TRIP,PLAN TRIP,PLANEJAR
+RECORD_NAME_PLACEHOLDER,Name this location,Dê um nome a este local

@@ -44,7 +44,7 @@ func ink() -> Color:
 
 func _get_minimum_size() -> Vector2:
 	var height: float = icon_px + (CAPTION_HEIGHT + 6.0 if has_caption else 0.0)
-	return Vector2(maxf(icon_px, 72.0 if has_caption else icon_px), height)
+	return Vector2(maxf(icon_px, 66.0 if has_caption else icon_px), height)
 
 
 func _draw() -> void:

@@ -1,7 +1,7 @@
 ## The field reports on the Office desk (owner, 2026-12-16): the most recently changed known
-## worlds (never home), five subjects each inked once anything in them is known, a hover that
-## names who to send, the slip with the unreported money, the empty outline before any world
-## is known, and a folder opening its record.
+## worlds (never home), the six study subjects each lit once on file, the tab in the threat
+## level's colour once surveyed, the slip with the unreported money, the empty outline before
+## any world is known, and a folder opening its record.
 ## Bible: docs/content/interface-reference.md section 10
 extends GdUnitTestSuite
 
@@ -69,16 +69,34 @@ func test_the_newest_three_known_worlds_get_folders() -> void:
 	assert_int(_desk().reports.get_folders().size()).is_equal(3)
 
 
-func test_a_subject_is_inked_once_anything_in_it_is_known() -> void:
+func test_a_study_subject_lights_once_on_file() -> void:
 	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.WATER])
-	var subjects: Array[FieldReportRules.Subject] = FieldReportRules.subjects(_state(), ids[0])
-	assert_int(subjects.size()).is_equal(5)
-	for subject: FieldReportRules.Subject in subjects:
-		assert_int(subject.known).is_equal(1 if subject.id == &"water" else 0)
-	var water: FieldReportRules.Subject = subjects[3]
-	assert_str(FieldReportRules.hover(water)).contains("1 of 3 known")
-	assert_str(FieldReportRules.hover(subjects[0])).contains("nothing known yet")
-	assert_str(FieldReportRules.hover(water)).contains("Send a Medic")
+	var lit: Array[bool] = FieldReportRules.on_file(_state(), ids[0])
+	assert_int(lit.size()).is_equal(6)
+	for subject: StudySubjects.Subject in StudySubjects.all():
+		assert_bool(lit[subject]).is_equal(subject == StudySubjects.Subject.HYDROLOGY)
+	_desk().refresh()
+	var folder: ReportFolder = _desk().reports.get_folders()[0]
+	var water: StudyIcon = folder.get_study_icons()[StudySubjects.Subject.HYDROLOGY]
+	assert_bool(water.is_lit).is_true()
+	assert_str(water.tooltip_text).contains("on file")
+	assert_bool(folder.get_study_icons()[StudySubjects.Subject.RUINS].is_lit).is_false()
+
+
+func test_the_tab_is_grey_until_a_survey_learns_the_threat_level() -> void:
+	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
+	var state: GameState = _state()
+	assert_object(FieldReportRules.class_color(state, ids[0])).is_equal(
+		FieldReportRules.UNCLASSIFIED
+	)
+	state.worlds.report_of(ids[0]).raise(
+		WorldReport.Fact.THREAT, WorldReport.Confidence.GOOD, &"team", 20
+	)
+	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, ids[0])
+	var level: int = ThreatRules.highest_level(facts)
+	assert_object(FieldReportRules.class_color(state, ids[0])).is_equal(
+		FieldReportRules.CLASS_COLORS[level]
+	)
 
 
 func test_the_slip_shows_the_unreported_money_and_a_folder_opens_the_record() -> void:
