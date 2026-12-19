@@ -1,18 +1,20 @@
 class_name ThreatStamp
 extends Control
-## The folder's threat stamp (docs/content/m18-simple-record.md section 3): a rubber-stamp box with
-## "THREAT LEVEL" over the one level a Survey learnt ("MODERATE") and three pips, inked from green
-## (none) to red (high); "NOT SURVEYED" in dim ink, pips empty, before. Draws only.
+## The folder's threat stamp (docs/content/m18-simple-record.md section 3): the one level a Survey
+## learnt ("MODERATE") as a tilted rubber stamp, inked from green (none) to red (high), with three
+## pips beside it; "NOT SURVEYED" in dim ink with empty pips before. Draws only.
 ## Bible: docs/content/m18-simple-record.md section 3
 
 ## Ink of each ThreatRules.Level, indexed by level.
 const LEVEL_INKS: Array[Color] = [
 	Color8(40, 120, 60),
-	Color8(170, 125, 30),
-	Color8(195, 95, 30),
+	Color8(200, 140, 40),
+	Color8(214, 140, 50),
 	Color8(170, 42, 30),
 ]
-const _SIZE: Vector2 = Vector2(210, 74)
+const _SIZE: Vector2 = Vector2(300, 70)
+const _BOX: Rect2 = Rect2(4, 8, 192, 52)
+const _TILT: float = 0.035
 const _PIPS: int = 3
 
 ## The level shown (ThreatRules.Level), -1 before a Survey.
@@ -44,22 +46,21 @@ func ink() -> Color:
 	return LEVEL_INKS[clampi(level, 0, LEVEL_INKS.size() - 1)]
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED:
-		queue_redraw()
-
-
 func _draw() -> void:
-	var colour: Color = ink()
-	var rect := Rect2(Vector2(2, 2), size - Vector2(4, 4))
-	draw_rect(rect, colour, false, 2.0)
-	var caption: RefText = RefText.make(RefText.LABEL, 14, DeskPaint.INK_DIM, 2.0)
-	caption.draw(self, Vector2(12, 20), tr(&"RECORD_THREAT_LEVEL"), "ls")
-	var words: RefText = RefText.make(RefText.LABEL, 26, colour, 2.0)
-	words.draw(self, Vector2(12, size.y - 14), _words, "ls")
+	var colour: Color = Color(ink(), 0.9)
+	draw_set_transform(_BOX.get_center(), _TILT)
+	var box := Rect2(-_BOX.size * 0.5, _BOX.size)
+	draw_rect(box, colour, false, 3.0)
+	draw_rect(box.grow(-5.0), Color(colour, 0.45), false, 1.0)
+	var px: int = 30 if level >= 0 else 22
+	var words: RefText = MissionSheetPaint.fitted(
+		RefText.LABEL, px, colour, 3.0, _words, _BOX.size.x - 20.0
+	)
+	words.draw(self, Vector2(0, 2), _words, "mm")
+	draw_set_transform(Vector2.ZERO)
 	for index: int in _PIPS:
-		var centre := Vector2(size.x - 18 - (_PIPS - 1 - index) * 16, 16)
+		var centre := Vector2(_BOX.end.x + 26 + index * 24, _BOX.get_center().y)
 		if level > index:
-			draw_circle(centre, 5.0, colour)
+			draw_circle(centre, 8.0, colour)
 		else:
-			draw_arc(centre, 5.0, 0.0, TAU, 16, colour, 1.5)
+			draw_arc(centre, 8.0, 0.0, TAU, 20, colour, 2.0)

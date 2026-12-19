@@ -132,6 +132,7 @@ static func _fact_rows(
 			continue
 		var row := RecordText.Row.new()
 		row.label = _fact_name(fact)
+		row.note = WorldReportText.source(report.entry_of(fact))
 		row.value = (
 			WorldReportText.targets(facts, report)
 			if fact == _F.TARGETS

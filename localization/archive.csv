@@ -123,7 +123,6 @@ RECORD_STATUS_VISITED,Visited,Visitado
 RECORD_STATUS_SURVEYED,Surveyed,Reconhecido
 RECORD_UNNAMED_LOCATION,Unnamed location,Local sem nome
 RECORD_EMPTY,Choose a world to read its location record.,Escolha um mundo para ler o registro do local.
-RECORD_SUBTITLE,{name}  ·  {status},{name}  ·  {status}
 RECORD_ROW_NAMED,{name} ({world}),{name} ({world})
 RECORD_NAME,Name,Nome
 RECORD_DIAL,Dial,Discar
@@ -230,8 +229,7 @@ RECORD_AMOUNT_HIGH,high,alto
 RECORD_GRAVITY,{value} g,{value} g
 RECORD_DAY_LENGTH,{hours} h,{hours} h
 RECORD_TEMPERATURE_RANGE,{cold} to {hot} °C,{cold} a {hot} °C
-RECORD_REPORT,Report,Relatório
-RECORD_REPORT_SUM,Report · {amount},Relatório · {amount}
+RECORD_REPORT,REPORT,RELATÓRIO
 RECORD_REPORT_NOTHING,Nothing new to report.,Nada novo para relatar.
 RECORD_REPORT_HEAD,Send the report now; it pays at once:,Envie o relatório agora; ele paga na hora:
 RECORD_REPORT_MORE,…and {n} more,…e mais {n}

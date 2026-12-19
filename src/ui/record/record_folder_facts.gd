@@ -1,44 +1,42 @@
 class_name RecordFolderFacts
 extends VBoxContainer
 ## The objective block of a location's folder (docs/content/m18-simple-record.md section 3): Biome,
-## Temperature and Atmosphere ("—" until the Drone has flown), the threat stamp (the one level a
-## Survey learnt) and the six study subjects, lit once on file. Reads state only.
+## Temperature and Atmosphere as ruled rows (a tracked caption left, the value right in the
+## typewriter face; "—" until the Drone has flown), THREAT LEVEL over the threat stamp (the one
+## level a Survey learnt), and ON FILE over the six study subjects, lit once on file. Reads state
+## only.
 ## Bible: docs/content/m18-simple-record.md section 3
 
 const _F := WorldReport.Fact
-const _LABEL_WIDTH: float = 120.0
 const _KEYS: PackedStringArray = [
 	"RECORD_FACT_BIOME", "RECORD_FACT_TEMPERATURE", "RECORD_FACT_ATMOSPHERE"
 ]
 
-var _grid: GridContainer = GridContainer.new()
 var _values: Dictionary[String, Label] = {}
 var _stamp: ThreatStamp = ThreatStamp.new()
 var _icons: Array[StudyIcon] = []
 
 
 func _init() -> void:
-	add_theme_constant_override(&"separation", 8)
-	_grid.columns = 2
-	_grid.add_theme_constant_override(&"h_separation", 12)
-	add_child(_grid)
+	add_theme_constant_override(&"separation", 6)
 	for key: String in _KEYS:
-		var name_label := Label.new()
-		name_label.text = key
-		name_label.custom_minimum_size.x = _LABEL_WIDTH
-		name_label.modulate = Color(1, 1, 1, 0.7)
-		_grid.add_child(name_label)
-		var value := Label.new()
+		var row := HBoxContainer.new()
+		var name_label: Label = RecordFolderLook.caption(key)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.size_flags_vertical = Control.SIZE_SHRINK_END
+		row.add_child(name_label)
+		var value: Label = RecordFolderLook.label(RefText.MONO_BOLD, 22, DeskPaint.INK)
 		value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_grid.add_child(value)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(value)
+		add_child(row)
+		add_child(RecordFolderLook.rule())
 		_values[key] = value
+	_add_spacer(10)
+	add_child(RecordFolderLook.caption(&"RECORD_THREAT_LEVEL"))
 	add_child(_stamp)
-	var caption := Label.new()
-	caption.text = &"RECORD_ON_FILE"
-	caption.modulate = Color(1, 1, 1, 0.7)
-	add_child(caption)
+	_add_spacer(6)
+	add_child(RecordFolderLook.caption(&"RECORD_ON_FILE"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 4)
 	for subject: StudySubjects.Subject in StudySubjects.all():
@@ -80,3 +78,9 @@ func get_stamp() -> ThreatStamp:
 ## Returns the six study icons, in StudySubjects order.
 func get_study_icons() -> Array[StudyIcon]:
 	return _icons
+
+
+func _add_spacer(height: float) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, height)
+	add_child(gap)

@@ -22,6 +22,11 @@ var label: String = "":
 	set(value):
 		label = value
 		queue_redraw()
+## Small text in the top right corner (the money a REPORT key would bring); empty for none.
+var corner: String = "":
+	set(value):
+		corner = value
+		queue_redraw()
 ## Red outline round the key (where the fix for an alarm is: the Base key in a blackout).
 var alarm: bool = false:
 	set(value):
@@ -92,6 +97,8 @@ func _draw() -> void:
 		RefText.make(RefText.LABEL, label_size, ink, 3.0).draw(
 			self, Vector2(size.x * 0.5, size.y * 0.5 + 2), text, "mm"
 		)
+	if not corner.is_empty():
+		RefText.make(RefText.MONO_BOLD, 15, ink).draw(self, Vector2(size.x - 10, 8), corner, "ra")
 	if lamp:
 		RefPaint.lamp_on(self, Vector2(size.x - 20, 18), 6.0, RefPaint.RED)
 	if alarm:
