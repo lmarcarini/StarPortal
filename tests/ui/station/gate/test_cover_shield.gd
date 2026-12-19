@@ -134,3 +134,53 @@ func test_siblings_at_or_below_the_top_cover_lose_the_mouse() -> void:
 	CoverShield.apply(parent)
 	assert_int(under.mouse_behavior_recursive).is_equal(Control.MOUSE_BEHAVIOR_INHERITED)
 	parent.free()
+
+
+func test_a_cover_shown_after_a_higher_one_takes_the_mouse_back() -> void:
+	var parent := Control.new()
+	var low := Control.new()
+	var high := Control.new()
+	low.z_index = 4
+	high.z_index = 5
+	for child: Control in [low, high]:
+		child.add_to_group(CoverShield.GROUP)
+		parent.add_child(child)
+	low.hide()
+	CoverShield.apply(parent)
+	assert_int(low.mouse_behavior_recursive).is_equal(Control.MOUSE_BEHAVIOR_DISABLED)
+	high.hide()
+	low.show()
+	CoverShield.apply(parent)
+	assert_int(low.mouse_behavior_recursive).is_equal(Control.MOUSE_BEHAVIOR_INHERITED)
+	parent.free()
+
+
+## A dial from a destination card plays on the alien panel (drawn over the portal view), then
+## the panel gives way to the portal view: its keys take the pointer and the click.
+func test_the_portal_view_after_a_dial_takes_the_pointer() -> void:
+	_gate().get_rack().get_cards()[0].pressed.emit()
+	await _runner.simulate_frames(2)
+	_gate().get_console().press_main_key()
+	await _runner.simulate_frames(2)
+	_gate().get_alien_panel().finish_lock()
+	await _runner.simulate_frames(2)
+	var portal: PortalView = _gate().portal
+	assert_bool(portal.visible).is_true()
+	var leave: Control = portal.find_child("LeaveOpen", true, false) as Control
+	var centre: Vector2 = leave.get_global_rect().get_center()
+	assert_object(_hovered_at(centre)).is_same(leave)
+	_click(centre)
+	await _runner.simulate_frames(2)
+	assert_bool(portal.visible).is_false()
+
+
+## A left click at [param point] (the shell's pixels).
+func _click(point: Vector2) -> void:
+	for down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		click.position = _shell.get_viewport().get_final_transform() * point
+		click.global_position = click.position
+		_shell.get_viewport().push_input(click)
