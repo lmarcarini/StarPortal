@@ -1,7 +1,8 @@
 ## M11 The location record end to end on the real content, driving commands and ticks (no UI),
 ## from a base that is already open (ClassicStart: the Drone bay built and the classic crew):
 ## SILL is dialled, the Drone takes its first photo (the record goes from Preliminary to
-## Imaged), the player names the location, the REPORT pays at once and a second report has
+## Imaged; its three facts pay nothing, M18), the player names the location, a team's terrain
+## finding is on file, the REPORT pays at once and a second report has
 ## nothing new to pay; then a month of daily settlements pays the fixed $15k stipend while the
 ## running costs are charged, the report income shows in
 ## the last 30 days and then rolls off.
@@ -36,6 +37,7 @@ func test_dial_drone_record_report_and_a_month_of_stipend() -> void:
 	_dial(SILL)
 	_fly_the_drone()
 	_name_the_location()
+	_a_team_maps_the_terrain()
 	var paid_k: int = _report()
 	_a_month_of_stipend(paid_k)
 
@@ -50,14 +52,15 @@ func _dial(world: StringName) -> void:
 	assert_int(_record_status(world)).is_equal(WorldsState.RecordStatus.PRELIMINARY)
 
 
-## The Drone's first flight takes the photo: the record is Imaged and has something to report.
+## The Drone's first flight takes the photo: the record is Imaged, with nothing to report yet
+## (the Drone's three facts are free, M18).
 func _fly_the_drone() -> void:
 	var state: GameState = _state()
 	assert_bool(_submit(LaunchDroneCommand.new())).is_true()
 	_until(func() -> bool: return state.worlds.horizon_records.has(SILL))
 	assert_bool(state.worlds.horizon_records.has(SILL)).is_true()
 	assert_int(_record_status(SILL)).is_equal(WorldsState.RecordStatus.IMAGED)
-	assert_int(ReportRules.total_k(ReportRules.due(state, SILL))).is_greater(0)
+	assert_int(ReportRules.total_k(ReportRules.due(state, SILL))).is_equal(0)
 	assert_bool(_submit(CloseWormholeCommand.new())).is_true()
 	_simulation.advance_tick()
 
@@ -65,6 +68,15 @@ func _fly_the_drone() -> void:
 func _name_the_location() -> void:
 	assert_bool(_submit(RenameWorldCommand.create(SILL, NAME))).is_true()
 	assert_str(_state().worlds.name_of(SILL)).is_equal(NAME)
+
+
+## Stands in for a team's return: the terrain is on file, worth a report.
+func _a_team_maps_the_terrain() -> void:
+	var change := WorldProgress.FactChange.create(
+		SILL, WorldReport.Fact.TERRAIN, WorldReport.Confidence.FAIR, &"team"
+	)
+	assert_bool(WorldProgress.raise_fact(_state(), change)).is_true()
+	assert_int(ReportRules.total_k(ReportRules.due(_state(), SILL))).is_greater(0)
 
 
 ## Sends the report: paid at once, counted in today's report income; nothing left to pay.

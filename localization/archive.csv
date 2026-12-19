@@ -237,6 +237,7 @@ RECORD_REPORT_HEAD,Send the report now; it pays at once:,Envie o relatório agor
 RECORD_REPORT_MORE,…and {n} more,…e mais {n}
 RECORD_REPORT_LINE,{name}: {amount},{name}: {amount}
 REPORT_FINDING_THREAT,Threat category,Categoria de ameaça
+REPORT_FINDING_THREAT_LEVEL,Threat level,Nível de ameaça
 REPORT_FINDING_CLIMATE,Climate,Clima
 REPORT_FINDING_ATMOSPHERE,Atmosphere,Atmosfera
 REPORT_FINDING_TEMPERATURE,Temperature,Temperatura
@@ -292,3 +293,14 @@ RECORD_TRIP_OUTCOME_RESCUED,Rescued,Resgatada
 RECORD_TRIP_OUTCOME_LOST,Lost,Perdida
 RECORD_TRIP_TURNED_BACK,The team confirmed a condition no one could work in and came straight home.,A equipe confirmou uma condição em que ninguém consegue trabalhar e voltou direto.
 LOG_LINE_DIAL_ECHO,Dialed: {outcome}. {echo},Discagem: {outcome}. {echo}
+STUDY_THREATS,THREATS,AMEAÇAS
+STUDY_TERRAIN,TERRAIN,TERRENO
+STUDY_LIFE,LIFE,VIDA
+STUDY_RESOURCES,RESOURCES,RECURSOS
+STUDY_HYDROLOGY,HYDROLOGY,HIDROLOGIA
+STUDY_RUINS,RUINS,RUÍNAS
+STUDY_NEW,NEW,NOVO
+STUDY_ON_FILE,on file,registrado
+STUDY_NOT_ON_FILE,not studied yet,ainda não estudado
+STUDY_HOVER,{subject}: {state}. Studied by {who}.,{subject}: {state}. Estudado por {who}.
+STUDY_BY_SURVEY,a Survey (soldier leader),um Reconhecimento (líder soldado)

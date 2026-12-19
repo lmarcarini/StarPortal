@@ -1,27 +1,25 @@
 class_name ReportRules
 extends RefCounted
-## What a report on one world to the government pays (docs/content/location-record.md section 6).
-## Each finding has a full value (BalanceConfig.report_prices_k) and pays a share of it by its state
-## of knowledge (report_state_percent: 10% Estimated, 50% Measured, 100% Confirmed), at a rate fixed
-## the first time it is reported: report_first_percent (x2) for the first location with that kind of
-## finding, then report_repeat_step_percent less per location before it, down to
-## report_repeat_floor_percent. A later report pays only the difference between the new share and
-## the share already paid (ReportedFindings). Findings: the visible threat categories; climate,
-## atmosphere, temperature, gravity, radiation, terrain, weather and day length; the star system;
-## water, plants and animals when present; landmarks; inscriptions and historical discoveries where
-## there is carved or cut stone; minerals (and whether they can be worked, +100), rare materials,
-## energy and biological resources when present; "no inhabitants" once known on a world without
-## people; each lore finding uncovered (LoreRules) as a historical discovery in full, its own
-## kind "lore"; each retrievable located and recovered and the far Ring's log copied (an
-## address), which pay in full. Pure static.
-## Bible: docs/content/location-record.md section 6 (money: reports)
+## What a report on one world to the government pays (docs/content/m18-simple-record.md section
+## 5; location-record.md section 6). Each finding has a full value (BalanceConfig.report_prices_k)
+## and pays all of it once it is on file (WorldReportRules.is_on_file: Measured or better; no
+## steps since M18), at a rate fixed the first time it is reported: report_first_percent (x2)
+## for the first location with that kind of finding, then report_repeat_step_percent less per
+## location before it, down to report_repeat_floor_percent. A later report pays only the
+## difference with what was already paid (ReportedFindings), so a finding an older save paid at
+## a lower step pays the rest once. Findings: the location's one threat level (a Survey learns
+## it); gravity, radiation, terrain, weather and day length; the star system; water, plants and
+## animals when present; landmarks; inscriptions and historical discoveries where there is carved
+## or cut stone; minerals (and whether they can be worked, +100), rare materials, energy and
+## biological resources when present; "no inhabitants" once known on a world without people; each
+## lore finding uncovered (LoreRules) as a historical discovery, its own kind "lore"; each
+## retrievable located and recovered and the far Ring's log copied (an address). Biome
+## (CLIMATE), atmosphere and temperature pay nothing: the Drone gives them. Pure static.
+## Bible: docs/content/m18-simple-record.md section 5; location-record.md section 6
 
 const _F := WorldReport.Fact
 ## Price key and kind name of each simple fact finding; the kind adds the value for enums.
 const _FACT_FINDINGS: Dictionary = {
-	_F.CLIMATE: "climate",
-	_F.ATMOSPHERE: "atmosphere",
-	_F.TEMPERATURE: "temperature",
 	_F.GRAVITY: "gravity",
 	_F.RADIATION: "radiation",
 	_F.TERRAIN: "terrain",
@@ -30,6 +28,8 @@ const _FACT_FINDINGS: Dictionary = {
 	_F.STAR_SYSTEM: "star_system",
 	_F.LANDMARKS: "landmark",
 }
+## Id, kind and price key of the threat level finding.
+const THREAT_LEVEL: String = "threat_level"
 ## Facts whose finding exists only when its value is present, with their price keys.
 const _PRESENT_FINDINGS: Dictionary = {
 	_F.WATER: "water",
@@ -76,27 +76,27 @@ static func findings(state: GameState, world_id: StringName) -> Array[Finding]:
 	if facts == null:
 		return []
 	var report: WorldReport = state.worlds.report_of(world_id)
-	var shares: Array[int] = state.balance.report_state_percent
 	var found: Array[Finding] = []
-	for category: ThreatRules.Category in ThreatRules.CHECK_CATEGORIES:
-		var fact: WorldReport.Fact = WorldProgress.category_fact(category)
-		var name: String = _enum_name(ThreatRules.Category.keys(), category)
-		found.append_array(
-			_one("threat_" + name, "threat_" + name, &"threat", shares[report.confidence_of(fact)])
-		)
+	found.append_array(
+		_one(THREAT_LEVEL, THREAT_LEVEL, StringName(THREAT_LEVEL), _share(report, _F.THREAT))
+	)
 	for fact: WorldReport.Fact in _FACT_FINDINGS:
 		var key: String = _FACT_FINDINGS[fact]
 		found.append_array(
-			_one(key, _kind(key, facts, fact), StringName(key), shares[report.confidence_of(fact)])
+			_one(key, _kind(key, facts, fact), StringName(key), _share(report, fact))
 		)
 	for fact: WorldReport.Fact in _PRESENT_FINDINGS:
 		if is_present(facts, fact):
 			var key: String = _PRESENT_FINDINGS[fact]
-			found.append_array(_one(key, key, StringName(key), shares[report.confidence_of(fact)]))
+			found.append_array(_one(key, key, StringName(key), _share(report, fact)))
 	if facts.life != WorldDef.Life.PEOPLE:
-		var known: int = report.confidence_of(_F.INHABITANTS)
 		found.append_array(
-			_one("no_inhabitants", "no_inhabitants", &"no_inhabitants", shares[known])
+			_one(
+				"no_inhabitants",
+				"no_inhabitants",
+				&"no_inhabitants",
+				_share(report, _F.INHABITANTS)
+			)
 		)
 	_add_retrievables(state, world_id, facts, found)
 	for entry: WorldLoreDef in LoreRules.known(state, world_id):
@@ -178,6 +178,11 @@ static func is_present(facts: WorldFacts, fact: WorldReport.Fact) -> bool:
 	return true
 
 
+## The share of a finding's value [param fact] pays: all of it once on file, else nothing.
+static func _share(report: WorldReport, fact: WorldReport.Fact) -> int:
+	return 100 if WorldReportRules.is_on_file(report, fact) else 0
+
+
 ## Each object target marked recoverable is a retrievable located; one recovered is also a
 ## retrievable recovered. Both pay in full.
 static func _add_retrievables(
@@ -202,10 +207,6 @@ static func _add_retrievables(
 ## kinds of their own (climate, atmosphere, terrain, weather).
 static func _kind(key: String, facts: WorldFacts, fact: WorldReport.Fact) -> String:
 	match fact:
-		_F.CLIMATE:
-			return "%s:%s" % [key, _enum_name(WorldDef.Climate.keys(), facts.climate)]
-		_F.ATMOSPHERE:
-			return "%s:%s" % [key, _enum_name(WorldDef.Atmosphere.keys(), facts.atmosphere)]
 		_F.TERRAIN:
 			return "%s:%s" % [key, _enum_name(WorldDef.Terrain.keys(), facts.terrain)]
 		_F.WEATHER:

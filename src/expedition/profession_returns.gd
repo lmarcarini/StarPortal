@@ -36,14 +36,13 @@ const FIELDS: Dictionary[StringName, Array] = {
 	StartingStaff.ANALYST: [_F.TARGETS, _F.INSCRIPTIONS, _F.STRUCTURES],
 }
 ## What any team confirms by living there: the Operational picture and the plain environment
-## (location-record.md section 5, "any team C").
+## (location-record.md section 5, "any team C"). Terrain and water are not here since M18: they
+## are study subjects (StudySubjects), filled only by the professions that study them.
 const ANY_TEAM: Array[WorldReport.Fact] = [
 	_F.CLIMATE,
-	_F.TERRAIN,
 	_F.WEATHER,
 	_F.ATMOSPHERE,
 	_F.GRAVITY,
-	_F.WATER,
 	_F.DAY_LENGTH,
 	_F.THREAT_OPERATIONAL,
 ]

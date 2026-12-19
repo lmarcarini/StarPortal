@@ -160,6 +160,7 @@ const BALANCE_ID: StringName = &"balance"
 ## price key (location-record.md section 6). Placeholders to tune in the playtest.
 @export var report_prices_k: Dictionary[StringName, int] = {
 	&"threat": 40,
+	&"threat_level": 200,
 	&"climate": 30,
 	&"atmosphere": 30,
 	&"temperature": 30,
@@ -186,7 +187,8 @@ const BALANCE_ID: StringName = &"balance"
 	&"rare_material": 800,
 }
 ## Percent of its full value a finding pays at each state of knowledge, indexed by
-## WorldReport.Confidence (Unknown, Estimated, Measured, Confirmed).
+## WorldReport.Confidence (Unknown, Estimated, Measured, Confirmed). Unused since M18: a finding
+## pays in full once on file (ReportRules).
 @export var report_state_percent: Array[int] = [0, 10, 50, 100]
 ## Percent of its value the first location with a kind of finding pays (first of its kind: x2).
 @export var report_first_percent: int = 200
