@@ -1,24 +1,22 @@
 class_name ReportFolder
 extends Button
 ## One world's folder among the Office desk's field reports (owner, 2026-12-16): a manila folder
-## with a tab in its classification colour, the Drone's photo of the world clipped on (2026-12-17),
-## its name and record status, a row of five subject icons (inked once anything in that subject is
-## known, faded until then, each with its own hover), and a yellow slip with the money its findings
+## with a tab in its threat level's colour, the Drone's photo of the world clipped on (2026-12-17),
+## its name, address code and status, the six study subjects (M18-05: each in its colour once on
+## file, grey until then, with its hover), and a yellow slip with the money its findings
 ## would bring if reported now. A click opens the world's record.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
-## Subject icon size and pitch, in pixels.
-const ICON: float = 22.0
-const PITCH: float = 26.0
-## Alpha of a subject nothing is known about.
-const FADED: float = 0.3
+## Study icon size and pitch, in pixels.
+const ICON: float = 20.0
+const PITCH: float = 25.0
 
 ## The world shown.
 var world_id: StringName = &""
 
 var _thumb := WorldThumb.new()
-var _icons: Array[Control] = []
-var _subjects: Array[FieldReportRules.Subject] = []
+var _icons: Array[StudyIcon] = []
+var _on_file: Array[bool] = []
 var _title: String = ""
 var _status: String = ""
 var _tab: Color = FieldReportRules.UNCLASSIFIED
@@ -32,9 +30,10 @@ func _init() -> void:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	_thumb.custom_minimum_size = Vector2.ZERO
 	add_child(_thumb)
-	for i: int in FieldReportRules.SUBJECTS.size():
-		var icon: Control = Control.new()
-		icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	for i: int in StudySubjects.all().size():
+		var icon := StudyIcon.new()
+		icon.has_caption = false
+		icon.icon_px = ICON
 		icon.size = Vector2(ICON, ICON)
 		add_child(icon)
 		_icons.append(icon)
@@ -50,20 +49,29 @@ func show_world(state: GameState, world: StringName) -> void:
 	world_id = world
 	name = "Report_" + String(world)
 	_title = RecordText.title(state, world).to_upper()
-	_status = RecordText.status(state, world).to_upper()
+	_status = (
+		"%s  ·  %s"
+		% [AddressCode.of_world(world, state), RecordText.status(state, world).to_upper()]
+	)
 	_tab = FieldReportRules.class_color(state, world)
 	_slip_k = FieldReportRules.unreported_k(state, world)
-	_subjects = FieldReportRules.subjects(state, world)
+	_on_file = FieldReportRules.on_file(state, world)
 	_thumb.show_world(world)
-	for i: int in _icons.size():
-		_icons[i].tooltip_text = FieldReportRules.hover(_subjects[i])
+	for subject: StudySubjects.Subject in StudySubjects.all():
+		var known: bool = _on_file[subject]
+		_icons[subject].show_subject(subject, known, false, StudyText.hover(subject, known))
 	text = _title
 	queue_redraw()
 
 
-## The subjects shown, in order.
-func get_subjects() -> Array[FieldReportRules.Subject]:
-	return _subjects.duplicate()
+## Whether each study subject is on file, in StudySubjects order.
+func get_on_file() -> Array[bool]:
+	return _on_file.duplicate()
+
+
+## The study icons, in StudySubjects order.
+func get_study_icons() -> Array[StudyIcon]:
+	return _icons
 
 
 ## The money on the slip, in $k (0: no slip).
@@ -96,18 +104,9 @@ func _draw() -> void:
 	RefText.make(RefText.LABEL_MEDIUM, 14, DeskPaint.INK_DIM, 2.0).draw(
 		self, Vector2(12, name_y + 22), _status, "lm"
 	)
-	_draw_subjects()
 	_draw_slip()
 	if has_focus() or is_hovered():
 		RefPaint.outline(self, body.grow(3.0), RefPaint.AMBER_HI, 2.0)
-
-
-func _draw_subjects() -> void:
-	for i: int in _subjects.size():
-		var ink: Color = DeskPaint.INK
-		if _subjects[i].known == 0:
-			ink.a = FADED
-		RefIcons.draw(self, _subjects[i].icon, Rect2(_icons[i].position, Vector2(ICON, ICON)), ink)
 
 
 func _draw_slip() -> void:

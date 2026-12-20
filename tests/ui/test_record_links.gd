@@ -1,5 +1,5 @@
-## Tests for the location record's links (M11-06): a destination card's RECORD key (Open record)
-## opens the Archive's Worlds on that world's record, and the record's **Dial** opens the Gate
+## Tests for the location record's links (M11-06; M18-07): a destination card's RECORD key (Open
+## record) opens the world's folder on the Office desk, and the folder's **DIAL** opens the Gate
 ## with the world chosen and dials it while the Ring is free; a world the Address Book does not
 ## hold greys Dial.
 ## Bible: docs/content/location-record.md section 5 (the record)
@@ -42,9 +42,12 @@ func _station() -> GateStationView:
 	return _switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
 
 
+func _office() -> OfficeView:
+	return _switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+
+
 func _record() -> LocationRecordPanel:
-	var archive: ArchiveView = _switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	return archive.get_worlds().get_report()
+	return _office().location_desk.get_record()
 
 
 func _card() -> DestinationCard:
@@ -54,7 +57,7 @@ func _card() -> DestinationCard:
 	return null
 
 
-## The card's RECORD key shows with the card's hover keys and opens the record in the Archive.
+## The card's RECORD key shows with the card's hover keys and opens the folder on the desk.
 func test_open_record_from_the_card() -> void:
 	_switcher.show_view(ViewSwitcher.GATE_ROOM)
 	await UiInput.settle(_root)
@@ -65,15 +68,14 @@ func test_open_record_from_the_card() -> void:
 	assert_bool(card.get_record_key().visible).is_true()
 	card.get_record_key().pressed.emit()
 	await UiInput.settle(_root)
-	assert_str(String(_switcher.current_view_id())).is_equal("archive")
+	assert_str(String(_switcher.current_view_id())).is_equal("office")
 	assert_str(String(_record().get_world_id())).is_equal(String(Fixture.WORLD_ID))
+	assert_bool(_office().location_desk.get_tabs()[0].is_open()).is_true()
 
 
 ## Dial in the record opens the Gate with the world chosen and dials it.
 func test_dial_from_the_record() -> void:
-	var archive: ArchiveView = _switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	_switcher.show_view(ViewSwitcher.ARCHIVE)
-	archive.open_record(Fixture.WORLD_ID)
+	ViewRequests.record(Fixture.WORLD_ID, _switcher)
 	await UiInput.settle(_root)
 	var dial: Button = _record().get_dial_button()
 	assert_bool(dial.disabled).is_false()
@@ -98,7 +100,6 @@ func test_dial_while_busy_only_chooses() -> void:
 func test_dial_greyed_without_an_address() -> void:
 	_simulation.state.address_book.entries.clear()
 	_switcher.setup(_simulation)
-	var archive: ArchiveView = _switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	archive.open_record(Fixture.WORLD_ID)
+	_office().open_record(Fixture.WORLD_ID)
 	assert_bool(_record().get_dial_button().disabled).is_true()
 	assert_str(_record().get_dial_button().tooltip_text).is_equal("RECORD_DIAL_NO_ADDRESS")

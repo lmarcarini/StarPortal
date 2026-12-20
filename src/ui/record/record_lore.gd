@@ -21,7 +21,6 @@ static func rows(state: GameState, world_id: StringName) -> Array[RecordText.Row
 		row.label = _tr(&"RECORD_FACT_LORE")
 		row.value = _tr(entry.text_key)
 		row.note = _note(found)
-		row.knowledge = WorldReport.Confidence.GOOD
 		list.append(row)
 	return list
 

@@ -1,14 +1,16 @@
 class_name MissionSheetPlaces
 extends RefCounted
-## The team's places on the mission sheet (M9-05): the leader's big place and the others' small
-## ones, each a face tile that takes the person off when tapped. Split from MissionSheet.
-## Bible: docs/content/m9-expeditions-first.md section 5
+## The team's places on the mission sheet (M9-05; M18-06): the leader's big place and the others'
+## small ones, each a face tile that opens the person picker when pressed and swaps with another
+## place when dragged onto it. Split from MissionSheet.
+## Bible: docs/content/m9-expeditions-first.md section 5; m18-simple-record.md section 6
 
 
-## Fills [param places] with one face tile per place of the team of [param draft]; tapping a
-## filled one calls [param on_tap] with the person id.
+## Fills [param places] with one face tile per place of the team of [param draft], empty ones
+## included (M18-06): pressing one calls [param on_place][0] with its index (the person picker);
+## dragging a face onto another place calls [param on_place][1] with both indexes (a swap).
 static func fill(
-	places: Control, state: GameState, draft: ExpeditionPlanDraft, on_tap: Callable
+	places: Control, state: GameState, draft: ExpeditionPlanDraft, on_place: Array[Callable]
 ) -> void:
 	for child: Node in places.get_children():
 		places.remove_child(child)
@@ -24,9 +26,43 @@ static func fill(
 		var person_id: StringName = draft.people[i] if i < draft.people.size() else &""
 		var tile: FaceTile = face(state, "Face_%d" % i, rect.size, person_id)
 		tile.position = rect.position
+		tile.set_meta(&"slot", i)
 		places.add_child(tile)
-		if not person_id.is_empty():
-			tile.pressed.connect(on_tap.bind(person_id))
+		tile.pressed.connect(on_place[0].bind(i))
+		_forward_drag(tile, i, on_place[1])
+
+
+## Lets [param tile] (place [param index]) be dragged onto another place, calling [param on_swap].
+static func _forward_drag(tile: FaceTile, index: int, on_swap: Callable) -> void:
+	tile.set_drag_forwarding(
+		func(_at: Vector2) -> Variant:
+			if not tile.has_meta(&"person_id"):
+				return null
+			var preview: FaceTile = face_copy(tile)
+			tile.set_drag_preview(preview)
+			return {"slot": index},
+		func(_at: Vector2, data: Variant) -> bool: return _slot_of(data) >= 0,
+		func(_at: Vector2, data: Variant) -> void: on_swap.call(_slot_of(data), index)
+	)
+
+
+## The place a drag of a face carries in [param data]; -1 for anything else.
+static func _slot_of(data: Variant) -> int:
+	if not data is Dictionary:
+		return -1
+	var drag: Dictionary = data
+	var slot: int = drag.get("slot", -1)
+	return slot
+
+
+## A small copy of [param tile]'s face for the drag preview.
+static func face_copy(tile: FaceTile) -> FaceTile:
+	var preview := FaceTile.new()
+	preview.custom_minimum_size = tile.size * 0.8
+	preview.size = tile.size * 0.8
+	preview.show_person(tile.get_person())
+	preview.modulate = Color(1, 1, 1, 0.8)
+	return preview
 
 
 ## A face tile named [param node_name] of size [param side] showing [param person_id].
@@ -43,23 +79,6 @@ static func face(
 	return tile
 
 
-## Fills [param flow] with a face per free person of [param state] (dimmed when [param draft]
-## has them; a press calls [param on_press][0], pick, or [param on_press][1], make leader, with
-## the id), then a dimmed face per person who works in a room (owner playtest 2026-12-17).
-static func fill_free(
-	flow: Control, state: GameState, draft: ExpeditionPlanDraft, on_press: Array[Callable]
-) -> void:
-	var side := Vector2.ONE * MissionSheet.FREE_FACE
-	for person: PersonState in ExpeditionRules.free_people(state):
-		var tile: FaceTile = face(state, "Free_" + String(person.id), side, person.id)
-		var picked: bool = person.id in draft.people
-		tile.modulate = Color(1, 1, 1, 0.45) if picked else Color.WHITE
-		tile.pressed.connect(on_press[1 if picked else 0].bind(person.id))
-		flow.add_child(tile)
-	for person: PersonState in room_bound(state):
-		flow.add_child(room_face(state, person, side))
-
-
 ## The people on base who could go but work in a room (ExpeditionRules.WORKS_IN_ROOM), in
 ## roster order.
 static func room_bound(state: GameState) -> Array[PersonState]:
@@ -68,15 +87,3 @@ static func room_bound(state: GameState) -> Array[PersonState]:
 		if ExpeditionRules.person_error(state, person.id) == ExpeditionRules.WORKS_IN_ROOM:
 			found.append(person)
 	return found
-
-
-## A dimmed face of [param person], who works in a room, of size [param side]: a base badge,
-## the room on the hover card, and no press.
-static func room_face(state: GameState, person: PersonState, side: Vector2) -> FaceTile:
-	var tile: FaceTile = face(state, "Busy_" + String(person.id), side, person.id)
-	var room: String = PersonnelText.room_name(state, state.base.find_room(person.room_id))
-	var line: String = TranslationServer.translate(&"STATION_WORKS_IN_ROOM")
-	tile.show_room_work(line.format({"room": room}))
-	tile.modulate = Color(1, 1, 1, 0.5)
-	tile.focus_mode = Control.FOCUS_NONE
-	return tile

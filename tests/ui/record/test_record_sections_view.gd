@@ -1,8 +1,6 @@
-## Tests for the record's sections view (noise audit, 2026-12-12): a profession's section is a
-## button with its one-line summary and its rows folded until pressed, what is open stays open
-## when the record refreshes, other sections are always open, and each row's knowledge is a dial
-## whose hover is the knowledge and source.
-## Bible: docs/content/location-record.md section 5 (the record)
+## Tests for the folder's field notes view (M18-05): each group's title then its rows as field
+## and value, the value's hover its source; no folding and no knowledge icons.
+## Bible: docs/content/m18-simple-record.md section 3
 extends GdUnitTestSuite
 
 const DialFixture := preload("res://tests/gate/dial_fixture.gd")
@@ -26,34 +24,15 @@ func after_test() -> void:
 	TranslationServer.set_locale(_real_locale)
 
 
-func test_profession_sections_fold_until_pressed() -> void:
-	_view.show_sections(RecordText.sections(_game, W))
-	assert_bool(_view.is_folded("Overview")).is_false()
-	assert_bool(_view.is_folded("Threat assessment")).is_false()
-	assert_object(_view.get_fold_button("Overview")).is_null()
-	var button: Button = _view.get_fold_button("Scientist findings")
-	assert_str(button.text).contains("Scientist findings · 0 of ")
-	assert_bool(_view.is_folded("Scientist findings")).is_true()
-	button.pressed.emit()
-	assert_bool(_view.is_folded("Scientist findings")).is_false()
-	_view.show_sections(RecordText.sections(_game, W))
-	assert_bool(_view.is_folded("Scientist findings")).is_false()
-	assert_bool(_view.is_folded("Medic findings")).is_true()
-	_view.toggle("Scientist findings")
-	assert_bool(_view.is_folded("Scientist findings")).is_true()
-
-
-func test_rows_of_folded_sections_are_still_listed() -> void:
-	_view.show_sections(RecordText.sections(_game, W))
-	var labels: PackedStringArray = []
-	for line: String in _view.get_rows_text():
-		labels.append(line.split(" | ")[0])
-	assert_bool("Climate" in labels).is_true()
-	assert_bool("Water" in labels).is_true()
-
-
-func test_knowledge_icon_carries_the_note() -> void:
-	var icon: KnowledgeIcon = auto_free(KnowledgeIcon.new())
-	icon.show_knowledge(WorldReport.Confidence.FAIR, "Measured · Drone 2 Jan")
-	assert_int(icon.get_knowledge()).is_equal(WorldReport.Confidence.FAIR)
-	assert_str(icon.tooltip_text).is_equal("Measured · Drone 2 Jan")
+func test_groups_show_their_rows_with_the_source() -> void:
+	var change := WorldProgress.FactChange.create(
+		W, WorldReport.Fact.TERRAIN, WorldReport.Confidence.FAIR, &"team"
+	)
+	WorldProgress.raise_fact(_game, change)
+	_view.show_sections(RecordFolderText.notes(_game, W))
+	assert_array(Array(_view.get_section_titles())).is_equal(["Terrain", "Expedition history"])
+	var line: String = _view.get_rows_text()[0]
+	assert_str(line).starts_with("Terrain | ")
+	assert_str(line).contains("1 Jan")
+	for child: Node in _view.get_children():
+		assert_bool(child is Button).is_false()

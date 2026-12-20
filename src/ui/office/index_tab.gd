@@ -1,0 +1,59 @@
+class_name IndexTab
+extends Button
+## A tab of the Locations drawer (M18-07): a manila divider tab with its name and count (raised
+## when active), a biome chip (paper when on, steel when off) or a word of the sort switch (dark
+## when chosen). Draws itself.
+## Bible: docs/content/m18-simple-record.md section 7
+
+## How the tab looks.
+enum Look { DIVIDER, CHIP, SORT }
+
+## The look.
+var look: Look = Look.DIVIDER
+## The name (a translation key or text).
+var caption: String = ""
+## The count drawn at the right of a divider; -1 for none.
+var count: int = -1
+## True while the tab is the active one (or the chip is on).
+var active: bool = false:
+	set(value):
+		active = value
+		queue_redraw()
+
+
+func _init() -> void:
+	focus_mode = Control.FOCUS_ALL
+	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	RefKeyLook.clear_boxes(self)
+	for event: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
+		event.connect(queue_redraw)
+
+
+func _draw() -> void:
+	var rect := Rect2(Vector2.ZERO, size)
+	var words: String = tr(caption).to_upper()
+	match look:
+		Look.DIVIDER:
+			var top: float = 0.0 if active else 10.0
+			var tab := Rect2(Vector2(0, top), Vector2(size.x, size.y - top))
+			DeskPaint.shadow(self, tab)
+			DeskPaint.sheet(self, tab, DeskPaint.MANILA.lightened(0.08 if active else 0.0))
+			var mid := Vector2(14, tab.get_center().y)
+			RefText.make(RefText.LABEL, 17, DeskPaint.INK, 2.0).draw(self, mid, words, "lm")
+			if count >= 0:
+				RefText.make(RefText.MONO_BOLD, 17, DeskPaint.INK).draw(
+					self, Vector2(size.x - 14, mid.y), str(count), "rm"
+				)
+		Look.CHIP:
+			var fill: Color = DeskPaint.SHEET if active else Color8(58, 60, 54)
+			draw_rect(rect, fill)
+			draw_rect(rect, Color8(20, 20, 18), false, 1.0)
+			var ink: Color = DeskPaint.INK if active else DeskPaint.SHEET.darkened(0.15)
+			RefText.make(RefText.LABEL, 14, ink, 1.0).draw(self, rect.get_center(), words, "mm")
+		Look.SORT:
+			if active:
+				draw_rect(rect, Color8(30, 28, 24))
+			var ink: Color = DeskPaint.SHEET if active else DeskPaint.INK
+			RefText.make(RefText.LABEL, 15, ink, 1.0).draw(self, rect.get_center(), words, "mm")
+	if has_focus() or (is_hovered() and not active):
+		RefPaint.outline(self, rect.grow(2.0), RefPaint.AMBER_HI, 2.0)

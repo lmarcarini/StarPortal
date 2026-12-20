@@ -99,7 +99,7 @@ func test_days_findings_and_added_by_profession() -> void:
 	assert_str((specimen.find_child("Text", true, false) as Label).text).contains("1 specimen")
 	var added: String = sheet.get_text_of("Added")
 	assert_str(added).contains(PersonnelText.role_name(_people()[0].role) + " +1")
-	assert_str(added).not_contains(BringsBackText.field_name(WorldReport.Fact.WATER))
+	assert_str(added).not_contains("Water")
 
 
 func test_each_member_shows_role_and_state() -> void:

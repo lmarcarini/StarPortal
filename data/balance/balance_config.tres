@@ -81,6 +81,7 @@ report_prices_k = Dictionary[StringName, int]({
 &"temperature": 30,
 &"terrain": 20,
 &"threat": 40,
+&"threat_level": 200,
 &"water": 100,
 &"weather": 20
 })

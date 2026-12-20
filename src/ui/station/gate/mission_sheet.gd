@@ -1,23 +1,24 @@
 class_name MissionSheet
 extends PaperCard
 ## The mission sheet (interface-reference.md section 5; M9-05, docs/content/m9-expeditions-first.md
-## sections 2, 3 and 5): paper, 336 x 620, opened above the send rail clear of the Ring by TEAM,
-## **empty**. Top: the title and the purpose stamp (it re-stamps with a thump when the leader
-## changes), and what the purpose brings back. The team: the leader's place over the brass LEADER
-## plate, then the other places (four, five with Expedition training); tap a place to take that
-## person off. Below, everyone free as small faces: tap to add (the first added leads), tap a
-## picked one to make them leader; gamepad A adds or removes, Y makes the focused person leader.
-## The strip scrolls past two rows; people who work in a room show dimmed and cannot be picked.
+## sections 2, 3 and 5; M18-06, m18-simple-record.md section 6): paper, 336 x 620, opened above
+## the send rail clear of the Ring by TEAM, **empty**. Top: the title (the location's name or
+## address code) and the purpose stamp (it re-stamps with a thump when the leader changes), and
+## the Drone line with the threat level. The team: the leader's place over the brass LEADER plate,
+## then the other places (four, five with Expedition training). Pressing a place opens the
+## person picker beside the sheet (PersonPicker); dragging a face onto another place swaps the
+## two (the leader's included); gamepad A opens the picker, Y then Y on a second place swaps.
 ## Folder tabs above the paper hold the saved teams, and the SAVE TEAM key beside the places saves
 ## one (card #587: SavedTeamTabs, SavedTeamKey; a load fills the draft, never sends). Then the
-## Salvage target row (SalvageTargetRow) or Search, the team's stars (TeamStarsPanel), the
-## loadout slip on the left edge (LoadoutPanel, M13-02; GO warns once
-## before an Extreme condition would turn the team back), and the GO hazard key, which submits
-## SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows beside GO.
-## M16-07: adding someone submits MUSTER (they walk to the Gate Room), taking them off or closing
-## without GO submits RELEASE (SheetMuster), and the GO key's caption shows who is on the way.
+## Salvage target row (SalvageTargetRow) or Search, the Hazards (TeamStarsPanel: the team's stars,
+## no lamps), Will study (WillStudyRow), the loadout slip on the left edge (LoadoutPanel, M13-02;
+## GO warns once before an Extreme condition would turn the team back), and the GO hazard key,
+## which submits SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows
+## beside GO. M16-07: adding someone submits MUSTER (they walk to the Gate Room), taking them off
+## or closing without GO submits RELEASE (SheetMuster), and the GO key's caption shows who is on
+## the way.
 ## Bible: docs/content/m9-expeditions-first.md sections 2, 3, 5 and 10; m10-many-teams.md
-## section 4; location-record.md section 3
+## section 4; m18-simple-record.md section 6
 
 ## GO sent the team (or, from a mission order, was accepted).
 signal sent
@@ -29,27 +30,23 @@ const STAMP_RECT: Rect2 = Rect2(16, 50, 304, 46)
 const LEADER_RECT: Rect2 = Rect2(16, 132, 84, 84)
 const PLATE_RECT: Rect2 = Rect2(16, 222, 84, 20)
 const OTHERS_RECT: Rect2 = Rect2(112, 142, 208, 64)
-## Top of the free people's strip, of the target row and of the weak-spot lines.
-const FREE_TOP: float = 262.0
 ## The saved-team tabs (they stand above the paper) and the SAVE TEAM key.
 const TABS_POS: Vector2 = Vector2(10, -28)
 const SAVE_KEY_POS: Vector2 = Vector2(112, 214)
-const LOWER_TOP: float = 362.0
-## Side of a free person's face and the gap between faces.
-const FREE_FACE: float = 34.0
-const FREE_GAP: float = 6.0
+## Top of the target row and of the Hazards.
+const LOWER_TOP: float = 262.0
 
 var _simulation: Simulation = null
 var _draft: ExpeditionPlanDraft = null
 var _order_address: GateAddress = null
-var _purpose_shown: int = -1
-var _stamp_scale: float = 1.0
-var _stamp_tween: Tween = null
-var _free: HFlowContainer = HFlowContainer.new()
-var _free_scroll: ScrollContainer = ScrollContainer.new()
+var _thump: StampThump = StampThump.new()
 var _targets: SalvageTargetRow = SalvageTargetRow.new()
 var _places: Control = Control.new()
 var _stars: TeamStarsPanel = TeamStarsPanel.new()
+var _study: WillStudyRow = WillStudyRow.new()
+var _picker: PersonPicker = PersonPicker.new()
+## The place Y marked for a swap; -1 with none.
+var _swap_from: int = -1
 var _warning: IconKey = IconKey.new()
 var _go: BigKey = BigKey.new()
 var _loadout: LoadoutPanel = LoadoutPanel.new()
@@ -72,21 +69,19 @@ func _ready() -> void:
 	_places.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.add_child(_places)
 	_body.add_child(_days_help)
-	_free_scroll.position = Vector2(16, FREE_TOP + 20)
-	_free_scroll.size = Vector2(SIZE.x - 32, FREE_FACE * 2.0 + FREE_GAP)
-	_free_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(_free_scroll)
-	_free.custom_minimum_size = Vector2(SIZE.x - 32 - 12, 0)
-	_free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_free.add_theme_constant_override(&"h_separation", int(FREE_GAP))
-	_free.add_theme_constant_override(&"v_separation", int(FREE_GAP))
-	_free_scroll.add_child(_free)
 	_targets.position = Vector2(16, LOWER_TOP)
 	_targets.target_chosen.connect(choose_target)
 	_body.add_child(_targets)
 	_stars.name = "TeamStars"
 	_stars.position = Vector2(16, LOWER_TOP + 4.0)
 	_body.add_child(_stars)
+	_study.name = "WillStudy"
+	_body.add_child(_study)
+	_picker.name = "PersonPicker"
+	_picker.position = Vector2(SIZE.x + 8.0, 0.0)
+	_picker.person_chosen.connect(_place)
+	_picker.take_off_requested.connect(_take_off)
+	_body.add_child(_picker)
 	_loadout.name = "Loadout"
 	_loadout.position = Vector2(-LoadoutPanel.WIDTH - 6.0, 40.0)
 	_loadout.kit_toggled.connect(toggle_kit)
@@ -125,7 +120,8 @@ func _build_keys() -> void:
 func _draw_paper() -> void:
 	RefPaint.paper(_body, Rect2(Vector2.ZERO, SIZE), Color(0, 0, 0, 0))
 	if _draft != null and _simulation != null:
-		MissionSheetPaint.page(_body, _simulation.state, _draft, _stamp_scale)
+		MissionSheetPaint.page(_body, _simulation.state, _draft, _thump.scale)
+		MissionSheetPaint.swap_mark(_body, _places, _swap_from)
 
 
 ## Reads [param simulation].
@@ -141,7 +137,9 @@ func open_for(world: StringName, order_address: GateAddress = null) -> void:
 		return
 	_order_address = order_address
 	_draft = ExpeditionPlanDraft.for_world(world)
-	_purpose_shown = -1
+	_thump.reset()
+	_swap_from = -1
+	_picker.close()
 	show()
 	_render()
 	_go.grab_focus.call_deferred()
@@ -151,6 +149,8 @@ func open_for(world: StringName, order_address: GateAddress = null) -> void:
 func close() -> void:
 	if visible and _draft != null and _simulation != null:
 		SheetMuster.release_all(_simulation, _draft.people)
+	_picker.close()
+	_swap_from = -1
 	hide()
 
 
@@ -168,14 +168,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
-		close()
+		if _picker.visible:
+			_picker.close()
+		else:
+			close()
 		get_viewport().set_input_as_handled()
 		return
 	var button := event as InputEventJoypadButton
 	if button != null and button.pressed and button.button_index == JOY_BUTTON_Y:
 		var focused: Control = get_viewport().gui_get_focus_owner()
-		if focused is FaceTile and focused.has_meta(&"person_id"):
-			make_leader(StringName(str(focused.get_meta(&"person_id"))))
+		if focused is FaceTile and focused.has_meta(&"slot"):
+			var slot: int = focused.get_meta(&"slot")
+			_mark_swap(slot)
 			get_viewport().set_input_as_handled()
 
 
@@ -201,9 +205,59 @@ func get_weak_lines() -> Array[String]:
 	return _stars.weak_lines()
 
 
-## The team's stars panel.
+## The Hazards (the team's stars).
 func get_stars() -> TeamStarsPanel:
 	return _stars
+
+
+## The Will study row.
+func get_will_study() -> WillStudyRow:
+	return _study
+
+
+## The person picker.
+func get_picker() -> PersonPicker:
+	return _picker
+
+
+## Opens the person picker for place [param slot].
+func open_picker(slot: int) -> void:
+	_swap_from = -1
+	_picker.open_for(_simulation.state, _draft, slot)
+
+
+## Puts [param person_id] in place [param slot] (a person on the team swaps) and closes the
+## picker.
+func _place(slot: int, person_id: StringName) -> void:
+	var before: Array[StringName] = _draft.people.duplicate()
+	_draft.place(slot, person_id, OfficePerks.team_size(_simulation.state))
+	SheetMuster.sync(_simulation, before, _draft.people)
+	_picker.close()
+	_render()
+
+
+## Takes the holder of place [param slot] off the team and closes the picker.
+func _take_off(slot: int) -> void:
+	if slot < 0 or slot >= _draft.people.size():
+		return
+	pick(_draft.people[slot])
+	_picker.close()
+
+
+## Swaps the people in places [param a] and [param b] (a drag, or Y then Y).
+func swap(a: int, b: int) -> void:
+	_draft.swap(a, b)
+	_swap_from = -1
+	_render()
+
+
+## Gamepad Y on place [param slot]: marks it, or swaps it with the place marked before.
+func _mark_swap(slot: int) -> void:
+	if _swap_from < 0:
+		_swap_from = slot
+		_body.queue_redraw()
+		return
+	swap(_swap_from, slot)
 
 
 ## Adds [param person_id] to the team, or takes them off when picked (the first picked leads).
@@ -306,8 +360,7 @@ func _render() -> void:
 	if _draft == null:
 		return
 	_draft.pack_kits(_simulation.state)
-	MissionSheetPlaces.fill(_places, _simulation.state, _draft, pick)
-	_render_free()
+	MissionSheetPlaces.fill(_places, _simulation.state, _draft, [open_picker, swap])
 	_render_lower()
 	_tabs.show_teams(_simulation.state, _draft.to_pick())
 	_save_key.show_pick(_simulation.state, _draft.to_pick())
@@ -315,35 +368,8 @@ func _render() -> void:
 	_loadout.show_loadout(_simulation.state, _draft, false)
 	_show_reason(reason())
 	_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
-	_restamp()
+	_thump.show_purpose(self, get_purpose(), _body.queue_redraw)
 	_body.queue_redraw()
-
-
-## Thumps the stamp when the purpose changes (not on opening; still with reduced motion).
-func _restamp() -> void:
-	var purpose: int = get_purpose()
-	var changed: bool = _purpose_shown >= 0 and purpose != _purpose_shown
-	_purpose_shown = purpose
-	if not changed or not is_inside_tree():
-		return
-	if _stamp_tween != null:
-		_stamp_tween.kill()
-	if not Settings.get_bool(&"display", &"ambient_movement"):
-		_stamp_scale = 1.0
-		return
-	_stamp_scale = 1.18
-	_stamp_tween = create_tween()
-	_stamp_tween.tween_method(_set_stamp_scale, 1.18, 1.0, 0.16).set_trans(Tween.TRANS_BACK)
-
-
-func _set_stamp_scale(value: float) -> void:
-	_stamp_scale = value
-	_body.queue_redraw()
-
-
-func _render_free() -> void:
-	_clear(_free)
-	MissionSheetPlaces.fill_free(_free, _simulation.state, _draft, [pick, make_leader])
 
 
 func _render_lower() -> void:
@@ -353,7 +379,11 @@ func _render_lower() -> void:
 	if salvage:
 		_targets.show_targets(_simulation.state, _draft)
 	_stars.position.y = LOWER_TOP + (48.0 if salvage else 4.0)
-	_stars.show_team(_simulation.state, _draft.people, _draft.world_id)
+	_stars.show_team(_simulation.state, _draft.people)
+	_study.position = Vector2(16, _stars.position.y + _stars.size.y + 8.0)
+	_study.show_team(_simulation.state, _draft.people, get_purpose(), _draft.world_id)
+	if _picker.visible:
+		_picker.refresh()
 
 
 func _show_reason(code: StringName) -> void:
@@ -361,9 +391,3 @@ func _show_reason(code: StringName) -> void:
 	_go.disabled = code != &""
 	if code != &"":
 		_warning.set_help(String(SendRailRules.reason_key(code)))
-
-
-static func _clear(row: Control) -> void:
-	for child: Node in row.get_children():
-		row.remove_child(child)
-		child.queue_free()

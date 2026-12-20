@@ -91,20 +91,19 @@ func test_a_drone_photo_reveals_the_drone_entry() -> void:
 	assert_array(_game.worlds.lore.known_ids(W)).contains_exactly([&"by_drone"])
 
 
-func test_the_record_shows_only_known_lore_under_the_analyst() -> void:
+func test_the_record_shows_only_known_lore_in_the_lore_notes() -> void:
 	assert_int(RecordLore.rows(_game, W).size()).is_equal(0)
 	LoreRules.reveal_role(_game, W, StartingStaff.ANALYST)
 	var rows: Array[RecordText.Row] = RecordLore.rows(_game, W)
 	assert_int(rows.size()).is_equal(1)
 	assert_str(rows[0].value).starts_with("The slab's carvings")
 	assert_str(rows[0].note).contains("team")
-	var discoveries: RecordText.Section = RecordText.role_section(_game, W, StartingStaff.ANALYST)
-	(
-		assert_array(
-			discoveries.rows.filter(func(r: RecordText.Row) -> bool: return r.label == "Finding")
-		)
-		. has_size(1)
-	)
+	var lore: RecordText.Section = null
+	for section: RecordText.Section in RecordFolderText.notes(_game, W):
+		if section.title == "Lore":
+			lore = section
+	assert_object(lore).is_not_null()
+	assert_int(lore.rows.size()).is_equal(1)
 
 
 func test_lore_pays_as_a_historical_discovery_and_only_once() -> void:

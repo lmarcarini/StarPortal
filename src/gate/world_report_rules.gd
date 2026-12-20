@@ -64,6 +64,12 @@ static func is_known(report: WorldReport, fact: WorldReport.Fact) -> bool:
 	return report.confidence_of(fact) > WorldReport.Confidence.NONE
 
 
+## True when [param fact] is on file (M18): known at Measured or better. Estimated (old photo
+## estimates in saves) does not count; the record and reports read facts this way.
+static func is_on_file(report: WorldReport, fact: WorldReport.Fact) -> bool:
+	return report.confidence_of(fact) >= WorldReport.Confidence.FAIR
+
+
 ## The targets the report lists: the true ones once TARGETS is known, else none.
 static func shown_targets(facts: WorldFacts, report: WorldReport) -> Array[WorldTarget]:
 	if not is_known(report, WorldReport.Fact.TARGETS):

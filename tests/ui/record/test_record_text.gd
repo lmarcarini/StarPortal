@@ -1,10 +1,10 @@
-## Tests for the location record's text (M11-06): each field shows by its state of knowledge
-## ("—", "(from photo)", the exact value); threats show the photo's range, then the real level,
-## then the reasons once Confirmed; the classification follows the highest known threat; the
-## Civilisation section appears only once people are found; the title is the player's name or
-## "Unnamed location"; the history lists Drone flights and hails.
-## Bible: docs/content/location-record.md section 2 (states), section 3 (threats) and
-## section 5 (the record)
+## Tests for the location folder's text (M11-06; M18-05): a fact shows only once on file (no
+## "(from photo)", no estimates); the field notes group facts by study subject and leave out
+## groups with nothing on file; the threat level is unknown until a Survey puts it on file;
+## Civilisation appears only once people are found; points of interest list what is on file;
+## the title is the player's name or "Unnamed location"; the history lists Drone flights and
+## hails.
+## Bible: docs/content/m18-simple-record.md section 3
 extends GdUnitTestSuite
 
 const DialFixture := preload("res://tests/gate/dial_fixture.gd")
@@ -30,11 +30,18 @@ func after_test() -> void:
 
 
 func _raise(fact: WorldReport.Fact, confidence: WorldReport.Confidence) -> void:
-	WorldProgress.raise_fact(_game, WorldProgress.FactChange.create(W, fact, confidence, &"drone"))
+	WorldProgress.raise_fact(_game, WorldProgress.FactChange.create(W, fact, confidence, &"team"))
+
+
+func _titles() -> PackedStringArray:
+	var titles: PackedStringArray = []
+	for section: RecordText.Section in RecordFolderText.notes(_game, W):
+		titles.append(section.title)
+	return titles
 
 
 func _row(section_title: String, label: String) -> RecordText.Row:
-	for section: RecordText.Section in RecordText.sections(_game, W):
+	for section: RecordText.Section in RecordFolderText.notes(_game, W):
 		if section.title != section_title:
 			continue
 		for row: RecordText.Row in section.rows:
@@ -43,31 +50,69 @@ func _row(section_title: String, label: String) -> RecordText.Row:
 	return null
 
 
-func _titles() -> PackedStringArray:
-	var titles: PackedStringArray = []
-	for section: RecordText.Section in RecordText.sections(_game, W):
-		titles.append(section.title)
-	return titles
-
-
-## Unknown shows "—" with no note; Estimated the value "(from photo)"; Measured the plain value.
-func test_values_follow_the_state_of_knowledge() -> void:
-	var climate: String = RecordValues.true_value(_facts, F.CLIMATE)
-	assert_str(_row("Scientist findings", "Climate").value).is_equal("—")
-	assert_str(_row("Scientist findings", "Climate").note).is_empty()
-	assert_int(_row("Scientist findings", "Climate").knowledge).is_equal(C.NONE)
-	_raise(F.CLIMATE, C.POOR)
-	assert_str(_row("Scientist findings", "Climate").value).is_equal("%s (from photo)" % climate)
-	assert_str(_row("Scientist findings", "Climate").note).starts_with("Estimated · Drone ")
+## The objective block shows "—" until a fact is on file (an old photo estimate at POOR does not
+## count), then the plain value.
+func test_objective_values_need_a_fact_on_file() -> void:
+	assert_str(RecordFolderText.biome(_game, W)).is_equal("—")
+	assert_str(RecordFolderText.value(_game, W, F.TEMPERATURE)).is_equal("—")
+	_raise(F.TEMPERATURE, C.POOR)
+	assert_str(RecordFolderText.value(_game, W, F.TEMPERATURE)).is_equal("—")
+	_raise(F.TEMPERATURE, C.FAIR)
+	var temperature: String = RecordValues.true_value(_facts, F.TEMPERATURE)
+	assert_str(RecordFolderText.value(_game, W, F.TEMPERATURE)).is_equal(temperature)
 	_raise(F.CLIMATE, C.FAIR)
-	assert_str(_row("Scientist findings", "Climate").value).is_equal(climate)
-	assert_str(_row("Scientist findings", "Climate").note).starts_with("Measured · ")
-	assert_int(_row("Scientist findings", "Climate").knowledge).is_equal(C.FAIR)
-	_raise(F.MINERALS, C.POOR)
-	var minerals: String = RecordValues.true_value(_facts, F.MINERALS)
-	assert_str(_row("Scientist findings", "Mineral deposits").value).is_equal(
-		"%s (estimated)" % minerals
+	assert_str(RecordFolderText.biome(_game, W)).is_not_equal("—")
+
+
+## The field notes hold only groups with something on file, by study subject, then the history.
+func test_notes_group_facts_on_file() -> void:
+	assert_array(Array(_titles())).is_equal(["Expedition history"])
+	_raise(F.TERRAIN, C.FAIR)
+	_raise(F.GRAVITY, C.FAIR)
+	_raise(F.WATER, C.POOR)
+	assert_array(Array(_titles())).is_equal(["Terrain", "Environment", "Expedition history"])
+	var terrain: RecordText.Row = _row("Terrain", "Terrain")
+	assert_str(terrain.value).is_equal(RecordValues.true_value(_facts, F.TERRAIN))
+	assert_str(terrain.note).contains("1 Jan")
+
+
+## The threat level is unknown until a Survey puts THREAT on file; then it is the one level.
+func test_threat_level_needs_a_survey() -> void:
+	assert_int(RecordFolderText.threat_level(_game, W)).is_equal(-1)
+	assert_str(RecordFolderText.threat_text(-1)).is_equal("NOT SURVEYED")
+	_raise(F.THREAT, C.POOR)
+	assert_int(RecordFolderText.threat_level(_game, W)).is_equal(-1)
+	_raise(F.THREAT, C.GOOD)
+	var level: int = ThreatRules.highest_level(_facts)
+	assert_int(RecordFolderText.threat_level(_game, W)).is_equal(level)
+	assert_str(RecordFolderText.threat_text(level)).is_equal(
+		RecordFolderText.threat_text(level).to_upper()
 	)
+
+
+## No Civilisation group until a world is Contacted and the inhabitants are on file.
+func test_civilisation_appears_with_people() -> void:
+	_raise(F.INHABITANTS, C.GOOD)
+	assert_bool(_titles().has("Civilisation")).is_false()
+	WorldProgress.raise_status(_game, DialFixture.GUARDED_ID, WorldsState.WorldStatus.CONTACTED)
+	assert_bool(_titles().has("Civilisation")).is_true()
+
+
+## Points of interest: landmarks, structures and water on file and present; none before.
+func test_points_of_interest() -> void:
+	assert_array(Array(RecordFolderText.points_of_interest(_game, W))).is_empty()
+	for fact: WorldReport.Fact in RecordFolderText.POINTS:
+		_raise(fact, C.FAIR)
+	for point: String in RecordFolderText.points_of_interest(_game, W):
+		assert_bool(point.begins_with("RECORD_")).is_false()
+
+
+## The title is the player's name or "Unnamed location"; the status line counts trips.
+func test_title_and_status() -> void:
+	assert_str(RecordText.title(_game, W)).is_equal("Unnamed location")
+	_game.worlds.names[W] = "Frost Gate"
+	assert_str(RecordText.title(_game, W)).is_equal("Frost Gate")
+	assert_str(RecordFolderText.status_line(_game, W)).is_equal("PRELIMINARY")
 
 
 ## Every enum value of the record has words, in both languages.
@@ -103,93 +148,6 @@ func test_numbers_are_worded() -> void:
 	assert_str(RecordValues.true_value(facts, F.TEMPERATURE_EXTREMES)).is_equal("-41 to -12 °C")
 
 
-## A threat category: hidden in "Unknown threats: N" while unknown (noise audit), the photo's range
-## "(from photo)", the real level when measured, and its reasons once confirmed.
-func test_threats_by_state() -> void:
-	var category := ThreatRules.Category.ENVIRONMENTAL
-	var label: String = tr(ThreatRules.category_key(category))
-	assert_object(_row("Threat assessment", label)).is_null()
-	var categories: int = RecordThreats.categories(false).size()
-	assert_str(_row("Threat assessment", "Unknown threats").value).is_equal(str(categories))
-	_raise(F.THREAT_ENVIRONMENTAL, C.POOR)
-	assert_str(_row("Threat assessment", "Unknown threats").value).is_equal(str(categories - 1))
-	var estimate: PhotoCues.Estimate = RecordThreats.photo_estimate(_game, W, _facts, category)
-	var shown: String = _row("Threat assessment", label).value
-	if estimate.is_known:
-		assert_str(shown).ends_with("(from photo)")
-	else:
-		assert_str(shown).is_equal("unclear (estimated)")
-	_raise(F.THREAT_ENVIRONMENTAL, C.FAIR)
-	var level: String = tr(ThreatRules.level_key(ThreatRules.level_of(_facts, category)))
-	assert_str(_row("Threat assessment", label).value).is_equal(level)
-	assert_str(_row("Threat assessment", label).reasons).is_empty()
-	WorldProgress.confirm_category(_game, W, category, &"FIELD_EVENT_THIN_ICE_REASON")
-	assert_str(_row("Threat assessment", label).reasons).is_equal(
-		tr(&"FIELD_EVENT_THIN_ICE_REASON")
-	)
-
-
-## Unclassified while nothing is known; Green, Amber or Red from the highest known level.
-func test_classification() -> void:
-	assert_str(RecordThreats.classification(_game, W, _facts)).is_equal("Unclassified")
-	for category: ThreatRules.Category in ThreatRules.CHECK_CATEGORIES:
-		_raise(WorldProgress.category_fact(category), C.FAIR)
-	var expected: StringName = RecordThreats.CLASS_KEYS[ThreatRules.highest_level(_facts)]
-	assert_str(RecordThreats.classification(_game, W, _facts)).is_equal(tr(expected))
-
-
-## No Civilisation section and no Inhabitants threat until a world is Contacted.
-func test_civilisation_appears_with_people() -> void:
-	assert_bool(_titles().has("Civilisation")).is_false()
-	var unknown: String = _row("Threat assessment", "Unknown threats").value
-	WorldProgress.raise_status(_game, DialFixture.GUARDED_ID, WorldsState.WorldStatus.CONTACTED)
-	assert_bool(_titles().has("Civilisation")).is_true()
-	assert_str(_row("Threat assessment", "Unknown threats").value).is_equal(str(int(unknown) + 1))
-	assert_object(_row("Civilisation", "Inhabitants")).is_not_null()
-
-
-## Before anyone is found, a Contact trip's "none found" shows under the Analyst's (M12-02); a
-## visited world reads "Visited"; workable minerals have words.
-func test_no_inhabitants_and_visited() -> void:
-	assert_object(_row("Analyst findings", "Inhabitants")).is_null()
-	_raise(F.INHABITANTS, C.GOOD)
-	var row: RecordText.Row = _row("Analyst findings", "Inhabitants")
-	assert_object(row).is_not_null()
-	if _facts.life != WorldDef.Life.PEOPLE:
-		assert_str(row.value).is_equal("none found")
-	WorldProgress.raise_status(_game, W, WorldsState.WorldStatus.VISITED)
-	assert_str(_row("Overview", "Record status").value).is_equal("Visited")
-	_raise(F.WORKABLE, C.FAIR)
-	var workable: String = _row("Engineer findings", "Minerals workable").value
-	assert_bool(workable in ["yes", "no"]).is_true()
-	WorldProgress.raise_status(_game, DialFixture.GUARDED_ID, WorldsState.WorldStatus.CONTACTED)
-	assert_object(_row("Analyst findings", "Inhabitants")).is_null()
-
-
-## Sections in order (one per profession, noise audit); the title is the player's name or "Unnamed
-## location".
-func test_sections_and_title() -> void:
-	(
-		assert_array(Array(_titles()))
-		. is_equal(
-			[
-				"Overview",
-				"Threat assessment",
-				"Soldier findings",
-				"Engineer findings",
-				"Scientist findings",
-				"Medic findings",
-				"Analyst findings",
-				"Expedition history",
-			]
-		)
-	)
-	assert_str(RecordText.title(_game, W)).is_equal("Unnamed location")
-	_game.worlds.names[W] = "Frost Gate"
-	assert_str(RecordText.title(_game, W)).is_equal("Frost Gate")
-	assert_str(_row("Overview", "Record status").value).is_equal("Preliminary")
-
-
 ## The history lists the world's Drone flights and unanswered hails as one-line entries, newest
 ## first (M12-04; trips are test_trip_pages.gd's); "Nothing yet." with none.
 func test_history_lists_log_lines() -> void:
@@ -206,20 +164,3 @@ func test_history_lists_log_lines() -> void:
 	var newest: LogEntry = _game.operations_log.entries[3]
 	assert_str(rows[0].value).is_equal(ArchiveLogRow.line_for(newest, _game))
 	assert_str(rows[1].value).is_equal("Drone flight over Unknown world")
-	assert_int(RecordText.discovered_tick(_game, W)).is_equal(10)
-
-
-## A profession's section folds to "N of M known" and holds its fields; every non-threat field a
-## profession fills on a trip is in its own section.
-func test_profession_sections_fold_to_a_summary() -> void:
-	var scientist: RecordText.Section = RecordText.role_section(_game, W, StartingStaff.SCIENTIST)
-	var total: int = RecordText.ROLE_FACTS[StartingStaff.SCIENTIST].size()
-	assert_bool(scientist.folds).is_true()
-	assert_str(scientist.summary).is_equal("0 of %d known" % total)
-	_raise(F.CLIMATE, C.POOR)
-	scientist = RecordText.role_section(_game, W, StartingStaff.SCIENTIST)
-	assert_str(scientist.summary).is_equal("1 of %d known" % total)
-	for role: StringName in ProfessionReturns.FIELDS:
-		for fact: WorldReport.Fact in ProfessionReturns.FIELDS[role]:
-			if not BringsBackText.is_threat(fact):
-				assert_bool(fact in RecordText.ROLE_FACTS[role]).is_true()

@@ -1,11 +1,12 @@
 class_name WorldsSection
 extends HBoxContainer
-## The Archive's Worlds section: every known world (state not UNKNOWN) as a row with its state (and
-## the player's name for it, when named), sorted by name, beside the location record of the chosen
+## The Archive's Worlds section: every known world (state not UNKNOWN) as a row with the record's
+## name (the player's, else "Unnamed location"), its address code and its state (never the world's
+## authored name), beside the location record of the chosen
 ## world (LocationRecordPanel, M11-06). It refreshes when a world's state or a report fact rises, or
 ## it is renamed or reported on (also while paused), and whenever it is shown. Mouse: click a row.
-## Gamepad: D-pad through the rows, A opens the record, Right reaches **Dial**, then REPORT and
-## **Plan expedition**. **Plan expedition** and **Dial** re-emit as [signal plan_requested] and
+## Gamepad: D-pad through the rows, A opens the record, Right reaches **DIAL**, then REPORT and
+## **PLAN TRIP**. **PLAN TRIP** and **DIAL** re-emit as [signal plan_requested] and
 ## [signal dial_requested]. Reads state only (the record submits a rename and a report).
 ## Bible: docs/content/m3-beyond-the-ring.md section 7 (gamepad: Worlds),
 ## docs/content/location-record.md section 5 (the record)
@@ -155,10 +156,15 @@ func _rebuild(ids: Array[StringName]) -> void:
 
 func _row_text(world_id: StringName) -> String:
 	var state: GameState = _simulation.state
-	var world: String = AddressBookText.name_of_world(world_id, state)
-	var given: String = state.worlds.name_of(world_id)
-	if not given.is_empty():
-		world = tr(&"RECORD_ROW_NAMED").format({"name": given, "world": world})
+	var world: String = (
+		tr(&"RECORD_ROW_NAMED")
+		. format(
+			{
+				"name": RecordText.title(state, world_id),
+				"world": AddressCode.of_world(world_id, state),
+			}
+		)
+	)
 	return (
 		tr(&"WORLD_ROW")
 		. format(

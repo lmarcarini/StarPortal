@@ -1,8 +1,8 @@
 ## Tests for TeamStars (M12-03; stars from M10-05): one row per visible threat category, rolled
 ## by its lead profession (the Engineer leads two), then the Medic's passive row; Inhabitants once
 ## people are found; stars = the best member's check skill, whole (cap 5; backups only counted),
-## serious injuries counting as rank 1; the leader's rows lit; each row against the threat known
-## on the destination, with a red lamp where the stars are below the known level plus one.
+## serious injuries counting as rank 1; the leader's rows lit. No known-threat column or lamps
+## since M18-06.
 ## Bible: docs/content/location-record.md section 3; m10-many-teams.md section 4
 extends GdUnitTestSuite
 
@@ -42,7 +42,6 @@ func test_category_rows_then_the_medics() -> void:
 	for index: int in rows.size():
 		assert_str(String(rows[index].role)).is_equal(String(expected[index]))
 		assert_float(rows[index].stars).is_equal(0.0)
-		assert_bool(rows[index].is_weak()).is_false()
 	assert_bool(rows[5].is_passive()).is_true()
 	assert_str(rows[5].check_key).is_equal(TeamStars.MEDICAL_KEY)
 	game.worlds.statuses[&"world_people"] = WorldsState.WorldStatus.CONTACTED
@@ -88,52 +87,3 @@ func test_stars_of_is_whole_and_caps_at_five() -> void:
 	assert_float(TeamStars.stars_of(2)).is_equal(2.0)
 	assert_float(TeamStars.stars_of(7)).is_equal(5.0)
 	assert_float(TeamStars.stars_of(-1)).is_equal(0.0)
-
-
-## Unknown threats light no lamp; a measured one does where it is above the stars.
-func test_lamp_where_the_known_threat_is_above_the_stars() -> void:
-	var game: GameState = Fixture.state()
-	var world: StringName = Fixture.WORLD_ID
-	var facts: WorldFacts = WorldFactRules.facts_for_id(game.galaxy, world)
-	var soldier: PersonState = _person(game, StartingStaff.SOLDIER, 1)
-	var rows: Array[TeamStars.Row] = TeamStars.rows(game, [soldier.id], world)
-	for row: TeamStars.Row in rows:
-		assert_bool(row.has_lamp()).is_false()
-	for category: C in ThreatRules.visible_categories(false):
-		WorldProgress.raise_fact(
-			game,
-			WorldProgress.FactChange.create(
-				world, WorldProgress.category_fact(category), WorldReport.Confidence.FAIR, &"t"
-			)
-		)
-	rows = TeamStars.rows(game, [soldier.id], world)
-	for row: TeamStars.Row in rows:
-		if row.is_passive():
-			assert_bool(row.has_lamp()).is_false()
-			continue
-		var level: int = ThreatRules.level_of(facts, row.category as ThreatRules.Category)
-		assert_int(row.known.high).is_equal(level)
-		assert_bool(row.has_lamp()).override_failure_message(row.check_key).is_equal(
-			level > 0 and row.stars < level + TeamStars.LAMP_MARGIN
-		)
-
-
-## An estimate lights the lamp by the top of its range; the stars must beat the level by one;
-## a None threat never lights it.
-func test_an_estimate_counts_at_its_top() -> void:
-	var row := TeamStars.Row.new()
-	row.category = C.HOSTILE
-	row.stars = 2.0
-	row.known.confidence = WorldReport.Confidence.POOR
-	row.known.low = ThreatRules.Level.LOW
-	row.known.high = ThreatRules.Level.HIGH
-	assert_bool(row.has_lamp()).is_true()
-	row.known.high = ThreatRules.Level.MODERATE
-	assert_bool(row.has_lamp()).is_true()
-	row.stars = 3.0
-	assert_bool(row.has_lamp()).is_false()
-	row.stars = 0.0
-	row.known.high = ThreatRules.Level.NONE
-	assert_bool(row.has_lamp()).is_false()
-	row.known.high = -1
-	assert_bool(row.has_lamp()).is_false()

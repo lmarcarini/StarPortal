@@ -82,12 +82,14 @@ static func chevron(item: CanvasItem, at: Vector2, half: float, ink: Color) -> v
 
 
 ## Draws the printed page of a mission sheet on [param item]: the title, the purpose stamp
-## (scaled by [param stamp_scale]), what the purpose brings back, the leader's frame and plate
-## and the AVAILABLE caption, for [param draft] in [param state].
+## (scaled by [param stamp_scale]), the destination's Drone line, and the leader's frame and
+## plate, for [param draft] in [param state].
 static func page(
 	item: CanvasItem, state: GameState, draft: ExpeditionPlanDraft, stamp_scale: float
 ) -> void:
-	var world: String = AddressBookText.name_of_world(draft.world_id, state)
+	var world: String = state.worlds.name_of(draft.world_id)
+	if world.is_empty():
+		world = AddressCode.of_world(draft.world_id, state)
 	var title: String = TranslationServer.translate(&"STATION_MISSION_TITLE").format(
 		{"world": world.to_upper()}
 	)
@@ -105,11 +107,35 @@ static func page(
 		TranslationServer.translate(PurposeLook.stamp_key(purpose)), days
 	]
 	stamp(item, MissionSheet.STAMP_RECT, purpose, words, stamp_scale)
-	var line: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, Color8(70, 66, 52))
-	line.draw(item, Vector2(16, 106), TranslationServer.translate(PurposeLook.line_key(purpose)))
+	var text: String = drone_line(state, draft.world_id)
+	var line: RefText = fitted(
+		RefText.LABEL_MEDIUM, 16, Color8(70, 66, 52), 0.5, text, MissionSheet.SIZE.x - 32
+	)
+	line.draw(item, Vector2(16, 106), text)
 	item.draw_rect(MissionSheet.LEADER_RECT.grow(3.0), PurposeLook.colour(purpose), false, 2.0)
 	leader_plate(item, MissionSheet.PLATE_RECT, TranslationServer.translate(&"STATION_LEADER"))
-	var small: RefText = RefText.make(RefText.LABEL, 14, Color8(90, 84, 66), 2.0)
-	small.draw(
-		item, Vector2(16, MissionSheet.FREE_TOP), TranslationServer.translate(&"STATION_AVAILABLE")
-	)
+
+
+## The destination's Drone line under the stamp: "N8·0P · Barren · -20 °C · thin · Threat: LOW"
+## ("NOT SURVEYED" before a Survey).
+static func drone_line(state: GameState, world_id: StringName) -> String:
+	var level: int = RecordFolderText.threat_level(state, world_id)
+	var parts: PackedStringArray = [
+		AddressCode.of_world(world_id, state),
+		RecordFolderText.biome(state, world_id),
+		RecordFolderText.value(state, world_id, WorldReport.Fact.TEMPERATURE),
+		RecordFolderText.value(state, world_id, WorldReport.Fact.ATMOSPHERE),
+		TranslationServer.translate(&"STATION_SHEET_THREAT").format(
+			{"level": RecordFolderText.threat_text(level)}
+		),
+	]
+	return "  ·  ".join(parts)
+
+
+## Rings the place [param slot] of [param places] in amber (the gamepad's swap mark); nothing for
+## -1.
+static func swap_mark(item: CanvasItem, places: Control, slot: int) -> void:
+	if slot < 0 or slot >= places.get_child_count():
+		return
+	var tile: Control = places.get_child(slot) as Control
+	RefPaint.outline(item, Rect2(tile.position, tile.size).grow(5.0), RefPaint.AMBER, 3.0)

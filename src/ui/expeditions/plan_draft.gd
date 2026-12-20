@@ -64,6 +64,36 @@ func make_leader(person_id: StringName) -> void:
 	people[0] = person_id
 
 
+## Puts [param person_id] in place [param index] (0 leads) on a team of at most [param limit]
+## (M18-06, the person picker): someone already on the team swaps with the place's holder; past
+## the team's end they join at the end; else they take the place of its holder, who leaves.
+func place(index: int, person_id: StringName, limit: int) -> void:
+	var at: int = people.find(person_id)
+	if at >= 0:
+		swap(at, index)
+		return
+	if index < people.size():
+		people[index] = person_id
+	elif people.size() < limit:
+		people.append(person_id)
+
+
+## Swaps the people in places [param a] and [param b] (M18-06, a drag between places); a place
+## past the team's end moves the other to the end.
+func swap(a: int, b: int) -> void:
+	if a == b or a < 0 or b < 0:
+		return
+	var size: int = people.size()
+	if a < size and b < size:
+		var held: StringName = people[a]
+		people[a] = people[b]
+		people[b] = held
+		return
+	var from: int = a if a < size else b
+	if from < size:
+		people.append(people.pop_at(from))
+
+
 ## The purpose the leader sets in [param state].
 func purpose(state: GameState) -> ExpeditionState.Purpose:
 	return PurposeRules.of_pick(state, to_pick())

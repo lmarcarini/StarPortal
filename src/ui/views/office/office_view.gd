@@ -14,15 +14,16 @@ extends GameView
 
 ## Asks to show [param view_id] on [param section] (a drawer, a sub-tab or a Base mode).
 signal folder_requested(view_id: StringName, section: StringName)
-## Asks to open the location record of [param world_id].
-signal record_requested(world_id: StringName)
+## Asks to plan a trip to [param world_id] (a folder's PLAN TRIP).
+signal plan_requested(world_id: StringName)
+## Asks to dial [param world_id] (a folder's DIAL).
+signal dial_requested(world_id: StringName)
 
 ## Seconds between two reads of the state while shown.
 const POLL_SECONDS: float = 0.5
 ## Drawer to folder and section.
 const DRAWER_TARGETS: Dictionary[StringName, Array] = {
 	&"documents": [ViewSwitcher.ARCHIVE, &"documents"],
-	&"worlds": [ViewSwitcher.ARCHIVE, &"worlds"],
 	&"personnel": [ViewSwitcher.PERSONNEL, &"roster"],
 	&"artefacts": [ViewSwitcher.ARCHIVE, &"artefacts"],
 	&"log": [ViewSwitcher.ARCHIVE, &"log"],
@@ -37,6 +38,8 @@ var files := CandidateFiles.new()
 var dossier := CandidateDossier.new()
 var rail := RequestRail.new()
 var board := RequestBoard.new()
+var locations := LocationsDrawer.new()
+var location_desk := LocationDesk.new()
 
 var _simulation: Simulation = null
 var _poll: float = 0.0
@@ -45,12 +48,21 @@ var _poll: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for child: Control in [surface, rail, orders, ledger, reports, files, cabinet, dossier, board]:
+	for child: Control in [
+		surface, rail, orders, ledger, reports, files, cabinet, dossier, board, locations
+	]:
 		add_child(child)
+	add_child(location_desk)
 	ledger.pressed.connect(func() -> void: folder_requested.emit(ViewSwitcher.COMMAND, &""))
 	cabinet.drawer_opened.connect(_on_drawer)
 	orders.open_view.connect(folder_requested.emit)
-	reports.record_requested.connect(record_requested.emit)
+	reports.record_requested.connect(open_record)
+	locations.record_requested.connect(open_record)
+	locations.pin_requested.connect(_pin)
+	locations.closed.connect(_back_to_desk)
+	location_desk.closed.connect(_back_to_desk)
+	location_desk.plan_requested.connect(plan_requested.emit)
+	location_desk.dial_requested.connect(dial_requested.emit)
 	files.pressed.connect(func() -> void: open_dossier(files.get_top()))
 	dossier.stamped.connect(_on_stamped)
 	dossier.closed.connect(_show_desk.bind(true))
@@ -64,6 +76,7 @@ func _ready() -> void:
 ## Reads [param simulation] (after a start or a load).
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
+	location_desk.setup(simulation)
 	refresh()
 
 
@@ -83,7 +96,7 @@ func refresh() -> void:
 		dossier.show_state(state)
 	if board.visible:
 		board.show_state(state)
-	if dossier.visible or board.visible:
+	if dossier.visible or board.visible or locations.visible or location_desk.visible:
 		for object: Control in [rail, orders, ledger, reports, files]:
 			object.visible = false
 
@@ -100,12 +113,29 @@ func open_dossier(candidate_id: StringName) -> void:
 	dossier.open(state, candidate_id)
 
 
+## Pulls the Locations drawer out over the desk.
+func open_locations() -> void:
+	if _simulation == null:
+		return
+	_close_overlays()
+	_show_desk(false)
+	locations.open(_simulation.state)
+
+
+## Opens the folder of [param world_id] on the desk.
+func open_record(world_id: StringName) -> void:
+	if _simulation == null:
+		return
+	_close_overlays()
+	_show_desk(false)
+	location_desk.open_world(world_id)
+
+
 ## Lays the request board over the desk.
 func open_board() -> void:
 	if _simulation == null:
 		return
-	if dossier.visible:
-		dossier.close()
+	_close_overlays()
 	_show_desk(false)
 	board.open(_simulation.state)
 
@@ -118,12 +148,18 @@ func show_sub_tab(section: StringName) -> void:
 		open_dossier(&"")
 	elif section == &"requests":
 		open_board()
+	elif section == &"locations":
+		open_locations()
 	else:
-		dossier.close()
-		board.close()
+		_close_overlays()
+		_show_desk(true)
 
 
 func get_default_focus() -> Control:
+	if location_desk.visible:
+		return location_desk.get_record().get_first_focus()
+	if locations.visible and not locations.get_rows().is_empty():
+		return locations.get_rows()[0]
 	if board.visible:
 		return board.desk_key
 	return dossier.desk_key if dossier.visible else ledger
@@ -154,8 +190,33 @@ func _show_desk(on: bool) -> void:
 
 
 func _on_drawer(drawer: StringName) -> void:
+	if drawer == &"worlds":
+		open_locations()
+		return
 	var target: Array = DRAWER_TARGETS[drawer]
 	folder_requested.emit(target[0], target[1])
+
+
+## Closes the dossier, the board, the drawer and the open folder.
+func _close_overlays() -> void:
+	if dossier.visible:
+		dossier.close()
+	board.close()
+	locations.hide()
+	location_desk.hide()
+
+
+func _back_to_desk() -> void:
+	_close_overlays()
+	_show_desk(true)
+
+
+func _pin(world_id: StringName, on: bool) -> void:
+	var entry: AddressEntry = LocationIndexRules.entry_of(_simulation.state, world_id)
+	if entry == null:
+		return
+	_simulation.submit(PinAddressCommand.create(entry.address_key, on))
+	locations.refresh()
 
 
 func _layout() -> void:
@@ -173,6 +234,9 @@ func _layout() -> void:
 	dossier.size = desk.size
 	board.position = desk.position
 	board.size = desk.size
+	for overlay: Control in [locations, location_desk]:
+		overlay.position = desk.position
+		overlay.size = desk.size
 	var field: Rect2 = DeskLayout.region(&"reports", width)
 	reports.position = field.position
 	reports.size = field.size

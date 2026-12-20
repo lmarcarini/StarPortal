@@ -24,7 +24,7 @@ const REBUILD_TICKS: int = TimeMath.TICKS_PER_DAY
 ## The research whose flag gives the Drone's feed its thermal toggle (E16; the id stays for
 ## saves).
 const THERMAL_RESEARCH: StringName = &"moth_mk2"
-## The categories every flight rolls against.
+## The categories a lost Drone may point at (ProbesState.losses keeps the likeliest).
 const RISK_CATEGORIES: Array[ThreatRules.Category] = [
 	ThreatRules.Category.ENVIRONMENTAL, ThreatRules.Category.HOSTILE
 ]
@@ -51,12 +51,10 @@ static func owned(state: GameState) -> int:
 	return state.probes.rack + state.probes.reorders.size()
 
 
-## The highest real level of [param facts] in the categories a flight rolls against.
+## The level a flight over [param facts] rolls against: the location's one threat level
+## (ThreatRules.highest_level; m18-simple-record.md section 1, item 5).
 static func risk_level(facts: WorldFacts) -> ThreatRules.Level:
-	var level: int = ThreatRules.Level.NONE
-	for category: ThreatRules.Category in RISK_CATEGORIES:
-		level = maxi(level, ThreatRules.level_of(facts, category))
-	return level as ThreatRules.Level
+	return ThreatRules.highest_level(facts)
 
 
 ## The category a loss on [param facts] points at: the first, in risk order, at the highest real
@@ -85,28 +83,6 @@ static func loss_percent(balance: BalanceConfig, level: ThreatRules.Level) -> in
 ## OK.
 static func outcome(roll: int, loss: int) -> Outcome:
 	return Outcome.LOST if roll < loss else Outcome.OK
-
-
-## [param estimate] (PhotoCues) raised [param steps] steps for Drone losses that pointed at its
-## category: its top rises, never past High, and an Unknown category becomes Low to that top.
-## A certain estimate does not change. Returns a new estimate.
-static func estimate_after_losses(estimate: PhotoCues.Estimate, steps: int) -> PhotoCues.Estimate:
-	var result := PhotoCues.Estimate.new()
-	result.category = estimate.category
-	result.is_known = estimate.is_known
-	result.low = estimate.low
-	result.high = estimate.high
-	result.is_certain = estimate.is_certain
-	result.cues = estimate.cues.duplicate()
-	if steps <= 0 or result.is_certain:
-		return result
-	if not result.is_known:
-		result.is_known = true
-		result.low = ThreatRules.Level.LOW
-		result.high = ThreatRules.Level.LOW
-		steps -= 1
-	result.high = mini(ThreatRules.Level.HIGH, result.high + steps) as ThreatRules.Level
-	return result
 
 
 ## True when people live on the world of [param facts] (the thermal camera shows them warm).

@@ -1,20 +1,12 @@
 class_name RecordReportText
 extends RefCounted
-## The words of the record's REPORT key (M11-07): "Report · $340k" with what a report would pay
-## now, or "Report" greyed with "Nothing new to report."; its hover lists each finding and what
-## it pays ("Climate: $60k"). Translated with the TranslationServer so it stays static.
+## The words of the record's REPORT key (M11-07): its hover lists each finding and what it pays
+## ("Terrain: $40k"), or "Nothing new to report." (the amount itself is the key's corner).
+## Translated with the TranslationServer so it stays static.
 ## Bible: docs/content/location-record.md section 6 (reports)
 
 ## Most lines the hover lists before "and N more".
 const MAX_LINES: int = 12
-
-
-## The key's text for [param lines].
-static func key_text(lines: Array[ReportRules.Line]) -> String:
-	var total: int = ReportRules.total_k(lines)
-	if total <= 0:
-		return _tr(&"RECORD_REPORT")
-	return _tr(&"RECORD_REPORT_SUM").format({"amount": MoneyLabel.format_k(total)})
 
 
 ## The key's hover for [param lines]: each finding and its amount, or why there is nothing.

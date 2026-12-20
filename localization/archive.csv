@@ -123,7 +123,6 @@ RECORD_STATUS_VISITED,Visited,Visitado
 RECORD_STATUS_SURVEYED,Surveyed,Reconhecido
 RECORD_UNNAMED_LOCATION,Unnamed location,Local sem nome
 RECORD_EMPTY,Choose a world to read its location record.,Escolha um mundo para ler o registro do local.
-RECORD_SUBTITLE,{name}  ·  {status},{name}  ·  {status}
 RECORD_ROW_NAMED,{name} ({world}),{name} ({world})
 RECORD_NAME,Name,Nome
 RECORD_DIAL,Dial,Discar
@@ -230,13 +229,13 @@ RECORD_AMOUNT_HIGH,high,alto
 RECORD_GRAVITY,{value} g,{value} g
 RECORD_DAY_LENGTH,{hours} h,{hours} h
 RECORD_TEMPERATURE_RANGE,{cold} to {hot} °C,{cold} a {hot} °C
-RECORD_REPORT,Report,Relatório
-RECORD_REPORT_SUM,Report · {amount},Relatório · {amount}
+RECORD_REPORT,REPORT,RELATÓRIO
 RECORD_REPORT_NOTHING,Nothing new to report.,Nada novo para relatar.
 RECORD_REPORT_HEAD,Send the report now; it pays at once:,Envie o relatório agora; ele paga na hora:
 RECORD_REPORT_MORE,…and {n} more,…e mais {n}
 RECORD_REPORT_LINE,{name}: {amount},{name}: {amount}
 REPORT_FINDING_THREAT,Threat category,Categoria de ameaça
+REPORT_FINDING_THREAT_LEVEL,Threat level,Nível de ameaça
 REPORT_FINDING_CLIMATE,Climate,Clima
 REPORT_FINDING_ATMOSPHERE,Atmosphere,Atmosfera
 REPORT_FINDING_TEMPERATURE,Temperature,Temperatura
@@ -265,7 +264,6 @@ RECORD_TRIP_TEAM,Team,Equipe
 RECORD_TRIP_DAY,Day {n},Dia {n}
 RECORD_TRIP_DAYS,{n} days in the field,{n} dias em campo
 RECORD_TRIP_ONE_DAY,1 day in the field,1 dia em campo
-RECORD_TRIP_THREAT,Overall threat,Ameaça geral
 RECORD_TRIP_ADDED,Added,Acrescentou
 RECORD_TRIP_INJURIES,Injuries,Ferimentos
 RECORD_TRIP_PHOTOS,Ground photos,Fotos do solo
@@ -292,3 +290,32 @@ RECORD_TRIP_OUTCOME_RESCUED,Rescued,Resgatada
 RECORD_TRIP_OUTCOME_LOST,Lost,Perdida
 RECORD_TRIP_TURNED_BACK,The team confirmed a condition no one could work in and came straight home.,A equipe confirmou uma condição em que ninguém consegue trabalhar e voltou direto.
 LOG_LINE_DIAL_ECHO,Dialed: {outcome}. {echo},Discagem: {outcome}. {echo}
+STUDY_THREATS,THREATS,AMEAÇAS
+STUDY_TERRAIN,TERRAIN,TERRENO
+STUDY_LIFE,LIFE,VIDA
+STUDY_RESOURCES,RESOURCES,RECURSOS
+STUDY_HYDROLOGY,HYDROLOGY,HIDROLOGIA
+STUDY_RUINS,RUINS,RUÍNAS
+STUDY_NEW,NEW,NOVO
+STUDY_ON_FILE,on file,registrado
+STUDY_NOT_ON_FILE,not studied yet,ainda não estudado
+STUDY_HOVER,{subject}: {state}. Studied by {who}.,{subject}: {state}. Estudado por {who}.
+STUDY_BY_SURVEY,a Survey (soldier leader),um Reconhecimento (líder soldado)
+RECORD_BIOME_BARREN,Barren,Árido
+RECORD_BIOME_ICE,Ice,Gelo
+RECORD_BIOME_DESERT,Desert,Deserto
+RECORD_BIOME_STEPPE,Steppe,Estepe
+RECORD_BIOME_FOREST,Forest,Floresta
+RECORD_FACT_BIOME,Biome,Bioma
+RECORD_THREAT_LEVEL,THREAT LEVEL,NÍVEL DE AMEAÇA
+RECORD_NOT_SURVEYED,NOT SURVEYED,NÃO RECONHECIDO
+RECORD_STATUS_TRIPS,{status} · {trips} TRIPS,{status} · {trips} VIAGENS
+RECORD_ON_FILE,ON FILE,REGISTRADO
+RECORD_POINTS_OF_INTEREST,POINTS OF INTEREST,PONTOS DE INTERESSE
+RECORD_POINTS_NONE,None found yet.,Nenhum encontrado ainda.
+RECORD_FIELD_NOTES,FIELD NOTES,NOTAS DE CAMPO
+RECORD_NOTES_ENVIRONMENT,Environment,Ambiente
+RECORD_NOTES_LORE,Lore,Lendas
+RECORD_KEY_DIAL,DIAL,DISCAR
+RECORD_KEY_PLAN_TRIP,PLAN TRIP,PLANEJAR
+RECORD_NAME_PLACEHOLDER,Name this location,Dê um nome a este local

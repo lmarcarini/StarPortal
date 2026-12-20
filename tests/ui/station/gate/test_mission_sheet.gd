@@ -1,10 +1,10 @@
 ## Tests for the mission sheet (M9-02, M9-05): TEAM opens it empty, the first person picked leads
 ## and sets the purpose, the stamp follows the leader (NO LEADER with nobody), GO sends at once,
-## refusals show beside GO, injured people are not offered, weak spots are the red-lamp rows,
-## gamepad Y makes the focused person leader, a Salvage offers its targets and Search, the long
-## stay needs Field camp, Expedition training gives a fifth place, and the team's stars per
-## threat category follow the pick, with the Brings back line (M10-05, M12-03).
-## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; m10-many-teams.md section 4
+## refusals show beside GO, injured people are not offered, weak spots are the hazards nobody
+## can roll (the picker and swaps: test_mission_sheet_places.gd), a Salvage offers its targets
+## and Search, the long stay needs Field camp, Expedition training gives a fifth place, and the
+## Hazards stars and Will study follow the pick (M10-05, M18-06).
+## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; m18-simple-record.md section 6
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -64,7 +64,8 @@ func test_injured_people_are_not_offered() -> void:
 	assert_bool(ExpeditionRules.free_people(state).has(hurt)).is_false()
 	_view.get_rail().press(&"team")
 	var sheet: MissionSheet = _view.get_mission_sheet()
-	assert_object(sheet.find_child("Free_" + String(hurt.id), true, false)).is_null()
+	sheet.open_picker(0)
+	assert_object(sheet.find_child("Pick_" + String(hurt.id), true, false)).is_null()
 
 
 func test_refusal_without_wormhole() -> void:
@@ -138,30 +139,15 @@ func test_removing_the_leader_promotes_the_next() -> void:
 	assert_array(sheet.get_draft().people).is_equal([_id(StartingStaff.ANALYST)])
 
 
-## The weak spots are the rows with a red lamp: with every threat measured, a lone soldier
-## lacks the stars wherever the world's level is above 0 in a category nobody covers.
-func test_weak_spots_are_the_lamped_rows() -> void:
-	var state: GameState = _simulation.state
-	for category: ThreatRules.Category in ThreatRules.visible_categories(false):
-		WorldProgress.raise_fact(
-			state,
-			WorldProgress.FactChange.create(
-				Fixture.WORLD_ID,
-				WorldProgress.category_fact(category),
-				WorldReport.Confidence.FAIR,
-				&"test"
-			)
-		)
+## The weak spots are the hazards nobody on the team can roll: a lone soldier lacks a medic.
+func test_weak_spots_are_the_uncovered_hazards() -> void:
 	var sheet: MissionSheet = _sheet_with_team()
 	sheet.pick(_id(StartingStaff.SOLDIER))
-	var lamped: int = 0
+	var uncovered: int = 0
 	for row: TeamStars.Row in sheet.get_stars().get_rows():
-		lamped += 1 if row.has_lamp() else 0
-	assert_int(sheet.get_weak_lines().size()).is_equal(lamped)
-	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, Fixture.WORLD_ID)
-	var biological: int = ThreatRules.level_of(facts, ThreatRules.Category.BIOLOGICAL)
-	if biological > 0:
-		assert_str("\n".join(sheet.get_weak_lines())).contains("medic")
+		uncovered += 1 if not row.is_passive() and row.roller_id.is_empty() else 0
+	assert_int(sheet.get_weak_lines().size()).is_equal(uncovered)
+	assert_str("\n".join(sheet.get_weak_lines())).contains("medic")
 
 
 func test_stars_follow_the_pick_and_light_the_leader_rows() -> void:
@@ -180,22 +166,13 @@ func test_stars_follow_the_pick_and_light_the_leader_rows() -> void:
 	sheet.make_leader(_id(StartingStaff.SOLDIER))
 	assert_bool(stars.get_rows()[2].is_purpose).is_true()
 	assert_str(stars.help_text(rows[0], engineer.name)).contains(engineer.name)
-	assert_str(stars.brings_back()).contains("Threats")
-	assert_str(stars.brings_back()).contains("Engineer")
-
-
-func test_gamepad_y_makes_the_focused_person_leader() -> void:
-	var sheet: MissionSheet = _sheet_with_team()
-	sheet.pick(_id(StartingStaff.SOLDIER))
-	sheet.pick(_id(StartingStaff.ENGINEER))
-	await get_tree().process_frame
-	var face: FaceTile = sheet.find_child("Face_1", true, false) as FaceTile
-	face.grab_focus()
-	var y := InputEventJoypadButton.new()
-	y.button_index = JOY_BUTTON_Y
-	y.pressed = true
-	sheet._unhandled_input(y)
-	assert_int(sheet.get_purpose()).is_equal(ExpeditionState.Purpose.SALVAGE)
+	var study: WillStudyRow = sheet.get_will_study()
+	assert_bool(study.get_studied().has(StudySubjects.Subject.THREATS)).is_true()
+	assert_bool(study.get_studied().has(StudySubjects.Subject.TERRAIN)).is_true()
+	assert_bool(study.get_studied().has(StudySubjects.Subject.HYDROLOGY)).is_false()
+	var terrain: StudyIcon = study.get_icons()[StudySubjects.Subject.TERRAIN]
+	assert_bool(terrain.is_lit).is_true()
+	assert_bool(terrain.is_new).is_true()
 
 
 func test_salvage_offers_search_and_targets() -> void:

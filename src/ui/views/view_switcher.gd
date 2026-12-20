@@ -258,7 +258,8 @@ func _connect_view(view: GameView) -> void:
 		(view as PersonnelView).show_on_plan.connect(ViewRequests.show_on_plan.bind(self))
 	elif view is OfficeView:
 		(view as OfficeView).folder_requested.connect(ViewRequests.desk.bind(self))
-		(view as OfficeView).record_requested.connect(ViewRequests.record.bind(self))
+		(view as OfficeView).plan_requested.connect(ViewRequests.plan.bind(self))
+		(view as OfficeView).dial_requested.connect(ViewRequests.dial.bind(self))
 	elif view is GateStationView:
 		(view as GateStationView).report_opened.connect(show_view.bind(GATE_ROOM))
 		(view as GateStationView).record_requested.connect(ViewRequests.record.bind(self))
