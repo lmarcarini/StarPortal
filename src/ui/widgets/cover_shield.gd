@@ -32,14 +32,16 @@ static func top_cover(parent: Node) -> Control:
 
 
 ## Turns the mouse off on [param parent]'s children drawn at or below its top cover, and on
-## for the rest.
+## for the rest. The top cover itself always gets the mouse back: a cover turned off while a
+## higher one was up (the portal view under the alien panel during a dial) takes the pointer
+## once it is on top (owner playtest 2026-12-19).
 static func apply(parent: Node) -> void:
 	var cover: Control = top_cover(parent)
 	for child: Node in parent.get_children():
 		var item: Control = child as Control
-		if item == null or item == cover:
+		if item == null:
 			continue
-		var off: bool = cover != null and item.z_index <= cover.z_index
+		var off: bool = cover != null and item != cover and item.z_index <= cover.z_index
 		var want: Control.MouseBehaviorRecursive = (
 			Control.MOUSE_BEHAVIOR_DISABLED if off else Control.MOUSE_BEHAVIOR_INHERITED
 		)
