@@ -202,7 +202,7 @@ func get_alien_panel() -> AlienPanel:
 	return _panel
 
 
-## The send rail.
+## The station's send rail: never shown (the portal view has the keys), still pressable.
 func get_rail() -> SendRail:
 	return _rail
 

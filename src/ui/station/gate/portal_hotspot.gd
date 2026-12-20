@@ -2,7 +2,8 @@ class_name PortalHotspot
 extends Control
 ## The open Ring as a way back into the portal view: while a wormhole is open and the view is not
 ## up, a slow pulsing glow rings the horizon and a ripple runs out from its centre, so it reads as
-## live and clickable; under the pointer it brightens. A click (or Enter on it) asks for the view.
+## live and clickable; under the pointer it brightens. A click anywhere on the Ring, its stone
+## included (owner 2026-12-20), asks for the view.
 ## A layer of the Gate station (over the horizon).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
 
@@ -62,7 +63,8 @@ func _process(delta: float) -> void:
 func _has_point(point: Vector2) -> bool:
 	if not is_live():
 		return false
-	return point.distance_to(_station.anchor(&"ring_inner")) <= _station.radius(&"ring_inner")
+	var reach: float = maxf(_station.radius(&"ring_outer"), _station.radius(&"ring_inner"))
+	return point.distance_to(_station.anchor(&"ring_inner")) <= reach
 
 
 func _gui_input(event: InputEvent) -> void:

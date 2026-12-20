@@ -33,6 +33,9 @@ var shows_stand_by: bool = true
 ## When set the rail draws nothing (the portal console stands in for it) but still presses its keys
 ## and takes the keys 1 to 3 while its parent shows.
 var headless: bool = false
+## When cleared the rail never takes the keys 1 to 5 (the station's own rail, which never shows:
+## the portal view carries the keys).
+var takes_keys: bool = true
 
 var _simulation: Simulation = null
 var _keys: Dictionary[StringName, IconKey] = {}
@@ -136,6 +139,8 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not takes_keys:
+		return
 	var holder: CanvasItem = get_parent() as CanvasItem
 	var live: bool = headless and holder != null and holder.is_visible_in_tree()
 	if not (is_visible_in_tree() or live):

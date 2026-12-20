@@ -473,3 +473,9 @@ Each entry has four fields:
 - **Decision:** No location is ever named by its internal name: the player's name, else "Unnamed location" with the address code, everywhere (Log, wire, alerts, top bar, team cards, document titles). The Archive's Worlds tab and the old World Report are removed. Factions open from a sixth cabinet drawer as a folder with a tab per faction: seal, standing scale, temperament (shown from the start), what the standing means, their locations, open requests and dealings. The Log becomes a logbook grouped by day with divider tabs (All, Gate, Teams, Base, People, Factions, Papers), location links and open keys (Report, Read, Photo).
 - **Reason:** Owner, 2026-12-20: after M18 the Factions list and the Log were the last plain screens, the Log still used internal names, and the old Worlds tab duplicated the Locations drawer.
 - **Bible section:** [content/m19-factions-and-log.md](content/m19-factions-and-log.md)
+
+## 2026-12-20 — Send keys only in the portal view
+
+- **Decision:** Back on the Gate station with a wormhole still open, the send rail (Drone, send or hail the team, hail the world, STAND BY) no longer shows and the keys 1 to 5 no longer press it there. The keys live only in the portal view. A click anywhere on the open Ring, its stone as well as the horizon, opens the portal view again.
+- **Reason:** Owner, 2026-12-20: the leftover keys on the standard view duplicated the portal view, and the open portal should be the way back into it.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal view)

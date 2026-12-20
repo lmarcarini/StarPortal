@@ -6,7 +6,7 @@ extends Node
 ## the sequence: once the seven seals are set the Ring is run until it resolves, then the panel
 ## either floods with light and gives way to the portal view, or the dial falls through. While
 ## a wormhole is open the Ring (PortalHotspot) opens the view again. Also keeps the station's
-## own send rail quiet while the view is up.
+## own send rail quiet: the send keys are only in the portal view.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing; The portal view)
 
 ## The clock hold while the lock sequence plays.
@@ -19,7 +19,6 @@ var _portal: PortalView = null
 var _simulation: Simulation = null
 var _console: GateConsole = null
 var _panel: AlienPanel = null
-var _rail: SendRail = null
 var _holding: bool = false
 
 
@@ -47,9 +46,13 @@ func install(view: Control, portal: PortalView, console: GateConsole, panel: Ali
 	_portal.closed.connect(_on_portal_closed)
 
 
-## Keeps the station's own send [param rail] quiet (no keys, no input) while the view is up.
+## Keeps the station's own send [param rail] quiet: never drawn and deaf to the keys 1 to 5
+## (owner 2026-12-20: with a wormhole open the keys are in the portal view, reached by clicking
+## the open Ring). Code can still press its keys.
 func quiet(rail: SendRail) -> void:
-	_rail = rail
+	rail.headless = true
+	rail.takes_keys = false
+	rail.refresh()
 
 
 ## Reads [param simulation] over [param station]; [param busy] is true while people walk the
@@ -119,10 +122,6 @@ func _on_portal_closed() -> void:
 
 func _on_portal_shown() -> void:
 	hotspot.active = not _portal.visible
-	if _rail == null:
-		return
-	_rail.process_mode = PROCESS_MODE_DISABLED if _portal.visible else PROCESS_MODE_INHERIT
-	_rail.modulate.a = 0.0 if _portal.visible else 1.0
 
 
 func _notification(what: int) -> void:
