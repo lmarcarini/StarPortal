@@ -21,8 +21,8 @@ const MARGIN_X: float = 120.0
 const ICON_X: float = 136.0
 const TEXT_X: float = 176.0
 ## The open key's size and its distance from the row's right end.
-const KEY: Vector2 = Vector2(84, 26)
-const KEY_RIGHT: float = 22.0
+const OPEN_KEY_SIZE: Vector2 = Vector2(84, 26)
+const OPEN_KEY_INSET: float = 22.0
 
 const _OPEN_KEYS: Dictionary[StringName, StringName] = {
 	LogBookRules.OPEN_REPORT: &"LOG_BOOK_OPEN_REPORT",
@@ -131,8 +131,8 @@ static func open_key(item: CanvasItem, rect: Rect2, open: StringName, hot: bool)
 
 ## The open key's rect in the row [param rect].
 static func key_rect(rect: Rect2) -> Rect2:
-	var top: float = rect.position.y + (rect.size.y - KEY.y) * 0.5
-	return Rect2(Vector2(rect.end.x - KEY_RIGHT - KEY.x, top), KEY)
+	var top: float = rect.position.y + (rect.size.y - OPEN_KEY_SIZE.y) * 0.5
+	return Rect2(Vector2(rect.end.x - OPEN_KEY_INSET - OPEN_KEY_SIZE.x, top), OPEN_KEY_SIZE)
 
 
 ## Draws word [param i] of [param line] at [param at] (left, middle); returns its rect.

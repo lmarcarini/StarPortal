@@ -54,7 +54,7 @@ static func of(entry: LogEntry, state: GameState) -> LogBookLine:
 	out.open = LogBookRules.open_key(entry, state)
 	out.address = LogLineText.address_of(entry)
 	if out.open != LogBookRules.OPEN_NONE:
-		out.reserve += LogBookPaint.KEY.x + LogBookPaint.KEY_RIGHT
+		out.reserve += LogBookPaint.OPEN_KEY_SIZE.x + LogBookPaint.OPEN_KEY_INSET
 	if out.address != null:
 		out.reserve += _STRIP_WIDTH
 	out._split_words()

@@ -75,7 +75,7 @@ static func add_strip(row: Button, line: LogBookLine) -> void:
 	var width: float = strip.get_combined_minimum_size().x
 	var key: float = 0.0
 	if line.open != LogBookRules.OPEN_NONE:
-		key = LogBookPaint.KEY.x + LogBookPaint.KEY_RIGHT
+		key = LogBookPaint.OPEN_KEY_SIZE.x + LogBookPaint.OPEN_KEY_INSET
 	strip.size = Vector2(width, _STRIP_GLYPH)
 	strip.position = Vector2(
 		row.size.x - 28.0 - key - width, (LogBookPaint.ROW - _STRIP_GLYPH) * 0.5
