@@ -161,7 +161,9 @@ static func _request_card(state: GameState, record: RequestRecord) -> WireCardDa
 	var card: WireCardData = _card(&"request_offered", record.offered_tick, AlertEntry.INFO)
 	card.cause = str(record.uid)
 	var def: RequestDef = state.request_defs.get(record.request)
-	card.detail = "" if def == null else TranslationServer.translate(def.title_key)
+	card.detail = (
+		"" if def == null else LocationName.fill(TranslationServer.translate(def.title_key), state)
+	)
 	card.actions = WireActions.request(record.uid)
 	return card
 

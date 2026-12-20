@@ -61,6 +61,11 @@ func _list() -> LogList:
 	return _view.get_log_list()
 
 
+## SILL as the player reads it (M19-02): "Unnamed location" and its code.
+func _sill() -> String:
+	return LocationName.of(&"world_sill", _player.state())
+
+
 func _lines() -> Array[String]:
 	var lines: Array[String] = []
 	for row: ArchiveLogRow in _list().get_visible_rows():
@@ -76,12 +81,14 @@ func test_log_lists_every_entry_newest_first() -> void:
 	var entries: Array[LogEntry] = _player.state().operations_log.entries
 	assert_int(_list().get_rows().size()).is_equal(entries.size())
 	var lines: Array[String] = _lines()
-	assert_str(lines[0]).is_equal("Closed the wormhole to SILL")
-	assert_bool(lines.has("Locked SILL")).is_true()
-	assert_str(tr(&"LOG_LINE_CONSOLE").format({"world": "SILL"})).is_equal(
-		"A team copied the far Ring's log on SILL"
+	var sill: String = _sill()
+	assert_str(sill).starts_with("Unnamed location ")
+	assert_str(lines[0]).is_equal("Closed the wormhole to " + sill)
+	assert_bool(lines.has("Locked " + sill)).is_true()
+	assert_str(tr(&"LOG_LINE_CONSOLE").format({"world": sill})).is_equal(
+		"A team copied the far Ring's log on " + sill
 	)
-	assert_bool(lines.has("Horizon record taken: SILL")).is_true()
+	assert_bool(lines.has("Horizon record taken: " + sill)).is_true()
 	assert_bool(lines.has("Dialed: Lock")).is_true()
 	assert_str(lines.back()).starts_with("Capacitor bank installed")
 	assert_str(_list().get_count_text()).is_equal("%d entries" % entries.size())
@@ -116,8 +123,8 @@ func test_filter_and_search() -> void:
 	assert_array(_list().get_visible_rows()).is_empty()
 	assert_str(_list().get_empty_text()).is_equal("No entry matches.")
 	_list().set_kind_filter(LogList.ANY_KIND)
-	_list().set_search("SILL")
-	assert_array(_lines()).contains(["Locked SILL", "Horizon record taken: SILL"])
+	_list().set_search(AddressCode.of_world(&"world_sill", _player.state()))
+	assert_array(_lines()).contains(["Locked " + _sill(), "Horizon record taken: " + _sill()])
 	assert_array(_lines()).not_contains(["Dialed: Lock"])
 
 

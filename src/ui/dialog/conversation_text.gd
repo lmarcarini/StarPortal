@@ -19,7 +19,7 @@ const MIN_CONTRAST: float = 4.5
 ## "Speaker: text" for the Line [param node] (just the text without a speaker), with the
 ## speaker's name from [param state]'s SpeakerDefs.
 static func line(state: GameState, node: ConversationNodeDef) -> String:
-	var text: String = _tr(node.text_key)
+	var text: String = LocationName.fill(_tr(node.text_key))
 	if node.speaker.is_empty():
 		return text
 	return _tr(&"CONV_LINE").format({"speaker": speaker_name(state, node.speaker), "text": text})
@@ -43,8 +43,11 @@ static func speaker_title(state: GameState, speaker_id: StringName) -> String:
 	var def: SpeakerDef = state.speaker_defs.get(speaker_id)
 	if speaker_id == TeamContactRules.LEADER_SPEAKER and def != null and state.expedition.is_out():
 		var plan: ExpeditionState = state.expedition
-		return "%s · %d/%d" % [_tr(def.title_key), plan.day_results.size(), plan.days()]
-	return "" if def == null or def.title_key.is_empty() else _tr(def.title_key)
+		return (
+			"%s · %d/%d"
+			% [LocationName.fill(_tr(def.title_key)), plan.day_results.size(), plan.days()]
+		)
+	return "" if def == null or def.title_key.is_empty() else LocationName.fill(_tr(def.title_key))
 
 
 ## "n. answer", or "n. answer (reason)" when [param choice] (from ConversationRules.choices)

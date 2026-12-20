@@ -44,3 +44,10 @@ func test_the_internal_name_is_never_shown() -> void:
 func test_home_keeps_its_name() -> void:
 	var home: StringName = _state.galaxy.home().id
 	assert_str(LocationName.of(home, _state)).is_equal("CAIRN")
+
+
+func test_tokens_in_authored_text_become_codes() -> void:
+	var code: String = AddressCode.of_world(&"world_lintel", _state)
+	var filled: String = LocationName.fill("World dossier: {@world_lintel}", _state)
+	assert_str(filled).is_equal("World dossier: " + code)
+	assert_str(LocationName.fill("No token here.", _state)).is_equal("No token here.")

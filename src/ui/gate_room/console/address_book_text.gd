@@ -24,7 +24,7 @@ static func source_text(entry: AddressEntry, state: GameState) -> String:
 			var document: DocumentDef = Registry.get_def(entry.source_id) as DocumentDef
 			if document == null:
 				return _translate(&"BOOK_SOURCE_DOCUMENT")
-			return _translate(document.title_key)
+			return LocationName.fill(_translate(document.title_key))
 		AddressEntry.Source.CONSOLE:
 			var world: String = name_of_world(entry.source_id, state)
 			return _translate(&"BOOK_SOURCE_CONSOLE").format({"world": world})

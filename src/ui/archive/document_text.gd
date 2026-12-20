@@ -36,7 +36,7 @@ static func kind_key(kind: int) -> StringName:
 static func title(def: DocumentDef) -> String:
 	if def == null or def.title_key.is_empty():
 		return _translate(&"ARCHIVE_UNTITLED")
-	return _translate(def.title_key)
+	return LocationName.fill(_translate(def.title_key))
 
 
 ## Returns "Source: <who>" for [param def], or "" when it names no source.
@@ -60,6 +60,7 @@ static func received_line(tick: int) -> String:
 ## one blank line; single line breaks kept; any "[" shown literally; [code]**bold**[/code]
 ## and [code]*italic*[/code] as emphasis.
 static func body_bbcode(text: String) -> String:
+	text = LocationName.fill(text)
 	var paragraphs: PackedStringArray = []
 	var lines: PackedStringArray = []
 	for line: String in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):

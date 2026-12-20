@@ -21,7 +21,7 @@ const RESULT_KEYS: Dictionary[int, StringName] = {
 static func title(def: RequestDef, record: RequestRecord) -> String:
 	if def == null or def.title_key.is_empty():
 		return String(record.request)
-	return _tr(def.title_key)
+	return LocationName.fill(_tr(def.title_key))
 
 
 ## The status line of [param record] at [param state]'s tick.

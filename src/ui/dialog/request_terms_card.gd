@@ -32,7 +32,7 @@ func show_terms(state: GameState, def: RequestDef) -> void:
 		child.queue_free()
 	if def == null:
 		return
-	_title.text = tr(def.title_key)
+	_title.text = LocationName.fill(tr(def.title_key))
 	for line: String in RequestText.objective_lines(state, def):
 		_add_row(&"report", line.trim_prefix(RequestText.UNMET).trim_prefix(RequestText.MET))
 	if def.deadline_days > 0:

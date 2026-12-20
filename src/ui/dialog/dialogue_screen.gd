@@ -178,7 +178,7 @@ func show_line(node: ConversationNodeDef, typed: bool = true) -> void:
 	var speaker_name: String = (
 		"" if node.speaker.is_empty() else ConversationText.speaker_name(state, node.speaker)
 	)
-	transcript.add_line(speaker_name, accent, tr(node.text_key), typed)
+	transcript.add_line(speaker_name, accent, LocationName.fill(tr(node.text_key)), typed)
 	if speaker != null:
 		var title: String = ConversationText.speaker_title(state, node.speaker)
 		var standing: String = ConversationText.standing(state, faction)
