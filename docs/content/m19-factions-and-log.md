@@ -109,13 +109,18 @@ and every "go to the Log" link open the book).
 
 ## 5. What changes in the code (outline)
 
-- `LocationName` (new, pure); `AddressBookText.name_of_world` delegates to it.
-- Documents: the titles and opening lines that name SILL, LINTEL or MILESTONE use the code.
+- `LocationName` (new, pure, `src/ui/record/location_name.gd`);
+  `AddressBookText.name_of_world` delegates to it.
+- Documents: the titles and opening lines that name SILL, LINTEL or MILESTONE use the code,
+  written as `{@world_id}` tokens that `LocationName.fill` turns into the code at runtime (codes
+  depend on the galaxy's seed).
 - Removed: `WorldsSection`, `WorldReportPanel`, `WorldReportText` (whatever only they use), the
   Archive's Worlds tab, `ArchiveView.open_record` / `show_worlds` (callers go to the Office).
 - `FilingCabinet.DRAWERS` gains `factions`; `FactionsFolder` (new, office) with
   `FactionFolderRules` (new, pure: the standing lines, the locations, the dealings); the
   Command view's Factions sub-tab, `FactionsPanel` and the wire's "go to Factions" re-point.
 - `LogBook` (new, office) with `LogBookRules` (new, pure: groups, day bands, links, open
-  keys); the Archive's `LogList` goes once nothing uses it.
+  keys), `LogBookLine` (an entry worded and wrapped), `LogBookPaint` and `LogBookParts`; the
+  wording of an entry moves to `LogLineText`, and the Archive's `LogList`, `ArchiveLogRow` and
+  `LogKindIcon` go.
 - No save change.
