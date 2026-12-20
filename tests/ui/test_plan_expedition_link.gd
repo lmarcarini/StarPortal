@@ -1,7 +1,8 @@
 ## Tests for the World Report's **Plan expedition** (docs/content/m3-beyond-the-ring.md
 ## section 7): greyed before the unlock, and once Expeditions unlock a click or (A) opens the
 ## Gate station's mission sheet on that world (interface-rethink.md section 4).
-## Bible: docs/content/m3-beyond-the-ring.md section 7 (World Report; gamepad: Worlds)
+## Bible: docs/content/m3-beyond-the-ring.md section 7 (World Report; gamepad: Worlds);
+## docs/content/m19-factions-and-log.md section 1 (the folder is on the Office desk)
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
@@ -31,12 +32,12 @@ func after_test() -> void:
 		_root.free()
 
 
+## The location's folder on the Office desk (the Archive's Worlds tab went in M19-03).
 func _report() -> LocationRecordPanel:
-	var archive: ArchiveView = _switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	_switcher.show_view(ViewSwitcher.ARCHIVE)
-	archive.show_worlds()
-	archive.get_worlds().open_world(Fixture.WORLD_ID)
-	return archive.get_worlds().get_report()
+	var office: OfficeView = _switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+	_switcher.show_view(ViewSwitcher.OFFICE)
+	office.open_record(Fixture.WORLD_ID)
+	return office.location_desk.get_record()
 
 
 func _station() -> GateStationView:

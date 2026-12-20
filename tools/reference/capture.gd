@@ -3,7 +3,7 @@ extends Node
 ## scripts/reference.sh), the clock running at fast speed: gate_idle (SILL selected),
 ## gate_open (SILL dialled and open, send rail and mission sheet), the Drone over SILL
 ## (drone_flight: the live feed; drone_report: the summary over the photo; 2026-12-13), SILL's
-## location record in the Archive
+## location record on the Office desk
 ## (record, then scrolled to its threats: record_threats; M11-06), other_station (Base) and
 ## the Base states base_build, base_power, base_staff and base_security (BaseCapture),
 ## the Lab (LabCapture),
@@ -131,13 +131,13 @@ func _close_drone() -> void:
 
 
 func _to_record() -> void:
-	_switcher().show_view(ViewSwitcher.ARCHIVE)
-	(_switcher().get_view(ViewSwitcher.ARCHIVE) as ArchiveView).open_record(SILL)
+	_switcher().show_view(ViewSwitcher.OFFICE)
+	(_switcher().get_view(ViewSwitcher.OFFICE) as OfficeView).open_record(SILL)
 
 
 func _scroll_record() -> void:
-	var archive: ArchiveView = _switcher().get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	var frame: Control = archive.get_worlds().get_report().get_frame()
+	var office: OfficeView = _switcher().get_view(ViewSwitcher.OFFICE) as OfficeView
+	var frame: Control = office.location_desk.get_record().get_frame()
 	var scroll: ScrollContainer = frame.get_parent().get_parent() as ScrollContainer
 	scroll.scroll_vertical = int(frame.size.y) + 240
 

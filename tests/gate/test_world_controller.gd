@@ -47,20 +47,6 @@ func test_authored_def_carries_controller() -> void:
 	assert_str(String(WorldRecord.from_def(def).controller)).is_equal("faction_kindred")
 
 
-func test_report_row_uses_accent() -> void:
-	FactionRules.meet(_state, KINDRED)
-	_state.worlds.statuses[WORLD] = WorldsState.WorldStatus.PROBED
-	var panel: WorldReportPanel = auto_free(WorldReportPanel.new())
-	panel.show_world(WORLD, _state)
-	var label: Label = panel.get_held_by_label()
-	assert_str(label.text).is_equal("Kindred")
-	assert_bool((label.get_parent() as Control).visible).is_true()
-	assert_that(label.get_theme_color(&"font_color")).is_equal(Color(0.2, 0.7, 0.4))
-	_state.worlds.statuses[WORLD] = WorldsState.WorldStatus.LOCKED
-	panel.show_world(WORLD, _state)
-	assert_bool((label.get_parent() as Control).visible).is_false()
-
-
 func test_row_key_is_translated() -> void:
 	for locale: String in ["en", "pt_BR"]:
 		TranslationServer.set_locale(locale)

@@ -89,8 +89,6 @@ static func desk(view_id: StringName, section: StringName, switcher: ViewSwitche
 
 static func _archive_drawer(archive: ArchiveView, drawer: StringName) -> void:
 	match drawer:
-		&"worlds":
-			archive.show_worlds()
 		&"artefacts":
 			archive.show_artefacts()
 		&"log":
