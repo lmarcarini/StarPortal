@@ -1,12 +1,11 @@
-class_name ArchiveLogRow
-extends Button
-## One operations log entry: the in-game date and time, its kind as an icon (and as the
-## tooltip), one translated line (the row growing to fit
-## a line that wraps) ("Dialed: No gate", "Locked SILL", "Received: Order No. 1") and,
-## for a dial, the address as glyphs. The row is a focusable button so a gamepad can step
-## through (and scroll) the log; pressing it does nothing. The static helpers word an entry for
-## the row and for the search.
-## Bible: game-design.md#core-loop (Archive: the operations log)
+class_name LogLineText
+extends RefCounted
+## The words of an operations log entry: its translated line ("Dialed: No gate", "Locked
+## SILL", "Received: Order No. 1"), the dialed address of a dial, and the text the Log book's
+## FIND matches. Split out of the old Archive log row when the Log became a book on the Office
+## desk (M19-05).
+## Bible: game-design.md#core-loop (Archive: the operations log),
+## docs/content/m19-factions-and-log.md section 4
 
 ## Kind filter keys, in [constant LogEntry.KINDS] order.
 const KIND_KEYS: Array[StringName] = [
@@ -25,62 +24,12 @@ const KIND_KEYS: Array[StringName] = [
 	&"LOG_KIND_INCURSION",
 	&"LOG_KIND_DRONE",
 ]
-## Height of a row of one line, and what each extra line adds.
-const _ROW_HEIGHT: float = 52.0
-const _LINE_HEIGHT: float = 22.0
 ## Line keys of the close reasons.
 const _CLOSE_KEYS: Dictionary[String, StringName] = {
 	"player": &"LOG_LINE_CLOSE_PLAYER",
 	"timeout": &"LOG_LINE_CLOSE_TIMEOUT",
 	"power": &"LOG_LINE_CLOSE_POWER",
 }
-
-var _entry: LogEntry = null
-var _state: GameState = null
-## Lower-case search_text() of the entry, in the current locale.
-var _search: String = ""
-
-@onready var _date: Label = %Date
-@onready var _icon: LogKindIcon = %Icon
-@onready var _line: Label = %Line
-@onready var _strip: AddressStrip = %Strip
-
-
-func _ready() -> void:
-	_show()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and _entry != null:
-		_search = search_text(_entry, _state).to_lower()
-		_show()
-
-
-## Shows [param entry]; world names come from [param state] (may be null).
-func setup(entry: LogEntry, state: GameState) -> void:
-	_entry = entry
-	_state = state
-	_search = search_text(entry, state).to_lower()
-	if is_node_ready():
-		_show()
-
-
-## Returns the entry shown.
-func get_entry() -> LogEntry:
-	return _entry
-
-
-## True when the entry is of [param kind] (any kind when empty) and its search text contains
-## [param query] (lower case; anything when empty).
-func matches(kind: StringName, query: String) -> bool:
-	if _entry == null or (not kind.is_empty() and _entry.kind != kind):
-		return false
-	return query.is_empty() or _search.contains(query)
-
-
-## Returns the line shown.
-func get_line_text() -> String:
-	return _line.text
 
 
 ## Returns the translated line of [param entry], naming worlds from [param state].
@@ -246,10 +195,12 @@ static func finished_room_line(args: Dictionary) -> String:
 	return _tr(&"BASE_MSG_FINISHED_OFF").format({"room": room, "reason": reason})
 
 
-## Returns the text the search matches for [param entry]: its line and its kind's name.
-## Glyphs carry no names, so an address adds nothing to search.
+## Returns the text the search matches for [param entry]: its line, its kind's name and the
+## address code of its location. Glyphs carry no names, so an address adds nothing more.
 static func search_text(entry: LogEntry, state: GameState) -> String:
 	var parts: PackedStringArray = [line_for(entry, state), _tr(kind_key(entry.kind))]
+	if not entry.world_id.is_empty() and state != null:
+		parts.append(AddressCode.of_world(entry.world_id, state))
 	return " ".join(parts)
 
 
@@ -267,20 +218,6 @@ static func address_of(entry: LogEntry) -> GateAddress:
 	var seals: Array[int] = AddressEntry.glyphs_of(key)
 	var origin: int = seals.pop_back()
 	return GateAddress.create(seals, origin)
-
-
-func _show() -> void:
-	if _entry == null:
-		return
-	_date.text = GateRoomFormat.date_time(_entry.tick)
-	_icon.kind = _entry.kind
-	tooltip_text = tr(kind_key(_entry.kind))
-	_line.text = line_for(_entry, _state)
-	var extra_lines: int = _line.text.count("\n")
-	custom_minimum_size.y = _ROW_HEIGHT + _LINE_HEIGHT * extra_lines
-	var address: GateAddress = address_of(_entry)
-	_strip.visible = address != null
-	_strip.setup(address)
 
 
 static func _world_name(world_id: StringName, state: GameState) -> String:

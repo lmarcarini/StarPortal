@@ -26,9 +26,6 @@ ARCHIVE_IMAGE_CLOSE,Close,Fechar
 ARCHIVE_IMAGE_ZOOM,{percent}%,{percent}%
 ARCHIVE_IMAGE_HINT,Drag or use the arrows to move; the wheel zooms.,Arraste ou use as setas para mover; a roda amplia.
 ARCHIVE_SECTION_DOCUMENTS,Documents,Documentos
-ARCHIVE_SECTION_LOG,Log,Registro
-LOG_FILTER_ALL,All events,Todos os eventos
-LOG_SEARCH,Search the log,Buscar no registro
 LOG_COUNT,{count} entries,{count} entradas
 LOG_COUNT_ONE,1 entry,1 entrada
 LOG_EMPTY,Nothing has been logged yet.,Nada foi registrado ainda.
@@ -46,12 +43,6 @@ LOG_LINE_DRONE_OK,Drone flight over {world},Voo do drone sobre {world}
 LOG_LINE_DRONE_FAILED,"Drone flight over {world}: partial readings","Voo do drone sobre {world}: leituras parciais"
 LOG_LINE_DRONE_LOST,"Drone lost over {world}: cause unknown","Drone perdido sobre {world}: causa desconhecida"
 LOG_LINE_POWER,Capacitor bank installed: {capacity},Banco de capacitores instalado: {capacity}
-ARCHIVE_SECTION_WORLDS,Worlds,Mundos
-WORLD_LIST_EMPTY,No world known yet. Lock a world to start its report.,Nenhum mundo conhecido ainda. Conecte-se a um mundo para começar o relatório.
-WORLD_ROW,{world}  ·  {status},{world}  ·  {status}
-WORLD_REPORT_EMPTY,Choose a world to read its report.,Escolha um mundo para ler o relatório.
-WORLD_ADDRESS,Address,Endereço
-WORLD_PLAN_EXPEDITION,Plan expedition,Planejar expedição
 WORLD_PLAN_EXPEDITION_LATER,Expeditions are not open yet.,As expedições ainda não estão abertas.
 WORLD_PLAN_EXPEDITION_NOT_PROBED,Probe the world first.,Sonde o mundo primeiro.
 WORLD_STATUS_UNKNOWN,UNKNOWN,DESCONHECIDO
@@ -71,7 +62,6 @@ WORLD_FACT_LIFE,Life,Vida
 WORLD_FACT_STRUCTURES,Structures,Estruturas
 WORLD_FACT_TARGETS,Targets,Alvos
 WORLD_FACT_THREAT,Threat,Ameaça
-WORLD_FACT_NOTE,confidence {confidence} ({source}),confiança {confidence} ({source})
 WORLD_SOURCE_DATE,{source} {day} {month},{source} {day} {month}
 WORLD_SOURCE_POLE_CAMERA,pole camera,câmera de haste
 WORLD_SOURCE_CANISTER,canister,cápsula

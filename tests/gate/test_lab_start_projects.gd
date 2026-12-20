@@ -75,11 +75,11 @@ func test_ring_echo_goes_into_the_log_line() -> void:
 	var args: Array = [DialOutcome.Kind.BLOCKED as int, key]
 	var before: Array[LogEntry] = LogRules.entries_for(&"dial_resolved", args, _state, 5)
 	assert_bool(before[0].args.has("echo")).is_false()
-	assert_str(ArchiveLogRow.line_for(before[0], _state)).is_equal("Dialed: Blocked")
+	assert_str(LogLineText.line_for(before[0], _state)).is_equal("Dialed: Blocked")
 	_done(&"ring_echo_analysis")
 	var after: Array[LogEntry] = LogRules.entries_for(&"dial_resolved", args, _state, 5)
 	assert_str(str(after[0].args["echo"])).is_equal("buried")
-	assert_str(ArchiveLogRow.line_for(after[0], _state)).is_equal(
+	assert_str(LogLineText.line_for(after[0], _state)).is_equal(
 		"Dialed: Blocked. The far Ring is buried."
 	)
 	assert_str(String(after[0].world_id)).is_empty()

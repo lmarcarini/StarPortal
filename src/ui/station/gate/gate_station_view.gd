@@ -20,7 +20,7 @@ var portal: PortalView = PortalView.new()
 var _simulation: Simulation = null
 var _ring: RingLayer = null
 var _report: PaperCard = PaperCard.new()
-var _report_panel: WorldReportPanel = WorldReportPanel.new()
+var _report_title: Label = Label.new()
 var _rail: SendRail = SendRail.new()
 var _drone: DroneScreen = DroneScreen.new()
 var _floor: FloorActors = FloorActors.new()
@@ -172,15 +172,16 @@ func get_rack() -> DestinationRack:
 	return _rack
 
 
-## Shows the World Report of [param world_id] on a paper card with the player's note on
-## Address Book entry [param key] under it; a world never reached shows only the note, and
-## nothing without a key.
+## Shows the name of [param world_id] (LocationName: the player's name or "Unnamed location"
+## and its code) on a paper card with the player's note on Address Book entry [param key]
+## under it; a world never reached shows only the note, and nothing without a key. The
+## location's folder is on the Office desk (the card's RECORD key).
 func _show_report(world_id: StringName, key: String = "") -> void:
 	if _simulation == null or (world_id.is_empty() and key.is_empty()):
 		return
-	_report_panel.visible = not world_id.is_empty()
-	if _report_panel.visible:
-		_report_panel.show_world(world_id, _simulation.state)
+	_report_title.visible = not world_id.is_empty()
+	if _report_title.visible:
+		_report_title.text = LocationName.of(world_id, _simulation.state)
 	_note_key = key
 	var entry: AddressEntry = _simulation.state.address_book.find(key) if key != "" else null
 	_note.visible = entry != null
@@ -299,9 +300,11 @@ func _build_report() -> void:
 	_report.name = "WorldReportCard"
 	_report.z_index = 6
 	_report.visible = false
-	_report_panel.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	_report_title.name = "Title"
+	_report_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_report_title.add_theme_font_size_override(&"font_size", 20)
 	var sheet: VBoxContainer = VBoxContainer.new()
-	sheet.add_child(_report_panel)
+	sheet.add_child(_report_title)
 	_note.name = "Note"
 	_note.max_length = AddressEntry.MAX_NOTE_LENGTH
 	_note.text_submitted.connect(func(_t: String) -> void: _save_note())
@@ -310,7 +313,6 @@ func _build_report() -> void:
 	sheet.add_child(_note)
 	_report.add_child(sheet)
 	_report.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_report_panel.plan_requested.connect(plan_world)
 	_report.gui_input.connect(_on_report_input)
 	add_child(_report)
 

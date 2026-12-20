@@ -24,7 +24,7 @@ static func source_text(entry: AddressEntry, state: GameState) -> String:
 			var document: DocumentDef = Registry.get_def(entry.source_id) as DocumentDef
 			if document == null:
 				return _translate(&"BOOK_SOURCE_DOCUMENT")
-			return _translate(document.title_key)
+			return LocationName.fill(_translate(document.title_key))
 		AddressEntry.Source.CONSOLE:
 			var world: String = name_of_world(entry.source_id, state)
 			return _translate(&"BOOK_SOURCE_CONSOLE").format({"world": world})
@@ -38,18 +38,10 @@ static func world_text(entry: AddressEntry, state: GameState) -> String:
 	return name_of_world(entry.world_id, state)
 
 
-## Returns the name of world [param world_id]: the authored world's translated name, else its
-## designation, else "unnamed world".
+## Returns the name of world [param world_id] as the player reads it (LocationName.of): their
+## name for it, else "Unnamed location" and its address code. Never the internal name.
 static func name_of_world(world_id: StringName, state: GameState) -> String:
-	var def: WorldDef = Registry.get_def(world_id) as WorldDef
-	if def != null and not def.name_key.is_empty():
-		return _translate(def.name_key)
-	var record: WorldRecord = null
-	if state != null and state.galaxy != null:
-		record = state.galaxy.get_world(world_id)
-	if record != null and not record.designation.is_empty():
-		return record.designation
-	return _translate(&"GATE_WORMHOLE_UNNAMED")
+	return LocationName.of(world_id, state)
 
 
 static func _translate(key: StringName) -> String:

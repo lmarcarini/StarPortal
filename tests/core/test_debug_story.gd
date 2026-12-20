@@ -44,7 +44,7 @@ func test_refusals_and_log() -> void:
 	var last: SimEvent = events[-1]
 	var entries: Array[LogEntry] = LogRules.entries_for(last.name, last.args, _state, 1)
 	TranslationServer.set_locale("en")
-	assert_str(ArchiveLogRow.line_for(entries[0], _state)).is_equal("(debug) flag x")
+	assert_str(LogLineText.line_for(entries[0], _state)).is_equal("(debug) flag x")
 
 
 func test_overlay_row() -> void:

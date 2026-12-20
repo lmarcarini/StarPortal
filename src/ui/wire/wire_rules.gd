@@ -161,7 +161,9 @@ static func _request_card(state: GameState, record: RequestRecord) -> WireCardDa
 	var card: WireCardData = _card(&"request_offered", record.offered_tick, AlertEntry.INFO)
 	card.cause = str(record.uid)
 	var def: RequestDef = state.request_defs.get(record.request)
-	card.detail = "" if def == null else TranslationServer.translate(def.title_key)
+	card.detail = (
+		"" if def == null else LocationName.fill(TranslationServer.translate(def.title_key), state)
+	)
 	card.actions = WireActions.request(record.uid)
 	return card
 
@@ -185,9 +187,7 @@ static func alignment_moves(state: GameState) -> Array[WireCardData]:
 			var step: int = type_convert(entry.args.get("step", 0), TYPE_INT)
 			card.detail = StoryText.alignment_line(faction, step)
 			card.cause = "%s/%d" % [faction, step]
-			card.actions = [
-				WireAction.go(&"go_to", &"go_to", ViewSwitcher.COMMAND, CommandView.FACTIONS_ID)
-			]
+			card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.OFFICE, &"factions")]
 			found.append(card)
 	return found
 

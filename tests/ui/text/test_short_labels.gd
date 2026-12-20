@@ -17,7 +17,6 @@ const SENTENCE_HOSTS: Array[String] = [
 	"ClueClip",
 	"DialogueScreen",
 	"TeamReportScreen",
-	"WorldReportPanel",
 	"RequestTermsCard",
 ]
 

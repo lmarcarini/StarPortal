@@ -131,11 +131,11 @@ func test_log_line() -> void:
 	)
 	var locale: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	assert_str(ArchiveLogRow.finished_room_line(entries[0].args)).is_equal(
+	assert_str(LogLineText.finished_room_line(entries[0].args)).is_equal(
 		"Power Plant (diesel) off: charging lowered to 10 MW."
 	)
 	entries[0].args["rooms_off"] = 2
-	assert_str(ArchiveLogRow.finished_room_line(entries[0].args)).is_equal(
+	assert_str(LogLineText.finished_room_line(entries[0].args)).is_equal(
 		"Power Plant (diesel) off: charging stopped and 2 rooms switched off."
 	)
 	TranslationServer.set_locale(locale)

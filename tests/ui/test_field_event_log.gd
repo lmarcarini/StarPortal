@@ -1,12 +1,10 @@
 ## Tests that field events are visible: each writes a Log line (title and success or failure
 ## text, naming who rolled), the check-in line says what the day brought, and the longest
-## pt_BR field event line fits a Log row at the minimum window (1280 x 720).
+## pt_BR field event line wraps onto at most three ruled lines of the Log book.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model),
 ## technical-architecture.md#input-accessibility-and-localisation
 extends GdUnitTestSuite
 
-const VIEW_SCENE: String = "res://src/ui/views/archive/archive_view.tscn"
-const VIEW_SIZE: Vector2 = Vector2(1280, 600)
 const NAME: String = "Maj. Ruth Adair"
 const WORLD: StringName = &"world_stillwater"
 
@@ -60,39 +58,15 @@ func test_longest_pt_br_line_fits_a_log_row() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
 	var built: Result = GameSetup.build_new(ClassicStart.new_game(231, defs.balance), defs)
 	var simulation: Simulation = built.value
-	simulation.state.operations_log.entries.append(
-		LogEntry.create(5, &"expedition", WORLD, longest)
-	)
-	SimClock.start(simulation)
-	_holder = Control.new()
-	_holder.size = VIEW_SIZE
-	_holder.add_child((load(VIEW_SCENE) as PackedScene).instantiate())
-	add_child(_holder)
-	var view: ArchiveView = _holder.get_child(0) as ArchiveView
-	view.setup(simulation)
-	view.show_section(true)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var row: ArchiveLogRow = view.get_log_list().get_rows()[0]
-	assert_str(row.get_line_text()).is_equal(longest_line)
-	var label: Label = row.get_node("%Line") as Label
-	assert_float(label.size.x).is_greater(300.0)
-	print(
-		(
-			"longest pt_BR field event line: %d chars, row %d px"
-			% [longest_line.length(), label.size.x]
-		)
-	)
-	var font: Font = label.get_theme_font(&"font")
-	var size: int = label.get_theme_font_size(&"font_size")
-	var width: float = font.get_string_size(longest_line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	(
-		assert_float(width)
-		. override_failure_message(
-			"'%s' needs %d px, row has %d" % [longest_line, width, label.size.x]
-		)
-		. is_less_equal(label.size.x + 1.0)
-	)
+	var entry: LogEntry = LogEntry.create(5, &"expedition", WORLD, longest)
+	var line: LogBookLine = LogBookLine.of(entry, simulation.state)
+	var width: float = LogBookPaint.text_width(LogBook.PAGE.size.x, line)
+	line.lay_out(width)
+	var words: String = "".join(line.words)
+	print("longest pt_BR field event line: %d chars, %d ruled lines" % [words.length(), line.rows])
+	assert_int(line.rows).is_less_equal(3)
+	for i: int in line.words.size():
+		assert_float(line.places[i].x + line.word_width(i) - 8.0).is_less_equal(width)
 
 
 func test_departure_and_return_write_log_lines() -> void:

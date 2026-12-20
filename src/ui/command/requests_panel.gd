@@ -151,7 +151,7 @@ func _show_detail() -> void:
 	if def != null:
 		lines.append(StoryText.name_of(def.faction))
 		if not def.text_key.is_empty():
-			lines.append(tr(def.text_key))
+			lines.append(LocationName.fill(tr(def.text_key)))
 	lines.append(RequestText.status(state, def, record))
 	lines.append_array(RequestText.objective_lines(state, def))
 	lines.append_array(RequestText.preview_lines(def))

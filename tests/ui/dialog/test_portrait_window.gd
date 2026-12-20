@@ -32,7 +32,10 @@ func test_ring_channel_look() -> void:
 	_fixture.start(&"conv_kindred_first_hail")
 	var window: PortraitWindow = _screen.portrait
 	assert_object(window.get_frame_colour()).is_equal(UiPalette.RING)
-	assert_array(window.get_label_texts()).is_equal(["VIDEO LINK · RING · LINTEL", "LIVE"])
+	var lintel: String = LocationName.of(&"world_lintel", _screen.get_simulation().state)
+	assert_array(window.get_label_texts()).is_equal(
+		["VIDEO LINK · RING · " + lintel.to_upper(), "LIVE"]
+	)
 	var look: ShaderMaterial = window.get_video().material as ShaderMaterial
 	assert_object(look.shader).is_equal(load("res://src/ui/camera/feed_shader.gdshader"))
 	assert_float(look.get_shader_parameter(&"roll")).is_equal(1.0)

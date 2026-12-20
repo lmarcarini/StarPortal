@@ -43,7 +43,7 @@ func test_old_auto_assigned_log_line_still_reads() -> void:
 	var game: GameState = ConstructionFixture.grown()
 	var args: Array = [StaffChanges.AUTO_ASSIGNED, LAB, 2]
 	var entries: Array[LogEntry] = LogRules.entries_for(&"staff_changed", args, game, 7)
-	assert_str(ArchiveLogRow.line_for(entries[0], game)).is_equal(
+	assert_str(LogLineText.line_for(entries[0], game)).is_equal(
 		"Research Lab staffed: 2 scientists."
 	)
 
@@ -61,7 +61,7 @@ func test_demolition_unassigns_with_a_log_line() -> void:
 	)
 	assert_array(staffed[0].args).is_equal([&"released", LAB, 2])
 	var entries: Array[LogEntry] = LogRules.entries_for(&"staff_changed", staffed[0].args, game, 7)
-	assert_str(ArchiveLogRow.line_for(entries[0], game)).is_equal(
+	assert_str(LogLineText.line_for(entries[0], game)).is_equal(
 		"Staff unassigned from Research Lab: 2."
 	)
 

@@ -246,20 +246,19 @@ func _collect_views() -> void:
 		view.title_changed.connect(_refresh_titles)
 
 
-## Listens to the requests of the views that make any: the Archive's unread count and plan
-## requests, Personnel's show on plan and the Gate station's report and records.
+## Listens to the requests of the views that make any: the Archive's unread count, the Office's
+## team reports and documents, Personnel's show on plan and the Gate station's report and records.
 func _connect_view(view: GameView) -> void:
 	if view is ArchiveView:
 		(view as ArchiveView).unread_changed.connect(_refresh_titles)
-		(view as ArchiveView).plan_requested.connect(ViewRequests.plan.bind(self))
-		(view as ArchiveView).dial_requested.connect(ViewRequests.dial.bind(self))
-		(view as ArchiveView).team_report_requested.connect(ViewRequests.team_report.bind(self))
 	elif view is PersonnelView:
 		(view as PersonnelView).show_on_plan.connect(ViewRequests.show_on_plan.bind(self))
 	elif view is OfficeView:
 		(view as OfficeView).folder_requested.connect(ViewRequests.desk.bind(self))
 		(view as OfficeView).plan_requested.connect(ViewRequests.plan.bind(self))
 		(view as OfficeView).dial_requested.connect(ViewRequests.dial.bind(self))
+		(view as OfficeView).team_report_requested.connect(ViewRequests.team_report.bind(self))
+		(view as OfficeView).document_requested.connect(ViewRequests.document.bind(self))
 	elif view is GateStationView:
 		(view as GateStationView).report_opened.connect(show_view.bind(GATE_ROOM))
 		(view as GateStationView).record_requested.connect(ViewRequests.record.bind(self))
