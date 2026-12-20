@@ -64,4 +64,4 @@ func test_log_line() -> void:
 	var entries: Array[LogEntry] = LogRules.entries_for(
 		&"artefact_hazard", [&"artefact_hot"], _state, 1
 	)
-	assert_str(ArchiveLogRow.line_for(entries[0], _state)).contains("artefact_hot")
+	assert_str(LogLineText.line_for(entries[0], _state)).contains("artefact_hot")

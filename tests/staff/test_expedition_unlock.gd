@@ -103,7 +103,7 @@ func test_lost_lent_soldier_is_replaced_7_days_later_with_a_log_line() -> void:
 	)
 	assert_array(entries).has_size(1)
 	assert_str(str(entries[0].args.get("reason"))).is_equal("lent")
-	assert_str(ArchiveLogRow.staff_line(entries[0].args)).contains("Capt. Lena Okoye")
+	assert_str(LogLineText.staff_line(entries[0].args)).contains("Capt. Lena Okoye")
 
 
 func test_losing_a_hired_person_lends_nobody() -> void:

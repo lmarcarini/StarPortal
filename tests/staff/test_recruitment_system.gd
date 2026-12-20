@@ -178,7 +178,7 @@ func test_hire_arrives_at_once_and_logs_a_line() -> void:
 		&"staff_arrived", arrived[0].args, _game, _game.clock.tick
 	)
 	assert_int(entries.size()).is_equal(1)
-	assert_str(ArchiveLogRow.staff_line(entries[0].args)).is_equal(
+	assert_str(LogLineText.staff_line(entries[0].args)).is_equal(
 		"Sgt Dan Kowalski (Engineer, skill 2) has arrived."
 	)
 	_system.tick(_game)

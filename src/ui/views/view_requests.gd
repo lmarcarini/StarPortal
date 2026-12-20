@@ -50,6 +50,15 @@ static func dial(world_id: StringName, switcher: ViewSwitcher) -> void:
 	gate.get_console().dial_if_ready()
 
 
+## Opens the Archive on [param document_id] (the Log book's READ).
+static func document(document_id: StringName, switcher: ViewSwitcher) -> void:
+	var archive: ArchiveView = switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
+	if archive == null:
+		return
+	switcher.show_view(ViewSwitcher.ARCHIVE)
+	archive.open_document(document_id)
+
+
 ## Opens the Gate with the team report of the Log's return [param entry].
 static func team_report(entry: LogEntry, switcher: ViewSwitcher) -> void:
 	if switcher.get_view(ViewSwitcher.GATE_ROOM) == null:
@@ -91,7 +100,5 @@ static func _archive_drawer(archive: ArchiveView, drawer: StringName) -> void:
 	match drawer:
 		&"artefacts":
 			archive.show_artefacts()
-		&"log":
-			archive.show_section(true)
 		_:
-			archive.show_section(false)
+			archive.show_documents()

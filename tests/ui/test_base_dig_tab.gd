@@ -78,7 +78,7 @@ func test_research_then_dig_shows_a_selectable_level_tab() -> void:
 
 ## The research's Log line says where to dig.
 func test_survey_log_line_points_to_the_base_tab() -> void:
-	var line: String = ArchiveLogRow.line_for(_log_entry(), SimClock.simulation.state)
+	var line: String = LogLineText.line_for(_log_entry(), SimClock.simulation.state)
 	assert_str(line).ends_with("Level 2 can now be dug from the Base tab.")
 
 

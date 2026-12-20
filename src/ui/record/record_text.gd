@@ -103,7 +103,7 @@ static func history_rows(state: GameState, world_id: StringName) -> Array[Row]:
 		var entry: LogEntry = item[1]
 		var row := Row.new()
 		row.label = CommandText.short_date(entry.tick)
-		row.value = ArchiveLogRow.line_for(entry, state)
+		row.value = LogLineText.line_for(entry, state)
 		rows.append(row)
 	if rows.is_empty():
 		rows.append(_row(&"RECORD_HISTORY_EMPTY", ""))

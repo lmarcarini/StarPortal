@@ -59,7 +59,7 @@ func test_report_lines_and_log() -> void:
 	assert_str(lines[lines.size() - 1]).is_equal("Injured: 1")
 	var entries: Array[LogEntry] = LogRules.entries_for(&"incursion_ended", [report], _state, 5)
 	assert_str(String(entries[0].kind)).is_equal("incursion")
-	assert_str(ArchiveLogRow.line_for(entries[0], _state)).contains("did what they came for")
+	assert_str(LogLineText.line_for(entries[0], _state)).contains("did what they came for")
 
 
 func test_the_log_entry_survives_a_save() -> void:

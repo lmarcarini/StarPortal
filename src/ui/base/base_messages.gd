@@ -46,7 +46,7 @@ func line_for(event_name: StringName, args: Array) -> String:
 	else:
 		details["need_mw"] = args[1]
 		details["spare_mw"] = args[2]
-	return ArchiveLogRow.finished_room_line(details)
+	return LogLineText.finished_room_line(details)
 
 
 func _on_charging_lowered(room_id: StringName, charge_mw: int) -> void:

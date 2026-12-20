@@ -26,9 +26,6 @@ ARCHIVE_IMAGE_CLOSE,Close,Fechar
 ARCHIVE_IMAGE_ZOOM,{percent}%,{percent}%
 ARCHIVE_IMAGE_HINT,Drag or use the arrows to move; the wheel zooms.,Arraste ou use as setas para mover; a roda amplia.
 ARCHIVE_SECTION_DOCUMENTS,Documents,Documentos
-ARCHIVE_SECTION_LOG,Log,Registro
-LOG_FILTER_ALL,All events,Todos os eventos
-LOG_SEARCH,Search the log,Buscar no registro
 LOG_COUNT,{count} entries,{count} entradas
 LOG_COUNT_ONE,1 entry,1 entrada
 LOG_EMPTY,Nothing has been logged yet.,Nada foi registrado ainda.

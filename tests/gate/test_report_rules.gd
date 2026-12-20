@@ -177,7 +177,7 @@ func test_log_line_and_wire_card() -> void:
 	assert_int(entries.size()).is_equal(1)
 	assert_str(String(entries[0].world_id)).is_equal(String(W))
 	_game.operations_log.add(entries[0])
-	var line: String = ArchiveLogRow.line_for(entries[0], _game)
+	var line: String = LogLineText.line_for(entries[0], _game)
 	assert_str(line).contains("$340k")
 	assert_str(line).contains("9 findings")
 	_game.clock.tick = 5

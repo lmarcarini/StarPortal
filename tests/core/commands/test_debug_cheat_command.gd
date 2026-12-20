@@ -87,7 +87,7 @@ func test_standing() -> void:
 func test_writes_a_cheat_log_line() -> void:
 	_cheat(&"funds", &"", 10)
 	var entry: LogEntry = _state.operations_log.entries.back()
-	assert_str(ArchiveLogRow.line_for(entry, _state)).starts_with("(cheat) funds")
+	assert_str(LogLineText.line_for(entry, _state)).starts_with("(cheat) funds")
 
 
 func test_refused_when_off_and_bad_input() -> void:

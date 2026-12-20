@@ -208,10 +208,10 @@ func test_each_move_is_a_log_line_and_a_wire_card() -> void:
 		. is_equal(2)
 	)
 	var entry: LogEntry = _state.operations_log.entries[-1]
-	assert_str(ArchiveLogRow.line_for(entry, _state)).is_equal("The Kindred are now Allied.")
+	assert_str(LogLineText.line_for(entry, _state)).is_equal("The Kindred are now Allied.")
 	TranslationServer.set_locale("pt_BR")
-	assert_str(ArchiveLogRow.alignment_line(entry.args)).contains("Novo alinhamento de")
-	assert_str(ArchiveLogRow.alignment_line(entry.args)).contains(tr(&"ATTITUDE_ALLIED"))
+	assert_str(LogLineText.alignment_line(entry.args)).contains("Novo alinhamento de")
+	assert_str(LogLineText.alignment_line(entry.args)).contains(tr(&"ATTITUDE_ALLIED"))
 	assert_str(tr(cards[0].title_key)).is_equal("ALINHAMENTO")
 
 

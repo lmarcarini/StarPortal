@@ -162,5 +162,5 @@ func test_history_lists_log_lines() -> void:
 	rows = RecordText.history_rows(_game, W)
 	assert_int(rows.size()).is_equal(2)
 	var newest: LogEntry = _game.operations_log.entries[3]
-	assert_str(rows[0].value).is_equal(ArchiveLogRow.line_for(newest, _game))
+	assert_str(rows[0].value).is_equal(LogLineText.line_for(newest, _game))
 	assert_str(rows[1].value).is_equal("Drone flight over " + LocationName.of(W, _game))

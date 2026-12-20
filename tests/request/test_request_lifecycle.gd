@@ -155,6 +155,6 @@ func test_log_line() -> void:
 	var entries: Array[LogEntry] = RequestLog.entries(
 		[record.uid, RequestRecord.RequestState.DECLINED], _state, 5
 	)
-	assert_str(ArchiveLogRow.line_for(entries[0], _state)).is_equal(
+	assert_str(LogLineText.line_for(entries[0], _state)).is_equal(
 		"Request declined: request_survey."
 	)

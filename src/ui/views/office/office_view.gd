@@ -6,8 +6,9 @@ extends GameView
 ## is open; its cork board opens the [RequestBoard]), the ledger (opens
 ## the money breakdown), the field reports (a folder per recent world; opens its record) and
 ## the filing cabinet in the right panel's slot (Documents, Locations, Factions, Personnel,
-## Artefacts and Log open their folder), and the candidate files on the leather blotter, which
-## open the dossier with its HIRE and REJECT stamps. In a blackout the desk is on emergency light.
+## Artefacts open their folder; Log opens the Log book over the desk), and the candidate
+## files on the leather blotter, which open the dossier with its HIRE and REJECT stamps. In a
+## blackout the desk is on emergency light.
 ## Reads state; a stamp is submitted as a command, and opening something goes out as
 ## [signal folder_requested] or [signal record_requested], which the switcher follows.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
@@ -18,6 +19,10 @@ signal folder_requested(view_id: StringName, section: StringName)
 signal plan_requested(world_id: StringName)
 ## Asks to dial [param world_id] (a folder's DIAL).
 signal dial_requested(world_id: StringName)
+## Asks for the team report of the Log book's return [param entry].
+signal team_report_requested(entry: LogEntry)
+## Asks to read [param document_id] (the Log book's READ).
+signal document_requested(document_id: StringName)
 
 ## Seconds between two reads of the state while shown.
 const POLL_SECONDS: float = 0.5
@@ -26,7 +31,6 @@ const DRAWER_TARGETS: Dictionary[StringName, Array] = {
 	&"documents": [ViewSwitcher.ARCHIVE, &"documents"],
 	&"personnel": [ViewSwitcher.PERSONNEL, &"roster"],
 	&"artefacts": [ViewSwitcher.ARCHIVE, &"artefacts"],
-	&"log": [ViewSwitcher.ARCHIVE, &"log"],
 }
 
 var surface := DeskSurface.new()
@@ -41,6 +45,7 @@ var board := RequestBoard.new()
 var locations := LocationsDrawer.new()
 var location_desk := LocationDesk.new()
 var factions := FactionsFolder.new()
+var log_book := LogBook.new()
 
 var _simulation: Simulation = null
 var _poll: float = 0.0
@@ -50,7 +55,18 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for child: Control in [
-		surface, rail, orders, ledger, reports, files, cabinet, dossier, board, locations, factions
+		surface,
+		rail,
+		orders,
+		ledger,
+		reports,
+		files,
+		cabinet,
+		dossier,
+		board,
+		locations,
+		factions,
+		log_book
 	]:
 		add_child(child)
 	add_child(location_desk)
@@ -64,6 +80,10 @@ func _ready() -> void:
 	location_desk.closed.connect(_back_to_desk)
 	factions.record_requested.connect(open_record)
 	factions.closed.connect(_back_to_desk)
+	log_book.record_requested.connect(open_record)
+	log_book.report_requested.connect(team_report_requested.emit)
+	log_book.document_requested.connect(document_requested.emit)
+	log_book.closed.connect(_back_to_desk)
 	location_desk.plan_requested.connect(plan_requested.emit)
 	location_desk.dial_requested.connect(dial_requested.emit)
 	files.pressed.connect(func() -> void: open_dossier(files.get_top()))
@@ -101,12 +121,15 @@ func refresh() -> void:
 		board.show_state(state)
 	if factions.visible:
 		factions.show_state(state)
+	if log_book.visible:
+		log_book.show_state(state)
 	if (
 		dossier.visible
 		or board.visible
 		or locations.visible
 		or location_desk.visible
 		or factions.visible
+		or log_book.visible
 	):
 		for object: Control in [rail, orders, ledger, reports, files]:
 			object.visible = false
@@ -151,6 +174,15 @@ func open_factions(faction_id: StringName = &"") -> void:
 	factions.open(_simulation.state, faction_id)
 
 
+## Opens the Log book over the desk on divider [param group] (ALL when empty).
+func open_log(group: StringName = &"all") -> void:
+	if _simulation == null:
+		return
+	_close_overlays()
+	_show_desk(false)
+	log_book.open(_simulation.state, group)
+
+
 ## Lays the request board over the desk.
 func open_board() -> void:
 	if _simulation == null:
@@ -161,7 +193,8 @@ func open_board() -> void:
 
 
 ## Opens [param section] of the desk: &"candidates" opens the dossier, &"requests" the
-## request board; anything else shows the desk.
+## request board, &"locations", &"factions" and &"log" their drawer; anything else shows the
+## desk.
 func show_sub_tab(section: StringName) -> void:
 	if section == &"candidates":
 		board.close()
@@ -172,6 +205,8 @@ func show_sub_tab(section: StringName) -> void:
 		open_locations()
 	elif section == &"factions":
 		open_factions()
+	elif section == &"log":
+		open_log()
 	else:
 		_close_overlays()
 		_show_desk(true)
@@ -180,6 +215,8 @@ func show_sub_tab(section: StringName) -> void:
 func get_default_focus() -> Control:
 	if location_desk.visible:
 		return location_desk.get_record().get_first_focus()
+	if log_book.visible:
+		return log_book.get_tabs()[LogBookRules.GROUPS.find(log_book.get_group())]
 	if factions.visible and not factions.get_tabs().is_empty():
 		return factions.get_tabs()[0]
 	if locations.visible and not locations.get_rows().is_empty():
@@ -220,6 +257,9 @@ func _on_drawer(drawer: StringName) -> void:
 	if drawer == &"factions":
 		open_factions()
 		return
+	if drawer == &"log":
+		open_log()
+		return
 	var target: Array = DRAWER_TARGETS[drawer]
 	folder_requested.emit(target[0], target[1])
 
@@ -232,6 +272,7 @@ func _close_overlays() -> void:
 	locations.hide()
 	location_desk.hide()
 	factions.hide()
+	log_book.hide()
 
 
 func _back_to_desk() -> void:
@@ -262,7 +303,7 @@ func _layout() -> void:
 	dossier.size = desk.size
 	board.position = desk.position
 	board.size = desk.size
-	for overlay: Control in [locations, location_desk, factions]:
+	for overlay: Control in [locations, location_desk, factions, log_book]:
 		overlay.position = desk.position
 		overlay.size = desk.size
 	var field: Rect2 = DeskLayout.region(&"reports", width)

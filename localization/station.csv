@@ -396,3 +396,34 @@ FACTION_MEANS_CONTACT,A first Contact trip wins a step,A primeira viagem de Cont
 FACTION_MEANS_RESEARCH,Research: {name},Pesquisa: {name}
 FACTION_MEANS_RESEARCH_AT,Research: {name} ({step}),Pesquisa: {name} ({step})
 FACTION_MEANS_NOTHING,Nothing changes for now.,Nada muda por enquanto.
+LOG_BOOK_TAB_ALL,All,Tudo
+LOG_BOOK_TAB_GATE,Gate,Portal
+LOG_BOOK_TAB_TEAMS,Teams,Equipes
+LOG_BOOK_TAB_BASE,Base,Base
+LOG_BOOK_TAB_PEOPLE,People,Pessoas
+LOG_BOOK_TAB_FACTIONS,Factions,Facções
+LOG_BOOK_TAB_PAPERS,Papers,Papéis
+LOG_BOOK_FIND,Find,Buscar
+LOG_BOOK_FIND_HINT,"name, code or word","nome, código ou palavra"
+LOG_BOOK_OPEN_REPORT,Report,Relatório
+LOG_BOOK_OPEN_READ,Read,Ler
+LOG_BOOK_OPEN_PHOTO,Photo,Foto
+LOG_BOOK_WEEKDAY_0,Sunday,Domingo
+LOG_BOOK_WEEKDAY_1,Monday,Segunda-feira
+LOG_BOOK_WEEKDAY_2,Tuesday,Terça-feira
+LOG_BOOK_WEEKDAY_3,Wednesday,Quarta-feira
+LOG_BOOK_WEEKDAY_4,Thursday,Quinta-feira
+LOG_BOOK_WEEKDAY_5,Friday,Sexta-feira
+LOG_BOOK_WEEKDAY_6,Saturday,Sábado
+LOG_BOOK_MONTH_1,January,janeiro
+LOG_BOOK_MONTH_2,February,fevereiro
+LOG_BOOK_MONTH_3,March,março
+LOG_BOOK_MONTH_4,April,abril
+LOG_BOOK_MONTH_5,May,maio
+LOG_BOOK_MONTH_6,June,junho
+LOG_BOOK_MONTH_7,July,julho
+LOG_BOOK_MONTH_8,August,agosto
+LOG_BOOK_MONTH_9,September,setembro
+LOG_BOOK_MONTH_10,October,outubro
+LOG_BOOK_MONTH_11,November,novembro
+LOG_BOOK_MONTH_12,December,dezembro

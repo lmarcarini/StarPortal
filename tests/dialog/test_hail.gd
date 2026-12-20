@@ -59,7 +59,7 @@ func test_no_answer_logs_and_changes_nothing() -> void:
 	var entries: Array[LogEntry] = LogRules.entries_for(events[0].name, events[0].args, _state, 5)
 	assert_str(str(entries[0].args["reason"])).is_equal("no_answer")
 	TranslationServer.set_locale("en")
-	assert_str(ArchiveLogRow.line_for(entries[0], _state)).contains("no answer")
+	assert_str(LogLineText.line_for(entries[0], _state)).contains("no answer")
 
 
 func test_rail_key_follows_can_hail() -> void:

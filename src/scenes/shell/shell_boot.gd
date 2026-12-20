@@ -55,12 +55,13 @@ static func hook_audio(switcher: ViewSwitcher, menu: PauseMenu) -> void:
 	Audio.set_view(switcher.current_view_id())
 
 
-## Shows the Archive's Log in [param view_switcher] (the log strip's Open).
+## Opens the Log book on the Office desk in [param view_switcher] (the log strip's Open).
 static func open_log(view_switcher: ViewSwitcher) -> void:
-	view_switcher.show_view(ViewSwitcher.ARCHIVE)
-	var archive: ArchiveView = view_switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	if archive != null:
-		archive.show_section(true)
+	var office: OfficeView = view_switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+	if office == null:
+		return
+	view_switcher.show_view(ViewSwitcher.OFFICE)
+	office.open_log()
 
 
 ## Applies the settings the simulation reads to [param simulation]: Failure states (M4c-14).
