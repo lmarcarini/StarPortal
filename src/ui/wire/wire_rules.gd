@@ -187,9 +187,7 @@ static func alignment_moves(state: GameState) -> Array[WireCardData]:
 			var step: int = type_convert(entry.args.get("step", 0), TYPE_INT)
 			card.detail = StoryText.alignment_line(faction, step)
 			card.cause = "%s/%d" % [faction, step]
-			card.actions = [
-				WireAction.go(&"go_to", &"go_to", ViewSwitcher.COMMAND, CommandView.FACTIONS_ID)
-			]
+			card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.OFFICE, &"factions")]
 			found.append(card)
 	return found
 

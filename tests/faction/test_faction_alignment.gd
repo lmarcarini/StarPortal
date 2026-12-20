@@ -227,7 +227,7 @@ func test_new_strings_translate() -> void:
 		&"STORY_FX_ALIGNMENT_DOWN_MANY",
 		&"COND_ALIGNMENT_AT_LEAST",
 		&"COND_ALIGNMENT_BELOW",
-		&"FACTION_ALIGNMENT_LINE",
+		&"FACTION_HEADING_STANDING",
 		&"DIALOG_ALIGNMENT",
 	]
 	for locale: String in ["en", "pt_BR"]:

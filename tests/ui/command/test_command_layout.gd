@@ -1,4 +1,5 @@
-## Command in the instrument look: Finances, Factions and Requests as sub-tabs in the left
+## Command in the instrument look: Finances and Requests as sub-tabs (Factions moved to the
+## Office in M19-04) in the left
 ## column, opened by id from the top bar and alerts, and fitting at 1280 × 720 in pt_BR.
 ## Bible: docs/content/interface-pass.md section 7
 extends GdUnitTestSuite
@@ -35,14 +36,6 @@ func test_sub_tabs_by_id() -> void:
 	command.show_sub_tab(CommandView.REQUESTS_ID)
 	assert_bool(command.get_requests().visible).is_true()
 	assert_bool(command.get_board().visible).is_false()
-	command.show_sub_tab(CommandView.FACTIONS_ID)
-	assert_bool(command.get_factions().visible).is_false()
-	assert_bool(command.get_board().visible).is_true()
-	var state: GameState = SimClock.simulation.state
-	state.worlds.statuses[&"world_x"] = WorldsState.WorldStatus.CONTACTED
-	command.refresh()
-	command.show_sub_tab(CommandView.FACTIONS_ID)
-	assert_bool(command.get_factions().visible).is_true()
 	command.show_sub_tab(CommandView.FINANCES_ID)
 	assert_bool(command.get_board().visible).is_true()
 	assert_bool(command.get_panel().visible).is_true()

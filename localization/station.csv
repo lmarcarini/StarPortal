@@ -306,11 +306,13 @@ DESK_30_DAYS,30 DAYS,30 DIAS
 DESK_LEDGER_HINT,"Funds, today's change and the last 30 days. Opens the full breakdown.","Verba, o saldo de hoje e os últimos 30 dias. Abre o detalhamento completo."
 DESK_DRAWER_DOCUMENTS,DOCUMENTS,DOCUMENTOS
 DESK_DRAWER_WORLDS,LOCATIONS,LOCAIS
+DESK_DRAWER_FACTIONS,FACTIONS,FACÇÕES
 DESK_DRAWER_PERSONNEL,PERSONNEL,PESSOAL
 DESK_DRAWER_ARTEFACTS,ARTEFACTS,ARTEFATOS
 DESK_DRAWER_LOG,LOG,REGISTRO
 DESK_DRAWER_DOCUMENTS_HINT,"Every document received. Unread ones stick out of the drawer.","Todos os documentos recebidos. Os não lidos ficam para fora da gaveta."
 DESK_DRAWER_WORLDS_HINT,"Every known location, as a card index to filter and sort.","Todos os locais conhecidos, num fichário para filtrar e ordenar."
+DESK_DRAWER_FACTIONS_HINT,"Every faction met: their standing, temperament and dealings.","Todas as facções encontradas: posição, temperamento e tratativas."
 DESK_DRAWER_PERSONNEL_HINT,The staff on the roster.,A equipe na folha.
 DESK_DRAWER_ARTEFACTS_HINT,Artefacts brought back through the Ring.,Artefatos trazidos pelo Anel.
 DESK_DRAWER_LOG_HINT,The operations log.,O registro de operações.
@@ -366,3 +368,31 @@ LOCATIONS_BIOME,BIOME,BIOMA
 LOCATIONS_COUNT,{count} LOCATIONS,{count} LOCAIS
 LOCATIONS_PIN,Pin this location,Fixar este local
 LOCATIONS_UNPIN,Unpin this location,Soltar este local
+FACTION_KIND_EARTH,EARTH AUTHORITY,AUTORIDADE TERRESTRE
+FACTION_KIND_ALIEN,ALIEN PEOPLE,POVO ALIENÍGENA
+FACTION_HEADING_STANDING,STANDING,POSIÇÃO
+FACTION_HEADING_TEMPERAMENT,TEMPERAMENT,TEMPERAMENTO
+FACTION_HEADING_MEANS,WHAT THEIR STANDING MEANS,O QUE A POSIÇÃO SIGNIFICA
+FACTION_HEADING_LOCATIONS,THEIR LOCATIONS,LOCAIS DELES
+FACTION_HEADING_REQUESTS,OPEN REQUESTS,PEDIDOS ABERTOS
+FACTION_HEADING_DEALINGS,DEALINGS,TRATATIVAS
+FACTION_NO_LOCATIONS,None known yet.,Nenhum conhecido ainda.
+FACTION_NO_REQUESTS,None open.,Nenhum aberto.
+FACTION_NO_DEALINGS,Nothing has moved them yet.,Nada os moveu ainda.
+FACTION_TRAIT_NONE,Nothing unusual.,Nada fora do comum.
+FACTION_TRAIT_ANTAGONIST,ANTAGONIST,ANTAGONISTA
+FACTION_TRAIT_ANTAGONIST_LINE,Never warmer than Unfriendly.,Nunca acima de Pouco amistoso.
+FACTION_TRAIT_TERRITORIAL,TERRITORIAL,TERRITORIAL
+FACTION_TRAIT_TERRITORIAL_LINE,Dislikes uninvited teams.,Não gosta de equipes sem convite.
+FACTION_TRAIT_RECEPTIVE,RECEPTIVE,RECEPTIVO
+FACTION_TRAIT_RECEPTIVE_LINE,Warms to a first Contact trip.,Se aproxima após a primeira viagem de Contato.
+FACTION_TRAIT_STEADFAST,STEADFAST,FIRME
+FACTION_TRAIT_STEADFAST_LINE,Only story choices move them.,Só escolhas da história os movem.
+FACTION_MEANS_RAIDS,Raids on the base,Ataques à base
+FACTION_MEANS_NO_RAIDS,No raids on the base,Sem ataques à base
+FACTION_MEANS_WELCOME,Teams are welcome on their worlds,Equipes são bem-vindas nos mundos deles
+FACTION_MEANS_TRESPASS,Surveys and salvage there anger them,Levantamentos e coletas lá os irritam
+FACTION_MEANS_CONTACT,A first Contact trip wins a step,A primeira viagem de Contato ganha um passo
+FACTION_MEANS_RESEARCH,Research: {name},Pesquisa: {name}
+FACTION_MEANS_RESEARCH_AT,Research: {name} ({step}),Pesquisa: {name} ({step})
+FACTION_MEANS_NOTHING,Nothing changes for now.,Nada muda por enquanto.

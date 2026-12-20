@@ -51,8 +51,6 @@ REQUEST_REWARD,Reward: {effects},[EN] Reward: {effects}
 REQUEST_PENALTY,Penalty: {effects},[EN] Penalty: {effects}
 REQUEST_ON_DECLINE,If declined: {effects},[EN] If declined: {effects}
 COMMAND_TITLE_NEW,{title} (!),{title} (!)
-COMMAND_SUBTAB_FACTIONS,Factions,[EN] Factions
-FACTION_ALIGNMENT_LINE,{attitude}  Open requests: {requests},{attitude}  Pedidos abertos: {requests}
 CAUSE_GIFT,Gift,[EN] Gift
 FACTION_COMMITTEE,The Committee,[EN] The Committee
 FACTION_KINDRED,The Kindred,[EN] The Kindred

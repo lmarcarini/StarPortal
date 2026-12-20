@@ -6,20 +6,17 @@ extends GameView
 ## a click on a money line opens its breakdown; (B) or Esc closes it. Reads state only, and
 ## rereads it on every money, staff and room event, on each settlement, on
 ## showing and on a locale change, so it stays right while paused. Sub-tabs at the top switch
-## between this Overview, Factions and Requests (m4-core-systems.md section 4); Factions shows
-## only once people have been found on some world (first contact; noise audit, 2026-12-12), so
-## Command in Act 1 is money and the Committee's requests. The tab title gains "(!)" while an
+## between this Overview and Requests (m4-core-systems.md section 4); the factions moved to the
+## Office's FACTIONS drawer (M19-04). The tab title gains "(!)" while an
 ## offer has not been seen in Requests.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
 ## Sub-tabs.
 ## Sub-tab ids for [method show_sub_tab].
 const FINANCES_ID: StringName = &"finances"
-const FACTIONS_ID: StringName = &"factions"
 const REQUESTS_ID: StringName = &"requests"
 const OVERVIEW: int = 0
 const REQUESTS: int = 1
-const FACTIONS: int = 2
 
 var _simulation: Simulation = null
 ## Index of the money line whose breakdown is shown, or -1.
@@ -29,8 +26,6 @@ var _seen_uid: int = -1
 var _overview_button := Button.new()
 var _requests_button := Button.new()
 var _requests := RequestsPanel.new()
-var _factions_button := Button.new()
-var _factions := FactionsPanel.new()
 
 @onready var _board: CommandBoard = %Board
 @onready var _panel: CommandPanel = %Panel
@@ -42,18 +37,16 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	var stack := VBoxContainer.new()
 	stack.name = &"SubTabs"
-	for button: Button in [_overview_button, _factions_button, _requests_button]:
+	for button: Button in [_overview_button, _requests_button]:
 		button.toggle_mode = true
 		button.theme_type_variation = &"KeyButton"
 		stack.add_child(button)
 	_overview_button.text = &"COMMAND_SUBTAB_FINANCES"
 	_requests_button.text = &"COMMAND_SUBTAB_REQUESTS"
-	_factions_button.text = &"COMMAND_SUBTAB_FACTIONS"
 	_overview_button.pressed.connect(show_subtab.bind(OVERVIEW))
 	_requests_button.pressed.connect(show_subtab.bind(REQUESTS))
-	_factions_button.pressed.connect(show_subtab.bind(FACTIONS))
 	_columns.put_left([stack] as Array[Control])
-	for panel: Control in [_requests, _factions]:
+	for panel: Control in [_requests]:
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_columns.add_child(panel)
 		_columns.move_child(panel, _board.get_index() + 1)
@@ -79,7 +72,6 @@ func setup(simulation: Simulation) -> void:
 	_breakdown = -1
 	_seen_uid = -1
 	_requests.setup(simulation)
-	_factions.setup(simulation)
 	refresh()
 
 
@@ -115,45 +107,26 @@ func show_requests(on: bool) -> void:
 	show_subtab(REQUESTS if on else OVERVIEW)
 
 
-## Shows the sub-tab [param id]: finances, factions or requests (the top bar's funds open
+## Shows the sub-tab [param id]: finances or requests (the top bar's funds open
 ## a request alert opens Requests).
 func show_sub_tab(id: StringName) -> void:
 	match id:
-		FACTIONS_ID:
-			show_subtab(FACTIONS)
 		REQUESTS_ID:
 			show_subtab(REQUESTS)
 		_:
 			show_subtab(OVERVIEW)
 
 
-## Shows sub-tab [param index]: OVERVIEW (Finances), REQUESTS or FACTIONS (Finances while
-## Factions is hidden).
+## Shows sub-tab [param index]: OVERVIEW (Finances) or REQUESTS.
 func show_subtab(index: int) -> void:
-	if index == FACTIONS and not factions_shown():
-		index = OVERVIEW
 	_board.visible = index == OVERVIEW
 	_panel.visible = index == OVERVIEW
 	_requests.visible = index == REQUESTS
-	_factions.visible = index == FACTIONS
 	_overview_button.button_pressed = index == OVERVIEW
 	_requests_button.button_pressed = index == REQUESTS
-	_factions_button.button_pressed = index == FACTIONS
 	if index == REQUESTS:
 		_mark_seen()
 		_requests.refresh()
-	elif index == FACTIONS:
-		_factions.refresh()
-
-
-## True once the Factions sub-tab shows: people have been found on some world.
-func factions_shown() -> bool:
-	return _simulation != null and _simulation.state.worlds.people_found()
-
-
-## Returns the Factions panel.
-func get_factions() -> FactionsPanel:
-	return _factions
 
 
 ## Returns the Requests panel.
@@ -189,9 +162,6 @@ func refresh() -> void:
 	if _simulation == null or not is_node_ready():
 		return
 	_board.show_state(_simulation.state)
-	_factions_button.visible = factions_shown()
-	if _factions.visible and not factions_shown():
-		show_subtab(OVERVIEW)
 	if _breakdown >= _board.lines().size():
 		_breakdown = -1
 	if _breakdown < 0:
@@ -261,8 +231,6 @@ func _on_event(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> vo
 		refresh()
 		if _requests.visible:
 			_requests.refresh()
-		if _factions.visible:
-			_factions.refresh()
 
 
 ## Events are skipped while the tab is hidden, so showing it rereads everything.

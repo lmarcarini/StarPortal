@@ -5,9 +5,9 @@ extends GameView
 ## the top (the requests in progress hang there, after the opening orders while the checklist
 ## is open; its cork board opens the [RequestBoard]), the ledger (opens
 ## the money breakdown), the field reports (a folder per recent world; opens its record) and
-## the filing cabinet in the right panel's slot (Documents, Worlds, Personnel, Artefacts and
-## Log open their folder), and the candidate files on the leather blotter, which open the
-## dossier with its HIRE and REJECT stamps. In a blackout the desk is on emergency light.
+## the filing cabinet in the right panel's slot (Documents, Locations, Factions, Personnel,
+## Artefacts and Log open their folder), and the candidate files on the leather blotter, which
+## open the dossier with its HIRE and REJECT stamps. In a blackout the desk is on emergency light.
 ## Reads state; a stamp is submitted as a command, and opening something goes out as
 ## [signal folder_requested] or [signal record_requested], which the switcher follows.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
@@ -40,6 +40,7 @@ var rail := RequestRail.new()
 var board := RequestBoard.new()
 var locations := LocationsDrawer.new()
 var location_desk := LocationDesk.new()
+var factions := FactionsFolder.new()
 
 var _simulation: Simulation = null
 var _poll: float = 0.0
@@ -49,7 +50,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for child: Control in [
-		surface, rail, orders, ledger, reports, files, cabinet, dossier, board, locations
+		surface, rail, orders, ledger, reports, files, cabinet, dossier, board, locations, factions
 	]:
 		add_child(child)
 	add_child(location_desk)
@@ -61,6 +62,8 @@ func _ready() -> void:
 	locations.pin_requested.connect(_pin)
 	locations.closed.connect(_back_to_desk)
 	location_desk.closed.connect(_back_to_desk)
+	factions.record_requested.connect(open_record)
+	factions.closed.connect(_back_to_desk)
 	location_desk.plan_requested.connect(plan_requested.emit)
 	location_desk.dial_requested.connect(dial_requested.emit)
 	files.pressed.connect(func() -> void: open_dossier(files.get_top()))
@@ -96,7 +99,15 @@ func refresh() -> void:
 		dossier.show_state(state)
 	if board.visible:
 		board.show_state(state)
-	if dossier.visible or board.visible or locations.visible or location_desk.visible:
+	if factions.visible:
+		factions.show_state(state)
+	if (
+		dossier.visible
+		or board.visible
+		or locations.visible
+		or location_desk.visible
+		or factions.visible
+	):
 		for object: Control in [rail, orders, ledger, reports, files]:
 			object.visible = false
 
@@ -131,6 +142,15 @@ func open_record(world_id: StringName) -> void:
 	location_desk.open_world(world_id)
 
 
+## Opens the Factions folder over the desk on [param faction_id] (the first when empty).
+func open_factions(faction_id: StringName = &"") -> void:
+	if _simulation == null:
+		return
+	_close_overlays()
+	_show_desk(false)
+	factions.open(_simulation.state, faction_id)
+
+
 ## Lays the request board over the desk.
 func open_board() -> void:
 	if _simulation == null:
@@ -150,6 +170,8 @@ func show_sub_tab(section: StringName) -> void:
 		open_board()
 	elif section == &"locations":
 		open_locations()
+	elif section == &"factions":
+		open_factions()
 	else:
 		_close_overlays()
 		_show_desk(true)
@@ -158,6 +180,8 @@ func show_sub_tab(section: StringName) -> void:
 func get_default_focus() -> Control:
 	if location_desk.visible:
 		return location_desk.get_record().get_first_focus()
+	if factions.visible and not factions.get_tabs().is_empty():
+		return factions.get_tabs()[0]
 	if locations.visible and not locations.get_rows().is_empty():
 		return locations.get_rows()[0]
 	if board.visible:
@@ -193,6 +217,9 @@ func _on_drawer(drawer: StringName) -> void:
 	if drawer == &"worlds":
 		open_locations()
 		return
+	if drawer == &"factions":
+		open_factions()
+		return
 	var target: Array = DRAWER_TARGETS[drawer]
 	folder_requested.emit(target[0], target[1])
 
@@ -204,6 +231,7 @@ func _close_overlays() -> void:
 	board.close()
 	locations.hide()
 	location_desk.hide()
+	factions.hide()
 
 
 func _back_to_desk() -> void:
@@ -234,7 +262,7 @@ func _layout() -> void:
 	dossier.size = desk.size
 	board.position = desk.position
 	board.size = desk.size
-	for overlay: Control in [locations, location_desk]:
+	for overlay: Control in [locations, location_desk, factions]:
 		overlay.position = desk.position
 		overlay.size = desk.size
 	var field: Rect2 = DeskLayout.region(&"reports", width)

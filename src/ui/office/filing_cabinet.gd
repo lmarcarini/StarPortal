@@ -1,7 +1,8 @@
 class_name FilingCabinet
 extends Control
-## The Office's filing cabinet, in the right panel's slot (owner, 2026-12-16): five drawers,
-## Documents, Worlds, Personnel, Artefacts and Log, on a steel body. Unread documents stick
+## The Office's filing cabinet, in the right panel's slot (owner, 2026-12-16): six drawers,
+## Documents, Locations (id worlds), Factions (M19-04), Personnel, Artefacts and Log, on a
+## steel body. Unread documents stick
 ## up out of the Documents drawer, one sheet each. Opening a drawer asks for its folder.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
@@ -9,12 +10,14 @@ extends Control
 signal drawer_opened(drawer: StringName)
 
 ## Drawer ids, top to bottom.
-const DRAWERS: Array[StringName] = [&"documents", &"worlds", &"personnel", &"artefacts", &"log"]
+const DRAWERS: Array[StringName] = [
+	&"documents", &"worlds", &"factions", &"personnel", &"artefacts", &"log"
+]
 ## Body tint.
 const BODY: Color = Color8(84, 88, 78)
 ## Inset of the drawers from the body's edge, and the gap between two.
-const INSET: float = 16.0
-const GAP: float = 14.0
+const INSET: float = 14.0
+const GAP: float = 12.0
 
 var _drawers: Dictionary[StringName, CabinetDrawer] = {}
 
