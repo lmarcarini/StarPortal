@@ -144,6 +144,23 @@ func test_the_open_ring_opens_the_view_again() -> void:
 	assert_bool(_state().clock.holds.has(PortalView.HOLD)).is_true()
 
 
+## Owner 2026-12-20: the whole Ring takes the click, its stone as well as the horizon.
+func test_the_ring_stone_opens_the_view_too() -> void:
+	var hotspot: PortalHotspot = _view.find_child("PortalHotspot", true, false) as PortalHotspot
+	var station: StationScene = _view.get_station()
+	var centre: Vector2 = station.anchor(&"ring_inner")
+	var stone: float = (station.radius(&"ring_inner") + station.radius(&"ring_outer")) * 0.5
+	assert_bool(hotspot._has_point(centre + Vector2(stone, 0))).is_false()
+	_open_through_panel()
+	_view.portal.leave()
+	assert_bool(hotspot._has_point(centre)).is_true()
+	assert_bool(hotspot._has_point(centre + Vector2(stone, 0))).is_true()
+	(
+		assert_bool(hotspot._has_point(centre + Vector2(station.radius(&"ring_outer") + 8.0, 0)))
+		. is_false()
+	)
+
+
 func test_the_view_closes_with_the_wormhole() -> void:
 	_open_through_panel()
 	_simulation.submit(CloseWormholeCommand.new())

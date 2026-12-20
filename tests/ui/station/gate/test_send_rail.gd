@@ -1,6 +1,7 @@
-## Tests for the send rail: it shows on a lock and goes on a close, each key submits its
-## command (operating the gate first), refusals become hover reasons, an answered incoming
-## wormhole shows only HAIL, STAND BY stands by, and it keeps clear of the Ring and ramp. Once a
+## Tests for the send rail: the station's own never shows and ignores the keys 1 to 5 (owner
+## 2026-12-20: the keys are in the portal view), each key submits its command (operating the gate
+## first), refusals become hover reasons, an answered incoming wormhole shows only HAIL and
+## STAND BY stands by. Once a
 ## team is out TEAM becomes HAIL TEAM (M9-06): AWAY opens the hail, MISSING the distress
 ## conversation, elsewhere it says why; HAIL is only for a world with people.
 ## Bible: docs/content/interface-rethink.md section 4; m9-expeditions-first.md section 7
@@ -41,13 +42,30 @@ func _lock() -> void:
 	_view.get_rail().refresh()
 
 
-func test_rail_follows_the_wormhole() -> void:
+## Owner 2026-12-20: back on the station with the wormhole still open, no send keys show.
+func test_the_station_rail_never_shows() -> void:
 	assert_bool(_view.get_rail().visible).is_false()
 	_lock()
-	assert_bool(_view.get_rail().visible).is_true()
-	_simulation.submit(CloseWormholeCommand.new())
-	_view.get_rail().refresh()
 	assert_bool(_view.get_rail().visible).is_false()
+	assert_bool(_view.portal.visible).is_false()
+
+
+## Nor do the keys 1 to 5 press the hidden keys from the station.
+func test_the_station_rail_ignores_the_number_keys() -> void:
+	_lock()
+	var press: InputEventAction = InputEventAction.new()
+	press.action = SendRail.RAIL_ACTIONS[0]
+	press.pressed = true
+	_view.get_rail()._unhandled_input(press)
+	assert_bool(_simulation.state.gate.operating).is_false()
+	(
+		assert_bool(
+			_simulation.state.worlds.is_horizon_record_taken(
+				_simulation.state.gate.connected_world_id
+			)
+		)
+		. is_false()
+	)
 
 
 ## One DRONE key replaces CAMERA, CANISTER and MOTH (M11-04): it operates the gate and flies the
@@ -85,17 +103,6 @@ func test_stand_by() -> void:
 	_view.get_rail().stand_by()
 	assert_bool(_simulation.state.gate.operating).is_false()
 	assert_int(_simulation.state.gate.mode).is_equal(GateState.RingMode.LOCKED)
-
-
-func test_rail_clear_of_ring_and_ramp() -> void:
-	_lock()
-	_view._layout()
-	var rail: Rect2 = _view.get_rail().get_rect()
-	var station: StationScene = _view.get_station()
-	var ring: Vector2 = station.anchor(&"ring_outer")
-	assert_float(rail.position.distance_to(ring)).is_greater(station.radius(&"ring_outer"))
-	var ramp: PackedVector2Array = station.shape(&"ramp")
-	assert_float(rail.position.x).is_greater(ramp[0].x)
 
 
 ## Puts a team out on the locked world in [param mode] (the team is the start crew's scientist).

@@ -80,13 +80,25 @@ func _build_bank_from_gate_room(player: M15Player) -> void:
 	_wait(player, func() -> bool: return not player.state().power.charge_rates.is_empty())
 
 
-## Charges for SILL, dials it and shows the open wormhole's Ring actions in the Gate Room.
+## Charges for SILL, dials it and, in the Gate Room, clicks the open Ring for the portal view
+## and its keys (the station itself shows no send keys, owner 2026-12-20).
 func _lock_sill(player: M15Player) -> void:
 	var sill: GateAddress = player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(player.wait_for_charge(sill)).is_true()
 	assert_int(player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
 	await _key(KEY_F1)
 	await _runner.await_input_processed()
+	_station().get_rail().refresh()
+	assert_bool(_station().get_rail().visible).is_false()
+	await UiInput.click(_station().find_child("PortalHotspot", true, false) as Control)
+	assert_bool(_station().portal.visible).is_true()
+	# The keys wait while people walk the ramp.
+	for second: int in 300:
+		if not _station().portal.is_busy():
+			break
+		_station().get_floor().advance(1.0)
+	assert_bool(_station().portal.is_busy()).is_false()
+	await _runner.simulate_frames(2)
 	_rail().refresh()
 	assert_bool(_rail().visible).is_true()
 
@@ -105,6 +117,8 @@ func _probe_with_the_drone(player: M15Player) -> void:
 	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
 	await UiInput.click(screen.get_back_button())
 	assert_bool(screen.is_open()).is_false()
+	await UiInput.click(_station().portal.get_leave_key())
+	assert_bool(_station().portal.visible).is_false()
 	assert_bool(player.state().worlds.has_reached(SILL, WorldsState.WorldStatus.PROBED)).is_true()
 	assert_bool(player.state().probes.has_photo(SILL, "wide")).is_true()
 	assert_bool(ExpeditionUnlock.is_unlocked(player.state())).is_true()
@@ -259,8 +273,9 @@ func _station() -> GateStationView:
 	return _shell.view_switcher.get_view(&"gate_room") as GateStationView
 
 
+## The portal view's keys.
 func _rail() -> SendRail:
-	return _station().get_rail()
+	return _station().portal.get_rail()
 
 
 static func _named(display_name: String) -> Callable:

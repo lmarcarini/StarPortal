@@ -144,8 +144,10 @@ the Drone, hail the world (as on the rail, larger), **CLOSE** (the wormhole shut
 **LEAVE OPEN** (back to the station, the wormhole still open). A plate at the top names the
 world and shows the open time left beside a pause lamp. Time is stopped the whole time
 the view is up and returns to the player's mode and speed on leaving. A dial that locks leads
-straight into the view. After leaving, the open Ring glows and ripples and a click on it opens
-the view again. The view closes by itself if the wormhole closes.
+straight into the view. After leaving, the open Ring glows and ripples and a click on it (the
+horizon or the Ring's stone) opens the view again. The view closes by itself if the wormhole
+closes. The station itself shows no send keys while the wormhole stays open (owner,
+2026-12-20): they live only in the portal view, so the open Ring is the one way back to them.
 
 - **Sending the team locks the expedition in.** On GO the team departs in that tick and
   cannot be cut off by the wormhole closing. Whoever is not in the Gate hall appears just
