@@ -142,7 +142,7 @@ the lenses out and gives the face back with the reason. Esc, Enter or (A) skips 
 on the Ring and the screen shows only what can be done through it: send or hail the team,
 the Drone, hail the world (as on the rail, larger), **CLOSE** (the wormhole shuts) and
 **LEAVE OPEN** (back to the station, the wormhole still open). A plate at the top names the
-world and shows the open time left beside a pause lamp. Time is stopped the whole time
+world beside a pause lamp (the open time left is not shown, owner 2026-12-21). Time is stopped the whole time
 the view is up and returns to the player's mode and speed on leaving. A dial that locks leads
 straight into the view. After leaving, the open Ring glows and ripples and a click on it (the
 horizon or the Ring's stone) opens the view again. The view closes by itself if the wormhole
@@ -153,7 +153,13 @@ closes. The station itself shows no send keys while the wormhole stays open (own
   cannot be cut off by the wormhole closing. Whoever is not in the Gate hall appears just
   outside it, at the blast door, and hurries to the ramp; then the whole team walks up into
   the horizon together. The send-off takes no more than about eight seconds, and the view's
-  keys wait until it is over.
+  keys wait until it is over. Where each of them steps through, a ripple spreads over the
+  horizon, like the Drone's splash (owner, 2026-12-21; not with reduced motion).
+- **A team is only sent with time held (owner, 2026-12-21).** The sheet that sends through the
+  open wormhole opens only in this view and goes when it closes. The person picker stands on
+  the sheet's left here, where there is room. A team sent any other way (a mission order) brings
+  the Gate and this view up as it goes through, from whatever screen the player is on; the keys
+  wait, and once the last of the team is through the view closes and the order shuts the gate.
 
 **The portal console (2026-12, owner design, step 1 of 5).** In the 3D hall the portal view's
 keys give way to a console panel across the bottom of the screen, a steel desk seen from the

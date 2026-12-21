@@ -164,3 +164,26 @@ func test_reduced_motion_stills_the_track_and_snaps_the_clamps() -> void:
 	assert_float((_ring.ring_3d.get_node("Track") as Node3D).rotation.z).is_equal(0.0)
 	if _ring.look.seals > 0:
 		assert_float(_ring.ring_3d.lock_amount(0)).is_equal(1.0)
+
+
+## Owner 2026-12-21: each member of a team ripples the horizon where they step through.
+func test_a_ripple_runs_where_someone_goes_through() -> void:
+	var ring: Ring3D = _ring.ring_3d
+	var ramp: TeamOnRamp = _station.get_3d().get_root().get_node(^"TeamOnRamp") as TeamOnRamp
+	ramp.went_through.emit(ring.to_global(Vector3(0.6, -2.0, 0)))
+	assert_int(ring.get_ripples().count()).is_equal(1)
+	_step(0.4)
+	var sent: PackedVector3Array = ring.get_horizon_material().get_shader_parameter(&"ripples")
+	assert_int(sent.size()).is_equal(HorizonRipples.MOST)
+	assert_float(sent[0].x).is_greater(0.0)
+	assert_float(sent[0].y).is_less(0.0)
+	assert_float(sent[0].z).is_equal_approx(0.4 / HorizonRipples.SECONDS, 0.001)
+	assert_float(sent[1].z).is_less(0.0)
+	_step(HorizonRipples.SECONDS)
+	assert_int(ring.get_ripples().count()).is_equal(0)
+
+
+func test_no_ripple_runs_with_reduced_motion() -> void:
+	Settings.set_value(&"display", &"ambient_movement", false)
+	_ring.ring_3d.ripple_at(Vector3.ZERO)
+	assert_int(_ring.ring_3d.get_ripples().count()).is_equal(0)

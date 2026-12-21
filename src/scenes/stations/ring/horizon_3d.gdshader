@@ -18,6 +18,8 @@ uniform vec3 tint : source_color = vec3(0.247, 0.663, 0.961);
 uniform vec3 deep : source_color = vec3(0.04, 0.16, 0.42);
 uniform vec3 alarm : source_color = vec3(0.898, 0.325, 0.239);
 uniform float hostile = 0.0;
+// Where people stepped through (HorizonRipples): x, y in the disc (rim at 1), z 0 to 1 run.
+uniform vec3 ripples[6];
 
 varying float radial;
 
@@ -73,12 +75,34 @@ float ring_wave(float r) {
 	return exp(-pow((r - front) * 9.0, 2.0)) * (1.0 - settle);
 }
 
+// The ripples where people step through: rings running out from each point touched, one behind
+// the other like the Drone's splash, and a glow that fades at the point itself.
+float step_ripples(vec2 p) {
+	float sum = 0.0;
+	for (int i = 0; i < 6; i++) {
+		float run = ripples[i].z;
+		if (run < 0.0) {
+			continue;
+		}
+		float d = distance(p, ripples[i].xy);
+		for (int k = 0; k < 3; k++) {
+			float grow = clamp(run * 1.4 - float(k) * 0.2, 0.0, 1.0);
+			if (grow > 0.0) {
+				sum += exp(-pow((d - grow * 1.5) * 16.0, 2.0)) * (1.0 - grow);
+			}
+		}
+		sum += exp(-d * d * 14.0) * pow(1.0 - run, 3.0) * 0.8;
+	}
+	return sum;
+}
+
 void vertex() {
 	radial = length(VERTEX.xy);
+	float stepped = step_ripples(VERTEX.xy);
 	VERTEX.xy *= amount;
 	float bulge = burst * (1.0 - radial * radial) * surge_depth;
 	float ripple = (water(VERTEX.xy, time) - 0.5) * 0.08 * amount;
-	VERTEX.z += bulge + ripple + ring_wave(radial) * 0.35;
+	VERTEX.z += bulge + ripple + ring_wave(radial) * 0.35 + stepped * 0.06;
 }
 
 void fragment() {
@@ -92,6 +116,7 @@ void fragment() {
 	vec3 col = base * (0.15 + 1.5 * n * n + 0.45 * fine) + vec3(0.75, 0.9, 1.0) * core * 0.5;
 	col += vec3(0.7, 0.9, 1.0) * caustics(p, time) * (0.25 + 0.35 * core);
 	col += vec3(0.6, 0.85, 1.0) * ring_wave(r) * 0.9;
+	col += vec3(0.75, 0.9, 1.0) * step_ripples(p * 2.0) * 1.1;
 	col = mix(col, vec3(0.92, 0.97, 1.0), burst * 0.6);
 	ALBEDO = col * 0.55;
 	ALPHA = smoothstep(1.0, 0.985, r);

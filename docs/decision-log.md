@@ -480,6 +480,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-20: the leftover keys on the standard view duplicated the portal view, and the open portal should be the way back into it.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal view)
 
+## 2026-12-21 — A team's send-off is always seen in the portal view
+
+- **Decision:** The mission sheet that sends through an open wormhole shows only in the portal view and closes with it. Asking for it from elsewhere (a location's plan, a destination card's TEAM key) opens the view first. When a mission order's team goes through, the game switches to the Gate and opens the portal view with time held, then closes it once the team is through so the order can shut the wormhole. The person picker opens on the sheet's left when the right has no room. Each person stepping into the horizon starts a ripple there. The plate at the top of the view no longer shows the open time left.
+- **Reason:** Owner, 2026-12-21: the picker opened off the right edge in the portal view and could not be clicked; the sheet stayed on the standard view, where sending with time running let the wormhole close on people still walking; and the team's passage had no splash like the Drone's.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal view)
+
 ## 2026-12-21 — No more lent soldiers
 
 - **Decision:** The Directorate no longer lends Maj. Ruth Adair and Sgt Owen Hale at the first lock, nor replacements for them. Every soldier is hired from the candidate list, uses a bed and is replaced by hiring. The first lock still unlocks expeditions and the Infirmary. Save format v41 drops the `lent` and `lent_due` keys; soldiers lent in an older save stay as ordinary soldiers.

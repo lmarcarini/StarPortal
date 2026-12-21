@@ -261,6 +261,7 @@ func _connect_view(view: GameView) -> void:
 		(view as OfficeView).document_requested.connect(ViewRequests.document.bind(self))
 	elif view is GateStationView:
 		(view as GateStationView).report_opened.connect(show_view.bind(GATE_ROOM))
+		(view as GateStationView).send_off_started.connect(show_view.bind(GATE_ROOM))
 		(view as GateStationView).record_requested.connect(ViewRequests.record.bind(self))
 
 

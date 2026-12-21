@@ -14,6 +14,8 @@ const HOLD: StringName = &"dial_sequence"
 
 ## The hotspot on the open Ring.
 var hotspot: PortalHotspot = PortalHotspot.new()
+## Opens the portal view for a team sent from elsewhere.
+var watch: SendOffWatch = SendOffWatch.new()
 
 var _portal: PortalView = null
 var _simulation: Simulation = null
@@ -32,6 +34,8 @@ func install(view: Control, portal: PortalView, console: GateConsole, panel: Ali
 	name = "DialFlow"
 	view.add_child(self)
 	view.add_child(CoverShield.new())
+	watch.install(portal, panel)
+	view.add_child(watch)
 	_portal.name = "PortalView"
 	_portal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.add_child(portal)
@@ -61,7 +65,8 @@ func setup(simulation: Simulation, station: StationScene, busy: Callable) -> voi
 	_release()
 	_simulation = simulation
 	hotspot.bind(simulation, station)
-	_portal.setup(simulation, station, busy)
+	watch.setup(station, busy)
+	_portal.setup(simulation, station, watch.is_busy)
 	if simulation.state.clock.holds.has(HOLD):
 		TimeControl.release_hold(simulation.state.clock, HOLD)
 

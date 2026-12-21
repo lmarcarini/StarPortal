@@ -116,6 +116,7 @@ func advance(delta: float) -> void:
 		actor.advance(delta)
 	for actor: Actor in _idle:
 		actor.advance(delta)
+	_ripple_for_gone()
 	_actors = _actors.filter(func(a: Actor) -> bool: return not a.is_done())
 	_crew_in -= delta
 	if _crew_in <= 0.0:
@@ -123,6 +124,17 @@ func advance(delta: float) -> void:
 		refresh_crew(_state())
 	_advance_crosser(delta)
 	queue_redraw()
+
+
+# On the plate, ripples the horizon where a team's figure has just walked into it (in the 3D
+# hall the people are TeamOnRamp's and Ring3D ripples for them).
+func _ripple_for_gone() -> void:
+	if _station == null or _floor_3d != null:
+		return
+	var horizon: HorizonLayer = _station.find_child("Horizon", true, false) as HorizonLayer
+	for actor: Actor in _actors:
+		if horizon != null and actor.route == Actor.Route.OUT and actor.is_done():
+			horizon.ripple_at(position_of(actor))
 
 
 ## Reads who stands idle from [param state] (null: nobody).

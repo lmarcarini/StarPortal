@@ -15,6 +15,7 @@ var _ring: RingLayer = null
 var _burst_age: float = -1.0
 var _was_open: float = 0.0
 var _station: StationScene = null
+var _ripples: HorizonRipples = HorizonRipples.new()
 var _material: ShaderMaterial = ShaderMaterial.new()
 
 
@@ -36,6 +37,18 @@ func get_shader_material() -> ShaderMaterial:
 	return _material
 
 
+## Starts a ripple where someone went through at [param at] (pixels, local to the station).
+func ripple_at(at: Vector2) -> void:
+	var radius: float = _station.radius(&"ring_inner") if _station != null else 0.0
+	if radius > 0.0:
+		_ripples.add((at - _station.anchor(&"ring_inner")) / radius)
+
+
+## The ripples running on the horizon.
+func get_ripples() -> HorizonRipples:
+	return _ripples
+
+
 ## The kawoosh strength now, 0 to 1: a fast rise and a slower settle.
 func burst() -> float:
 	return burst_at(_burst_age)
@@ -53,6 +66,8 @@ func _process(delta: float) -> void:
 	if _ring == null or _station == null:
 		return
 	_step_burst(delta)
+	_ripples.advance(delta)
+	_material.set_shader_parameter(&"ripples", _ripples.packed())
 	visible = _ring.open_amount > 0.0
 	_material.set_shader_parameter(&"centre", _station.anchor(&"ring_inner"))
 	_material.set_shader_parameter(&"radius", _station.radius(&"ring_inner"))

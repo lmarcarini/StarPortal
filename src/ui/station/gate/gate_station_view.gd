@@ -7,6 +7,8 @@ extends GameView
 
 ## The team report opened by itself (show the Gate).
 signal report_opened
+## A team sent from elsewhere is going through (show the Gate).
+signal send_off_started
 ## A destination card's RECORD key asked for the location record of [param world_id].
 signal record_requested(world_id: StringName)
 
@@ -31,7 +33,6 @@ var _report_screen: TeamReportScreen = TeamReportScreen.new()
 var _locker: GateLocker = GateLocker.new()
 var _note: LineEdit = LineEdit.new()
 var _note_key: String = ""
-
 var _hall_card := HallPersonCard.new()
 var _flow: GateDialFlow = GateDialFlow.new()
 @onready var _station: StationScene = %Station
@@ -44,14 +45,12 @@ func _enter_tree() -> void:
 	EventBus.team_debrief.connect(_on_team_debrief)
 	EventBus.team_rescued.connect(_on_team_rescued)
 	EventBus.team_lost.connect(_on_team_lost)
-	EventBus.wormhole_closed.connect(_on_wormhole_closed)
 
 
 func _exit_tree() -> void:
 	EventBus.team_debrief.disconnect(_on_team_debrief)
 	EventBus.team_rescued.disconnect(_on_team_rescued)
 	EventBus.team_lost.disconnect(_on_team_lost)
-	EventBus.wormhole_closed.disconnect(_on_wormhole_closed)
 
 
 func _ready() -> void:
@@ -89,7 +88,8 @@ func _ready() -> void:
 	_hall_card.bind(_station, self)
 	_flow.install(self, portal, _console, _panel)
 	portal.team_requested.connect(open_mission_sheet)
-	portal.visibility_changed.connect(_place_sheet)
+	portal.visibility_changed.connect(_on_portal_shown)
+	_flow.watch.gate_wanted.connect(send_off_started.emit)
 	resized.connect(_layout)
 	_layout.call_deferred()
 
@@ -217,17 +217,24 @@ func get_floor() -> FloorActors:
 	return _floor
 
 
-## Opens the mission sheet for the world the wormhole is open to.
+## Opens the mission sheet for the world the wormhole is open to, in the portal view (time held).
 func open_mission_sheet() -> void:
 	if _simulation == null:
 		return
-	_sheet.open_for(_simulation.state.gate.connected_world_id)
-	_place_sheet()
+	portal.open()
+	if portal.visible:
+		_sheet.open_for(_simulation.state.gate.connected_world_id)
+		_place_sheet()
 
 
-## Opens the mission sheet to order a mission to [param destination] from a closed gate.
+## Opens the mission sheet to order a mission to [param destination] from a closed gate; with
+## the wormhole open to it already, to send the team through.
 func _open_order_sheet(destination: GateDestination) -> void:
 	if _simulation == null or destination.world_id.is_empty():
+		return
+	var gate: GateState = _simulation.state.gate
+	if gate.mode == GateState.RingMode.LOCKED and gate.connected_world_id == destination.world_id:
+		open_mission_sheet()
 		return
 	_sheet.open_for(destination.world_id, destination.address)
 	_place_sheet()
@@ -272,18 +279,9 @@ func get_locker() -> GateLocker:
 func plan_world(world_id: StringName) -> void:
 	if _simulation == null:
 		return
-	var gate: GateState = _simulation.state.gate
-	if gate.mode == GateState.RingMode.LOCKED and gate.connected_world_id == world_id:
-		open_mission_sheet()
-		return
-	for entry: AddressEntry in _simulation.state.address_book.entries:
-		if entry.world_id == world_id:
-			_open_order_sheet(DestinationRack.destination_of(entry, _simulation.state))
-			return
-	var galaxy: GalaxyCatalogue = _simulation.state.galaxy
-	if galaxy != null and galaxy.get_world(world_id) != null:
-		var address: GateAddress = galaxy.address_of(world_id, galaxy.home().origin_glyph)
-		_open_order_sheet(GateDestination.of(address, "", world_id))
+	var destination: GateDestination = DestinationRack.destination_to(world_id, _simulation.state)
+	if destination != null:
+		_open_order_sheet(destination)
 
 
 ## The World Report card.
@@ -363,9 +361,11 @@ func _on_visibility() -> void:
 		portal.leave()
 
 
-func _on_wormhole_closed(_reason: StringName) -> void:
-	if not _sheet.is_order():
+# The sheet that sends through the wormhole goes with the portal view (and so with the wormhole).
+func _on_portal_shown() -> void:
+	if not portal.visible and not _sheet.is_order():
 		_sheet.close()
+	_place_sheet()
 
 
 func _on_report_input(event: InputEvent) -> void:

@@ -29,6 +29,8 @@ class Leg:
 	var delay: float = 0.0
 	## Metres walked so far.
 	var travelled: float = 0.0
+	## True when the leg ends in the horizon: the member goes through.
+	var through: bool = false
 	## The leg walked after this one, or null.
 	var next: Leg = null
 
@@ -65,6 +67,7 @@ static func plan(
 	for i: int in starts.size():
 		var leg := Leg.new()
 		leg.path = walk_in[i]
+		leg.through = true
 		leg.speed = speed
 		var arrive: float = 0.0
 		if form_up[i] != null:

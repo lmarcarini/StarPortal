@@ -169,3 +169,17 @@ func test_the_leader_wears_the_mark_and_walks_first() -> void:
 	var first: Vector3 = _ramp.sprite_of(_ids[0]).position
 	var second: Vector3 = _ramp.sprite_of(_ids[1]).position
 	assert_bool(first.z <= second.z).is_true()
+
+
+## Each member going out says where they meet the horizon; those coming home do not.
+func test_each_member_going_out_reports_going_through() -> void:
+	var through: Array[Vector3] = []
+	_ramp.went_through.connect(func(at: Vector3) -> void: through.append(at))
+	_ramp.bring_back(_ids, [])
+	for i: int in 300:
+		_ramp.advance(0.1)
+	assert_array(through).is_empty()
+	_ramp.send(_ids)
+	for i: int in 100:
+		_ramp.advance(0.1)
+	assert_int(through.size()).is_equal(_ids.size())
