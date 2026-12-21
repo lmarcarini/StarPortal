@@ -1,9 +1,14 @@
 class_name PortalViewText
 extends RefCounted
 ## What the portal view draws and where its camera goes (pure): the world plate at the top (the
-## world's name, the open time left and a pause lamp: time stands still) and the camera's place
+## world's name and a pause lamp: time stands still) and the camera's place
 ## closed in on the Ring.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
+
+## The plate's main line: its size, and its gaps from the plate's edges (the lamp is on the left).
+const LINE_SIZE: int = 34
+const TEXT_LEFT: float = 68.0
+const TEXT_RIGHT: float = 24.0
 
 
 ## The camera of [param def] moved [param share] of the way towards its target and dropped
@@ -31,12 +36,16 @@ static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void
 	item.draw_circle(lamp, 10.0, RefPaint.AMBER)
 	for dx: float in [-3.5, 3.5]:
 		item.draw_rect(Rect2(lamp + Vector2(dx - 1.5, -5.0), Vector2(3.0, 10.0)), RefPaint.EDGE)
-	RefText.make(RefText.LABEL, 34, RefPaint.BLUE, 3.0).draw(
-		item, o + Vector2(68, plate.size.y * 0.5), world_line(state), "lm"
+	var line: String = world_line(state)
+	var room: float = plate.size.x - TEXT_LEFT - TEXT_RIGHT
+	RefText.make(RefText.LABEL, line_size(line, room), RefPaint.BLUE, 3.0).draw(
+		item, o + Vector2(TEXT_LEFT, plate.size.y * 0.5), line, "lm"
 	)
-	RefText.make(RefText.MONO_BOLD, 26, RefPaint.TEXT).draw(
-		item,
-		o + Vector2(plate.size.x - 24, plate.size.y * 0.5),
-		GateMonitorText.time_left(state),
-		"rm"
-	)
+
+
+## The font size that fits [param line] in [param room] pixels: LINE_SIZE, or less for a long name.
+static func line_size(line: String, room: float) -> int:
+	var px: int = LINE_SIZE
+	while px > 12 and RefText.make(RefText.LABEL, px, RefPaint.BLUE, 3.0).width(line) > room:
+		px -= 1
+	return px

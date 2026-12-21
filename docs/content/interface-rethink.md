@@ -142,7 +142,7 @@ the lenses out and gives the face back with the reason. Esc, Enter or (A) skips 
 on the Ring and the screen shows only what can be done through it: send or hail the team,
 the Drone, hail the world (as on the rail, larger), **CLOSE** (the wormhole shuts) and
 **LEAVE OPEN** (back to the station, the wormhole still open). A plate at the top names the
-world and shows the open time left beside a pause lamp. Time is stopped the whole time
+world beside a pause lamp (the open time left is not shown, owner 2026-12-21). Time is stopped the whole time
 the view is up and returns to the player's mode and speed on leaving. A dial that locks leads
 straight into the view. After leaving, the open Ring glows and ripples and a click on it (the
 horizon or the Ring's stone) opens the view again. The view closes by itself if the wormhole

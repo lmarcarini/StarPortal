@@ -243,3 +243,13 @@ func test_the_person_picker_stays_on_screen_in_the_view() -> void:
 	var shown: Rect2 = sheet.get_picker().get_global_rect()
 	assert_bool(_view.get_global_rect().encloses(shown)).is_true()
 	assert_float(shown.end.x).is_less_equal(sheet.position.x)
+
+
+## A long location name shrinks to stay on the plate.
+func test_a_long_name_fits_the_plate() -> void:
+	assert_int(PortalViewText.line_size("OPEN", 468.0)).is_equal(PortalViewText.LINE_SIZE)
+	var long: String = "OPEN · THE VERY LONG NAME OF A PLACE FAR AWAY"
+	var fitted: int = PortalViewText.line_size(long, 468.0)
+	var text: RefText = RefText.make(RefText.LABEL, fitted, RefPaint.BLUE, 3.0)
+	assert_float(text.width(long)).is_less_equal(468.0)
+	assert_int(fitted).is_less(PortalViewText.LINE_SIZE)
