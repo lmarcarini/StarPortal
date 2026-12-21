@@ -31,7 +31,7 @@ static func net_text(net_k: int) -> String:
 	return _tr(&"TOPBAR_NET_PER_DAY").format({"net": "%s%d" % [sign, absi(net_k)]})
 
 
-## "3/4": beds taken over beds built (lent soldiers sleep off-base).
+## "3/4": beds taken over beds built.
 static func beds_text(state: GameState) -> String:
 	return "%d/%d" % [StaffRules.beds_used(state), StaffRules.beds(state)]
 

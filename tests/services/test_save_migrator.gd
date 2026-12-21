@@ -29,16 +29,18 @@ func test_current_version_is_pass_through() -> void:
 	assert_dict(result.value).is_equal(data)
 
 
-## The target is 40 (M12-04); v32 (M9-04) is the oldest loadable version: its step turns the
-## expedition into the list of teams (SaveStepV33), v33's adds the world names (SaveStepV34),
-## v34's turns standings into alignment steps (SaveStepV35), v35's adds kits and loadouts
-## (SaveStepV36), v36's turns the probes into the Drone (SaveStepV37) and v37's adds what the
-## reports were paid for (SaveStepV38) and v38's retires the Military name, the blind rule and
-## O11 (SaveStepV39) and v39's adds the trip pages (SaveStepV40).
-func test_target_version_is_forty_with_eight_steps() -> void:
-	assert_int(SaveMigrator.TARGET_VERSION).is_equal(40)
+## The target is 41 (no more lent soldiers); v32 (M9-04) is the oldest loadable version: its step
+## turns the expedition into the list of teams (SaveStepV33), v33's adds the world names
+## (SaveStepV34), v34's turns standings into alignment steps (SaveStepV35), v35's adds kits and
+## loadouts (SaveStepV36), v36's turns the probes into the Drone (SaveStepV37) and v37's adds
+## what the reports were paid for (SaveStepV38) and v38's retires the Military name, the blind
+## rule and O11 (SaveStepV39), v39's adds the trip pages (SaveStepV40) and v40's drops the lent
+## soldiers (SaveStepV41).
+func test_target_version_is_forty_one_with_nine_steps() -> void:
+	assert_int(SaveMigrator.TARGET_VERSION).is_equal(41)
 	assert_int(SaveMigrator.OLDEST_VERSION).is_equal(32)
-	assert_array(SaveMigrator.built_in_steps().keys()).is_equal([32, 33, 34, 35, 36, 37, 38, 39])
+	var from: Array = [32, 33, 34, 35, 36, 37, 38, 39, 40]
+	assert_array(SaveMigrator.built_in_steps().keys()).is_equal(from)
 
 
 ## A v25 save is refused cleanly.

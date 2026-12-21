@@ -2,7 +2,7 @@ class_name PersonCardText
 extends RefCounted
 ## The lines of the card shown over a person in the 3D Base and the Gate hall (owner playtest
 ## 2026-12-09): name; role, skill and lean (Base or Field); where they are assigned
-## (PersonnelText.where, injury and lending included); and what they are doing now
+## (PersonnelText.where, injury included); and what they are doing now
 ## ("At work", "Walking to rest", "On a break", "Called to the Gate Room"). Pure: reads the
 ## state, never changes it.
 ## Bible: docs/content/m26-staff-and-money.md section 6
@@ -38,7 +38,7 @@ static func lines(state: GameState, person_id: StringName) -> Array[String]:
 
 ## What [param person] is doing now in [param state], in words.
 static func activity(state: GameState, person: PersonState) -> String:
-	if person.lent or not person.is_on_base(state.clock.tick):
+	if not person.is_on_base(state.clock.tick):
 		return ""
 	if person.walk_state == PersonState.WalkState.AWAY:
 		return _tr(&"STAFF_ACT_AWAY")

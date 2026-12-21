@@ -42,7 +42,7 @@ func test_a_token_is_drawn_where_the_simulation_puts_its_person() -> void:
 	SimClock.step_ticks(1)
 	var person: PersonState = null
 	for candidate: PersonState in StaffLayer.on_base(state):
-		if candidate.room_id != &"" and candidate.has_position() and not candidate.lent:
+		if candidate.room_id != &"" and candidate.has_position():
 			person = candidate
 	assert_object(person).is_not_null()
 	SimClock.simulation.submit(UnassignStaffCommand.create(person.id))
@@ -85,7 +85,7 @@ func test_a_token_moves_between_ticks_along_the_path() -> void:
 # Calls someone to the Gate Room (MUSTER) and returns the first who sets off walking.
 func _send_to_a_room(state: GameState) -> PersonState:
 	for person: PersonState in state.staff.people:
-		if person.lent or MusterRules.in_gate_room(state, person):
+		if MusterRules.in_gate_room(state, person):
 			continue
 		SimClock.simulation.submit(MusterCommand.create(person.id))
 		SimClock.step_ticks(1)

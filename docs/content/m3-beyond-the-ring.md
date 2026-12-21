@@ -66,8 +66,7 @@ such as STILLWATER. At 1× an in-game minute is a real second; a lock drops the 
 unless charging is at least 20 MW. That is why the table charges to full: the 33.4 MWh left
 holds the wormhole for 100 minutes even with no charging, past the 60-minute limit.
 
-No other wait sits in the loop: the lent soldiers are there at the unlock and the team goes
-through the lock it was probed on. A rescue needs a fresh lock plus 15 minutes of drain
+No other wait sits in the loop: the team goes through the lock it was probed on. A rescue needs a fresh lock plus 15 minutes of drain
 (371.6 MWh). Charge rates move in 5 MW steps, so from an empty bank it needs **10 MW** or more
 (37 h); 5 MW takes 74 h, past the window.
 
@@ -207,10 +206,8 @@ be among MOORING's seven.
 The rolling list (M2.7) keeps at least one scientist and one engineer; from the unlock, one
 arrival in four is a soldier or medic. Traits and stress stay out of M3.
 
-**Lent soldiers.** When Expeditions unlock, the Directorate lends Maj. Ruth Adair and Sgt Owen
-Hale (soldiers, skill 3). They are available at once, take **no beds** (billeted off-base) and
-draw normal salaries. If a lent soldier is lost, the Directorate lends a replacement (same
-rules) 7 days later, with a Log line, so a lost team never leaves the player without soldiers.
+**Lent soldiers** were removed on 2026-12-21 (owner decision): the unlock adds nobody, and every
+soldier is hired from the candidate list like the rest of the staff.
 
 **Unlock.** The Expeditions tab (F7) and the Infirmary appear when the first world is Probed.
 
@@ -288,8 +285,7 @@ survived (seeded):
 > each soldier on the team who survived, rolled first (at most +10%). Between 10% and 99%.
 
 Those who survived come through as above; the rest are **deceased**: they leave the roster, a
-Log line names each ("Sgt Owen Hale (T-1) did not survive on STILLWATER."), Confidence −3 each,
-and a lent soldier is replaced as for a lost one. If nobody survived, the Signal gets no answer
+Log line names each ("Sgt Owen Hale (T-1) did not survive on STILLWATER."), Confidence −3 each. If nobody survived, the Signal gets no answer
 after its 15 minutes: "No answer from T-1." The team is lost (below) and the window closes.
 The rescue alert says plainly that the outcome is not certain and that waiting lowers the odds;
 it shows no percentages, only the world's threat as the report knows it.

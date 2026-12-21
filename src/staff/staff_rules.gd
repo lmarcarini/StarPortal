@@ -104,10 +104,9 @@ static func headcount(state: GameState) -> int:
 	return state.staff.people.size()
 
 
-## Beds taken: people on the roster, counting those still arriving, except lent soldiers, who
-## are billeted off-base (docs/content/m3-beyond-the-ring.md section 4).
+## Beds taken: one for everyone on the roster, counting those still arriving.
 static func beds_used(state: GameState) -> int:
-	return state.staff.people.filter(func(p: PersonState) -> bool: return not p.lent).size()
+	return headcount(state)
 
 
 ## Beds left: beds() less beds_used(). Negative only after beds were lost by hand-edited data;

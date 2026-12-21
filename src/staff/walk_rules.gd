@@ -19,10 +19,10 @@ const RETRY_TICKS: int = 60
 const NO_CELL: Vector3i = Vector3i(-1, -1, PersonState.NO_LEVEL)
 
 
-## True when [param person] is not on base: still arriving, lent out, or on a team through the
+## True when [param person] is not on base: still arriving, or on a team through the
 ## Ring ([param away_ids] is state.expeditions.away_ids()).
 static func is_away(state: GameState, person: PersonState, away_ids: Array[StringName]) -> bool:
-	return person.lent or not person.is_on_base(state.clock.tick) or person.id in away_ids
+	return not person.is_on_base(state.clock.tick) or person.id in away_ids
 
 
 ## The top-left cell (x, y, level) of [param room], or NO_CELL when its def is unknown.

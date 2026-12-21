@@ -51,7 +51,7 @@ func test_nobody_is_in_the_gate_room_before_walking_there() -> void:
 	var far: PersonState = null
 	for person_id: StringName in pick.ids():
 		var person: PersonState = _game.staff.find_person(person_id)
-		if not _in_gate(person) and not person.lent:
+		if not _in_gate(person):
 			far = person
 	assert_object(far).is_not_null()
 	var result: CommandResult = _sim.submit(MusterCommand.create(far.id))
@@ -65,7 +65,6 @@ func test_nobody_is_in_the_gate_room_before_walking_there() -> void:
 
 func test_a_called_person_stays_through_the_night_and_is_sent_back_by_release() -> void:
 	var far: PersonState = _game.staff.people[0]
-	assert_bool(far.lent).is_false()
 	_sim.submit(MusterCommand.create(far.id))
 	Fixture.advance(_sim, 60)
 	_game.clock.tick = 2 * 1440 + 23 * 60
@@ -90,8 +89,7 @@ func test_go_sends_the_team_at_once_before_it_has_gathered() -> void:
 	assert_int(_game.expedition.member_ids().size()).is_equal(pick.ids().size())
 	for person_id: StringName in pick.ids():
 		var person: PersonState = _game.staff.find_person(person_id)
-		if not person.lent:
-			assert_int(person.walk_state).is_equal(PersonState.WalkState.AWAY)
+		assert_int(person.walk_state).is_equal(PersonState.WalkState.AWAY)
 
 
 func test_a_team_marked_to_leave_by_an_older_save_leaves_when_gathered() -> void:
@@ -212,8 +210,6 @@ func test_flow_pick_a_team_wait_go_return_and_walk_home() -> void:
 	Fixture.advance(_sim, 200)
 	for person_id: StringName in pick.ids():
 		var person: PersonState = _game.staff.find_person(person_id)
-		if person.lent:
-			continue
 		assert_bool(person.purpose == PersonState.Purpose.MUSTER).is_false()
 		assert_bool(person.walk_state == PersonState.WalkState.AWAY).is_false()
 
