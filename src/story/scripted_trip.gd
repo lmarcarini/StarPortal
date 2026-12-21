@@ -3,8 +3,9 @@ extends RefCounted
 ## The scripted first trip (docs/content/location-record.md section 1): the first team sent to
 ## SILL after the liaison's excavation call cannot fail. Every field check succeeds
 ## (FieldCheck.for_trip), whatever the purpose its far log is copied, and on its return the
-## liaison calls a third time (conv_committee_reports) to congratulate the player and point
-## out the REPORT key. Saved as ExpeditionState.scripted and the [constant DONE_FLAG] flag.
+## liaison calls a third time at once (conv_committee_reports, FactionSystem) to congratulate
+## the player, point out the REPORT key and hand out the field training (FieldTraining).
+## Saved as ExpeditionState.scripted and the [constant DONE_FLAG] flag.
 ## Bible: docs/content/location-record.md section 1
 
 ## The world of the first trip.
@@ -13,6 +14,9 @@ const WORLD_ID: StringName = &"world_sill"
 const DONE_FLAG: StringName = &"first_trip_done"
 ## The flag the second call (the excavation photo) sets.
 const CALLED_FLAG: StringName = &"excavation_call_made"
+## The third call and the flag it sets.
+const REPORTS: StringName = &"conv_committee_reports"
+const REPORTS_FLAG: StringName = &"reports_call_made"
 ## Steps of the second call's request (request_first_trip), in order: dial the first world,
 ## send a team there, send a report on it (owner playtest 2026-12-10).
 const DIAL: StringName = &"dial"

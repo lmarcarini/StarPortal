@@ -3,7 +3,8 @@ extends Button
 ## One request as a paper card on the Office's rail and request board (owner, 2026-12-16): a
 ## letterhead in its party's colour with the party's name, the title on up to two lines, the
 ## time left, a red ORDER corner on an issued order and a result stamp once closed. On the
-## board it lifts when hovered and can be dragged to another column.
+## board it lifts when hovered and can be dragged to another column. A card beside it then says
+## what to do (RequestText.help).
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
 ## Card size on the board and the rail.
@@ -25,6 +26,7 @@ var _status: String = ""
 var _order: bool = false
 var _result: RequestRecord.RequestState = RequestRecord.RequestState.ACTIVE
 var _hover: bool = false
+var _help: HoverCard = null
 
 
 func _init() -> void:
@@ -33,6 +35,7 @@ func _init() -> void:
 	size = SIZE
 	for box: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
+	_help = HoverCard.attach(self, "REQUESTS_ACTIVE")
 	mouse_entered.connect(_set_hover.bind(true))
 	mouse_exited.connect(_set_hover.bind(false))
 
@@ -48,7 +51,7 @@ func show_record(state: GameState, record: RequestRecord) -> void:
 	_status = RequestText.status(state, def, record)
 	_order = RequestBoardRules.is_order(state, record)
 	_result = record.state
-	tooltip_text = "%s\n%s" % [" ".join(_lines), _status]
+	_help.set_text(RequestText.help(state, def, record))
 	queue_redraw()
 
 

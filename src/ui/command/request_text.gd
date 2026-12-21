@@ -8,6 +8,8 @@ extends RefCounted
 ## Mark of a met and an unmet objective condition.
 const MET: String = "[x]"
 const UNMET: String = "[ ]"
+## The longest line of a request card's help, in characters.
+const HELP_CHARS: int = 52
 ## Text key of each closed result (RequestRecord.RequestState as int).
 const RESULT_KEYS: Dictionary[int, StringName] = {
 	2: &"REQUEST_RESULT_FULFILLED",
@@ -39,6 +41,19 @@ static func status(state: GameState, def: RequestDef, record: RequestRecord) -> 
 			return _tr(&"REQUEST_DEADLINE_LEFT").format({"days": left})
 	var key: StringName = RESULT_KEYS.get(record.state as int, &"REQUEST_RESULT_FULFILLED")
 	return _tr(key)
+
+
+## The help of [param record]'s card: its text, then while it is active its objective lines and
+## rewards, in lines of at most [constant HELP_CHARS] characters.
+static func help(state: GameState, def: RequestDef, record: RequestRecord) -> String:
+	if def == null:
+		return title(def, record)
+	var lines: PackedStringArray = _wrap(LocationName.fill(_tr(def.text_key)))
+	if record.state == RequestRecord.RequestState.ACTIVE:
+		lines.append("")
+		for line: String in objective_lines(state, def) + preview_lines(def):
+			lines.append_array(_wrap(line))
+	return "\n".join(lines)
 
 
 ## One line per objective condition: "[x] Requires ..." when it holds, "[ ] ..." when not.
@@ -80,6 +95,19 @@ static func preview_lines(def: RequestDef) -> Array[String]:
 			var key: StringName = group[0]
 			found.append(_tr(key).format({"effects": ", ".join(parts)}))
 	return found
+
+
+static func _wrap(text: String) -> PackedStringArray:
+	var lines: PackedStringArray = [""]
+	for word: String in text.split(" ", false):
+		var last: String = lines[-1]
+		if last.is_empty():
+			lines[-1] = word
+		elif last.length() + 1 + word.length() <= HELP_CHARS:
+			lines[-1] = last + " " + word
+		else:
+			lines.append(word)
+	return lines
 
 
 static func _days_left(state: GameState, until_tick: int) -> int:

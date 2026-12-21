@@ -35,6 +35,8 @@ func _init() -> void:
 	theme_type_variation = &"PaperCard"
 	z_index = 50
 	_label = Label.new()
+	# A hand-drawn control turns translation off for its children; the help line is still a key.
+	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	_label.add_theme_color_override(&"font_color", UiThemeHardware.INK)
 	add_child(_label)
 

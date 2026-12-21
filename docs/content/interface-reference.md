@@ -285,14 +285,15 @@ object on the desk is a control; there are no props.
   accepted request not started yet (up to three) opens the **request board**; so does a
   card.
 - **Request board**: a cork board (Cork004) in a wooden frame over the desk, with three
-  columns. ACCEPTED: requests accepted in a call and not started. IN PROGRESS: the ones
+  columns. ACCEPTED: requests accepted in a call and not started, and the optional ones a
+  call pinned there (`RequestDef.optional`: no ORDER corner). IN PROGRESS: the ones
   the player moved there, and every issued order from the start (an order cannot be moved
   back). CLOSED: fulfilled, failed and lapsed requests with a result stamp; the newest two
   are pinned and a slip counts the rest ("+3 FILED IN LOG"). A click on an ACCEPTED card,
   or a drag to IN PROGRESS, starts it; a drag back to ACCEPTED undoes it
   (`WorkOnRequestCommand`, a saved `worked_on` mark on the request with no rule effect and
   no limit). Cards stack down a column, overlapping more as more are pinned; a hovered
-  card lifts. Offers are accepted or declined in the call that brings them, never on the
+  card lifts, and a small card beside it gives the text, what is left to do and the reward. Offers are accepted or declined in the call that brings them, never on the
   board, so offered and declined requests are not on it. DESK goes back.
 - **Ledger** (`ledger`): one sheet of paper: FUNDS, the balance, today's net change and a
   plot of the last 30 daily balances, with a folded corner. A click opens the full money

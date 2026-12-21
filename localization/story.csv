@@ -5,7 +5,7 @@ STORY_FX_ALIGNMENT_UP,{name} one step warmer,{name}: um passo mais amistoso
 STORY_FX_ALIGNMENT_DOWN,{name} one step colder,{name}: um passo mais hostil
 STORY_FX_ALIGNMENT_UP_MANY,{name} {amount} steps warmer,{name}: {amount} passos mais amistoso
 STORY_FX_ALIGNMENT_DOWN_MANY,{name} {amount} steps colder,{name}: {amount} passos mais hostil
-STORY_FX_MONEY,{amount},[EN] {amount}
+STORY_FX_MONEY,{amount},{amount}
 STORY_FX_DOCUMENT,A document: {name},[EN] A document: {name}
 STORY_FX_ADDRESS,An address: {name},[EN] An address: {name}
 STORY_FX_REQUEST,A request: {name},[EN] A request: {name}
@@ -40,19 +40,19 @@ REQUESTS_CLOSED,Closed,[EN] Closed
 REQUESTS_EMPTY,No requests yet.,[EN] No requests yet.
 REQUEST_ACCEPT,Accept,[EN] Accept
 REQUEST_DECLINE,Decline,[EN] Decline
-REQUEST_OFFER_LEFT,Offer ends in {days} days,[EN] Offer ends in {days} days
-REQUEST_DEADLINE_LEFT,{days} days left,[EN] {days} days left
-REQUEST_NO_DEADLINE,No deadline,[EN] No deadline
-REQUEST_RESULT_FULFILLED,Fulfilled,[EN] Fulfilled
-REQUEST_RESULT_FAILED,Failed,[EN] Failed
-REQUEST_RESULT_DECLINED,Declined,[EN] Declined
-REQUEST_RESULT_LAPSED,Lapsed,[EN] Lapsed
-REQUEST_REWARD,Reward: {effects},[EN] Reward: {effects}
-REQUEST_PENALTY,Penalty: {effects},[EN] Penalty: {effects}
-REQUEST_ON_DECLINE,If declined: {effects},[EN] If declined: {effects}
+REQUEST_OFFER_LEFT,Offer ends in {days} days,A oferta termina em {days} dias
+REQUEST_DEADLINE_LEFT,{days} days left,Faltam {days} dias
+REQUEST_NO_DEADLINE,No deadline,Sem prazo
+REQUEST_RESULT_FULFILLED,Fulfilled,Cumprido
+REQUEST_RESULT_FAILED,Failed,Fracassado
+REQUEST_RESULT_DECLINED,Declined,Recusado
+REQUEST_RESULT_LAPSED,Lapsed,Expirado
+REQUEST_REWARD,Reward: {effects},Recompensa: {effects}
+REQUEST_PENALTY,Penalty: {effects},Penalidade: {effects}
+REQUEST_ON_DECLINE,If declined: {effects},Se recusado: {effects}
 COMMAND_TITLE_NEW,{title} (!),{title} (!)
 CAUSE_GIFT,Gift,[EN] Gift
-FACTION_COMMITTEE,The Committee,[EN] The Committee
+FACTION_COMMITTEE,The Committee,O Comitê
 FACTION_KINDRED,The Kindred,[EN] The Kindred
 FACTION_OSSAR,The Ossar,[EN] The Ossar
 REQ_SURVEY_HEARTH,Survey {@world_hearth},[EN] Survey {@world_hearth}
@@ -105,9 +105,22 @@ COND_RECORD_SHOWS,Requires a world record that shows the condition,Requer um reg
 FACTION_CALLER_UNKNOWN,No number,Sem número
 COND_OPENING_COMPLETE,Requires the opening checklist to be done,Requer que a lista de abertura esteja concluída
 REQ_OPENING,Get the Ring running,Pôr o Anel para funcionar
-REQ_OPENING_TEXT,"The Committee's first order: switch the Power Plant on, build a Capacitor Bank and put someone in the Control Room.","A primeira ordem do Comitê: ligar a Usina, construir um Banco de Capacitores e colocar alguém na Sala de Controle."
-REQ_FIRST_TRIP,Eyes on the first world,Olhos no primeiro mundo
-REQ_FIRST_TRIP_TEXT,"The Committee's second order: dial the address from the excavation photo, send a team through and send a report on what they find.","A segunda ordem do Comitê: discar o endereço da foto da escavação, enviar uma equipe e enviar um relatório do que ela encontrar."
+REQ_OPENING_TEXT,"Switch the Power Plant on, build a Capacitor Bank and post someone in the Control Room. The liaison will call with the next step when all three are done.","Ligue a Usina, construa um Banco de Capacitores e coloque alguém na Sala de Controle. O Comitê ligará com o próximo passo quando as três coisas estiverem prontas."
+REQ_FIRST_TRIP,First steps,Primeiros passos
+REQ_FIRST_TRIP_TEXT,"Dial the seven glyphs in the excavation photo, send a team through the Ring, then report on the place they found.","Disque os sete glifos da foto da escavação, envie uma equipe pelo Anel e depois mande um relatório sobre o lugar que ela encontrou."
 FIRST_TRIP_DIAL,Dial the address from the photo,Discar o endereço da foto
 FIRST_TRIP_TEAM,Send a team through,Enviar uma equipe
 FIRST_TRIP_REPORT,Send a report on the world,Enviar um relatório do mundo
+REQ_TRAINING_SURVEY,Know the ground,Conhecer o terreno
+REQ_TRAINING_SURVEY_TEXT,"A team led by a soldier goes on a Survey. It confirms what is dangerous there, so the teams you send later know what to expect.","Uma equipe liderada por um soldado faz um Reconhecimento. Ela confirma o que é perigoso no local, para que as próximas equipes saibam o que esperar."
+REQ_TRAINING_SCIENTIFIC,Samples for the labs,Amostras para os laboratórios
+REQ_TRAINING_SCIENTIFIC_TEXT,"A team led by a scientist goes on a Scientific trip. It studies the climate, the life and the minerals, and brings home more specimens than any other trip.","Uma equipe liderada por um cientista faz uma viagem Científica. Ela estuda o clima, a vida e os minerais, e traz mais espécimes do que qualquer outra viagem."
+REQ_TRAINING_ARCHAEOLOGICAL,Read the stones,Ler as pedras
+REQ_TRAINING_ARCHAEOLOGICAL_TEXT,"A team led by an analyst goes on an Archaeological trip. It studies ruins and inscriptions, and copies the addresses kept by the Ring there. A day lost to trouble spoils the work, so choose a quiet place.","Uma equipe liderada por um analista faz uma viagem Arqueológica. Ela estuda ruínas e inscrições e copia os endereços guardados no Anel de lá. Um dia perdido com problemas estraga o trabalho, então escolha um lugar tranquilo."
+REQ_TRAINING_SALVAGE,Bring something home,Trazer algo para casa
+REQ_TRAINING_SALVAGE_TEXT,A team led by an engineer goes on a Salvage trip. The first trip searches the place and marks any object worth taking. A second trip goes back for it. Not every place has one.,Uma equipe liderada por um engenheiro faz uma viagem de Salvamento. A primeira viagem procura e marca os objetos que valem a pena. Uma segunda volta para buscar. Nem todo lugar tem um.
+TRAINING_SURVEY,"Complete a Survey, led by a soldier","Concluir um Reconhecimento, liderado por um soldado"
+TRAINING_SCIENTIFIC,"Complete a Scientific trip, led by a scientist","Concluir uma viagem Científica, liderada por um cientista"
+TRAINING_ARCHAEOLOGICAL,"Complete an Archaeological trip, led by an analyst","Concluir uma viagem Arqueológica, liderada por um analista"
+TRAINING_FIND,Find an object worth taking,Encontrar um objeto que valha a pena
+TRAINING_RECOVER,Bring it home on a Salvage trip,Trazê-lo para casa em uma viagem de Salvamento
