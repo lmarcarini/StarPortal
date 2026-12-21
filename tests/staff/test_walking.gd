@@ -154,15 +154,12 @@ func test_unassigning_sends_a_person_to_the_nearest_quarters() -> void:
 	assert_int(person.level).is_equal(1)
 
 
-func test_lent_and_expedition_people_are_away() -> void:
-	var lent: PersonState = _person(_control)
-	lent.lent = true
+func test_expedition_people_are_away() -> void:
 	var out: PersonState = _person(_control)
 	var team: ExpeditionState = _state.expeditions.free_slot()
 	team.mode = ExpeditionState.Mode.AWAY
 	team.leader_id = out.id
 	_run(1)
-	assert_int(lent.walk_state).is_equal(PersonState.WalkState.AWAY)
 	assert_int(out.walk_state).is_equal(PersonState.WalkState.AWAY)
 	team.mode = ExpeditionState.Mode.IDLE
 	team.leader_id = &""

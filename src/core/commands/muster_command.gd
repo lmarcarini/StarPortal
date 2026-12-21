@@ -34,8 +34,7 @@ func get_type() -> StringName:
 	return TYPE
 
 
-## Refuses someone who cannot join a team (ExpeditionRules.person_error). A lent soldier is
-## billeted off the base and never walks, so calling one does nothing.
+## Refuses someone who cannot join a team (ExpeditionRules.person_error).
 func validate(state: GameState) -> CommandResult:
 	var error: StringName = ExpeditionRules.person_error(state, person_id)
 	if not error.is_empty():

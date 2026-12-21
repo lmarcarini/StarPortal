@@ -6,7 +6,7 @@ extends Control
 ## running simulation's state; updates on staff events, ticks (arrivals) and loads.
 ## M16-07: a placed person's token is drawn where the simulation has put them, moved smoothly
 ## between ticks (TokenWalker.observe and follow), on every level at every speed; the room spot
-## ("home") is where people the simulation has not placed (lent soldiers) stand.
+## ("home") is where people the simulation has not placed yet stand.
 ## Bible: docs/content/interface-pass.md section 5 (Staff tokens); docs/content/base-3d.md section 4
 
 ## The selected token changed: a person id or &"".

@@ -84,7 +84,7 @@ People are the scarcest thing in the base: they take weeks to recruit and clear,
 - **Roles:** scientist (physics, xenobiology or linguistics), engineer, soldier, medic, analyst.
 - **Each person has** a name, a role, a skill rated 1 to 5 and injuries.
 - **Recruitment** brings candidates to the Personnel Office; each has a cost.
-- **Military assets** are lent by the Directorate: security squads defend the base, Threshold teams go off-world, vehicles arrive mid-game. Using them on faction business costs Committee standing.
+- **Soldiers** are hired like the rest of the staff; vehicles are lent by the Directorate. Security squads defend the base, Threshold teams go off-world, vehicles arrive mid-game. Using them on faction business costs Committee standing.
 
 A Threshold team has four members: a leader, a scientist, a soldier and a specialist. An expedition runs in six steps:
 

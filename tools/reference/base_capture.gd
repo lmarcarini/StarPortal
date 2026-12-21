@@ -104,7 +104,6 @@ static func _arm(state: GameState) -> void:
 	for person: PersonState in state.staff.people:
 		if person.role == SquadRules.SOLDIER and armed < 2:
 			person.room_id = &"room_ref_post"
-			person.lent = false
 			armed += 1
 	var door: DoorState = DoorState.new()
 	door.level = 1

@@ -56,7 +56,7 @@ static func salary(salary_k: int) -> String:
 
 ## Where [param person] is in [param state]: the room's name, "Unassigned", or
 ## "Arriving in 3 d 4 h"; an injury first ("Light injury: 1 d 4 h to recover · Workshop", at
-## 1x) and "Lent" last for a lent soldier (m3-beyond-the-ring.md section 4).
+## 1x).
 static func where(state: GameState, person: PersonState) -> String:
 	var parts: Array[String] = []
 	if person.is_injured():
@@ -65,8 +65,6 @@ static func where(state: GameState, person: PersonState) -> String:
 			key = &"STAFF_INJURED_SERIOUS"
 		parts.append(_tr(key).format({"time": ResearchText.duration(person.recovery_left)}))
 	parts.append(_place(state, person))
-	if person.lent:
-		parts.append(_tr(&"STAFF_LENT"))
 	return " · ".join(parts)
 
 

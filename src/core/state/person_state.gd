@@ -3,15 +3,15 @@ extends RefCounted
 ## Saved state of one person on the roster (docs/content/m26-staff-and-money.md section 1): a
 ## name, a role fixed for life, a skill from 1 to 5, a salary per 30 days, the room they work in
 ## (or none) and the tick they arrive on base. Points at its RoleDef and room by id.
-## M3 adds whether the Directorate lent them (no bed) and their injury with the recovery left.
-## Saved shape: {"id", "name", "role", "skill", "salary_k", "room_id", "arrives_tick", "lent",
+## M3 adds their injury with the recovery left.
+## Saved shape: {"id", "name", "role", "skill", "salary_k", "room_id", "arrives_tick",
 ## "injury", "recovery_left", "appearance"} and the optional "lean"; "appearance" is an
 ## AppearanceRules record (docs/content/portraits.md, M8-01).
 ## M16-04 adds where the person stands and walks (cell, level, walk_state, purpose, dest,
 ## stay_ticks, path_index), all optional keys written only once the person has a position.
 ## Bible: docs/content/m26-staff-and-money.md sections 1 and 3, docs/content/base-3d.md section 9,
 ## technical-architecture.md#data-model,
-## docs/content/m3-beyond-the-ring.md section 4 (lent soldiers, injuries)
+## docs/content/m3-beyond-the-ring.md section 4 (injuries)
 
 ## How hurt a person is (section 4): light heals in 2 days, serious in 8 (at 1x).
 enum Injury { NONE, LIGHT, SERIOUS }
@@ -33,7 +33,6 @@ const _KEYS: Array[String] = [
 	"salary_k",
 	"room_id",
 	"arrives_tick",
-	"lent",
 	"injury",
 	"recovery_left",
 	"appearance"
@@ -60,15 +59,13 @@ var salary_k: int = 0
 var room_id: StringName = &""
 ## Tick the person arrives on base; at or before the clock's tick they are on base.
 var arrives_tick: int = 0
-## True for a soldier the Directorate lent: billeted off-base, so no bed (section 4).
-var lent: bool = false
 ## The person's injury; NONE when well.
 var injury: Injury = Injury.NONE
 ## Recovery left, in ticks at normal (1x) speed; 0 when well.
 var recovery_left: int = 0
 ## The appearance record (AppearanceRules), rolled once when the person was drawn.
 var appearance: Dictionary = {}
-## LeanRules.BASE or FIELD, copied from the candidate; empty for older saves and lent people.
+## LeanRules.BASE or FIELD, copied from the candidate; empty for older saves.
 ## Saved as the optional key "lean", written only when set.
 var lean: StringName = &""
 ## Cell on the base grid the person stands on; meaningful only when has_position().
@@ -151,7 +148,6 @@ func _base_dict() -> Dictionary:
 		"salary_k": salary_k,
 		"room_id": String(room_id),
 		"arrives_tick": arrives_tick,
-		"lent": lent,
 		"injury": INJURY_NAMES[injury],
 		"recovery_left": recovery_left,
 		"appearance": appearance.duplicate(),
@@ -174,7 +170,6 @@ static func from_dict(data: Dictionary) -> PersonState:
 	person.salary_k = RoomState.read_count(data.get("salary_k"))
 	person.room_id = StringName(str(data.get("room_id", "")))
 	person.arrives_tick = RoomState.read_count(data.get("arrives_tick"))
-	person.lent = data.get("lent") == true
 	person.injury = maxi(0, INJURY_NAMES.find(str(data.get("injury", "none")))) as Injury
 	person.recovery_left = RoomState.read_count(data.get("recovery_left"))
 	var record: Variant = data.get("appearance", {})
@@ -227,7 +222,7 @@ static func _walk_errors(data: Dictionary) -> Array[String]:
 
 
 ## Returns human-readable errors for saved [param data], empty when it is valid: every key
-## present; "lent" a bool; "injury" "none", "light" or "serious"; "id", "name" and "role"
+## present; "injury" "none", "light" or "serious"; "id", "name" and "role"
 ## non-empty strings; "room_id" a string; "skill" a whole
 ## number from [constant MIN_SKILL] to [constant MAX_SKILL]; "salary_k", "arrives_tick" and
 ## "recovery_left" whole numbers of at least 0; "appearance" a valid AppearanceRules
@@ -252,8 +247,6 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	for key: String in ["salary_k", "arrives_tick", "recovery_left"]:
 		if not RoomState.is_count(data[key]):
 			errors.append("'%s' is not a whole number of at least 0" % key)
-	if not data["lent"] is bool:
-		errors.append("'lent' is not a bool")
 	if not str(data["injury"]) in INJURY_NAMES or not data["injury"] is String:
 		errors.append("'injury' is not one of %s" % ", ".join(INJURY_NAMES))
 	if not data["appearance"] is Dictionary:

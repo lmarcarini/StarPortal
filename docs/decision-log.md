@@ -479,3 +479,9 @@ Each entry has four fields:
 - **Decision:** Back on the Gate station with a wormhole still open, the send rail (Drone, send or hail the team, hail the world, STAND BY) no longer shows and the keys 1 to 5 no longer press it there. The keys live only in the portal view. A click anywhere on the open Ring, its stone as well as the horizon, opens the portal view again.
 - **Reason:** Owner, 2026-12-20: the leftover keys on the standard view duplicated the portal view, and the open portal should be the way back into it.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal view)
+
+## 2026-12-21 — No more lent soldiers
+
+- **Decision:** The Directorate no longer lends Maj. Ruth Adair and Sgt Owen Hale at the first lock, nor replacements for them. Every soldier is hired from the candidate list, uses a bed and is replaced by hiring. The first lock still unlocks expeditions and the Infirmary. Save format v41 drops the `lent` and `lent_due` keys; soldiers lent in an older save stay as ordinary soldiers.
+- **Reason:** Owner, 2026-12-21: the two soldiers were a leftover from before the player hired their own crew, and appeared without a reason the player could see.
+- **Bible section:** [content/m3-beyond-the-ring.md](content/m3-beyond-the-ring.md) section 4

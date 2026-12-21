@@ -36,10 +36,10 @@ static func gathered(state: GameState, ids: Array[StringName]) -> bool:
 
 
 ## True when [param person] is in the Gate hall as far as the views go: standing in the Gate Room,
-## or not on the plan (a lent soldier is billeted off the base; someone the base has not placed
-## yet has no position). People walking through the Gate Room are not in the hall.
+## or not on the plan (someone the base has not placed yet has no position). People walking
+## through the Gate Room are not in the hall.
 static func in_hall(state: GameState, person: PersonState) -> bool:
-	if person.lent or not person.has_position():
+	if not person.has_position():
 		return true
 	return in_gate_room(state, person)
 
@@ -48,7 +48,7 @@ static func in_hall(state: GameState, person: PersonState) -> bool:
 static func call_team(state: GameState, ids: Array[StringName]) -> void:
 	for person_id: StringName in ids:
 		var person: PersonState = state.staff.find_person(person_id)
-		if person != null and not person.lent:
+		if person != null:
 			person.purpose = PersonState.Purpose.MUSTER
 			person.stay_ticks = 0
 

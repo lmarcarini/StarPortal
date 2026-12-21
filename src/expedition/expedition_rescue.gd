@@ -8,8 +8,7 @@ extends RefCounted
 ## later; closing it before fails the Signal.
 ## On arrival each member rolls to have survived (SurvivalRules): the deceased leave the
 ## roster (Confidence -3 each), the rest come home; if nobody survived there is no answer and
-## the team is lost, as when the window runs out (the whole team leaves, Confidence -10). Lost
-## people go through ExpeditionUnlock.lose_person (lent soldiers are replaced). Call only
+## the team is lost, as when the window runs out (the whole team leaves, Confidence -10). Call only
 ## from SimSystem.tick(). Events: team_distress(world id), team_overdue(world id),
 ## rescue_signal_failed(world id),
 ## member_deceased(name, world id), team_rescued(world id, survivors), team_lost(world id,
@@ -91,7 +90,7 @@ static func lose_team(state: GameState, reason: StringName) -> void:
 	var world_id: StringName = plan.world_id
 	TripPages.close(state, plan, "lost")
 	for person_id: StringName in plan.member_ids():
-		ExpeditionUnlock.lose_person(state, person_id)
+		state.staff.remove_person(person_id)
 	plan.clear()
 	_end_team_call(state, world_id)
 	state.events.post(&"team_lost", [world_id, reason])
@@ -125,7 +124,7 @@ static func _arrive(state: GameState, rng: RandomNumberGenerator) -> void:
 	TripPages.close_with(state, plan, "rescued", {}, deceased)
 	for person_id: StringName in deceased:
 		state.events.post(&"member_deceased", [state.staff.find_person(person_id).name, world_id])
-		ExpeditionUnlock.lose_person(state, person_id)
+		state.staff.remove_person(person_id)
 	plan.clear()
 	_end_team_call(state, world_id)
 	state.events.post(&"team_rescued", [world_id, members.size() - deceased.size()])

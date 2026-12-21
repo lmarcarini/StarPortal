@@ -33,6 +33,6 @@ static func _civilians_in(state: GameState, room_id: StringName) -> Array[Person
 	var found: Array[PersonState] = []
 	for person: PersonState in state.staff.people:
 		if person.room_id == room_id and person.role != SquadRules.SOLDIER:
-			if person.is_on_base(state.clock.tick) and not person.lent:
+			if person.is_on_base(state.clock.tick):
 				found.append(person)
 	return found

@@ -2,7 +2,7 @@
 ## T-1): it needs the window and a wormhole open to the world; closing it early fails it; the team
 ## reaches the Ring 15 minutes later and each member rolls (seeded, the same after save and load);
 ## the deceased leave with a Log line each; nobody surviving gives "No answer from
-## T-1." and a lost team, as does a window that runs out (lent soldiers replaced).
+## T-1." and a lost team, as does a window that runs out.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
 extends GdUnitTestSuite
 
@@ -117,7 +117,6 @@ func test_window_running_out_loses_the_team() -> void:
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
 	assert_int(_on_roster(team)).is_equal(0)
 	assert_array(_reasons()).is_equal(["departed", "missed", "lost"])
-	assert_array(_state.staff.lent_due).has_size(1)
 
 
 func test_a_team_of_one_is_lost_when_the_window_runs_out() -> void:

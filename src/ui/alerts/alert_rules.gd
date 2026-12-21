@@ -73,7 +73,7 @@ static func _staff_alerts(state: GameState) -> Array[AlertEntry]:
 	var now: int = state.clock.tick
 	var idle: int = 0
 	for person: PersonState in state.staff.people:
-		if person.room_id == &"" and person.arrives_tick <= now and not person.lent:
+		if person.room_id == &"" and person.arrives_tick <= now:
 			if not StaffRules.is_on_team(state, person.id):
 				idle += 1
 	if idle > 0:

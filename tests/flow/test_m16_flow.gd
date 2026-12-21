@@ -80,8 +80,6 @@ func test_a_team_goes_at_once_and_walks_home() -> void:
 	Fixture.advance(sim, 400)
 	for person_id: StringName in pick.ids():
 		var person: PersonState = game.staff.find_person(person_id)
-		if person.lent:
-			continue
 		var note: String = (
 			"%s purpose %d walk %d" % [person.name, person.purpose, person.walk_state]
 		)

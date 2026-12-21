@@ -5,22 +5,18 @@ extends RefCounted
 ## through StaffRules' callers: AssignStaffCommand, UnassignStaffCommand and DemolishRoomCommand.
 ## Rooms are always staffed by hand (owner decision 2026-12-17): the old "auto_assign" key of
 ## earlier saves is ignored on load and no longer written.
-## M3 adds the ticks lent-soldier replacements are due (m3-beyond-the-ring.md section 4).
-## Saved shape: {"people": [PersonState...], "next_person_number", "lent_due": [tick...],
+## Saved shape: {"people": [PersonState...], "next_person_number",
 ## "saved_teams" (optional): [SavedTeam...]}.
 ## Bible: docs/content/m26-staff-and-money.md sections 1, 3, 7 and 8,
 ## technical-architecture.md#data-model
 
 ## Saved keys, in to_dict() order.
-const _KEYS: Array[String] = ["people", "next_person_number", "lent_due"]
+const _KEYS: Array[String] = ["people", "next_person_number"]
 
 ## Everyone on the roster, on base or arriving, in the order they joined.
 var people: Array[PersonState] = []
 ## Number used for the next person's id ("person_<n>"); never reused.
 var next_person_number: int = 1
-## Ticks on which the Directorate lends a replacement soldier, one entry per lost lent soldier,
-## in the order they were lost (ExpeditionUnlock.lose_person()).
-var lent_due: Array[int] = []
 ## The teams saved as favourites (card #587), at most SavedTeamRules.MAX_SAVED, one per leader,
 ## oldest first. Saved only when not empty (optional key, no version bump).
 var saved_teams: Array[SavedTeam] = []
@@ -71,7 +67,6 @@ func to_dict() -> Dictionary:
 	var data: Dictionary = {
 		"people": people_data,
 		"next_person_number": next_person_number,
-		"lent_due": lent_due.duplicate(),
 	}
 	if not saved_teams.is_empty():
 		data["saved_teams"] = saved_teams.map(
@@ -89,9 +84,6 @@ static func from_dict(data: Dictionary) -> StaffState:
 			var person_data: Dictionary = entry
 			staff.people.append(PersonState.from_dict(person_data))
 	staff.next_person_number = maxi(1, RoomState.read_count(data.get("next_person_number")))
-	for entry: Variant in _array_or_empty(data.get("lent_due")):
-		if RoomState.is_count(entry):
-			staff.lent_due.append(RoomState.read_count(entry))
 	for entry: Variant in _array_or_empty(data.get("saved_teams")):
 		if entry is Dictionary:
 			var team_data: Dictionary = entry
@@ -101,8 +93,8 @@ static func from_dict(data: Dictionary) -> StaffState:
 
 ## Returns human-readable errors for saved [param data], empty when it is valid: every key
 ## present; "people" an array of valid people with unique ids, each "person_<n>" below
-## "next_person_number" (a whole number of at least 1); "lent_due" an array of whole numbers
-## of at least 0. Ids against the content and the base: StaffSaveChecks.
+## "next_person_number" (a whole number of at least 1). Ids against the content and the base:
+## StaffSaveChecks.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	for key: String in _KEYS:
@@ -114,9 +106,6 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	if not (number_ok and data["next_person_number"] >= 1):
 		errors.append("'next_person_number' is not a whole number of at least 1")
 	errors.append_array(_people_errors(data["people"]))
-	var due: Array = _array_or_empty(data["lent_due"])
-	if not data["lent_due"] is Array or not due.all(RoomState.is_count):
-		errors.append("'lent_due' is not an array of whole numbers of at least 0")
 	errors.append_array(_saved_team_errors(data.get("saved_teams", [])))
 	if errors.is_empty():
 		errors.append_array(_id_errors(from_dict(data)))

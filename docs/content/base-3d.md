@@ -137,7 +137,7 @@ across a 36-cell level takes about 18 ticks. Injured people walk 1 cell a tick.
 | --- | --- |
 | `AT_ROOM` | In a room, staying: working there, resting, or visiting |
 | `WALKING` | On a path to a destination, with a purpose |
-| `AWAY` | Not on base: on an expedition or lent out |
+| `AWAY` | Not on base: on an expedition |
 
 **A purpose** says why they walk: `WORK` (to their assigned room), `REST` (to a bed),
 `DRIFT` (a short visit, section 7), `MUSTER` (to the Gate Room for a team, section 8) or
@@ -168,7 +168,7 @@ their own seeded random stream (`walk`).
 - **Shifts:** as today, everyone works by day (06:00 to 22:00); at night, one person in
   four stays on shift (by a fixed rule from their id) and the rest go to rest.
 - **Rest:** a person resting walks to the Quarters with a free bed nearest them and stays
-  there. Lent soldiers have no bed and rest in their own room. With no Quarters, people
+  there. With no Quarters, people
   rest where they are.
 - **Drifting:** a person at work rolls once an hour; with a small chance (starting value
   3%) they go on a short break: a walk to another room or to a corridor cell where
