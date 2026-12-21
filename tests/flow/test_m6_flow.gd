@@ -198,7 +198,6 @@ func _arm() -> void:
 		if armed < 2:
 			person.role = SquadRules.SOLDIER
 			person.room_id = post.id
-			person.lent = false
 			armed += 1
 	SquadRules.sync(state)
 	_post = post.id

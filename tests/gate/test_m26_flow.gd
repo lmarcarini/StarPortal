@@ -11,8 +11,8 @@
 ## docs/content/m26-staff-and-money.md sections 2 to 7, docs/content/m27-daily-rhythm.md
 extends GdUnitTestSuite
 
-## Salaries after the hire, with the two lent soldiers (M4c-22).
-const SALARIES_WITH_LENT: int = 369
+## Salaries after the hire.
+const SALARIES_K: int = 279
 
 const M15Player := preload("res://tests/gate/m15_player.gd")
 const UiInput := preload("res://tests/ui/fixtures/ui_input.gd")
@@ -227,9 +227,8 @@ func _settle_to_february(player: M15Player) -> void:
 	assert_int(_reports.back()["tick"]).is_equal(FEB_1_TICK)
 	assert_bool(_reports.back()["paused"]).is_false()
 	assert_int(_pause_requests).is_equal(0)
-	# Two soldiers are lent when the first world is locked (M4c-22).
-	assert_int(StaffRules.headcount(state)).is_equal(8)
-	assert_int(StaffRules.salaries_k(state)).is_equal(SALARIES_WITH_LENT)
+	assert_int(StaffRules.headcount(state)).is_equal(6)
+	assert_int(StaffRules.salaries_k(state)).is_equal(SALARIES_K)
 
 
 func _on_pause_requested(_reason: StringName) -> void:

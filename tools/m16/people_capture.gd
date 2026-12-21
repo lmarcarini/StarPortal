@@ -44,7 +44,7 @@ func _stage() -> void:
 	state.clock.tick = (23 if night else 12) * 60
 	SimClock.step_ticks(4)
 	for person: PersonState in state.staff.people:
-		if _walkers < 4 and not night and not person.lent and person.has_position():
+		if _walkers < 4 and not night and person.has_position():
 			if not MusterRules.in_gate_room(state, person):
 				SimClock.simulation.submit(MusterCommand.create(person.id))
 				_walkers += 1

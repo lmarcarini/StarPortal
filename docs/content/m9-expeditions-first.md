@@ -63,8 +63,7 @@ There is no long stay and no duration dial: the long stay and its Field camp res
   person puts them in the first empty place, so the first person tapped leads. Tapping a person
   on the sheet takes them off. **Make leader** on a member swaps them with the leader. Gamepad:
   A adds or removes, Y makes leader.
-- **Who cannot go:** people away, injured, or already on the team. Lent soldiers can go as
-  before. People on the team leave their rooms while away (unchanged).
+- **Who cannot go:** people away, injured, or already on the team. People on the team leave their rooms while away (unchanged).
 - **The rest of the team still matters.** Field checks already roll the team's best person in
   the event's role, at skill 0 when nobody of that role went (`FieldCheck`). The sheet shows
   what the team is weak in: one line per missing role that this purpose's events check, for

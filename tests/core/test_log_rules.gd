@@ -20,7 +20,7 @@ func before_test() -> void:
 	_player = M15Player.new(simulation)
 
 
-## The Log without the staff lines (the soldiers lent on the first lock, M4c-22).
+## The Log without the staff lines.
 func _log() -> Array[LogEntry]:
 	var found: Array[LogEntry] = []
 	for entry: LogEntry in _player.state().operations_log.entries:

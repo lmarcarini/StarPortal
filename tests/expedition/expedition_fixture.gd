@@ -1,6 +1,6 @@
 extends RefCounted
-## Test fixture for expeditions: the probe fixture's game with Expeditions unlocked (so the two
-## lent soldiers are on base), the open world Probed, and a simulation with the power, gate,
+## Test fixture for expeditions: the probe fixture's game with Expeditions unlocked, two hired
+## soldiers on base (add_soldiers()), the open world Probed, and a simulation with the power, gate,
 ## probe, expedition and staff care systems. team() picks four of the start crew; survey() and
 ## recover() send them as a Scientific trip (a scientist leads) and as a Salvage of the anchor
 ## (an engineer leads) through the open wormhole (M9).
@@ -13,16 +13,29 @@ const ANCHOR_ID: StringName = ProbeFixture.ANCHOR_ID
 const DAY: int = TimeMath.TICKS_PER_DAY
 
 
-## Returns a paused game, Expeditions unlocked, the open world Probed.
+## Returns a paused game, Expeditions unlocked, two soldiers on base, the open world Probed.
 static func state() -> GameState:
 	var game: GameState = ProbeFixture.state()
 	ExpeditionUnlock.unlock(game)
+	add_soldiers(game)
 	game.worlds.statuses[WORLD_ID] = WorldsState.WorldStatus.PROBED
 	# Only people who work in no room can go (owner playtest 2026-12-17).
 	for person: PersonState in game.staff.people:
 		person.room_id = &""
 	game.events.drain()
 	return game
+
+
+## Puts two hired soldiers of skill 3 on [param game]'s base, Unassigned.
+static func add_soldiers(game: GameState) -> void:
+	for display_name: String in ["Maj. Ruth Adair", "Sgt Owen Hale"]:
+		var person := PersonState.new()
+		person.name = display_name
+		person.role = StartingStaff.SOLDIER
+		person.skill = 3
+		person.salary_k = StaffRules.salary_for_skill(game.balance, person.skill)
+		person.arrives_tick = game.clock.tick
+		game.staff.add_person(person)
 
 
 ## Returns a Simulation over [param game] with the systems an expedition needs. Field days pass
@@ -51,7 +64,7 @@ static func person_of(game: GameState, role: StringName, taken: Array = []) -> P
 	return null
 
 
-## A valid team of four led by [param leader_role]: then an engineer, a scientist, a lent
+## A valid team of four led by [param leader_role]: then an engineer, a scientist, a
 ## soldier and a second scientist, skipping the leader's own pick.
 static func team(
 	game: GameState, leader_role: StringName = StartingStaff.SCIENTIST, target: StringName = &""

@@ -16,13 +16,13 @@ extends RefCounted
 ## alignment steps) from v34 (SaveStepV35), v36 (M13-01, developed kits and team loadouts)
 ## from v35 (SaveStepV36), v37 (M11-04, the Drone) from v36 (SaveStepV37), v38 (M11-07,
 ## what the reports were paid for) from v37 (SaveStepV38), v39 (M12-02, the Survey purpose
-## and the blind rule and O11 retired) from v38 (SaveStepV39), and v40 (M12-04, the trip pages)
-## from v39 (SaveStepV40). Steps for later
+## and the blind rule and O11 retired) from v38 (SaveStepV39), v40 (M12-04, the trip pages)
+## from v39 (SaveStepV40), and v41 (no more lent soldiers) from v40 (SaveStepV41). Steps for later
 ## versions go in built_in_steps().
 ## Bible: technical-architecture.md#save-system
 
 ## The save format version the game writes and loads.
-const TARGET_VERSION: int = 40
+const TARGET_VERSION: int = 41
 ## The oldest save format the game still loads; older saves fail with &"old_format_version".
 const OLDEST_VERSION: int = 32
 
@@ -39,6 +39,7 @@ static func built_in_steps() -> Dictionary[int, Callable]:
 	built_in[37] = SaveStepV38.migrate
 	built_in[38] = SaveStepV39.migrate
 	built_in[39] = SaveStepV40.migrate
+	built_in[40] = SaveStepV41.migrate
 	return built_in
 
 

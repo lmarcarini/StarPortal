@@ -2,7 +2,7 @@
 ## (docs/content/m3-beyond-the-ring.md section 1, "The loop in one page"): a new game; the bank
 ## is built from the Gate Room's button and SILL is dialed. On the open wormhole the send
 ## rail's DRONE key sends the Drone (M11-04), whose flight screen shows until it lands: SILL is
-## Probed and Expeditions unlock with the two lent soldiers. The World Report (Archive, Worlds)
+## Probed and Expeditions unlock. The World Report (Archive, Worlds)
 ## shows the threat and its Plan expedition opens the mission sheet on the Gate station,
 ## prefilled for a Survey of SILL; GO sends T-1 through the same lock. The team comes home
 ## with SILL Visited (M12-02: only a soldier-led Survey makes it Surveyed), ending the Prologue
@@ -122,8 +122,6 @@ func _probe_with_the_drone(player: M15Player) -> void:
 	assert_bool(player.state().worlds.has_reached(SILL, WorldsState.WorldStatus.PROBED)).is_true()
 	assert_bool(player.state().probes.has_photo(SILL, "wide")).is_true()
 	assert_bool(ExpeditionUnlock.is_unlocked(player.state())).is_true()
-	for lent: String in ExpeditionUnlock.FIRST_LENT:
-		assert_bool(player.state().staff.people.any(_named(lent))).is_true()
 
 
 ## Office, SILL's folder (the Archive's Worlds tab went in M19-03): the record shows the
@@ -276,10 +274,6 @@ func _station() -> GateStationView:
 ## The portal view's keys.
 func _rail() -> SendRail:
 	return _station().portal.get_rail()
-
-
-static func _named(display_name: String) -> Callable:
-	return func(p: PersonState) -> bool: return p.name == display_name
 
 
 func _key(code: Key) -> void:

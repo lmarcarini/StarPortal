@@ -2,7 +2,7 @@ class_name WalkSystem
 extends SimSystem
 ## Moves every person on base along BasePaths, one tick at a time (M16-04). A person is
 ## AT_ROOM, WALKING or AWAY (PersonState.WalkState). Assigned people walk to their room (purpose
-## WORK); unassigned people walk to the nearest Quarters (REST); lent people and expedition
+## WORK); unassigned people walk to the nearest Quarters (REST); expedition
 ## members are AWAY. People with no saved position are placed by WalkRules.default_cell(); hires
 ## are put at the entrance by HireCommand. Speeds: WalkRules.cells_per_tick() and PathStepper.
 ## Paths are not saved: they are found again, from where each person stands, on load and when

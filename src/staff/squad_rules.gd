@@ -2,7 +2,7 @@ class_name SquadRules
 extends RefCounted
 ## Squads, pure (M4c-05): the soldiers of each Security Post form one squad, named by its
 ## post's room id and numbered by build order. Members are soldiers assigned to the post, on
-## base, inside the post or with their squad (not still walking to it), not lent, not injured
+## base, inside the post or with their squad (not still walking to it), not injured
 ## and not out through the Ring.
 ## Bible: docs/content/m4c-incursions.md sections 2 and 3
 
@@ -18,7 +18,7 @@ static func members(state: GameState, squad_id: StringName) -> Array[StringName]
 	var away: Array[StringName] = state.expeditions.away_ids()
 	var room: RoomState = state.base.find_room(squad_id)
 	for person: PersonState in state.staff.people:
-		if person.room_id != squad_id or person.role != SOLDIER or person.lent:
+		if person.room_id != squad_id or person.role != SOLDIER:
 			continue
 		if room == null or not _here(state, person, room):
 			continue
