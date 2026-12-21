@@ -153,7 +153,13 @@ closes. The station itself shows no send keys while the wormhole stays open (own
   cannot be cut off by the wormhole closing. Whoever is not in the Gate hall appears just
   outside it, at the blast door, and hurries to the ramp; then the whole team walks up into
   the horizon together. The send-off takes no more than about eight seconds, and the view's
-  keys wait until it is over.
+  keys wait until it is over. Where each of them steps through, a ripple spreads over the
+  horizon, like the Drone's splash (owner, 2026-12-21; not with reduced motion).
+- **A team is only sent with time held (owner, 2026-12-21).** The sheet that sends through the
+  open wormhole opens only in this view and goes when it closes. The person picker stands on
+  the sheet's left here, where there is room. A team sent any other way (a mission order) brings
+  the Gate and this view up as it goes through, from whatever screen the player is on; the keys
+  wait, and once the last of the team is through the view closes and the order shuts the gate.
 
 **The portal console (2026-12, owner design, step 1 of 5).** In the 3D hall the portal view's
 keys give way to a console panel across the bottom of the screen, a steel desk seen from the

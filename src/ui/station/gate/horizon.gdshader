@@ -13,6 +13,8 @@ uniform float burst = 0.0;
 uniform vec4 tint : source_color = vec4(0.247, 0.663, 0.961, 1.0);
 uniform vec4 alarm : source_color = vec4(0.898, 0.325, 0.239, 1.0);
 uniform float hostile = 0.0;
+// Where people stepped through (HorizonRipples): x, y in the disc (rim at 1), z 0 to 1 run.
+uniform vec3 ripples[6];
 
 varying vec2 pixel;
 
@@ -46,6 +48,27 @@ float water(vec2 p, float t) {
 	return n;
 }
 
+// The ripples where people step through: rings running out from each point touched, one behind
+// the other like the Drone's splash, and a glow that fades at the point itself.
+float step_ripples(vec2 p) {
+	float sum = 0.0;
+	for (int i = 0; i < 6; i++) {
+		float run = ripples[i].z;
+		if (run < 0.0) {
+			continue;
+		}
+		float d = distance(p, ripples[i].xy);
+		for (int k = 0; k < 3; k++) {
+			float grow = clamp(run * 1.4 - float(k) * 0.2, 0.0, 1.0);
+			if (grow > 0.0) {
+				sum += exp(-pow((d - grow * 1.5) * 16.0, 2.0)) * (1.0 - grow);
+			}
+		}
+		sum += exp(-d * d * 14.0) * pow(1.0 - run, 3.0) * 0.8;
+	}
+	return sum;
+}
+
 void fragment() {
 	vec2 d = (pixel - centre) / max(radius, 1.0);
 	float r = length(d);
@@ -70,6 +93,7 @@ void fragment() {
 	base += vec3(0.8, 0.95, 1.0) * caustic * 0.3;
 	base += vec3(0.7, 0.85, 1.0) * ripple * 0.35;
 	base = mix(base, vec3(0.85, 0.95, 1.0), smoothstep(0.82, 1.0, r) * 0.45);
+	base += vec3(0.75, 0.9, 1.0) * step_ripples(d) * 0.6;
 	// The burst is white-hot and turbulent beyond the rim.
 	float outside = smoothstep(0.95, 1.05, r);
 	base = mix(base, vec3(0.9, 0.97, 1.0), burst * (0.4 + outside * 0.5) * (0.6 + w * 0.6));

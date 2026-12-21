@@ -8,12 +8,14 @@ extends Node3D
 ## blast door, the injured slower. Staff on base stand at the posts the hall has a marker
 ## for (post_*): scientists working at the console banks, soldiers at the door and on the
 ## catwalks. Sheets are built lazily (StaffSprite3D's queue): only the ramp team, walkers and
-## the few people at posts, never the whole roster. The leader walks first, out and home, under
-## a chevron in the purpose colour (RampLeaderMark, M9-07). Lives in gate_hall.tscn; finds the
-## mission sheet through the view above the hall's Station3D.
+## the few people at posts. The leader walks first, out and home, under a chevron in the purpose
+## colour (RampLeaderMark, M9-07). Finds the mission sheet through the view above the Station3D.
 ## M16-07: the ramp team is the planned team's members in the Gate Room (RampMuster); the others
 ## are drawn when they arrive: in at the blast door, then to their slot. Posts: people there.
 ## Bible: docs/content/interface-reference.md section 7; portraits.md; base-3d.md section 8
+
+## Someone of a team going out reached the horizon, their feet at [param at] (global).
+signal went_through(at: Vector3)
 
 ## Walking speed, metres per second; the injured walk at INJURED_SHARE of it.
 const SPEED: float = 1.3
@@ -33,8 +35,7 @@ var _walks: Dictionary[StringName, RampSendOff.Leg] = {}
 var _ramp: Array[StringName] = []
 var _slots: Dictionary[StringName, int] = {}
 var _posts: Dictionary[StringName, StringName] = {}
-## Members of the last team sent or back who have no sprite (no appearance record): the
-## floor keeps mannequins for them.
+## Members of the last team sent or back with no sprite (no appearance record).
 var _unshown: int = 0
 var _grace: float = 0.0
 ## Who wears the leader's mark (M9-07).
@@ -45,8 +46,7 @@ var _sheet: Control = null
 var _camera: Camera3D = null
 
 
-## The autoloads are looked up by path: this script is loaded with the hall scene by tools
-## that run without autoloads (the content validator).
+## Autoloads are looked up by path: the content validator loads the hall without them.
 func _enter_tree() -> void:
 	var bus: Node = get_node_or_null(^"/root/EventBus")
 	if bus != null:
@@ -302,6 +302,8 @@ func _step(id: StringName, walk: RampSendOff.Leg, delta: float) -> void:
 			_walks[id] = walk.next
 			return
 		_walks.erase(id)
+		if walk.through:
+			went_through.emit(sprite.global_position)
 		if id in _ramp:
 			sprite.set_pose("idle", "back")
 		_hide(id)

@@ -27,6 +27,8 @@ const FILTERS: Array[StringName] = [
 const FILTER_KEYS: Array[StringName] = [
 	&"PICKER_ALL", &"PICKER_SOL", &"PICKER_ENG", &"PICKER_SCI", &"PICKER_MED", &"PICKER_ANA"
 ]
+## Gap between the sheet and the card, in the sheet's pixels.
+const GAP: float = 8.0
 const _ROW_HEIGHT: float = 52.0
 
 var _slot: int = -1
@@ -92,6 +94,14 @@ func open_for(state: GameState, draft: ExpeditionPlanDraft, slot: int) -> void:
 	refresh()
 	var first: Control = _first_row()
 	(first if first != null else _close).grab_focus.call_deferred()
+
+
+## Stands the card beside [param sheet] ([param width] wide): on its right, or on its left where
+## the right would run off the screen (the portal view, whose sheet is against the right edge).
+func stand_beside(sheet: Control, width: float) -> void:
+	var right: float = sheet.position.x + (width + GAP + SIZE.x) * sheet.scale.x
+	var fits: bool = right <= sheet.get_parent_area_size().x
+	position = Vector2(width + GAP if fits else -SIZE.x - GAP, 0.0)
 
 
 ## Closes the picker.

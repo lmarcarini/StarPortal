@@ -479,3 +479,9 @@ Each entry has four fields:
 - **Decision:** Back on the Gate station with a wormhole still open, the send rail (Drone, send or hail the team, hail the world, STAND BY) no longer shows and the keys 1 to 5 no longer press it there. The keys live only in the portal view. A click anywhere on the open Ring, its stone as well as the horizon, opens the portal view again.
 - **Reason:** Owner, 2026-12-20: the leftover keys on the standard view duplicated the portal view, and the open portal should be the way back into it.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal view)
+
+## 2026-12-21 — A team's send-off is always seen in the portal view
+
+- **Decision:** The mission sheet that sends through an open wormhole shows only in the portal view and closes with it. Asking for it from elsewhere (a location's plan, a destination card's TEAM key) opens the view first. When a mission order's team goes through, the game switches to the Gate and opens the portal view with time held, then closes it once the team is through so the order can shut the wormhole. The person picker opens on the sheet's left when the right has no room. Each person stepping into the horizon starts a ripple there.
+- **Reason:** Owner, 2026-12-21: the picker opened off the right edge in the portal view and could not be clicked; the sheet stayed on the standard view, where sending with time running let the wormhole close on people still walking; and the team's passage had no splash like the Drone's.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal view)

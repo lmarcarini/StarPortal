@@ -212,3 +212,34 @@ func test_the_mission_sheet_is_larger_on_the_right_in_the_view() -> void:
 	assert_float(right).is_equal_approx(_view.size.x - PortalView.SHEET_MARGIN, 0.5)
 	_view.portal.leave()
 	assert_float(sheet.scale.x).is_equal_approx(1.0, 0.001)
+
+
+## Owner 2026-12-21: the send sheet lives in the portal view only; it goes when the view does.
+func test_the_send_sheet_does_not_stay_on_the_station() -> void:
+	_open_through_panel()
+	_view.portal.team_requested.emit()
+	assert_bool(_view.get_mission_sheet().visible).is_true()
+	_view.portal.leave()
+	assert_bool(_view.get_mission_sheet().visible).is_false()
+
+
+## Asked for from the station (a location's PLAN, a card's TEAM key) while the wormhole is open
+## to that world, the sheet opens in the portal view.
+func test_the_send_sheet_brings_the_portal_view_up() -> void:
+	_open_through_panel()
+	_view.portal.leave()
+	_view.plan_world(_state().gate.connected_world_id)
+	assert_bool(_view.portal.visible).is_true()
+	assert_bool(_view.get_mission_sheet().visible).is_true()
+	assert_bool(_view.get_mission_sheet().is_order()).is_false()
+
+
+## Owner 2026-12-21: the picker opened past the right edge of the screen, out of reach.
+func test_the_person_picker_stays_on_screen_in_the_view() -> void:
+	_open_through_panel()
+	_view.portal.team_requested.emit()
+	var sheet: MissionSheet = _view.get_mission_sheet()
+	sheet.open_picker(0)
+	var shown: Rect2 = sheet.get_picker().get_global_rect()
+	assert_bool(_view.get_global_rect().encloses(shown)).is_true()
+	assert_float(shown.end.x).is_less_equal(sheet.position.x)

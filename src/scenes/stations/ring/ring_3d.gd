@@ -23,6 +23,8 @@ const LOCK_SPEED: float = 3.0
 const TRACK_SPEED: float = 0.7
 const TRACK_ACCEL: float = 2.5
 const TRACK_HOLD: float = 0.7
+## Height of a person's middle above their feet (metres): where they touch the horizon.
+const BODY_CENTRE: float = 0.9
 
 var _ring: RingLayer = null
 var _horizon: MeshInstance3D = MeshInstance3D.new()
@@ -37,6 +39,7 @@ var _seals_seen: int = 0
 var _blades: Array[Node3D] = []
 var _burst_age: float = -1.0
 var _was_open: float = 0.0
+var _ripples: HorizonRipples = HorizonRipples.new()
 
 
 func _init() -> void:
@@ -79,6 +82,17 @@ func get_light() -> OmniLight3D:
 	return _light
 
 
+## Starts a ripple on the horizon where someone went through, their feet at [param at] (global).
+func ripple_at(at: Vector3) -> void:
+	var body: Vector3 = to_local(at + Vector3(0, BODY_CENTRE, 0))
+	_ripples.add(Vector2(body.x, body.y) / RingMesh.R_IN)
+
+
+## The ripples running on the horizon.
+func get_ripples() -> HorizonRipples:
+	return _ripples
+
+
 ## Lamps lit now.
 func lit_lamps() -> int:
 	var count: int = 0
@@ -112,6 +126,8 @@ func advance(delta: float) -> void:
 	if _ring == null:
 		return
 	_step_burst(delta)
+	_ripples.advance(delta)
+	_horizon_material.set_shader_parameter(&"ripples", _ripples.packed())
 	var open: float = _ring.open_amount
 	_horizon.visible = open > 0.0
 	_horizon_material.set_shader_parameter(&"amount", open)
@@ -214,4 +230,7 @@ static func install(station: StationScene, ring: RingLayer) -> Ring3D:
 	view.get_root().add_child(ring_3d)
 	ring_3d.global_position = marker.global_position if marker != null else Vector3(0, 4.9, -0.2)
 	ring_3d.bind(ring)
+	var ramp: Node = view.get_root().get_node_or_null(^"TeamOnRamp")
+	if ramp != null:
+		ramp.connect(&"went_through", ring_3d.ripple_at)
 	return ring_3d

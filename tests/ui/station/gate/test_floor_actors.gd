@@ -142,3 +142,12 @@ func test_idle_steps_aside_while_a_team_goes() -> void:
 	EventBus.team_sent.emit(&"w", 1, [&"a"])
 	var aside: Vector2 = floor_layer.path_of(Actor.Route.STAND, &"console_left")[0]
 	assert_float(aside.x).is_less(before.x)
+
+
+## On the plate a team's figure ripples the horizon as it walks in (owner 2026-12-21).
+func test_a_figure_walking_in_ripples_the_horizon() -> void:
+	var horizon: HorizonLayer = _view.find_child("Horizon", true, false) as HorizonLayer
+	var floor_layer: FloorActors = _view.get_floor()
+	floor_layer.play(ActorCues.Cue.TEAM_OUT, 1)
+	floor_layer.advance(ActorCues.SECONDS[ActorCues.Cue.TEAM_OUT] + 0.1)
+	assert_int(horizon.get_ripples().count()).is_equal(1)

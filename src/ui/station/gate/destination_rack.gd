@@ -128,6 +128,19 @@ func get_filter() -> DestinationText.Filter:
 	return _filter
 
 
+## The destination that opens [param world_id] in [param state]: its Address Book entry, else its
+## address in the galaxy; null for a world unknown to both.
+static func destination_to(world_id: StringName, state: GameState) -> GateDestination:
+	for entry: AddressEntry in state.address_book.entries:
+		if entry.world_id == world_id:
+			return destination_of(entry, state)
+	var galaxy: GalaxyCatalogue = state.galaxy
+	if galaxy == null or galaxy.get_world(world_id) == null:
+		return null
+	var address: GateAddress = galaxy.address_of(world_id, galaxy.home().origin_glyph)
+	return GateDestination.of(address, "", world_id)
+
+
 ## The destination for [param entry].
 static func destination_of(entry: AddressEntry, state: GameState) -> GateDestination:
 	var d: GateDestination = GateDestination.of(

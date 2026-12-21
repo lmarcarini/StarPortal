@@ -78,7 +78,6 @@ func _ready() -> void:
 	_study.name = "WillStudy"
 	_body.add_child(_study)
 	_picker.name = "PersonPicker"
-	_picker.position = Vector2(SIZE.x + 8.0, 0.0)
 	_picker.person_chosen.connect(_place)
 	_picker.take_off_requested.connect(_take_off)
 	_body.add_child(_picker)
@@ -95,6 +94,8 @@ func _ready() -> void:
 	_save_key.position = SAVE_KEY_POS
 	_save_key.save_pressed.connect(_save_team)
 	_body.add_child(_save_key)
+	# Last, so it covers the loadout slip when it stands on the left.
+	_body.move_child(_picker, -1)
 	_build_keys()
 	hide()
 
@@ -162,6 +163,7 @@ func _process(_delta: float) -> void:
 		_caption_tick = tick
 		_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
 	_days_help.show_for(get_purpose())
+	_picker.stand_beside(self, SIZE.x)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -223,6 +225,7 @@ func get_picker() -> PersonPicker:
 ## Opens the person picker for place [param slot].
 func open_picker(slot: int) -> void:
 	_swap_from = -1
+	_picker.stand_beside(self, SIZE.x)
 	_picker.open_for(_simulation.state, _draft, slot)
 
 
