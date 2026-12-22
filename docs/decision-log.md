@@ -545,3 +545,9 @@ Each entry has four fields:
 - **Decision:** Changing tab, like a mouse click, moves the focus without showing it: no focus ring and no hover card until the player moves the focus with the keyboard or the gamepad.
 - **Reason:** Owner playtest, 2026-12-22: every tab change left some button lit with its hover card open, sometimes with old text.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 2
+
+## 2026-12-22 — Our Ring is the first artefact
+
+- **Decision:** The Office's artefacts drawer opens the artefacts screen over the desk, and closing it returns to the desk. The screen always lists our Ring first, to read about and examine in 3D. It stays in the Gate Room and does not count as an artefact held, so conditions, holding and theft ignore it.
+- **Reason:** Owner, 2026-12-22: the drawer led to the Gate Room, because the screen did not open with no artefact held, and the portal the player starts with is the first artefact.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5

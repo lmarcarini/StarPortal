@@ -205,7 +205,7 @@ func _focused() -> Control:
 
 
 ## The LOG drawer and the log strip open the book on the Office desk; Esc goes back; the
-## Archive keeps Documents and Artefacts.
+## ARTEFACTS drawer opens its screen there, on our Ring; the Archive keeps Documents.
 func test_the_drawer_and_the_strip_open_the_book() -> void:
 	SimClock.stop()
 	_holder.free()
@@ -224,6 +224,15 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	ShellBoot.open_log(shell.view_switcher)
 	assert_str(String(shell.view_switcher.current_view_id())).is_equal(String(ViewSwitcher.OFFICE))
 	assert_bool(office.log_book.visible).is_true()
+	office.cabinet.drawer_opened.emit(&"artefacts")
+	assert_str(String(shell.view_switcher.current_view_id())).is_equal(String(ViewSwitcher.OFFICE))
+	assert_bool(office.log_book.visible).is_false()
+	assert_bool(office.artefacts.visible).is_true()
+	assert_str(office.artefacts.get_info().get_text()).contains("The Ring")
+	assert_object(office.get_default_focus()).is_same(office.artefacts.get_close_key())
+	office.artefacts.get_close_key().activated.emit()
+	assert_bool(office.artefacts.visible).is_false()
+	assert_bool(office.ledger.visible).is_true()
 	var archive: ArchiveView = shell.view_switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
 	var sections: TabContainer = archive.get_node("%Sections") as TabContainer
 	assert_int(sections.get_tab_count()).is_equal(1)

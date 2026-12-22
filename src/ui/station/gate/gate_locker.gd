@@ -3,7 +3,7 @@ extends HBoxContainer
 ## The locker high on the left of the Gate station: HOLDING (a crate, badged with the
 ## artefacts held; opens the [ArtefactScreen]) and the Drone rebuild key (badged
 ## with the Drones owned of one; submits OrderDroneCommand, M11-04). Each key hides while it
-## means nothing (no artefact yet, no Drone bay); a refusal is the key's hover reason. The
+## means nothing (no artefact to show, no Drone bay); a refusal is the key's hover reason. The
 ## screen is not the locker's child: its host adds it over the station (same parent).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate), m4-core-systems.md (artefacts)
 
@@ -42,8 +42,9 @@ func refresh() -> void:
 	if _simulation == null:
 		return
 	var state: GameState = _simulation.state
-	_holding.visible = not state.artefacts.items.is_empty()
-	_holding.badge_text = str(ArtefactRules.holding(state).size())
+	var held: int = ArtefactRules.holding(state).size()
+	_holding.visible = FixedArtefacts.any(state) or not state.artefacts.items.is_empty()
+	_holding.badge_text = str(held) if held > 0 else ""
 	_order.visible = DroneRules.has_bay(state)
 	_order.badge_text = "%d/%d" % [DroneRules.owned(state), DroneRules.BAY_SIZE]
 	var check: CommandResult = OrderDroneCommand.new().validate(state)
