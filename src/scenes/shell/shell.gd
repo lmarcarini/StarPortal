@@ -68,6 +68,7 @@ func _ready() -> void:
 	frame.alert_chosen.connect(_on_alert_chosen)
 	frame.resized.connect(_fit_below_frame)
 	frame.settings_requested.connect(pause_menu.open)
+	ShellBoot.link_charge_lamp(frame, view_switcher)
 	frame.station_keys.station_chosen.connect(view_switcher.show_station)
 	view_switcher.view_changed.connect(_fit_below_frame.unbind(1))
 	frame.log_requested.connect(ShellBoot.open_log.bind(view_switcher))

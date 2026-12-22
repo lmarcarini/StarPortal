@@ -183,7 +183,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 
 | Id | Project | Tier | Gives | Needs | Shows when |
 | --- | --- | --- | --- | --- | --- |
-| S01 | Gate calibration | 1 | The charge gauge shows what a dial needs | | Start |
+| S01 | Gate calibration | 1 | The charge gauge shows what a dial needs, and the top bar's charge has a lamp that lights when there is enough | | Start |
 | ~~S02~~ | ~~Horizon photography~~ | | Removed 2026-12-22 (the Drone's photo goes on a location's cards and reports as soon as it is taken) | | |
 | ~~S03~~ | ~~Atmospheric sampling~~ | | Dropped 2026-12-13 (the Drone measures nothing; exact levels come from teams) | | |
 | S04 | Glyph frequency | 2 | The alien panel marks glyphs seen in the clipped document | | Three addresses deduced |

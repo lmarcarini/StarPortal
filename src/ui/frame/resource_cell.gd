@@ -10,10 +10,13 @@ var value: String = ""
 var value_ink: Color = RefPaint.TEXT
 var delta: String = ""
 var delta_ink: Color = RefPaint.DIM
+## The lamp at the cell's right end (the charge cell, once Gate calibration is done).
+var lamp: ChargeLamp.Look = ChargeLamp.Look.NONE
 
 
-## The cells of [param state]: funds and beds.
-static func of(state: GameState) -> Array[ResourceCell]:
+## The cells of [param state]: funds, beds, power and charge; [param charge_need] is the MWh
+## the charge cell's lamp waits for (ChargeLamp.need_mwh()).
+static func of(state: GameState, charge_need: float = ChargeLamp.NO_NEED) -> Array[ResourceCell]:
 	var net: int = TopBarText.net_per_day(state)
 	var funds: ResourceCell = _make(&"funds", MoneyLabel.format_k(state.budget.funds_k), net)
 	funds.delta = "%s/d" % _signed(net)
@@ -23,16 +26,43 @@ static func of(state: GameState) -> Array[ResourceCell]:
 	var free: int = StaffRules.beds_free(state)
 	if free <= 0:
 		beds.value_ink = RefPaint.RED if free < 0 else RefPaint.AMBER
-	return [funds, beds]
+	return [funds, beds, _power(state), _charge(state, charge_need)]
 
 
-## Draws the cell with its left edge at [param x] on [param item] (60 px high).
-func draw(item: CanvasItem, x: float) -> void:
+## MW switched on over the plants' supply; red when over it (or with no plant running).
+static func _power(state: GameState) -> ResourceCell:
+	var cell: ResourceCell = _make(&"power", TopBarText.power_text(state), 0)
+	cell.icon_ink = RefPaint.AMBER
+	cell.delta = "MW"
+	if PowerAlarm.of(state) != PowerAlarm.NONE:
+		cell.value_ink = RefPaint.RED
+	return cell
+
+
+## MWh stored over the capacitors' capacity, dim while there are none, with its lamp.
+static func _charge(state: GameState, need: float) -> ResourceCell:
+	var cell: ResourceCell = _make(&"charge", TopBarText.charge_text(state), 0)
+	cell.icon_ink = RefPaint.AMBER
+	cell.delta = "MWh"
+	cell.lamp = ChargeLamp.look_of(state, need)
+	if PowerRules.capacity_mwh(state) <= 0.0:
+		cell.icon_ink = RefPaint.DIM
+		cell.value_ink = RefPaint.DIM
+	return cell
+
+
+## Draws the cell with its left edge at [param x] on [param item] ([param width] x 60 px).
+func draw(item: CanvasItem, x: float, width: float) -> void:
 	RefIcons.draw(item, icon, Rect2(x + 17, 17, 26, 26), icon_ink)
 	var big: RefText = RefText.make(RefText.MONO_BOLD, 24, value_ink)
 	big.draw(item, Vector2(x + 54, 30), value, "lm")
 	var small: RefText = RefText.make(RefText.MONO, 16, delta_ink)
 	small.draw(item, Vector2(x + 60 + big.width(value), 32), delta, "lm")
+	var at: Vector2 = Vector2(x + width - 26.0, 30)
+	if lamp == ChargeLamp.Look.LIT:
+		RefPaint.lamp_on(item, at, 8.0, RefPaint.GREEN)
+	elif lamp == ChargeLamp.Look.DARK:
+		RefPaint.lamp_off(item, at, 8.0, true)
 
 
 static func _make(id: StringName, text: String, trend: int) -> ResourceCell:

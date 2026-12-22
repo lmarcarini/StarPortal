@@ -13,6 +13,8 @@ extends Control
 
 ## A DialCommand for [param address] was accepted (the alien panel shows the dial).
 signal dialled(address: GateAddress)
+## The address DIAL would dial changed (null for none).
+signal target_changed(address: GateAddress)
 
 ## The main key's text for each MainKeyRules.Mode.
 const _KEY_TEXT: Array[String] = ["HW_KEY_DIAL", "HW_KEY_CLOSE", "HW_KEY_ANSWER", "HW_KEY_DIAL"]
@@ -77,6 +79,7 @@ func select_destination(destination: GateDestination) -> void:
 	_destination = destination
 	_refusal = &""
 	_monitor.show_destination(destination)
+	target_changed.emit(destination.address if destination != null else null)
 
 
 ## Shows NEW ADDRESS on the monitor with [param address] (being composed) as the one to dial.
@@ -84,6 +87,7 @@ func select_composing(address: GateAddress) -> void:
 	_destination = GateDestination.of(address, "")
 	_refusal = &""
 	_monitor.show_composing(address)
+	target_changed.emit(address)
 
 
 ## The destination selected, or null.

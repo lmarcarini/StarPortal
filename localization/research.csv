@@ -72,7 +72,7 @@ RESEARCH_PLANT_TUNING_LINE,Each plant gives 2 MW more.,[EN] Each plant gives 2 M
 RESEARCH_FUEL_CELLS_NAME,Fuel cells,[EN] Fuel cells
 RESEARCH_FUEL_CELLS_LINE,Room upkeep is 10% lower.,[EN] Room upkeep is 10% lower.
 RESEARCH_GATE_CALIBRATION_NAME,Gate calibration,[EN] Gate calibration
-RESEARCH_GATE_CALIBRATION_LINE,"The charge gauge shows what a dial needs.","O medidor de carga mostra o que uma discagem exige."
+RESEARCH_GATE_CALIBRATION_LINE,"The charge gauge shows what a dial needs; a top bar lamp lights when the charge is enough.","O medidor de carga mostra o que uma discagem exige; uma luz na barra superior acende quando há o bastante."
 RESEARCH_WORMHOLE_STABILISER_NAME,Wormhole stabiliser,[EN] Wormhole stabiliser
 RESEARCH_WORMHOLE_STABILISER_LINE,"An open wormhole lasts twice as long.","Um buraco de minhoca aberto dura o dobro."
 RESEARCH_LONG_RANGE_DIALING_NAME,Long-range dialing,[EN] Long-range dialing
