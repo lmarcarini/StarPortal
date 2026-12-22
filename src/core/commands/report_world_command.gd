@@ -4,6 +4,7 @@ extends Command
 ## every finding new, or newly raised in state, since the last report is paid at once
 ## (ReportRules.due), and the world's reported record keeps what was paid, so the next report
 ## pays only the difference. The payment also counts in today's report income (M11-08).
+## The first report on living people is noted for the liaison's call (Act1Rules.on_report).
 ## Posts world_reported(world id, amount $k, findings) for the Log line and the wire card, and
 ## budget_changed.
 ## Bible: docs/content/location-record.md section 6 (money: reports),
@@ -58,6 +59,7 @@ func apply(state: GameState) -> void:
 		paid.percent = line.finding.percent
 		paid.rate = line.rate
 		state.worlds.reported.record(world_id, line.finding.id, paid)
+	Act1Rules.on_report(state, lines)
 	var total: int = ReportRules.total_k(lines)
 	state.budget.credit(total)
 	state.committee.add_report_payment(total)

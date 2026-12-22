@@ -239,6 +239,7 @@ REPORT_FINDING_WATER,Water source,Fonte de água
 REPORT_FINDING_PLANTS,Plant life,Vida vegetal
 REPORT_FINDING_ANIMALS,Animal life,Vida animal
 REPORT_FINDING_LANDMARK,Landmarks,Marcos
+REPORT_FINDING_INHABITANTS,Living people,Pessoas vivas
 REPORT_FINDING_NO_INHABITANTS,No inhabitants,Sem habitantes
 REPORT_FINDING_INSCRIPTIONS,Inscriptions,Inscrições
 REPORT_FINDING_HISTORICAL,Historical discovery,Descoberta histórica

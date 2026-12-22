@@ -23,6 +23,12 @@ side entry points, and answers how the location pictures get made. It builds on
 - The first alien civilisations sit at **depth 6 or 7**.
 - **Other entry points:** scattered puzzle pieces, and a mysterious caller after some time.
 - **Act 2 is about diplomacy:** first contact is made, and now it has to be handled.
+- **How Act 1 ends (owner, 2026-12-21):** the act is over the moment the player first makes contact
+  with living people, by an answered hail or a Contact trip, and the "Act 1 complete" card shows
+  at once. Earth does not know yet. Contact puts "Living people" on that location's record, a
+  finding worth $500k (a placeholder; double the first time). **Two hours after the player first
+  reports it** the Committee's liaison calls. If the player never reports it, the Committee never
+  calls: Act 2 will build on hiding them.
 
 **Owner decisions (2026-12-01):**
 
