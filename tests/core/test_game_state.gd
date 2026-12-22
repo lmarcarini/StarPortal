@@ -36,14 +36,15 @@ func _is_json_safe(value: Variant) -> bool:
 	return value == null or value is bool or value is int or value is float or value is String
 
 
-## new_game() stores the seed and starts a paused clock at tick 0 with no flags.
+## new_game() stores the seed and starts a paused clock at tick 0; the only flag is the
+## one the classic start sets.
 func test_new_game_defaults() -> void:
 	var state := ClassicStart.new_game(42)
 	assert_int(state.random.base_seed).is_equal(42)
 	assert_int(state.clock.tick).is_equal(0)
 	assert_int(state.clock.speed_index).is_equal(1)
 	assert_bool(state.clock.is_paused).is_true()
-	assert_dict(state.flags).is_empty()
+	assert_array(state.flags.keys()).is_equal([ResearchPerks.RING_RADIO])
 
 
 ## to_dict() returns only JSON-safe types: String keys, no StringName or objects.

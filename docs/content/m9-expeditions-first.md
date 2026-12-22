@@ -134,8 +134,9 @@ from, and the wormhole actions) is updated by the removal card.
 Once a team is out, the rail's TEAM key **becomes HAIL TEAM** (the team's icon with a speech
 mark). The separate HAIL key is then only for the world's people or controller.
 
-**HAIL TEAM is ready when** the wormhole goes to the team's world (or to any world with the MOTH
-relay, E17), it is not an answered incoming lock, and no conversation is running.
+**HAIL TEAM is ready when** the base has the Ring radio (S18, 2026-12-22) and the wormhole goes
+to the team's world (or to any world with the MOTH relay, E17), it is not an answered incoming
+lock, and no conversation is running.
 
 **Pressing it:**
 - **Team AWAY:** the team answers as today (status, days done, injuries) with the orders Carry

@@ -19,14 +19,17 @@ static func window(state: GameState) -> String:
 	return _tr(&"RESCUE_ALERT_WINDOW").format({"time": _window_left(state)})
 
 
-## "Rescue: dial STILLWATER, then Signal T-1 from the Ring.", or, once signalled, when T-1
+## "Rescue: dial STILLWATER, then HAIL TEAM...", or, with no Ring radio to hail with (S18), "...and
+## hold the wormhole open", or, once signalled, when T-1
 ## reaches the Ring.
 static func how(state: GameState) -> String:
 	var sent: int = RescueForecast.team(state).signal_tick
 	if sent >= 0:
 		var left: int = sent + ExpeditionRescue.SIGNAL_TICKS - state.clock.tick
 		return _tr(&"RESCUE_ALERT_SIGNALLED").format({"left": GateRoomFormat.duration(left)})
-	return _tr(&"EXPEDITION_TIMELINE_RESCUE").format({"world": _world(state), "team": _team(state)})
+	var radio: bool = ResearchPerks.has(state, ResearchPerks.RING_RADIO)
+	var key: StringName = &"EXPEDITION_TIMELINE_RESCUE" if radio else &"EXPEDITION_RESCUE_OPEN"
+	return _tr(key).format({"world": _world(state), "team": _team(state)})
 
 
 ## The threat as the report knows it and the warning that the outcome is uncertain and that

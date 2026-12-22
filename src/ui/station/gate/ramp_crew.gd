@@ -6,8 +6,7 @@ extends RefCounted
 
 ## Post marker to the role that stands there, and the pose and facing used.
 const POSTS: Dictionary[StringName, Array] = {
-	&"post_console_left": [&"role_scientist", "work", "back"],
-	&"post_console_right": [&"role_scientist", "work", "back"],
+	&"post_drone_station": [&"role_scientist", "work", "back"],
 	&"post_blast_door": [&"role_soldier", "idle", "front"],
 	&"post_catwalk_left": [&"role_soldier", "idle", "front"],
 	&"post_catwalk_right": [&"role_soldier", "idle", "front"],

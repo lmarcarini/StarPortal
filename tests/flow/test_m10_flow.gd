@@ -31,6 +31,7 @@ func before_test() -> void:
 	var loaded: Result = SaveService.load_file(SCENARIO, defs)
 	assert_bool(loaded.is_ok).override_failure_message(str(loaded.detail)).is_true()
 	var state: GameState = loaded.value
+	state.flags[ResearchPerks.RING_RADIO] = true
 	_simulation = GameSetup.build(state, defs).value
 	for system: SimSystem in _simulation._systems:
 		if system is ExpeditionSystem:

@@ -509,3 +509,9 @@ Each entry has four fields:
 - **Decision:** A sea runs from a shore past the Ring to the horizon, a lake has a far bank, and a river winds away across the land; the ground is cut to hold them (`DroneWaterBody`), and ice floats on them on a frozen world. Some worlds have a way leading off: an old road with broken pillars where ruins show, a trodden track where the Ring is guarded, a dry riverbed on dry ground, a trail where animals live. The rest have none and look abandoned. Far off, birds fly where animals live, and dust, blown snow, mist, rain and cloud shadows cross the land by its weather and ground; nothing moves where there is no air. The sky deepens from the horizon's colour, with banks of cloud far off, or stars where there is no air.
 - **Reason:** Owner, 2026-12-21, to make the places in the footage feel bigger. A settlement gives no path, because only the thermal camera may reveal it.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 6
+
+## 2026-12-22 — A drone station in the hall, and comms as a first upgrade
+
+- **Decision:** The two console banks beside the ramp are gone. The Drone rests on a 3D launch station right of the ramp, always in view, and the portal console's drone bay becomes the Drone's controls. The console's Comms slot is empty until the Research Lab makes the Ring radio (S18, $50k, 2 hours); without it nobody can be hailed, and a missing team comes through on its own when the base opens a wormhole to its world.
+- **Reason:** Owner, 2026-12-22: the banks looked crude, the Drone in the panel had an odd perspective, and hailing should be earned early and cheaply. The rescue without a hail (Claude) keeps a team from being lost only because the radio was not made yet.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4

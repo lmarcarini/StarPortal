@@ -48,6 +48,14 @@ func test_hail_starts_and_meets() -> void:
 	assert_array(_state.factions.met).contains([KINDRED])
 
 
+func test_no_ring_radio_no_hail() -> void:
+	_record().controller = KINDRED
+	_state.flags.erase(ResearchPerks.RING_RADIO)
+	assert_bool(GateQueries.can_hail(_state)).is_false()
+	assert_str(String(HailCommand.new().validate(_state).error_code)).is_equal("cannot_hail")
+	assert_bool(SendRailRules.hail(_state).shown).is_false()
+
+
 func test_no_answer_logs_and_changes_nothing() -> void:
 	_record().controller = KINDRED
 	_state.events.drain()

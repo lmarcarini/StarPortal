@@ -157,16 +157,8 @@ kit("DoorA", "Door_DarkMetal", (-13.6, 0, 0.72), 0, (0.72, 0.68, 1))
 kit("DoorB", "Door_DarkMetal", (-12.08, 0, 0.72), 0, (0.72, 0.68, 1))
 box("DoorLamp", (1.2, 0.08, 0.15), (-13.6, 3.75, 0.85), "strip_glow")
 node("DoorLight", "OmniLight3D", "Lights", {"transform": xf((-13.6, 3.4, 1.6)), "light_color": "Color(0.8, 0.88, 1, 1)", "light_energy": "0.8", "omni_range": "4.5", "omni_attenuation": "1.6", "light_bake_mode": "2"}, groups=["secondary_light"])
-# console banks at the Ring's base: grey steel cabinets with dark screens
-# (playtest 2026-12-09: the gate_hall.tscn banks were narrowed to 0.65 and moved in to
-# x = +-4.65 by hand, clear of the staircase; the posts and console markers followed)
-for side, nm in ((-1, "Left"), (1, "Right")):
-    cx = side * 6.9
-    box("ConsoleBody" + nm, (4.8, 1.9, 1.0), (cx, 0.95, 1.6), "cabinet")
-    for k in range(3):
-        x = cx + (k - 1) * 1.5
-        box("Screen%s%d" % (nm, k), (1.1, 0.55, 0.04), (x, 1.45, 2.12), "screen")
-        box("Vent%s%d" % (nm, k), (1.1, 0.5, 0.03), (x, 0.55, 2.12), "seam")
+# (the console banks at the Ring's base went 2026-12-22, owner request; the Drone's station,
+# src/scenes/stations/drone_station/, was added to gate_hall.tscn by hand)
 # hanging lamps: two high, two low, visible below the top bar
 LAMPS = [(-6.5, 10.0, 2.0), (6.5, 10.0, 2.0), (-4.1, 7.0, 6.0), (4.1, 7.0, 6.0)]
 shade = sub("CylinderMesh", {"add_uv2": "true", "top_radius": "0.12", "bottom_radius": "0.55", "height": "0.45", "radial_segments": "16"})

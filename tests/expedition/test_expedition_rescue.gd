@@ -162,3 +162,22 @@ func test_rolls_are_the_same_after_save_and_load() -> void:
 		loaded_names.append(person.name)
 	assert_array(loaded_names).is_equal(names)
 	assert_dict(loaded.committee.to_dict()).is_equal(_state.committee.to_dict())
+
+
+## Without the Ring radio (S18) nobody can be hailed: an open wormhole is all the team needs.
+func test_without_the_radio_the_team_comes_through_on_its_own() -> void:
+	var team: Array[StringName] = _team()
+	_state.flags.erase(ResearchPerks.RING_RADIO)
+	_state.random.stream(ExpeditionSystem.ID).seed = RescueFixture.seed_for(_state, 0, 0)
+	ProbeFixture.open(_simulation)
+	Fixture.advance(_simulation, ExpeditionRescue.SIGNAL_TICKS + 2)
+	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
+	assert_int(_on_roster(team)).is_equal(4)
+	assert_array(_reasons()).is_equal(["departed", "missed", "rescued"])
+
+
+func test_with_the_radio_the_team_waits_to_be_hailed() -> void:
+	ProbeFixture.open(_simulation)
+	Fixture.advance(_simulation, ExpeditionRescue.SIGNAL_TICKS + 2)
+	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.MISSING)
+	assert_int(_state.expedition.signal_tick).is_equal(-1)

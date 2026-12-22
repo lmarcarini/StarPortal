@@ -1,20 +1,23 @@
 class_name DroneModel3D
 extends Node3D
-## The Drone as a 3D model, for its bay in the portal console: a light grey quadcopter hull with a
+## The Drone as a 3D model, on its station in the Gate hall (DroneStation3D) and in flight
+## (DroneLaunch): a light grey quadcopter hull with a
 ## hazard stripe, four arms to ducted rotors that tick over while it waits, a camera pod under
 ## its nose, skids and a green status light. Built in code from primitives.
-## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
+## Bible: docs/content/interface-rethink.md section 4 (Gate, The drone station)
 
 ## Rotor turns per second while idle.
 const IDLE_TURNS: float = 0.4
+## The hull's paint.
+const PAINT: Color = Color("#b9b6ac")
 
 const HAZARD: Material = preload("res://src/scenes/stations/materials/hazard.tres")
 
-## Rotor turns per second now (IDLE_TURNS in the bay; faster in flight).
+## Rotor turns per second now (IDLE_TURNS on the pad; faster in flight).
 var turns: float = IDLE_TURNS
 
 var _rotors: Array[Node3D] = []
-var _paint: StandardMaterial3D = _material(Color("#b9b6ac"), 0.5, 0.25)
+var _paint: StandardMaterial3D = _material(PAINT, 0.5, 0.25)
 var _dark: StandardMaterial3D = _material(Color("#25282b"), 0.55, 0.5)
 var _accent: StandardMaterial3D = _material(Color("#d0702a"), 0.5, 0.1)
 
@@ -42,6 +45,11 @@ func _ready() -> void:
 	dot.radius = 0.03
 	dot.height = 0.06
 	_mesh(self, dot, Vector3(-0.3, 0.12, 0.0), status)
+
+
+## Darkens the hull to [param tone] (1 as painted) for a scene with a strong exposure.
+func set_tone(tone: float) -> void:
+	_paint.albedo_color = PAINT * Color(tone, tone, tone, 1.0)
 
 
 func _process(delta: float) -> void:

@@ -96,3 +96,13 @@ func test_overdue_then_rescue() -> void:
 	assert_bool(RescueFixture.signal_team(simulation).is_ok).is_true()
 	Fixture.advance(simulation, ExpeditionRescue.SIGNAL_TICKS + 2)
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
+
+
+func test_no_ring_radio_no_hail_to_the_team() -> void:
+	var simulation: Simulation = _simulation()
+	_send_and_close(simulation)
+	Fixture.advance(simulation, 60)
+	ProbeFixture.open(simulation)
+	_state.flags.erase(ResearchPerks.RING_RADIO)
+	assert_bool(TeamContactRules.can_hail_team(_state)).is_false()
+	assert_str(String(HailTeamCommand.new().validate(_state).error_code)).is_equal("no_radio")

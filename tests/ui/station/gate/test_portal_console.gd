@@ -1,9 +1,10 @@
 ## Tests for the portal console (diegetic portal controls): in the 3D hall the portal view's keys
-## give way to the console's bays (the rail stays as hidden logic): the drone bay launches the
-## Drone and empties, the mission bay opens the mission sheet, comms follows the hail key, the
-## cut-off shuts the wormhole (its guard first while the Drone is out), the portal's light falls
-## on the panel while the wormhole is open, the sheet stops above the console, LEAVE OPEN is a
-## bare back arrow in the corner, and gameplay/gate_action_rail brings the keys back.
+## give way to the console's bays (the rail stays as hidden logic): the drone controls launch the
+## Drone from its station in the hall, the mission bay opens the mission sheet, comms follows the
+## hail key and is an empty slot until the Ring radio is made, the cut-off shuts the wormhole (its
+## guard first while the Drone is out), the portal's light falls on the panel while the wormhole is
+## open, the sheet stops above the console, LEAVE OPEN is a bare back arrow in the corner, and
+## gameplay/gate_action_rail brings the keys back.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 extends GdUnitTestSuite
 
@@ -140,6 +141,18 @@ func test_comms_follows_the_hail_key() -> void:
 			hail = look
 	assert_bool(_console().comms.team_channel).is_false()
 	assert_int(_console().comms.state).is_equal(hail.state)
+
+
+func test_comms_is_an_empty_slot_until_the_ring_radio() -> void:
+	_state().flags.erase(ResearchPerks.RING_RADIO)
+	_open()
+	var comms: CommsBay = _console().comms
+	assert_bool(comms.fitted).is_false()
+	assert_int(comms.focus_mode).is_equal(Control.FOCUS_NONE)
+	_state().flags[ResearchPerks.RING_RADIO] = true
+	_layer().refresh()
+	assert_bool(comms.fitted).is_true()
+	assert_int(comms.focus_mode).is_equal(Control.FOCUS_ALL)
 
 
 func test_the_cut_off_shuts_the_wormhole() -> void:

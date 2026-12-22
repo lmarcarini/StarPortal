@@ -93,6 +93,13 @@ func test_opens_with_focus_on_a_missed_check_in_and_says_the_odds_without_number
 		assert_str(line).not_contains("%")
 
 
+func test_without_the_ring_radio_it_does_not_ask_for_a_hail() -> void:
+	_miss()
+	var hail: String = RescueAlertText.how(_state())
+	_state().flags.erase(ResearchPerks.RING_RADIO)
+	assert_str(RescueAlertText.how(_state())).is_not_equal(hail)
+
+
 func test_is_not_modal() -> void:
 	await _miss()
 	assert_bool(_alert.visible).is_true()

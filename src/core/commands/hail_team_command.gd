@@ -21,10 +21,12 @@ func get_type() -> StringName:
 	return TYPE
 
 
-## Rejects with &"no_team_there" unless a wormhole of the base is open to the team's world,
-## &"team_coming" while a missing team is already coming through, and &"conversation_running"
-## while a conversation runs.
+## Rejects with &"no_radio" before the Ring radio (S18), &"no_team_there" unless a wormhole of the
+## base is open to the team's world, &"team_coming" while a missing team is already coming through,
+## and &"conversation_running" while a conversation runs.
 func validate(state: GameState) -> CommandResult:
+	if not ResearchPerks.has(state, ResearchPerks.RING_RADIO):
+		return CommandResult.fail(&"no_radio")
 	if not TeamContactRules.can_hail_team(state):
 		return CommandResult.fail(&"no_team_there")
 	var plan: ExpeditionState = TeamContactRules.talk_target(state)

@@ -1,10 +1,10 @@
 class_name PortalConsole
 extends Control
-## The portal console: a heavy control panel across the bottom of the portal view, as if the
-## player stood at it looking out at the Ring. Its face holds four bays, left to right:
-## communications (CommsBay), the mission (MissionBay), the horizon cut-off (CutoffBay) and the
-## drone bay (DroneBay), with a vented apron below and a hazard lip at the foot. Painted in 2D
-## over the 3D hall. GateDeskLayer reads the state into the bays and acts on their presses.
+## The portal console: a heavy control panel across the bottom of the portal view, as if the player
+## stood at it looking out at the Ring. Its face holds four bays, left to right: communications
+## (CommsBay), the mission (MissionBay), the horizon cut-off (CutoffBay) and the Drone's controls
+## (DroneControlBay), with a vented apron below and a hazard lip at the foot. Painted in 2D over
+## the 3D hall. GateDeskLayer reads the state into the bays and acts on their presses.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
 ## Heights, in pixels: the face (where the bays sit), the desk top over it (seen from above, in
@@ -19,7 +19,7 @@ const GAP: float = 18.0
 var comms: CommsBay = CommsBay.new()
 var mission: MissionBay = MissionBay.new()
 var cutoff: CutoffBay = CutoffBay.new()
-var drone: DroneBay = DroneBay.new()
+var drone: DroneControlBay = DroneControlBay.new()
 ## The open wormhole's blue light on the panel.
 var glow: PortalGlow = PortalGlow.new()
 

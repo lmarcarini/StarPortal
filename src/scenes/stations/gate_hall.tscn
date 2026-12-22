@@ -15,11 +15,10 @@
 [ext_resource type="Material" path="res://src/scenes/stations/materials/strip_glow.tres" id="e13"]
 [ext_resource type="PackedScene" uid="uid://bpc7vcwoye47v" path="res://art/3d/megakit/Door_Frame_SquareTall.gltf" id="e14"]
 [ext_resource type="PackedScene" uid="uid://bm4p0dl0hbi8p" path="res://art/3d/megakit/Door_DarkMetal.gltf" id="e15"]
-[ext_resource type="Material" path="res://src/scenes/stations/materials/cabinet.tres" id="e16"]
-[ext_resource type="Material" path="res://src/scenes/stations/materials/screen.tres" id="e17"]
 [ext_resource type="Material" path="res://src/scenes/stations/materials/lamp_glow.tres" id="e18"]
 [ext_resource type="LightmapGIData" uid="uid://c6h6j7ylqln2t" path="res://src/scenes/stations/gate_hall.lmbake" id="lmbake"]
 [ext_resource type="Script" path="res://src/ui/station/gate/team_on_ramp.gd" id="team_on_ramp"]
+[ext_resource type="Script" path="res://src/scenes/stations/drone_station/drone_station_3d.gd" id="drone_station"]
 [ext_resource type="Script" uid="uid://cmgv5rajeiis3" path="res://src/scenes/stations/gate_hall.gd" id="script"]
 
 [sub_resource type="Environment" id="s1"]
@@ -212,21 +211,6 @@ size = Vector3(8.4, 5, 0.6)
 lightmap_size_hint = Vector2i(10, 12)
 add_uv2 = true
 size = Vector3(1.2, 0.08, 0.15)
-
-[sub_resource type="BoxMesh" id="s36"]
-lightmap_size_hint = Vector2i(33, 49)
-add_uv2 = true
-size = Vector3(4.8, 1.9, 1)
-
-[sub_resource type="BoxMesh" id="s37"]
-lightmap_size_hint = Vector2i(9, 17)
-add_uv2 = true
-size = Vector3(1.1, 0.55, 0.04)
-
-[sub_resource type="BoxMesh" id="s38"]
-lightmap_size_hint = Vector2i(9, 16)
-add_uv2 = true
-size = Vector3(1.1, 0.5, 0.03)
 
 [sub_resource type="CylinderMesh" id="s39"]
 lightmap_size_hint = Vector2i(19, 11)
@@ -952,76 +936,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 3.75, 0.85)
 material_override = ExtResource("e13")
 mesh = SubResource("s35")
 
-[node name="ConsoleBodyLeft" type="MeshInstance3D" parent="Shell" unique_id=1250583690]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0.95, 1.6)
-material_override = ExtResource("e16")
-mesh = SubResource("s36")
-
-[node name="ScreenLeft0" type="MeshInstance3D" parent="Shell" unique_id=966853948]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -5.625, 1.45, 2.12)
-material_override = ExtResource("e17")
-mesh = SubResource("s37")
-
-[node name="VentLeft0" type="MeshInstance3D" parent="Shell" unique_id=204849453]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -5.625, 0.55, 2.12)
-material_override = ExtResource("e12")
-mesh = SubResource("s38")
-
-[node name="ScreenLeft1" type="MeshInstance3D" parent="Shell" unique_id=2091993139]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 1.45, 2.12)
-material_override = ExtResource("e17")
-mesh = SubResource("s37")
-
-[node name="VentLeft1" type="MeshInstance3D" parent="Shell" unique_id=1787579907]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0.55, 2.12)
-material_override = ExtResource("e12")
-mesh = SubResource("s38")
-
-[node name="ScreenLeft2" type="MeshInstance3D" parent="Shell" unique_id=822152724]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -3.675, 1.45, 2.12)
-material_override = ExtResource("e17")
-mesh = SubResource("s37")
-
-[node name="VentLeft2" type="MeshInstance3D" parent="Shell" unique_id=1893865813]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, -3.675, 0.55, 2.12)
-material_override = ExtResource("e12")
-mesh = SubResource("s38")
-
-[node name="ConsoleBodyRight" type="MeshInstance3D" parent="Shell" unique_id=2091226786]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0.95, 1.6)
-material_override = ExtResource("e16")
-mesh = SubResource("s36")
-
-[node name="ScreenRight0" type="MeshInstance3D" parent="Shell" unique_id=1570152217]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 3.675, 1.45, 2.12)
-material_override = ExtResource("e17")
-mesh = SubResource("s37")
-
-[node name="VentRight0" type="MeshInstance3D" parent="Shell" unique_id=558811824]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 3.675, 0.55, 2.12)
-material_override = ExtResource("e12")
-mesh = SubResource("s38")
-
-[node name="ScreenRight1" type="MeshInstance3D" parent="Shell" unique_id=1599946566]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 1.45, 2.12)
-material_override = ExtResource("e17")
-mesh = SubResource("s37")
-
-[node name="VentRight1" type="MeshInstance3D" parent="Shell" unique_id=1471994736]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0.55, 2.12)
-material_override = ExtResource("e12")
-mesh = SubResource("s38")
-
-[node name="ScreenRight2" type="MeshInstance3D" parent="Shell" unique_id=1811001043]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 5.625, 1.45, 2.12)
-material_override = ExtResource("e17")
-mesh = SubResource("s37")
-
-[node name="VentRight2" type="MeshInstance3D" parent="Shell" unique_id=1385091388]
-transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 5.625, 0.55, 2.12)
-material_override = ExtResource("e12")
-mesh = SubResource("s38")
-
 [node name="Kit" type="Node3D" parent="." unique_id=535836549]
 
 [node name="Cable-1_0" parent="Kit" unique_id=1236925586 groups=["kit"] instance=ExtResource("e7")]
@@ -1361,20 +1275,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.7949, 5)
 [node name="ramp_slot_3" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.4872, 6.2)
 
-[node name="post_console_left" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0, 2.7)
-
-[node name="post_console_right" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0, 2.7)
+[node name="post_drone_station" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.12, 0, 2.95)
 
 [node name="post_blast_door" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0, 2.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 0, 1.1)
 
 [node name="post_catwalk_left" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 5.125, 3)
 
 [node name="post_catwalk_right" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 5.125, 3)
+
+[node name="DroneStation" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 2.1)
+script = ExtResource("drone_station")
 
 [node name="TeamOnRamp" type="Node3D" parent="."]
 script = ExtResource("team_on_ramp")

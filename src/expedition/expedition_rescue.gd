@@ -5,7 +5,8 @@ extends RefCounted
 ## (a missed day) makes the team call the base (GateSystem opens its incoming wormhole) and
 ## opens a WINDOW_DAYS window; past its time plus a grace, unheard, it is overdue. Signal T-1
 ## (or Come through) on a wormhole open to the world brings the team to the Ring SIGNAL_TICKS
-## later; closing it before fails the Signal.
+## later; closing it before fails the Signal. Without the Ring radio (S18) nobody can be hailed:
+## the team comes through as soon as the base holds a wormhole open to its world.
 ## On arrival each member rolls to have survived (SurvivalRules): the deceased leave the
 ## roster (Confidence -3 each), the rest come home; if nobody survived there is no answer and
 ## the team is lost, as when the window runs out (the whole team leaves, Confidence -10). Call only
@@ -47,6 +48,10 @@ static func miss(state: GameState) -> void:
 ## window running out loses the team. [param rng] is the expedition's seeded generator.
 static func tick(state: GameState, rng: RandomNumberGenerator) -> void:
 	var plan: ExpeditionState = state.expedition
+	if plan.signal_tick < 0 and _comes_unhailed(state):
+		plan.signal_tick = state.clock.tick
+		state.events.post(&"rescue_signal_sent", [plan.world_id])
+		return
 	if plan.signal_tick < 0:
 		_check_overdue(state)
 		if state.clock.tick >= window_end_tick(plan):
@@ -58,6 +63,13 @@ static func tick(state: GameState, rng: RandomNumberGenerator) -> void:
 		return
 	if state.clock.tick >= plan.signal_tick + SIGNAL_TICKS:
 		_arrive(state, rng)
+
+
+## True when the missing team sees the base's own wormhole open and comes through without a word:
+## the base has no Ring radio to hail it with.
+static func _comes_unhailed(state: GameState) -> bool:
+	var radio: bool = ResearchPerks.has(state, ResearchPerks.RING_RADIO)
+	return not radio and not state.gate.is_incoming_lock() and is_open_to_team(state)
 
 
 ## A team in trouble that has not been heard since and is past its time plus the grace is

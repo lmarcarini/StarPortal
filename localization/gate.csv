@@ -395,6 +395,7 @@ EXPEDITION_TIMELINE_CHECK_IN,Check-in  {date},Contato  {date}
 EXPEDITION_TIMELINE_RETURN,Return  {date},Retorno  {date}
 EXPEDITION_TIMELINE_RECALLED,Recalled: back at the next check-in ({date}).,Chamada de volta: retorna no próximo contato ({date}).
 EXPEDITION_TIMELINE_MISSED,Missed its check-in  {date},Não fez contato  {date}
+EXPEDITION_RESCUE_OPEN,"Rescue: dial {world} and hold the wormhole open. They will come through.","Resgate: disque {world} e mantenha o buraco de minhoca aberto. Eles vão atravessar."
 EXPEDITION_TIMELINE_RESCUE,"Rescue: dial {world}, then HAIL TEAM and order Come through.","Resgate: disque {world}, depois CHAMAR EQUIPE e ordene Atravessem."
 EXPEDITION_TIMELINE_WINDOW,Window closes  {date},A janela fecha  {date}
 EXPEDITION_MARK_DONE,done,feito
@@ -483,6 +484,7 @@ GATE_ERR_DRONE_BUSY,The Drone is out,O drone está fora
 GATE_ERR_INSUFFICIENT_FUNDS,Not enough money,Dinheiro insuficiente
 GATE_ERR_TEAM_COMING,T-1 is already coming through. Keep the wormhole open.,A T-1 já está atravessando. Mantenha o buraco de minhoca aberto.
 GATE_ERR_CONVERSATION_RUNNING,Finish the conversation first.,Termine a conversa primeiro.
+GATE_ERR_NO_RADIO,The base has no radio to hail with.,A base não tem rádio para chamar.
 GATE_ERR_NO_TEAM_THERE,The team is on another world: dial theirs to hail them.,A equipe está em outro mundo: disque o dela para chamá-la.
 GATE_WORMHOLE_MOTH_NO_RACK,No MOTH rack: research Survey drones and install it.,Sem suporte de MOTH: pesquise Drones de reconhecimento e instale.
 LORE_SILL,"The slab's carvings are worn almost smooth, yet the Ring above them has no scratch, no pit, no rust. Whoever cut the slab came long after the Ring was set.","Os entalhes da laje estão gastos quase até ficarem lisos, mas o Anel acima deles não tem um arranhão, uma cavidade, um traço de ferrugem. Quem talhou a laje chegou muito depois de o Anel ser erguido."

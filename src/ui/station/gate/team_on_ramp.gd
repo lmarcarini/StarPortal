@@ -5,13 +5,12 @@ extends Node3D
 ## facing the Ring; on GO (team_sent) the send-off plays (RampSendOff, at most 8 s): those not
 ## on the ramp appear at the blast door and hurry to a slot, then all walk up into the horizon.
 ## A returning team (team_returned) steps out of the horizon and walks down the ramp to the
-## blast door, the injured slower. Staff on base stand at the posts the hall has a marker
-## for (post_*): scientists working at the console banks, soldiers at the door and on the
-## catwalks. Sheets are built lazily (StaffSprite3D's queue): only the ramp team, walkers and
-## the few people at posts. The leader walks first, out and home, under a chevron in the purpose
-## colour (RampLeaderMark, M9-07). Finds the mission sheet through the view above the Station3D.
-## M16-07: the ramp team is the planned team's members in the Gate Room (RampMuster); the others
-## are drawn when they arrive: in at the blast door, then to their slot. Posts: people there.
+## blast door, the injured slower. Staff on base stand at the hall's posts (markers post_*): a
+## scientist at the Drone's station, soldiers at the door and on the catwalks. Sheets are built
+## lazily (StaffSprite3D's queue). The leader walks first, out and home, under a chevron in the
+## purpose colour (RampLeaderMark). Finds the mission sheet through the view above the Station3D.
+## The ramp team is the planned team's members in the Gate Room (RampMuster); the others are
+## drawn when they arrive: in at the blast door, then to their slot.
 ## Bible: docs/content/interface-reference.md section 7; portraits.md; base-3d.md section 8
 
 ## Someone of a team going out reached the horizon, their feet at [param at] (global).
@@ -38,7 +37,6 @@ var _posts: Dictionary[StringName, StringName] = {}
 ## Members of the last team sent or back with no sprite (no appearance record).
 var _unshown: int = 0
 var _grace: float = 0.0
-## Who wears the leader's mark (M9-07).
 var _mark := RampLeaderMark.new()
 var _post_in: float = 0.0
 ## The mission sheet (a MissionSheet; untyped so the hall loads without the UI scripts).
@@ -127,9 +125,11 @@ func show_ramp_team(ids: Array[StringName], enter: bool = false) -> void:
 			sprite.set_wanted(true)
 
 
-# Walks [param id] in from the blast door, up the ramp foot, to ramp slot [param index].
+# Walks [param id] in from the blast door, round the rails' end, to ramp slot [param index].
 func _enter(id: StringName, index: int) -> void:
-	_start(id, PackedVector3Array([_door(), _ramp_path()[1], slot(index)]), _walks.size())
+	var ramp: PackedVector3Array = _ramp_path()
+	var way: PackedVector3Array = [_door(), RampSendOff.turn(ramp, _door()), ramp[1], slot(index)]
+	_start(id, way, _walks.size())
 
 
 # The ramp slot of [param id]: the one it had, else the lowest free (the last when all are taken).
@@ -310,7 +310,7 @@ func _step(id: StringName, walk: RampSendOff.Leg, delta: float) -> void:
 
 
 func _from_horizon(path: PackedVector3Array) -> bool:
-	return path.size() > 3
+	return path[0].z < _ramp_path()[0].z
 
 
 func _on_team_sent(_world: StringName, purpose: int, team: Array) -> void:

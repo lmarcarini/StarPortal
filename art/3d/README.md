@@ -25,3 +25,7 @@ use, textures downscaled to 1024 px:
 (2026-12-16). `ring_gate.glb` is what the game loads; `source/ring_gate.blend` is the editable
 file (Godot skips that folder). Run the script again with Blender, or with Python and the `bpy`
 module, after changing it; the game swaps the model's materials for its own by name.
+
+`gate/drone_station.glb`: the Drone's launch station in the Gate hall, made for this game in
+Blender by `tools/gate/build_drone_station.py` (2026-12-22), with its editable file in `source/`.
+It works the same way as the Ring's.

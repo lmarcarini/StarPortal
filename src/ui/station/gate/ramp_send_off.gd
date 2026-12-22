@@ -15,6 +15,10 @@ const WALK_IN_SECONDS: float = 3.0
 const STAGGER: float = 0.25
 ## Walking speed, metres per second (members hurry faster when the way is long).
 const SPEED: float = 1.3
+## Where a walk between the ramp and the blast door turns: this far past the ramp's foot (metres),
+## clear of the end of its guard rails, and this far off its middle, on the door's side.
+const RAIL_CLEAR: float = 0.9
+const TURN_ASIDE: float = 0.3
 
 
 ## One leg of a walk (TeamOnRamp walks these): a path walked at a speed after a wait, then
@@ -36,7 +40,8 @@ class Leg:
 
 
 ## The legs of every member: [param starts] where each stands now, [param slots] the ramp slot
-## each forms up on (equal to the start for one already there, else reached by the ramp foot),
+## each forms up on (equal to the start for one already there, else reached round the end of the
+## guard rails, by the ramp foot),
 ## [param ramp] the ramp (top, then foot) and [param depth] how far behind the top the horizon
 ## is. Each entry is [form-up leg or null, walk-in leg], in the order given (leader first).
 static func plan(
@@ -50,7 +55,8 @@ static func plan(
 		var leg: Leg = null
 		if not starts[i].is_equal_approx(slots[i]):
 			leg = Leg.new()
-			leg.path = PackedVector3Array([starts[i], foot + Vector3(slots[i].x, 0, 0), slots[i]])
+			var up_from: Vector3 = foot + Vector3(slots[i].x, 0, 0)
+			leg.path = PackedVector3Array([starts[i], turn(ramp, starts[i]), up_from, slots[i]])
 			var metres: float = RampCrew.length(leg.path)
 			leg.speed = maxf(SPEED, metres / FORM_UP_SECONDS)
 			gathered = maxf(gathered, metres / leg.speed)
@@ -92,10 +98,19 @@ static func duration(legs: Array[Array]) -> float:
 
 
 ## The way member [param index] of a team coming home walks: out of the horizon behind the top of
-## [param ramp] (top, then foot), down the ramp a little to one side, to [param door].
+## [param ramp] (top, then foot), down the ramp a little to one side, past the end of the guard
+## rails, to [param door].
 static func home_path(
 	ramp: PackedVector3Array, door: Vector3, index: int, depth: float
 ) -> PackedVector3Array:
 	var side: Vector3 = Vector3((index % 2 - 0.5) * 0.6, 0, 0)
 	var top: Vector3 = ramp[0] + side
-	return PackedVector3Array([top + Vector3(0, 0, -depth), top, ramp[1] + side, door])
+	var foot: Vector3 = ramp[1] + side
+	return PackedVector3Array([top + Vector3(0, 0, -depth), top, foot, turn(ramp, door), door])
+
+
+## Where the way between the foot of [param ramp] and [param door] turns: past the end of the
+## guard rails, so nobody cuts the corner through them.
+static func turn(ramp: PackedVector3Array, door: Vector3) -> Vector3:
+	var aside: float = signf(door.x - ramp[1].x) * TURN_ASIDE
+	return ramp[1] + Vector3(aside, 0, RAIL_CLEAR)

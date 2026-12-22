@@ -45,9 +45,11 @@ static func talk_target(state: GameState) -> ExpeditionState:
 	return plan if plan.mode == ExpeditionState.Mode.AWAY else null
 
 
-## True when the base can hail a team (HAIL TEAM, M9-06): its own wormhole (not a call) is open
-## and talk_target() finds a team.
+## True when the base can hail a team (HAIL TEAM, M9-06): it has the Ring radio (S18), its own
+## wormhole (not a call) is open and talk_target() finds a team.
 static func can_hail_team(state: GameState) -> bool:
+	if not ResearchPerks.has(state, ResearchPerks.RING_RADIO):
+		return false
 	return not state.gate.is_incoming_lock() and talk_target(state) != null
 
 
