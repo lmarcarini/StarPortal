@@ -2,14 +2,15 @@ class_name DroneStation3D
 extends Node3D
 ## The Drone's launch station in the Gate hall, right of the ramp: a pad on a steel pedestal with
 ## light bars, a charging arm and a technician's desk (the Blender model [constant MODEL], made by
-## tools/gate/build_drone_station.py), and the Drone (DroneModel3D) resting on the pad. It always
-## stands there. Its lights are blue while the Drone rests on the pad, blink amber while it is
-## away and go dark when there is no Drone to fly. Reads the simulation's state only.
+## tools/gate/build_drone_station.py), and the Drone (DroneModel3D) resting on the pad. It is seen
+## only once the Gate Room's Drone bay is built. Its lights are blue while the Drone rests on the
+## pad, blink amber while it is away and go dark when there is no Drone to fly. Reads the
+## simulation's state only.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The drone station)
 
-## What the station shows: the Drone on the pad, the Drone away, or no Drone (none built, or
-## lost and being rebuilt).
-enum Status { DOCKED, AWAY, EMPTY }
+## What the station shows: nothing (the bay is not built), the Drone on the pad, the Drone away,
+## or no Drone (lost and being rebuilt).
+enum Status { UNBUILT, DOCKED, AWAY, EMPTY }
 
 ## The station's model.
 const MODEL: String = "res://art/3d/gate/drone_station.glb"
@@ -34,7 +35,7 @@ const LAMP_ENERGY: float = 0.2
 ## How dark the Drone's hull is under the hall's exposure (DroneModel3D.set_tone).
 const DRONE_TONE: float = 0.5
 
-var _status: Status = Status.EMPTY
+var _status: Status = Status.UNBUILT
 var _time: float = 0.0
 var _drone: DroneModel3D = DroneModel3D.new()
 var _lamp: OmniLight3D = OmniLight3D.new()
@@ -61,7 +62,7 @@ func _init() -> void:
 	_lamp.omni_range = LAMP_RANGE
 	_lamp.light_bake_mode = Light3D.BAKE_DISABLED
 	add_child(_lamp)
-	show_status(Status.EMPTY)
+	show_status(Status.UNBUILT)
 
 
 func _ready() -> void:
@@ -76,9 +77,10 @@ func _process(delta: float) -> void:
 	_refresh()
 
 
-## Shows [param status]: the Drone on the pad or not, and the lights.
+## Shows [param status]: the station or not, the Drone on the pad or not, and the lights.
 func show_status(status: Status) -> void:
 	_status = status
+	visible = status != Status.UNBUILT
 	_drone.visible = status == Status.DOCKED
 	var lit: bool = status == Status.DOCKED
 	if status == Status.AWAY:
@@ -102,13 +104,11 @@ func get_drone() -> DroneModel3D:
 
 ## The status for [param state], with the Drone seen flying or not ([param away]).
 static func status_of(state: GameState, away: bool) -> Status:
-	if state == null:
-		return Status.EMPTY
+	if state == null or not DroneRules.has_bay(state):
+		return Status.UNBUILT
 	if away or state.probes.is_flight_out():
 		return Status.AWAY
-	if DroneRules.has_bay(state) and state.probes.rack > 0:
-		return Status.DOCKED
-	return Status.EMPTY
+	return Status.DOCKED if state.probes.rack > 0 else Status.EMPTY
 
 
 func _refresh() -> void:

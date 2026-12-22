@@ -194,13 +194,14 @@ drain with a recorder upgrade, a console view that opens at any time, and the ra
 through on its own once the base holds a wormhole open to its world. With the radio it waits to
 be hailed, as before.
 
-**The drone station (owner, 2026-12-22).** The Drone's launch station stands in the hall to the
-right of the ramp, always there, in the station view and the portal view: a pad on a steel
-pedestal with hazard edges and light bars, a charging arm, and a technician's desk beside it
-(`DroneStation3D`; the model is made in Blender by `tools/gate/build_drone_station.py`). The
-Drone rests on the pad, lit blue. It lifts off from there and flies into the horizon; while it is
-away the pad is empty and the lights blink amber. With no Drone to fly the station is dark. It
-stands where the right-hand bank of consoles was; both banks are gone.
+**The drone station (owner, 2026-12-22).** The Drone's launch station stands in the hall to
+the right of the ramp once the Gate Room's Drone bay is built, in the station view and the
+portal view; before that the spot is bare. It is a pad on a steel pedestal with hazard edges
+and light bars, a charging arm, and a technician's desk beside it (`DroneStation3D`; the model
+is made in Blender by `tools/gate/build_drone_station.py`). The Drone rests on the pad, lit
+blue. It lifts off from there and flies into the horizon; while it is away the pad is empty
+and the lights blink amber. While a lost Drone is being rebuilt the station is dark. It stands
+where the right-hand bank of consoles was; both banks are gone.
 
 **Nobody walks through the ramp's guard rails.** A walk between the ramp and the blast door goes
 past the end of the rails before it turns, both ways (`RampSendOff.turn`).

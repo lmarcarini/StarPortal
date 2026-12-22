@@ -1,5 +1,6 @@
-## Tests for the Gate hall's drone station (DroneStation3D): it always stands in the hall, the
-## Drone rests on its pad until it flies, and it is empty with no Drone to fly.
+## Tests for the Gate hall's drone station (DroneStation3D): it stands in the hall once
+## the Drone bay is built, the Drone rests on its pad until it flies, and it is empty with no Drone
+## to fly.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The drone station)
 extends GdUnitTestSuite
 
@@ -19,6 +20,7 @@ func test_the_drone_is_on_the_pad_only_while_docked() -> void:
 		assert_int(station.get_status()).is_equal(status)
 		var docked: bool = status == DroneStation3D.Status.DOCKED
 		assert_bool(station.get_drone().visible).is_equal(docked)
+		assert_bool(station.visible).is_equal(status != DroneStation3D.Status.UNBUILT)
 
 
 func test_the_status_follows_the_drone() -> void:
@@ -28,13 +30,20 @@ func test_the_status_follows_the_drone() -> void:
 	assert_int(DroneStation3D.status_of(state, true)).is_equal(DroneStation3D.Status.AWAY)
 	state.probes.rack = 0
 	assert_int(DroneStation3D.status_of(state, false)).is_equal(DroneStation3D.Status.EMPTY)
-	assert_int(DroneStation3D.status_of(null, false)).is_equal(DroneStation3D.Status.EMPTY)
+	assert_int(DroneStation3D.status_of(null, false)).is_equal(DroneStation3D.Status.UNBUILT)
 
 
-## A base without the Drone bay has no Drone to show.
-func test_no_drone_bay_leaves_the_station_empty() -> void:
+## Nothing stands there, and nobody works there, until the Drone bay is built.
+func test_no_station_until_the_drone_bay_is_built() -> void:
 	var state: GameState = ClassicStart.new_game(1)
 	state.probes.rack = 1
+	var nobody: Array[StringName] = []
+	assert_dict(RampCrew.post_crew(state, nobody, RampCrew.POSTS)).contains_keys(
+		[RampCrew.STATION_POST]
+	)
 	for room: RoomState in state.base.rooms:
 		room.installations.clear()
-	assert_int(DroneStation3D.status_of(state, false)).is_equal(DroneStation3D.Status.EMPTY)
+	assert_int(DroneStation3D.status_of(state, false)).is_equal(DroneStation3D.Status.UNBUILT)
+	assert_dict(RampCrew.post_crew(state, nobody, RampCrew.POSTS)).not_contains_keys(
+		[RampCrew.STATION_POST]
+	)

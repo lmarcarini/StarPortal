@@ -512,6 +512,6 @@ Each entry has four fields:
 
 ## 2026-12-22 — A drone station in the hall, and comms as a first upgrade
 
-- **Decision:** The two console banks beside the ramp are gone. The Drone rests on a 3D launch station right of the ramp, always in view, and the portal console's drone bay becomes the Drone's controls. The console's Comms slot is empty until the Research Lab makes the Ring radio (S18, $50k, 2 hours); without it nobody can be hailed, and a missing team comes through on its own when the base opens a wormhole to its world.
+- **Decision:** The two console banks beside the ramp are gone. The Drone rests on a 3D launch station right of the ramp, in view once the Drone bay is built, and the portal console's drone bay becomes the Drone's controls. The console's Comms slot is empty until the Research Lab makes the Ring radio (S18, $50k, 2 hours); without it nobody can be hailed, and a missing team comes through on its own when the base opens a wormhole to its world.
 - **Reason:** Owner, 2026-12-22: the banks looked crude, the Drone in the panel had an odd perspective, and hailing should be earned early and cheaply. The rescue without a hail (Claude) keeps a team from being lost only because the radio was not made yet.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4
