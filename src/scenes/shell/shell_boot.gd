@@ -70,7 +70,7 @@ static func apply_settings(simulation: Simulation) -> void:
 	simulation.state.outcome.enabled = on
 
 
-## Adds the after-action report (M4c-13) and the game over screen (M4c-15) over
+## Adds the after-action report (M4c-13), the act card and the game over screen (M4c-15) over
 ## [param shell] and joins it to the shell's load and
 ## menu; returns it.
 static func add_game_over(shell: Node) -> GameOverScreen:
@@ -79,6 +79,7 @@ static func add_game_over(shell: Node) -> GameOverScreen:
 	screen.load_requested.connect(Callable(shell, &"load_slot"))
 	screen.menu_requested.connect(Callable(shell, &"return_to_menu"))
 	shell.add_child(AfterActionReport.new())
+	shell.add_child(ActCard.new())
 	return screen
 
 

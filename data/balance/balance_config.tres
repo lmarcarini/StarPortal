@@ -67,6 +67,7 @@ report_prices_k = Dictionary[StringName, int]({
 &"energy_potential": 350,
 &"gravity": 30,
 &"historical": 250,
+&"inhabitants": 500,
 &"inscriptions": 120,
 &"landmark": 60,
 &"minerals": 200,

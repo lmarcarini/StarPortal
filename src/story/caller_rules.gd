@@ -13,7 +13,7 @@ const CALLER_ID: StringName = &"caller_unknown"
 const CONVERSATION: StringName = &"conv_caller_waystation"
 ## Flag set once the call was rung or cancelled.
 const DECIDED_FLAG: StringName = &"caller_decided"
-## Finding id of a reported Inhabitants threat (ReportRules).
+## Finding id of an Inhabitants threat reported before M18, still read from older saves.
 const INHABITANTS_FINDING: String = "threat_inhabitants"
 ## Translation key of the name the call goes by (call plate, dialogue header).
 const NAME_KEY: StringName = &"FACTION_CALLER_UNKNOWN"
@@ -22,8 +22,9 @@ const NAME_KEY: StringName = &"FACTION_CALLER_UNKNOWN"
 ## True when some world has had its inhabitants reported to the government.
 static func inhabitants_reported(state: GameState) -> bool:
 	for world_id: StringName in state.worlds.reported.by_world:
-		if state.worlds.reported.paid_of(world_id, INHABITANTS_FINDING) != null:
-			return true
+		for finding: String in [ReportRules.INHABITANTS, INHABITANTS_FINDING]:
+			if state.worlds.reported.paid_of(world_id, finding) != null:
+				return true
 	return false
 
 

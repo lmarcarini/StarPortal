@@ -509,3 +509,9 @@ Each entry has four fields:
 - **Decision:** A sea runs from a shore past the Ring to the horizon, a lake has a far bank, and a river winds away across the land; the ground is cut to hold them (`DroneWaterBody`), and ice floats on them on a frozen world. Some worlds have a way leading off: an old road with broken pillars where ruins show, a trodden track where the Ring is guarded, a dry riverbed on dry ground, a trail where animals live. The rest have none and look abandoned. Far off, birds fly where animals live, and dust, blown snow, mist, rain and cloud shadows cross the land by its weather and ground; nothing moves where there is no air. The sky deepens from the horizon's colour, with banks of cloud far off, or stars where there is no air.
 - **Reason:** Owner, 2026-12-21, to make the places in the footage feel bigger. A settlement gives no path, because only the thermal camera may reveal it.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 6
+
+## 2026-12-21 — Act 1 ends on contact, the Committee calls on the report
+
+- **Decision:** Act 1 ends the moment living people are first contacted (an answered hail or a Contact trip), with its own full-screen card. Contact puts "Living people" on that location's record, a finding worth $500k (placeholder); the liaison calls two hours after the player first reports it, and never if they do not.
+- **Reason:** Owner, 2026-12-21: the call came at a random time and knew of people nobody had reported. Later the player will be able to hide aliens from the Committee by not reporting them. A Survey that sees people does not count, so the act is always over before the call.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 1

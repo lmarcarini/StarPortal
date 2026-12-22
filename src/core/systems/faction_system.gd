@@ -1,7 +1,7 @@
 class_name FactionSystem
 extends SimSystem
-## Once a day: drops expired phone calls, rings the caller when due (CallerRules), ends Act 1 on
-## first contact (Act1Rules), then lets each met faction (in id order) with nothing pending and
+## Once a day: drops expired phone calls, rings the caller when due (CallerRules), then
+## lets each met faction (in id order) with nothing pending and
 ## past its cooldown queue the best of its own contacts.
 ## Bible: docs/content/m4-core-systems.md section 2 (Faction-initiated contact)
 
@@ -13,10 +13,14 @@ func get_id() -> StringName:
 
 ## Every tick: rings the liaison's second call as soon as the opening checklist is complete
 ## ([method ring_excavation_call]) and the third as soon as the first team is home
-## ([method ring_reports_call]), without waiting for the day round or its cooldown.
+## ([method ring_reports_call]), without waiting for the day round or its cooldown; ends Act 1 on
+## first contact and rings the call that follows a report on living people (Act1Rules).
 func tick(state: GameState) -> void:
 	ring_excavation_call(state)
 	ring_reports_call(state)
+	Act1Rules.end_act(state)
+	if Act1Rules.call_due(state):
+		_ring_committee(state, Act1Rules.CONVERSATION)
 
 
 ## The contact round. (Cultural exchange, S11, moves its faction one step through the
@@ -25,7 +29,6 @@ func tick(state: GameState) -> void:
 func on_day(state: GameState) -> void:
 	ContactRules.expire_calls(state)
 	CallerRules.on_day(state)
-	Act1Rules.on_day(state)
 	var ids: Array = state.faction_defs.keys()
 	IdOrder.sort(ids)
 	for id: StringName in ids:

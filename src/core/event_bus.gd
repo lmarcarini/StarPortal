@@ -143,6 +143,9 @@ signal team_rescued(world_id: StringName, survivors: int)
 ## Emitted once, when the first team comes home through its own check-ins (not a rescue), with
 ## the world id: the Prologue ends (posted through the outbox).
 signal prologue_completed(world_id: StringName)
+## Emitted once when act [param act] ends (Act 1: first contact, Act1Rules), with its number
+## (posted through the outbox).
+signal act_completed(act: int)
 ## Emitted when a team is lost, with the world id and the reason, &"window" or &"no_answer"
 ## (posted through the outbox).
 signal team_lost(world_id: StringName, reason: StringName)
