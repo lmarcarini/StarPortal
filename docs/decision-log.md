@@ -510,8 +510,14 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-21, to make the places in the footage feel bigger. A settlement gives no path, because only the thermal camera may reveal it.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 6
 
+## 2026-12-21 — Act 1 ends on contact, the Committee calls on the report
+
+- **Decision:** Act 1 ends the moment living people are first contacted (an answered hail or a Contact trip), with its own full-screen card. Contact puts "Living people" on that location's record, a finding worth $500k (placeholder); the liaison calls two hours after the player first reports it, and never if they do not.
+- **Reason:** Owner, 2026-12-21: the call came at a random time and knew of people nobody had reported. Later the player will be able to hide aliens from the Committee by not reporting them. A Survey that sees people does not count, so the act is always over before the call.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 1
+
 ## 2026-12-22 — A drone station in the hall, and comms as a first upgrade
 
-- **Decision:** The two console banks beside the ramp are gone. The Drone rests on a 3D launch station right of the ramp, in view once the Drone bay is built, and the portal console's drone bay becomes the Drone's controls. The console's Comms slot is empty until the Research Lab makes the Ring radio (S18, $50k, 2 hours); without it nobody can be hailed, and a missing team comes through on its own when the base opens a wormhole to its world.
+- **Decision:** The two console banks beside the ramp are gone. The Drone rests on a 3D launch station right of the ramp, in view once the Drone bay is built, and the portal console's drone bay becomes the Drone's controls: an empty slot until the Survey Drone is researched, then a warning until the bay is built and again when the Drone is lost. The console's Comms slot is empty until the Research Lab makes the Ring radio (S18, $50k, 2 hours); without it nobody can be hailed, and a missing team comes through on its own when the base opens a wormhole to its world.
 - **Reason:** Owner, 2026-12-22: the banks looked crude, the Drone in the panel had an odd perspective, and hailing should be earned early and cheaply. The rescue without a hail (Claude) keeps a team from being lost only because the radio was not made yet.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4

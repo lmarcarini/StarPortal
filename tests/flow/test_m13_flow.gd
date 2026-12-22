@@ -3,11 +3,12 @@
 ## (1) the kit-free route SILL -> ... -> HEARTH, one Archaeological trip per world copying the
 ## far log whose out-links lead on; (2) the marks route: the seven mark documents collected, the
 ## notch order dialled from them locks HEARTH; (3) the caller route: the day 25 call files
-## WAYSTATION, then FORD, MARKET and SHEAF, and meeting the Kindred at SHEAF ends Act 1 and queues
-## the liaison's card; (4) the loadout: an Extreme condition without its kit turns the team back,
-## with the kit it does not, and Beyond refuses; (5) a lore finding pays a report. These flow tests
-## stand in for the old soak runs of the card. Field days use the real rules, so a trip that the
-## dice hurt is sent again (a trip's log is copied however it ends).
+## WAYSTATION, then FORD, MARKET and SHEAF, and meeting the Kindred at SHEAF ends Act 1 and, two
+## hours after the report on them, brings the liaison's call; (4) the loadout: an Extreme
+## condition without its kit turns the team back, with the kit it does not, and Beyond refuses;
+## (5) a lore finding pays a report. These flow tests stand in for the old soak runs of the card.
+## Field days use the real rules, so a trip that the dice hurt is sent again (a trip's log is
+## copied however it ends).
 ## Bible: docs/content/act1-locations.md sections 3 to 5
 extends GdUnitTestSuite
 
@@ -85,12 +86,21 @@ func test_the_caller_route_ends_act_1() -> void:
 	assert_bool(Act1Rules.is_complete(state)).is_false()
 	var committee: StringName = &"faction_committee"
 	state.factions.met.append(committee)
+	# This start skips the opening; its first call must not hold the Committee's line.
+	state.conversations.count[OpeningChecklist.BRIEFING] = 1
 	_contact(SHEAF)
 	assert_bool(state.factions.met.has(Act1Rules.KINDRED)).is_true()
-	_until(func() -> bool: return Act1Rules.is_complete(_state()))
-	_until(func() -> bool: return _liaison_pending())
-	_answer_call(Act1Rules.CONVERSATION)
 	assert_bool(Act1Rules.is_complete(state)).is_true()
+	# Earth hears of them only from a report; the liaison rings two hours after it.
+	var quiet: int = state.clock.tick + 5 * TimeMath.TICKS_PER_DAY
+	_until(func() -> bool: return _state().clock.tick >= quiet)
+	assert_bool(_liaison_pending()).is_false()
+	assert_bool(_submit(ReportWorldCommand.create(SHEAF))).is_true()
+	var reported: int = state.clock.tick
+	_until(func() -> bool: return _liaison_pending())
+	var wait: int = state.balance.people_call_minutes
+	assert_int(state.clock.tick - reported).is_between(wait, wait + 1)
+	_answer_call(Act1Rules.CONVERSATION)
 
 
 func test_loadout_turns_back_and_refuses() -> void:

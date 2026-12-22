@@ -11,7 +11,8 @@ extends RefCounted
 ## it); gravity, radiation, terrain, weather and day length; the star system; water, plants and
 ## animals when present; landmarks; inscriptions and historical discoveries where there is carved
 ## or cut stone; minerals (and whether they can be worked, +100), rare materials, energy and
-## biological resources when present; "no inhabitants" once known on a world without people; each
+## biological resources when present; living people once met there; "no
+## inhabitants" once known on a world without people; each
 ## lore finding uncovered (LoreRules) as a historical discovery, its own kind "lore"; each
 ## retrievable located and recovered and the far Ring's log copied (an address). Biome
 ## (CLIMATE), atmosphere and temperature pay nothing: the Drone gives them. Pure static.
@@ -30,6 +31,10 @@ const _FACT_FINDINGS: Dictionary = {
 }
 ## Id, kind and price key of the threat level finding.
 const THREAT_LEVEL: String = "threat_level"
+## Id, kind and price key of living people, on file after a Contact trip or an answered hail, and
+## of their confirmed absence.
+const INHABITANTS: String = "inhabitants"
+const NO_INHABITANTS: String = "no_inhabitants"
 ## Facts whose finding exists only when its value is present, with their price keys.
 const _PRESENT_FINDINGS: Dictionary = {
 	_F.WATER: "water",
@@ -89,15 +94,8 @@ static func findings(state: GameState, world_id: StringName) -> Array[Finding]:
 		if is_present(facts, fact):
 			var key: String = _PRESENT_FINDINGS[fact]
 			found.append_array(_one(key, key, StringName(key), _share(report, fact)))
-	if facts.life != WorldDef.Life.PEOPLE:
-		found.append_array(
-			_one(
-				"no_inhabitants",
-				"no_inhabitants",
-				&"no_inhabitants",
-				_share(report, _F.INHABITANTS)
-			)
-		)
+	var people: String = INHABITANTS if facts.life == WorldDef.Life.PEOPLE else NO_INHABITANTS
+	found.append_array(_one(people, people, StringName(people), _share(report, _F.INHABITANTS)))
 	_add_retrievables(state, world_id, facts, found)
 	for entry: WorldLoreDef in LoreRules.known(state, world_id):
 		found.append_array(_one("lore:%s" % entry.id, "lore", &"historical", 100))

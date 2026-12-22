@@ -178,8 +178,11 @@ flickering with the horizon. From left to right:
 - **Horizon cut-off:** a big red button in a hazard frame under a clear guard. It shuts the
   wormhole; while the Drone is out the first press lifts the guard and a second, within three
   seconds, presses it.
-- **Drone control:** a small screen (READY, IN FLIGHT with its radar sweeping, or why there is
-  no Drone), two sticks and a LAUNCH key. It launches the Drone from its station in the hall.
+- **Drone control:** a small screen (READY, or IN FLIGHT with its radar sweeping), two sticks and
+  a LAUNCH key. It launches the Drone from its station in the hall. The slot is empty, like the
+  Comms, until the Survey Drone is researched (E03). Then the controls are there but warn in
+  amber: NEEDS DRONE BAY until the bay is built, NO DRONE when the Drone is lost and must be
+  rebuilt (REBUILDING once ordered) (owner, 2026-12-22).
 
 Pointer and focus light a bay's rim and show a callout above it with its name and what it
 does, or why it is off. The mission sheet sits on the right above the console, never over a

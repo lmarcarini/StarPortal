@@ -84,6 +84,11 @@ func refresh() -> void:
 	_apply(_console.drone, drone, "PORTAL_HINT_DRONE", true)
 	var away: bool = drone_away.is_valid() and drone_away.call()
 	var station: DroneStation3D.Status = DroneStation3D.status_of(state, away)
+	_console.drone.fitted = DroneRules.is_known(state)
+	_console.drone.built = DroneRules.has_bay(state)
+	_console.drone.rebuilding = not state.probes.reorders.is_empty()
+	if station == DroneStation3D.Status.EMPTY and _console.drone.rebuilding:
+		_console.drone.hint = "PORTAL_HINT_DRONE_REBUILDING"
 	_console.drone.docked = station == DroneStation3D.Status.DOCKED
 	_console.drone.out = station == DroneStation3D.Status.AWAY
 	_console.cutoff.armed = is_armed()

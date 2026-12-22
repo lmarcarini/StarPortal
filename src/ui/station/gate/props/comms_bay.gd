@@ -4,8 +4,7 @@ extends ConsoleBay
 ## showing the carrier (a live trace while someone can answer, a flat line and NO CARRIER
 ## otherwise), two channel toggles (WORLD and TEAM), a round speaker grille and a gooseneck
 ## microphone on a base with a push-to-talk key, its LED blinking while someone can answer. Until
-## the Lab has made the Ring radio (S18) the bay is an empty slot in the panel: a bare recess
-## nobody can press.
+## the Lab has made the Ring radio (S18) the bay is an empty slot in the panel (fitted).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
 ## The bay's size.
@@ -16,9 +15,6 @@ const _PLASTIC: Color = Color8(32, 33, 35)
 
 ## True when the TEAM channel is selected (a team of ours is on the Ring's world).
 var team_channel: bool = false
-## False until the Ring radio is researched: the slot is empty.
-var fitted: bool = true:
-	set = set_fitted
 
 
 func _ready() -> void:
@@ -30,53 +26,15 @@ func bay_name() -> String:
 	return "PORTAL_BAY_COMMS"
 
 
-## Fits the radio or leaves the slot empty: an empty slot takes no pointer and no focus.
-func set_fitted(on: bool) -> void:
-	if fitted == on:
-		return
-	fitted = on
-	mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
-	focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
-	if not on:
-		_set_hot(false)
-
-
-func can_act() -> bool:
-	return fitted and super()
-
-
 func _paint_bay() -> void:
 	PanelPaint.face(self, Rect2(Vector2.ZERO, size))
 	PanelPaint.screws(self, Rect2(Vector2.ZERO, size))
-	if not fitted:
-		_paint_empty()
-		return
 	_paint_scope()
 	_toggle(Vector2(40, 162), "WORLD", not team_channel)
 	_toggle(Vector2(130, 162), "TEAM", team_channel)
 	_paint_speaker(Vector2(360, 52))
 	_paint_mic(Rect2(252, 140, 136, 36))
 	PanelPaint.stencil(self, Vector2(252, 194), "COMMS", 14)
-
-
-## The empty slot: a dark opening with its mounting rails and the capped end of a cable.
-func _paint_empty() -> void:
-	var slot: Rect2 = Rect2(Vector2.ZERO, size).grow(-24.0)
-	PanelPaint.recess(self, slot)
-	for x: float in [slot.position.x + 14.0, slot.end.x - 22.0]:
-		draw_rect(Rect2(x, slot.position.y + 6.0, 8.0, slot.size.y - 6.0), Color8(26, 28, 30))
-		for k: int in 4:
-			draw_circle(Vector2(x + 4.0, slot.position.y + 24.0 + 34.0 * k), 2.5, PanelPaint.SEAM)
-	var cable: Curve2D = Curve2D.new()
-	cable.add_point(
-		Vector2(slot.get_center().x - 40.0, slot.position.y), Vector2.ZERO, Vector2(0, 60)
-	)
-	cable.add_point(slot.get_center() + Vector2(24, 26), Vector2(-50, 20), Vector2.ZERO)
-	var points: PackedVector2Array = cable.tessellate()
-	draw_polyline(points, Color8(4, 4, 5), 9.0, true)
-	draw_polyline(points, Color8(38, 40, 42), 5.0, true)
-	var cap: Rect2 = Rect2(slot.get_center() + Vector2(22, 17), Vector2(24, 16))
-	RefPaint.gradient(self, cap, 3.0, [Color8(70, 72, 74), Color8(38, 40, 42)])
 
 
 func _paint_scope() -> void:

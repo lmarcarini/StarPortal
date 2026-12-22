@@ -1,11 +1,14 @@
 class_name HailCommand
 extends Command
 ## The player hails the world the Ring is locked to: the best wormhole conversation of the
-## world's faction starts (meeting the faction the first time), or the Log reads "No answer.".
+## world's faction starts (meeting the faction the first
+## time and putting living people on the record), or the Log reads "No answer.".
 ## Bible: docs/content/m4-core-systems.md section 3 (Hail)
 
 ## The command's stable type id.
 const TYPE: StringName = &"hail"
+## Source id of what an answered hail puts on a record.
+const SOURCE: StringName = &"hail"
 
 ## Rebuilds a command from its to_dict() data; it has no fields, so it always succeeds.
 @warning_ignore("unused_parameter")
@@ -34,7 +37,19 @@ func apply(state: GameState) -> void:
 		state.events.post(&"hail_unanswered", [world])
 		return
 	FactionRules.meet(state, faction)
+	_note_people(state, world)
 	ConversationRules.start(state, conversation, &"wormhole", world)
+
+
+## An answered hail puts living people on [param world]'s record, so they can be reported.
+static func _note_people(state: GameState, world: StringName) -> void:
+	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world)
+	if facts == null or facts.life != WorldDef.Life.PEOPLE:
+		return
+	var fact: WorldReport.Fact = WorldReport.Fact.INHABITANTS
+	WorldProgress.raise_fact(
+		state, WorldProgress.FactChange.create(world, fact, WorldReport.Confidence.GOOD, SOURCE)
+	)
 
 
 ## Returns JSON-safe data: just the type.

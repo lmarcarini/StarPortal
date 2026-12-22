@@ -111,6 +111,33 @@ func test_the_drone_bay_launches_the_drone() -> void:
 	assert_bool(_console().drone.docked).is_true()
 
 
+## Empty until the research, then what must be built before the Drone can fly.
+func test_the_drone_controls_follow_the_research_the_bay_and_the_drone() -> void:
+	var drone: DroneControlBay = _console().drone
+	_open()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_READY")
+	assert_bool(drone.is_warning()).is_false()
+	_state().probes.rack = 0
+	_layer().refresh()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_NONE")
+	assert_bool(drone.is_warning()).is_true()
+	assert_str(drone.hint).is_equal("GATE_ERR_BAY_EMPTY")
+	_state().probes.reorders.append(_state().clock.tick + 10)
+	_layer().refresh()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_REBUILDING")
+	assert_bool(drone.is_warning()).is_false()
+	for room: RoomState in _state().base.rooms:
+		room.installations.clear()
+	_layer().refresh()
+	assert_bool(drone.fitted).is_false()
+	_state().research.done.append(DroneRules.SURVEY_RESEARCH)
+	_layer().refresh()
+	assert_bool(drone.fitted).is_true()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_NO_BAY")
+	assert_str(drone.hint).is_equal("GATE_ERR_NO_BAY")
+	assert_bool(drone.can_act()).is_false()
+
+
 func test_the_mission_bay_opens_the_mission_sheet() -> void:
 	ExpeditionUnlock.unlock(_state())
 	_open()

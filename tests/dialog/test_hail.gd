@@ -56,6 +56,23 @@ func test_no_ring_radio_no_hail() -> void:
 	assert_bool(SendRailRules.hail(_state).shown).is_false()
 
 
+## Only where people live: their record then holds them, so a report can tell the Committee.
+func test_an_answered_hail_puts_living_people_on_the_record() -> void:
+	var def: ConversationDef = ConversationTests.make_def()
+	_state.conversation_defs[def.id] = def
+	_record().controller = KINDRED
+	for world: StringName in [WORLD, &"world_hearth"]:
+		_state.gate.connected_world_id = world
+		_state.conversations.active = null
+		HailCommand.new().apply(_state)
+	var fact: WorldReport.Fact = WorldReport.Fact.INHABITANTS
+	var none: WorldReport.Confidence = WorldReport.Confidence.NONE
+	assert_int(_state.worlds.report_of(WORLD).confidence_of(fact)).is_equal(none)
+	assert_int(_state.worlds.report_of(&"world_hearth").confidence_of(fact)).is_equal(
+		WorldReport.Confidence.GOOD
+	)
+
+
 func test_no_answer_logs_and_changes_nothing() -> void:
 	_record().controller = KINDRED
 	_state.events.drain()

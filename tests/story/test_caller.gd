@@ -35,6 +35,15 @@ func _report_inhabitants(state: GameState) -> void:
 	state.worlds.reported.record(&"world_hearth", CallerRules.INHABITANTS_FINDING, paid)
 
 
+func test_living_people_reported_since_m18_cancel_it_too() -> void:
+	var state: GameState = _state()
+	var paid := ReportedFindings.Paid.new()
+	paid.kind = ReportRules.INHABITANTS
+	paid.percent = 100
+	state.worlds.reported.record(&"world_hearth", ReportRules.INHABITANTS, paid)
+	assert_bool(CallerRules.inhabitants_reported(state)).is_true()
+
+
 func test_balance_day_is_25() -> void:
 	assert_int(_state().balance.caller_day).is_equal(25)
 

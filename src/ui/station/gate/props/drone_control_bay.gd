@@ -4,7 +4,8 @@ extends ConsoleBay
 ## seen from above and its status, two flight sticks and a big launch key under its lamps. The
 ## Drone itself rests on its station in the hall (DroneStation3D). Docked and ready, the launch
 ## key glows green; while the Drone is out the scope sweeps and the lamps blink amber; when it
-## cannot fly the key is dark.
+## cannot fly the key is dark. The slot is empty until the Survey Drone is researched (E03); then
+## the controls warn in amber that the Drone bay must be built, and later that the Drone is lost.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
 ## The bay's size.
@@ -22,6 +23,10 @@ const _KEY_OFF: Color = Color8(44, 58, 47)
 var docked: bool = true
 ## True while the Drone is out.
 var out: bool = false
+## False until the Gate Room's Drone bay is built.
+var built: bool = true
+## True while a lost Drone is being rebuilt.
+var rebuilding: bool = false
 
 
 func _ready() -> void:
@@ -33,12 +38,19 @@ func bay_name() -> String:
 	return "PORTAL_BAY_DRONE"
 
 
+## True when the status is a warning: something must be built before the Drone can fly.
+func is_warning() -> bool:
+	return not built or not (docked or out or rebuilding)
+
+
 ## The scope's status line (a translation key).
 func status_key() -> String:
+	if not built:
+		return "PORTAL_DRONE_NO_BAY"
 	if out:
 		return "PORTAL_DRONE_OUT"
 	if not docked:
-		return "PORTAL_DRONE_NONE"
+		return "PORTAL_DRONE_REBUILDING" if rebuilding else "PORTAL_DRONE_NONE"
 	return "PORTAL_DRONE_READY" if can_act() else "PORTAL_DRONE_STANDBY"
 
 
@@ -55,7 +67,7 @@ func _paint_bay() -> void:
 
 
 func _paint_scope() -> void:
-	PanelPaint.screen(self, _SCOPE, docked or out)
+	PanelPaint.screen(self, _SCOPE, docked or out or is_warning())
 	var green: Color = PanelPaint.PHOSPHOR
 	var middle: Vector2 = _SCOPE.position + Vector2(160, 84)
 	for ring: float in [24.0, 48.0]:
@@ -70,7 +82,8 @@ func _paint_scope() -> void:
 		_paint_plan(middle, green)
 	var at: Vector2 = _SCOPE.position + Vector2(12, 24)
 	var status: String = tr(status_key())
-	draw_string(RefText.MONO_BOLD, at, status, HORIZONTAL_ALIGNMENT_LEFT, 206, 16, green)
+	var ink: Color = AMBER if is_warning() else green
+	draw_string(RefText.MONO_BOLD, at, status, HORIZONTAL_ALIGNMENT_LEFT, 206, 16, ink)
 	for i: int in 3:
 		var y: float = _SCOPE.position.y + 62.0 + 26.0 * i
 		var label: String = ["PWR", "LNK", "CAM"][i]
@@ -121,9 +134,9 @@ func _paint_launch_key() -> void:
 		[tip, tip + Vector2(20, 22), tip + Vector2(-20, 22)] as PackedVector2Array, ink
 	)
 	draw_rect(Rect2(tip + Vector2(-7, 22), Vector2(14, 16)), ink)
-	var blink: bool = out and fmod(get_time() * 1.6, 1.0) < 0.6
+	var blink: bool = (out or is_warning()) and fmod(get_time() * 1.6, 1.0) < 0.6
 	for i: int in 3:
 		var lamp: Vector2 = Vector2(_KEY.position.x + 16 + 26 * i, 36)
-		var colour: Color = AMBER if out else PanelPaint.PHOSPHOR
+		var colour: Color = AMBER if out or is_warning() else PanelPaint.PHOSPHOR
 		PanelPaint.led(self, lamp, colour, blink or ready_now)
 	PanelPaint.stencil(self, Vector2(_KEY.position.x + 13, 174), "LAUNCH", 14)

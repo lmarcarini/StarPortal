@@ -401,6 +401,7 @@ and a later report pays only the difference.
 | Plant life | 120 |
 | Animal life | 180 |
 | Landmark | 60 |
+| Living people (Contact, or an answered hail) | 500 |
 | "No inhabitants" (Contact) | 50 |
 | Inscription or document | 120 |
 | Historical discovery (ruins, carvings) | 250 |

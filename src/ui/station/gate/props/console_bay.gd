@@ -1,10 +1,11 @@
 @abstract class_name ConsoleBay
 extends Control
-## One bay of the portal console (PortalConsole): a section of the panel the player clicks to
-## act. The base handles the reach: under the pointer or with focus a warm rim lights the bay's
-## edge, a callout above it names the bay and says "click" (or why it is off), and the cursor is
-## a hand. A bay that cannot act does nothing. Subclasses paint the bay (_paint_bay) in its own
-## rect and name it (bay_name).
+## One bay of the portal console (PortalConsole): a section of the panel the player clicks to act.
+## The base handles the reach: under the pointer or with focus a warm rim lights the bay's edge, a
+## callout above it names the bay and says "click" (or why it is off), and the cursor is a hand. A
+## bay that cannot act does nothing. A bay not fitted yet is an empty slot in the panel: a bare
+## recess nobody can press. Subclasses paint the bay (_paint_bay) in its own rect and name it
+## (bay_name).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
 ## The bay was clicked or accepted while it could act.
@@ -21,6 +22,9 @@ const CALLOUT_GAP: float = 40.0
 var state: int = IconKey.KeyState.READY
 ## The callout's second line: what a click does, or why it does nothing (a translation key).
 var hint: String = ""
+## False while the bay's equipment is not made yet: the slot is empty.
+var fitted: bool = true:
+	set = set_fitted
 
 var _hot: bool = false
 var _glow: float = 0.0
@@ -35,9 +39,20 @@ func _init() -> void:
 	mouse_exited.connect(_set_hot.bind(false))
 
 
-## True when a press acts: the bay is READY or ACTIVE.
+## True when a press acts: the bay is fitted, and READY or ACTIVE.
 func can_act() -> bool:
-	return state == IconKey.KeyState.READY or state == IconKey.KeyState.ACTIVE
+	return fitted and (state == IconKey.KeyState.READY or state == IconKey.KeyState.ACTIVE)
+
+
+## Fits the bay's equipment or leaves the slot empty: an empty slot takes no pointer and no focus.
+func set_fitted(on: bool) -> void:
+	if fitted == on:
+		return
+	fitted = on
+	mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+	focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
+	if not on:
+		_set_hot(false)
 
 
 ## Presses the bay as a click would.
@@ -84,7 +99,10 @@ func _set_hot(on: bool) -> void:
 
 
 func _draw() -> void:
-	_paint_bay()
+	if fitted:
+		_paint_bay()
+	else:
+		_paint_empty()
 	if _glow <= 0.0:
 		return
 	var rim: Color = RIM if can_act() else Color(0.7, 0.7, 0.7)
@@ -92,6 +110,28 @@ func _draw() -> void:
 		var a: float = _glow * (0.12 if width > 8.0 else 0.3 if width > 3.0 else 0.9)
 		draw_rect(Rect2(Vector2.ZERO, size).grow(width * 0.5), Color(rim, a), false, width)
 	_paint_callout(rim)
+
+
+## The empty slot: a dark opening with its mounting rails and the capped end of a cable.
+func _paint_empty() -> void:
+	PanelPaint.face(self, Rect2(Vector2.ZERO, size))
+	PanelPaint.screws(self, Rect2(Vector2.ZERO, size))
+	var slot: Rect2 = Rect2(Vector2.ZERO, size).grow(-24.0)
+	PanelPaint.recess(self, slot)
+	for x: float in [slot.position.x + 14.0, slot.end.x - 22.0]:
+		draw_rect(Rect2(x, slot.position.y + 6.0, 8.0, slot.size.y - 6.0), Color8(26, 28, 30))
+		for k: int in 4:
+			draw_circle(Vector2(x + 4.0, slot.position.y + 24.0 + 34.0 * k), 2.5, PanelPaint.SEAM)
+	var cable: Curve2D = Curve2D.new()
+	cable.add_point(
+		Vector2(slot.get_center().x - 40.0, slot.position.y), Vector2.ZERO, Vector2(0, 60)
+	)
+	cable.add_point(slot.get_center() + Vector2(24, 26), Vector2(-50, 20), Vector2.ZERO)
+	var points: PackedVector2Array = cable.tessellate()
+	draw_polyline(points, Color8(4, 4, 5), 9.0, true)
+	draw_polyline(points, Color8(38, 40, 42), 5.0, true)
+	var cap: Rect2 = Rect2(slot.get_center() + Vector2(22, 17), Vector2(24, 16))
+	RefPaint.gradient(self, cap, 3.0, [Color8(70, 72, 74), Color8(38, 40, 42)])
 
 
 func _paint_callout(rim: Color) -> void:
