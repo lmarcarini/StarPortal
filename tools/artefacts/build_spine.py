@@ -226,6 +226,7 @@ def build():
 def main():
     build()
     os.makedirs(os.path.dirname(OUT_BLEND), exist_ok=True)
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
     bpy.ops.export_scene.gltf(
         filepath=OUT_GLB, export_format="GLB", export_apply=True, export_yup=True,
