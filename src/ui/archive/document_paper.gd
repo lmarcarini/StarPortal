@@ -4,8 +4,6 @@ extends Control
 ## tab. Draws only; never takes the mouse.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
-const _TAB: Vector2 = Vector2(168, 44)
-
 
 func _init() -> void:
 	name = &"DocumentPaper"
@@ -18,9 +16,5 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var tab := Rect2(Vector2(DeskLayout.TABS_X - DeskLayout.FOLDER_INSET.x, -_TAB.y), _TAB)
-	DeskPaint.sheet(self, tab, DeskPaint.MANILA)
-	RefText.make(RefText.LABEL, 18, DeskPaint.INK, 2.0).draw(
-		self, tab.get_center(), tr(&"DESK_DRAWER_DOCUMENTS"), "mm"
-	)
+	TwoSheetFolder.draw_tab(self, &"DESK_DRAWER_DOCUMENTS")
 	DeskPaint.sheet(self, Rect2(Vector2.ZERO, size), DeskPaint.MANILA)

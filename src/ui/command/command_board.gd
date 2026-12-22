@@ -12,8 +12,7 @@ signal line_activated(index: int)
 ## Width of the section titles beside the warnings.
 const TITLE_WIDTH: int = 120
 
-var _title: Label = _label(RefText.make(RefText.LABEL, 26, DeskPaint.INK, 3).get_font(), 26)
-var _funds: Label = _label(RefText.MONO, 16)
+var _funds: Label = _label(RefText.MONO_BOLD, 20)
 var _money_header := CommandRow.new(false)
 var _money: VBoxContainer = _list()
 var _trend := CommandRow.new(false)
@@ -29,14 +28,11 @@ func _init() -> void:
 	header.custom_minimum_size.y = CommandRow.HEIGHT
 	header.add_theme_constant_override(&"separation", 24)
 	_funds.size_flags_horizontal = SIZE_EXPAND_FILL
-	_funds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for heading: CommandRow in [_money_header, _trend]:
 		heading.set_ink(DeskPaint.INK_DIM)
-	for fixed: Label in [_title, _warnings_title]:
-		fixed.clip_text = false
-		fixed.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	for part: Label in [_title, _funds]:
-		header.add_child(part)
+	_warnings_title.clip_text = false
+	_warnings_title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	header.add_child(_funds)
 	var warnings := HBoxContainer.new()
 	_warnings_title.custom_minimum_size = Vector2(TITLE_WIDTH, CommandRow.HEIGHT)
 	_warnings_title.size_flags_vertical = SIZE_SHRINK_BEGIN
@@ -50,7 +46,6 @@ func _init() -> void:
 ## Rereads every figure from [param state]; keeps the focused row while it stays.
 func show_state(state: GameState) -> void:
 	_lines = CommandLedger.lines(state)
-	_title.text = _tr(&"COMMAND_HEADING")
 	_funds.text = CommandText.funds_line(state)
 	_money_header.show_texts(
 		_tr(&"COMMAND_MONEY"), _tr(&"COMMAND_PER_DAY"), _tr(&"COMMAND_PER_PERIOD")
@@ -88,7 +83,7 @@ func warning_texts() -> Array[String]:
 
 ## The texts of the header, trend and every row title, top to bottom, for tests.
 func texts() -> Array[String]:
-	return [_title.text, _funds.text, _trend.texts()[0], _warnings_title.text]
+	return [_funds.text, _trend.texts()[0], _warnings_title.text]
 
 
 ## The sparkline, for tests.
@@ -98,7 +93,7 @@ func get_sparkline() -> FundsSparkline:
 
 ## Every label of the column, for layout tests.
 func all_labels() -> Array[Label]:
-	var out: Array[Label] = [_title, _funds, _warnings_title]
+	var out: Array[Label] = [_funds, _warnings_title]
 	for row: CommandRow in [_money_header, _trend]:
 		out.append_array(row.labels())
 	for list: VBoxContainer in [_money, _warnings]:

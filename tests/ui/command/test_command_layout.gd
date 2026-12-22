@@ -1,5 +1,5 @@
-## The Finances folder in the shell: Finances and Requests as divider tabs, opened by id from the
-## top bar and alerts, lying on the Office desk.
+## The Finances folder in the shell: opened from the top bar, lying on the Office desk, with
+## the requests on the desk's board instead.
 ## Bible: docs/content/interface-reference.md section 10
 extends GdUnitTestSuite
 
@@ -30,24 +30,26 @@ func _command() -> CommandView:
 	return _shell.view_switcher.get_view(ViewSwitcher.COMMAND) as CommandView
 
 
-func test_sub_tabs_by_id() -> void:
-	var command: CommandView = _command()
-	_shell.view_switcher.show_view(ViewSwitcher.COMMAND)
-	command.show_sub_tab(CommandView.REQUESTS_ID)
-	assert_bool(command.get_requests().visible).is_true()
-	assert_bool(command.get_board().is_visible_in_tree()).is_false()
-	command.show_sub_tab(CommandView.FINANCES_ID)
-	assert_bool(command.get_board().is_visible_in_tree()).is_true()
-	assert_bool(command.get_panel().is_visible_in_tree()).is_true()
-
-
-func test_top_bar_funds_open_finances_and_request_alerts_open_requests() -> void:
-	_command().show_sub_tab(CommandView.REQUESTS_ID)
+## The top bar's funds open Finances; a request running out of time opens the desk's board.
+func test_funds_open_finances_and_a_request_alert_opens_the_board() -> void:
 	_shell.frame.money_label.pressed.emit()
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("command")
 	assert_bool(_command().get_board().is_visible_in_tree()).is_true()
-	_shell.open_view(ViewSwitcher.COMMAND, &"requests")
-	assert_bool(_command().get_requests().visible).is_true()
+	var state: GameState = StoryFixture.state()
+	var record := RequestRecord.new()
+	record.state = RequestRecord.RequestState.ACTIVE
+	record.deadline_tick = state.clock.tick + 1
+	state.requests.items.append(record)
+	var due: Array[AlertEntry] = []
+	due.assign(
+		AlertRules.current(state).filter(
+			func(entry: AlertEntry) -> bool: return entry.kind == &"request_due"
+		)
+	)
+	assert_int(due.size()).is_equal(1)
+	_shell.open_view(due[0].view_id, due[0].sub_tab)
+	var office: OfficeView = _shell.view_switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+	assert_bool(office.board.is_visible_in_tree()).is_true()
 
 
 ## The folder lies on the desk, inside it, with the cabinet beside it, in both languages.
@@ -58,7 +60,7 @@ func test_lies_on_the_desk_in_both_languages() -> void:
 		await _runner.simulate_frames(3)
 		var command: CommandView = _command()
 		var folder: Rect2 = DeskBackdrop.folder(command.size.x)
-		var stack: Rect2 = (command.get_node("%Stack") as Control).get_global_rect()
+		var stack: Rect2 = (command.get_node("%Columns") as Control).get_global_rect()
 		assert_float(stack.end.x).is_less_equal(folder.end.x)
 		assert_float(stack.end.y).is_less_equal(folder.end.y)
 		assert_bool(command.backdrop.desk_key.is_visible_in_tree()).is_true()

@@ -317,9 +317,9 @@ object on the desk is a control; there are no props.
   sheet beside it. World dossiers are not documents: what is known of a world is in its
   folder in the Locations drawer.
 - **Finances folder** (owner, 2026-12-22; the old Command tab, still `CommandView` in code):
-  opened from the ledger and the top bar's funds. FINANCES tab: the money lines on the left
-  sheet, the funding summary or the picked line's breakdown on the right. REQUESTS tab: the
-  requests on the left, the chosen one on the right. In these three folders the cabinet stays beside the desk, so another drawer opens
+  opened from the ledger and the top bar's funds. the money lines on the left sheet, the
+  funding summary or the picked line's breakdown on the right. It has no requests: those are
+  on the rail and the request board, and offers in the call and on the wire. In these three folders the cabinet stays beside the desk, so another drawer opens
   directly (`DeskBackdrop`).
 - **Field reports** (`reports`): a FIELD REPORTS tag and a manila folder for each of the
   three most recently changed known worlds (home never). Each folder: a tab in its

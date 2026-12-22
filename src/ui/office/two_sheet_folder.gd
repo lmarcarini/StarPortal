@@ -18,6 +18,12 @@ const SHEET_TOP: int = 26
 ## Between the text on the left sheet and the text on the right one, and the right one's width.
 const COLUMN_GAP: int = roundi(GAP + 2 * PAD)
 const COLUMN_WIDTH: float = FILE_WIDTH - 2 * PAD
+## The one divider tab of a folder that has no pages to switch.
+const TAB: Vector2 = Vector2(168, TABS_HEIGHT)
+
+## The translation key written on the folder's one tab; &"" when a [method tab_strip] stands
+## there instead.
+var title_key: StringName = &""
 
 
 func _init() -> void:
@@ -31,6 +37,21 @@ static func content(width: float) -> Rect2:
 	var inner: Rect2 = folder.grow(-MARGIN - PAD)
 	var top: float = folder.position.y - TABS_HEIGHT
 	return Rect2(inner.position.x, top, inner.size.x, inner.end.y - top)
+
+
+## Where the text of both sheets goes in a folder with no tab strip, for a window [param width]
+## wide.
+static func sheets(width: float) -> Rect2:
+	var rect: Rect2 = content(width)
+	return rect.grow_side(SIDE_TOP, -TABS_HEIGHT - SHEET_TOP)
+
+
+## Draws the one tab [param key] on the top edge of a folder drawn by [param item].
+static func draw_tab(item: CanvasItem, key: StringName) -> void:
+	var tab := Rect2(Vector2(DeskLayout.TABS_X - DeskLayout.FOLDER_INSET.x, -TAB.y), TAB)
+	DeskPaint.sheet(item, tab, DeskPaint.MANILA)
+	var words: String = String(TranslationServer.translate(key))
+	RefText.make(RefText.LABEL, 18, DeskPaint.INK, 2.0).draw(item, tab.get_center(), words, "mm")
 
 
 ## Holds [param tabs] over the folder's edge, clear of the DESK key; the text goes under it.
@@ -62,8 +83,15 @@ static func file_sheet(folder: Rect2) -> Rect2:
 	)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()
+
+
 func _draw() -> void:
 	var folder := Rect2(Vector2.ZERO, size)
+	if not title_key.is_empty():
+		draw_tab(self, title_key)
 	DeskPaint.sheet(self, folder, DeskPaint.MANILA)
 	DeskPaint.sheet(self, list_sheet(folder))
 	DeskPaint.sheet(self, file_sheet(folder))

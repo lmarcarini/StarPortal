@@ -31,15 +31,7 @@ LOG_LINE_REQUEST_FULFILLED,Request fulfilled: {name}.,[EN] Request fulfilled: {n
 LOG_LINE_REQUEST_FAILED,Request failed: {name}.,[EN] Request failed: {name}.
 LOG_LINE_REQUEST_DECLINED,Request declined: {name}.,[EN] Request declined: {name}.
 LOG_LINE_REQUEST_LAPSED,Request offer lapsed: {name}.,[EN] Request offer lapsed: {name}.
-COMMAND_SUBTAB_OVERVIEW,Overview,[EN] Overview
-COMMAND_SUBTAB_FINANCES,Finances,Finanças
-COMMAND_SUBTAB_REQUESTS,Requests,Pedidos
-REQUESTS_OFFERED,Offered,Oferecidos
 REQUESTS_ACTIVE,Active,Ativos
-REQUESTS_CLOSED,Closed,Encerrados
-REQUESTS_EMPTY,No requests yet.,Nenhum pedido ainda.
-REQUEST_ACCEPT,Accept,Aceitar
-REQUEST_DECLINE,Decline,Recusar
 REQUEST_OFFER_LEFT,Offer ends in {days} days,A oferta termina em {days} dias
 REQUEST_DEADLINE_LEFT,{days} days left,Faltam {days} dias
 REQUEST_NO_DEADLINE,No deadline,Sem prazo
@@ -50,7 +42,6 @@ REQUEST_RESULT_LAPSED,Lapsed,Expirado
 REQUEST_REWARD,Reward: {effects},Recompensa: {effects}
 REQUEST_PENALTY,Penalty: {effects},Penalidade: {effects}
 REQUEST_ON_DECLINE,If declined: {effects},Se recusado: {effects}
-COMMAND_TITLE_NEW,{title} (!),{title} (!)
 CAUSE_GIFT,Gift,[EN] Gift
 FACTION_COMMITTEE,The Committee,O Comitê
 FACTION_KINDRED,The Kindred,[EN] The Kindred

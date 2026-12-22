@@ -48,8 +48,7 @@ func _board() -> CommandBoard:
 
 func test_shows_figures_from_the_state() -> void:
 	var texts: Array[String] = _board().texts()
-	assert_str(texts[0]).is_equal("FINANCES")
-	assert_str(texts[1]).is_equal(CommandText.funds_line(_state()))
+	assert_str(texts[0]).is_equal(CommandText.funds_line(_state()))
 	var rows: Array[CommandRow] = _board().line_rows()
 	assert_int(rows.size()).is_equal(_board().lines().size())
 	assert_array(rows[0].texts()).is_equal(["Stipend", "+15", "+450"])
@@ -63,7 +62,7 @@ func test_shows_figures_from_the_state() -> void:
 func test_refreshes_while_paused_on_events_and_on_showing() -> void:
 	_state().budget.funds_k = 4125
 	EventBus.budget_changed.emit(4125)
-	assert_str(_board().texts()[1]).starts_with("Funds $4,125k")
+	assert_str(_board().texts()[0]).starts_with("Funds $4,125k")
 	_view.visible = false
 	_state().committee.add_funds_record(4125)
 	_state().committee.add_report_payment(300)
@@ -111,8 +110,8 @@ func test_worst_case_fits_in_both_languages() -> void:
 		await _runner.simulate_frames(2)
 		assert_int(_board().lines().size()).is_equal(10)
 		assert_int(_board().warning_texts().size()).is_equal(1)
-		var needed: Vector2 = (_view.get_node("%Stack") as Control).get_combined_minimum_size()
-		var room: Vector2 = TwoSheetFolder.content(VIEW_SIZE.x).size
+		var needed: Vector2 = (_view.get_node("%Columns") as Control).get_combined_minimum_size()
+		var room: Vector2 = TwoSheetFolder.sheets(VIEW_SIZE.x).size
 		assert_float(needed.x).is_less_equal(room.x)
 		assert_float(needed.y).is_less_equal(room.y)
 		for label: Label in _board().all_labels():
