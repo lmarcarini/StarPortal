@@ -187,7 +187,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S02 | Horizon photography | 1 | The Drone's photo of each world goes on its cards and reports (owner, 2026-12-17) | | First lock |
 | ~~S03~~ | ~~Atmospheric sampling~~ | | Dropped 2026-12-13 (the Drone measures nothing; exact levels come from teams) | | |
 | S04 | Glyph frequency | 2 | The alien panel marks glyphs seen in the clipped document | | Three addresses deduced |
-| S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S01 | |
+| S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S01, X01 (the Spine) | |
 | S06 | Origin tracing | 3 | An incoming wormhole shows where it comes from; an incursion warning shows its objective | S01 | First incursion warning |
 | S07 | Xenoarchaeology | 2 | Plan: Xenotech Lab | | An artefact in holding |
 | S08 | Exobiology | 2 | Plan: Bio Lab | | A specimen in holding |
@@ -198,11 +198,13 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S13 | Domain glyphs | 4 | *story* (ninth seal) | S12 | *story* |
 | S15 | Dial records | 1 | The alien panel says when the address being composed was dialed before: how often, the last outcome and when | | Start |
 | S16 | Ring echo analysis | 1 | A Blocked dial tells whether the far Ring is buried or shielded (the Log line, and the Dial records line) | | Start |
-| S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | | Start |
+| S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | X01 (the Spine) | |
 | S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($50k, 2 hours) | | Start |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
-four projects (S01, S15, S16, S17) instead of one. S18 joined them on 2026-12-22 (owner).
+four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for
+the study of the Spine (owner). S18 joined the start projects the same day (owner), so the lab
+starts with four (S01, S15, S16, S18).
 
 ### Office (Personnel Office, analysts)
 

@@ -103,8 +103,9 @@ func test_a_walking_mannequin_keeps_its_height() -> void:
 	figure.free()
 
 
-## Nobody walks through the ramp's guard rails: not a team going out, nor one coming home.
-func test_no_way_to_or_from_the_ramp_crosses_its_guard_rails() -> void:
+## Nobody walks through the ramp's guard rails or an artefact in the hall: not a team going out,
+## nor one coming home.
+func test_no_way_to_or_from_the_ramp_crosses_its_rails_or_an_artefact() -> void:
 	var view: Station3D = _station.get_3d()
 	var rails: Array[AABB] = []
 	for node: Node in view.get_root().find_children("RampRail*", "MeshInstance3D", true, false):
@@ -128,3 +129,8 @@ func test_no_way_to_or_from_the_ramp_crosses_its_guard_rails() -> void:
 				var from: Vector3 = Vector3(way[i - 1].x, rail.get_center().y, way[i - 1].z)
 				var to: Vector3 = Vector3(way[i].x, rail.get_center().y, way[i].z)
 				assert_that(rail.intersects_segment(from, to)).is_null()
+			for spot: Vector3 in HallArtefacts.SPOTS:
+				var near: Vector3 = Geometry3D.get_closest_point_to_segment(
+					spot, way[i - 1], way[i]
+				)
+				assert_float(near.distance_to(spot)).is_greater(1.2)

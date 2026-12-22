@@ -204,7 +204,7 @@ static func _from_log(entry: LogEntry) -> AlertEntry:
 		return check
 	if entry.kind == &"faction" and reason == "hazard":
 		var hazard := AlertEntry.create(
-			&"artefact_hazard", AlertEntry.ALARM, ViewSwitcher.ARCHIVE, entry.tick
+			&"artefact_hazard", AlertEntry.ALARM, ViewSwitcher.GATE_ROOM, entry.tick
 		)
 		hazard.sub_tab = &"artefacts"
 		hazard.args = {"artefact_id": str(entry.args.get("artefact_id", ""))}

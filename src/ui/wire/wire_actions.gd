@@ -66,7 +66,7 @@ static func artefact(state: GameState, uid: int) -> Array[WireAction]:
 			var house: HouseArtefactCommand = HouseArtefactCommand.new(uid, room_uid)
 			keys.append(WireAction.submit(&"house", &"crate", "WIRE_KEY_HOUSE", house))
 			break
-	keys.append(WireAction.go(&"study", &"study", ViewSwitcher.ARCHIVE, &"artefacts"))
+	keys.append(WireAction.go(&"study", &"study", ViewSwitcher.GATE_ROOM, &"artefacts"))
 	return keys
 
 

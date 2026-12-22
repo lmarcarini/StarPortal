@@ -226,6 +226,6 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	assert_bool(office.log_book.visible).is_true()
 	var archive: ArchiveView = shell.view_switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
 	var sections: TabContainer = archive.get_node("%Sections") as TabContainer
-	assert_int(sections.get_tab_count()).is_equal(2)
+	assert_int(sections.get_tab_count()).is_equal(1)
 	shell.free()
 	GameStart.reset()

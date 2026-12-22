@@ -1,5 +1,6 @@
 ## The Research Lab's start projects (S15 Dial records, S16 Ring echo analysis, S17 Power
-## profiling): shown at the start, and what each changes once done.
+## profiling): two show at the start, the third waits for the study of the Spine; and what each
+## changes once done.
 ## Bible: docs/content/research-and-progression.md section 10 (S15-S17)
 extends GdUnitTestSuite
 
@@ -31,15 +32,28 @@ func _dialed(world_id: StringName, outcome: DialOutcome.Kind, tick: int) -> Dial
 	return entry
 
 
-func test_the_three_show_at_the_start_in_the_lab() -> void:
+func test_two_show_at_the_start_in_the_lab() -> void:
 	var shown: Array[StringName] = []
 	for def: ResearchDef in ResearchRules.visible_projects(_state):
 		shown.append(def.id)
-	for project: StringName in [&"dial_records", &"ring_echo_analysis", &"power_profiling"]:
+	for project: StringName in [&"dial_records", &"ring_echo_analysis"]:
 		assert_array(shown).contains([project])
 		var def: ResearchDef = _state.research_defs[project]
 		assert_str(String(def.discipline)).is_equal("science")
 		assert_int(def.tier).is_equal(1)
+
+
+func test_two_gate_projects_wait_for_the_study_of_the_spine() -> void:
+	_done(&"gate_calibration")
+	ResearchFixture.bench_for(_state, &"xenotech")
+	StoryRulesItems.give_artefact(_state, &"spine")
+	for project: StringName in [&"wormhole_stabiliser", &"power_profiling"]:
+		assert_bool(ResearchRules.visible(_state, _state.research_defs[project])).is_false()
+	assert_bool(ResearchRules.visible(_state, _state.research_defs[&"study_spine"])).is_true()
+	_done(&"study_spine")
+	assert_int(_state.artefacts.items[0].state).is_equal(ArtefactRecord.ArtefactState.STUDIED)
+	for project: StringName in [&"wormhole_stabiliser", &"power_profiling"]:
+		assert_bool(ResearchRules.visible(_state, _state.research_defs[project])).is_true()
 
 
 func test_dial_records_list_earlier_dials_only_once_researched() -> void:

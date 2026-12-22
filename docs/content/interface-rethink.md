@@ -207,7 +207,8 @@ and the lights blink amber. While a lost Drone is being rebuilt the station is d
 where the right-hand bank of consoles was; both banks are gone.
 
 **Nobody walks through the ramp's guard rails.** A walk between the ramp and the blast door goes
-past the end of the rails before it turns, both ways (`RampSendOff.turn`).
+past the end of the rails before it turns, both ways, and between the artefacts that stand in the hall
+(`RampSendOff.way_in`).
 
 **Teams are staged here, not on another tab.** Each team is a card by the ramp with its
 members' faces and a mission icon. Clicking **team** on the rail opens the mission sheet

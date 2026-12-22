@@ -80,7 +80,7 @@ func _ready() -> void:
 	move_child(_team, _rail.get_index())
 	_locker.name = "GateLocker"
 	add_child(_locker)
-	add_child(_locker.get_card())
+	add_child(_locker.get_screen())
 	_team.pressed.connect(_open_team_report)
 	_add_report_screen()
 	_hall_card.name = "HallPersonCard"
@@ -331,7 +331,7 @@ func _on_drone_changed() -> void:
 func _add_report_screen() -> void:
 	add_child(_report_screen)
 	_report_screen.world_requested.connect(_show_report)
-	_report_screen.holding_requested.connect(_locker.toggle_holding)
+	_report_screen.holding_requested.connect(_locker.get_screen().open)
 
 
 func _on_team_debrief(world: StringName, summary: Dictionary) -> void:

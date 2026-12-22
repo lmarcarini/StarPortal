@@ -19,6 +19,8 @@ const SPEED: float = 1.3
 ## clear of the end of its guard rails, and this far off its middle, on the door's side.
 const RAIL_CLEAR: float = 0.9
 const TURN_ASIDE: float = 0.3
+## Where that walk then passes between the artefacts that stand in the hall (HallArtefacts.SPOTS).
+const PASS: Vector3 = Vector3(-6.4, 0, 6.9)
 
 
 ## One leg of a walk (TeamOnRamp walks these): a path walked at a speed after a wait, then
@@ -56,7 +58,8 @@ static func plan(
 		if not starts[i].is_equal_approx(slots[i]):
 			leg = Leg.new()
 			var up_from: Vector3 = foot + Vector3(slots[i].x, 0, 0)
-			leg.path = PackedVector3Array([starts[i], turn(ramp, starts[i]), up_from, slots[i]])
+			leg.path = way_in(ramp, starts[i])
+			leg.path.append_array([up_from, slots[i]])
 			var metres: float = RampCrew.length(leg.path)
 			leg.speed = maxf(SPEED, metres / FORM_UP_SECONDS)
 			gathered = maxf(gathered, metres / leg.speed)
@@ -106,7 +109,21 @@ static func home_path(
 	var side: Vector3 = Vector3((index % 2 - 0.5) * 0.6, 0, 0)
 	var top: Vector3 = ramp[0] + side
 	var foot: Vector3 = ramp[1] + side
-	return PackedVector3Array([top + Vector3(0, 0, -depth), top, foot, turn(ramp, door), door])
+	var home := PackedVector3Array([top + Vector3(0, 0, -depth), top, foot])
+	var out: PackedVector3Array = way_in(ramp, door)
+	out.reverse()
+	home.append_array(out)
+	return home
+
+
+## The way from [param door] to the foot of [param ramp], up to the turn round its guard rails:
+## between the artefacts in the hall for a start on their side.
+static func way_in(ramp: PackedVector3Array, door: Vector3) -> PackedVector3Array:
+	var way := PackedVector3Array([door])
+	if door.x < PASS.x:
+		way.append(PASS)
+	way.append(turn(ramp, door))
+	return way
 
 
 ## Where the way between the foot of [param ramp] and [param door] turns: past the end of the

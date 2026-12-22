@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArtefactDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/artefact_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art/3d/artefacts/spine.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+name_key = &"ARTEFACT_SPINE"
+description_key = &"ARTEFACT_SPINE_TEXT"
+examine_key = &"ARTEFACT_SPINE_EXAMINE"
+model = ExtResource("2")
+storage = &"vault"
+hazard_chance_pct = 0
+id = &"spine"

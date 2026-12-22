@@ -521,3 +521,15 @@ Each entry has four fields:
 - **Decision:** The two console banks beside the ramp are gone. The Drone rests on a 3D launch station right of the ramp, in view once the Drone bay is built, and the portal console's drone bay becomes the Drone's controls: an empty slot until the Survey Drone is researched, then a warning until the bay is built and again when the Drone is lost. The console's Comms slot is empty until the Research Lab makes the Ring radio (S18, $50k, 2 hours); without it nobody can be hailed, and a missing team comes through on its own when the base opens a wormhole to its world.
 - **Reason:** Owner, 2026-12-22: the banks looked crude, the Drone in the panel had an odd perspective, and hailing should be earned early and cheaply. The rescue without a hail (Claude) keeps a team from being lost only because the radio was not made yet.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4
+
+## 2026-12-22 — The Spine and the artefacts screen
+
+- **Decision:** The first artefact is the Spine: a floating column of 36 discs in the Ring's own metal, one for each glyph. Artefacts get one full-screen screen with Examine (a close look in 3D), Study and a choice of where to keep them. Study never needs a Vault.
+- **Reason:** Owner, 2026-12-22: the first artefact should be big, alien and tied to the Ring's mysteries; the Vault stays for storing more artefacts later, and the player may keep one in the Gate Room and still study it.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
+
+## 2026-12-22 — The Spine in play, on a hover pallet
+
+- **Decision:** The Spine stands on HOLLOW and comes home with a Salvage team. Wormhole stabiliser and Power profiling wait for its study, a Xenotech project, so the Research Lab starts with three projects. Artefacts come out of the wormhole and move between rooms on a metal hover pallet, and the Spine's discs swing out and glow for the glyphs of the address being dialed.
+- **Reason:** Owner, 2026-12-22: the first artefact should open gate research that had no requirement, show in the portal room, and have a way of moving.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5

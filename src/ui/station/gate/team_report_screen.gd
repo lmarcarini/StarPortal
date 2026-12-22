@@ -31,6 +31,7 @@ var _close: BigKey = BigKey.new()
 
 func _init() -> void:
 	name = &"TeamReport"
+	add_to_group(HallArtefacts.COVER_GROUP)
 	visible = false
 	z_index = 20
 	mouse_filter = Control.MOUSE_FILTER_STOP

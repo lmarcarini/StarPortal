@@ -127,8 +127,8 @@ func show_ramp_team(ids: Array[StringName], enter: bool = false) -> void:
 
 # Walks [param id] in from the blast door, round the rails' end, to ramp slot [param index].
 func _enter(id: StringName, index: int) -> void:
-	var ramp: PackedVector3Array = _ramp_path()
-	var way: PackedVector3Array = [_door(), RampSendOff.turn(ramp, _door()), ramp[1], slot(index)]
+	var way: PackedVector3Array = RampSendOff.way_in(_ramp_path(), _door())
+	way.append_array([_ramp_path()[1], slot(index)])
 	_start(id, way, _walks.size())
 
 
