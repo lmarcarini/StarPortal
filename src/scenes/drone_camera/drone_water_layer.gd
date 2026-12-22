@@ -1,12 +1,23 @@
 class_name DroneWaterLayer
 extends DroneSetLayer
-## Standing water in the picture: ponds, a river across the view, a lake or a sea behind the
-## Ring. Each is set at the lowest of a few tries, so it lies in a hollow of the ground. Cue:
-## water.
+## The water in the picture: ponds; or a DroneWaterBody the ground is cut to hold (owner,
+## 2026-12-21): a sea from a shore past the Ring to the horizon, a lake with a far bank, or a
+## river winding away. A pond is set at the lowest of a few tries, so it lies in a hollow. The
+## set's plants and rocks that would stand in the water are moved to its bank. On a frozen world
+## ice floats on it. Around a Ring on the seabed the old sheet of water is kept. Cue: water.
 ## Bible: docs/content/location-record.md section 4 (photo cues)
 
 ## Tries for a low place for each piece of water.
 const TRIES: int = 6
+## How far past the Ring a shore lies, and a river's middle (m).
+const SHORE: Vector2 = Vector2(15.0, 19.0)
+const RIVER_AWAY: Vector2 = Vector2(9.5, 12.0)
+## How far a river turns from lying straight across the view (radians), and its reach each way.
+const RIVER_TURN: Vector2 = Vector2(0.45, 0.75)
+const RIVER_REACH: float = 640.0
+## Share of a cold world's water that is ice.
+const ICE: float = 0.9
+const _MOVED: Array[StringName] = [&"tree", &"fungus", &"shrub", &"tuft", &"rock", &"crack"]
 
 
 func layer_id() -> StringName:
@@ -24,11 +35,62 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 			_pond(rng, spec, colour)
 			_pond(rng, spec, colour)
 		WorldDef.Water.RIVERS:
-			_river(rng, spec, colour)
+			_body(facts, spec, _river(rng, spec), colour)
 		WorldDef.Water.LAKE:
-			_sheet(rng, spec, _water(&"lake", rng.randf_range(10.0, 14.0), colour))
+			_body(facts, spec, _open_water(DroneWaterBody.Kind.LAKE, rng, spec), colour)
 		WorldDef.Water.SEA:
-			_sheet(rng, spec, _water(&"sea", 52.0, colour))
+			if facts.ring_site == WorldDef.RingSite.SEABED:
+				_sheet(rng, spec, _water(&"sea", 52.0, colour))
+				return
+			_body(facts, spec, _open_water(DroneWaterBody.Kind.SEA, rng, spec), colour)
+
+
+## Fills [param body] at the lowest ground along its near edge, cuts the land for it and clears
+## what stood there. Its prop (sea, lake or river) marks it for the cues; DroneWaterMesh draws it.
+func _body(facts: WorldFacts, spec: DroneSetSpec, body: DroneWaterBody, colour: Color) -> void:
+	var look: Vector3 = DroneScatter.forward(spec)
+	var out := Vector2(look.x, look.z)
+	var near: Vector2 = out * body.shore
+	body.level = INF
+	for step: int in range(-3, 4):
+		var at: Vector2 = near + out.orthogonal() * step * 7.0
+		body.level = minf(body.level, spec.natural_height(at.x, at.y))
+	body.level -= 0.15
+	body.color = colour
+	if facts.climate == WorldDef.Climate.FROZEN or facts.terrain == WorldDef.Terrain.ICE:
+		body.ice = ICE
+	spec.water = body
+	var kinds: Array[StringName] = [&"sea", &"lake", &"river"]
+	var mark: DronePropSpec = _water(kinds[body.kind], 10.0, colour)
+	mark.position = Vector3(near.x, body.level, near.y)
+	DroneScatter.clear_strip(spec, body.edge, _MOVED, 1.5)
+	spec.props.append(mark)
+
+
+func _open_water(
+	kind: DroneWaterBody.Kind, rng: RandomNumberGenerator, spec: DroneSetSpec
+) -> DroneWaterBody:
+	var look: Vector3 = DroneScatter.forward(spec)
+	var body := DroneWaterBody.new()
+	body.kind = kind
+	body.toward = atan2(look.z, look.x)
+	body.shore = snappedf(rng.randf_range(SHORE.x, SHORE.y), 0.01)
+	return body
+
+
+func _river(rng: RandomNumberGenerator, spec: DroneSetSpec) -> DroneWaterBody:
+	var body: DroneWaterBody = _open_water(DroneWaterBody.Kind.RIVER, rng, spec)
+	body.shore = snappedf(rng.randf_range(RIVER_AWAY.x, RIVER_AWAY.y), 0.01)
+	var course := DroneCourse.new()
+	var turn: float = rng.randf_range(RIVER_TURN.x, RIVER_TURN.y)
+	course.origin = Vector2.from_angle(body.toward) * body.shore
+	course.heading = body.toward + (PI / 2.0 - turn) * (1.0 if rng.randf() < 0.5 else -1.0)
+	course.half_width = rng.randf_range(1.7, 2.4)
+	course.widen = 0.022
+	course.from = -RIVER_REACH
+	course.to = RIVER_REACH
+	body.course = course
+	return body
 
 
 func _pond(rng: RandomNumberGenerator, spec: DroneSetSpec, colour: Color) -> void:
@@ -44,20 +106,6 @@ func _sheet(rng: RandomNumberGenerator, spec: DroneSetSpec, sheet: DronePropSpec
 	var from: float = DroneScatter.ring_ahead(spec) + radius + 5.0
 	sheet.position = _lowest(rng, spec, Vector3(from, from + 6.0, 0.0), radius)
 	spec.props.append(sheet)
-
-
-func _river(rng: RandomNumberGenerator, spec: DroneSetSpec, colour: Color) -> void:
-	var ahead: float = DroneScatter.ring_ahead(spec) + rng.randf_range(7.0, 11.0)
-	var level: float = INF
-	for step: int in range(-3, 4):
-		level = minf(level, DroneScatter.at(spec, ahead, step * 8.0).y)
-	var at: Vector3 = DroneScatter.at(spec, ahead, 0.0)
-	at.y = level + 0.05
-	var prop: DronePropSpec = _water(&"river", 40.0, colour)
-	prop.position = at
-	prop.size = Vector3(80.0, 0.2, rng.randf_range(3.0, 4.5))
-	var look: Vector3 = DroneScatter.forward(spec)
-	spec.props.append(prop.with_yaw(atan2(-look.z, look.x) + PI / 2.0 + rng.randf_range(-0.2, 0.2)))
 
 
 func _water(kind: StringName, radius: float, colour: Color) -> DronePropSpec:

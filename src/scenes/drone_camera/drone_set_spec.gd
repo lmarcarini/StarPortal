@@ -10,6 +10,9 @@ extends RefCounted
 ## What falls from the sky.
 enum Precip { NONE, SNOW, RAIN, DUST }
 
+## How deep a dry riverbed lies (m).
+const BED_DEPTH: float = 1.1
+
 ## The world pictured.
 var world_id: StringName = &""
 ## Seed of the set's variation (ConsoleLog.stable_hash of the world id).
@@ -71,22 +74,53 @@ var ring_radius: float = 2.6
 var ring_yaw: float = 0.0
 ## Everything else placed in the set, in layer order.
 var props: Array[DronePropSpec] = []
+## The props of the land around the set (DroneOutlandLayer), only for the picture.
+var outland: Array[DronePropSpec] = []
 
 ## The Drone's eye: where it hovers and the point it looks at.
 var camera_position: Vector3 = Vector3(0, 3, 12)
 var camera_target: Vector3 = Vector3(0, 2, 0)
 var camera_fov: float = 60.0
+## The sea, lake or river (DroneWaterLayer); null for none.
+var water: DroneWaterBody = null
+## The road, track, dry riverbed or trail leading away (DronePathLayer) and which it is; null
+## and empty for none.
+var path: DroneCourse = null
+var path_look: StringName = &""
+## What moves far off (DroneMotionLayer), the wind that carries it (m/s along x and z), and how
+## dark the shadows of passing clouds are (0 none).
+var movers: Array[DroneMoverSpec] = []
+var wind: Vector2 = Vector2.ZERO
+var cloud_shadow: float = 0.0
 ## The far distance past the set's edge (DroneHorizonLayer); null when no layer wrote it.
 var horizon: DroneHorizonSpec = null
 
 
-## Height of the ground at ([param x], [param z]): value noise from the set's offsets, held flat
-## around the Ring so it stands on level ground.
+## Height of the ground at ([param x], [param z]): the land's own height, cut down where water or
+## a dry riverbed lies.
 func ground_height(x: float, z: float) -> float:
+	return carved(natural_height(x, z), Vector2(x, z))
+
+
+## [param height], the land's own at [param at], cut down where water or a dry riverbed lies.
+func carved(height: float, at: Vector2) -> float:
+	if water != null:
+		return water.carve(height, at)
+	if path_look == DronePathLayer.BED:
+		return height - BED_DEPTH * smoothstep(-2.5, 2.0, path.edge(at))
+	return height
+
+
+## Height of the land at ([param x], [param z]) before water: value noise from the set's
+## offsets, held flat around the Ring so it stands on level ground.
+func natural_height(x: float, z: float) -> float:
 	if relief_height <= 0.0:
 		return 0.0
 	var at := Vector2(x, z) / relief_scale + relief_offset
-	var raw: float = _noise(at) * 0.7 + _noise(at * 2.3) * 0.3
+	var raw: float = (
+		DroneHorizonRules.noise(at, seed_value) * 0.7
+		+ DroneHorizonRules.noise(at * 2.3, seed_value) * 0.3
+	)
 	raw = DroneTerrainRules.shape(raw, at, terrain)
 	var flat_from: float = ring_radius * 2.0
 	var distance: float = Vector2(x - ring_position.x, z - ring_position.z).length()
@@ -99,6 +133,12 @@ func to_array() -> Array:
 	var prop_values: Array = []
 	for prop: DronePropSpec in props:
 		prop_values.append(prop.to_array())
+	var outland_values: Array = []
+	for prop: DronePropSpec in outland:
+		outland_values.append(prop.to_array())
+	var mover_values: Array = []
+	for mover: DroneMoverSpec in movers:
+		mover_values.append(mover.to_array())
 	return [
 		world_id,
 		seed_value,
@@ -130,22 +170,9 @@ func to_array() -> Array:
 		[relief_offset.snappedf(0.001), ring_position.snappedf(0.001), ring_radius, ring_yaw],
 		[camera_position.snappedf(0.001), camera_target.snappedf(0.001), camera_fov],
 		prop_values,
+		outland_values,
+		water.to_array() if water != null else [],
+		[path_look, path.to_array() if path != null else []],
+		[mover_values, wind.snappedf(0.001), cloud_shadow],
 		horizon.to_array() if horizon != null else [],
 	]
-
-
-## Smooth value noise in 0..1 at [param at] (hash of the lattice corners, no global randomness).
-func _noise(at: Vector2) -> float:
-	var cell := at.floor()
-	var local := at - cell
-	var smooth := local * local * (Vector2(3, 3) - 2.0 * local)
-	var a: float = _corner(cell)
-	var b: float = _corner(cell + Vector2(1, 0))
-	var c: float = _corner(cell + Vector2(0, 1))
-	var d: float = _corner(cell + Vector2(1, 1))
-	return lerpf(lerpf(a, b, smooth.x), lerpf(c, d, smooth.x), smooth.y)
-
-
-func _corner(cell: Vector2) -> float:
-	var mixed: int = (int(cell.x) * 73856093) ^ (int(cell.y) * 19349663) ^ (seed_value & 0x7fffffff)
-	return float(posmod(mixed * 2654435761, 65536)) / 65535.0

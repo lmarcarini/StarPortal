@@ -1,20 +1,17 @@
 class_name DroneHorizonMesh
 extends RefCounted
-## Draws a DroneHorizonSpec: the skirt (the ground carried on from the set's square edge out to
-## the first ridge, wearing the ground's own material so no seam shows), each ridge line as a
-## lit band facing the set (drone_far.gdshader), and the far landmark. The far pieces fade by
-## their own haze, with the scene's fog off on them; a band's foot fades as much as the fog has
-## faded the skirt's end in front of it, so the two meet without a line.
+## Draws a DroneHorizonSpec: the far ground, one surface from the set's square edge over every
+## ridge to the far end (DroneFarGround), wearing the ground's own material and standing in the
+## same air, so nothing separates the set from its horizon; and the far landmark.
 ## Bible: docs/content/act1-locations.md section 6 (way 1, the horizon)
 
-const _FAR_SHADER: String = "res://src/scenes/drone_camera/drone_far.gdshader"
-
-## Rings of skirt vertices from the set's edge out to the first band.
-const SKIRT_RINGS: int = 24
-## How much of the fog at a band's foot its tops keep, so a fogged world's ridges do not float.
-const TOP_FOG: float = 0.92
-## How far below the ground a band's foot reaches, as a share of its radius.
-const FOOT_DROP: float = 0.04
+## Rings of vertices from the set's edge to the far end.
+const RINGS: int = 52
+## Vertices along each cell of the set's edge.
+const PER_CELL: int = 2
+## Ground colour varies in patches this wide (m), by this much, away from the set.
+const PATCH: float = 70.0
+const PATCH_SHADE: float = 0.16
 
 
 ## Returns the horizon node of [param spec] (null when the spec has no horizon).
@@ -23,15 +20,9 @@ static func build(spec: DroneSetSpec) -> Node3D:
 		return null
 	var root := Node3D.new()
 	root.name = &"Horizon"
-	root.add_child(_skirt(spec))
-	for index: int in spec.horizon.bands.size():
-		var band: DroneHorizonSpec.Band = spec.horizon.bands[index]
-		var fogged: float = fog_at(spec, band.radius)
-		var foot: float = maxf(band.haze, fogged)
-		var top: float = maxf(band.haze, fogged * TOP_FOG)
-		root.add_child(_band(band, index, Vector2(foot, top), spec.horizon.haze_color))
+	root.add_child(_far_ground(spec))
 	if spec.horizon.landmark != null:
-		root.add_child(DroneLandmarkMeshes.build(spec.horizon.landmark, spec.horizon.haze_color))
+		root.add_child(DroneLandmarkMeshes.build(spec, spec.horizon.landmark))
 	return root
 
 
@@ -51,12 +42,6 @@ static func far_material(haze: float, haze_color: Color) -> StandardMaterial3D:
 	return material
 
 
-## How much the scene's fog has faded a point [param distance] metres away (Godot's exponential
-## fog).
-static func fog_at(spec: DroneSetSpec, distance: float) -> float:
-	return 1.0 - exp(-distance * spec.fog_density)
-
-
 ## The square edge of the set as points (the ground mesh's own edge vertices, in order).
 static func edge_points(spec: DroneSetSpec) -> PackedVector2Array:
 	var cells: int = spec.ground_cells
@@ -74,108 +59,99 @@ static func edge_points(spec: DroneSetSpec) -> PackedVector2Array:
 	return points
 
 
-## Height of the skirt at [param at]: the ground's own relief, settling to level ground by the
-## first band.
-static func skirt_height(spec: DroneSetSpec, at: Vector2) -> float:
-	var settle: float = (
-		1.0 - smoothstep(spec.horizon.relief_reach, spec.horizon.skirt_radius, at.length())
-	)
-	return spec.ground_height(at.x, at.y) * settle
-
-
-static func _skirt(spec: DroneSetSpec) -> MeshInstance3D:
-	var edge: PackedVector2Array = edge_points(spec)
-	var count: int = edge.size()
+static func _far_ground(spec: DroneSetSpec) -> MeshInstance3D:
+	var rays: PackedVector2Array = _rays(spec)
+	var count: int = rays.size()
 	var vertices := PackedVector3Array()
 	var colours := PackedColorArray()
-	var far: float = spec.horizon.skirt_radius
-	var farthest: float = spec.horizon.bands[spec.horizon.bands.size() - 1].radius
-	for ring: int in SKIRT_RINGS + 1:
-		var t: float = pow(float(ring) / SKIRT_RINGS, 2.0)
-		for point: Vector2 in edge:
-			var at: Vector2 = point * lerpf(1.0, far / point.length(), t)
-			var height: float = skirt_height(spec, at)
+	for ring: int in RINGS + 1:
+		for index: int in count:
+			var at: Vector2 = rays[index]
+			var near: float = at.length()
+			at *= pow(spec.horizon.far_radius / near, float(ring) / RINGS)
+			var height: float = DroneFarGround.height(spec, at.x, at.y)
+			if ring == 0 and index % PER_CELL != 0:
+				height = _edge_height(spec, rays, index)
 			vertices.append(Vector3(at.x, height, at.y))
-			var haze: float = 0.0
-			if spec.fog_density <= 0.0:
-				haze = DroneHorizonRules.haze_at(at.length(), farthest, spec.horizon.haze)
-			colours.append(
-				DroneTerrainRules.vertex_color(spec, height).lerp(spec.horizon.haze_color, haze)
-			)
+			colours.append(_colour(spec, at, height))
 	var indices := PackedInt32Array()
-	for ring: int in SKIRT_RINGS:
+	for ring: int in RINGS:
 		for index: int in count:
 			var a: int = ring * count + index
 			var b: int = ring * count + (index + 1) % count
-			indices.append_array([a, b, a + count, b, b + count, a + count])
+			indices.append_array([a, a + count, b, b, a + count, b + count])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = _normals(spec, vertices, count)
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var node := MeshInstance3D.new()
-	node.name = &"Skirt"
-	node.mesh = _smoothed(vertices, colours, indices)
+	node.name = &"FarGround"
+	node.mesh = mesh
 	node.material_override = DroneGroundMesh.material_of(spec)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 
-static func _band(
-	band: DroneHorizonSpec.Band, index: int, haze: Vector2, haze_color: Color
-) -> MeshInstance3D:
-	var count: int = band.heights.size()
-	var vertices := PackedVector3Array()
-	var colours := PackedColorArray()
+## Where each line of vertices leaves the set: its edge points with more between them.
+static func _rays(spec: DroneSetSpec) -> PackedVector2Array:
+	var edge: PackedVector2Array = edge_points(spec)
+	var rays := PackedVector2Array()
+	for index: int in edge.size():
+		var next: Vector2 = edge[(index + 1) % edge.size()]
+		for part: int in PER_CELL:
+			rays.append(edge[index].lerp(next, float(part) / PER_CELL))
+	return rays
+
+
+## The height, on the set's own straight edge, of a vertex between two of its edge points.
+static func _edge_height(spec: DroneSetSpec, rays: PackedVector2Array, index: int) -> float:
+	var part: int = index % PER_CELL
+	var from: Vector2 = rays[index - part]
+	var to: Vector2 = rays[(index - part + PER_CELL) % rays.size()]
+	return lerpf(
+		spec.ground_height(from.x, from.y), spec.ground_height(to.x, to.y), float(part) / PER_CELL
+	)
+
+
+## The ground's own colour, shaded in wide patches away from the set, taking the ridge's top
+## colour as it climbs.
+static func _colour(spec: DroneSetSpec, at: Vector2, height: float) -> Color:
+	var radius: float = at.length()
+	var away: float = smoothstep(70.0, 200.0, radius)
+	var colour: Color = DroneTerrainRules.vertex_color(spec, minf(height, spec.relief_height))
+	if spec.terrain == WorldDef.Terrain.ICE:
+		colour = colour.lerp(spec.ground_color, away)
+	var shade: float = DroneHorizonRules.noise(at / PATCH, spec.seed_value) - 0.5
+	colour = colour * (1.0 + shade * 2.0 * PATCH_SHADE * away)
+	colour.a = 1.0
+	for band: DroneHorizonSpec.Band in spec.horizon.bands:
+		if absf(radius - band.radius) < band.radius * DroneFarGround.FRONT:
+			var climbed: float = (height - spec.relief_height) / band.tallest
+			return colour.lerp(band.top, smoothstep(0.1, 0.8, climbed))
+	return colour
+
+
+## Smooth normals from each vertex's neighbours; the first ring takes the set's own
+## (DroneGroundMesh.normal_at), so light runs over the join.
+static func _normals(
+	spec: DroneSetSpec, vertices: PackedVector3Array, count: int
+) -> PackedVector3Array:
 	var normals := PackedVector3Array()
-	var tallest: float = 0.0
-	for height: float in band.heights:
-		tallest = maxf(tallest, height)
-	for sample: int in count + 1:
-		var angle: float = TAU * sample / count
-		var height: float = band.heights[sample % count]
-		var out := Vector3(cos(angle), 0.0, sin(angle)) * band.radius
-		vertices.append(out + Vector3(0, -band.radius * FOOT_DROP, 0))
-		vertices.append(out + Vector3(0, height, 0))
-		var facing: Vector3 = Vector3(-out.x, 0.0, -out.z).normalized() + Vector3(0, 1.4, 0)
-		normals.append(facing.normalized())
-		normals.append(facing.normalized())
-		var foot: Color = band.foot
-		foot.a = haze.x
-		colours.append(foot)
-		var rise: float = clampf(height / tallest if tallest > 0.0 else 0.0, 0.0, 1.0)
-		var top: Color = band.foot.lerp(band.top, rise)
-		top.a = lerpf(haze.x, haze.y, smoothstep(0.0, 0.25, rise))
-		colours.append(top)
-	var indices := PackedInt32Array()
-	for sample: int in count:
-		var a: int = sample * 2
-		indices.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var node := MeshInstance3D.new()
-	node.name = StringName("Band%d" % index)
-	node.mesh = mesh
-	var material := ShaderMaterial.new()
-	material.shader = load(_FAR_SHADER) as Shader
-	material.set_shader_parameter(&"haze_colour", haze_color)
-	node.material_override = material
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return node
-
-
-static func _smoothed(
-	vertices: PackedVector3Array, colours: PackedColorArray, indices: PackedInt32Array
-) -> Mesh:
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var smooth := SurfaceTool.new()
-	smooth.create_from(mesh, 0)
-	smooth.generate_normals()
-	return smooth.commit()
+	for index: int in vertices.size():
+		if index < count:
+			normals.append(DroneGroundMesh.normal_at(spec, vertices[index].x, vertices[index].z))
+			continue
+		var ring_start: int = index - index % count
+		var along: Vector3 = (
+			vertices[ring_start + (index + 1) % count]
+			- vertices[ring_start + (index + count - 1) % count]
+		)
+		var out: Vector3 = vertices[mini(index + count, vertices.size() - 1)]
+		if index + count >= vertices.size():
+			out = vertices[index]
+		normals.append((out - vertices[index - count]).cross(along).normalized() * -1.0)
+	return normals

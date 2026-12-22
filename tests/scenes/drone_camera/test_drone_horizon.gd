@@ -54,25 +54,62 @@ func test_profiles_close_around_the_set() -> void:
 		assert_float(height).is_between(0.0, 100.0)
 
 
-func test_an_airless_world_has_no_haze_and_thick_air_fades_the_far_ridge_most() -> void:
-	var airless: DroneSetSpec = DroneSetBuilder.build(_facts(WorldDef.Terrain.BROKEN))
-	assert_float(airless.horizon.haze).is_equal(0.0)
-	var facts: WorldFacts = _facts(WorldDef.Terrain.BROKEN)
-	facts.atmosphere = WorldDef.Atmosphere.BREATHABLE
-	var breathable: DroneSetSpec = DroneSetBuilder.build(facts)
-	var bands: Array[DroneHorizonSpec.Band] = breathable.horizon.bands
-	assert_float(bands[2].haze).is_greater(bands[0].haze)
-	assert_float(bands[2].haze).is_less_equal(DroneHorizonRules.MAX_HAZE)
+func test_an_airless_world_has_no_haze_and_things_never_clear_up_with_distance() -> void:
+	assert_float(DroneAirRules.fade_at(0.0, 2000.0)).is_equal(0.0)
+	for density: float in [0.004, 0.01, 0.025, 0.05]:
+		var last: float = 0.0
+		for step: int in 40:
+			var fade: float = DroneAirRules.fade_at(density, step * 50.0)
+			assert_float(fade).is_greater_equal(last)
+			last = fade
+		assert_float(last).is_between(0.5, 0.98)
+	assert_float(DroneAirRules.fade_at(0.025, 60.0)).is_greater(
+		DroneAirRules.fade_at(0.004, 60.0) + 0.2
+	)
 
 
-func test_the_skirt_meets_the_ground_at_the_sets_edge() -> void:
+func test_the_far_ground_meets_the_ground_at_the_sets_edge() -> void:
 	var facts: WorldFacts = _facts(WorldDef.Terrain.MOUNTAINOUS)
 	var spec: DroneSetSpec = DroneSetBuilder.build(facts)
 	for point: Vector2 in DroneHorizonMesh.edge_points(spec):
 		var ground: float = spec.ground_height(point.x, point.y)
-		assert_float(DroneHorizonMesh.skirt_height(spec, point)).is_equal_approx(ground, 0.001)
-	var far := Vector2(spec.horizon.skirt_radius, 0.0)
-	assert_float(DroneHorizonMesh.skirt_height(spec, far)).is_equal_approx(0.0, 0.001)
+		var far: float = DroneFarGround.height(spec, point.x, point.y)
+		assert_float(far).is_equal_approx(ground, 0.05)
+
+
+## The far ground is one surface from the set's edge over the last ridge, and its faces look up:
+## seen from above, not from below (faces turned down once left a gap before the ridges).
+func test_the_far_ground_is_whole_and_faces_up() -> void:
+	var spec: DroneSetSpec = DroneSetBuilder.build(_facts(WorldDef.Terrain.FLAT))
+	var root: Node3D = auto_free(DroneHorizonMesh.build(spec))
+	var arrays: Array = (root.get_node("FarGround") as MeshInstance3D).mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var wrong: int = 0
+	for index: int in range(0, indices.size(), 3):
+		var a: Vector3 = vertices[indices[index]]
+		var b: Vector3 = vertices[indices[index + 1]]
+		var c: Vector3 = vertices[indices[index + 2]]
+		if (c - a).cross(b - a).y <= 0.0 or normals[indices[index]].y <= 0.0:
+			wrong += 1
+	assert_int(wrong).is_equal(0)
+	var last: Vector3 = vertices[vertices.size() - 1]
+	assert_float(Vector2(last.x, last.z).length()).is_equal_approx(spec.horizon.far_radius, 1.0)
+	assert_float(spec.horizon.far_radius).is_greater(
+		spec.horizon.bands[spec.horizon.bands.size() - 1].radius
+	)
+
+
+func test_ridges_rise_out_of_the_far_ground() -> void:
+	var spec: DroneSetSpec = DroneSetBuilder.build(_facts(WorldDef.Terrain.MOUNTAINOUS))
+	var ridge: DroneHorizonSpec.Band = spec.horizon.bands[1]
+	var tallest: float = 0.0
+	for index: int in 64:
+		var angle: float = TAU * index / 64.0
+		tallest = maxf(tallest, DroneFarGround.rise(spec.horizon, ridge.radius, angle))
+	assert_float(tallest).is_greater(80.0)
+	assert_float(DroneFarGround.rise(spec.horizon, 100.0, 1.0)).is_equal_approx(0.0, 0.01)
 
 
 func test_landmarks_follow_the_facts() -> void:
@@ -116,7 +153,6 @@ func test_the_renderer_builds_the_horizon_nodes() -> void:
 	facts.structures = WorldDef.Structures.RUINS
 	var root: Node3D = auto_free(DroneSetRenderer.build(DroneSetBuilder.build(facts)))
 	var horizon: Node3D = root.get_node("Horizon") as Node3D
-	assert_object(horizon.get_node("Skirt")).is_not_null()
-	assert_object(horizon.get_node("Band2")).is_not_null()
+	assert_object(horizon.get_node("FarGround")).is_not_null()
 	assert_object(horizon.get_node("Landmark")).is_not_null()
 	assert_float((root.get_node("Camera") as Camera3D).far).is_greater(2000.0)

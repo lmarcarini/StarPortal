@@ -150,7 +150,10 @@ static func _eye(spec: DroneSetSpec, centre: Vector3, angle: float, distance: fl
 	var point: Vector3 = centre + Vector3(sin(angle), 0, cos(angle)) * distance
 	point.x = clampf(point.x, -DroneScatter.EDGE, DroneScatter.EDGE)
 	point.z = clampf(point.z, -DroneScatter.EDGE, DroneScatter.EDGE)
-	point.y = spec.ground_height(point.x, point.z) + EYE_HEIGHT
+	point.y = spec.ground_height(point.x, point.z)
+	if spec.water != null and spec.water.edge(Vector2(point.x, point.z)) > 0.0:
+		point.y = maxf(point.y, spec.water.level)
+	point.y += EYE_HEIGHT
 	return point
 
 

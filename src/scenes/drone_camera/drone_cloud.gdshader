@@ -5,6 +5,9 @@ render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, fog_disabled;
 uniform vec4 cloud_color : source_color = vec4(0.8, 0.8, 0.8, 1.0);
 uniform float cover = 0.5;
 uniform vec2 seed_offset = vec2(0.0);
+// The set's wind in metres a second; the deck drifts with it, and so do its shadows on the
+// ground (drone_ground.gdshader).
+uniform vec2 wind = vec2(0.0);
 
 varying vec3 world_pos;
 
@@ -25,7 +28,7 @@ float noise(vec2 p) {
 }
 
 void fragment() {
-	vec2 p = world_pos.xz / 90.0 + seed_offset;
+	vec2 p = (world_pos.xz - wind * TIME) / 90.0 + seed_offset;
 	float n = noise(p) * 0.55 + noise(p * 2.3) * 0.3 + noise(p * 5.1) * 0.15;
 	float density = smoothstep(1.0 - cover, 1.0 - cover + 0.3, n);
 	float fade = 1.0 - smoothstep(300.0, 780.0, length(world_pos.xz - CAMERA_POSITION_WORLD.xz));

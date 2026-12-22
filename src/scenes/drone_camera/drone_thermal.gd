@@ -20,7 +20,12 @@ const WARM_HEAT: Dictionary[StringName, float] = {
 	DroneHeatLayer.ANIMAL: 0.95,
 	DroneHeatLayer.PERSON: 1.0,
 	DroneHeatLayer.HOUSE: 0.8,
+	DroneMotionLayer.BIRDS: 0.8,
 }
+## Meta set on a node that heat does not show (dust, mist): hidden while thermal is on.
+const UNSEEN: StringName = &"drone_unseen"
+## Meta naming the mesh whose heat this one shares (the far ground is as warm as the set's).
+const HEAT_LIKE: StringName = &"drone_heat_like"
 ## Meta that keeps the set's own environment, and a mesh's own material, while thermal is on.
 const _DAY: StringName = &"drone_day_environment"
 const _OWN: StringName = &"drone_own_material"
@@ -85,6 +90,8 @@ static func _paint(node: Node, on: bool, warm: float) -> void:
 	var heat: float = maxf(warm, own_heat)
 	if node.has_meta(HIDDEN):
 		(node as Node3D).visible = on
+	if node.has_meta(UNSEEN):
+		(node as Node3D).visible = not on
 	if node is GeometryInstance3D and not node is GPUParticles3D and not node is CPUParticles3D:
 		_paint_geometry(node as GeometryInstance3D, on, heat)
 	for child: Node in node.get_children():
@@ -107,8 +114,15 @@ static func _paint_geometry(geometry: GeometryInstance3D, on: bool, warm: float)
 
 ## The colour [param geometry] shows without thermal: its material's, or its vertices' average.
 static func _colour_of(geometry: GeometryInstance3D) -> Color:
+	var like: Variant = geometry.get_meta(HEAT_LIKE, null)
+	if like is GeometryInstance3D:
+		var same: GeometryInstance3D = like
+		return _colour_of(same)
 	var own: Material = _own_material(geometry)
 	var mesh_node := geometry as MeshInstance3D
+	var many := geometry as MultiMeshInstance3D
+	if own == null and many != null:
+		own = many.multimesh.mesh.surface_get_material(0)
 	if own == null and mesh_node != null and mesh_node.mesh != null:
 		own = mesh_node.get_active_material(0)
 	if own is ShaderMaterial:
@@ -131,7 +145,10 @@ static func _own_material(geometry: GeometryInstance3D) -> Material:
 
 
 static func _vertex_average(mesh: Mesh) -> Color:
-	var colours: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var stored: Variant = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	if not stored is PackedColorArray:
+		return Color(0.5, 0.5, 0.5)
+	var colours: PackedColorArray = stored
 	if colours.is_empty():
 		return Color(0.5, 0.5, 0.5)
 	var sum := Color(0, 0, 0, 0)

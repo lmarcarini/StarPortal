@@ -57,17 +57,57 @@ static func in_view(
 		var point: Vector3 = at(spec, ahead, rng.randf_range(-0.6, 0.6) * ahead)
 		if is_clear(spec, point, clear_ring):
 			return point
-	return at(spec, far, far * 0.5)
+	var last: Vector3 = at(spec, far, far * 0.5)
+	if spec.water == null or spec.water.edge(Vector2(last.x, last.z)) < 0.0:
+		return last
+	return at(spec, near, near * 0.6)
 
 
-## True when [param point] is on the ground, [param clear_ring] metres from the Ring and off the
-## line of sight to it.
+## Moves the props of [param kinds] in [param spec] that stand inside a strip or water, or nearer
+## than [param margin], back to its nearest dry side; one that would land on the Ring goes.
+## [param edge] tells how far inside a place (Vector2) is, in metres.
+static func clear_strip(
+	spec: DroneSetSpec, edge: Callable, kinds: Array[StringName], margin: float
+) -> void:
+	var kept: Array[DronePropSpec] = []
+	var ring := Vector2(spec.ring_position.x, spec.ring_position.z)
+	for prop: DronePropSpec in spec.props:
+		var flat := Vector2(prop.position.x, prop.position.z)
+		var inside: float = edge.call(flat)
+		if not kinds.has(prop.kind) or inside <= -margin:
+			kept.append(prop)
+			continue
+		# Spread along the bank: what stood deeper goes further back.
+		var wanted: float = margin + fmod(absf(inside) * 1.7, 6.0)
+		for _step: int in 4:
+			var gap: float = edge.call(flat)
+			flat -= _uphill(edge, flat) * (gap + wanted)
+		if edge.call(flat) > -margin * 0.5 or flat.distance_to(ring) < 3.5:
+			continue
+		prop.position = Vector3(flat.x, spec.ground_height(flat.x, flat.y), flat.y)
+		kept.append(prop)
+	spec.props = kept
+
+
+## The direction in which [param edge] grows fastest at [param flat].
+static func _uphill(edge: Callable, flat: Vector2) -> Vector2:
+	var right: float = edge.call(flat + Vector2(0.5, 0.0))
+	var left: float = edge.call(flat - Vector2(0.5, 0.0))
+	var down: float = edge.call(flat + Vector2(0.0, 0.5))
+	var up: float = edge.call(flat - Vector2(0.0, 0.5))
+	return Vector2(right - left, down - up).normalized()
+
+
+## True when [param point] is on the ground, [param clear_ring] metres from the Ring off the
+## line of sight to it and dry.
 static func is_clear(spec: DroneSetSpec, point: Vector3, clear_ring: float) -> bool:
 	if absf(point.x) > EDGE or absf(point.z) > EDGE:
 		return false
 	var flat := Vector2(point.x, point.z)
 	var ring := Vector2(spec.ring_position.x, spec.ring_position.z)
 	if flat.distance_to(ring) < clear_ring:
+		return false
+	if spec.water != null and spec.water.edge(flat) > -1.0:
 		return false
 	var eye := Vector2(spec.camera_position.x, spec.camera_position.z)
 	return flat.distance_to(Geometry2D.get_closest_point_to_segment(flat, eye, ring)) >= CORRIDOR
