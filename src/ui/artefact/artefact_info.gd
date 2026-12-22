@@ -41,7 +41,11 @@ func show_record(state: GameState, record: ArtefactRecord) -> void:
 	_clear()
 	var def: ArtefactDef = state.artefact_defs.get(record.artefact)
 	_line(StoryText.name_of(record.artefact), _TITLE_SIZE, UiPalette.TEXT)
-	_line(ArtefactText.state_line(state, record), _HEAD_SIZE, UiPalette.SELECT)
+	var is_fixed: bool = FixedArtefacts.is_fixed(record.uid)
+	var place: String = ArtefactText.where(state, record)
+	_line(
+		place if is_fixed else ArtefactText.state_line(state, record), _HEAD_SIZE, UiPalette.SELECT
+	)
 	if def != null and not def.description_key.is_empty():
 		_line(tr(def.description_key), _TEXT_SIZE, UiPalette.TEXT)
 	for effect: String in ArtefactText.effects(def):
@@ -54,9 +58,12 @@ func show_record(state: GameState, record: ArtefactRecord) -> void:
 	keys.add_child(_examine)
 	keys.add_child(_study)
 	_show_study(state, record)
+	if is_fixed:
+		_line(tr(&"ARTEFACT_FIXED"), _HEAD_SIZE, UiPalette.TEXT_DIM)
+		return
 	_line(tr(&"ARTEFACT_HEAD_PLACE"), _HEAD_SIZE, UiPalette.TEXT_DIM)
-	for place: int in ArtefactMoves.places(state):
-		_add_place(state, record, place)
+	for uid: int in ArtefactMoves.places(state):
+		_add_place(state, record, uid)
 
 
 ## The EXAMINE key.

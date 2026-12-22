@@ -221,12 +221,13 @@ artefact cannot be demolished until it is emptied.
 each day it rolls `hazard_chance`; on a hit its hazard effects apply (for example −10 MWh stored,
 Confidence −2, an injury) with a Log line and an alert. Containment makes it safe.
 
-**The artefacts screen** (owner, 2026-12-22) is the one place for artefacts: full screen over
-the Gate station, opened by the HOLDING key, the Office's artefacts drawer, an artefact's wire
-card and the team report. It replaces the Archive's Artefacts section and the Gate's paper list;
+**The artefacts screen** (owner, 2026-12-22) is the one place for artefacts: full screen,
+opened by the HOLDING key, an artefact's wire card and the team report over the Gate station, and
+by the Office's artefacts drawer over the desk, where closing it returns. It replaces the Archive's Artefacts section and the Gate's paper list;
 a storage room's own panel in the Base keeps its short list.
 
-- **Left:** every artefact held and where it is, then the specimens.
+- **Left:** our Ring, always first (`ArtefactDef.fixed`: part of the base, never moved, stolen or
+  counted as held), then every artefact held and where it is, then the specimens.
 - **Middle:** the chosen artefact in 3D (`ArtefactDef.model`; a crate when it has none).
 - **Right:** its state, description, effect and hazard, then its actions:
   - **Examine:** the object alone, to turn and zoom, with a few words on what a close look shows

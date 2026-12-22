@@ -86,7 +86,7 @@ func _paths(def: ConversationDef, node_id: StringName, prefix: Array[int]) -> Ar
 
 ## M4-34: the artefacts with the design's values, each reachable in play.
 func test_artefacts_and_where_they_come_from() -> void:
-	assert_int(_defs.artefacts.size()).is_equal(4)
+	assert_int(_defs.artefacts.size()).is_equal(5)
 	var state: GameState = _new_game()
 	var effigy: ArtefactDef = state.artefact_defs[&"ossar_effigy"]
 	assert_str(String(effigy.storage)).is_equal("containment")

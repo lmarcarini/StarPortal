@@ -16,6 +16,8 @@ const STORAGE_CLASSES: Array[StringName] = [&"vault", &"containment"]
 @export var examine_key: StringName = &""
 ## The 3D model, in metres with its origin on the floor; a crate stands in when null.
 @export var model: PackedScene = null
+## Part of the base from the start (our Ring): always listed first, never held, moved or lost.
+@export var fixed: bool = false
 ## &"vault" (a Vault or Containment holds it) or &"containment" (only Containment).
 @export var storage: StringName = &"vault"
 ## Modifiers that apply while housed in a built, switched-on room.
