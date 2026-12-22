@@ -86,15 +86,18 @@ func _playing_stream() -> AudioStream:
 	return null
 
 
+## No shipped conversation gives the player a line (their answers are choices), so one is made here.
 func test_the_player_is_silent() -> void:
-	var conversation: StringName = &"conv_act1_liaison"
-	var node_id: StringName = _first_line(conversation, &"speaker_player")
-	if node_id.is_empty():
-		node_id = _first_line(&"conv_committee_briefing", &"speaker_player")
-		conversation = &"conv_committee_briefing"
-	assert_str(node_id).is_not_empty()
-	EventBus.conversation_started.emit(conversation, &"phone")
-	EventBus.conversation_line.emit(node_id)
+	var node := ConversationNodeDef.new()
+	node.id = &"mine"
+	node.speaker = &"speaker_player"
+	var def := ConversationDef.new()
+	def.id = &"conv_test_player"
+	def.nodes.append(node)
+	_state.conversation_defs[def.id] = def
+	assert_bool(_state.speaker_defs.has(node.speaker)).is_true()
+	EventBus.conversation_started.emit(def.id, &"phone")
+	EventBus.conversation_line.emit(node.id)
 	assert_array(_voice_plays()).is_empty()
 
 
