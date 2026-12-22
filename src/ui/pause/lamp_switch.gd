@@ -36,7 +36,7 @@ func _draw() -> void:
 	RefText.make(RefText.LABEL, 17, ink, 1.5).draw(
 		self, Vector2(54, size.y * 0.5 + 1), tr(label).to_upper(), "lm"
 	)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

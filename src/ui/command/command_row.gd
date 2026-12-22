@@ -83,7 +83,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if has_focus():
+	if has_focus(true):
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UiPalette.SELECT, 0.12))
 		draw_rect(Rect2(Vector2.ZERO, size), UiPalette.SELECT, false, 2.0)
 

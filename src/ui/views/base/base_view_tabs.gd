@@ -56,7 +56,8 @@ func _attach_staff() -> void:
 	_palette.get_parent().add_child(staff_tab)
 	staff_tab.person_chosen.connect(_on_staff_person)
 	staff_tab.assign_pressed.connect(_on_assign_pressed)
-	staff_tab.tray_drop.connect(_on_tray_drop)
+	staff_tab.tray_drop.connect(unassign)
+	_plan.staff_tray = staff_tab
 	staff_tab.drag_started.connect(_on_drag_started)
 	_plan.placement_message.connect(_on_placement_message)
 	_plan.drag_moved.connect(_on_drag_moved)
@@ -76,7 +77,9 @@ func _on_drag_started(person_id: StringName) -> void:
 		_plan.staff_layer.assign.start(simulation.state, person_id)
 
 
-func _on_tray_drop(person_id: StringName) -> void:
+## Takes [param person_id] out of their room (a face dropped on the STAFF tray, or pressed on
+## the room panel); a refusal shows on the message line.
+func unassign(person_id: StringName) -> void:
 	var simulation: Simulation = SimClock.simulation
 	if simulation == null:
 		return

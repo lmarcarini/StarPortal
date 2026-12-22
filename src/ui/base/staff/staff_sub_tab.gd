@@ -61,6 +61,12 @@ func _can_drop_data(_at: Vector2, data: Variant) -> bool:
 	return payload.has("person")
 
 
+## A tile covers the tray, so it takes the drop for it; a face let go on itself stays put.
+func _can_drop_on(at: Vector2, data: Variant, tile_person: StringName) -> bool:
+	var payload: Dictionary = data if data is Dictionary else {}
+	return _can_drop_data(at, data) and payload["person"] != tile_person
+
+
 func _drop_data(_at: Vector2, data: Variant) -> void:
 	var payload: Dictionary = data if data is Dictionary else {}
 	var person: StringName = payload.get("person", &"")
@@ -95,6 +101,7 @@ func show_state(state: GameState, selected: StringName) -> void:
 		tile.button_pressed = person.id == selected
 		tile.pressed.connect(person_chosen.emit.bind(person.id))
 		tile.drag_started.connect(drag_started.emit)
+		tile.set_drag_forwarding(Callable(), _can_drop_on.bind(person.id), _drop_data)
 		_list.add_child(tile)
 	assign_button.disabled = selected == &""
 

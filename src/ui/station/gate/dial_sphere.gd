@@ -77,7 +77,7 @@ func _draw() -> void:
 	draw_arc(c, r - 1.5, 0, TAU, 64, Color8(58, 42, 110), 3.0, true)
 	if is_hovered():
 		draw_circle(c, r, Color(1, 1, 1, 0.04))
-	if has_focus():
+	if has_focus(true):
 		draw_arc(c, r + 4.0, 0, TAU, 64, Color(CORE, 0.7), 2.0, true)
 
 

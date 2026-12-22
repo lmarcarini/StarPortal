@@ -105,7 +105,7 @@ func _draw() -> void:
 		self, Vector2(12, name_y + 22), _status, "lm"
 	)
 	_draw_slip()
-	if has_focus() or is_hovered():
+	if has_focus(true) or is_hovered():
 		RefPaint.outline(self, body.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

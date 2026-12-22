@@ -37,6 +37,7 @@ STAFF_NO_ROOM,No room has a free slot for this role.,Nenhuma sala tem vaga para 
 STAFF_SLOTS,Staff {used}/{slots},Equipe {used}/{slots}
 STAFF_SLOT_EMPTY,+ Empty slot,+ Vaga livre
 STAFF_SLOT_REMOVE,{name}  ×,{name}  ×
+STAFF_FACE_REMOVE,{name} · click to unassign,{name} · clique para tirar do posto
 STAFF_SLOT_NOBODY,No unassigned {role} on base.,Nenhum(a) {role} sem posto na base.
 STAFF_ERR_UNKNOWN_PERSON,That person is no longer on the roster.,Essa pessoa não está mais na equipe.
 STAFF_ERR_UNKNOWN_CANDIDATE,That candidate is no longer available.,Esse candidato não está mais disponível.

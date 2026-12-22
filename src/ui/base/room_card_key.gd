@@ -63,7 +63,7 @@ func _draw() -> void:
 		RefPaint.outline(self, rect, RefPaint.AMBER, 3.0)
 	elif is_hovered() and not dim:
 		draw_polygon(RefPaint.rounded(rect, 4.0), [Color(1, 1, 1, 0.05)])
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

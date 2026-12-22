@@ -533,3 +533,15 @@ Each entry has four fields:
 - **Decision:** The Spine stands on HOLLOW and comes home with a Salvage team. Wormhole stabiliser and Power profiling wait for its study, a Xenotech project, so the Research Lab starts with three projects. Artefacts come out of the wormhole and move between rooms on a metal hover pallet, and the Spine's discs swing out and glow for the glyphs of the address being dialed.
 - **Reason:** Owner, 2026-12-22: the first artefact should open gate research that had no requirement, show in the portal room, and have a way of moving.
 - **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
+
+## 2026-12-22 — Location photos need no research
+
+- **Decision:** The Drone's photo shows on a location's cards, folders and reports as soon as the Drone has taken it. The Horizon photography project (S02) is removed; old saves that finished it still load.
+- **Reason:** Owner, 2026-12-22: the cards stayed dark after a location was photographed, surveyed and reported, and nothing said a project was missing. The location's folder already showed the same photo without it.
+- **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10
+
+## 2026-12-22 — Focus after a tab change is hidden
+
+- **Decision:** Changing tab, like a mouse click, moves the focus without showing it: no focus ring and no hover card until the player moves the focus with the keyboard or the gamepad.
+- **Reason:** Owner playtest, 2026-12-22: every tab change left some button lit with its hover card open, sometimes with old text.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 2

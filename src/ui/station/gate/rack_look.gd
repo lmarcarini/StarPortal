@@ -23,7 +23,11 @@ static func draw(item: Control, selected: GateDestination, open: bool, line_text
 	var frame: Color = RefPaint.BLUE if open else RefPaint.AMBER
 	item.draw_rect(PICTURE.grow(-1.5), frame, false, 3.0)
 	var name: RefText = RefText.make(RefText.LABEL, 34, RefPaint.TEXT, 3.0)
-	name.draw(item, Vector2(24, 256), selected.title.to_upper())
+	var title_text: String = selected.title.to_upper()
+	var room: float = item.size.x - 48.0
+	if not selected.icons.is_empty():
+		room = item.size.x - 24.0 - 128.0
+	RefFit.draw_name(item, Vector2(24, 274), name, title_text, room)
 	var line: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, RefPaint.DIM, 1.0)
 	line.draw(item, Vector2(26, 296), line_text)
 	var icons: Array[StringName] = selected.icons.slice(0, 3)

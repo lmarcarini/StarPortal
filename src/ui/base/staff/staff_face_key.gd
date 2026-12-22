@@ -48,5 +48,5 @@ func _draw() -> void:
 		)
 	var ink: Color = RefPaint.AMBER if chosen else RefPaint.DIM
 	RefText.make(RefText.MONO, 13, ink).draw(self, Vector2(52, 102), room_line, "mm")
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)

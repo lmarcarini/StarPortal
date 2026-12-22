@@ -103,7 +103,7 @@ func _draw() -> void:
 		RefPaint.lamp_on(self, Vector2(size.x - 20, 18), 6.0, RefPaint.RED)
 	if alarm:
 		RefPaint.outline(self, rect.grow(1.0), RefPaint.RED, 3.0)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

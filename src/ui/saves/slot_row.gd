@@ -40,5 +40,5 @@ func _draw() -> void:
 	if parts.size() > 1:
 		var dim: Color = RefPaint.DIM if not disabled else Color(RefPaint.DIM, 0.6)
 		RefText.make(RefText.MONO, 13, dim).draw(self, Vector2(18, 40), parts[1], "lm")
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)

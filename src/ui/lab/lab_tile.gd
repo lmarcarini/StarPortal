@@ -88,7 +88,7 @@ func _draw() -> void:
 	if selected:
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER, 2.0)
 	RefPaint.outline(self, rect, edge, 2.0)
-	if is_hovered() or has_focus():
+	if is_hovered() or has_focus(true):
 		draw_polygon(RefPaint.rounded(rect, 4.0), [Color(1, 1, 1, 0.05)])
 	_draw_well(ink)
 	_name_style().draw(self, Vector2(68, 25), _name, "lm")

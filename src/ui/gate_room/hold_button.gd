@@ -109,5 +109,5 @@ func _draw_ref() -> void:
 	var width: float = (size.x - 12.0) * get_progress()
 	if width > 0.0:
 		draw_rect(Rect2(6.0, size.y - 8.0, width, 4.0), RefPaint.AMBER)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(3.0), RefPaint.AMBER_HI, 2.0)

@@ -4,9 +4,9 @@ extends Button
 ## 164 x 132 well with the picture, the name (20) or, for an address never reached, its
 ## glyphs, and status dots; an amber frame when selected. The TEAM key (a mission order) and,
 ## for a reached world, the RECORD key (Open record: its location record in the Archive, M11-06)
-## show on hover or focus. Click or (A) selects it; right click, F or the right stick's click
-## flips it to its World Report; U or the gamepad's Share button pins it (actions station_flip
-## and station_pin).
+## show on hover or focus, and stay while the pointer is on them. Click or (A) selects it;
+## right click, F or the right stick's click flips it to its World Report; U or the gamepad's
+## Share button pins it (actions station_flip and station_pin).
 ## Bible: docs/content/interface-reference.md section 5, docs/content/location-record.md
 ## section 5
 
@@ -72,8 +72,12 @@ func _ready() -> void:
 	_record_key.set_help("STATION_OPEN_RECORD")
 	_record_key.pressed.connect(func() -> void: record_requested.emit(self))
 	pressed.connect(func() -> void: selected.emit(self))
-	for hint: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
+	for hint: Signal in [mouse_entered, focus_entered, focus_exited]:
 		hint.connect(_show_team_key)
+	# Moving onto a key ends the card's own hover first: wait for the key's, or the keys hide
+	# under the pointer and flicker (owner playtest 2026-12-22).
+	for left: Signal in [mouse_exited, _team_key.mouse_exited, _record_key.mouse_exited]:
+		left.connect(_show_team_key, CONNECT_DEFERRED)
 	if _destination != null:
 		_render()
 
@@ -122,8 +126,15 @@ func get_record_key() -> IconKey:
 	return _record_key
 
 
+## True while the pointer is on the card or one of its keys.
+func _is_pointed_at() -> bool:
+	return is_hovered() or _team_key.is_hovered() or _record_key.is_hovered()
+
+
 func _show_team_key() -> void:
-	var near: bool = is_hovered() or has_focus() or _team_key.has_focus() or _record_key.has_focus()
+	var near: bool = (
+		_is_pointed_at() or has_focus() or _team_key.has_focus() or _record_key.has_focus()
+	)
 	var reached: bool = _destination != null and not _destination.world_id.is_empty()
 	_team_key.visible = near and reached
 	_record_key.visible = near and reached
@@ -147,14 +158,16 @@ func _draw() -> void:
 	if _destination == null:
 		return
 	RefPaint.recess(self, Rect2(Vector2.ZERO, size))
-	var name: RefText = RefText.make(RefText.LABEL, 20, RefPaint.TEXT, 2.0)
-	name.draw(self, Vector2(10, size.y - 20), _destination.title.to_upper(), "lm")
 	var dots: int = mini(_destination.icons.size(), 3)
+	var title: String = _destination.title.to_upper()
+	var room: float = size.x - 20.0 - dots * 12.0
+	var name: RefText = RefText.make(RefText.LABEL, 20, RefPaint.TEXT, 2.0)
+	RefFit.draw_name(self, Vector2(10, size.y - 20), name, title, room)
 	for k: int in dots:
 		draw_circle(Vector2(size.x - 12 - k * 12, size.y - 20), 4.0, RefPaint.DIM)
 	if _pinned:
 		draw_circle(Vector2(14, 14), 6.0, RefPaint.RED)
 	if button_pressed:
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size), RefPaint.AMBER, 3.0)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(2.0), RefPaint.AMBER_HI, 2.0)

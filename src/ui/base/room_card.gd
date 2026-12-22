@@ -3,12 +3,15 @@ extends Control
 ## The Base's room panel (interface-reference.md section 8, room_panel; it replaces the Gate's
 ## destinations panel): the selected room's icon and name (24), what it is doing with a
 ## progress bar, a POWER key showing its state and MW (a press toggles it through the power
-## switch), the staff line with faces (filled) and empty slots (+), then the [RoomPanel]
+## switch), the staff line with faces (a [RoomFaceKey] each: a press takes the person out of the
+## room) and empty slots (+), then the [RoomPanel]
 ## below: INSTALLED with + INSTALL and DEMOLISH at the foot. Reads the state only.
 ## Bible: docs/content/interface-reference.md section 8
 
 ## Emitted when the POWER key is pressed for [param room_id].
 signal power_pressed(room_id: StringName)
+## Emitted when a face is pressed: unassign [param person_id].
+signal unassign_pressed(person_id: StringName)
 
 const FACE: float = 74.0
 const FACE_PITCH: float = 84.0
@@ -20,6 +23,7 @@ var power_key: RefKey = RefKey.new()
 
 var _room: RoomState = null
 var _def: RoomDef = null
+var _faces: Array[RoomFaceKey] = []
 
 
 func _init() -> void:
@@ -40,12 +44,19 @@ func show_room(room: RoomState, def: RoomDef) -> void:
 	_room = room
 	_def = def
 	_layout()
+	_sync_faces()
 	queue_redraw()
 
 
 func _process(_delta: float) -> void:
 	if _room != null:
+		_sync_faces()
 		queue_redraw()
+
+
+## The faces shown, first slot first.
+func get_faces() -> Array[RoomFaceKey]:
+	return _faces.filter(func(face: RoomFaceKey) -> bool: return face.visible)
 
 
 func _layout() -> void:
@@ -80,7 +91,7 @@ func _draw() -> void:
 	if power_key.visible:
 		dim.draw(self, Vector2(18, 152), tr(&"BASE_POWER"), "lm")
 	dim.draw(self, Vector2(18, STAFF_Y), RoomCardText.staff(state, _room, _def))
-	_draw_faces(state)
+	_draw_empty_slots(RoomCardText.people(state, _room).size())
 
 
 func _draw_work(state: GameState) -> void:
@@ -103,20 +114,32 @@ func _draw_work(state: GameState) -> void:
 	draw_rect(bar, RefPaint.EDGE, false, 1.0)
 
 
-func _draw_faces(state: GameState) -> void:
-	var people: Array[PersonState] = RoomCardText.people(state, _room)
-	for k: int in _def.staff_slots:
-		var at: Rect2 = Rect2(18 + k * FACE_PITCH, STAFF_Y + 28, FACE, FACE)
+## Puts a face key on each filled slot.
+func _sync_faces() -> void:
+	var state: GameState = _state()
+	var people: Array[PersonState] = []
+	if state != null and _room != null and _def != null:
+		people = RoomCardText.people(state, _room).slice(0, _def.staff_slots)
+	while _faces.size() < people.size():
+		var face := RoomFaceKey.new()
+		face.position = _slot_rect(_faces.size()).position
+		face.size = Vector2(FACE, FACE)
+		face.remove_pressed.connect(unassign_pressed.emit)
+		add_child(face)
+		_faces.append(face)
+	for k: int in _faces.size():
+		_faces[k].visible = k < people.size()
 		if k < people.size():
-			var arrived: bool = StaffRules.is_present(state, people[k], _room)
-			FaceTile.draw_face(self, at, people[k])
-			if not arrived:
-				draw_rect(at, Color(0, 0, 0, 0.55))
-		else:
-			draw_rect(at, RefPaint.DIM, false, 2.0)
-			RefIcons.draw(
-				self,
-				&"plus",
-				Rect2(at.get_center() - Vector2(13, 13), Vector2(26, 26)),
-				RefPaint.DIM
-			)
+			_faces[k].show_person(people[k], StaffRules.is_present(state, people[k], _room))
+
+
+func _slot_rect(index: int) -> Rect2:
+	return Rect2(18 + index * FACE_PITCH, STAFF_Y + 28, FACE, FACE)
+
+
+func _draw_empty_slots(filled: int) -> void:
+	for k: int in range(filled, _def.staff_slots):
+		var at: Rect2 = _slot_rect(k)
+		draw_rect(at, RefPaint.DIM, false, 2.0)
+		var plus := Rect2(at.get_center() - Vector2(13, 13), Vector2(26, 26))
+		RefIcons.draw(self, &"plus", plus, RefPaint.DIM)

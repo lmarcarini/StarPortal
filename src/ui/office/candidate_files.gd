@@ -69,7 +69,7 @@ func _draw() -> void:
 	if shown > 0:
 		_draw_top(_candidates[0], _top_file())
 		_draw_tag()
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, blotter.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

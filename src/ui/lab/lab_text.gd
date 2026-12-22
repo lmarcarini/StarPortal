@@ -59,16 +59,29 @@ static func status_line(state: GameState, def: ResearchDef) -> String:
 	return "%s · %s" % [hours_short(def.hours), money_short(def.cost_k)]
 
 
-## "62% · 4H LEFT" for the running [param def] ("62% · NO STAFF" when it cannot progress).
+## "62% · 4H LEFT" for the running [param def], or why it stands still: "62% · NO POWER",
+## "62% · DAMAGED" or "62% · NO STAFF".
 static func running_line(state: GameState, def: ResearchDef) -> String:
 	var room: RoomState = state.base.find_room(state.research.room_running(def.id))
 	if room == null:
 		return ""
 	var pct: int = floori(ResearchSpeed.progress(state, room.id) * 100.0)
+	var stopped: String = off_reason(state, room)
+	if not stopped.is_empty():
+		return "%d%% · %s" % [pct, stopped]
 	var left: int = ResearchSpeed.ticks_left(state, room)
 	if left < 0:
 		return "%d%% · %s" % [pct, _tr(&"LAB_NO_STAFF")]
 	return "%d%% · %s" % [pct, _tr(&"LAB_LEFT").format({"time": ResearchText.duration(left)})]
+
+
+## Why nobody can work in the standing [param room]: "no power" while it is off, "damaged"
+## until it is repaired, else "".
+static func off_reason(state: GameState, room: RoomState) -> String:
+	if room.damaged:
+		return _tr(&"LAB_DAMAGED")
+	var def: RoomDef = state.room_defs.get(room.def_id)
+	return "" if PowerRules.is_running(room, def) else _tr(&"LAB_NO_POWER")
 
 
 ## "4H", "1D" or "2D 6H" for [param hours] (the listed time).
@@ -135,11 +148,15 @@ static func field(discipline: StringName) -> String:
 	return _tr(key)
 
 
-## The bench's header right: "2/4 SCI." (staff of its field present / slots).
+## The bench's header right: "2/4 SCI." (staff of its field present / slots), or "NO POWER"
+## while the building is off ("DAMAGED" until repaired).
 static func staff_line(state: GameState, room: RoomState) -> String:
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	if def == null:
 		return ""
+	var stopped: String = off_reason(state, room)
+	if not stopped.is_empty():
+		return stopped.to_upper()
 	var present: int = 0
 	for person: PersonState in StaffRules.working(state, room):
 		if person.role == def.staff_role:

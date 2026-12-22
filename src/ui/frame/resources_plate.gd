@@ -76,7 +76,7 @@ func _draw() -> void:
 		if i > 0:
 			draw_line(Vector2(x, 10), Vector2(x, size.y - 10), RefPaint.EDGE, 2.0)
 		cells[i].draw(self, x)
-		if get_buttons()[i].has_focus():
+		if get_buttons()[i].has_focus(true):
 			RefPaint.outline(
 				self, Rect2(x + 3, 3, WIDTHS[i] - 6, size.y - 6), RefPaint.AMBER_HI, 2.0
 			)

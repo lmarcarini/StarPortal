@@ -55,5 +55,5 @@ func _draw() -> void:
 	RefIcons.draw(
 		self, &"phone", Rect2((size - Vector2(icon, icon)) * 0.5, Vector2(icon, icon)), ink
 	)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(2.0), RefPaint.AMBER_HI, 2.0)

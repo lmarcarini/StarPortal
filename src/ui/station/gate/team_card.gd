@@ -103,7 +103,7 @@ func _draw() -> void:
 	var plan: ExpeditionState = shown_team()
 	var strip: Color = PurposeLook.colour(plan.purpose) if plan.is_out() else RefPaint.AMBER
 	RefPaint.paper(self, rect, strip)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER, 2.0)
 	var title: RefText = RefText.make(RefText.LABEL, 24, RefPaint.INK, 2.0)
 	if not plan.is_out():

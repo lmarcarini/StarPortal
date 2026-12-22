@@ -125,7 +125,7 @@ func _draw() -> void:
 	if not caption.is_empty():
 		var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 13, ink, 1.0)
 		small.draw(self, Vector2(size.x * 0.5, size.y - 11.0), caption, "mm")
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 	if _holding:
 		var r: float = minf(size.x, size.y) * 0.5 - 2.0

@@ -95,7 +95,7 @@ func _draw() -> void:
 	bezel.set_border_width_all(4)
 	bezel.set_corner_radius_all(10)
 	draw_style_box(bezel, screen)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(2.0), RefPaint.AMBER_HI, 2.0)
 
 

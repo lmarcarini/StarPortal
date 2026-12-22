@@ -41,16 +41,25 @@ static func people(state: GameState, room: RoomState) -> Array[PersonState]:
 	return out
 
 
-## "STAFF 2/4 · SPEED 67%" (the speed only for a research building), or "" for a room without slots.
+## "STAFF 2/4 · SPEED 67%" (the speed only for a research building, "NO POWER" in its place
+## while it is off), or "" for a room without slots.
 static func staff(state: GameState, room: RoomState, def: RoomDef) -> String:
 	if def.staff_slots <= 0:
 		return ""
 	var line: String = _tr(&"BASE_STAFF_LINE").format(
 		{"n": StaffRules.present(state, room).size(), "of": def.staff_slots}
 	)
-	if not def.research_discipline.is_empty():
+	var stopped: String = "" if def.research_discipline.is_empty() else _off_reason(state, room)
+	if not stopped.is_empty():
+		line += " · " + stopped
+	elif not def.research_discipline.is_empty():
 		line += " · " + _tr(&"BASE_SPEED").format({"pct": ResearchSpeed.percent(state, room)})
 	return line
+
+
+## "NO POWER" or "DAMAGED" for a standing room nobody can work in, else "".
+static func _off_reason(state: GameState, room: RoomState) -> String:
+	return LabText.off_reason(state, room).to_upper() if PowerRules.is_standing(room) else ""
 
 
 static func _tr(key: StringName) -> String:

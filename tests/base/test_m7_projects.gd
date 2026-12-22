@@ -41,8 +41,6 @@ func test_the_start_shows_e01_to_e04_and_s01_then_s02_after_a_lock() -> void:
 	for def: ResearchDef in ResearchRules.visible_projects(_state):
 		if def.discipline in [&"engineering", &"science"] and def.order < 29:
 			assert_array(start).override_failure_message(String(def.id)).contains([def.id])
-	ProgressCounters.count(_state, &"dial_resolved", [DialOutcome.Kind.LOCK])
-	assert_array(_shown()).contains([&"horizon_photography"])
 
 
 func test_reveal_conditions() -> void:

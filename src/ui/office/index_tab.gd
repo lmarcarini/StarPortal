@@ -55,5 +55,5 @@ func _draw() -> void:
 				draw_rect(rect, Color8(30, 28, 24))
 			var ink: Color = DeskPaint.SHEET if active else DeskPaint.INK
 			RefText.make(RefText.LABEL, 15, ink, 1.0).draw(self, rect.get_center(), words, "mm")
-	if has_focus() or (is_hovered() and not active):
+	if has_focus(true) or (is_hovered() and not active):
 		RefPaint.outline(self, rect.grow(2.0), RefPaint.AMBER_HI, 2.0)

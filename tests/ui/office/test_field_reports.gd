@@ -112,7 +112,6 @@ func test_the_slip_shows_the_unreported_money_and_a_folder_opens_the_record() ->
 func test_folder_picture_is_only_the_drones_photo() -> void:
 	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
 	var state: GameState = _state()
-	state.flags[ResearchPerks.HORIZON_PHOTOGRAPHY] = true
 	assert_bool(_folder_thumb().has_picture()).is_false()
 	var image: Image = Image.create(16, 9, false, Image.FORMAT_RGB8)
 	assert_bool(DronePhotoRules.save(ids[0], image)).is_true()
@@ -121,16 +120,21 @@ func test_folder_picture_is_only_the_drones_photo() -> void:
 	DirAccess.remove_absolute(DronePhotoRules.path_of(ids[0]))
 
 
-func test_folder_picture_needs_horizon_photography() -> void:
-	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
-	var state: GameState = _state()
+## The photo comes by itself after the flight, on a picture already on screen, and needs no
+## research (owner, 2026-12-22).
+func test_a_picture_appears_when_the_drone_lands() -> void:
+	var world: StringName = _know_worlds(1, [WorldReport.Fact.TERRAIN])[0]
+	var thumb := WorldThumb.new()
+	_shell.add_child(thumb)
+	thumb.show_world(world)
+	assert_bool(thumb.has_picture()).is_false()
 	var image: Image = Image.create(16, 9, false, Image.FORMAT_RGB8)
-	assert_bool(DronePhotoRules.save(ids[0], image)).is_true()
-	state.probes.add_photo(ids[0], "wide", &"", 5)
-	assert_bool(_folder_thumb().has_picture()).is_false()
-	state.flags[ResearchPerks.HORIZON_PHOTOGRAPHY] = true
-	assert_bool(_folder_thumb().has_picture()).is_true()
-	DirAccess.remove_absolute(DronePhotoRules.path_of(ids[0]))
+	_state().probes.add_photo(world, "wide", &"", 5)
+	thumb._on_drone_landed(world)
+	assert_bool(DronePhotoRules.save(world, image)).is_true()
+	await _runner.simulate_frames(2)
+	assert_bool(thumb.has_picture()).is_true()
+	DirAccess.remove_absolute(DronePhotoRules.path_of(world))
 
 
 ## The picture on the first folder, after the desk is refreshed.
