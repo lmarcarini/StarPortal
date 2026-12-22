@@ -23,13 +23,13 @@ const _DEAD: float = 0.2
 ## Returns true while turning must be left alone (a room is being placed); empty: never.
 var turn_blocked: Callable = Callable()
 
-var _artefacts: ArtefactsState = null
-var _artefact_rooms: Array[int] = []
+var _crates: Array[Vector2i] = []
 
 @onready var shell: BaseShell3D = %Shell
 @onready var camera: BaseCamera = %Camera
 @onready var dressing: BaseDressing3D = %Dressing
 @onready var markers: BaseMarkers3D = %Markers
+@onready var artefacts: BaseArtefacts3D = %Artefacts
 @onready var people: BasePeople3D = %People
 @onready var _lights: BaseLights = %Lights
 @onready var _viewport: SubViewport = %Viewport
@@ -44,11 +44,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_lights.follow(camera.yaw())
-	if not is_visible_in_tree():
-		return
 	var simulation: Simulation = SimClock.simulation
 	if simulation != null:
-		_sync_artefacts(simulation.state.artefacts)
+		artefacts.advance(simulation.state, delta, is_visible_in_tree())
+		_sync_crates(simulation.state)
+	if not is_visible_in_tree():
+		return
+	if simulation != null:
 		people.step(simulation.state, delta, SimClock.tick_fraction())
 	var pan: Vector2 = pan_input()
 	if pan != Vector2.ZERO:
@@ -78,10 +80,9 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	camera.zoom_by(START_ZOOM)
 	shell.setup(base, defs, level)
 	dressing.setup(base, defs, level)
-	if SimClock.simulation != null:
-		_sync_artefacts(SimClock.simulation.state.artefacts)
 	shell.set_quarter(0)
 	markers.setup(base, defs, level)
+	artefacts.show_level(level)
 	people.show_level(level)
 
 
@@ -90,6 +91,7 @@ func show_level(level: int) -> void:
 	shell.show_level(level)
 	dressing.show_level(level)
 	markers.show_level(level)
+	artefacts.show_level(level)
 	people.show_level(level)
 
 
@@ -165,14 +167,14 @@ func _on_resized() -> void:
 		camera.set_aspect(_aspect())
 
 
-# Gives the dressing the artefacts (crates on the vault shelves) when they are another
-# object or when one arrived, left or moved to another room.
-func _sync_artefacts(artefacts: ArtefactsState) -> void:
-	var rooms: Array[int] = []
-	for record: ArtefactRecord in artefacts.items:
-		rooms.append(record.room_uid)
-	if artefacts == _artefacts and rooms == _artefact_rooms:
+# Gives the dressing the crates on the storage rooms' shelves when one arrived, left or moved
+# (the other artefacts stand on their hover pallets, [BaseArtefacts3D]).
+func _sync_crates(state: GameState) -> void:
+	var held: ArtefactsState = artefacts.crates(state)
+	var found: Array[Vector2i] = []
+	for record: ArtefactRecord in held.items:
+		found.append(Vector2i(record.uid, record.room_uid))
+	if found == _crates:
 		return
-	_artefacts = artefacts
-	_artefact_rooms = rooms
-	dressing.set_artefacts(artefacts)
+	_crates = found
+	dressing.set_artefacts(held)

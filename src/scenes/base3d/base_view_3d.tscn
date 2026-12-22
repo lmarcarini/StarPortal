@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/scenes/base3d/base_markers_3d.gd" id="5"]
 [ext_resource type="Script" path="res://src/scenes/base3d/base_dressing_3d.gd" id="7"]
 [ext_resource type="Script" path="res://src/scenes/base3d/base_people.gd" id="8"]
+[ext_resource type="Script" path="res://src/scenes/base3d/base_artefacts.gd" id="9"]
 [ext_resource type="Environment" path="res://src/scenes/base3d/base_environment.tres" id="6"]
 
 [node name="BaseView3D" type="SubViewportContainer"]
@@ -44,6 +45,10 @@ script = ExtResource("7")
 [node name="People" type="Node3D" parent="Viewport"]
 unique_name_in_owner = true
 script = ExtResource("8")
+
+[node name="Artefacts" type="Node3D" parent="Viewport"]
+unique_name_in_owner = true
+script = ExtResource("9")
 
 [node name="Markers" type="Node3D" parent="Viewport"]
 unique_name_in_owner = true

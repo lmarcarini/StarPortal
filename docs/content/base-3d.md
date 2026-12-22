@@ -88,6 +88,9 @@ demolishing and digging update the view at once.
   The list also names each room's **work spots**, where people stand or sit.
 - **The Gate Room** shows the Ring from the existing generated mesh, at room scale.
 
+**Artefacts** (2026-12-22) stand on hover pallets in the Gate Room and the storage rooms and glide
+between them (`BaseArtefacts3D`); see [m4-core-systems.md](m4-core-systems.md) section 5.
+
 ## 4. People
 
 - People are the existing 2D-HD figures (`StaffSprite3D`), the same as in the Gate hall:

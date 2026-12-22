@@ -28,3 +28,4 @@ module, after changing it; the game swaps the model's materials for its own by n
 
 `artefacts/`: the artefacts' models, made for this game in Blender. `spine.glb` (2026-12-22) is
 built by `tools/artefacts/build_spine.py`; `source/spine.blend` is the editable file.
+`hover_pallet.glb`, which carries them, is built by `build_hover_pallet.py` the same way.

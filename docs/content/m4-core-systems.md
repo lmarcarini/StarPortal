@@ -236,7 +236,24 @@ a storage room's own panel in the Base keeps its short list.
   - **Where to keep it:** the Gate Room and every storage room, with the free places. An
     artefact moves straight from one to another.
 
-The first artefact's model, the Spine, is built by `tools/artefacts/build_spine.py`: 36 discs,
+**The hover pallet** (owner, 2026-12-22). Every artefact stands on a metal hover pallet
+(`tools/artefacts/build_hover_pallet.py`). At rest it sits on its feet; to move, it lifts a
+little, glides with a slight float and settles.
+
+- **Coming home:** if the wormhole is open it comes through the horizon a few seconds behind the
+  team, down the ramp and to a free spot in the portal room. If the player was reading a report
+  and the wormhole has closed, it glides on from the foot of the ramp.
+- **Between rooms:** it leaves the portal room, and in the Base it follows the corridors, doors
+  and lifts to its new room. A move waits until the player can see it, for at most 30 real
+  seconds spent elsewhere. An artefact without a model rides as a crate and ends on the shelf.
+- It is a picture only: the artefact counts as moved at once. With ambient movement off it jumps.
+
+**The Spine** answers the Ring while it stands in the portal room (`SpineDiscs`): as each seal of
+a dial locks, that glyph's disc swings out of line and glows; the eight stay out while the
+wormhole is open. An incoming wormhole sends a wave through the column and shows no glyphs.
+
+The first artefact, the Spine, stands on HOLLOW and comes home with a Salvage team. Two gate
+projects, Wormhole stabiliser and Power profiling, wait for its study. Its model is built by `tools/artefacts/build_spine.py`: 36 discs,
 one for each glyph, each a node of its own so the game can turn it.
 
 **States.** Recovered (just arrived) → Housed → Studied. Studying is research: a project that

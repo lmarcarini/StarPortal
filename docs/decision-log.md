@@ -521,3 +521,9 @@ Each entry has four fields:
 - **Decision:** The first artefact is the Spine: a floating column of 36 discs in the Ring's own metal, one for each glyph. Artefacts get one full-screen screen with Examine (a close look in 3D), Study and a choice of where to keep them. Study never needs a Vault.
 - **Reason:** Owner, 2026-12-22: the first artefact should be big, alien and tied to the Ring's mysteries; the Vault stays for storing more artefacts later, and the player may keep one in the Gate Room and still study it.
 - **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
+
+## 2026-12-22 — The Spine in play, on a hover pallet
+
+- **Decision:** The Spine stands on HOLLOW and comes home with a Salvage team. Wormhole stabiliser and Power profiling wait for its study, a Xenotech project, so the Research Lab starts with three projects. Artefacts come out of the wormhole and move between rooms on a metal hover pallet, and the Spine's discs swing out and glow for the glyphs of the address being dialed.
+- **Reason:** Owner, 2026-12-22: the first artefact should open gate research that had no requirement, show in the portal room, and have a way of moving.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
