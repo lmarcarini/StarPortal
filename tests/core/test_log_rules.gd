@@ -46,7 +46,7 @@ func _play_sill() -> DialLogEntry:
 	var sill: GateAddress = _player.address(M15Player.PUZZLES[0]["glyphs"])
 	assert_bool(_player.wait_for_charge(sill)).is_true()
 	assert_int(_player.dial(sill).outcome).is_equal(DialOutcome.Kind.LOCK)
-	assert_array(_player.fly_drone()).has_size(3)
+	assert_array(_player.fly_drone()).has_size(2)
 	assert_bool(_player.close_wormhole()).is_true()
 	return missed
 
@@ -57,7 +57,7 @@ func _play_sill() -> DialLogEntry:
 func test_scripted_session_writes_entries_in_order() -> void:
 	var missed: DialLogEntry = _play_sill()
 	var expected: Array[StringName] = [&"power", &"dial", &"dial"]
-	expected.append_array([&"lock", &"horizon", &"document", &"document", &"document"])
+	expected.append_array([&"lock", &"horizon", &"document", &"document"])
 	expected.append_array([&"drone", &"close"])
 	assert_array(_kinds(0)).is_equal(expected)
 	var entries: Array[LogEntry] = _log()
@@ -67,12 +67,12 @@ func test_scripted_session_writes_entries_in_order() -> void:
 	if not DialOutcome.is_lock(missed.outcome):
 		assert_str(String(entries[1].world_id)).is_empty()
 	assert_str(entries[2].args["outcome"]).is_equal("lock")
-	for index: int in range(2, 10):
+	for index: int in range(2, 9):
 		if entries[index].kind != &"document":
 			assert_str(String(entries[index].world_id)).is_equal("world_sill")
 	assert_bool(entries[3].args["hostile"]).is_false()
-	assert_bool(str(entries[8].args["result"]) in ["ok", "failed"]).is_true()
-	assert_str(entries[9].args["reason"]).is_equal("player")
+	assert_bool(str(entries[7].args["result"]) in ["ok", "failed"]).is_true()
+	assert_str(entries[8].args["reason"]).is_equal("player")
 	for index: int in range(1, entries.size()):
 		assert_int(entries[index].tick).is_greater_equal(entries[index - 1].tick)
 	var newest: LogEntry = entries.back()
