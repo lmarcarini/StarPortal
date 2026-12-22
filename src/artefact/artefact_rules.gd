@@ -48,13 +48,16 @@ static func fits(room_class: StringName, artefact_class: StringName) -> bool:
 	)
 
 
-## Why artefact [param uid] cannot go into room uid [param room_uid], or &"".
+## Why artefact [param uid] cannot go into room uid [param room_uid], from holding or straight
+## from another storage room, or &"".
 static func house_error(state: GameState, uid: int, room_uid: int) -> StringName:
 	var record: ArtefactRecord = find(state, uid)
 	if record == null:
 		return &"unknown_artefact"
-	if record.room_uid != ArtefactRecord.IN_HOLDING:
+	if record.room_uid < 0 and record.room_uid != ArtefactRecord.IN_HOLDING:
 		return &"not_in_holding"
+	if record.room_uid == room_uid:
+		return &"already_there"
 	var room: RoomState = state.base.find_room(ModifierRules.room_id_of(room_uid))
 	var room_def: RoomDef = null if room == null else state.room_defs.get(room.def_id)
 	if room_def == null or room_def.artefact_slots <= 0:

@@ -515,3 +515,9 @@ Each entry has four fields:
 - **Decision:** Act 1 ends the moment living people are first contacted (an answered hail or a Contact trip), with its own full-screen card. Contact puts "Living people" on that location's record, a finding worth $500k (placeholder); the liaison calls two hours after the player first reports it, and never if they do not.
 - **Reason:** Owner, 2026-12-21: the call came at a random time and knew of people nobody had reported. Later the player will be able to hide aliens from the Committee by not reporting them. A Survey that sees people does not count, so the act is always over before the call.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 1
+
+## 2026-12-22 — The Spine and the artefacts screen
+
+- **Decision:** The first artefact is the Spine: a floating column of 36 discs in the Ring's own metal, one for each glyph. Artefacts get one full-screen screen with Examine (a close look in 3D), Study and a choice of where to keep them. Study never needs a Vault.
+- **Reason:** Owner, 2026-12-22: the first artefact should be big, alien and tied to the Ring's mysteries; the Vault stays for storing more artefacts later, and the player may keep one in the Gate Room and still study it.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5

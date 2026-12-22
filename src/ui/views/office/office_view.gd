@@ -30,7 +30,7 @@ const POLL_SECONDS: float = 0.5
 const DRAWER_TARGETS: Dictionary[StringName, Array] = {
 	&"documents": [ViewSwitcher.ARCHIVE, &"documents"],
 	&"personnel": [ViewSwitcher.PERSONNEL, &"roster"],
-	&"artefacts": [ViewSwitcher.ARCHIVE, &"artefacts"],
+	&"artefacts": [ViewSwitcher.GATE_ROOM, &"artefacts"],
 }
 
 var surface := DeskSurface.new()

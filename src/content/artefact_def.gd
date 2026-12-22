@@ -12,6 +12,10 @@ const STORAGE_CLASSES: Array[StringName] = [&"vault", &"containment"]
 @export var name_key: StringName = &""
 ## Translation key of the description.
 @export var description_key: StringName = &""
+## Translation key of what a close look shows (Examine), or empty.
+@export var examine_key: StringName = &""
+## The 3D model, in metres with its origin on the floor; a crate stands in when null.
+@export var model: PackedScene = null
 ## &"vault" (a Vault or Containment holds it) or &"containment" (only Containment).
 @export var storage: StringName = &"vault"
 ## Modifiers that apply while housed in a built, switched-on room.

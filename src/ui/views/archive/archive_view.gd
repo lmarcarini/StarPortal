@@ -1,8 +1,8 @@
 class_name ArchiveView
 extends GameView
-## The Archive view, in sections: Documents and Artefacts (the Worlds section went in M19-03:
-## locations live in the Office's LOCATIONS drawer; the Log in M19-05: it is the Office's Log
-## book).
+## The Archive view: Documents (the Worlds section went in M19-03: locations live in the
+## Office's LOCATIONS drawer; the Log in M19-05: it is the Office's Log book; the Artefacts
+## section became the Gate station's ArtefactScreen).
 ## Documents:
 ## every document the player holds in a list beside a reader. Opening a
 ## document reads it (a MarkDocumentReadCommand clears its unread mark); its image opens large
@@ -34,8 +34,6 @@ var _image_return: Control = null
 ## the unread count changes.
 var _unread_on_tick: bool = false
 
-var _artefacts := ArtefactPanel.new()
-
 @onready var _sections: TabContainer = %Sections
 @onready var _columns: Control = %Columns
 @onready var _list: DocumentList = %DocumentList
@@ -46,13 +44,6 @@ var _artefacts := ArtefactPanel.new()
 
 
 func _ready() -> void:
-	var scroll := ScrollContainer.new()
-	scroll.name = "Artefacts"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_artefacts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_artefacts)
-	_sections.add_child(scroll)
-	_sections.set_tab_title(_sections.get_tab_count() - 1, &"ARCHIVE_SECTION_ARTEFACTS")
 	for index: int in _SECTION_KEYS.size():
 		_sections.set_tab_title(index, _SECTION_KEYS[index])
 	_secondary.set_secondary(true)
@@ -83,7 +74,6 @@ func setup(simulation: Simulation) -> void:
 	_simulation = simulation
 	_unread_on_tick = false
 	_list.setup(simulation)
-	_artefacts.setup(simulation)
 	_viewer.close()
 	_menu.hide()
 	close_beside()
@@ -146,16 +136,6 @@ func open_read_with_menu() -> void:
 ## Shows the Documents section.
 func show_documents() -> void:
 	_sections.current_tab = _DOCUMENTS_TAB
-
-
-## Shows the Artefacts section.
-func show_artefacts() -> void:
-	_sections.current_tab = _sections.get_tab_count() - 1
-
-
-## Returns the Artefacts section.
-func get_artefacts() -> ArtefactPanel:
-	return _artefacts
 
 
 ## Returns the document list.

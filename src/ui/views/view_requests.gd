@@ -79,26 +79,20 @@ static func show_on_plan(person_id: StringName, switcher: ViewSwitcher) -> void:
 	base.get_plan().staff_layer.focus_person(person_id)
 
 
-## Opens what the Office desk asked for: [param view_id] on [param section] (an Archive
-## drawer, a Personnel or Command sub-tab, or a Base mode).
+## Opens what the Office desk asked for: [param view_id] on [param section] (the Gate's
+## artefacts, a Personnel or Command sub-tab, or a Base mode).
 static func desk(view_id: StringName, section: StringName, switcher: ViewSwitcher) -> void:
 	switcher.show_view(view_id)
 	if switcher.current_view_id() != view_id:
 		return
 	var view: GameView = switcher.get_view(view_id)
 	if view is ArchiveView:
-		_archive_drawer(view as ArchiveView, section)
+		(view as ArchiveView).show_documents()
+	elif view is GateStationView and section == &"artefacts":
+		(view as GateStationView).get_locker().get_screen().open()
 	elif view is PersonnelView:
 		(view as PersonnelView).show_sub_tab(section)
 	elif view is CommandView:
 		(view as CommandView).show_sub_tab(section)
 	elif view is BaseView and section != &"":
 		(view as BaseView).get_sub_tabs().show_tab(section)
-
-
-static func _archive_drawer(archive: ArchiveView, drawer: StringName) -> void:
-	match drawer:
-		&"artefacts":
-			archive.show_artefacts()
-		_:
-			archive.show_documents()

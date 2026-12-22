@@ -221,6 +221,24 @@ artefact cannot be demolished until it is emptied.
 each day it rolls `hazard_chance`; on a hit its hazard effects apply (for example −10 MWh stored,
 Confidence −2, an injury) with a Log line and an alert. Containment makes it safe.
 
+**The artefacts screen** (owner, 2026-12-22) is the one place for artefacts: full screen over
+the Gate station, opened by the HOLDING key, the Office's artefacts drawer, an artefact's wire
+card and the team report. It replaces the Archive's Artefacts section and the Gate's paper list;
+a storage room's own panel in the Base keeps its short list.
+
+- **Left:** every artefact held and where it is, then the specimens.
+- **Middle:** the chosen artefact in 3D (`ArtefactDef.model`; a crate when it has none).
+- **Right:** its state, description, effect and hazard, then its actions:
+  - **Examine:** the object alone, to turn and zoom, with a few words on what a close look shows
+    (`examine_key`). Free and instant.
+  - **Study:** starts its Xenotech project, or says what is missing. An artefact can be studied
+    wherever it is kept, so a Vault is never needed for it.
+  - **Where to keep it:** the Gate Room and every storage room, with the free places. An
+    artefact moves straight from one to another.
+
+The first artefact's model, the Spine, is built by `tools/artefacts/build_spine.py`: 36 discs,
+one for each glyph, each a node of its own so the game can turn it.
+
 **States.** Recovered (just arrived) → Housed → Studied. Studying is research: a project that
 requires `HasArtefact(x)` and on completion sets the artefact Studied and unlocks the next
 projects. Fates (weaponise, declassify, trade, seal) are left for a later phase; trading is
