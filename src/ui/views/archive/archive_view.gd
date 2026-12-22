@@ -197,10 +197,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		drawer_requested.emit(&"")
 
 
-## Rows get their height only once shown: scroll to the focused one after that.
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree():
-		_list.reveal_focus.call_deferred()
+		_list.reveal_focus()
 
 
 ## The Documents drawer is the one open already.

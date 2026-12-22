@@ -38,6 +38,26 @@ func test_opens_only_with_an_artefact() -> void:
 	assert_bool(_screen.get_info().get_study_key().visible).is_true()
 
 
+func test_our_ring_is_first_and_stays_where_it_is() -> void:
+	_state.artefact_defs[&"earth_ring"] = Registry.get_def(&"earth_ring") as ArtefactDef
+	_screen.open()
+	assert_bool(_screen.visible).is_true()
+	assert_int(_screen.get_rows().size()).is_equal(1)
+	assert_str(_screen.get_info().get_text()).contains("The Ring").contains(
+		"stays in the Gate Room"
+	)
+	assert_int(_screen.get_info().get_place_buttons().size()).is_equal(0)
+	assert_bool(_screen.get_info().get_study_key().visible).is_false()
+	assert_int(StoryRules.count_held(_state, &"earth_ring")).is_equal(0)
+	_screen.close()
+	var uid: int = StoryRulesItems.give_artefact(_state, SPINE)
+	EventBus.artefact_arrived.emit(uid)
+	_screen.open()
+	assert_int(_screen.get_rows().size()).is_equal(2)
+	assert_str(_screen.get_rows()[0].text).contains("The Ring")
+	assert_int(_screen.get_uid()).is_equal(uid)
+
+
 func test_choose_and_move() -> void:
 	StoryRulesItems.give_artefact(_state, SPINE)
 	StoryRulesItems.give_artefact(_state, LATTICE)

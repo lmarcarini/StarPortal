@@ -533,3 +533,15 @@ Each entry has four fields:
 - **Decision:** The Spine stands on HOLLOW and comes home with a Salvage team. Wormhole stabiliser and Power profiling wait for its study, a Xenotech project, so the Research Lab starts with three projects. Artefacts come out of the wormhole and move between rooms on a metal hover pallet, and the Spine's discs swing out and glow for the glyphs of the address being dialed.
 - **Reason:** Owner, 2026-12-22: the first artefact should open gate research that had no requirement, show in the portal room, and have a way of moving.
 - **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
+
+## 2026-12-22 — Our Ring is the first artefact
+
+- **Decision:** The Office's artefacts drawer opens the artefacts screen over the desk, and closing it returns to the desk. The screen always lists our Ring first, to read about and examine in 3D. It stays in the Gate Room and does not count as an artefact held, so conditions, holding and theft ignore it.
+- **Reason:** Owner, 2026-12-22: the drawer led to the Gate Room, because the screen did not open with no artefact held, and the portal the player starts with is the first artefact.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
+
+## 2026-12-22 — No world dossiers in Documents, and Command becomes Finances
+
+- **Decision:** The four authored world dossiers are gone from the game; a first horizon record still delivers the next puzzle's documents. Save format v42 takes the dossiers out of older saves. The Command folder is restyled as a paper folder on the desk and is called Finances, with a Finances and a Requests tab.
+- **Reason:** Owner, 2026-12-22: the Locations drawer already holds what is known of each world, and it was not clear what the Command folder was for. The new name is Claude's proposal.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 10

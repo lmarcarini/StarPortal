@@ -1,7 +1,7 @@
 class_name PersonnelView
 extends GameView
 ## The Personnel folder (docs/content/m26-staff-and-money.md section 6), open on the Office desk
-## (DeskBackdrop) in a manila folder (PersonnelPaper): the [PersonnelBoard] (header, Roster and
+## (DeskBackdrop) in a manila folder (TwoSheetFolder): the [PersonnelBoard] (header, Roster and
 ## Candidates divider tabs, the list) on the left and the SELECTED [PersonnelPanel] on the
 ## right. Hire, dismiss (hold), assign and unassign are commands; a refusal shows on the panel.
 ## The D-pad moves along the rows; (A) or Enter on a person opens Assign… (on a candidate,
@@ -27,7 +27,7 @@ var _seen_number: int = 0
 var _pending_reason: StringName = &""
 var _pending_key: StringName = &""
 
-var _paper := PersonnelPaper.new()
+var _paper := TwoSheetFolder.new()
 
 @onready var _columns: Control = %Columns
 @onready var _board: PersonnelBoard = %Board
@@ -227,9 +227,7 @@ func _layout() -> void:
 	var folder: Rect2 = DeskBackdrop.folder(size.x)
 	_paper.position = folder.position
 	_paper.size = folder.size
-	var inner: Rect2 = folder.grow(-PersonnelPaper.MARGIN - PersonnelPaper.PAD)
-	var top: float = folder.position.y - PersonnelBoard.TABS_HEIGHT
-	DeskLayout.place(_columns, Rect2(inner.position.x, top, inner.size.x, inner.end.y - top))
+	DeskLayout.place(_columns, TwoSheetFolder.content(size.x))
 
 
 func _focus_row() -> void:

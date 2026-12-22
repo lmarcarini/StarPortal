@@ -53,7 +53,7 @@ func test_offer_shows_and_marks_the_tab() -> void:
 	StoryRulesItems.offer_request(_state, REQUEST)
 	assert_bool(_view.has_new_offer()).is_true()
 	assert_str(_view.get_tab_title()).ends_with("(!)")
-	_view.get_requests_button().pressed.emit()
+	_view.get_tabs().current_tab = CommandView.REQUESTS
 	assert_bool(_view.has_new_offer()).is_false()
 	assert_bool(_panel().visible).is_true()
 	var rows: Array[Button] = _panel().get_rows()
@@ -91,4 +91,4 @@ func test_overview_is_back_by_default() -> void:
 	_view.show_requests(true)
 	_view.show_requests(false)
 	assert_bool(_panel().visible).is_false()
-	assert_bool(_view.get_board().visible).is_true()
+	assert_bool(_view.get_board().is_visible_in_tree()).is_true()

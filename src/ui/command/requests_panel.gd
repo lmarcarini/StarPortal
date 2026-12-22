@@ -1,7 +1,7 @@
 class_name RequestsPanel
 extends HBoxContainer
-## The Command tab's Requests sub-tab: on the left the requests grouped Offered, Active and
-## Closed (the last 20), on the right the chosen one's faction, text, status, objective,
+## The Finances folder's Requests tab: on the left sheet the requests grouped Offered, Active and
+## Closed (the last 20), on the right sheet the chosen one's faction, text, status, objective,
 ## previews and, for an offer, Accept and Decline. Mouse, keyboard and gamepad (rows and
 ## buttons take focus). Reads state; only the two commands change it.
 ## Bible: docs/content/m4-core-systems.md section 4
@@ -12,7 +12,7 @@ const CLOSED_SHOWN: int = 20
 var _simulation: Simulation = null
 var _selected: int = -1
 var _list := VBoxContainer.new()
-var _detail := VBoxContainer.new()
+var _detail_title: Label = RecordFolderLook.label(RefText.LABEL, 22, DeskPaint.INK, 1)
 var _detail_text := Label.new()
 var _accept := Button.new()
 var _decline := Button.new()
@@ -20,31 +20,9 @@ var _empty := Label.new()
 
 
 func _init() -> void:
-	add_theme_constant_override(&"separation", 24)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(_empty)
-	column.add_child(_list)
-	scroll.add_child(column)
-	add_child(scroll)
-	_detail.custom_minimum_size = Vector2(420, 0)
-	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_detail.add_child(_detail_text)
-	var buttons := HBoxContainer.new()
-	_accept.text = &"REQUEST_ACCEPT"
-	_decline.text = &"REQUEST_DECLINE"
-	_accept.pressed.connect(func() -> void: _submit(AcceptRequestCommand.new(_selected)))
-	_decline.pressed.connect(func() -> void: _submit(DeclineRequestCommand.new(_selected)))
-	buttons.add_child(_accept)
-	buttons.add_child(_decline)
-	_detail.add_child(buttons)
-	add_child(_detail)
-	_empty.text = &"REQUESTS_EMPTY"
+	add_theme_constant_override(&"separation", TwoSheetFolder.COLUMN_GAP)
+	add_child(_list_column())
+	add_child(_detail_column())
 
 
 ## Connects the panel to [param simulation] and shows its requests.
@@ -78,9 +56,7 @@ func refresh() -> void:
 	for key: StringName in groups:
 		if groups[key].is_empty():
 			continue
-		var heading := Label.new()
-		heading.text = key
-		_list.add_child(heading)
+		_list.add_child(RecordFolderLook.caption(key))
 		for record: RequestRecord in groups[key]:
 			_list.add_child(_row(state, record))
 	_empty.visible = state.requests.items.is_empty()
@@ -106,7 +82,7 @@ func get_rows() -> Array[Button]:
 
 ## Returns the detail text.
 func get_detail_text() -> String:
-	return _detail_text.text
+	return "%s\n%s" % [_detail_title.text, _detail_text.text]
 
 
 ## Returns the Accept button.
@@ -125,11 +101,57 @@ func get_first_focus() -> Control:
 	return rows[0] if not rows.is_empty() else _accept
 
 
+## The list's side: the grouped rows, scrolling, or the empty line.
+func _list_column() -> ScrollContainer:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override(&"separation", 8)
+	_empty.text = &"REQUESTS_EMPTY"
+	_empty.add_theme_color_override(&"font_color", DeskPaint.INK_DIM)
+	column.add_child(_empty)
+	column.add_child(_list)
+	var scroll: ScrollContainer = _scrolling(column)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return scroll
+
+
+## The chosen request's side: its title, its text, scrolling, and an offer's two keys.
+func _detail_column() -> VBoxContainer:
+	var detail := VBoxContainer.new()
+	detail.custom_minimum_size.x = TwoSheetFolder.COLUMN_WIDTH
+	detail.add_theme_constant_override(&"separation", 10)
+	for label: Label in [_detail_title, _detail_text]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.add_child(_detail_title)
+	var scroll: ScrollContainer = _scrolling(_detail_text)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail.add_child(scroll)
+	_accept.text = &"REQUEST_ACCEPT"
+	_accept.theme_type_variation = DeskTheme.AMBER_KEY
+	_accept.pressed.connect(func() -> void: _submit(AcceptRequestCommand.new(_selected)))
+	_decline.text = &"REQUEST_DECLINE"
+	_decline.pressed.connect(func() -> void: _submit(DeclineRequestCommand.new(_selected)))
+	detail.add_child(_accept)
+	detail.add_child(_decline)
+	return detail
+
+
+static func _scrolling(content: Control) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.add_child(content)
+	return scroll
+
+
 func _row(state: GameState, record: RequestRecord) -> Button:
 	var def: RequestDef = state.request_defs.get(record.request)
 	var row := Button.new()
 	row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.text = "%s  %s" % [RequestText.title(def, record), RequestText.status(state, def, record)]
 	row.pressed.connect(select.bind(record.uid))
 	return row
@@ -142,12 +164,14 @@ func _show_detail() -> void:
 	var is_offer: bool = record != null and record.state == RequestRecord.RequestState.OFFERED
 	_accept.visible = is_offer
 	_decline.visible = is_offer
+	_detail_title.text = ""
+	_detail_text.text = ""
 	if record == null:
-		_detail_text.text = ""
 		return
 	var state: GameState = _simulation.state
 	var def: RequestDef = state.request_defs.get(record.request)
-	var lines: Array[String] = [RequestText.title(def, record)]
+	_detail_title.text = RequestText.title(def, record)
+	var lines: Array[String] = []
 	if def != null:
 		lines.append(StoryText.name_of(def.faction))
 		if not def.text_key.is_empty():

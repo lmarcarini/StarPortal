@@ -129,7 +129,7 @@ func test_dividers_count_and_narrow_the_entries() -> void:
 	assert_int(counts[&"gate"]).is_equal(gate)
 	_book.choose(&"papers")
 	assert_int(_book.get_entries().size()).is_equal(papers)
-	_book.set_search("dossier")
+	_book.set_search("rubbing")
 	assert_int(_book.get_entries().size()).is_equal(1)
 	assert_str(_book.get_count_text()).is_equal("1 entry")
 	_book.choose(&"people")
@@ -166,7 +166,7 @@ func test_open_keys() -> void:
 
 func test_new_entries_come_in_at_the_top() -> void:
 	var before: int = _book.get_entries().size()
-	_player.simulation.submit(DeliverDocumentCommand.create(&"doc_lintel_dossier"))
+	_player.simulation.submit(DeliverDocumentCommand.create(&"doc_mark_caravan"))
 	_player.step()
 	_book.show_state(_player.state())
 	assert_int(_book.get_entries().size()).is_equal(before + 1)
@@ -205,7 +205,7 @@ func _focused() -> Control:
 
 
 ## The LOG drawer and the log strip open the book on the Office desk; Esc goes back; the
-## Archive keeps Documents alone, with no tabs of its own.
+## ARTEFACTS drawer opens its screen there, on our Ring; the Archive keeps Documents.
 func test_the_drawer_and_the_strip_open_the_book() -> void:
 	SimClock.stop()
 	_holder.free()
@@ -224,6 +224,15 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	ShellBoot.open_log(shell.view_switcher)
 	assert_str(String(shell.view_switcher.current_view_id())).is_equal(String(ViewSwitcher.OFFICE))
 	assert_bool(office.log_book.visible).is_true()
+	office.cabinet.drawer_opened.emit(&"artefacts")
+	assert_str(String(shell.view_switcher.current_view_id())).is_equal(String(ViewSwitcher.OFFICE))
+	assert_bool(office.log_book.visible).is_false()
+	assert_bool(office.artefacts.visible).is_true()
+	assert_str(office.artefacts.get_info().get_text()).contains("The Ring")
+	assert_object(office.get_default_focus()).is_same(office.artefacts.get_close_key())
+	office.artefacts.get_close_key().activated.emit()
+	assert_bool(office.artefacts.visible).is_false()
+	assert_bool(office.ledger.visible).is_true()
 	var archive: ArchiveView = shell.view_switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
 	assert_object(archive.get_node_or_null("%Sections")).is_null()
 	shell.free()

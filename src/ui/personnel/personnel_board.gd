@@ -19,11 +19,6 @@ enum Page { ROSTER, CANDIDATES }
 ## Dot after the Candidates sub-tab title while a candidate has arrived unseen.
 const DOT: String = " •"
 
-## Height of the divider tabs, which stand above the folder.
-const TABS_HEIGHT: float = 44.0
-## From the folder's top edge to the first line on the sheet.
-const _SHEET_TOP: int = 26
-
 ## True while a candidate arrived since the Candidates sub-tab was last shown.
 var new_candidates: bool = false
 
@@ -132,19 +127,10 @@ func _show_rows(count: int) -> void:
 
 ## The divider tabs, standing on the folder's top edge clear of the DESK key.
 func _add_tabs() -> void:
-	var strip := MarginContainer.new()
-	strip.mouse_filter = MOUSE_FILTER_IGNORE
-	var left: float = PersonnelPaper.MARGIN + PersonnelPaper.PAD + DeskLayout.FOLDER_INSET.x
-	strip.add_theme_constant_override(&"margin_left", roundi(DeskLayout.TABS_X - left))
-	strip.add_theme_constant_override(&"margin_bottom", _SHEET_TOP)
-	_tabs.custom_minimum_size.y = TABS_HEIGHT
-	_tabs.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	_tabs.focus_mode = FOCUS_ALL
 	_tabs.add_tab()
 	_tabs.add_tab()
 	_tabs.tab_changed.connect(func(index: int) -> void: page_changed.emit(index as Page))
-	strip.add_child(_tabs)
-	add_child(strip)
+	add_child(TwoSheetFolder.tab_strip(_tabs))
 
 
 func _add_header() -> void:

@@ -32,6 +32,11 @@ var alarm: bool = false:
 	set(value):
 		alarm = value
 		queue_redraw()
+## An arrow to the left before the label (a key that goes back).
+var goes_back: bool = false:
+	set(value):
+		goes_back = value
+		queue_redraw()
 ## Label size, in pixels.
 var label_size: int = 22
 ## Red lamp in the top right corner (something needs the player there).
@@ -82,7 +87,7 @@ func _draw() -> void:
 	var ink: Color = RefPaint.key(self, rect, shown_style())
 	if is_hovered() and not disabled:
 		draw_polygon(RefPaint.rounded(rect, 6.0), [Color(1, 1, 1, 0.06)])
-	var text: String = tr(label)
+	var text: String = ("← " if goes_back else "") + tr(label)
 	if not icon_id.is_empty():
 		var side: float = minf(size.x, size.y) * 0.42
 		var cy: float = size.y * 0.40 if not text.is_empty() else size.y * 0.5

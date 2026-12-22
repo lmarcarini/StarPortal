@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ArtefactDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/artefact_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/scenes/stations/ring/ring_model.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+name_key = &"ARTEFACT_EARTH_RING"
+description_key = &"ARTEFACT_EARTH_RING_TEXT"
+examine_key = &"ARTEFACT_EARTH_RING_EXAMINE"
+model = ExtResource("2")
+fixed = true
+storage = &"vault"
+hazard_chance_pct = 0
+id = &"earth_ring"

@@ -249,7 +249,7 @@ func test_layout_fits_in_both_languages() -> void:
 			await _runner.simulate_frames(2)
 			var columns: Control = _view.get_node("Columns") as Control
 			var folder: Rect2 = DeskBackdrop.folder(VIEW_SIZE.x)
-			var top: float = folder.position.y - PersonnelBoard.TABS_HEIGHT
+			var top: float = folder.position.y - TwoSheetFolder.TABS_HEIGHT
 			(
 				assert_bool(
 					folder.expand(Vector2(folder.position.x, top)).encloses(columns.get_rect())

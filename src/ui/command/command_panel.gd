@@ -1,19 +1,21 @@
 class_name CommandPanel
 extends VBoxContainer
-## The Command tab's side panel (docs/content/m27-daily-rhythm.md section 4). Normally the
-## FUNDING summary: the stipend and the report income of the last 30 days; the lower half is
-## left for Committee requests and factions. A money line's breakdown (each room or person)
-## replaces it until closed.
+## The right sheet of the Finances folder (docs/content/m27-daily-rhythm.md section 4).
+## Normally the FUNDING summary: the stipend and the report income of the last 30 days, and a
+## hint. A money line's breakdown (each room or person) replaces it until closed (its key, or Esc).
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
-var _title: Label = _label(18)
+## The player closed the breakdown.
+signal close_pressed
+
+var _title: Label = _label(22, RefText.LABEL)
 var _summary := VBoxContainer.new()
 var _stipend: Label = _label(16)
 var _reports: Label = _label(16)
-var _later: Label = _label(14)
+var _hint: Label = _label(16)
 var _breakdown_scroll := ScrollContainer.new()
 var _breakdown := VBoxContainer.new()
-var _close_hint: Label = _label(14)
+var _close := Button.new()
 var _showing_breakdown: bool = false
 
 
@@ -21,19 +23,21 @@ func _init() -> void:
 	add_theme_constant_override(&"separation", 8)
 	_summary.add_theme_constant_override(&"separation", 8)
 	_reports.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_later.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_later.modulate = Color(1, 1, 1, 0.5)
+	_stipend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.add_theme_color_override(&"font_color", DeskPaint.INK_DIM)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_close.text = &"COMMAND_BREAKDOWN_CLOSE"
+	_close.pressed.connect(close_pressed.emit)
 	for part: Control in [_stipend, _reports]:
 		_summary.add_child(part)
-	var lower := Control.new()
-	lower.custom_minimum_size.y = 32
-	_summary.add_child(lower)
-	_summary.add_child(_later)
+	_summary.add_child(RecordFolderLook.rule())
+	_summary.add_child(_hint)
 	_breakdown_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_breakdown_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_breakdown.size_flags_horizontal = SIZE_EXPAND_FILL
 	_breakdown_scroll.add_child(_breakdown)
-	for part: Control in [_title, _summary, _breakdown_scroll, _close_hint]:
+	for part: Control in [_title, _summary, _breakdown_scroll, _close]:
 		add_child(part)
 	_show_mode(false)
 
@@ -41,7 +45,7 @@ func _init() -> void:
 ## Shows the FUNDING summary for [param state].
 func show_summary(state: GameState) -> void:
 	_show_mode(false)
-	_later.text = _tr(&"COMMAND_LATER")
+	_hint.text = _tr(&"COMMAND_HINT")
 	_title.text = _tr(&"COMMAND_FUNDING")
 	_stipend.text = CommandText.stipend_line(state)
 	_reports.text = CommandText.reports_line(state)
@@ -59,7 +63,11 @@ func show_breakdown(title: String, items: PackedStringArray) -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.text = item
 		_breakdown.add_child(label)
-	_close_hint.text = _tr(&"COMMAND_BREAKDOWN_CLOSE")
+
+
+## Returns the key that closes the breakdown.
+func get_close_key() -> Button:
+	return _close
 
 
 ## True while a breakdown is shown.
@@ -82,12 +90,13 @@ func _show_mode(breakdown: bool) -> void:
 	_showing_breakdown = breakdown
 	_summary.visible = not breakdown
 	_breakdown_scroll.visible = breakdown
-	_close_hint.visible = breakdown
+	_close.visible = breakdown
 
 
-static func _label(font_size: int) -> Label:
+static func _label(font_size: int, face: Font = RefText.MONO) -> Label:
 	var label := Label.new()
 	label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	label.add_theme_font_override(&"font", face)
 	label.add_theme_font_size_override(&"font_size", font_size)
 	return label
 

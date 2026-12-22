@@ -308,7 +308,7 @@ WIRE_BLACKOUT,BLACKOUT,APAGÃO
 WIRE_LINE_BLACKOUT,Power Plant off,Usina desligada
 WIRE_BLACKOUT_DETAIL,"Nothing on mains works until a Power Plant runs. Start it on the Base.","Nada na rede funciona até uma usina operar. Ligue-a na Base."
 VIEW_OFFICE,Office,Escritório
-DESK_BACK,← DESK,← MESA
+DESK_BACK,DESK,MESA
 DESK_FUNDS,FUNDS,VERBA
 DESK_30_DAYS,30 DAYS,30 DIAS
 DESK_LEDGER_HINT,"Funds, today's change and the last 30 days. Opens the full breakdown.","Verba, o saldo de hoje e os últimos 30 dias. Abre o detalhamento completo."
@@ -322,7 +322,7 @@ DESK_DRAWER_DOCUMENTS_HINT,"Every document received. Unread ones stick out of th
 DESK_DRAWER_WORLDS_HINT,"Every known location, as a card index to filter and sort.","Todos os locais conhecidos, num fichário para filtrar e ordenar."
 DESK_DRAWER_FACTIONS_HINT,"Every faction met: their standing, temperament and dealings.","Todas as facções encontradas: posição, temperamento e tratativas."
 DESK_DRAWER_PERSONNEL_HINT,The staff on the roster.,A equipe na folha.
-DESK_DRAWER_ARTEFACTS_HINT,Artefacts brought back through the Ring.,Artefatos trazidos pelo Anel.
+DESK_DRAWER_ARTEFACTS_HINT,The Ring and the artefacts brought back through it.,O Anel e os artefatos trazidos por ele.
 DESK_DRAWER_LOG_HINT,The operations log.,O registro de operações.
 DESK_ORDERS_FROM,THE COMMITTEE · ORDERS,O COMITÊ · ORDENS
 DESK_ORDERS_TITLE,GET THE RING RUNNING,PONHA O ANEL PARA FUNCIONAR

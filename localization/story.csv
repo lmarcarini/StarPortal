@@ -33,13 +33,13 @@ LOG_LINE_REQUEST_DECLINED,Request declined: {name}.,[EN] Request declined: {name
 LOG_LINE_REQUEST_LAPSED,Request offer lapsed: {name}.,[EN] Request offer lapsed: {name}.
 COMMAND_SUBTAB_OVERVIEW,Overview,[EN] Overview
 COMMAND_SUBTAB_FINANCES,Finances,Finanças
-COMMAND_SUBTAB_REQUESTS,Requests,[EN] Requests
-REQUESTS_OFFERED,Offered,[EN] Offered
-REQUESTS_ACTIVE,Active,[EN] Active
-REQUESTS_CLOSED,Closed,[EN] Closed
-REQUESTS_EMPTY,No requests yet.,[EN] No requests yet.
-REQUEST_ACCEPT,Accept,[EN] Accept
-REQUEST_DECLINE,Decline,[EN] Decline
+COMMAND_SUBTAB_REQUESTS,Requests,Pedidos
+REQUESTS_OFFERED,Offered,Oferecidos
+REQUESTS_ACTIVE,Active,Ativos
+REQUESTS_CLOSED,Closed,Encerrados
+REQUESTS_EMPTY,No requests yet.,Nenhum pedido ainda.
+REQUEST_ACCEPT,Accept,Aceitar
+REQUEST_DECLINE,Decline,Recusar
 REQUEST_OFFER_LEFT,Offer ends in {days} days,A oferta termina em {days} dias
 REQUEST_DEADLINE_LEFT,{days} days left,Faltam {days} dias
 REQUEST_NO_DEADLINE,No deadline,Sem prazo
@@ -138,6 +138,10 @@ ARTEFACT_KEY_BACK,BACK,VOLTAR
 ARTEFACT_EXAMINE_HINT,Drag to turn it. Scroll to come closer.,Arraste para girar. Use a roda do mouse para chegar mais perto.
 ARTEFACT_REFUSED_ALREADY_THERE,It is already there.,Já está aí.
 ARTEFACT_REFUSED_NOT_IN_HOLDING,Bring it into the Gate Room first.,Leve à Sala do Portal primeiro.
+ARTEFACT_FIXED,"The base was built around it, so it stays in the Gate Room.","A base foi construída ao redor dele, por isso ele fica na Sala do Portal."
+ARTEFACT_EARTH_RING,The Ring,O Anel
+ARTEFACT_EARTH_RING_TEXT,"The first artefact, and the reason this base exists. It came out of the ground in one piece, with no scratch and no rust. We can dial it, but nobody knows who built it.","O primeiro artefato, e o motivo de esta base existir. Saiu da terra inteiro, sem um arranhão e sem ferrugem. Sabemos discar, mas ninguém sabe quem o construiu."
+ARTEFACT_EARTH_RING_EXAMINE,"Thirty-six glyphs run around the band, each one different. The metal has no seam and no opening, and nothing we have can cut it. Whatever drives the Ring is sealed inside.","Trinta e seis glifos dão a volta na faixa, cada um diferente. O metal não tem emenda nem abertura, e nada do que temos consegue cortá-lo. O que move o Anel está lacrado lá dentro."
 ARTEFACT_SPINE,The Spine,A Espinha
 ARTEFACT_SPINE_TEXT,"A column of thirty-six dark discs, four metres tall. Nothing holds them up and none of them touch. Each one carries a mark from our Ring.","Uma coluna de trinta e seis discos escuros, com quatro metros de altura. Nada os sustenta e nenhum toca o outro. Cada um traz uma marca do nosso Anel."
 ARTEFACT_SPINE_EXAMINE,"The metal is the same as the Ring's, but the Ring is sealed and this is not. A thread of light runs through every disc. It gives off no heat, and a hand held in it casts no shadow.","O metal é o mesmo do Anel, mas o Anel é lacrado e isto não. Um fio de luz atravessa todos os discos. Ele não emite calor, e a mão que o toca não faz sombra."

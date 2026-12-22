@@ -8,19 +8,18 @@ extends RefCounted
 ## Bible: roadmap.md (M1.5 check), technical-architecture.md#testing-and-tooling
 
 ## The four puzzles in play order: world id, seals 1 to 7 of the approved answer, and the
-## documents its horizon record delivers (the next puzzle's documents and the world's dossier).
+## documents its horizon record delivers (the next puzzle's).
 const PUZZLES: Array[Dictionary] = [
 	{
 		"world": &"world_sill",
 		"glyphs": [35, 24, 29, 10, 19, 22, 8],
-		"delivers": [&"doc_lintel_note", &"doc_lintel_rubbing", &"doc_sill_dossier"],
+		"delivers": [&"doc_lintel_note", &"doc_lintel_rubbing"],
 	},
 	{
 		"world": &"world_lintel",
 		"glyphs": [35, 19, 10, 15, 5, 6, 4],
 		"delivers":
 		[
-			&"doc_lintel_dossier",
 			&"doc_milestone_frame_1",
 			&"doc_milestone_frame_2",
 			&"doc_milestone_letter",
@@ -30,12 +29,12 @@ const PUZZLES: Array[Dictionary] = [
 	{
 		"world": &"world_milestone",
 		"glyphs": [35, 22, 19, 3, 24, 29, 34],
-		"delivers": [&"doc_milestone_dossier", &"doc_stillwater_note", &"doc_stillwater_song"],
+		"delivers": [&"doc_stillwater_note", &"doc_stillwater_song"],
 	},
 	{
 		"world": &"world_stillwater",
 		"glyphs": [35, 10, 24, 19, 29, 8, 15],
-		"delivers": [&"doc_stillwater_dossier"],
+		"delivers": [],
 	},
 ]
 ## The documents of a new game, in id order: none (the excavation photo comes with the

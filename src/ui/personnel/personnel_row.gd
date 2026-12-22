@@ -133,7 +133,7 @@ func _draw() -> void:
 		draw_rect(rect, Color(DeskPaint.INK, 0.06))
 	draw_rect(Rect2(0, 2, _EDGE, size.y - 5), _role_color)
 	draw_line(Vector2(0, size.y - 1), Vector2(size.x, size.y - 1), Color(DeskPaint.INK, 0.2), 1.0)
-	if has_focus():
+	if has_focus(true):
 		draw_rect(rect.grow(-1.0), DeskPaint.INK, false, 2.0)
 
 

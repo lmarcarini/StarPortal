@@ -1,11 +1,15 @@
 class_name ArtefactScreen
 extends Control
-## The artefacts screen, full screen over the Gate station: on the left every artefact and
-## specimen held, in the middle the chosen artefact in 3D, on the right the ArtefactInfo with
-## EXAMINE, STUDY and the places it can be moved to. EXAMINE clears the sides for a close look
+## The artefacts screen, full screen over the Gate station or the Office desk: on the left our
+## Ring ([FixedArtefacts]), then every artefact and specimen held, in the middle the chosen
+## artefact in 3D, on the right the ArtefactInfo with EXAMINE, STUDY and the places it can be
+## moved to. EXAMINE clears the sides for a close look
 ## at the object, with what a close look shows written under it; CLOSE, Esc or (B) steps back
 ## out of the close look first, then closes the screen. The clock is not held.
 ## Bible: docs/content/m4-core-systems.md section 5 (The artefacts screen)
+
+## The screen closed.
+signal closed
 
 const _SIDE_LIST: float = 340.0
 const _SIDE_INFO: float = 560.0
@@ -57,11 +61,13 @@ func _ready() -> void:
 
 
 func _enter_tree() -> void:
+	EventBus.artefact_arrived.connect(_on_arrived)
 	for bus_signal: Signal in _signals():
 		bus_signal.connect(_on_changed)
 
 
 func _exit_tree() -> void:
+	EventBus.artefact_arrived.disconnect(_on_arrived)
 	for bus_signal: Signal in _signals():
 		bus_signal.disconnect(_on_changed)
 
@@ -74,9 +80,9 @@ func setup(simulation: Simulation) -> void:
 	hide()
 
 
-## Shows the screen on the artefact chosen last, or the first; nothing while none is held.
+## Shows the screen on the artefact that came last or was chosen since, or on the first.
 func open() -> void:
-	if _simulation == null or _simulation.state.artefacts.items.is_empty():
+	if _simulation == null or _listed(_simulation.state).is_empty():
 		return
 	_message.text = ""
 	set_examining(false)
@@ -88,7 +94,9 @@ func open() -> void:
 ## Closes the screen.
 func close() -> void:
 	set_examining(false)
-	hide()
+	if visible:
+		hide()
+		closed.emit()
 
 
 ## Chooses the artefact [param uid].
@@ -120,13 +128,14 @@ func refresh(force: bool = false) -> void:
 	if _simulation == null:
 		return
 	var state: GameState = _simulation.state
-	var record: ArtefactRecord = ArtefactRules.find(state, _uid)
-	if record == null:
-		if state.artefacts.items.is_empty():
-			close()
-			return
-		record = state.artefacts.items[0]
-		_uid = record.uid
+	var records: Array[ArtefactRecord] = _listed(state)
+	if records.is_empty():
+		close()
+		return
+	var record: ArtefactRecord = records[0]
+	for other: ArtefactRecord in records:
+		record = other if other.uid == _uid else record
+	_uid = record.uid
 	var now: int = ArtefactText.fingerprint(state, record)
 	if now == _shown and not force:
 		return
@@ -160,7 +169,7 @@ func get_close_key() -> BigKey:
 	return _close
 
 
-## The list's artefact buttons, in arrival order.
+## The list's artefact buttons: our Ring, then the others in arrival order.
 func get_rows() -> Array[Button]:
 	var found: Array[Button] = []
 	found.assign(_list.find_children("*", "Button", false, false))
@@ -232,7 +241,7 @@ func _fill_list(state: GameState) -> void:
 			had_focus = child.get_index()
 		_list.remove_child(child)
 		child.queue_free()
-	for record: ArtefactRecord in state.artefacts.items:
+	for record: ArtefactRecord in _listed(state):
 		var row := Button.new()
 		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		row.toggle_mode = true
@@ -276,6 +285,12 @@ func _step_back() -> void:
 		close()
 
 
+# The next look is at what just came home.
+func _on_arrived(uid: int) -> void:
+	if not visible:
+		_uid = uid
+
+
 func _on_changed(_a: Variant = null, _b: Variant = null) -> void:
 	if visible:
 		refresh()
@@ -285,6 +300,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
 		_step_back()
 		get_viewport().set_input_as_handled()
+
+
+static func _listed(state: GameState) -> Array[ArtefactRecord]:
+	return FixedArtefacts.records(state) + state.artefacts.items
 
 
 static func _signals() -> Array[Signal]:

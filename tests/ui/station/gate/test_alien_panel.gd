@@ -145,7 +145,7 @@ func test_keys_are_large() -> void:
 
 func test_clue_clip_swaps() -> void:
 	_simulation.state.archive.add(&"doc_lintel_note", 0)
-	_simulation.state.archive.add(&"doc_lintel_dossier", 0)
+	_simulation.state.archive.add(&"doc_lintel_rubbing", 0)
 	var clip: ClueClip = _panel().find_child("ClueClip", true, false) as ClueClip
 	clip.setup(_simulation)
 	var first: StringName = clip.get_document_id()

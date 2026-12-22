@@ -2,10 +2,10 @@ class_name ShellLayout
 extends RefCounted
 ## Where the shell puts the views under the frame (interface-reference.md sections 1, 2 and 4):
 ## the Gate station full bleed behind every bar and panel (its console drawn over the bottom
-## bar), the Base, the Lab, the Office desk and its Documents and Personnel folders over the
-## whole window (their regions are the reference's, console included); every other view in the
-## station area, with its station's folder strip inside it when there is more than one folder
-## (never on the Office, whose folders open from the desk), on the plain backdrop.
+## bar), the Base, the Lab, the Office desk and its Documents, Personnel and Finances folders
+## over the whole window (their regions are the reference's, console included); every other
+## view in the station area, with its station's folder strip inside it when there is more than
+## one folder (never on the Office, whose folders open from the desk), on the plain backdrop.
 ## Bible: docs/content/interface-reference.md sections 1, 2 and 4
 
 ## Z index of everything the shell puts over the frame (pause menu, conversations, the
@@ -35,6 +35,7 @@ static func fit(switcher: ViewSwitcher, backdrop: Control, frame: Frame) -> void
 				ViewSwitcher.OFFICE,
 				ViewSwitcher.ARCHIVE,
 				ViewSwitcher.PERSONNEL,
+				ViewSwitcher.COMMAND,
 			]
 		)
 	)

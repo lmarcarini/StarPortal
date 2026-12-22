@@ -31,16 +31,15 @@ const AT_START: Array[StringName] = []
 ## Documents only a story effect (or a scenario) delivers.
 const BY_STORY: Array[StringName] = [&"doc_sill_order", &"doc_sill_sketch", &"doc_excavation_photo"]
 const ON_LOCK: Array[Array] = [
-	[&"doc_lintel_note", &"doc_lintel_rubbing", &"doc_sill_dossier"],
+	[&"doc_lintel_note", &"doc_lintel_rubbing"],
 	[
-		&"doc_lintel_dossier",
 		&"doc_milestone_frame_1",
 		&"doc_milestone_frame_2",
 		&"doc_milestone_letter",
 		&"doc_milestone_record",
 	],
-	[&"doc_milestone_dossier", &"doc_stillwater_note", &"doc_stillwater_song"],
-	[&"doc_stillwater_dossier"],
+	[&"doc_stillwater_note", &"doc_stillwater_song"],
+	[],
 ]
 const IMAGE_DOCUMENTS: Array[StringName] = [
 	&"doc_sill_sketch",
@@ -92,7 +91,7 @@ func test_the_four_worlds_sit_at_their_positions_with_their_addresses() -> void:
 
 func test_every_document_loads_with_its_image_and_texts_in_both_locales() -> void:
 	var documents: Array[DocumentDef] = _defs().documents
-	assert_int(documents.size()).is_equal(22)
+	assert_int(documents.size()).is_equal(18)
 	for document: DocumentDef in documents:
 		assert_bool(document.image != null).is_equal(IMAGE_DOCUMENTS.has(document.id))
 		for locale: String in ["en", "pt_BR"]:

@@ -111,20 +111,17 @@ func test_switching_focuses_the_new_views_default_control() -> void:
 
 
 ## The desk's objects open the Office's folders; a DESK key goes back from each, and the cabinet
-## beside Documents and Personnel opens the other drawers.
+## beside them opens the other drawers.
 func test_the_desk_opens_folders_and_the_desk_key_goes_back() -> void:
 	_switcher.show_station(&"office")
-	assert_bool(_switcher.get_desk_key().visible).is_false()
 	var desk: OfficeView = _view(&"office") as OfficeView
 	desk.cabinet.get_drawer(&"documents").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("archive")
-	assert_bool(_switcher.get_desk_key().visible).is_false()
 	(_view(&"archive") as ArchiveView).backdrop.desk_key.pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("office")
 	desk.ledger.pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("command")
-	assert_bool(_switcher.get_desk_key().visible).is_true()
-	_switcher.get_desk_key().pressed.emit()
+	(_view(&"command") as CommandView).backdrop.desk_key.pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("office")
 	_switcher.show_station(&"office")
 	desk.cabinet.get_drawer(&"personnel").pressed.emit()

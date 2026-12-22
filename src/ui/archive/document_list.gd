@@ -138,8 +138,13 @@ func get_first_focus() -> Control:
 	return _filter if _rows.is_empty() else _rows[0]
 
 
-## Scrolls the list so the row that takes focus shows whole.
+## Scrolls the list so the row that takes focus shows whole, once the rows of a list just
+## shown have their height: two frames, since a wrapped line settles its row in the second.
 func reveal_focus() -> void:
+	for _frame: int in 2:
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	var row: DocumentRow = get_first_focus() as DocumentRow
 	if row != null and is_visible_in_tree():
 		_scroll.ensure_control_visible(row)

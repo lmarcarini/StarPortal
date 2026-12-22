@@ -37,6 +37,7 @@ static func back_key(node_name: String) -> RefKey:
 	var key := RefKey.new()
 	key.name = node_name
 	key.label = "DESK_BACK"
+	key.goes_back = true
 	key.label_size = 20
 	key.position = DeskLayout.KEY.position
 	key.size = DeskLayout.KEY.size

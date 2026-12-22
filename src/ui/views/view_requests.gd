@@ -39,8 +39,8 @@ static func record(world_id: StringName, switcher: ViewSwitcher) -> void:
 	office.open_record(world_id)
 
 
-## Goes back to the Office desk from Documents or Personnel, and opens [param drawer_id] of its
-## cabinet there (&"" for the bare desk).
+## Goes back to the Office desk from Documents, Personnel or Finances, and opens
+## [param drawer_id] of its cabinet there (&"" for the bare desk).
 static func drawer(drawer_id: StringName, switcher: ViewSwitcher) -> void:
 	var office: OfficeView = switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
 	if office == null:

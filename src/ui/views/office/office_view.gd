@@ -5,10 +5,10 @@ extends GameView
 ## the top (the requests in progress hang there, after the opening orders while the checklist
 ## is open; its cork board opens the [RequestBoard]), the ledger (opens
 ## the money breakdown), the field reports (a folder per recent world; opens its record) and
-## the filing cabinet in the right panel's slot (Documents, Locations, Factions, Personnel,
-## Artefacts open their folder; Log opens the Log book over the desk), and the candidate
-## files on the leather blotter, which open the dossier with its HIRE and REJECT stamps. In a
-## blackout the desk is on emergency light.
+## the filing cabinet in the right panel's slot (Documents, Locations, Factions and Personnel
+## open their folder; Artefacts opens the [ArtefactScreen] and Log the Log book over the desk),
+## and the candidate files on the leather blotter, which open the dossier with its HIRE and
+## REJECT stamps. In a blackout the desk is on emergency light.
 ## Reads state; a stamp is submitted as a command, and opening something goes out as
 ## [signal folder_requested] or [signal record_requested], which the switcher follows.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
@@ -32,7 +32,6 @@ const DRAWER_DROP: float = 20.0
 const DRAWER_TARGETS: Dictionary[StringName, Array] = {
 	&"documents": [ViewSwitcher.ARCHIVE, &"documents"],
 	&"personnel": [ViewSwitcher.PERSONNEL, &"roster"],
-	&"artefacts": [ViewSwitcher.GATE_ROOM, &"artefacts"],
 }
 
 var surface := DeskSurface.new()
@@ -50,6 +49,7 @@ var factions := FactionsFolder.new()
 var log_book := LogBook.new()
 ## The key back to the desk while a drawer, folder or book lies on it.
 var desk_key: RefKey = DeskBackdrop.back_key("OfficeDesk")
+var artefacts := ArtefactScreen.new()
 
 var _simulation: Simulation = null
 var _poll: float = 0.0
@@ -77,6 +77,8 @@ func _ready() -> void:
 	desk_key.hide()
 	desk_key.pressed.connect(_back_to_desk)
 	add_child(desk_key)
+	add_child(artefacts)
+	artefacts.closed.connect(_back_to_desk)
 	ledger.pressed.connect(func() -> void: folder_requested.emit(ViewSwitcher.COMMAND, &""))
 	cabinet.drawer_opened.connect(open_drawer)
 	orders.open_view.connect(folder_requested.emit)
@@ -107,6 +109,7 @@ func _ready() -> void:
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
 	location_desk.setup(simulation)
+	artefacts.setup(simulation)
 	refresh()
 
 
@@ -131,7 +134,7 @@ func refresh() -> void:
 	if log_book.visible:
 		log_book.show_state(state)
 	desk_key.visible = _has_folder_open()
-	if dossier.visible or board.visible or desk_key.visible:
+	if dossier.visible or board.visible or desk_key.visible or artefacts.visible:
 		for object: Control in [rail, orders, ledger, reports, files]:
 			object.visible = false
 
@@ -184,6 +187,17 @@ func open_log(group: StringName = &"all") -> void:
 	log_book.open(_simulation.state, group)
 
 
+## Opens the artefacts screen over the desk.
+func open_artefacts() -> void:
+	if _simulation == null:
+		return
+	_close_overlays()
+	_show_desk(false)
+	artefacts.open()
+	if not artefacts.visible:
+		_show_desk(true)
+
+
 ## Lays the request board over the desk.
 func open_board() -> void:
 	if _simulation == null:
@@ -194,7 +208,8 @@ func open_board() -> void:
 
 
 ## Opens [param section] of the desk: &"candidates" opens the dossier, &"requests" the
-## request board, &"locations", &"factions" and &"log" their drawer; anything else shows the
+## request board, &"locations", &"factions", &"artefacts" and &"log" their
+## drawer; anything else shows the
 ## desk.
 func show_sub_tab(section: StringName) -> void:
 	if section == &"candidates":
@@ -206,6 +221,8 @@ func show_sub_tab(section: StringName) -> void:
 		open_locations()
 	elif section == &"factions":
 		open_factions()
+	elif section == &"artefacts":
+		open_artefacts()
 	elif section == &"log":
 		open_log()
 	else:
@@ -214,6 +231,8 @@ func show_sub_tab(section: StringName) -> void:
 
 
 func get_default_focus() -> Control:
+	if artefacts.visible:
+		return artefacts.get_close_key()
 	if location_desk.visible:
 		return location_desk.get_record().get_first_focus()
 	if log_book.visible:
@@ -222,9 +241,8 @@ func get_default_focus() -> Control:
 		return factions.get_tabs()[0]
 	if locations.visible and not locations.get_rows().is_empty():
 		return locations.get_rows()[0]
-	if board.visible:
-		return board.desk_key
-	return dossier.desk_key if dossier.visible else ledger
+	var on_desk: Control = dossier.desk_key if dossier.visible else ledger
+	return board.desk_key if board.visible else on_desk
 
 
 func get_title_key() -> StringName:
@@ -266,6 +284,9 @@ func open_drawer(drawer: StringName) -> void:
 	if drawer == &"factions":
 		open_factions()
 		return
+	if drawer == &"artefacts":
+		open_artefacts()
+		return
 	if drawer == &"log":
 		open_log()
 		return
@@ -282,6 +303,7 @@ func _close_overlays() -> void:
 	location_desk.hide()
 	factions.hide()
 	log_book.hide()
+	artefacts.hide()
 
 
 func _back_to_desk() -> void:
