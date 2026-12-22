@@ -1,5 +1,5 @@
 ## Tests for the artefact UI (M4-28): the list's rows and moves through commands with refusal
-## reasons, the Base room filter, the Archive section and the Gate Room button.
+## reasons, the Base room filter and the Gate Room key.
 ## Bible: docs/content/m4-core-systems.md section 5
 extends GdUnitTestSuite
 
@@ -37,8 +37,8 @@ func test_rows_and_moves() -> void:
 		StoryRulesItems.give_artefact(_state, &"artefact_plain")
 	_panel.refresh()
 	assert_str(_panel.get_header_text()).is_equal("Holding 2/2  At the gate: 1")
-	assert_str(_panel.get_row_text(0)).contains("in Gate Room holding")
-	assert_str(_panel.get_row_text(0)).contains("While on: wormhole_minutes +5")
+	assert_str(_panel.get_row_text(0)).contains("in the Gate Room")
+	assert_str(_panel.get_row_text(0)).contains("While stored: wormhole_minutes +5")
 	assert_str(_panel.get_row_text(0)).contains("Hazard: 5%")
 	assert_str(_panel.get_row_text(2)).contains("waiting at the gate")
 	var buttons: Array[Button] = _panel.get_buttons()
@@ -70,14 +70,14 @@ func test_refusal_words() -> void:
 	assert_str(ArtefactText.refusal(&"something_else")).is_equal("something_else")
 
 
-func test_archive_section_and_gate_locker() -> void:
+func test_gate_locker_opens_the_screen() -> void:
 	StoryRulesItems.give_artefact(_state, &"artefact_plain")
 	var locker: GateLocker = auto_free(GateLocker.new())
 	add_child(locker)
-	var card: PaperCard = auto_free(locker.get_card())
-	add_child(card)
+	var screen: ArtefactScreen = auto_free(locker.get_screen())
+	add_child(screen)
 	locker.setup(_simulation)
 	assert_bool(locker.get_holding_key().visible).is_true()
 	assert_str(locker.get_holding_key().badge_text).is_equal("1")
-	locker.toggle_holding()
-	assert_bool(locker.get_card().visible).is_true()
+	locker.get_holding_key().pressed.emit()
+	assert_bool(screen.visible).is_true()

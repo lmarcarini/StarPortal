@@ -25,3 +25,6 @@ use, textures downscaled to 1024 px:
 (2026-12-16). `ring_gate.glb` is what the game loads; `source/ring_gate.blend` is the editable
 file (Godot skips that folder). Run the script again with Blender, or with Python and the `bpy`
 module, after changing it; the game swaps the model's materials for its own by name.
+
+`artefacts/`: the artefacts' models, made for this game in Blender. `spine.glb` (2026-12-22) is
+built by `tools/artefacts/build_spine.py`; `source/spine.blend` is the editable file.
