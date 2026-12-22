@@ -11,8 +11,8 @@ const WIDTH: float = 1920.0
 const REGIONS: Dictionary[StringName, Rect2] = {
 	&"top_bar": Rect2(0, 0, 1920, 76),
 	&"top_clock": Rect2(8, 8, 304, 60),
-	&"top_resources": Rect2(320, 8, 400, 60),
-	&"top_power": Rect2(728, 8, 196, 60),
+	&"top_resources": Rect2(320, 8, 880, 60),
+	&"top_power": Rect2(1208, 8, 196, 60),
 	&"top_call": Rect2(1580, 8, 92, 60),
 	&"top_speed": Rect2(1680, 8, 232, 60),
 	&"wire": Rect2(16, 92, 368, 600),

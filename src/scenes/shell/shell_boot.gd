@@ -94,3 +94,11 @@ static func wire_step(step: StringName, switcher: ViewSwitcher, rescue: RescueAl
 	var team: TeamCard = gate.find_child("TeamCard", false, false) as TeamCard
 	if team != null:
 		team.pressed.emit()
+
+
+## Tells [param frame]'s charge lamp which address is selected at the Gate of
+## [param switcher].
+static func link_charge_lamp(frame: Frame, switcher: ViewSwitcher) -> void:
+	var gate: GateStationView = switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
+	if gate != null:
+		gate.get_console().target_changed.connect(frame.resources_plate.set_dial_target)

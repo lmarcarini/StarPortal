@@ -38,8 +38,8 @@ The images use the Gate hall plate as a stand-in for the 3D scene that will repl
 | --- | --- | --- | --- | --- |
 | `top_bar` | 0 | 0 | 1920 | 76 |
 | `top_clock` | 8 | 8 | 304 | 60 |
-| `top_resources` | 320 | 8 | 400 | 60 |
-| `top_power` | 728 | 8 | 196 | 60 |
+| `top_resources` | 320 | 8 | 880 | 60 |
+| `top_power` | 1208 | 8 | 196 | 60 |
 | `top_call` | 1580 | 8 | 92 | 60 |
 | `top_speed` | 1680 | 8 | 232 | 60 |
 | `wire` | 16 | 92 | 368 | 600 |
@@ -115,12 +115,15 @@ minimum.
 and the programme line, went on 2026-12-16: it told the player nothing.)
 - `top_clock`: clock icon, the date (26), the time below in amber mono (18), no slow lamp
   (retired 2026-12-12).
-- `top_resources`: two cells of 240 and 160 px separated by a 2 px dark rule: an
+- `top_resources`: four cells of 240, 160, 200 and 280 px separated by 2 px dark rules: an
   icon, the value in mono 24, and the delta or unit in mono 16 (green rising, red falling,
-  dim for units). Funds, and beds taken over beds built (amber when full, red when over).
-  Power and charge left the top bar on 2026-12-16: the player reads them on the Base's
-  Energy tab and the Gate's charge gauge. Hover gives the breakdown; click goes to the
-  owning station.
+  dim for units). Funds; beds taken over beds built (amber when full, red when over); MW
+  allocated over the plants' supply (red when over it, or with no plant running); MWh stored
+  over the capacitors' capacity (dim with no capacitors). Power and charge left the top bar on
+  2026-12-16 and came back on 2026-12-22. Once Gate calibration (S01) is done the charge cell
+  ends in a green lamp, lit while the charge is enough to dial the address selected at the
+  Gate, or with none selected the cheapest address in the Address Book. Hover gives the
+  breakdown (with the lamp, the MWh it waits for); click goes to the owning station.
 - `top_power`: only while the power is wrong: a red lamp and NO POWER (no plant running)
   or OVERLOAD (more switched on than supplied), in red. Click opens Base › Energy.
 - `top_call`: one square key, the handset centred and a small lamp in its corner, both
