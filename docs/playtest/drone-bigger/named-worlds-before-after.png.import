@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5c41n7klxuq0"
-path="res://.godot/imported/flight-start-before-after.png-d91bc63c5c7bd628a87aaf67816a9dd3.ctex"
+uid="uid://2vesgagfctrm"
+path="res://.godot/imported/named-worlds-before-after.png-3d042be111cc34a0f0b7d9948e662fb7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/playtest/drone-bigger/flight-start-before-after.png"
-dest_files=["res://.godot/imported/flight-start-before-after.png-d91bc63c5c7bd628a87aaf67816a9dd3.ctex"]
+source_file="res://docs/playtest/drone-bigger/named-worlds-before-after.png"
+dest_files=["res://.godot/imported/named-worlds-before-after.png-3d042be111cc34a0f0b7d9948e662fb7.ctex"]
 
 [params]
 
