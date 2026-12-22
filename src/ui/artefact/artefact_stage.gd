@@ -11,7 +11,7 @@ extends SubViewportContainer
 const FALLBACK: String = "res://art/3d/essentials/Prop_Crate.gltf"
 ## Radians one pixel of drag, and one press of an arrow key, turns.
 const DRAG_TURN: float = 0.008
-const KEY_TURN: float = 0.2
+const STEP_TURN: float = 0.2
 ## Radians a second it turns by itself.
 const IDLE_TURN: float = 0.25
 ## Zoom: 1 shows it whole; the nearest is this share of that distance.
@@ -134,9 +134,9 @@ func _gui_input(event: InputEvent) -> void:
 
 func _key_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_left", true):
-		turn(Vector2(-KEY_TURN, 0))
+		turn(Vector2(-STEP_TURN, 0))
 	elif event.is_action_pressed(&"ui_right", true):
-		turn(Vector2(KEY_TURN, 0))
+		turn(Vector2(STEP_TURN, 0))
 	elif event.is_action_pressed(&"ui_up", true):
 		zoom(1)
 	elif event.is_action_pressed(&"ui_down", true):
