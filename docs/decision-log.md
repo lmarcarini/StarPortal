@@ -533,3 +533,9 @@ Each entry has four fields:
 - **Decision:** The Spine stands on HOLLOW and comes home with a Salvage team. Wormhole stabiliser and Power profiling wait for its study, a Xenotech project, so the Research Lab starts with three projects. Artefacts come out of the wormhole and move between rooms on a metal hover pallet, and the Spine's discs swing out and glow for the glyphs of the address being dialed.
 - **Reason:** Owner, 2026-12-22: the first artefact should open gate research that had no requirement, show in the portal room, and have a way of moving.
 - **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
+
+## 2026-12-22 — Our Ring is the first artefact
+
+- **Decision:** The Office's artefacts drawer opens the artefacts screen over the desk, and closing it returns to the desk. The screen always lists our Ring first, to read about and examine in 3D. It stays in the Gate Room and does not count as an artefact held, so conditions, holding and theft ignore it.
+- **Reason:** Owner, 2026-12-22: the drawer led to the Gate Room, because the screen did not open with no artefact held, and the portal the player starts with is the first artefact.
+- **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
