@@ -66,6 +66,10 @@ FRAME_PLAY,"Run the clock at normal speed (1×).","Roda o relógio na velocidade
 FRAME_FAST_3,"Run the clock at 3× speed, overriding a slow-down.","Roda o relógio a 3×, ignorando uma redução."
 FRAME_FAST_10,"Run the clock at 10× speed, overriding a slow-down.","Roda o relógio a 10×, ignorando uma redução."
 FRAME_FUNDS_HINT,"Funds and today's net change. Opens Command.","Verba e o saldo de hoje. Abre o Comando."
+FRAME_POWER_HINT,"Power allocated over the most the plants supply, in MW. Opens Base › Energy.","Energia alocada sobre o máximo que as usinas fornecem, em MW. Abre Base › Energia."
+FRAME_CHARGE_HINT,"Charge stored over what the capacitors hold, in MWh. Opens the Gate.","Carga armazenada sobre o que os capacitores comportam, em MWh. Abre o Portal."
+FRAME_CHARGE_HINT_SELECTED,"The lamp lights at {need} MWh, enough for the selected address. Opens the Gate.","A luz acende com {need} MWh, o bastante para o endereço selecionado. Abre o Portal."
+FRAME_CHARGE_HINT_ANY,"The lamp lights at {need} MWh, enough for the cheapest known address. Opens the Gate.","A luz acende com {need} MWh, o bastante para o endereço conhecido mais barato. Abre o Portal."
 FRAME_BEDS_HINT,"Beds taken over beds built. Quarters add beds. Opens the Base.","Camas ocupadas sobre camas construídas. Alojamentos acrescentam camas. Abre a Base."
 REQUEST_TERMS_DAYS,{days} days,{days} dias
 WIRE_FUNDS_RED,FUNDS RED,VERBA NEGATIVA

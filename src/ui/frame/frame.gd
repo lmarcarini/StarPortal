@@ -38,6 +38,8 @@ var time_bar: TimeBar = clock_plate.time_bar
 ## The resource cells (the old readouts, drawn by the resources plate).
 var money_label: MoneyLabel = resources_plate.money_label
 var beds_readout: Button = resources_plate.beds_readout
+var power_readout: Button = resources_plate.power_readout
+var charge_readout: Button = resources_plate.charge_readout
 ## The gate's state (hidden: the gate monitor and the Gate station show it).
 var gate_chip := GateChip.new()
 ## The alerts the wire reads (a model: never shown).
@@ -195,6 +197,7 @@ func _on_alert_chosen(entry: AlertEntry) -> void:
 
 
 func _refresh_live() -> void:
+	resources_plate.show_power(_state)
 	power_plate.show_state(_state)
 	var blackout: bool = PowerAlarm.is_blackout(_state)
 	station_keys.set_blackout(blackout)
@@ -214,6 +217,8 @@ static func _redraw_signals() -> Array[StringName]:
 		&"room_demolished",
 		&"staff_changed",
 		&"power_allocation_changed",
+		&"address_book_changed",
+		&"research_done",
 		&"dial_started",
 		&"dial_resolved",
 		&"wormhole_closed",
