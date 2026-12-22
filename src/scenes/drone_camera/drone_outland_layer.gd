@@ -22,6 +22,15 @@ const ROCK_FAR: float = 420.0
 const RUIN_GROUPS: int = 6
 const RUIN_PIECES: int = 7
 const RUIN_FAR: float = 230.0
+## An old road's pillars: from and to (m along it), the step between pairs, the share standing.
+const PILLARS_FROM: float = 14.0
+const PILLARS_TO: float = 330.0
+const PILLAR_STEP: float = 13.0
+const PILLARS_LEFT: float = 0.6
+## Places tried for more ponds, how far out, and the most the ground under one may slope (m).
+const POND_TRIES: int = 30
+const POND_FAR: float = 300.0
+const POND_SLOPE: float = 0.5
 ## Stands have clearings this wide (m) where the noise is under this level.
 const CLEARING: float = 38.0
 const CLEARING_LEVEL: float = 0.36
@@ -31,7 +40,7 @@ const SHADES: int = 2
 const CROWD: float = 1.15
 const TRIES: int = 6
 ## Kinds of water no prop stands in.
-const _WATER: Array[StringName] = [&"pond", &"lake", &"sea", &"river"]
+const _WATER: Array[StringName] = [&"pond", &"sea"]
 const _RUIN_MODELS: Array[StringName] = [
 	&"Wall_UnevenBrick_Straight",
 	&"Wall_Arch",
@@ -48,7 +57,10 @@ func layer_id() -> StringName:
 
 
 func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
+	if facts.water == WorldDef.Water.STANDING:
+		_ponds(rng, spec)
 	_water = _of_kinds(spec, _WATER)
+	_water.append_array(spec.outland)
 	if spec.cues.has(PhotoCues.Cue.DENSE_PLANTS):
 		_stand(rng, spec)
 	if facts.plants != WorldDef.Plants.NONE:
@@ -56,6 +68,8 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 	_rocks(rng, spec, ROCK_COUNT if spec.cues.has(PhotoCues.Cue.BARE_GROUND) else FEW_ROCKS)
 	if spec.cues.has(PhotoCues.Cue.RUINS):
 		_ruins(facts, rng, spec)
+	if spec.path_look == DronePathLayer.ROAD:
+		_pillars(facts, rng, spec)
 
 
 ## More of the set's own trees or fungus: the same models and colours.
@@ -116,9 +130,58 @@ func _ruins(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -
 		for _piece: int in RUIN_PIECES:
 			var offset := Vector3(rng.randf_range(-9.0, 9.0), 0, rng.randf_range(-9.0, 9.0))
 			var at: Vector3 = _on_ground(spec, middle + offset)
-			if Vector2(at.x, at.z).length() >= NEAR and _is_dry(at):
+			if Vector2(at.x, at.z).length() >= NEAR and _is_dry(spec, at):
 				var turn: float = square + rng.randi_range(0, 3) * PI / 2.0
 				spec.outland.append(_ruin(rng, spec, at, walls).with_yaw(turn))
+
+
+## What is left of the pillars (cut blocks, where the stone is only worked) along an old road.
+func _pillars(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
+	var worked: bool = (
+		facts.structures == WorldDef.Structures.WORKED_STONE
+		and facts.location_type != WorldDef.LocationType.RUINS
+	)
+	var stone: Color = spec.ground_color.lerp(Color(0.55, 0.53, 0.5), 0.6)
+	var along: float = PILLARS_FROM
+	while along < PILLARS_TO:
+		var ahead: Vector2 = spec.path.point(along + 0.5) - spec.path.point(along - 0.5)
+		var out: Vector2 = ahead.orthogonal().normalized()
+		var wide: float = spec.path.half_width + spec.path.widen * along + 1.3
+		for side: float in [-1.0, 1.0]:
+			if rng.randf() > PILLARS_LEFT:
+				continue
+			var flat: Vector2 = spec.path.point(along) + out * side * wide
+			var at := Vector3(flat.x, DroneFarGround.height(spec, flat.x, flat.y), flat.y)
+			var tall: float = rng.randf_range(1.2, 4.6)
+			var kind: StringName = &"stone_block" if worked else &"ruin_column"
+			var size := Vector3(1.3, 0.9, 0.9) if worked else Vector3(0.9, tall, 0.9)
+			var prop := DronePropSpec.create(kind, at, size, stone)
+			spec.outland.append(prop.with_yaw(-ahead.angle()))
+		along += PILLAR_STEP
+
+
+## More ponds, where the ground is level enough to hold one.
+func _ponds(rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
+	var like: Array[DronePropSpec] = _of_kinds(spec, [&"pond"])
+	if like.is_empty():
+		return
+	for _index: int in POND_TRIES:
+		var at: Vector3 = _place(rng, spec, POND_FAR)
+		var radius: float = rng.randf_range(4.0, 11.0)
+		if at == Vector3.INF:
+			continue
+		var low: float = at.y
+		var high: float = at.y
+		for step: int in 6:
+			var rim: Vector2 = Vector2(at.x, at.z) + Vector2.from_angle(step * TAU / 6.0) * radius
+			var height: float = DroneFarGround.height(spec, rim.x, rim.y)
+			low = minf(low, height)
+			high = maxf(high, height)
+		if high - low > POND_SLOPE:
+			continue
+		at.y = low + 0.06
+		var size := Vector3(radius * 2.0, 0.1, radius * 2.0)
+		spec.outland.append(DronePropSpec.create(&"pond", at, size, like[0].color))
 
 
 static func _ruin(
@@ -147,13 +210,18 @@ func _place(rng: RandomNumberGenerator, spec: DroneSetSpec, far: float) -> Vecto
 		var away: float = lerpf(NEAR, far, pow(rng.randf(), CROWD))
 		var angle: float = rng.randf_range(0.0, TAU)
 		var at := Vector3(cos(angle) * away, 0.0, sin(angle) * away)
-		if _is_dry(at):
+		if _is_dry(spec, at):
 			return _on_ground(spec, at)
 	return Vector3.INF
 
 
-## True when [param at] is outside every piece of water.
-func _is_dry(at: Vector3) -> bool:
+## True when [param at] is outside every piece of water and off the path.
+func _is_dry(spec: DroneSetSpec, at: Vector3) -> bool:
+	var flat := Vector2(at.x, at.z)
+	if spec.water != null and spec.water.edge(flat) > -2.0:
+		return false
+	if spec.path != null and spec.path.edge(flat) > -1.5:
+		return false
 	for prop: DronePropSpec in _water:
 		var local: Vector3 = (at - prop.position).rotated(Vector3.UP, -prop.yaw)
 		if absf(local.x) < prop.size.x * 0.5 + 1.0 and absf(local.z) < prop.size.z * 0.5 + 1.0:

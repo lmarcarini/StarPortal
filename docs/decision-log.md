@@ -503,3 +503,9 @@ Each entry has four fields:
 - **Decision:** The ground of a Drone set is one surface from the Ring to the last ridge: the ridges are slopes that rise out of it, not separate bands standing behind it. One fade by distance (`DroneAirRules`) covers the ground, props, ridges and landmark. The set's own trees, fungus, scrub, boulders and ruins carry on all round it, trees and boulders to about 430 metres, ruins to 230 and scrub to 200 (`DroneOutlandLayer`). Only kinds the photo's cues already show are used, so the wider land gives the player no new clue.
 - **Reason:** Owner, 2026-12-21: the 3D ground was cut off from the horizon by an obvious gap, and props in a small area made each place look tiny. The gap was the strip of ground made on 2026-12-17 to join the two: its faces were turned down, so it was never drawn.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 6
+
+## 2026-12-21 — Drone footage: far water, paths, movement and sky
+
+- **Decision:** A sea runs from a shore past the Ring to the horizon, a lake has a far bank, and a river winds away across the land; the ground is cut to hold them (`DroneWaterBody`), and ice floats on them on a frozen world. Some worlds have a way leading off: an old road with broken pillars where ruins show, a trodden track where the Ring is guarded, a dry riverbed on dry ground, a trail where animals live. The rest have none and look abandoned. Far off, birds fly where animals live, and dust, blown snow, mist, rain and cloud shadows cross the land by its weather and ground; nothing moves where there is no air. The sky deepens from the horizon's colour, with banks of cloud far off, or stars where there is no air.
+- **Reason:** Owner, 2026-12-21, to make the places in the footage feel bigger. A settlement gives no path, because only the thermal camera may reveal it.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 6

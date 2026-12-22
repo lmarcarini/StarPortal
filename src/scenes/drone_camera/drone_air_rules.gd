@@ -42,5 +42,10 @@ static func fade_at(density: float, distance: float) -> float:
 	return pow(smoothstep(0.0, reach(density), distance), curve(density)) * most(density)
 
 
+## How much the air hides the sky itself: nothing in clear air, all of it in deep water.
+static func sky_fade(density: float) -> float:
+	return smoothstep(0.012, 0.05, density)
+
+
 static func _murk(density: float) -> float:
 	return clampf(inverse_lerp(CLEAR, MURK, density), 0.0, 1.0)

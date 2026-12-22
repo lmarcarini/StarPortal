@@ -54,18 +54,6 @@ func test_only_what_the_set_shows() -> void:
 	assert_int(_count(DroneSetBuilder.build(facts), [&"ruin_wall"])).is_greater(5)
 
 
-func test_nothing_stands_in_a_lake() -> void:
-	var facts: WorldFacts = _facts(WorldDef.Plants.DENSE)
-	facts.water = WorldDef.Water.LAKE
-	var spec: DroneSetSpec = DroneSetBuilder.build(facts)
-	for water: DronePropSpec in spec.props:
-		if water.kind != &"lake":
-			continue
-		for prop: DronePropSpec in spec.outland:
-			var gap: Vector3 = prop.position - water.position
-			assert_float(Vector2(gap.x, gap.z).length()).is_greater(water.size.x * 0.5)
-
-
 func test_the_same_world_has_the_same_land() -> void:
 	var facts: WorldFacts = _facts(WorldDef.Plants.SPARSE)
 	var first: Array = DroneSetBuilder.build(facts).to_array()
@@ -78,6 +66,7 @@ func test_every_prop_is_drawn_in_few_pieces() -> void:
 	var root: Node3D = auto_free(DroneOutlandMesh.build(spec))
 	var drawn: int = 0
 	for node: Node in root.get_children():
-		drawn += (node as MultiMeshInstance3D).multimesh.instance_count
+		var many := node as MultiMeshInstance3D
+		drawn += many.multimesh.instance_count if many != null else 1
 	assert_int(drawn).is_equal(spec.outland.size())
 	assert_int(root.get_child_count()).is_less(600)

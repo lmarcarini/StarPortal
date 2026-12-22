@@ -22,6 +22,9 @@ static func build(spec: DroneSetSpec) -> Node3D:
 	var groups: Dictionary[String, Array] = {}
 	for prop: DronePropSpec in spec.outland:
 		var model: StringName = DroneModels.model_of(prop)
+		if model.is_empty():
+			root.add_child(_single(prop))
+			continue
 		var key: String = "%s|%s|%s" % [model, prop.color.to_html(false), piece_of(prop.position)]
 		if not groups.has(key):
 			groups[key] = []
@@ -31,6 +34,15 @@ static func build(spec: DroneSetSpec) -> Node3D:
 		if node != null:
 			root.add_child(node)
 	return root
+
+
+## A prop with no kit model (a pond), drawn by itself.
+static func _single(prop: DronePropSpec) -> Node3D:
+	var node: Node3D = DroneNatureMeshes.build(prop)
+	if node == null:
+		node = SetKit.box(prop.size, Vector3(0, prop.size.y / 2.0, 0), prop.color)
+	node.position = prop.position
+	return node
 
 
 ## The piece of land [param at] is in: ring times SECTORS plus sector.

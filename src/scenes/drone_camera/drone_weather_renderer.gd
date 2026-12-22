@@ -103,6 +103,7 @@ static func _clouds(spec: DroneSetSpec) -> MeshInstance3D:
 	material.set_shader_parameter(&"cloud_color", spec.cloud_color)
 	material.set_shader_parameter(&"cover", spec.cloud_cover)
 	material.set_shader_parameter(&"seed_offset", spec.relief_offset)
+	material.set_shader_parameter(&"wind", spec.wind)
 	quad.material = material
 	var node := MeshInstance3D.new()
 	node.name = &"Clouds"

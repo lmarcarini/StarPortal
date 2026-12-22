@@ -2,7 +2,8 @@ class_name DroneFarGround
 extends RefCounted
 ## The shape of the ground past the set's square, out to the last ridge: the set's own relief
 ## carried on and settling with distance, and the ridge lines of DroneHorizonSpec as real slopes
-## rising out of it. DroneHorizonMesh draws it and DroneOutlandLayer stands props on it. Pure.
+## rising out of it, cut by the water. DroneHorizonMesh draws it and DroneOutlandLayer stands
+## props on it. Pure.
 ## Bible: docs/content/act1-locations.md section 6 (way 1, the horizon)
 
 ## How much of the set's relief carries on as far as the first ridge.
@@ -24,7 +25,8 @@ const EDGE_LIFT: float = 12.0
 ## The height of the ground at ([param x], [param z]).
 static func height(spec: DroneSetSpec, x: float, z: float) -> float:
 	var radius: float = Vector2(x, z).length()
-	return _relief(spec, x, z, radius) + rise(spec.horizon, radius, atan2(z, x))
+	var land: float = _relief(spec, x, z, radius) + rise(spec.horizon, radius, atan2(z, x))
+	return spec.carved(land, Vector2(x, z))
 
 
 ## How far the ridges (and the lifted far edge) raise the ground at [param radius] and
@@ -44,7 +46,7 @@ static func _relief(spec: DroneSetSpec, x: float, z: float, radius: float) -> fl
 		1.0, FAR_RELIEF, smoothstep(horizon.relief_reach, horizon.skirt_radius, radius)
 	)
 	settle *= 1.0 - smoothstep(horizon.skirt_radius, horizon.skirt_radius * 2.0, radius)
-	return spec.ground_height(x, z) * settle
+	return spec.natural_height(x, z) * settle
 
 
 static func _ridge(band: DroneHorizonSpec.Band, radius: float, angle: float) -> float:

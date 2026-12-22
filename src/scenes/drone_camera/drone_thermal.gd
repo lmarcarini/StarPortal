@@ -20,7 +20,10 @@ const WARM_HEAT: Dictionary[StringName, float] = {
 	DroneHeatLayer.ANIMAL: 0.95,
 	DroneHeatLayer.PERSON: 1.0,
 	DroneHeatLayer.HOUSE: 0.8,
+	DroneMotionLayer.BIRDS: 0.8,
 }
+## Meta set on a node that heat does not show (dust, mist): hidden while thermal is on.
+const UNSEEN: StringName = &"drone_unseen"
 ## Meta naming the mesh whose heat this one shares (the far ground is as warm as the set's).
 const HEAT_LIKE: StringName = &"drone_heat_like"
 ## Meta that keeps the set's own environment, and a mesh's own material, while thermal is on.
@@ -87,6 +90,8 @@ static func _paint(node: Node, on: bool, warm: float) -> void:
 	var heat: float = maxf(warm, own_heat)
 	if node.has_meta(HIDDEN):
 		(node as Node3D).visible = on
+	if node.has_meta(UNSEEN):
+		(node as Node3D).visible = not on
 	if node is GeometryInstance3D and not node is GPUParticles3D and not node is CPUParticles3D:
 		_paint_geometry(node as GeometryInstance3D, on, heat)
 	for child: Node in node.get_children():

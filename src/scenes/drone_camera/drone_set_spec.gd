@@ -10,6 +10,9 @@ extends RefCounted
 ## What falls from the sky.
 enum Precip { NONE, SNOW, RAIN, DUST }
 
+## How deep a dry riverbed lies (m).
+const BED_DEPTH: float = 1.1
+
 ## The world pictured.
 var world_id: StringName = &""
 ## Seed of the set's variation (ConsoleLog.stable_hash of the world id).
@@ -78,13 +81,39 @@ var outland: Array[DronePropSpec] = []
 var camera_position: Vector3 = Vector3(0, 3, 12)
 var camera_target: Vector3 = Vector3(0, 2, 0)
 var camera_fov: float = 60.0
+## The sea, lake or river (DroneWaterLayer); null for none.
+var water: DroneWaterBody = null
+## The road, track, dry riverbed or trail leading away (DronePathLayer) and which it is; null
+## and empty for none.
+var path: DroneCourse = null
+var path_look: StringName = &""
+## What moves far off (DroneMotionLayer), the wind that carries it (m/s along x and z), and how
+## dark the shadows of passing clouds are (0 none).
+var movers: Array[DroneMoverSpec] = []
+var wind: Vector2 = Vector2.ZERO
+var cloud_shadow: float = 0.0
 ## The far distance past the set's edge (DroneHorizonLayer); null when no layer wrote it.
 var horizon: DroneHorizonSpec = null
 
 
-## Height of the ground at ([param x], [param z]): value noise from the set's offsets, held flat
-## around the Ring so it stands on level ground.
+## Height of the ground at ([param x], [param z]): the land's own height, cut down where water or
+## a dry riverbed lies.
 func ground_height(x: float, z: float) -> float:
+	return carved(natural_height(x, z), Vector2(x, z))
+
+
+## [param height], the land's own at [param at], cut down where water or a dry riverbed lies.
+func carved(height: float, at: Vector2) -> float:
+	if water != null:
+		return water.carve(height, at)
+	if path_look == DronePathLayer.BED:
+		return height - BED_DEPTH * smoothstep(-2.5, 2.0, path.edge(at))
+	return height
+
+
+## Height of the land at ([param x], [param z]) before water: value noise from the set's
+## offsets, held flat around the Ring so it stands on level ground.
+func natural_height(x: float, z: float) -> float:
 	if relief_height <= 0.0:
 		return 0.0
 	var at := Vector2(x, z) / relief_scale + relief_offset
@@ -107,6 +136,9 @@ func to_array() -> Array:
 	var outland_values: Array = []
 	for prop: DronePropSpec in outland:
 		outland_values.append(prop.to_array())
+	var mover_values: Array = []
+	for mover: DroneMoverSpec in movers:
+		mover_values.append(mover.to_array())
 	return [
 		world_id,
 		seed_value,
@@ -139,5 +171,8 @@ func to_array() -> Array:
 		[camera_position.snappedf(0.001), camera_target.snappedf(0.001), camera_fov],
 		prop_values,
 		outland_values,
+		water.to_array() if water != null else [],
+		[path_look, path.to_array() if path != null else []],
+		[mover_values, wind.snappedf(0.001), cloud_shadow],
 		horizon.to_array() if horizon != null else [],
 	]

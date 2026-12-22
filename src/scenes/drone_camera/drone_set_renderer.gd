@@ -14,6 +14,10 @@ const RING_GLYPH: Color = Color("#9a5b2f")
 ## The texture the Ring's metal wears (CC0, art/3d/textures/).
 const RING_SURFACE: StringName = &"MetalPlates006"
 
+## Props that only mark the DroneWaterBody that DroneWaterMesh draws.
+const _WATER_MARKS: Array[StringName] = [&"sea", &"lake", &"river"]
+const _SKY_SHADER: String = "res://src/scenes/drone_camera/drone_sky.gdshader"
+
 
 ## Returns the root node of the set of [param spec]: ground, Ring, props, light and camera
 ## (a child named "Camera"), with the world environment.
@@ -30,9 +34,14 @@ static func build(spec: DroneSetSpec) -> Node3D:
 		root.add_child(horizon)
 		horizon.get_node(^"FarGround").set_meta(DroneThermal.HEAT_LIKE, ground)
 	root.add_child(_ring(spec))
+	if spec.water != null:
+		root.add_child(DroneWaterMesh.build(spec))
 	for prop: DronePropSpec in spec.props:
+		if spec.water != null and _WATER_MARKS.has(prop.kind):
+			continue
 		root.add_child(_prop(prop))
 	root.add_child(DroneOutlandMesh.build(spec))
+	root.add_child(DroneMotionMesh.build(spec))
 	root.add_child(_sun(spec))
 	var camera: Camera3D = _camera(spec)
 	root.add_child(camera)
@@ -43,14 +52,9 @@ static func build(spec: DroneSetSpec) -> Node3D:
 ## The environment (sky, ambient light, fog) of [param spec].
 static func environment_of(spec: DroneSetSpec) -> Environment:
 	var environment := Environment.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = spec.sky_top
-	sky_material.sky_horizon_color = spec.sky_horizon
-	sky_material.ground_horizon_color = spec.sky_horizon
-	sky_material.ground_bottom_color = spec.ground_color
-	sky_material.sun_angle_max = 0.0 if spec.sun_energy <= 0.0 else 30.0
 	var sky := Sky.new()
-	sky.sky_material = sky_material
+	sky.sky_material = _sky_of(spec)
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -63,9 +67,32 @@ static func environment_of(spec: DroneSetSpec) -> Environment:
 	environment.fog_depth_begin = 0.0
 	environment.fog_depth_end = DroneAirRules.reach(spec.fog_density)
 	environment.fog_depth_curve = DroneAirRules.curve(spec.fog_density)
+	environment.fog_sky_affect = DroneAirRules.sky_fade(spec.fog_density)
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = 0.85
 	return environment
+
+
+## The sky (drone_sky.gdshader). Its horizon is the colour the land fades into, so the two meet.
+static func _sky_of(spec: DroneSetSpec) -> ShaderMaterial:
+	var has_air: bool = spec.fog_density > 0.0
+	var material := ShaderMaterial.new()
+	material.shader = load(_SKY_SHADER) as Shader
+	material.set_shader_parameter(&"top_colour", spec.sky_top)
+	material.set_shader_parameter(
+		&"horizon_colour", spec.fog_color if has_air else spec.sky_horizon
+	)
+	material.set_shader_parameter(&"cloud_colour", spec.cloud_color)
+	material.set_shader_parameter(&"sun_colour", spec.sun_color)
+	material.set_shader_parameter(&"to_sun", -spec.sun_direction)
+	material.set_shader_parameter(&"sun_strength", minf(spec.sun_energy, 1.0))
+	material.set_shader_parameter(
+		&"banks", clampf(0.35 + spec.cloud_cover * 0.6, 0.0, 0.9) if spec.cloud_cover > 0.0 else 0.0
+	)
+	material.set_shader_parameter(&"stars", 0.0 if has_air else 1.0)
+	material.set_shader_parameter(&"seed_offset", spec.relief_offset.x)
+	return material
 
 
 static func _ring(spec: DroneSetSpec) -> Node3D:
