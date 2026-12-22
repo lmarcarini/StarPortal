@@ -26,6 +26,8 @@ signal document_requested(document_id: StringName)
 
 ## Seconds between two reads of the state while shown.
 const POLL_SECONDS: float = 0.5
+## How far the Locations drawer and folder sit below the desk's top, clear of the DESK key.
+const DRAWER_DROP: float = 20.0
 ## Drawer to folder and section.
 const DRAWER_TARGETS: Dictionary[StringName, Array] = {
 	&"documents": [ViewSwitcher.ARCHIVE, &"documents"],
@@ -46,6 +48,8 @@ var locations := LocationsDrawer.new()
 var location_desk := LocationDesk.new()
 var factions := FactionsFolder.new()
 var log_book := LogBook.new()
+## The key back to the desk while a drawer, folder or book lies on it.
+var desk_key: RefKey = DeskBackdrop.back_key("OfficeDesk")
 
 var _simulation: Simulation = null
 var _poll: float = 0.0
@@ -70,8 +74,11 @@ func _ready() -> void:
 	]:
 		add_child(child)
 	add_child(location_desk)
+	desk_key.hide()
+	desk_key.pressed.connect(_back_to_desk)
+	add_child(desk_key)
 	ledger.pressed.connect(func() -> void: folder_requested.emit(ViewSwitcher.COMMAND, &""))
-	cabinet.drawer_opened.connect(_on_drawer)
+	cabinet.drawer_opened.connect(open_drawer)
 	orders.open_view.connect(folder_requested.emit)
 	reports.record_requested.connect(open_record)
 	locations.record_requested.connect(open_record)
@@ -123,14 +130,8 @@ func refresh() -> void:
 		factions.show_state(state)
 	if log_book.visible:
 		log_book.show_state(state)
-	if (
-		dossier.visible
-		or board.visible
-		or locations.visible
-		or location_desk.visible
-		or factions.visible
-		or log_book.visible
-	):
+	desk_key.visible = _has_folder_open()
+	if dossier.visible or board.visible or desk_key.visible:
 		for object: Control in [rail, orders, ledger, reports, files]:
 			object.visible = false
 
@@ -142,7 +143,7 @@ func open_dossier(candidate_id: StringName) -> void:
 	var state: GameState = _simulation.state
 	if state.recruitment.find_candidate(candidate_id) == null:
 		candidate_id = state.recruitment.candidates[0].id
-	board.close()
+	_close_overlays()
 	_show_desk(false)
 	dossier.open(state, candidate_id)
 
@@ -247,10 +248,18 @@ func _on_stamped(command: Command) -> void:
 func _show_desk(on: bool) -> void:
 	for object: Control in [rail, ledger, reports, files]:
 		object.visible = on
+	desk_key.visible = _has_folder_open()
 	orders.visible = on and _simulation != null and DeskRules.shows_orders(_simulation.state)
 
 
-func _on_drawer(drawer: StringName) -> void:
+## True while the Locations drawer, a location's folder, the Factions folder or the Log book
+## lies on the desk (the dossier and the board have a key of their own).
+func _has_folder_open() -> bool:
+	return locations.visible or location_desk.visible or factions.visible or log_book.visible
+
+
+## Opens [param drawer] of the cabinet (one of [constant FilingCabinet.DRAWERS]).
+func open_drawer(drawer: StringName) -> void:
 	if drawer == &"worlds":
 		open_locations()
 		return
@@ -303,9 +312,13 @@ func _layout() -> void:
 	dossier.size = desk.size
 	board.position = desk.position
 	board.size = desk.size
-	for overlay: Control in [locations, location_desk, factions, log_book]:
+	for overlay: Control in [factions, log_book]:
 		overlay.position = desk.position
 		overlay.size = desk.size
+	for overlay: Control in [locations, location_desk]:
+		overlay.position = desk.position + Vector2(0, DRAWER_DROP)
+		overlay.size = desk.size - Vector2(0, DRAWER_DROP)
+	desk_key.position = desk.position + DeskLayout.KEY.position
 	var field: Rect2 = DeskLayout.region(&"reports", width)
 	reports.position = field.position
 	reports.size = field.size

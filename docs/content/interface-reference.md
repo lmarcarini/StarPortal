@@ -302,8 +302,18 @@ object on the desk is a control; there are no props.
   PERSONNEL, ARTEFACTS and LOG, steel faces (Metal054A) on a steel body (Metal024), each
   with a paper label card and a pull. Unread documents stick up out of the Documents
   drawer, one sheet each, at most three, with no count. A drawer opens its folder.
-- **DESK key**: while a folder opened from the desk is shown, a DESK key stands where the
-  tab strip was and goes back. F4 and the Office key always open the desk.
+- **DESK key** ("← DESK", `DeskLayout.KEY`; owner, 2026-12-22): every drawer, folder, book and
+  board laid on the desk has it in the desk's top left corner, with the tabs starting to its
+  right. It and Esc go back to the bare desk. The Command folder keeps it where the tab
+  strip was. F4 and the Office key always open the Office.
+- **Personnel folder** (owner, 2026-12-22): a manila folder on the desk with ROSTER and
+  CANDIDATES divider tabs. The left sheet lists the people, two lines each: an edge in the
+  role's colour, the face, name, role, skill and salary, then the room or the offer. The
+  right sheet is the chosen person's file: photo, facts and the keys (Assign or Hire amber).
+- **Documents folder** (owner, 2026-12-22): one paper slip per document on the left, filtered
+  by kind, and the open document as a typed sheet on the right; "Read with…" lays a second
+  sheet beside it. In both folders the cabinet stays beside the desk, so another drawer opens
+  directly (`DeskBackdrop`).
 - **Field reports** (`reports`): a FIELD REPORTS tag and a manila folder for each of the
   three most recently changed known worlds (home never). Each folder: a tab in its
   classification colour (green, amber, red; grey while unclassified), the world's picture

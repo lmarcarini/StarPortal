@@ -1,16 +1,16 @@
 class_name DocumentRow
 extends Button
-## One document in the Archive's list: its kind as an icon (and as the tooltip), its title and
-## source, and a "New" mark while it is unread. Pressing the row opens the document; the row
-## shows pressed while the reader shows it.
+## One document in the Archive's list, a paper slip in the Documents folder: its kind as an icon
+## (and as the tooltip), its title and source, and a "New" mark while it is unread. Pressing the
+## row opens the document; the row shows pressed while the reader shows it.
 ## Bible: game-design.md#core-loop, game-design.md#difficulty-and-accessibility (status by
 ## shape as well as colour)
 
 ## The player pressed this row.
 signal chosen(document_id: StringName)
 
-## Colour of the "New" mark (the analysis area's CRT green accent).
-const UNREAD_COLOR: Color = Color(0.45, 0.85, 0.5)
+## Ink of the "New" mark.
+const UNREAD_COLOR: Color = DeskPaint.INK_RED
 
 var _document_id: StringName = &""
 var _def: DocumentDef = null
@@ -25,8 +25,25 @@ var _transcript_title: String = ""
 
 func _ready() -> void:
 	_unread_mark.add_theme_color_override(&"font_color", UNREAD_COLOR)
+	_source.add_theme_color_override(&"font_color", DeskPaint.INK_DIM)
+	RefKeyLook.clear_boxes(self)
+	for event: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
+		event.connect(queue_redraw)
 	pressed.connect(func() -> void: chosen.emit(_document_id))
 	_show()
+
+
+func _draw() -> void:
+	var slip := Rect2(Vector2(0, 1), size - Vector2(0, 4))
+	DeskPaint.sheet(
+		self, slip, DeskPaint.SHEET if button_pressed else DeskPaint.SHEET.darkened(0.07)
+	)
+	var edge: Color = RefPaint.AMBER if button_pressed else Color(DeskPaint.INK, 0.25)
+	draw_rect(Rect2(slip.position, Vector2(6, slip.size.y)), edge)
+	if has_focus():
+		draw_rect(slip.grow(-1.0), DeskPaint.INK, false, 2.0)
+	elif is_hovered():
+		draw_rect(slip, DeskPaint.INK_DIM, false, 2.0)
 
 
 func _notification(what: int) -> void:

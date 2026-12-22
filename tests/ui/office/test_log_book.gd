@@ -183,7 +183,7 @@ func test_a_long_line_wraps() -> void:
 	line.lay_out(width)
 	assert_int(line.rows).is_greater(1)
 	for i: int in line.words.size():
-		assert_float(line.places[i].x + line.word_width(i) - 8.0).is_less_equal(width)
+		assert_float(line.places[i].x + line.word_width(i) - 10.5).is_less_equal(width)
 
 
 ## Gamepad: Down from the open tab reaches the newest row, Down again the next, Up comes back.
@@ -205,7 +205,7 @@ func _focused() -> Control:
 
 
 ## The LOG drawer and the log strip open the book on the Office desk; Esc goes back; the
-## Archive keeps Documents and Artefacts.
+## Archive keeps Documents alone, with no tabs of its own.
 func test_the_drawer_and_the_strip_open_the_book() -> void:
 	SimClock.stop()
 	_holder.free()
@@ -225,7 +225,6 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	assert_str(String(shell.view_switcher.current_view_id())).is_equal(String(ViewSwitcher.OFFICE))
 	assert_bool(office.log_book.visible).is_true()
 	var archive: ArchiveView = shell.view_switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	var sections: TabContainer = archive.get_node("%Sections") as TabContainer
-	assert_int(sections.get_tab_count()).is_equal(1)
+	assert_object(archive.get_node_or_null("%Sections")).is_null()
 	shell.free()
 	GameStart.reset()

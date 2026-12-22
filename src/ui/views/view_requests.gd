@@ -39,6 +39,18 @@ static func record(world_id: StringName, switcher: ViewSwitcher) -> void:
 	office.open_record(world_id)
 
 
+## Goes back to the Office desk from Documents or Personnel, and opens [param drawer_id] of its
+## cabinet there (&"" for the bare desk).
+static func drawer(drawer_id: StringName, switcher: ViewSwitcher) -> void:
+	var office: OfficeView = switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+	if office == null:
+		return
+	switcher.show_view(ViewSwitcher.OFFICE)
+	office.show_sub_tab(&"")
+	if not drawer_id.is_empty():
+		office.open_drawer(drawer_id)
+
+
 ## Opens the Gate with [param world_id] chosen, and dials it when the Ring is free.
 static func dial(world_id: StringName, switcher: ViewSwitcher) -> void:
 	var gate: GateStationView = switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
@@ -86,9 +98,7 @@ static func desk(view_id: StringName, section: StringName, switcher: ViewSwitche
 	if switcher.current_view_id() != view_id:
 		return
 	var view: GameView = switcher.get_view(view_id)
-	if view is ArchiveView:
-		(view as ArchiveView).show_documents()
-	elif view is GateStationView and section == &"artefacts":
+	if view is GateStationView and section == &"artefacts":
 		(view as GateStationView).get_locker().get_screen().open()
 	elif view is PersonnelView:
 		(view as PersonnelView).show_sub_tab(section)

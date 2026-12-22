@@ -1,9 +1,9 @@
 class_name PersonnelBoard
 extends VBoxContainer
-## The left side of the Personnel tab (docs/content/m26-staff-and-money.md section 6): the
-## header ("PERSONNEL  Staff 5 · Beds 5/6 · Salaries $5k a day"), the Roster and
-## Candidates (4) sub-tabs, and the list of the shown sub-tab, one [PersonnelRow] per person
-## or candidate. The list scrolls past ten rows.
+## The left side of the Personnel folder (docs/content/m26-staff-and-money.md section 6): the
+## Roster and Candidates (4) divider tabs on the folder's edge, then on the sheet the header
+## ("PERSONNEL  Staff 5 · Beds 5/6 · Salaries $5k a day") and the list of the shown tab, one
+## [PersonnelRow] per person or candidate. The list scrolls past eight rows.
 ## Bible: docs/content/m26-staff-and-money.md section 6
 
 ## Emitted when a row takes focus.
@@ -19,11 +19,16 @@ enum Page { ROSTER, CANDIDATES }
 ## Dot after the Candidates sub-tab title while a candidate has arrived unseen.
 const DOT: String = " •"
 
+## Height of the divider tabs, which stand above the folder.
+const TABS_HEIGHT: float = 44.0
+## From the folder's top edge to the first line on the sheet.
+const _SHEET_TOP: int = 26
+
 ## True while a candidate arrived since the Candidates sub-tab was last shown.
 var new_candidates: bool = false
 
-var _title: Label = _label(18)
-var _summary: Label = _label(16)
+var _title: Label = RecordFolderLook.label(RefText.LABEL, 26, DeskPaint.INK, 3)
+var _summary: Label = RecordFolderLook.label(RefText.MONO, 15, DeskPaint.INK_DIM)
 var _tabs: TabBar = TabBar.new()
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _list: VBoxContainer = VBoxContainer.new()
@@ -32,20 +37,8 @@ var _rows: Array[PersonnelRow] = []
 
 func _init() -> void:
 	add_theme_constant_override(&"separation", 8)
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override(&"separation", 16)
-	header.custom_minimum_size.y = 48
-	_summary.size_flags_horizontal = SIZE_EXPAND_FILL
-	header.add_child(_title)
-	header.add_child(_summary)
-	add_child(header)
-	add_child(HSeparator.new())
-	_tabs.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	_tabs.focus_mode = FOCUS_ALL
-	_tabs.add_tab()
-	_tabs.add_tab()
-	_tabs.tab_changed.connect(func(index: int) -> void: page_changed.emit(index as Page))
-	add_child(_tabs)
+	_add_tabs()
+	_add_header()
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.follow_focus = true
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -102,6 +95,12 @@ func row_of(id: StringName) -> PersonnelRow:
 	return null
 
 
+## Marks the row of [param id] as the one whose file is open.
+func mark(id: StringName) -> void:
+	for row: PersonnelRow in _rows:
+		row.selected = row.id == id
+
+
 ## Returns the sub-tab bar.
 func get_tabs() -> TabBar:
 	return _tabs
@@ -131,9 +130,31 @@ func _show_rows(count: int) -> void:
 		_rows.append(row)
 
 
-func _label(font_size: int) -> Label:
-	var label := Label.new()
-	label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	label.size_flags_vertical = SIZE_SHRINK_CENTER
-	label.add_theme_font_size_override(&"font_size", font_size)
-	return label
+## The divider tabs, standing on the folder's top edge clear of the DESK key.
+func _add_tabs() -> void:
+	var strip := MarginContainer.new()
+	strip.mouse_filter = MOUSE_FILTER_IGNORE
+	var left: float = PersonnelPaper.MARGIN + PersonnelPaper.PAD + DeskLayout.FOLDER_INSET.x
+	strip.add_theme_constant_override(&"margin_left", roundi(DeskLayout.TABS_X - left))
+	strip.add_theme_constant_override(&"margin_bottom", _SHEET_TOP)
+	_tabs.custom_minimum_size.y = TABS_HEIGHT
+	_tabs.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_tabs.focus_mode = FOCUS_ALL
+	_tabs.add_tab()
+	_tabs.add_tab()
+	_tabs.tab_changed.connect(func(index: int) -> void: page_changed.emit(index as Page))
+	strip.add_child(_tabs)
+	add_child(strip)
+
+
+func _add_header() -> void:
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override(&"separation", 16)
+	_summary.size_flags_horizontal = SIZE_EXPAND_FILL
+	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for label: Label in [_title, _summary]:
+		label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		label.size_flags_vertical = SIZE_SHRINK_CENTER
+		header.add_child(label)
+	add_child(header)
+	add_child(RecordFolderLook.rule())

@@ -148,7 +148,7 @@ func test_personnel_row_and_panel_show_the_portrait() -> void:
 	var row: PersonnelRow = auto_free(PersonnelRow.new())
 	row.show_person(state, person)
 	assert_object(row.get_portrait().texture).is_not_null()
-	assert_int(row.get_portrait().side()).is_equal(PersonnelRow.HEIGHT)
+	assert_int(row.get_portrait().side()).is_equal(StaffPortrait.FACE.size.x)
 	var panel: PersonnelPanel = auto_free(PersonnelPanel.new())
 	panel.show_id(state, person.id)
 	assert_bool(panel.get_portrait().visible).is_true()

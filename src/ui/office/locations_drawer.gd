@@ -178,7 +178,7 @@ func _tab(node_name: String, look: IndexTab.Look, tab_size: Vector2) -> IndexTab
 
 
 func _layout() -> void:
-	var x: float = 24.0
+	var x: float = DeskLayout.TABS_X
 	for tab: IndexTab in _tabs:
 		tab.position = Vector2(x, 0)
 		x += tab.size.x + 8.0

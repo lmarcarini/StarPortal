@@ -2,14 +2,13 @@ class_name ArchiveView
 extends GameView
 ## The Archive view: Documents (the Worlds section went in M19-03: locations live in the
 ## Office's LOCATIONS drawer; the Log in M19-05: it is the Office's Log book; the Artefacts
-## section became the Gate station's ArtefactScreen).
-## Documents:
-## every document the player holds in a list beside a reader. Opening a
-## document reads it (a MarkDocumentReadCommand clears its unread mark); its image opens large
-## in the image viewer; "Read with…" opens a second document beside the first, offering the
-## document's pair first, so a note and a rubbing can be read together. The view only composes
-## the parts and submits the read command; nothing here changes state.
-## The tab title counts the unread documents, read from the Archive in the state.
+## section became the Gate station's ArtefactScreen). Open on the Office desk (DeskBackdrop) in
+## a manila folder (DocumentPaper): every document the player holds in a list of slips beside a
+## reader. Opening a document reads it (a MarkDocumentReadCommand clears its unread mark); its
+## image opens large in the image viewer; "Read with…" opens a second document beside the first,
+## offering the document's pair first, so a note and a rubbing can be read together. The view
+## only composes the parts and submits the read command; nothing here changes state. The tab
+## title counts the unread documents, read from the Archive in the state.
 ## Bible: game-design.md#core-loop, gate-and-address-spec.md#the-opening-puzzle,
 ## technical-architecture.md#input-accessibility-and-localisation,
 ## docs/content/m3-beyond-the-ring.md section 7 (World Report)
@@ -17,13 +16,15 @@ extends GameView
 ## The number of unread documents may have changed (a document arrived or was read, or a new
 ## simulation was bound); [method get_tab_title] has the new title.
 signal unread_changed
+## Another drawer was opened, or &"" to go back to the desk (the DESK key, Esc).
+signal drawer_requested(drawer: StringName)
 
 const _TITLE_KEY: StringName = &"ARCHIVE_TITLE"
 const _TITLE_UNREAD_KEY: StringName = &"ARCHIVE_TITLE_UNREAD"
-## Section tab title keys, in tab order.
-const _SECTION_KEYS: Array[StringName] = [&"ARCHIVE_SECTION_DOCUMENTS"]
-## Section tab indices.
-const _DOCUMENTS_TAB: int = 0
+## Margin of the folder round the list and the readers.
+const _MARGIN: float = 16.0
+
+var backdrop := DeskBackdrop.new()
 
 var _simulation: Simulation = null
 ## Documents offered by the open "Read with…" menu, by item index.
@@ -33,8 +34,8 @@ var _image_return: Control = null
 ## A read command was queued while the clock ran: it applies with the next tick, after which
 ## the unread count changes.
 var _unread_on_tick: bool = false
+var _paper := DocumentPaper.new()
 
-@onready var _sections: TabContainer = %Sections
 @onready var _columns: Control = %Columns
 @onready var _list: DocumentList = %DocumentList
 @onready var _primary: DocumentReader = %PrimaryReader
@@ -44,8 +45,17 @@ var _unread_on_tick: bool = false
 
 
 func _ready() -> void:
-	for index: int in _SECTION_KEYS.size():
-		_sections.set_tab_title(index, _SECTION_KEYS[index])
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	add_child(_paper)
+	move_child(backdrop, 0)
+	move_child(_paper, 1)
+	_columns.theme = DeskTheme.paper()
+	_menu.theme = DeskTheme.paper()
+	backdrop.drawer_requested.connect(_on_drawer)
+	resized.connect(_layout)
+	visibility_changed.connect(_on_visibility_changed)
+	_layout()
 	_secondary.set_secondary(true)
 	_secondary.hide()
 	_list.document_chosen.connect(open_document)
@@ -72,6 +82,7 @@ func _exit_tree() -> void:
 ## readers and the image viewer are closed.
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
+	backdrop.setup(simulation)
 	_unread_on_tick = false
 	_list.setup(simulation)
 	_viewer.close()
@@ -87,7 +98,6 @@ func setup(simulation: Simulation) -> void:
 func open_document(document_id: StringName) -> void:
 	if not _holds(document_id):
 		return
-	show_documents()
 	_show_in(_primary, document_id)
 	_list.set_selected(document_id)
 	if _secondary.get_document_id() == document_id:
@@ -131,11 +141,6 @@ func open_read_with_menu() -> void:
 	var corner: Vector2 = button.get_screen_position() + Vector2(0, button.size.y)
 	_menu.popup(Rect2i(Vector2i(corner), Vector2i.ZERO))
 	_menu.set_focused_item(0)
-
-
-## Shows the Documents section.
-func show_documents() -> void:
-	_sections.current_tab = _DOCUMENTS_TAB
 
 
 ## Returns the document list.
@@ -186,6 +191,34 @@ func get_tab_title() -> String:
 	return tr(_TITLE_UNREAD_KEY).format({"count": count})
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		drawer_requested.emit(&"")
+
+
+## Rows get their height only once shown: scroll to the focused one after that.
+func _on_visibility_changed() -> void:
+	if is_visible_in_tree():
+		_list.reveal_focus.call_deferred()
+
+
+## The Documents drawer is the one open already.
+func _on_drawer(drawer: StringName) -> void:
+	_viewer.close()
+	if drawer != &"documents":
+		drawer_requested.emit(drawer)
+
+
+## Lays the folder on the desk; an image seen large covers the desk.
+func _layout() -> void:
+	var folder: Rect2 = DeskBackdrop.folder(size.x)
+	_paper.position = folder.position
+	_paper.size = folder.size
+	DeskLayout.place(_columns, folder.grow(-_MARGIN))
+	DeskLayout.place(_viewer, DeskLayout.region(&"desk", size.x))
+
+
 func _holds(document_id: StringName) -> bool:
 	return _simulation != null and _simulation.state.archive.has_document(document_id)
 
@@ -210,6 +243,7 @@ func _show_in(reader: DocumentReader, document_id: StringName) -> void:
 	if not _simulation.submit(MarkDocumentReadCommand.create(document_id)).is_ok:
 		return
 	_list.mark_read(document_id)
+	backdrop.refresh()
 	_unread_on_tick = _unread_on_tick or not archive.is_read(document_id)
 	unread_changed.emit()
 
@@ -246,12 +280,14 @@ func _on_menu_id_pressed(index: int) -> void:
 func _on_image_requested(texture: Texture2D, reader: DocumentReader) -> void:
 	_image_return = reader.get_image_button()
 	_columns.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+	backdrop.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 	_viewer.open(texture)
 
 
 ## The list and readers under the viewer take focus again; the image's button gets it back.
 func _on_viewer_closed() -> void:
 	_columns.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
+	backdrop.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
 	if is_instance_valid(_image_return) and _image_return.is_visible_in_tree():
 		_image_return.grab_focus()
 	_image_return = null
@@ -259,6 +295,7 @@ func _on_viewer_closed() -> void:
 
 func _on_document_received(_document_id: StringName) -> void:
 	_update_read_with()
+	backdrop.refresh()
 	unread_changed.emit()
 
 

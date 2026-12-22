@@ -57,8 +57,6 @@ const STATIONS: Dictionary[StringName, Array] = {
 	&"lab": [RESEARCH],
 	&"office": [OFFICE, COMMAND, ARCHIVE, PERSONNEL],
 }
-## The Office's folders, opened from the desk and never from a tab.
-const DESK_FOLDERS: Array[StringName] = [COMMAND, ARCHIVE, PERSONNEL]
 ## Station order for the keys and Q/E.
 const STATION_ORDER: Array[StringName] = [&"gate", &"base", &"lab", &"office"]
 
@@ -83,7 +81,8 @@ var _current: StringName = &""
 var _saved_modes: Dictionary[StringName, Array] = {}
 var _station: StringName = &"gate"
 var _last_folder: Dictionary[StringName, StringName] = {}
-## The key back to the desk, in the tab bar's place while an Office folder is open.
+## The key back to the desk, in the tab bar's place while the Command folder is open
+## (Documents and Personnel lie on the desk and have their own).
 var _desk_key: RefKey = RefKey.new()
 
 @onready var _tabs: TabBar = %Tabs
@@ -216,7 +215,7 @@ func station_of(view_id: StringName) -> StringName:
 	return _station
 
 
-## Returns the key back to the Office desk (shown while an Office folder is open).
+## Returns the key back to the Office desk (shown while the Command folder is open).
 func get_desk_key() -> RefKey:
 	return _desk_key
 
@@ -251,8 +250,10 @@ func _collect_views() -> void:
 func _connect_view(view: GameView) -> void:
 	if view is ArchiveView:
 		(view as ArchiveView).unread_changed.connect(_refresh_titles)
+		(view as ArchiveView).drawer_requested.connect(ViewRequests.drawer.bind(self))
 	elif view is PersonnelView:
 		(view as PersonnelView).show_on_plan.connect(ViewRequests.show_on_plan.bind(self))
+		(view as PersonnelView).drawer_requested.connect(ViewRequests.drawer.bind(self))
 	elif view is OfficeView:
 		(view as OfficeView).folder_requested.connect(ViewRequests.desk.bind(self))
 		(view as OfficeView).plan_requested.connect(ViewRequests.plan.bind(self))
@@ -324,7 +325,7 @@ func _refresh_availability() -> void:
 	for index: int in _ids.size():
 		var shown: bool = _views[_ids[index]].is_available() and folders.has(_ids[index])
 		_tabs.set_tab_hidden(index, not shown or _station == &"office")
-	_desk_key.visible = DESK_FOLDERS.has(_current)
+	_desk_key.visible = _current == COMMAND
 	if _views.has(_current) and not _views[_current].is_available():
 		_activate(_ids[0])
 	stations_changed.emit()

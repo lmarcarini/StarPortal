@@ -19,7 +19,7 @@ const FOLDER: Rect2 = Rect2(180, 150, 680, 600)
 const TABS_Y: float = 84.0
 const STAND: Rect2 = Rect2(900, 220, 180, 440)
 
-var desk_key := RefKey.new()
+var desk_key: RefKey = DeskBackdrop.back_key("DossierDesk")
 var hire_stamp := StampKey.new()
 var reject_stamp := StampKey.new()
 
@@ -35,11 +35,6 @@ func _init() -> void:
 	name = &"CandidateDossier"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	desk_key.name = "DossierDesk"
-	desk_key.label = "DESK_BACK"
-	desk_key.label_size = 20
-	desk_key.position = Vector2(20, 16)
-	desk_key.size = Vector2(150, 48)
 	desk_key.pressed.connect(close)
 	hire_stamp.word = &"DESK_STAMP_HIRE"
 	hire_stamp.ink = DeskPaint.INK_GREEN

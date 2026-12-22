@@ -308,7 +308,7 @@ WIRE_BLACKOUT,BLACKOUT,APAGÃO
 WIRE_LINE_BLACKOUT,Power Plant off,Usina desligada
 WIRE_BLACKOUT_DETAIL,"Nothing on mains works until a Power Plant runs. Start it on the Base.","Nada na rede funciona até uma usina operar. Ligue-a na Base."
 VIEW_OFFICE,Office,Escritório
-DESK_BACK,DESK,MESA
+DESK_BACK,← DESK,← MESA
 DESK_FUNDS,FUNDS,VERBA
 DESK_30_DAYS,30 DAYS,30 DIAS
 DESK_LEDGER_HINT,"Funds, today's change and the last 30 days. Opens the full breakdown.","Verba, o saldo de hoje e os últimos 30 dias. Abre o detalhamento completo."

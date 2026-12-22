@@ -23,6 +23,7 @@ var _selected: StringName = &""
 @onready var _filter: OptionButton = %KindFilter
 @onready var _count: Label = %CountLabel
 @onready var _rows_box: VBoxContainer = %Rows
+@onready var _scroll: ScrollContainer = $Scroll
 @onready var _empty: Label = %EmptyLabel
 
 
@@ -135,6 +136,13 @@ func get_first_focus() -> Control:
 		if row.get_document_id() == _selected:
 			return row
 	return _filter if _rows.is_empty() else _rows[0]
+
+
+## Scrolls the list so the row that takes focus shows whole.
+func reveal_focus() -> void:
+	var row: DocumentRow = get_first_focus() as DocumentRow
+	if row != null and is_visible_in_tree():
+		_scroll.ensure_control_visible(row)
 
 
 func _fill_filter_choices() -> void:

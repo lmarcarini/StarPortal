@@ -1,10 +1,10 @@
 class_name DocumentReader
 extends PanelContainer
-## One open document: its title, source and the date it arrived, then its image (pressing it
-## opens the image viewer) and its text, in a pane that scrolls by mouse, keyboard and gamepad.
-## "Read with…" asks to open a second document beside it; the second reader has Close instead.
-## The reader shows only what the document holds for the player to read: never its answer or
-## the world it is about.
+## One open document, a typed sheet in the Documents folder: its title, source and the date it
+## arrived, then its image (pressing it opens the image viewer) and its text, in a pane that
+## scrolls by mouse, keyboard and gamepad. "Read with…" asks to open a second document beside
+## it; the second reader has Close instead. The reader shows only what the document holds for
+## the player to read: never its answer or the world it is about.
 ## Bible: game-design.md#core-loop, gate-and-address-spec.md#the-opening-puzzle
 
 ## The player pressed the image: show [param texture] large.
@@ -13,6 +13,10 @@ signal image_requested(texture: Texture2D)
 signal read_with_pressed
 ## The player pressed Close (a second reader only).
 signal close_pressed
+
+## Tallest a picture shows on the page, and the room for the words under it.
+const _PICTURE_MAX: float = 420.0
+const _CAPTION: float = 48.0
 
 var _document_id: StringName = &""
 var _def: DocumentDef = null
@@ -30,11 +34,22 @@ var _received_tick: int = 0
 
 
 func _ready() -> void:
+	var page := StyleBoxEmpty.new()
+	page.set_content_margin_all(22)
+	add_theme_stylebox_override(&"panel", page)
+	_image.theme_type_variation = DeskTheme.PHOTO
+	for line: Label in [_source, _received, _empty]:
+		line.add_theme_color_override(&"font_color", DeskPaint.INK_DIM)
 	_image.pressed.connect(func() -> void: image_requested.emit(_image.icon))
+	_image.resized.connect(_fit_picture)
 	_read_with.pressed.connect(func() -> void: read_with_pressed.emit())
 	_close.pressed.connect(func() -> void: close_pressed.emit())
 	_close.visible = false
 	_show()
+
+
+func _draw() -> void:
+	DeskPaint.sheet(self, Rect2(Vector2.ZERO, size))
 
 
 func _notification(what: int) -> void:
@@ -114,6 +129,15 @@ func get_shown_texts() -> Array[String]:
 	return [_title.text, _source.text, _received.text, _body.get_parsed_text()]
 
 
+## Makes the photo as tall as its picture at the page's width, so no blank mat is left.
+func _fit_picture() -> void:
+	if _image.icon == null:
+		return
+	var picture: Vector2 = _image.icon.get_size()
+	var height: float = _image.size.x * picture.y / maxf(picture.x, 1.0)
+	_image.custom_minimum_size.y = minf(height, _PICTURE_MAX) + _CAPTION
+
+
 func _state_now() -> GameState:
 	return SimClock.simulation.state if SimClock.simulation != null else null
 
@@ -131,6 +155,7 @@ func _show() -> void:
 	var image: Texture2D = _def.image if _def != null else null
 	_image.icon = image
 	_image.visible = image != null
+	_fit_picture()
 	var body_key: StringName = _def.body_key if _def != null else &""
 	_body.text = DocumentText.body_bbcode(tr(body_key)) if not body_key.is_empty() else ""
 	var gloss: String = DocumentText.gloss(_def, _state_now())

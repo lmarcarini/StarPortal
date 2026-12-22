@@ -201,14 +201,14 @@ func test_focus_navigation_reaches_every_button_the_tabs_and_each_view() -> void
 	assert_bool(tabs.visible).is_false()
 	await _press_action(&"ui_down")
 	assert_object(_focus_owner()).is_same(switcher.get_view(&"gate_room").get_default_focus())
-	# The Office has no tab strip: down goes onto the desk, and a drawer's folder has the
-	# DESK key in the strip's place.
+	# The Office has no tab strip: down goes onto the desk, and a drawer's folder
+	# lies on it with a DESK key of its own.
 	switcher.show_station(&"office")
 	assert_object(ShellLayout.focus_below(switcher)).is_same(
 		switcher.get_view(&"office").get_default_focus()
 	)
 	switcher.show_view(ViewSwitcher.ARCHIVE)
-	assert_bool(switcher.get_desk_key().visible).is_true()
+	assert_bool((archive as ArchiveView).backdrop.desk_key.is_visible_in_tree()).is_true()
 	assert_object(ShellLayout.focus_below(switcher)).is_same(archive.get_default_focus())
 
 

@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://src/ui/archive/document_list.gd" id="1_list"]
 
 [node name="DocumentList" type="VBoxContainer"]
-theme_override_constants/separation = 4
+theme_override_constants/separation = 12
 script = ExtResource("1_list")
 
 [node name="Header" type="HBoxContainer" parent="."]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="KindFilter" type="OptionButton" parent="Header"]
 unique_name_in_owner = true
@@ -40,4 +41,4 @@ autowrap_mode = 3
 [node name="Rows" type="VBoxContainer" parent="Scroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 4
