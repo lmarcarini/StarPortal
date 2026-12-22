@@ -39,7 +39,7 @@ func after_test() -> void:
 func test_every_item_is_focusable_and_in_the_ring() -> void:
 	var bar: Frame = _shell.frame
 	var buttons: Array[Button] = _shell.get_focus_order()
-	for item: Button in [bar.beds_readout, bar.money_label]:
+	for item: Button in [bar.beds_readout, bar.money_label, bar.power_readout, bar.charge_readout]:
 		assert_bool(buttons.has(item)).is_true()
 		assert_int(item.focus_mode).is_equal(Control.FOCUS_ALL)
 
@@ -50,15 +50,55 @@ func test_beds_open_the_base() -> void:
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("base")
 
 
-## Power and charge left the top bar, and so did the site plate (owner, 2026-12-16).
-func test_the_top_bar_has_no_power_charge_or_site() -> void:
+func test_power_opens_the_base_on_energy_and_charge_the_gate() -> void:
+	_shell.frame.power_readout.pressed.emit()
+	await _runner.simulate_frames(2)
+	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("base")
+	var base: BaseView = _shell.view_switcher.get_view(ViewSwitcher.BASE) as BaseView
+	assert_str(String(base.get_sub_tabs().shown())).is_equal("energy")
+	_shell.frame.charge_readout.pressed.emit()
+	await _runner.simulate_frames(2)
+	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("gate_room")
+
+
+## Power and charge are back on the bar (owner, 2026-12-22); the site plate is not.
+func test_the_top_bar_has_funds_beds_power_and_charge() -> void:
 	var cells: Array[ResourceCell] = ResourceCell.of(SimClock.simulation.state)
 	var icons: Array[StringName] = []
 	for cell: ResourceCell in cells:
 		icons.append(cell.icon)
-	assert_array(icons).is_equal([&"funds", &"bed"])
+	assert_array(icons).is_equal([&"funds", &"bed", &"power", &"charge"])
 	assert_int(_shell.frame.get_plates().size()).is_equal(4)
 	assert_float(_shell.frame.call_plate.size.x).is_equal_approx(92.0, 0.5)
+	var width: float = 0.0
+	for cell_width: float in ResourcesPlate.WIDTHS:
+		width += cell_width
+	assert_float(_shell.frame.resources_plate.size.x).is_equal_approx(width, 0.5)
+
+
+## The charge follows the clock, and the lamp the address selected at the Gate.
+func test_the_charge_lamp_follows_the_gate_selection_and_the_clock() -> void:
+	var state: GameState = SimClock.simulation.state
+	var plate: ResourcesPlate = _shell.frame.resources_plate
+	var gate: GateStationView = (
+		_shell.view_switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
+	)
+	PowerFixture.add_bank(state, 0)
+	state.power.stored_mwh = 399.0
+	assert_int(plate.get_charge_lamp()).is_equal(ChargeLamp.Look.NONE)
+	assert_str(plate.get_charge_hint()).is_equal("FRAME_CHARGE_HINT")
+	ResearchSystem.finish(state, state.research_defs[&"gate_calibration"], &"")
+	var address: GateAddress = state.galaxy.address_of(
+		ScriptedTrip.WORLD_ID, state.galaxy.home().origin_glyph
+	)
+	gate.get_console().select_composing(address)
+	assert_int(plate.get_charge_lamp()).is_equal(ChargeLamp.Look.LIT)
+	var need: float = GateQueries.lock_energy_mwh(state, address)
+	assert_str(plate.get_charge_hint()).contains("%d MWh" % ceili(need))
+	state.power.stored_mwh = 0.0
+	EventBus.tick_advanced.emit(state.clock.tick)
+	assert_int(plate.get_charge_lamp()).is_equal(ChargeLamp.Look.DARK)
+	assert_str(plate.charge_readout.text).starts_with("0/")
 
 
 func test_gate_chip_opens_the_gate_room() -> void:
@@ -73,6 +113,8 @@ func test_readouts_show_state_while_paused_and_after_a_load() -> void:
 	var state: GameState = SimClock.simulation.state
 	assert_str(bar.money_label.text).contains(TopBarText.net_text(TopBarText.net_per_day(state)))
 	assert_str(bar.beds_readout.text).is_equal(TopBarText.beds_text(state))
+	assert_str(bar.power_readout.text).is_equal(TopBarText.power_text(state))
+	assert_str(bar.charge_readout.text).is_equal(TopBarText.charge_text(state))
 	assert_str(bar.gate_chip.text).is_equal("GATE: IDLE")
 	_shell.quick_save()
 	SimClock.simulation.state.gate.incoming_faction = &"kindred"

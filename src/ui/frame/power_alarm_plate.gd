@@ -2,7 +2,7 @@ class_name PowerAlarmPlate
 extends Button
 ## The top bar's power warning plate (interface-reference.md section 4, top_power): shown only
 ## while [PowerAlarm] has an alarm, a red lamp and NO POWER (blackout) or OVERLOAD in red.
-## Hidden otherwise: the top bar carries no MW reading. A click opens the Base on Energy.
+## Hidden otherwise. A click opens the Base on Energy.
 ## Bible: docs/content/interface-reference.md section 4
 
 ## Asks to show [param view_id] on [param sub_tab].

@@ -534,6 +534,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-22: the first artefact should open gate research that had no requirement, show in the portal room, and have a way of moving.
 - **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
 
+## 2026-12-22 — Power and charge back on the top bar
+
+- **Decision:** The top bar shows MW allocated over the plants' supply and MWh stored over the capacitors' capacity again, on every station. Once Gate calibration (S01) is done the charge cell has a lamp, lit while the charge is enough to dial the address selected at the Gate, or with none selected the cheapest address in the Address Book (the fallback is Claude's choice). Before it, nothing on the bar says what a dial needs.
+- **Reason:** Owner, 2026-12-22: both are needed at a glance away from the Base and the Gate, and the lamp gives Gate calibration a use the player sees everywhere. Reverses the 2026-12-16 removal.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 4
+
 ## 2026-12-22 — Our Ring is the first artefact
 
 - **Decision:** The Office's artefacts drawer opens the artefacts screen over the desk, and closing it returns to the desk. The screen always lists our Ring first, to read about and examine in 3D. It stays in the Gate Room and does not count as an artefact held, so conditions, holding and theft ignore it.

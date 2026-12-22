@@ -2,7 +2,7 @@ class_name PowerAlarm
 extends RefCounted
 ## Whether the base's power is wrong enough to show on every station (owner, 2026-12-16): a
 ## blackout (no plant running, so nothing on mains works) or an overload (more switched on
-## than the plants supply). Read from the state, pure. The top bar shows power only then.
+## than the plants supply). Read from the state, pure.
 ## Bible: docs/content/interface-reference.md section 4 (top bar, blackout)
 
 ## No alarm.
