@@ -1,9 +1,10 @@
 class_name GateDeskLayer
 extends Control
 ## The portal view's console (PortalConsole: communications, mission, horizon cut-off and the
-## drone bay), kept in step with what the rail's keys would show (SendRailRules). Comms hails
-## the world, or a team of ours while one is on the Ring's world (the TEAM channel); the mission
-## bay opens the mission sheet; the drone bay launches the Drone; the cut-off shuts the
+## Drone's controls), kept in step with what the rail's keys would show (SendRailRules). Comms hails
+## the world, or a team of ours while one is on the Ring's world (the TEAM channel), once the Lab
+## has made the Ring radio (S18; an empty slot before); the mission bay opens the mission sheet;
+## the Drone's controls launch it from its station in the hall; the cut-off shuts the
 ## wormhole, its guard lifted first while the Drone is out (MainKeyRules.close_needs_confirm).
 ## Every press goes through the portal view's rail, which stays as the logic (hidden) and still
 ## takes the keys 1 to 3.
@@ -15,8 +16,8 @@ signal breaker_pulled
 ## Seconds the cut-off's guard stays up waiting for the press.
 const ARMED_SECONDS: float = 3.0
 
-## True while the Drone is away on its flight (seen leaving, or on its feed): the bay shows
-## empty with its strips blinking amber. Set by the Gate station (DroneScreen.is_away).
+## True while the Drone is away on its flight (seen leaving, or on its feed): the controls show
+## it out, their lamps blinking amber. Set by the Gate station (DroneScreen.is_away).
 var drone_away: Callable = Callable()
 
 var _simulation: Simulation = null
@@ -71,18 +72,25 @@ func refresh() -> void:
 		looks[look.id] = look
 	var team_hail: bool = SendRailRules.team_is_hail(state)
 	var comms: SendRailRules.KeyLook = looks[&"team"] if team_hail else looks[&"hail"]
+	_console.comms.fitted = ResearchPerks.has(state, ResearchPerks.RING_RADIO)
 	_console.comms.team_channel = team_hail
 	_apply(_console.comms, comms, "PORTAL_HINT_HAIL", comms.shown)
 	var team: SendRailRules.KeyLook = looks[&"team"]
 	_apply(_console.mission, team, "PORTAL_HINT_TEAM", not team_hail)
-	if team_hail:
+	if team_hail and _console.comms.fitted:
 		_console.mission.hint = "PORTAL_DESK_TEAM_OUT"
 	_mission_screen(state, team, team_hail)
 	var drone: SendRailRules.KeyLook = looks[&"drone"]
 	_apply(_console.drone, drone, "PORTAL_HINT_DRONE", true)
 	var away: bool = drone_away.is_valid() and drone_away.call()
-	_console.drone.docked = drone.state == IconKey.KeyState.READY and not away
-	_console.drone.out = drone.state == IconKey.KeyState.ACTIVE or away
+	var station: DroneStation3D.Status = DroneStation3D.status_of(state, away)
+	_console.drone.fitted = DroneRules.is_known(state)
+	_console.drone.built = DroneRules.has_bay(state)
+	_console.drone.rebuilding = not state.probes.reorders.is_empty()
+	if station == DroneStation3D.Status.EMPTY and _console.drone.rebuilding:
+		_console.drone.hint = "PORTAL_HINT_DRONE_REBUILDING"
+	_console.drone.docked = station == DroneStation3D.Status.DOCKED
+	_console.drone.out = station == DroneStation3D.Status.AWAY
 	_console.cutoff.armed = is_armed()
 	_console.cutoff.hint = "PORTAL_DESK_ARMED" if is_armed() else "PORTAL_HINT_CUTOFF"
 

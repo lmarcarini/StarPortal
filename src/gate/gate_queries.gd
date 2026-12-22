@@ -81,10 +81,12 @@ static func locked_faction(state: GameState) -> StringName:
 	return &"" if record == null else record.controller
 
 
-## True when the player can hail: the Ring is locked to a world with a controller or with
-## people, and no conversation is running (m4-core-systems.md section 3).
+## True when the player can hail: the base has the Ring radio (S18), the Ring is locked to a world
+## with a controller or with people, and no conversation is running (m4-core-systems.md section 3).
 static func can_hail(state: GameState) -> bool:
 	if state.gate.mode != GateState.RingMode.LOCKED or state.conversations.active != null:
+		return false
+	if not ResearchPerks.has(state, ResearchPerks.RING_RADIO):
 		return false
 	if not locked_faction(state).is_empty():
 		return true

@@ -44,7 +44,7 @@ STATION_PANEL_PENCIL,"Pencil: mark a guess on the lamps, not dialled.","Lápis: 
 STATION_PANEL_BACK,Back to the Gate,Voltar ao Portal
 STATION_STAND_BY,"Stand by: keep the wormhole open, stop slowing time.","Em espera: mantém o buraco de minhoca aberto, sem desacelerar o tempo."
 STATION_REASON_UNAVAILABLE,Not now.,Agora não.
-ALERT_TEAM_OVERDUE,Team T-{number} is overdue: dial their world and hail,A equipe T-{number} está atrasada: disque o mundo dela e chame
+ALERT_TEAM_OVERDUE,Team T-{number} is overdue: dial their world,A equipe T-{number} está atrasada: disque o mundo dela
 STATION_MISSION_SEARCH,Search for a target,Procurar um alvo
 STATION_EMPTY_SLOT,Empty slot,Vaga vazia
 STATION_TEAM_HEARD,"{world}: day {days} of {of}, last heard {heard}","{world}: dia {days} de {of}, último contato {heard}"
@@ -284,10 +284,18 @@ PORTAL_BACK,BACK,VOLTAR
 PORTAL_BAY_COMMS,COMMUNICATIONS,COMUNICAÇÕES
 PORTAL_BAY_MISSION,MISSION,MISSÃO
 PORTAL_BAY_CUTOFF,HORIZON CUT-OFF,CORTE DO HORIZONTE
-PORTAL_BAY_DRONE,DRONE,DRONE
+PORTAL_BAY_DRONE,DRONE CONTROL,CONTROLE DO DRONE
+PORTAL_DRONE_READY,READY,PRONTO
+PORTAL_DRONE_STANDBY,STANDBY,EM ESPERA
+PORTAL_DRONE_OUT,IN FLIGHT,EM VOO
+PORTAL_DRONE_NONE,NO DRONE,SEM DRONE
+PORTAL_DRONE_NO_BAY,NEEDS DRONE BAY,REQUER BAIA DO DRONE
+PORTAL_DRONE_REBUILDING,REBUILDING,RECONSTRUINDO
+PORTAL_TEAM_THROUGH,The team is through.,A equipe atravessou.
 PORTAL_HINT_HAIL,Click to hail,Clique para chamar
 PORTAL_HINT_TEAM,Click to plan the team,Clique para planejar a equipe
 PORTAL_HINT_DRONE,Click to launch,Clique para lançar
+PORTAL_HINT_DRONE_REBUILDING,The new Drone is on its way,O novo drone está a caminho
 PORTAL_HINT_CUTOFF,Click to shut the wormhole,Clique para fechar o buraco de minhoca
 PORTAL_STATUS_READY,READY,PRONTA
 PORTAL_STATUS_NOT_READY,NOT READY,NÃO PRONTA

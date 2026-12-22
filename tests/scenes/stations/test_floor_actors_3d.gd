@@ -101,3 +101,36 @@ func test_a_walking_mannequin_keeps_its_height() -> void:
 	figure.set_pose(0.3, true)
 	assert_float(figure.position.y).is_equal(1.5)
 	figure.free()
+
+
+## Nobody walks through the ramp's guard rails or an artefact in the hall: not a team going out,
+## nor one coming home.
+func test_no_way_to_or_from_the_ramp_crosses_its_rails_or_an_artefact() -> void:
+	var view: Station3D = _station.get_3d()
+	var rails: Array[AABB] = []
+	for node: Node in view.get_root().find_children("RampRail*", "MeshInstance3D", true, false):
+		var rail: MeshInstance3D = node as MeshInstance3D
+		rails.append((rail.global_transform * rail.get_aabb()).grow(0.1))
+	assert_array(rails).has_size(4)
+	var ways: Array[PackedVector3Array] = [
+		FloorPaths3D.path_of(view, Actor.Route.OUT, &""),
+		FloorPaths3D.path_of(view, Actor.Route.IN, &""),
+	]
+	var marker: Path3D = view.marker(&"ramp") as Path3D
+	var ramp := PackedVector3Array()
+	for i: int in marker.curve.point_count:
+		ramp.append(marker.global_transform * marker.curve.get_point_position(i))
+	for i: int in 4:
+		var door: Vector3 = view.marker(&"door_left").global_position
+		ways.append(RampSendOff.home_path(ramp, door, i, 1.3))
+	for way: PackedVector3Array in ways:
+		for i: int in range(1, way.size()):
+			for rail: AABB in rails:
+				var from: Vector3 = Vector3(way[i - 1].x, rail.get_center().y, way[i - 1].z)
+				var to: Vector3 = Vector3(way[i].x, rail.get_center().y, way[i].z)
+				assert_that(rail.intersects_segment(from, to)).is_null()
+			for spot: Vector3 in HallArtefacts.SPOTS:
+				var near: Vector3 = Geometry3D.get_closest_point_to_segment(
+					spot, way[i - 1], way[i]
+				)
+				assert_float(near.distance_to(spot)).is_greater(1.2)

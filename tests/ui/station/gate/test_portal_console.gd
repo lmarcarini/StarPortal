@@ -1,9 +1,10 @@
 ## Tests for the portal console (diegetic portal controls): in the 3D hall the portal view's keys
-## give way to the console's bays (the rail stays as hidden logic): the drone bay launches the
-## Drone and empties, the mission bay opens the mission sheet, comms follows the hail key, the
-## cut-off shuts the wormhole (its guard first while the Drone is out), the portal's light falls
-## on the panel while the wormhole is open, the sheet stops above the console, LEAVE OPEN is a
-## bare back arrow in the corner, and gameplay/gate_action_rail brings the keys back.
+## give way to the console's bays (the rail stays as hidden logic): the drone controls launch the
+## Drone from its station in the hall, the mission bay opens the mission sheet, comms follows the
+## hail key and is an empty slot until the Ring radio is made, the cut-off shuts the wormhole (its
+## guard first while the Drone is out), the portal's light falls on the panel while the wormhole is
+## open, the sheet stops above the console, LEAVE OPEN is a bare back arrow in the corner, and
+## gameplay/gate_action_rail brings the keys back.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 extends GdUnitTestSuite
 
@@ -110,6 +111,33 @@ func test_the_drone_bay_launches_the_drone() -> void:
 	assert_bool(_console().drone.docked).is_true()
 
 
+## Empty until the research, then what must be built before the Drone can fly.
+func test_the_drone_controls_follow_the_research_the_bay_and_the_drone() -> void:
+	var drone: DroneControlBay = _console().drone
+	_open()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_READY")
+	assert_bool(drone.is_warning()).is_false()
+	_state().probes.rack = 0
+	_layer().refresh()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_NONE")
+	assert_bool(drone.is_warning()).is_true()
+	assert_str(drone.hint).is_equal("GATE_ERR_BAY_EMPTY")
+	_state().probes.reorders.append(_state().clock.tick + 10)
+	_layer().refresh()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_REBUILDING")
+	assert_bool(drone.is_warning()).is_false()
+	for room: RoomState in _state().base.rooms:
+		room.installations.clear()
+	_layer().refresh()
+	assert_bool(drone.fitted).is_false()
+	_state().research.done.append(DroneRules.SURVEY_RESEARCH)
+	_layer().refresh()
+	assert_bool(drone.fitted).is_true()
+	assert_str(drone.status_key()).is_equal("PORTAL_DRONE_NO_BAY")
+	assert_str(drone.hint).is_equal("GATE_ERR_NO_BAY")
+	assert_bool(drone.can_act()).is_false()
+
+
 func test_the_mission_bay_opens_the_mission_sheet() -> void:
 	ExpeditionUnlock.unlock(_state())
 	_open()
@@ -140,6 +168,18 @@ func test_comms_follows_the_hail_key() -> void:
 			hail = look
 	assert_bool(_console().comms.team_channel).is_false()
 	assert_int(_console().comms.state).is_equal(hail.state)
+
+
+func test_comms_is_an_empty_slot_until_the_ring_radio() -> void:
+	_state().flags.erase(ResearchPerks.RING_RADIO)
+	_open()
+	var comms: CommsBay = _console().comms
+	assert_bool(comms.fitted).is_false()
+	assert_int(comms.focus_mode).is_equal(Control.FOCUS_NONE)
+	_state().flags[ResearchPerks.RING_RADIO] = true
+	_layer().refresh()
+	assert_bool(comms.fitted).is_true()
+	assert_int(comms.focus_mode).is_equal(Control.FOCUS_ALL)
 
 
 func test_the_cut_off_shuts_the_wormhole() -> void:

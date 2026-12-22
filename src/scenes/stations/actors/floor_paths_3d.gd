@@ -20,9 +20,11 @@ static func path_of(view: Station3D, route: Actor.Route, spot: StringName) -> Pa
 	var hole: Vector3 = _at(view, &"horizon", ramp[0] + Vector3(0, 0, -1.4))
 	match route:
 		Actor.Route.OUT:
-			return PackedVector3Array([door, ramp[1], ramp[0], hole])
+			return RampSendOff.way_in(ramp, door) + PackedVector3Array([ramp[1], ramp[0], hole])
 		Actor.Route.IN:
-			return PackedVector3Array([hole, ramp[0], ramp[1], door])
+			var out: PackedVector3Array = RampSendOff.way_in(ramp, door)
+			out.reverse()
+			return PackedVector3Array([hole, ramp[0], ramp[1]]) + out
 		Actor.Route.RAMP_UP:
 			return PackedVector3Array([ramp[1], ramp[0], hole])
 		Actor.Route.RAMP_DOWN:

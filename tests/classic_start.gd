@@ -2,7 +2,8 @@ class_name ClassicStart
 extends RefCounted
 ## The new game as it was before M14-01, for the many tests that predate the fresh base: the
 ## Drone bay built, the Power Plant on, no Quarters (the Control Room's beds are gone, so the
-## fresh Quarters is dropped and tests that need beds add their own) and the five-person crew.
+## fresh Quarters is dropped and tests that need beds add their own), the five-person crew and
+## the Ring radio fitted (it was no project then).
 ## Bible: docs/content/location-record.md section 1
 
 ## The crew the game started with before M14-01, as StartingStaff.CREW entries.
@@ -37,6 +38,7 @@ static func new_game(base_seed: int, balance: BalanceConfig = null) -> GameState
 	state.base = base(rules)
 	state.staff = StartingStaff.build(state.base, rules, CREW)
 	state.flags.erase(PlantHold.FLAG)
+	state.flags[ResearchPerks.RING_RADIO] = true
 	return state
 
 

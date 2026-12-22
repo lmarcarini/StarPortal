@@ -170,14 +170,19 @@ flickering with the horizon. From left to right:
 
 - **Comms:** a scope (a live trace while there is a carrier), WORLD and TEAM channel toggles,
   a speaker and a desk microphone with a push-to-talk key. It hails the world, or a team of
-  ours that is through (the TEAM channel).
+  ours that is through (the TEAM channel). It is fitted once the Research Lab has made the
+  **Ring radio** (S18, a cheap start project); before that the slot is empty, a dark opening
+  with a loose cable, and nobody can be hailed.
 - **Mission:** a status screen (READY, NOT READY with the reason, or TEAM THROUGH, and the
   destination). It opens the mission sheet.
 - **Horizon cut-off:** a big red button in a hazard frame under a clear guard. It shuts the
   wormhole; while the Drone is out the first press lifts the guard and a second, within three
   seconds, presses it.
-- **Drone bay:** the Drone itself, a small 3D model with turning rotors, on a lit pad. It
-  launches the Drone; the bay empties and its lights blink amber while it flies.
+- **Drone control:** a small screen (READY, or IN FLIGHT with its radar sweeping), two sticks and
+  a LAUNCH key. It launches the Drone from its station in the hall. The slot is empty, like the
+  Comms, until the Survey Drone is researched (E03). Then the controls are there but warn in
+  amber: NEEDS DRONE BAY until the bay is built, NO DRONE when the Drone is lost and must be
+  rebuilt (REBUILDING once ordered) (owner, 2026-12-22).
 
 Pointer and focus light a bay's rim and show a callout above it with its name and what it
 does, or why it is off. The mission sheet sits on the right above the console, never over a
@@ -185,9 +190,25 @@ bay. LEAVE OPEN is a bare back arrow in the top left corner, and the plate no lo
 out that time stands still. Keys 1 to 3 still press drone, team and hail. The 2D station keeps
 the keys, and the gameplay setting "Portal keys instead of the portal console" brings them
 back. Later steps add the charge column and the Shutter lever (the lever stays interlocked
-while a wormhole is open), the team channel as an early upgrade (a rescue needs no hail: a
-wormhole to an overdue team's world brings them through), instability in place of the open
+while a wormhole is open), instability in place of the open
 drain with a recorder upgrade, a console view that opens at any time, and the rail's removal.
+
+**Without the Ring radio a rescue needs no hail** (owner, 2026-12-22): a missing team comes
+through on its own once the base holds a wormhole open to its world. With the radio it waits to
+be hailed, as before.
+
+**The drone station (owner, 2026-12-22).** The Drone's launch station stands in the hall to
+the right of the ramp once the Gate Room's Drone bay is built, in the station view and the
+portal view; before that the spot is bare. It is a pad on a steel pedestal with hazard edges
+and light bars, a charging arm, and a technician's desk beside it (`DroneStation3D`; the model
+is made in Blender by `tools/gate/build_drone_station.py`). The Drone rests on the pad, lit
+blue. It lifts off from there and flies into the horizon; while it is away the pad is empty
+and the lights blink amber. While a lost Drone is being rebuilt the station is dark. It stands
+where the right-hand bank of consoles was; both banks are gone.
+
+**Nobody walks through the ramp's guard rails.** A walk between the ramp and the blast door goes
+past the end of the rails before it turns, both ways, and between the artefacts that stand in the hall
+(`RampSendOff.way_in`).
 
 **Teams are staged here, not on another tab.** Each team is a card by the ramp with its
 members' faces and a mission icon. Clicking **team** on the rail opens the mission sheet

@@ -2,7 +2,7 @@ class_name FloorActors
 extends Control
 ## The Gate floor's live layer: plays a short cue for each event from [ActorCues]. Teams walk
 ## from the left door up the ramp into the horizon and come back down it; a crate lands at the
-## ramp foot (the Drone's flight is no longer a floor cue: DroneLaunch shows it leaving its bay,
+## ramp foot (the Drone's flight is no longer a floor cue: DroneLaunch shows it leaving its pad,
 ## 2026-12-13);
 ## intruders come out. The hall is lived in: staff on base stand at the console banks and a
 ## soldier at the blast door (nobody when the base has no one), someone walks across the floor

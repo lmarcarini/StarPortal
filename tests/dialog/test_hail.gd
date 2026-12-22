@@ -48,6 +48,14 @@ func test_hail_starts_and_meets() -> void:
 	assert_array(_state.factions.met).contains([KINDRED])
 
 
+func test_no_ring_radio_no_hail() -> void:
+	_record().controller = KINDRED
+	_state.flags.erase(ResearchPerks.RING_RADIO)
+	assert_bool(GateQueries.can_hail(_state)).is_false()
+	assert_str(String(HailCommand.new().validate(_state).error_code)).is_equal("cannot_hail")
+	assert_bool(SendRailRules.hail(_state).shown).is_false()
+
+
 ## Only where people live: their record then holds them, so a report can tell the Committee.
 func test_an_answered_hail_puts_living_people_on_the_record() -> void:
 	var def: ConversationDef = ConversationTests.make_def()

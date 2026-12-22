@@ -16,6 +16,8 @@ const OUTCOME_NAMES: Array[String] = ["ok", "lost"]
 ## The Drone bay: the Gate Room installation that holds the Drone (its saved id is the old MOTH
 ## rack's; it needs E03 Survey Drone).
 const BAY_DEF: StringName = &"installation_moth_rack"
+## The research that makes the Drone (E03): the bay and the Drone's controls come after it.
+const SURVEY_RESEARCH: StringName = &"survey_drones"
 ## Drones the bay holds: one, in the bay or being rebuilt.
 const BAY_SIZE: int = 1
 ## Rebuilding a lost Drone in the Workshop: cost in $k, and ticks until it is back (1 day).
@@ -39,6 +41,11 @@ static func has_bay(state: GameState) -> bool:
 			var item: InstallationState = InstallationRules.find(room.installations, BAY_DEF)
 			return item != null and item.is_built()
 	return false
+
+
+## True once [param state] knows the Drone: its research is done, or its bay stands already.
+static func is_known(state: GameState) -> bool:
+	return state.research.is_done(SURVEY_RESEARCH) or has_bay(state)
 
 
 ## True when the Drone of [param state] has its thermal camera (E16 done).

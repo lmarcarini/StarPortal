@@ -4,10 +4,11 @@ extends RefCounted
 ## walk path. No nodes.
 ## Bible: docs/content/interface-reference.md section 7
 
+## The post at the drone station (DroneStation3D).
+const STATION_POST: StringName = &"post_drone_station"
 ## Post marker to the role that stands there, and the pose and facing used.
 const POSTS: Dictionary[StringName, Array] = {
-	&"post_console_left": [&"role_scientist", "work", "back"],
-	&"post_console_right": [&"role_scientist", "work", "back"],
+	STATION_POST: [&"role_scientist", "work", "back"],
 	&"post_blast_door": [&"role_soldier", "idle", "front"],
 	&"post_catwalk_left": [&"role_soldier", "idle", "front"],
 	&"post_catwalk_right": [&"role_soldier", "idle", "front"],
@@ -17,7 +18,8 @@ const POSTS: Dictionary[StringName, Array] = {
 ## Post marker to the id who stands there in [param state]: staff in the Gate hall (in the Gate
 ## Room, M16-07: MusterRules.in_hall) in roster order, leaving out [param busy] and the expedition
 ## team;
-## [param posts] maps a post to [role, pose, facing]. Empty during an incursion.
+## [param posts] maps a post to [role, pose, facing]. Nobody stands at the drone station before its
+## bay is built. Empty during an incursion.
 static func post_crew(
 	state: GameState, busy: Array[StringName], posts: Dictionary[StringName, Array]
 ) -> Dictionary[StringName, StringName]:
@@ -27,6 +29,8 @@ static func post_crew(
 	var used: Array[StringName] = busy.duplicate()
 	used.append_array(state.expeditions.away_ids())
 	for spot: StringName in posts:
+		if spot == STATION_POST and not DroneRules.has_bay(state):
+			continue
 		for person: PersonState in state.staff.people:
 			if person.role != posts[spot][0] or person.id in used:
 				continue

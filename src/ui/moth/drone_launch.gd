@@ -1,7 +1,7 @@
 class_name DroneLaunch
 extends Control
-## The Drone seen leaving (docs/content/location-record.md section 4, Step 3): it lifts out of
-## its bay on the portal console (or off the DRONE key), flies into the open Ring, shrinking
+## The Drone seen leaving (docs/content/location-record.md section 4, Step 3): it lifts off its
+## station in the hall (or off the DRONE key), flies into the open Ring, shrinking
 ## with distance, and splashes into the horizon; a ripple spreads over it and the screen flashes
 ## white, then [signal finished]. Drawn over everything else, in screen space: the Drone is its
 ## own small 3D model (DroneModel3D) seen from behind. Reads no state.
@@ -16,12 +16,18 @@ const FLIGHT: float = 1.3
 const SPLASH: float = 0.45
 const FLASH: float = 0.3
 const SECONDS: float = LIFT + FLIGHT + SPLASH + FLASH
-## How far the Drone lifts above its bay, in pixels, and how big it is in the bay (a share of
-## the bay's height).
+## How far the Drone lifts above where it rests, in pixels, and how big it is drawn there (a
+## share of the start rect's height).
 const LIFT_HEIGHT: float = 90.0
-const BAY_SHARE: float = 1.3
+const BAY_SHARE: float = 1.77
 ## The Drone's size at the horizon, as a share of the Ring's radius.
-const HORIZON_SHARE: float = 0.22
+const HORIZON_SHARE: float = 0.3
+## The render's camera: its field of view (degrees), its distance (metres), its pitch in flight
+## (radians), and how many metres of the Drone's surroundings the render is high.
+const FOV: float = 40.0
+const DISTANCE: float = 2.86
+const PITCH: float = 0.43
+const FRAME_METRES: float = 2.08
 ## The model's render size.
 const RENDER: Vector2i = Vector2i(320, 320)
 const RIPPLE: Color = Color(0.75, 0.9, 1.0)
@@ -34,6 +40,9 @@ var _to: Vector2 = Vector2.ZERO
 var _radius: float = 100.0
 var _view := SubViewport.new()
 var _drone := DroneModel3D.new()
+var _camera := Camera3D.new()
+## How far above the Drone the camera is as it starts, radians.
+var _start_pitch: float = PITCH
 
 
 func _init() -> void:
@@ -47,10 +56,9 @@ func _init() -> void:
 	add_child(_view)
 	_view.add_child(_drone)
 	_drone.turns = 12.0
-	var camera := Camera3D.new()
-	camera.fov = 30.0
-	_view.add_child(camera)
-	camera.look_at_from_position(Vector3(0, 1.2, 2.6), Vector3(0, 0, 0))
+	_camera.fov = FOV
+	_view.add_child(_camera)
+	_aim(1.0)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, 35, 0)
 	_view.add_child(sun)
@@ -64,9 +72,12 @@ func _init() -> void:
 	set_process(false)
 
 
-## Flies from [param from] (the bay's or key's screen rect) into the Ring at [param to] of
-## screen radius [param radius].
-func start(from: Rect2, to: Vector2, radius: float) -> void:
+## Flies from [param from] (the Drone's or key's screen rect) into the Ring at [param to] of
+## screen radius [param radius]. [param pitch] is how far above it the camera is where it
+## rests (radians), so it leaves its station without a jump.
+func start(from: Rect2, to: Vector2, radius: float, pitch: float = PITCH) -> void:
+	_start_pitch = pitch
+	_aim(0.0)
 	_from = from.get_center()
 	_start_size = maxf(from.size.y * BAY_SHARE, 60.0)
 	_to = to
@@ -96,6 +107,7 @@ func advance(seconds: float) -> void:
 	if not _running:
 		return
 	_seconds += seconds
+	_aim(_ease(clampf(_seconds / (LIFT + FLIGHT * 0.5), 0.0, 1.0)))
 	queue_redraw()
 	if _seconds >= SECONDS:
 		stop()
@@ -112,11 +124,19 @@ static func position_at(seconds: float, from: Vector2, to: Vector2) -> Vector2:
 	return lifted.lerp(bend, share).lerp(bend.lerp(to, share), share)
 
 
-## How big the Drone is at [param seconds], from [param start] in the bay to [param end] at the
+## How big the Drone is at [param seconds], from [param start] at rest to [param end] at the
 ## horizon.
 static func size_at(seconds: float, start: float, end: float) -> float:
 	var share: float = clampf((seconds - LIFT) / FLIGHT, 0.0, 1.0)
 	return lerpf(start, end, share * share)
+
+
+## Turns the render's camera from how the Drone is seen at rest ([param share] 0) to its view in
+## flight (1).
+func _aim(share: float) -> void:
+	var pitch: float = lerpf(_start_pitch, PITCH, share)
+	var eye := Vector3(0.0, sin(pitch), cos(pitch))
+	_camera.look_at_from_position(eye * DISTANCE, Vector3.ZERO)
 
 
 func _process(delta: float) -> void:

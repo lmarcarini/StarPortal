@@ -105,3 +105,14 @@ func test_power_profiling_cuts_the_dial_charge_by_a_quarter() -> void:
 	_done(&"power_profiling")
 	var after: float = GateQueries.lock_energy_mwh(_state, address)
 	assert_float(after).is_equal_approx(before * 0.75, 0.001)
+
+
+func test_the_ring_radio_is_a_cheap_start_project_that_lets_the_base_hail() -> void:
+	var project: StringName = ResearchPerks.RING_RADIO
+	_state.flags.erase(project)
+	var def: ResearchDef = _state.research_defs[project]
+	assert_array(ResearchRules.visible_projects(_state)).contains([def])
+	assert_int(def.cost_k).is_less_equal(50)
+	assert_bool(ResearchPerks.has(_state, project)).is_false()
+	_done(project)
+	assert_bool(ResearchPerks.has(_state, project)).is_true()

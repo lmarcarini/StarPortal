@@ -61,3 +61,16 @@ func test_the_way_home_comes_out_of_the_horizon_to_the_door() -> void:
 	var path: PackedVector3Array = RampSendOff.home_path(RAMP, DOOR, 0, 1.3)
 	assert_float(path[0].z).is_less(RAMP[0].z)
 	assert_vector(path[path.size() - 1]).is_equal(DOOR)
+
+
+## Both ways round the ramp go past the end of the guard rails before they turn to the door.
+func test_walks_between_the_ramp_and_the_door_clear_the_guard_rails() -> void:
+	var clear: float = RAMP[1].z + RampSendOff.RAIL_CLEAR
+	for i: int in 4:
+		var home: PackedVector3Array = RampSendOff.home_path(RAMP, DOOR, i, 1.3)
+		assert_float(home[3].z).is_equal_approx(clear, 0.001)
+	var slots: Array[Vector3] = _slots()
+	var starts: Array[Vector3] = [DOOR, DOOR, DOOR, DOOR]
+	for pair: Array in RampSendOff.plan(starts, slots, RAMP, 1.3):
+		var hurry: RampSendOff.Leg = pair[0]
+		assert_float(hurry.path[2].z).is_equal_approx(clear, 0.001)

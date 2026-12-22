@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The Drone's flight screen (docs/content/location-record.md section 4, Step 3): full screen,
 ## over the frame and its top bar. A flight takes no game time, so the simulation has already
 ## landed or lost the Drone when this opens; the screen plays it out. LAUNCH (when
-## [member launch_source] gives a path): the Drone is seen leaving its bay and splashing into
+## [member launch_source] gives a path): the Drone is seen leaving its station and splashing into
 ## the Ring (DroneLaunch), over the hall; then a white flash opens on the feed. FEED: the live feed
 ## (DroneFeed) flies the sweep, with one key, RETURN (or Esc / B), that cuts it short. SUMMARY:
 ## the photo that went into the record, under a card with the outcome and the photo's estimates
@@ -30,8 +30,9 @@ const BUTTON_MIN: Vector2 = Vector2(200, 56)
 ## Seconds the white flash takes to clear off the feed.
 const FLASH_SECONDS: float = 0.6
 
-## Where the launch flies: returns [the bay's or key's screen Rect2, the Ring's screen centre
-## Vector2, its screen radius float], or [] to skip the launch and open on the feed.
+## Where the launch flies: returns [the Drone's or key's screen Rect2, the Ring's screen centre
+## Vector2, its screen radius float, and in the 3D hall the camera's pitch over the Drone],
+## or [] to skip the launch and open on the feed.
 var launch_source: Callable = Callable()
 
 var _simulation: Simulation = null
@@ -142,7 +143,8 @@ func play(world_id: StringName, outcome: int) -> void:
 	var to: Vector2 = path[1]
 	var radius: float = path[2]
 	_set_phase(Phase.LAUNCH)
-	_launch.start(from, to, radius)
+	var pitch: float = path[3] if path.size() > 3 else DroneLaunch.PITCH
+	_launch.start(from, to, radius, pitch)
 
 
 ## True while the Drone is away: seen leaving, or on the feed.

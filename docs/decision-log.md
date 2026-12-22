@@ -516,6 +516,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-21: the call came at a random time and knew of people nobody had reported. Later the player will be able to hide aliens from the Committee by not reporting them. A Survey that sees people does not count, so the act is always over before the call.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 1
 
+## 2026-12-22 — A drone station in the hall, and comms as a first upgrade
+
+- **Decision:** The two console banks beside the ramp are gone. The Drone rests on a 3D launch station right of the ramp, in view once the Drone bay is built, and the portal console's drone bay becomes the Drone's controls: an empty slot until the Survey Drone is researched, then a warning until the bay is built and again when the Drone is lost. The console's Comms slot is empty until the Research Lab makes the Ring radio (S18, $50k, 2 hours); without it nobody can be hailed, and a missing team comes through on its own when the base opens a wormhole to its world.
+- **Reason:** Owner, 2026-12-22: the banks looked crude, the Drone in the panel had an odd perspective, and hailing should be earned early and cheaply. The rescue without a hail (Claude) keeps a team from being lost only because the radio was not made yet.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4
+
 ## 2026-12-22 — The Spine and the artefacts screen
 
 - **Decision:** The first artefact is the Spine: a floating column of 36 discs in the Ring's own metal, one for each glyph. Artefacts get one full-screen screen with Examine (a close look in 3D), Study and a choice of where to keep them. Study never needs a Vault.

@@ -1,9 +1,11 @@
 class_name SendRailRules
 extends RefCounted
-## What each key of the send rail shows while a wormhole is open: DRONE (M11-04: one key for
-## the Drone that replaced the camera, the canister and the MOTH), TEAM and HAIL, each READY,
-## ACTIVE (in progress), USED (done this lock) or UNAVAILABLE with the reason as a translation
-## key, plus the command a press submits. An answered incoming wormhole shows only HAIL. Pure.
+## What each key of the send rail shows while a wormhole is open: DRONE (M11-04: one key for the
+## Drone that replaced the camera, the canister and the MOTH), TEAM and HAIL, each READY, ACTIVE
+## (in progress), USED (done this lock) or UNAVAILABLE with the reason as a translation key, plus
+## the command a press submits. Nobody is hailed before the Lab has made the Ring radio (S18): HAIL
+## does not show, and TEAM says the team is through. An answered incoming wormhole shows only HAIL.
+## Pure.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, With a wormhole open);
 ## location-record.md section 4 (Steps 2 and 3)
 
@@ -86,6 +88,9 @@ static func team(state: GameState) -> KeyLook:
 		var error: StringName = ExpeditionRules.gate_error(state)
 		return _look(&"team", CommandResult.ok() if error.is_empty() else CommandResult.fail(error))
 	var look: KeyLook = _look(&"team", HailTeamCommand.new().validate(state))
+	if not ResearchPerks.has(state, ResearchPerks.RING_RADIO):
+		look.reason = &"PORTAL_TEAM_THROUGH"
+		return look
 	look.icon = &"hail"
 	look.label = "STATION_RAIL_HAIL_TEAM"
 	if look.state == IconKey.KeyState.READY:
@@ -96,10 +101,12 @@ static func team(state: GameState) -> KeyLook:
 
 
 ## The hail key: the world's people or controller (HailCommand), shown only when someone lives
-## there to be spoken to; the team is hailed from the TEAM key.
+## there to be spoken to and the base has the Ring radio; the team is hailed from the TEAM key.
 static func hail(state: GameState) -> KeyLook:
 	var look: KeyLook = _look(&"hail", HailCommand.new().validate(state))
-	look.shown = GateQueries.can_hail(state) or not GateQueries.locked_faction(state).is_empty()
+	var someone: bool = not GateQueries.locked_faction(state).is_empty()
+	var radio: bool = ResearchPerks.has(state, ResearchPerks.RING_RADIO)
+	look.shown = GateQueries.can_hail(state) or (radio and someone)
 	return look
 
 

@@ -34,6 +34,7 @@ func test_the_start_shows_e01_to_e04_and_s01_then_s02_after_a_lock() -> void:
 		&"gate_calibration",
 		&"dial_records",
 		&"ring_echo_analysis",
+		&"ring_radio",
 	]
 	for project: StringName in start:
 		assert_array(_shown()).contains([project])

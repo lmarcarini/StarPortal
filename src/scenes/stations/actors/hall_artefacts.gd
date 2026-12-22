@@ -10,7 +10,8 @@ extends Node3D
 ## Screens that cover the hall join this group: no artefact moves behind them.
 const COVER_GROUP: StringName = &"hall_cover"
 ## Where the artefacts stand: two in holding, then one waiting at the gate. More are not drawn.
-const SPOTS: Array[Vector3] = [Vector3(-6.4, 0, 5.2), Vector3(6.0, 0, 5.2), Vector3(-9.3, 0, 6.6)]
+## The right one is last: it stands in front of the drone station.
+const SPOTS: Array[Vector3] = [Vector3(-6.4, 0, 5.2), Vector3(-9.3, 0, 6.6), Vector3(6.0, 0, 5.2)]
 ## Where they leave the picture and come in: past the left edge, in front of the stairs.
 const EXIT: Vector3 = Vector3(-14.5, 0, 6.6)
 ## Seconds the pallet lets the team walk ahead.

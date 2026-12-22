@@ -26,6 +26,10 @@ use, textures downscaled to 1024 px:
 file (Godot skips that folder). Run the script again with Blender, or with Python and the `bpy`
 module, after changing it; the game swaps the model's materials for its own by name.
 
+`gate/drone_station.glb`: the Drone's launch station in the Gate hall, made for this game in
+Blender by `tools/gate/build_drone_station.py` (2026-12-22), with its editable file in `source/`.
+It works the same way as the Ring's.
+
 `artefacts/`: the artefacts' models, made for this game in Blender. `spine.glb` (2026-12-22) is
 built by `tools/artefacts/build_spine.py`; `source/spine.blend` is the editable file.
 `hover_pallet.glb`, which carries them, is built by `build_hover_pallet.py` the same way.
