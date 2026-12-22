@@ -4,9 +4,10 @@
 ## plant on, builds a Capacitor Bank and hires an analyst into the Control Room; the second call
 ## (conv_committee_excavation) hands over the excavation photo and sets excavation_call_made;
 ## the player dials SILL from the photo's glyphs and sends the scripted first trip, which cannot
-## fail and copies the far log; the third call (conv_committee_reports) follows its return and
-## the first report is paid. Field days use the real rules (the scripted trip never fails), so
-## the flow does not depend on the dice. It drives commands and ticks, no UI.
+## fail and copies the far log; the third call (conv_committee_reports) rings the moment it is
+## home and hands out the field training, and the first report is paid. Field days use the
+## real rules (the scripted trip never fails), so the flow does not depend on the dice. It
+## drives commands and ticks, no UI.
 ## Bible: docs/content/location-record.md section 1
 extends GdUnitTestSuite
 
@@ -97,7 +98,15 @@ func _dial_sill_and_send_the_scripted_trip() -> void:
 
 func _third_call_and_the_first_report() -> void:
 	var state: GameState = _state()
+	# The call rings the moment the team is home, whatever the cooldown (owner, 2026-12-21).
+	var home: int = state.expeditions.trips[-1].ended_tick
+	var ringing: int = ContactRules.next_pending(state, &"phone")
+	assert_int(ringing).is_greater_equal(0)
+	assert_int(state.factions.pending[ringing].since_tick - home).is_less_equal(1)
 	_answer_call(REPORTS)
+	for def: RequestDef in state.request_defs.values():
+		if def.optional:
+			assert_object(RequestRules.open_instance(state, def.id)).is_not_null()
 	var before: int = state.budget.funds_k
 	assert_bool(_submit(ReportWorldCommand.create(SILL))).is_true()
 	assert_int(state.budget.funds_k).is_greater(before)

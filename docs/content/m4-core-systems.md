@@ -164,7 +164,8 @@ transcripts.
 
 A `RequestDef`: id, faction, title and text keys, **objective** (a list of conditions that must
 all hold), optional deadline in days (0 = none), offer lifetime in days, and three effect lists:
-**reward**, **penalty** (on failure) and **on decline**.
+**reward**, **penalty** (on failure) and **on decline**. An **issued** request starts ACTIVE with
+nothing to accept (an order); an issued one marked **optional** may be ignored for ever.
 
 Lifecycle (an explicit state machine):
 

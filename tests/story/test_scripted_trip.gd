@@ -107,9 +107,10 @@ func test_the_third_call_waits_for_the_return_and_latches() -> void:
 func test_the_call_asks_for_reports_in_both_languages() -> void:
 	for locale: String in ["en", "pt_BR"]:
 		TranslationServer.set_locale(locale)
-		for key: String in ["CONV_REPORTS_1", "CONV_REPORTS_2", "CONV_REPORTS_3"]:
+		for line: int in range(1, 5):
+			var key: String = "CONV_REPORTS_%d" % line
 			var text: String = TranslationServer.translate(key)
 			assert_str(text).is_not_equal(key)
-	assert_str(TranslationServer.translate("CONV_REPORTS_2")).contains("Relatório")
+	assert_str(TranslationServer.translate("CONV_REPORTS_2")).contains("RELATÓRIO")
 	TranslationServer.set_locale("en")
-	assert_str(TranslationServer.translate("CONV_REPORTS_2")).contains("Report")
+	assert_str(TranslationServer.translate("CONV_REPORTS_2")).contains("REPORT")

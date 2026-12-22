@@ -12,6 +12,20 @@ milestones M11 to M15 (issues #625 to #660).
   candidates. The capacitor bank is built during the opening, not given.
 - **The first trip is scripted:** it cannot fail. Its field checks always succeed (the
   success chance is forced to 100%), and it brings back the first addresses.
+- **The congratulations call and the field training (2026-12-21):** the liaison's third call
+  rings the moment that team is home, with no cooldown. It points out the REPORT key, says what
+  each leader's trip is for, and pins four **optional** requests to the request board, $400k
+  each (a placeholder), with no deadline, in any order and at any location:
+
+  | Request | Leader | Done when |
+  | --- | --- | --- |
+  | Know the ground | Soldier | a Survey is home, completed |
+  | Samples for the labs | Scientist | a Scientific trip is home, completed |
+  | Read the stones | Analyst | an Archaeological trip is home, completed |
+  | Bring something home | Engineer | an object was found, and one was brought home |
+
+  Only trips home after the call count, so the scripted one does not. The Medic's Contact has
+  none for now (owner).
 - **First dial:** a new location gets an empty record with only its address, named
   "Unnamed location". The player can rename it. An alien name, once learned, is shown
   next to the player's name.

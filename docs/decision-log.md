@@ -491,3 +491,9 @@ Each entry has four fields:
 - **Decision:** The Directorate no longer lends Maj. Ruth Adair and Sgt Owen Hale at the first lock, nor replacements for them. Every soldier is hired from the candidate list, uses a bed and is replaced by hiring. The first lock still unlocks expeditions and the Infirmary. Save format v41 drops the `lent` and `lent_due` keys; soldiers lent in an older save stay as ordinary soldiers.
 - **Reason:** Owner, 2026-12-21: the two soldiers were a leftover from before the player hired their own crew, and appeared without a reason the player could see.
 - **Bible section:** [content/m3-beyond-the-ring.md](content/m3-beyond-the-ring.md) section 4
+
+## 2026-12-21 — Field training on the congratulations call
+
+- **Decision:** The liaison's third call rings the moment the first team is home instead of waiting for the Committee's cooldown. It pins four optional requests to the request board, one per expedition purpose except Contact (Survey, Scientific, Archaeological, Salvage), with no deadline, $400k each (placeholder). The three opening calls and their requests are rewritten in plainer words.
+- **Reason:** Owner, 2026-12-21: no random waits in the story; the player should be taught what each kind of trip does; lines such as "The Ring is yours, and it is cold" said nothing. Marking the four as orders was rejected, because the player may ignore them.
+- **Bible section:** [content/location-record.md](content/location-record.md) section 1

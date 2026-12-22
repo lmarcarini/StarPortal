@@ -23,6 +23,9 @@ extends DefBase
 ## True for an order: it starts ACTIVE the moment it is offered, with nothing to accept or
 ## decline (the liaison's opening checklist).
 @export var issued: bool = false
+## True for an issued request the player may ignore (the field training): it waits in ACCEPTED on
+## the request board, unmarked, instead of standing as an order in IN PROGRESS.
+@export var optional: bool = false
 ## In-game days the offer stands before it lapses; at least 1.
 @export var offer_days: int = 1
 ## Effects applied when accepted (e.g. StampFlag for a keep-the-Ring-closed request).
@@ -53,8 +56,8 @@ func get_references() -> Array[StringName]:
 
 ## Problems against the other loaded [param defs]: a faction that is not a FactionDef, no
 ## title or text key, an empty objective, a negative deadline, deadline_succeeds without a
-## deadline, an offer that stands less than a day, or a move that is not one step of a faction
-## with an alignment (not the Committee).
+## deadline, optional without issued, an offer that stands less than a day, or a move that is not
+## one step of a faction with an alignment (not the Committee).
 func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	var errors: Array[String] = []
 	if defs.has(faction) and not defs[faction] is FactionDef:
@@ -67,6 +70,8 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 		errors.append("deadline days %d is negative" % deadline_days)
 	if deadline_succeeds and deadline_days <= 0:
 		errors.append("deadline_succeeds needs a deadline")
+	if optional and not issued:
+		errors.append("optional needs issued: an offer is already optional")
 	if offer_days < 1:
 		errors.append("offer days must be at least 1")
 	for moves: Dictionary[StringName, int] in [reward_moves, penalty_moves, decline_moves]:

@@ -1,10 +1,11 @@
 class_name RequestBoardRules
 extends RefCounted
 ## Where each request sits on the Office's request board and rail (owner, 2026-12-16; pure).
-## ACCEPTED holds the active requests the player took on in a call and has not started;
-## IN PROGRESS holds the ones they moved there, and every issued order from the start; CLOSED
-## holds the fulfilled, failed and lapsed ones. Offers are answered in the call, so they are
-## not on the board, and neither are declined offers.
+## ACCEPTED holds the active requests the player took on in a call and has not started, and
+## the optional ones a call pinned there (RequestDef.optional); IN PROGRESS holds the ones they
+## moved there, and every issued order from the start; CLOSED holds the fulfilled, failed and
+## lapsed ones. Offers are answered in the call, so they are not on the board, and neither are
+## declined offers.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
 ## The board's columns, left to right.
@@ -28,10 +29,11 @@ static func column(state: GameState, record: RequestRecord) -> StringName:
 	return CLOSED
 
 
-## True when [param record] is an issued order: it starts in progress and cannot be moved.
+## True when [param record] is an issued order: it starts in progress and cannot be moved. An
+## optional request is not one.
 static func is_order(state: GameState, record: RequestRecord) -> bool:
 	var def: RequestDef = state.request_defs.get(record.request)
-	return def != null and def.issued
+	return def != null and def.issued and not def.optional
 
 
 ## The requests in [param column_id], newest first (by acceptance, or closing when closed).

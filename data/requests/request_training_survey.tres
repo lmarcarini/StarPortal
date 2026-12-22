@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/request_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/conditions/field_training_condition.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/change_money_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+line = &"survey"
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("3")
+amount_k = 400
+
+[resource]
+script = ExtResource("1")
+faction = &"faction_committee"
+title_key = &"REQ_TRAINING_SURVEY"
+text_key = &"REQ_TRAINING_SURVEY_TEXT"
+objective = Array[Resource]([SubResource("r1")])
+issued = true
+optional = true
+reward = Array[Resource]([SubResource("m1")])
+id = &"request_training_survey"

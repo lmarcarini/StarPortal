@@ -12,9 +12,11 @@ func get_id() -> StringName:
 
 
 ## Every tick: rings the liaison's second call as soon as the opening checklist is complete
-## ([method ring_excavation_call]), without waiting for the day round or its cooldown.
+## ([method ring_excavation_call]) and the third as soon as the first team is home
+## ([method ring_reports_call]), without waiting for the day round or its cooldown.
 func tick(state: GameState) -> void:
 	ring_excavation_call(state)
+	ring_reports_call(state)
 
 
 ## The contact round. (Cultural exchange, S11, moves its faction one step through the
@@ -54,12 +56,28 @@ static func ring_first_call(state: GameState) -> void:
 static func ring_excavation_call(state: GameState) -> void:
 	if state.flags.get(OpeningChecklist.EXCAVATION_FLAG, false):
 		return
-	if ContactRules.has_pending(state, FactionRules.COMMITTEE):
+	if OpeningChecklist.is_issued(state) and OpeningChecklist.is_complete(state):
+		_ring_committee(state, OpeningChecklist.EXCAVATION)
+
+
+## Rings the liaison's third call (ScriptedTrip.REPORTS, the congratulations that hand out the
+## field training) the moment the scripted first trip is home, for the same reason (owner,
+## 2026-12-21: story calls follow what the player does, never a wait). Nothing happens while the
+## Committee has a call pending or once the call was heard.
+static func ring_reports_call(state: GameState) -> void:
+	if state.flags.get(ScriptedTrip.REPORTS_FLAG, false):
 		return
-	if not OpeningChecklist.is_issued(state) or not OpeningChecklist.is_complete(state):
+	if state.flags.get(ScriptedTrip.DONE_FLAG, false):
+		_ring_committee(state, ScriptedTrip.REPORTS)
+
+
+## Queues [param conversation] now, whatever the Committee's cooldown, when it is what the
+## Committee would pick and it has no call pending.
+static func _ring_committee(state: GameState, conversation: StringName) -> void:
+	if ContactRules.has_pending(state, FactionRules.COMMITTEE):
 		return
 	var committee: FactionDef = state.faction_defs.get(FactionRules.COMMITTEE)
 	if committee == null or not state.factions.met.has(committee.id):
 		return
-	if ContactRules.pick_contact(state, committee) == OpeningChecklist.EXCAVATION:
-		ContactRules.queue(state, committee, OpeningChecklist.EXCAVATION)
+	if ContactRules.pick_contact(state, committee) == conversation:
+		ContactRules.queue(state, committee, conversation)

@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://src/content/story/conditions/flag_is_condition.gd" id="3"]
 [ext_resource type="Script" path="res://src/content/story/conditions/flag_is_condition.gd" id="4"]
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="5"]
+[ext_resource type="Script" path="res://src/content/story/effects/stamp_flag_effect.gd" id="6"]
+[ext_resource type="Script" path="res://src/content/story/effects/offer_request_effect.gd" id="7"]
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("3")
@@ -21,13 +23,33 @@ script = ExtResource("5")
 flag = &"reports_call_made"
 value = true
 
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("6")
+flag = &"field_training_since"
+
+[sub_resource type="Resource" id="q4"]
+script = ExtResource("7")
+request = &"request_training_salvage"
+
+[sub_resource type="Resource" id="q3"]
+script = ExtResource("7")
+request = &"request_training_archaeological"
+
+[sub_resource type="Resource" id="q2"]
+script = ExtResource("7")
+request = &"request_training_scientific"
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("7")
+request = &"request_training_survey"
+
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 id = &"l1"
 speaker = &"speaker_liaison"
 text_key = &"CONV_REPORTS_1"
 next = &"l2"
-effects = Array[Resource]([SubResource("e1")])
+effects = Array[Resource]([SubResource("e1"), SubResource("e2")])
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("2")
@@ -41,12 +63,20 @@ script = ExtResource("2")
 id = &"l3"
 speaker = &"speaker_liaison"
 text_key = &"CONV_REPORTS_3"
+next = &"l4"
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("2")
+id = &"l4"
+speaker = &"speaker_liaison"
+text_key = &"CONV_REPORTS_4"
 next = &"end"
 
 [sub_resource type="Resource" id="r4"]
 script = ExtResource("2")
 id = &"end"
 kind = 2
+effects = Array[Resource]([SubResource("q4"), SubResource("q3"), SubResource("q2"), SubResource("q1")])
 
 [resource]
 script = ExtResource("1")
@@ -55,6 +85,6 @@ channels = Array[StringName]([&"phone"])
 conditions = Array[Resource]([SubResource("c1"), SubResource("c2")])
 priority = 20
 start = &"l1"
-nodes = Array[Resource]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4")])
+nodes = Array[Resource]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r5"), SubResource("r4")])
 id = &"conv_committee_reports"
 once = true
