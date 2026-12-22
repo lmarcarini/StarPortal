@@ -84,7 +84,7 @@ func _paths(def: ConversationDef, node_id: StringName, prefix: Array[int]) -> Ar
 	return found
 
 
-## M4-34: three artefacts with the design's values, each reachable in play.
+## M4-34: the artefacts with the design's values, each reachable in play.
 func test_artefacts_and_where_they_come_from() -> void:
 	assert_int(_defs.artefacts.size()).is_equal(4)
 	var state: GameState = _new_game()
@@ -97,6 +97,9 @@ func test_artefacts_and_where_they_come_from() -> void:
 	for target: WorldTarget in facts.targets:
 		found.append(target.artefact_id)
 	assert_array(found).contains([&"ossar_effigy", &"resonant_lattice"])
+	facts = WorldFactRules.facts_for_id(state.galaxy, &"world_hollow")
+	assert_bool(facts.targets[0].is_object).is_true()
+	assert_str(String(facts.targets[0].artefact_id)).is_equal("spine")
 	var research: RequestDef = state.request_defs[&"request_kindred_research"]
 	var gives_loom: bool = false
 	for effect: EffectDef in research.reward:

@@ -139,6 +139,7 @@ TARGET_LINTEL_DISC,Standing disc with seven carvings,Disco de pé com sete ental
 TARGET_MILESTONE_BRONZE_PEGS,Bronze pegs at the top of the cut,Estacas de bronze no alto do corte
 TARGET_STILLWATER_FOOTPRINTS,Bare footprints in the mud,Pegadas descalças na lama
 TARGET_STILLWATER_IRON_OBJECT,Iron object at the causeway's end,Objeto de ferro no fim do passadiço
+TARGET_HOLLOW_DISC_COLUMN,Column of floating discs,Coluna de discos flutuantes
 TARGET_ROCK_FORMATION,Odd rock formation,Formação rochosa estranha
 TARGET_METAL_SHARD,Metal shard in the dust,Fragmento de metal na poeira
 TARGET_RUINED_WALL,Ruined wall,Muro em ruínas
@@ -491,7 +492,7 @@ LORE_MILESTONE,"Rows of bronze pegs run from the Ring in every direction, each t
 LORE_QUARRY,"Blocks the size of houses sit half cut, bronze tools still in the grooves. The tools are bronze; the cuts are too clean for bronze.","Blocos do tamanho de casas estão cortados pela metade, com ferramentas de bronze ainda nos sulcos. As ferramentas são de bronze; os cortes são limpos demais para o bronze."
 LORE_FURROW,"The terraces were farmed for centuries. Wild grain still grows in the old rows, and one strip of it has been harvested, neatly, this season.","Os terraços foram cultivados por séculos. Grãos selvagens ainda crescem nas fileiras antigas, e uma faixa deles foi colhida, com capricho, nesta estação."
 LORE_CISTERN,"Every cistern was smashed from the inside, by people who then left the water to spoil. It was done on purpose, and in a hurry.","Todas as cisternas foram arrebentadas por dentro, por pessoas que depois deixaram a água estragar. Foi feito de propósito, e com pressa."
-LORE_HOLLOW,The glacier has grown around the Ring for thousands of years but never across it. A perfect empty circle stands open in the ice.,"A geleira cresceu ao redor do Anel por milhares de anos, mas nunca por cima dele. Um círculo vazio e perfeito permanece aberto no gelo."
+LORE_HOLLOW,"The glacier has grown around the Ring for thousands of years but never across it. A perfect circle stands open in the ice, and in it a column of dark discs floats without a support.","A geleira cresceu ao redor do Anel por milhares de anos, mas nunca por cima dele. Um círculo perfeito permanece aberto no gelo, e nele uma coluna de discos escuros flutua sem apoio."
 LORE_WEIR,"A dam of fitted stone once held a lake. It was opened on purpose, and the town below went with the water.","Uma represa de pedra encaixada já conteve um lago. Foi aberta de propósito, e a cidade abaixo se foi com a água."
 LORE_ASHFALL,"A paved road leads from the Ring straight into a lava field, as if it was laid before the mountain woke.","Uma estrada pavimentada leva do Anel direto a um campo de lava, como se tivesse sido traçada antes de a montanha acordar."
 LORE_ORCHARD,"Some trees were pruned this season, with a metal blade. A cut branch was carried away, not left to rot.","Algumas árvores foram podadas nesta estação, com uma lâmina de metal. Um galho cortado foi levado embora, não deixado para apodrecer."

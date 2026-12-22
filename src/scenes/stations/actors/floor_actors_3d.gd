@@ -4,7 +4,8 @@ extends Node3D
 ## cues, timing and who stands idle) with 3D figures and props on fixed paths built from the
 ## hall's markers: props up or down the ramp and intruders out of the horizon. Staff are never
 ## drawn here any more: they are TeamOnRamp's sprites of real people (the staff mannequins went
-## in the 2026-12-09 playtest). One figure scene ([constant FIGURE_SCENE]) for the intruders.
+## in the 2026-12-09 playtest). Nor are artefacts: they come on hover pallets, which this adds to
+## the hall ([HallArtefacts]). One figure scene ([constant FIGURE_SCENE]) for the intruders.
 ## Bible: docs/content/interface-reference.md section 7
 
 ## The figure every person uses; replace this scene to change the character model.
@@ -51,7 +52,8 @@ func refresh() -> void:
 		if not actor.has_started():
 			continue
 		if actor.figure < 0:
-			props.append(actor)
+			if actor.prop != Props.Kind.CRATE:
+				props.append(actor)
 		elif actor.figure == FigureSprite.Kind.INTRUDER:
 			intruders.append(actor)
 	_place_people(intruders)
@@ -117,4 +119,5 @@ static func install(station: StationScene, floor: FloorActors) -> FloorActors3D:
 	actors.name = "FloorActors3D"
 	view.get_root().add_child(actors)
 	actors.bind(floor, view)
+	HallArtefacts.install(station, view)
 	return actors

@@ -35,7 +35,7 @@ func test_opens_only_with_an_artefact() -> void:
 	_screen.open()
 	assert_bool(_screen.visible).is_true()
 	assert_str(_screen.get_info().get_text()).contains("The Spine")
-	assert_bool(_screen.get_info().get_study_key().visible).is_false()
+	assert_bool(_screen.get_info().get_study_key().visible).is_true()
 
 
 func test_choose_and_move() -> void:
