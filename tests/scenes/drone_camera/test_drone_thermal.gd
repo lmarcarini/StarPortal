@@ -72,6 +72,8 @@ func test_thermal_on_and_off() -> void:
 	assert_bool((ring.material_override as BaseMaterial3D).emission_enabled).is_false()
 	assert_object(ground.material_override).is_not_same(ground_own)
 	assert_object(world.environment).is_not_same(day)
+	var far: MeshInstance3D = root.get_node(^"Horizon/FarGround") as MeshInstance3D
+	assert_object(far.material_override).is_same(ground.material_override)
 	DroneThermal.set_on(root, false)
 	assert_bool(hidden.visible).is_false()
 	assert_object(hot.material_override).is_null()

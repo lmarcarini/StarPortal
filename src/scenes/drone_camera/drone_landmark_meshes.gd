@@ -5,16 +5,19 @@ extends RefCounted
 ## half sunk in the ground.
 ## Bible: docs/content/act1-locations.md section 6 (way 1, the horizon)
 
+## How deep a landmark's foot is sunk, as a share of its height.
+const SUNK: float = 0.12
 
-## Returns the node of [param mark], standing at its yaw and distance, faded into
-## [param haze_color].
-static func build(mark: DroneHorizonSpec.Landmark, haze_color: Color) -> Node3D:
+
+## Returns the node of [param mark], standing on the far ground of [param spec] at its yaw and
+## distance, faded into the fog's colour.
+static func build(spec: DroneSetSpec, mark: DroneHorizonSpec.Landmark) -> Node3D:
 	var root := Node3D.new()
 	root.name = &"Landmark"
 	root.position = Vector3(cos(mark.yaw), 0.0, sin(mark.yaw)) * mark.distance
-	root.position.y = -mark.distance * DroneHorizonMesh.FOOT_DROP * 0.5
-	var drop: float = -root.position.y
-	var material: StandardMaterial3D = DroneHorizonMesh.far_material(mark.haze, haze_color)
+	var drop: float = mark.height * SUNK
+	root.position.y = DroneFarGround.height(spec, root.position.x, root.position.z) - drop
+	var material: StandardMaterial3D = DroneHorizonMesh.far_material(mark.haze, spec.fog_color)
 	material.vertex_color_use_as_albedo = false
 	material.albedo_color = mark.color.darkened(mark.haze)
 	match mark.kind:

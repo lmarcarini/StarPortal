@@ -40,6 +40,7 @@ const _SHADER: String = "res://src/scenes/drone_camera/drone_tinted.gdshader"
 
 static var _scenes: Dictionary[String, PackedScene] = {}
 static var _means: Dictionary[Texture2D, Color] = {}
+static var _meshes: Dictionary[String, Mesh] = {}
 static var _tinted: Dictionary[String, ShaderMaterial] = {}
 
 
@@ -70,7 +71,7 @@ static func build(prop: DronePropSpec) -> Node3D:
 	var node: Node3D = instance(model)
 	if node == null:
 		return null
-	_fit(node, prop.size, STRETCHED.has(prop.kind))
+	node.scale = fit_scale(prop, _bounds(node))
 	tint(node, prop.color)
 	return node
 
@@ -91,6 +92,42 @@ static func tint(node: Node, colour: Color) -> void:
 			var own := mesh_node.mesh.surface_get_material(surface) as BaseMaterial3D
 			if own != null and _is_tinted(own) and own.albedo_texture != null:
 				mesh_node.set_surface_override_material(surface, _tinted_of(own, colour))
+
+
+## The scale that fits a model of bounds [param box] to [param prop]'s size: by height alone, or
+## on every axis for the STRETCHED kinds.
+static func fit_scale(prop: DronePropSpec, box: AABB) -> Vector3:
+	if box.size.y <= 0.0:
+		return Vector3.ONE
+	if not STRETCHED.has(prop.kind):
+		return Vector3.ONE * (prop.size.y / box.size.y)
+	return Vector3(
+		prop.size.x / maxf(box.size.x, 0.01),
+		prop.size.y / box.size.y,
+		prop.size.z / maxf(box.size.z, 0.01)
+	)
+
+
+## The mesh of kit model [param model] with its leaves, grass, caps, rock and stone in
+## [param colour], for drawing many at once (DroneOutlandMesh); null when no kit has it.
+static func tinted_mesh(model: StringName, colour: Color) -> Mesh:
+	var key: String = "%s_%s" % [model, colour.to_html(false)]
+	if _meshes.has(key):
+		return _meshes[key]
+	var node: Node3D = instance(model)
+	if node == null:
+		return null
+	var found: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
+	var mesh: Mesh = null
+	if not found.is_empty():
+		mesh = (found[0] as MeshInstance3D).mesh.duplicate() as Mesh
+		for surface: int in mesh.get_surface_count():
+			var own := mesh.surface_get_material(surface) as BaseMaterial3D
+			if own != null and _is_tinted(own) and own.albedo_texture != null:
+				mesh.surface_set_material(surface, _tinted_of(own, colour))
+	node.free()
+	_meshes[key] = mesh
+	return mesh
 
 
 ## A house of the thermal camera's settlement, [param size] across: four plaster walls of two
@@ -148,19 +185,6 @@ static func _scene(model: StringName) -> PackedScene:
 			break
 	_scenes[key] = scene
 	return scene
-
-
-## Scales [param node] to [param size]: by height alone, or on every axis when [param stretch].
-static func _fit(node: Node3D, size: Vector3, stretch: bool) -> void:
-	var box: AABB = _bounds(node)
-	if box.size.y <= 0.0:
-		return
-	if not stretch:
-		node.scale = Vector3.ONE * (size.y / box.size.y)
-		return
-	node.scale = Vector3(
-		size.x / maxf(box.size.x, 0.01), size.y / box.size.y, size.z / maxf(box.size.z, 0.01)
-	)
 
 
 static func _bounds(node: Node3D) -> AABB:

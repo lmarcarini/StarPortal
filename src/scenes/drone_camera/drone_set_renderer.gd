@@ -23,13 +23,16 @@ static func build(spec: DroneSetSpec) -> Node3D:
 	var environment := WorldEnvironment.new()
 	environment.environment = environment_of(spec)
 	root.add_child(environment)
-	root.add_child(DroneGroundMesh.build(spec))
+	var ground: MeshInstance3D = DroneGroundMesh.build(spec)
+	root.add_child(ground)
 	var horizon: Node3D = DroneHorizonMesh.build(spec)
 	if horizon != null:
 		root.add_child(horizon)
+		horizon.get_node(^"FarGround").set_meta(DroneThermal.HEAT_LIKE, ground)
 	root.add_child(_ring(spec))
 	for prop: DronePropSpec in spec.props:
 		root.add_child(_prop(prop))
+	root.add_child(DroneOutlandMesh.build(spec))
 	root.add_child(_sun(spec))
 	var camera: Camera3D = _camera(spec)
 	root.add_child(camera)
@@ -55,7 +58,11 @@ static func environment_of(spec: DroneSetSpec) -> Environment:
 	environment.ambient_light_energy = spec.ambient_energy
 	environment.fog_enabled = spec.fog_density > 0.0
 	environment.fog_light_color = spec.fog_color
-	environment.fog_density = spec.fog_density
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_density = DroneAirRules.most(spec.fog_density)
+	environment.fog_depth_begin = 0.0
+	environment.fog_depth_end = DroneAirRules.reach(spec.fog_density)
+	environment.fog_depth_curve = DroneAirRules.curve(spec.fog_density)
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = 0.85
 	return environment

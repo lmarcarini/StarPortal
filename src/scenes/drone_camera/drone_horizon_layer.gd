@@ -1,15 +1,16 @@
 class_name DroneHorizonLayer
 extends DroneSetLayer
-## The far distance (owner, 2026-12-17): the ground carried on to the first ridge, the ridge
-## lines of the world's terrain (DroneHorizonRules) faded into the horizon colour by the air,
-## a tree line on a forest world, and the world's far landmark, turned to stand in the photo
-## beside the Ring. Runs after the sky, ground and Ring, whose colours and eye it reads.
+## The far distance (owner, 2026-12-17): the ground carried on past the set, the ridge lines
+## of the world's terrain (DroneHorizonRules) rising out of it, a ragged tree line on a forest
+## world's second ridge (the first wears DroneOutlandLayer's trees), and the world's far
+## landmark, turned to stand in the photo beside the Ring. Runs after the sky,
+## ground and Ring, whose colours and eye it reads.
 ## Bible: docs/content/act1-locations.md section 6 (way 1, the horizon)
 
 ## How far beside the Ring (radians, either side) the landmark stands in the photo.
 const LANDMARK_TURN: Vector2 = Vector2(0.22, 0.5)
 ## The most a landmark fades: it is the one thing in the distance the photo is meant to show.
-const LANDMARK_HAZE: float = 0.5
+const LANDMARK_HAZE: float = 0.65
 
 
 func layer_id() -> StringName:
@@ -18,32 +19,26 @@ func layer_id() -> StringName:
 
 func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
 	var horizon := DroneHorizonSpec.new()
-	horizon.haze_color = spec.sky_horizon.lerp(spec.fog_color, 0.5)
-	horizon.haze = clampf(
-		DroneHorizonRules.HAZE[facts.atmosphere] + spec.fog_density * 12.0,
-		0.0,
-		DroneHorizonRules.MAX_HAZE
-	)
-	var rows: Array = DroneHorizonRules.bands_of(facts.terrain, rng.randf())
-	var last: Array = rows[rows.size() - 1]
-	var farthest: float = last[0]
 	var trees: float = _tree_height(facts)
-	for index: int in rows.size():
-		var row: Array = rows[index]
+	for row: Array in DroneHorizonRules.bands_of(facts.terrain, rng.randf()):
 		var band := DroneHorizonSpec.Band.new()
 		band.radius = row[0]
+		band.humps = row[2]
 		var seed_value: int = rng.randi()
-		var shape_index: int = row[3]
-		var humps: float = row[2]
-		var tallest: float = row[1]
-		band.heights = DroneHorizonRules.profile(
-			shape_index as DroneHorizonRules.Shape, humps, tallest, seed_value
-		)
-		if index < 2 and trees > 0.0:
-			_add_trees(band, trees * (1.0 - index * 0.4), seed_value)
-		_colour(band, facts, spec, DroneHorizonRules.haze_at(band.radius, farthest, horizon.haze))
+		var shape: DroneHorizonRules.Shape = row[3]
+		band.tallest = row[1]
+		band.crag_seed = seed_value + 23
+		band.is_cliff = shape == DroneHorizonRules.Shape.MESA
+		band.heights = DroneHorizonRules.profile(shape, band.humps, band.tallest, seed_value)
+		if horizon.bands.size() == 1 and trees > 0.0:
+			_add_trees(band, trees * 0.6, seed_value)
+		band.top = _top_colour(band, facts, spec)
 		horizon.bands.append(band)
 	horizon.skirt_radius = horizon.bands[0].radius
+	horizon.far_radius = maxf(
+		DroneHorizonRules.LEAST_FAR,
+		horizon.bands[horizon.bands.size() - 1].radius * DroneHorizonRules.PAST_LAST
+	)
 	horizon.landmark = _landmark(facts, rng, spec, horizon)
 	spec.horizon = horizon
 
@@ -62,23 +57,17 @@ func _add_trees(band: DroneHorizonSpec.Band, tall: float, seed_value: int) -> vo
 		band.heights[index] += DroneHorizonRules.tree_line(angle, tall, seed_value)
 
 
-func _colour(
-	band: DroneHorizonSpec.Band, facts: WorldFacts, spec: DroneSetSpec, haze: float
-) -> void:
-	var foot: Color = spec.ground_color.darkened(0.08)
-	var top: Color = spec.ground_color.lerp(spec.ground_accent, 0.6)
+func _top_colour(band: DroneHorizonSpec.Band, facts: WorldFacts, spec: DroneSetSpec) -> Color:
+	if facts.climate == WorldDef.Climate.FROZEN and band.radius >= 1000.0:
+		return Color(0.9, 0.92, 0.95)
 	match facts.terrain:
 		WorldDef.Terrain.MOUNTAINOUS:
-			top = spec.ground_accent.lerp(Color(0.55, 0.53, 0.5), 0.35)
+			return spec.ground_accent.lerp(Color(0.55, 0.53, 0.5), 0.35)
 		WorldDef.Terrain.ICE:
-			top = spec.ground_color.lightened(0.15)
+			return spec.ground_color.lightened(0.15)
 		WorldDef.Terrain.MARSH:
-			top = spec.ground_color.darkened(0.35)
-	if facts.climate == WorldDef.Climate.FROZEN and band.radius >= 1000.0:
-		top = Color(0.9, 0.92, 0.95)
-	band.foot = foot
-	band.top = top
-	band.haze = haze
+			return spec.ground_color.darkened(0.35)
+	return spec.ground_color.lerp(spec.ground_accent, 0.6)
 
 
 func _landmark(
@@ -97,9 +86,6 @@ func _landmark(
 	mark.distance = horizon.bands[0].radius * 1.35
 	if kind == DroneHorizonRules.VOLCANO:
 		mark.distance = horizon.bands[behind].radius * 0.95
-	var haze: float = DroneHorizonRules.haze_at(
-		mark.distance, horizon.bands[horizon.bands.size() - 1].radius, horizon.haze
-	)
-	mark.color = horizon.bands[behind].foot.lerp(horizon.bands[behind].top, 0.5).darkened(0.2)
-	mark.haze = minf(haze, LANDMARK_HAZE)
+	mark.color = spec.ground_color.lerp(horizon.bands[behind].top, 0.5).darkened(0.2)
+	mark.haze = minf(DroneAirRules.fade_at(spec.fog_density, mark.distance) * 0.85, LANDMARK_HAZE)
 	return mark

@@ -497,3 +497,9 @@ Each entry has four fields:
 - **Decision:** The liaison's third call rings the moment the first team is home instead of waiting for the Committee's cooldown. It pins four optional requests to the request board, one per expedition purpose except Contact (Survey, Scientific, Archaeological, Salvage), with no deadline, $400k each (placeholder). The three opening calls and their requests are rewritten in plainer words.
 - **Reason:** Owner, 2026-12-21: no random waits in the story; the player should be taught what each kind of trip does; lines such as "The Ring is yours, and it is cold" said nothing. Marking the four as orders was rejected, because the player may ignore them.
 - **Bible section:** [content/location-record.md](content/location-record.md) section 1
+
+## 2026-12-21 — Drone footage: one land out to the horizon
+
+- **Decision:** The ground of a Drone set is one surface from the Ring to the last ridge: the ridges are slopes that rise out of it, not separate bands standing behind it. One fade by distance (`DroneAirRules`) covers the ground, props, ridges and landmark. The set's own trees, fungus, scrub, boulders and ruins carry on all round it, trees and boulders to about 430 metres, ruins to 230 and scrub to 200 (`DroneOutlandLayer`). Only kinds the photo's cues already show are used, so the wider land gives the player no new clue.
+- **Reason:** Owner, 2026-12-21: the 3D ground was cut off from the horizon by an obvious gap, and props in a small area made each place look tiny. The gap was the strip of ground made on 2026-12-17 to join the two: its faces were turned down, so it was never drawn.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 6

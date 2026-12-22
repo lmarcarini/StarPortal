@@ -74,6 +74,7 @@ func test_the_layers_listed_run_in_order() -> void:
 				&"set_piece",
 				&"ring_site",
 				&"horizon",
+				&"outland",
 			]
 		)
 	)
@@ -216,8 +217,8 @@ func test_the_saved_photo_path_is_per_world() -> void:
 	assert_bool(DronePhotoRules.save(&"x", null)).is_false()
 
 
-func test_the_saved_photo_cache_is_the_eighth_look() -> void:
-	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v9.png")
+func test_the_saved_photo_cache_changes_with_the_look() -> void:
+	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v10.png")
 
 
 func test_the_stamp_names_the_world_and_the_time() -> void:

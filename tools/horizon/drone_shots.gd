@@ -1,7 +1,9 @@
 extends SceneTree
 ## Renders the Drone's photo of one procedural world per terrain (and a few more) to PNGs, to
 ## compare the horizon before and after a change. Run under xvfb-run with
-## --rendering-driver opengl3, after `--`: `--out=/abs/folder`.
+## --rendering-driver opengl3, after `--`: `--out=/abs/folder`, `--at=0.25` for another moment of
+## the sweep than the photo's (DroneSweepRules), `--part=0/3` to draw every third world (run the
+## parts side by side).
 
 const TERRAINS: Array[String] = ["FLAT", "BROKEN", "MOUNTAINOUS", "MARSH", "ICE", "DUNES"]
 
@@ -12,9 +14,15 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var out: String = "/tmp/drone_shots"
+	var moment: float = DroneSweepRules.PHOTO_AT
+	var part: PackedStringArray = ["0", "1"]
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out = arg.substr(6)
+		elif arg.begins_with("--at="):
+			moment = arg.substr(5).to_float()
+		elif arg.begins_with("--part="):
+			part = arg.substr(7).split("/")
 	DirAccess.make_dir_recursive_absolute(out)
 	var found: Dictionary = {}
 	var index: int = 0
@@ -30,11 +38,18 @@ func _run() -> void:
 			continue
 		found[key] = facts
 	_add_landmark_cases(found)
-	for key: String in found:
+	var keys: Array = found.keys()
+	for place: int in range(part[0].to_int(), keys.size(), part[1].to_int()):
+		var key: String = keys[place]
 		var camera := DroneCamera.new()
 		root.add_child(camera)
 		var facts: WorldFacts = found[key]
-		var image: Image = await camera.capture(DroneSetBuilder.build(facts), key)
+		var spec: DroneSetSpec = DroneSetBuilder.build(facts)
+		if moment != DroneSweepRules.PHOTO_AT:
+			var pose: Transform3D = DroneSweepRules.pose_at(spec, moment).transform()
+			spec.camera_position = pose.origin
+			spec.camera_target = pose.origin - pose.basis.z * 10.0
+		var image: Image = await camera.capture(spec, key)
 		camera.queue_free()
 		if image != null:
 			image.save_png("%s/%s.png" % [out, key])

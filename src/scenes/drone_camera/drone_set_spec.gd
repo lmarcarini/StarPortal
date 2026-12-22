@@ -71,6 +71,8 @@ var ring_radius: float = 2.6
 var ring_yaw: float = 0.0
 ## Everything else placed in the set, in layer order.
 var props: Array[DronePropSpec] = []
+## The props of the land around the set (DroneOutlandLayer), only for the picture.
+var outland: Array[DronePropSpec] = []
 
 ## The Drone's eye: where it hovers and the point it looks at.
 var camera_position: Vector3 = Vector3(0, 3, 12)
@@ -86,7 +88,10 @@ func ground_height(x: float, z: float) -> float:
 	if relief_height <= 0.0:
 		return 0.0
 	var at := Vector2(x, z) / relief_scale + relief_offset
-	var raw: float = _noise(at) * 0.7 + _noise(at * 2.3) * 0.3
+	var raw: float = (
+		DroneHorizonRules.noise(at, seed_value) * 0.7
+		+ DroneHorizonRules.noise(at * 2.3, seed_value) * 0.3
+	)
 	raw = DroneTerrainRules.shape(raw, at, terrain)
 	var flat_from: float = ring_radius * 2.0
 	var distance: float = Vector2(x - ring_position.x, z - ring_position.z).length()
@@ -99,6 +104,9 @@ func to_array() -> Array:
 	var prop_values: Array = []
 	for prop: DronePropSpec in props:
 		prop_values.append(prop.to_array())
+	var outland_values: Array = []
+	for prop: DronePropSpec in outland:
+		outland_values.append(prop.to_array())
 	return [
 		world_id,
 		seed_value,
@@ -130,22 +138,6 @@ func to_array() -> Array:
 		[relief_offset.snappedf(0.001), ring_position.snappedf(0.001), ring_radius, ring_yaw],
 		[camera_position.snappedf(0.001), camera_target.snappedf(0.001), camera_fov],
 		prop_values,
+		outland_values,
 		horizon.to_array() if horizon != null else [],
 	]
-
-
-## Smooth value noise in 0..1 at [param at] (hash of the lattice corners, no global randomness).
-func _noise(at: Vector2) -> float:
-	var cell := at.floor()
-	var local := at - cell
-	var smooth := local * local * (Vector2(3, 3) - 2.0 * local)
-	var a: float = _corner(cell)
-	var b: float = _corner(cell + Vector2(1, 0))
-	var c: float = _corner(cell + Vector2(0, 1))
-	var d: float = _corner(cell + Vector2(1, 1))
-	return lerpf(lerpf(a, b, smooth.x), lerpf(c, d, smooth.x), smooth.y)
-
-
-func _corner(cell: Vector2) -> float:
-	var mixed: int = (int(cell.x) * 73856093) ^ (int(cell.y) * 19349663) ^ (seed_value & 0x7fffffff)
-	return float(posmod(mixed * 2654435761, 65536)) / 65535.0
