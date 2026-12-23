@@ -29,18 +29,39 @@ func test_current_version_is_pass_through() -> void:
 	assert_dict(result.value).is_equal(data)
 
 
-## The target is 41 (no more lent soldiers); v32 (M9-04) is the oldest loadable version: its step
+## The target is 42 (no more world dossiers); v32 (M9-04) is the oldest loadable version: its step
 ## turns the expedition into the list of teams (SaveStepV33), v33's adds the world names
 ## (SaveStepV34), v34's turns standings into alignment steps (SaveStepV35), v35's adds kits and
 ## loadouts (SaveStepV36), v36's turns the probes into the Drone (SaveStepV37) and v37's adds
 ## what the reports were paid for (SaveStepV38) and v38's retires the Military name, the blind
-## rule and O11 (SaveStepV39), v39's adds the trip pages (SaveStepV40) and v40's drops the lent
-## soldiers (SaveStepV41).
-func test_target_version_is_forty_one_with_nine_steps() -> void:
-	assert_int(SaveMigrator.TARGET_VERSION).is_equal(41)
+## rule and O11 (SaveStepV39), v39's adds the trip pages (SaveStepV40), v40's drops the lent
+## soldiers (SaveStepV41) and v41's drops the world dossiers (SaveStepV42).
+func test_target_version_is_forty_two_with_ten_steps() -> void:
+	assert_int(SaveMigrator.TARGET_VERSION).is_equal(42)
 	assert_int(SaveMigrator.OLDEST_VERSION).is_equal(32)
-	var from: Array = [32, 33, 34, 35, 36, 37, 38, 39, 40]
+	var from: Array = [32, 33, 34, 35, 36, 37, 38, 39, 40, 41]
 	assert_array(SaveMigrator.built_in_steps().keys()).is_equal(from)
+
+
+## v41's step takes the world dossiers out of the Archive and the Log, and nothing else.
+func test_v42_drops_the_world_dossiers() -> void:
+	var lines: Array = [
+		{"kind": "document", "args": {"document_id": "doc_sill_dossier"}},
+		{"kind": "document", "args": {"document_id": "doc_lintel_note"}},
+		{"kind": "lock", "args": {"hostile": false}},
+	]
+	var archive: Dictionary = {
+		"received": ["doc_lintel_note", "doc_sill_dossier"],
+		"read": {"doc_sill_dossier": true},
+		"received_tick": {"doc_lintel_note": 5, "doc_sill_dossier": 5},
+	}
+	var data: Dictionary = {"state": {"archive": archive, "operations_log": {"entries": lines}}}
+	var state: Dictionary = SaveStepV42.migrate(data)["state"]
+	assert_dict(state["archive"]).is_equal(
+		{"received": ["doc_lintel_note"], "read": {}, "received_tick": {"doc_lintel_note": 5}}
+	)
+	assert_array(state["operations_log"]["entries"]).is_equal([lines[1], lines[2]])
+	assert_array(archive["received"]).has_size(2)
 
 
 ## A v25 save is refused cleanly.

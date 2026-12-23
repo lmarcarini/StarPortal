@@ -24,7 +24,7 @@ const TITLES: Dictionary[StringName, StringName] = {
 	RequestBoardRules.CLOSED: &"DESK_BOARD_CLOSED",
 }
 
-var desk_key := RefKey.new()
+var desk_key: RefKey = DeskBackdrop.back_key("BoardDesk")
 var columns: Dictionary[StringName, BoardColumn] = {}
 
 var _state: GameState = null
@@ -34,11 +34,6 @@ func _init() -> void:
 	name = &"RequestBoard"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	desk_key.name = "BoardDesk"
-	desk_key.label = "DESK_BACK"
-	desk_key.label_size = 20
-	desk_key.position = Vector2(20, 16)
-	desk_key.size = Vector2(150, 48)
 	desk_key.pressed.connect(close)
 	add_child(desk_key)
 	for id: StringName in RequestBoardRules.COLUMNS:

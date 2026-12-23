@@ -81,13 +81,14 @@ func test_personnel_is_a_folder_of_the_office() -> void:
 	_switcher.show_station(&"office")
 	_switcher.show_view(ViewSwitcher.PERSONNEL)
 	assert_str(String(_switcher.current_station())).is_equal("office")
-	# The Office's folders open from the desk, never from tabs; the DESK key goes back.
+	# The Office's folders open from the desk, never from tabs; the folder's DESK key goes back.
 	var tabs: TabBar = _switcher.get_tab_bar()
 	var shown: int = 0
 	for index: int in tabs.tab_count:
 		shown += 0 if tabs.is_tab_hidden(index) else 1
 	assert_int(shown).is_equal(0)
-	assert_bool(_switcher.get_desk_key().visible).is_true()
+	var personnel: PersonnelView = _view(&"personnel") as PersonnelView
+	assert_bool(personnel.backdrop.desk_key.is_visible_in_tree()).is_true()
 
 
 func test_default_keys_and_gamepad_shoulders_switch_views() -> void:
@@ -110,21 +111,25 @@ func test_switching_focuses_the_new_views_default_control() -> void:
 	assert_bool(_focus_owner().has_focus(true)).is_false()
 
 
-## The desk's objects open the Office's folders; the DESK key, shown only there, goes back.
+## The desk's objects open the Office's folders; a DESK key goes back from each, and the cabinet
+## beside them opens the other drawers.
 func test_the_desk_opens_folders_and_the_desk_key_goes_back() -> void:
 	_switcher.show_station(&"office")
-	assert_bool(_switcher.get_desk_key().visible).is_false()
 	var desk: OfficeView = _view(&"office") as OfficeView
 	desk.cabinet.get_drawer(&"documents").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("archive")
-	assert_bool(_switcher.get_desk_key().visible).is_true()
-	_switcher.get_desk_key().pressed.emit()
+	(_view(&"archive") as ArchiveView).backdrop.desk_key.pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("office")
 	desk.ledger.pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("command")
+	(_view(&"command") as CommandView).backdrop.desk_key.pressed.emit()
+	assert_str(String(_switcher.current_view_id())).is_equal("office")
 	_switcher.show_station(&"office")
 	desk.cabinet.get_drawer(&"personnel").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("personnel")
+	var personnel: PersonnelView = _view(&"personnel") as PersonnelView
+	personnel.backdrop.cabinet.get_drawer(&"documents").pressed.emit()
+	assert_str(String(_switcher.current_view_id())).is_equal("archive")
 
 
 func test_only_the_shown_view_is_visible_focusable_and_processing() -> void:

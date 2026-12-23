@@ -1,18 +1,22 @@
 class_name PersonnelView
 extends GameView
-## The Personnel tab (F5; docs/content/m26-staff-and-money.md section 6), available from the
-## start: the [PersonnelBoard] (header, Roster and Candidates sub-tabs, the list) on the left
-## and the SELECTED [PersonnelPanel] on the right. Hire, dismiss (hold), assign and unassign
-## are commands; a refusal shows on the panel. The D-pad moves along the rows; (A) or Enter on
-## a person opens Assign… (on a candidate, focuses Hire); (B) or Esc backs out of Assign…;
-## (Y) toggles the sub-tabs, and the gamepad shoulders switch them too (past the first or
-## last they switch the main tabs). The view rereads the state on every staff, money and room
-## event, on showing, and on ticks that change an arrival's hours left, so it stays right
-## while paused.
+## The Personnel folder (docs/content/m26-staff-and-money.md section 6), open on the Office desk
+## (DeskBackdrop) in a manila folder (TwoSheetFolder): the [PersonnelBoard] (header, Roster and
+## Candidates divider tabs, the list) on the left and the SELECTED [PersonnelPanel] on the
+## right. Hire, dismiss (hold), assign and unassign are commands; a refusal shows on the panel.
+## The D-pad moves along the rows; (A) or Enter on a person opens Assign… (on a candidate,
+## focuses Hire); (B) or Esc backs out of Assign…; (Y) toggles the sub-tabs, and the gamepad
+## shoulders switch them too (past the first or last they switch the main tabs). The view
+## rereads the state on every staff, money and room event, on showing, and on ticks that change
+## an arrival's hours left, so it stays right while paused.
 ## Bible: docs/content/m26-staff-and-money.md section 6
 
 ## "Show on plan" was pressed for [param person_id]: the switcher opens the Base on them.
 signal show_on_plan(person_id: StringName)
+## Another drawer was opened, or &"" to go back to the desk (the DESK key, Esc).
+signal drawer_requested(drawer: StringName)
+
+var backdrop := DeskBackdrop.new()
 
 var _simulation: Simulation = null
 var _signature: int = 0
@@ -23,11 +27,22 @@ var _seen_number: int = 0
 var _pending_reason: StringName = &""
 var _pending_key: StringName = &""
 
+var _paper := TwoSheetFolder.new()
+
+@onready var _columns: Control = %Columns
 @onready var _board: PersonnelBoard = %Board
 @onready var _panel: PersonnelPanel = %Panel
 
 
 func _ready() -> void:
+	theme = DeskTheme.paper()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	add_child(_paper)
+	move_child(_columns, -1)
+	backdrop.drawer_requested.connect(_on_drawer)
+	resized.connect(_layout)
+	_layout()
 	_board.row_chosen.connect(_on_chosen)
 	_board.row_activated.connect(_on_activated)
 	_board.page_changed.connect(_on_page_changed)
@@ -55,6 +70,7 @@ func _notification(what: int) -> void:
 ## Reads [param simulation]'s staff and candidates.
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
+	backdrop.setup(simulation)
 	_seen_number = simulation.state.recruitment.next_candidate_number - 1
 	_panel.show_id(simulation.state, &"")
 	refresh()
@@ -112,6 +128,7 @@ func refresh() -> void:
 		shown = rows[0].id if not rows.is_empty() else &""
 	if not _panel.is_picking() or shown != _panel.get_id():
 		_panel.show_id(state, shown)
+	_board.mark(shown)
 	_signature = _staff_signature(state)
 
 
@@ -178,6 +195,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_focus_row()
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		drawer_requested.emit(&"")
+		return
 	if not event is InputEventJoypadButton:
 		return
 	var button := event as InputEventJoypadButton
@@ -195,6 +216,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_default_focus().grab_focus()
 
 
+## The Personnel drawer is the one open already.
+func _on_drawer(drawer: StringName) -> void:
+	if drawer != &"personnel":
+		drawer_requested.emit(drawer)
+
+
+## Lays the folder on the desk; the list's divider tabs stand on the folder's top edge.
+func _layout() -> void:
+	var folder: Rect2 = DeskBackdrop.folder(size.x)
+	_paper.position = folder.position
+	_paper.size = folder.size
+	DeskLayout.place(_columns, TwoSheetFolder.content(size.x))
+
+
 func _focus_row() -> void:
 	var row: PersonnelRow = _board.row_of(_panel.get_id())
 	(row if row != null else get_default_focus()).grab_focus()
@@ -203,6 +238,7 @@ func _focus_row() -> void:
 func _on_chosen(id: StringName) -> void:
 	if _simulation != null and id != _panel.get_id():
 		_panel.show_id(_simulation.state, id)
+	_board.mark(id)
 
 
 func _on_activated(id: StringName) -> void:

@@ -101,7 +101,7 @@ static func _request_alerts(state: GameState) -> Array[AlertEntry]:
 			continue
 		if record.deadline_tick - now > DUE_TICKS:
 			continue
-		var entry := AlertEntry.create(&"request_due", AlertEntry.WARN, ViewSwitcher.COMMAND, now)
+		var entry := AlertEntry.create(&"request_due", AlertEntry.WARN, ViewSwitcher.OFFICE, now)
 		entry.sub_tab = &"requests"
 		entry.target = StringName(str(record.uid))
 		entry.args = {"request_id": String(record.request), "ticks": record.deadline_tick - now}

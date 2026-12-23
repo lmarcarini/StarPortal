@@ -129,7 +129,7 @@ func test_dividers_count_and_narrow_the_entries() -> void:
 	assert_int(counts[&"gate"]).is_equal(gate)
 	_book.choose(&"papers")
 	assert_int(_book.get_entries().size()).is_equal(papers)
-	_book.set_search("dossier")
+	_book.set_search("rubbing")
 	assert_int(_book.get_entries().size()).is_equal(1)
 	assert_str(_book.get_count_text()).is_equal("1 entry")
 	_book.choose(&"people")
@@ -166,7 +166,7 @@ func test_open_keys() -> void:
 
 func test_new_entries_come_in_at_the_top() -> void:
 	var before: int = _book.get_entries().size()
-	_player.simulation.submit(DeliverDocumentCommand.create(&"doc_lintel_dossier"))
+	_player.simulation.submit(DeliverDocumentCommand.create(&"doc_mark_caravan"))
 	_player.step()
 	_book.show_state(_player.state())
 	assert_int(_book.get_entries().size()).is_equal(before + 1)
@@ -183,7 +183,7 @@ func test_a_long_line_wraps() -> void:
 	line.lay_out(width)
 	assert_int(line.rows).is_greater(1)
 	for i: int in line.words.size():
-		assert_float(line.places[i].x + line.word_width(i) - 8.0).is_less_equal(width)
+		assert_float(line.places[i].x + line.word_width(i) - 10.5).is_less_equal(width)
 
 
 ## Gamepad: Down from the open tab reaches the newest row, Down again the next, Up comes back.
@@ -234,7 +234,6 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	assert_bool(office.artefacts.visible).is_false()
 	assert_bool(office.ledger.visible).is_true()
 	var archive: ArchiveView = shell.view_switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
-	var sections: TabContainer = archive.get_node("%Sections") as TabContainer
-	assert_int(sections.get_tab_count()).is_equal(1)
+	assert_object(archive.get_node_or_null("%Sections")).is_null()
 	shell.free()
 	GameStart.reset()

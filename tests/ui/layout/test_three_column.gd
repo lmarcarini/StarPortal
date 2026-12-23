@@ -35,5 +35,5 @@ func _columns(view_id: StringName) -> ThreeColumn:
 func test_personnel_header_sits_above_the_list() -> void:
 	var personnel: PersonnelView = _shell.view_switcher.get_view(ViewSwitcher.PERSONNEL)
 	var board: PersonnelBoard = personnel.find_child("Board", true, false) as PersonnelBoard
-	assert_object(board.get_tabs().get_parent()).is_same(board)
+	assert_bool(board.is_ancestor_of(board.get_tabs())).is_true()
 	assert_object(_columns(ViewSwitcher.PERSONNEL)).is_null()

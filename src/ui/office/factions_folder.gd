@@ -92,7 +92,7 @@ func _rebuild_tabs() -> void:
 	for i: int in _ids.size():
 		var tab: Button = _invisible_button()
 		tab.name = "Tab_" + String(_ids[i])
-		tab.position = Vector2(FOLDER.position.x + 18 + i * (TAB.x + 8), FOLDER.position.y - TAB.y)
+		tab.position = Vector2(DeskLayout.TABS_X + i * (TAB.x + 8), FOLDER.position.y - TAB.y)
 		tab.size = TAB
 		tab.pressed.connect(choose.bind(_ids[i]))
 		add_child(tab)

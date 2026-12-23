@@ -31,6 +31,10 @@ never carried out. Puzzle 1 carries it out. Puzzle 2 reads the lintel. Puzzle 3 
 hand's sign on the far side. Puzzle 4 comes from a man who never saw the lintel and sang its kind
 of address in his sleep.
 
+**World dossiers removed (owner, 2026-12-22).** The four world dossiers below are no longer in
+the game: a location's folder in the Office holds what is known of it. Their text stays here
+for reference.
+
 **Delivery (updated in M1.6).** There are no probes until M3. Puzzle 1's documents arrive at the
 start; every other document in this file arrives when the player first pushes the pole camera
 through an open wormhole to that world (one 5-minute push per lock): puzzle 2's documents and
@@ -173,7 +177,7 @@ the words reaches the same glyphs.
 **World: SILL.** A dark, airless world of red rock under a dim sun, and the Prologue's first
 answer: the Ring can be dialed, and nothing comes back. **Safe:** yes.
 
-**World dossier (arrives on SILL's first lock):**
+**World dossier (removed 2026-12-22; arrived on SILL's first lock):**
 
 > WORLD DOSSIER: SILL (PRELIMINARY)
 > Source of address: the sill stone at the foot of the Ring (Gallow Commission, Order No. 1;
@@ -313,7 +317,7 @@ Hints go from gentle to direct; the difficulty setting decides how soon the next
 **World: LINTEL.** A dead world of grey grit under a black sky, where someone who came after the
 builders left a stone facing the Ring. **Safe:** yes.
 
-**World dossier (arrives on LINTEL's first lock):**
+**World dossier (removed 2026-12-22; arrived on LINTEL's first lock):**
 
 > WORLD DOSSIER: LINTEL (PRELIMINARY)
 > Source of address: Gallow lintel, 1958 (Field Note 14, Pell rubbing).
@@ -487,7 +491,7 @@ gives No gate and costs 36.7 MWh. The hint for that spot is offered as soon as i
 where someone once waited a very long time. **Safe:** to dial and observe, yes; for people, only
 in cold-weather equipment.
 
-**World dossier (arrives on MILESTONE's first lock):**
+**World dossier (removed 2026-12-22; arrived on MILESTONE's first lock):**
 
 > WORLD DOSSIER: MILESTONE (PRELIMINARY)
 > Source of address: worked stone on LINTEL (horizon record, frames 1 and 2).
@@ -623,7 +627,7 @@ Expected time: six to twelve minutes, including at most two charges.
 **World: STILLWATER.** A grey, windless lake world where a team could stand without suits, and
 where someone has walked recently. **Safe:** probably; recommended for the first Threshold team.
 
-**World dossier (arrives on STILLWATER's first lock):**
+**World dossier (removed 2026-12-22; arrived on STILLWATER's first lock):**
 
 > WORLD DOSSIER: STILLWATER (PRELIMINARY)
 > Source of address: Haskett transcript, 1958 (Object 58, Folder 3), second night.

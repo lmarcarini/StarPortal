@@ -11,14 +11,16 @@ const SLOTS: int = FundingRules.FUNDS_HISTORY_KEPT
 ## Width of one slot and the gap inside it, in pixels.
 const SLOT_WIDTH: float = 12.0
 const GAP: float = 3.0
-const BAR_COLOR: Color = UiPalette.GOOD
-const NEGATIVE_COLOR: Color = UiPalette.ALARM
+## Height of the plot, in pixels.
+const HEIGHT: float = 64.0
+const BAR_COLOR: Color = DeskPaint.INK_GREEN
+const NEGATIVE_COLOR: Color = DeskPaint.INK_RED
 
 var _balances: Array[int] = []
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(SLOTS * SLOT_WIDTH, CommandRow.HEIGHT)
+	custom_minimum_size = Vector2(SLOTS * SLOT_WIDTH, HEIGHT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 

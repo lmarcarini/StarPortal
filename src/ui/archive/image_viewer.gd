@@ -33,6 +33,8 @@ var _dragging: bool = false
 
 func _ready() -> void:
 	hide()
+	for key: Button in [_zoom_in, _zoom_out, _fit, _close]:
+		key.theme = DeskTheme.paper()
 	_frame.gui_input.connect(_on_frame_input)
 	_frame.resized.connect(_on_frame_resized)
 	_frame.draw.connect(_draw_frame_focus)

@@ -140,6 +140,10 @@ row, and the oldest still leaves on its own leave day, leaving a gap until the n
 
 ## 4. Command tab (F6)
 
+**Revised (owner, 2026-12-22):** shown to the player as the **Finances** folder on the Office
+desk ([interface-reference.md](interface-reference.md) section 10); the content below stands,
+the layout and F6 do not.
+
 **Available from the start**, after Personnel, as the bible's Command view (budget,
 Committee, later factions, requests and news). The month-end report's contents move here and
 stay live.

@@ -1,6 +1,6 @@
 class_name RequestText
 extends RefCounted
-## Words of the Requests sub-tab in the current locale: a request's title, its status line
+## Words of a request on the desk and in calls, in the current locale: its title, its status line
 ## (offer days left, deadline countdown or "No deadline", result), its objective lines with a
 ## mark for each condition, and its reward, penalty and decline previews.
 ## Bible: docs/content/m4-core-systems.md section 4

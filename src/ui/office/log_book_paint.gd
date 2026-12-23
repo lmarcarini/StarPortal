@@ -59,7 +59,7 @@ static func tab(item: CanvasItem, rect: Rect2, group: StringName, count: int, op
 		item.draw_rect(Rect2(shown.position + Vector2(12, 16), Vector2(12, 12)), _colour(group))
 		x += 20.0
 	var label: String = _tr(StringName("LOG_BOOK_TAB_" + String(group).to_upper()))
-	RefText.make(RefText.LABEL, 17, DeskPaint.INK, 2.0).draw(
+	RefText.make(RefText.LABEL, 16, DeskPaint.INK, 1.0).draw(
 		item, Vector2(x, shown.position.y + 22.0), label.to_upper(), "lm"
 	)
 	RefText.make(RefText.MONO_BOLD, 15, DeskPaint.INK).draw(

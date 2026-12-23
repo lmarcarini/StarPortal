@@ -32,8 +32,8 @@ LOG_KIND_HORIZON,Horizon records,Registros do horizonte
 LOG_KIND_POWER,Power,Energia
 COMMITTEE_WARN_RED_DAYS,{count} days in the red. The Committee is concerned.,{count} dias no vermelho. O Comitê está preocupado.
 LOG_KIND_COMMITTEE,Committee,Comitê
-COMMAND_TITLE,Command,Comando
-COMMAND_HEADING,COMMAND,COMANDO
+COMMAND_TITLE,Finances,Finanças
+COMMAND_HEADING,FINANCES,FINANÇAS
 COMMAND_FUNDS,Funds {funds} ({net} a day),Fundos {funds} ({net} por dia)
 COMMAND_MONEY,MONEY,DINHEIRO
 COMMAND_PER_DAY,per day,por dia
@@ -51,8 +51,8 @@ COMMAND_FUNDING,FUNDING,FINANCIAMENTO
 COMMAND_STIPEND,Stipend: {amount} a day,Repasse: {amount} por dia
 COMMAND_REPORTS_PERIOD,"Reports, last 30 days: {amount}","Relatórios, últimos 30 dias: {amount}"
 COMMAND_STIPEND_DETAIL,Fixed government stipend: {amount} a day,Repasse fixo do governo: {amount} por dia
-COMMAND_LATER,"(Committee requests and factions: later)","(Pedidos do Comitê e facções: depois)"
-COMMAND_BREAKDOWN_CLOSE,(B) Close,(B) Fechar
+COMMAND_HINT,Pick a line to see what it is made of.,Escolha uma linha para ver do que ela é feita.
+COMMAND_BREAKDOWN_CLOSE,Close,Fechar
 COMMAND_NET_DETAIL,"Allocation {income}, costs {costs}, per 30 days","Verba {income}, custos {costs}, por 30 dias"
 COMMAND_MONTH_1,Jan,jan
 COMMAND_MONTH_2,Feb,fev

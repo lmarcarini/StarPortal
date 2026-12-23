@@ -4,8 +4,8 @@ extends Control
 ## Base (with Personnel's roster), Lab (Research) and Office; the station keys on the frame
 ## pick a station (F1-F4, Q/E cycle) and the tab bar shows only the current station's
 ## folders. The Office opens on its desk (owner, 2026-12-16): Command, Archive and Personnel
-## are opened from objects on the desk, never from tabs, and a DESK key in the tab bar's
-## place goes back. Each child of %Views is a
+## are opened from objects on the desk, never from tabs, and each has a DESK key that goes
+## back. Each child of %Views is a
 ## [GameView]; its id is its node name in snake_case ([code]GateRoom[/code] is
 ## [code]&"gate_room"[/code]) and its tab follows child order. The station actions
 ## (view_next E and view_previous Q wrap over the stations; view_gate_room F1, view_base F2,
@@ -57,8 +57,6 @@ const STATIONS: Dictionary[StringName, Array] = {
 	&"lab": [RESEARCH],
 	&"office": [OFFICE, COMMAND, ARCHIVE, PERSONNEL],
 }
-## The Office's folders, opened from the desk and never from a tab.
-const DESK_FOLDERS: Array[StringName] = [COMMAND, ARCHIVE, PERSONNEL]
 ## Station order for the keys and Q/E.
 const STATION_ORDER: Array[StringName] = [&"gate", &"base", &"lab", &"office"]
 
@@ -83,22 +81,12 @@ var _current: StringName = &""
 var _saved_modes: Dictionary[StringName, Array] = {}
 var _station: StringName = &"gate"
 var _last_folder: Dictionary[StringName, StringName] = {}
-## The key back to the desk, in the tab bar's place while an Office folder is open.
-var _desk_key: RefKey = RefKey.new()
 
 @onready var _tabs: TabBar = %Tabs
 @onready var _views_root: Control = %Views
 
 
 func _ready() -> void:
-	_desk_key.name = "DeskKey"
-	_desk_key.label = "DESK_BACK"
-	_desk_key.label_size = 20
-	_desk_key.custom_minimum_size = Vector2(150, 48)
-	_desk_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_desk_key.visible = false
-	_desk_key.pressed.connect(show_view.bind(OFFICE))
-	_tabs.add_sibling(_desk_key)
 	_collect_views()
 	for _id: StringName in _ids:
 		_tabs.add_tab()
@@ -217,11 +205,6 @@ func station_of(view_id: StringName) -> StringName:
 	return _station
 
 
-## Returns the key back to the Office desk (shown while an Office folder is open).
-func get_desk_key() -> RefKey:
-	return _desk_key
-
-
 ## Returns the tab bar (the current station's folders), the entry point for focus navigation.
 func get_tab_bar() -> TabBar:
 	return _tabs
@@ -252,8 +235,12 @@ func _collect_views() -> void:
 func _connect_view(view: GameView) -> void:
 	if view is ArchiveView:
 		(view as ArchiveView).unread_changed.connect(_refresh_titles)
+		(view as ArchiveView).drawer_requested.connect(ViewRequests.drawer.bind(self))
 	elif view is PersonnelView:
 		(view as PersonnelView).show_on_plan.connect(ViewRequests.show_on_plan.bind(self))
+		(view as PersonnelView).drawer_requested.connect(ViewRequests.drawer.bind(self))
+	elif view is CommandView:
+		(view as CommandView).drawer_requested.connect(ViewRequests.drawer.bind(self))
 	elif view is OfficeView:
 		(view as OfficeView).folder_requested.connect(ViewRequests.desk.bind(self))
 		(view as OfficeView).plan_requested.connect(ViewRequests.plan.bind(self))
@@ -325,7 +312,6 @@ func _refresh_availability() -> void:
 	for index: int in _ids.size():
 		var shown: bool = _views[_ids[index]].is_available() and folders.has(_ids[index])
 		_tabs.set_tab_hidden(index, not shown or _station == &"office")
-	_desk_key.visible = DESK_FOLDERS.has(_current)
 	if _views.has(_current) and not _views[_current].is_available():
 		_activate(_ids[0])
 	stations_changed.emit()

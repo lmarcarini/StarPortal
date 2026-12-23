@@ -14,6 +14,12 @@ const REGIONS: Dictionary[StringName, Rect2] = {
 	&"files": Rect2(1176, 430, 340, 424),
 	&"cabinet": Rect2(1536, 92, 368, 772),
 }
+## The key back to the desk, relative to the desk: top left on every folder, book and board.
+const KEY: Rect2 = Rect2(20, 8, 122, 46)
+## Where the tabs beside that key start, relative to the desk.
+const TABS_X: float = 156.0
+## How far a folder that fills the desk sits from the desk's edges (left and right, top).
+const FOLDER_INSET: Vector2 = Vector2(20, 66)
 ## Regions that move right with the extra width.
 const RIGHT: Array[StringName] = [&"cabinet"]
 
@@ -27,3 +33,12 @@ static func region(id: StringName, width: float) -> Rect2:
 	elif id == &"desk":
 		rect.size.x += extra
 	return rect
+
+
+## Puts [param control] over [param rect]. Set through its offsets, so a control whose
+## wrapped text once needed more height comes back to the rect when it no longer does.
+static func place(control: Control, rect: Rect2) -> void:
+	control.offset_left = rect.position.x
+	control.offset_top = rect.position.y
+	control.offset_right = rect.end.x
+	control.offset_bottom = rect.end.y

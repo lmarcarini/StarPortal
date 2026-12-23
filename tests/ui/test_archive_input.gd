@@ -144,6 +144,24 @@ func test_gamepad_views_the_image() -> void:
 	assert_object(_focus_owner()).is_same(reader.get_image_button())
 
 
+## Esc closes the large image first, then goes back to the desk; so do the DESK key and the
+## other drawers.
+func test_esc_and_the_desk_key_go_back_to_the_desk() -> void:
+	var asked: Array[StringName] = []
+	_view.drawer_requested.connect(func(drawer: StringName) -> void: asked.append(drawer))
+	_view.open_document(Fixture.RUBBING)
+	_view.get_reader().get_image_button().pressed.emit()
+	await UiInput.settle(_view)
+	await Fixture.key(KEY_ESCAPE)
+	assert_bool(_view.get_image_viewer().is_open()).is_false()
+	assert_array(asked).is_empty()
+	await Fixture.key(KEY_ESCAPE)
+	await UiInput.click(_view.backdrop.desk_key)
+	_view.backdrop.cabinet.get_drawer(&"documents").pressed.emit()
+	_view.backdrop.cabinet.get_drawer(&"factions").pressed.emit()
+	assert_array(asked).is_equal([&"", &"", &"factions"])
+
+
 ## At fit zoom the arrows cannot pan, so they move focus to the toolbar.
 func test_arrows_leave_a_fitted_image() -> void:
 	_view.open_document(Fixture.RUBBING)

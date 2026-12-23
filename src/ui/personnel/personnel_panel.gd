@@ -1,7 +1,8 @@
 class_name PersonnelPanel
 extends VBoxContainer
-## The SELECTED panel of the Personnel tab (docs/content/m26-staff-and-money.md section 6).
-## The portrait (docs/content/portraits.md, M8-02) sits above the name at 1:1.
+## The chosen person's file in the Personnel folder (docs/content/m26-staff-and-money.md
+## section 6). The portrait (docs/content/portraits.md, M8-02) is a photo clipped above the
+## name at 2:1.
 ## For a person: name, role, skill and salary, room or arrival, then Assign…, Unassign and
 ## Dismiss (hold, because it is destructive). For a candidate: name, role, skill and salary,
 ## pipeline, fee and arrival time, then Hire. Assign… swaps the buttons for the rooms with a
@@ -20,24 +21,34 @@ signal hire_pressed(candidate_id: StringName)
 ## Show on plan was pressed for [param person_id].
 signal show_on_plan_pressed(person_id: StringName)
 
-var _heading: Label = _add_label(16)
+## White mat round the photo, in pixels.
+const _MAT: float = 6.0
+
+var _heading: Label = _add_label(RefText.LABEL, 15, DeskPaint.INK_DIM)
 var _portrait: StaffPortrait = _add_portrait()
-var _name: Label = _add_label(22)
-var _role: Label = _add_label(16)
-var _skill: Label = _add_label(16)
-var _where: Label = _add_label(16)
+var _name: Label = _add_label(RefText.LABEL, 28, DeskPaint.INK)
+var _role: Label = _add_label(RefText.LABEL, 17, DeskPaint.INK_DIM)
+var _skill: Label = _add_label(RefText.MONO, 15, DeskPaint.INK)
+var _where: Label = _add_label(RefText.LABEL_MEDIUM, 17, DeskPaint.INK)
 var _assign: Button = _add_button(Button.new(), _open_rooms)
 var _unassign: Button = _add_button(Button.new(), _on_unassign)
 var _dismiss: HoldButton = _add_button(HoldButton.new(), Callable()) as HoldButton
 var _hire: Button = _add_button(Button.new(), _on_hire)
 var _show_on_plan: Button = _add_button(Button.new(), _on_show_on_plan)
 var _rooms: VBoxContainer = VBoxContainer.new()
-var _notice: Label = _add_label(14)
+var _notice: Label = _add_label(RefText.MONO, 14, DeskPaint.INK_RED)
 var _id: StringName = &""
 var _state: GameState = null
 
 
 func _init() -> void:
+	add_theme_constant_override(&"separation", 8)
+	_rooms.add_theme_constant_override(&"separation", 8)
+	_assign.theme_type_variation = DeskTheme.AMBER_KEY
+	_hire.theme_type_variation = DeskTheme.AMBER_KEY
+	_pad(_heading, 0, 10)
+	_pad(_name, 10, 0)
+	sort_children.connect(queue_redraw)
 	_dismiss.confirmed.connect(func() -> void: dismiss_held.emit(_id))
 	add_child(_rooms)
 	move_child(_notice, -1)
@@ -177,6 +188,7 @@ func _open_rooms() -> void:
 	_rooms.add_child(_make_button(tr(&"STAFF_BACK"), _back))
 	for button: Button in buttons():
 		button.visible = false
+	_show_on_plan.visible = false
 	_rooms.visible = true
 	room_buttons()[0].grab_focus()
 
@@ -204,7 +216,6 @@ func _on_hire() -> void:
 
 func _add_button(button: Button, action: Callable) -> Button:
 	button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	button.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	button.focus_mode = FOCUS_ALL
 	button.visible = false
 	if action.is_valid():
@@ -227,21 +238,47 @@ func _make_button(text: String, action: Callable) -> Button:
 func _show_portrait(id: StringName, record: Dictionary) -> void:
 	_portrait.show_record(id, record)
 	_portrait.visible = not record.is_empty()
+	queue_redraw()
 
 
 func _add_portrait() -> StaffPortrait:
 	var portrait := StaffPortrait.new()
-	portrait.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	portrait.set_portrait_scale(2)
 	portrait.visible = false
 	add_child(portrait)
 	return portrait
 
 
-func _add_label(font_size: int) -> Label:
+## Room above and below [param label], for the photo's mat and clip.
+func _pad(label: Label, top: float, bottom: float) -> void:
+	var box := StyleBoxEmpty.new()
+	box.content_margin_top = top
+	box.content_margin_bottom = bottom
+	label.add_theme_stylebox_override(&"normal", box)
+
+
+## The photo's mat, its shadow and the clip that holds it on the page.
+func _draw() -> void:
+	if not _portrait.visible:
+		return
+	var mat := Rect2(_portrait.position, _portrait.size).grow(_MAT)
+	DeskPaint.shadow(self, mat)
+	draw_rect(mat, Color8(244, 242, 234))
+	draw_rect(
+		Rect2(mat.get_center().x - 6, mat.position.y - 12, 12, 18),
+		Color8(130, 132, 128),
+		false,
+		2.0
+	)
+
+
+func _add_label(face: Font, font_size: int, ink: Color) -> Label:
 	var label := Label.new()
 	label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_override(&"font", face)
 	label.add_theme_font_size_override(&"font_size", font_size)
+	label.add_theme_color_override(&"font_color", ink)
 	add_child(label)
 	return label
 
