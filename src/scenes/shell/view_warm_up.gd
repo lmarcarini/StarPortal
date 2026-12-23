@@ -1,8 +1,9 @@
 class_name ViewWarmUp
 extends Node
-## Draws the heavy 3D views once, out of sight, as the last part of loading a game: the Base
-## cut-away and a Drone picture (DroneWarmUp, once a run). The graphics card prepares a view's
-## materials the first time it draws them; done here, the first visit to the Base and the first
+## Draws the heavy views once, out of sight, as the last part of loading a game: the Base
+## cut-away, a Drone picture (DroneWarmUp, once a run), the Ring's open horizon and the portal
+## console with everything on it lit. The graphics card prepares a view's materials the first
+## time it draws them; done here, the first visit to the Base, the first wormhole and the first
 ## flight do not stop for it. A black cover hides the wait and fades to the game. Does nothing
 ## without a renderer.
 ## Bible: docs/bible/technical-architecture.md#signals-and-scenes
@@ -53,7 +54,17 @@ func _run() -> void:
 		host.warm_up()
 	if not DroneWarmUp.is_done():
 		_add_drone_picture()
+	var ring: RingLayer = _closed_ring()
+	if ring != null:
+		ring.open_amount = 1.0
+	var console := PortalConsole.new()
+	_cover.get_parent().add_child(console)
+	_cover.get_parent().move_child(console, 0)
+	light_console(console)
 	await RenderingServer.frame_post_draw
+	console.queue_free()
+	if ring != null:
+		ring.open_amount = 0.0
 	if host != null:
 		host.end_warm_up()
 	finished.emit()
@@ -69,6 +80,26 @@ func _base_host() -> BaseView3DHost:
 	if base == null:
 		return null
 	return base.get_node_or_null(^"View3DHost") as BaseView3DHost
+
+
+## The Gate's Ring while no wormhole is open; null when one is (it is drawn already).
+func _closed_ring() -> RingLayer:
+	var gate: GateStationView = _switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
+	if gate == null or _state.gate.mode == GateState.RingMode.LOCKED:
+		return null
+	return gate.get_ring_layer()
+
+
+## Lights all of [param console] (in the tree), as with a wormhole open and its gauge at its
+## wildest.
+static func light_console(console: PortalConsole) -> void:
+	console.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	console.gauge.visible = true
+	console.gauge.band = InstabilityRules.Band.CRITICAL
+	console.gauge.snap()
+	console.comms.fitted = true
+	console.glow.target = 1.0
+	console.glow.light = 1.0
 
 
 func _add_drone_picture() -> void:
