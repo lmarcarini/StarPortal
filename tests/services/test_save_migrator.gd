@@ -29,17 +29,18 @@ func test_current_version_is_pass_through() -> void:
 	assert_dict(result.value).is_equal(data)
 
 
-## The target is 42 (no more world dossiers); v32 (M9-04) is the oldest loadable version: its step
+## The target is 43 (the wormhole's strain); v32 (M9-04) is the oldest loadable version: its step
 ## turns the expedition into the list of teams (SaveStepV33), v33's adds the world names
 ## (SaveStepV34), v34's turns standings into alignment steps (SaveStepV35), v35's adds kits and
 ## loadouts (SaveStepV36), v36's turns the probes into the Drone (SaveStepV37) and v37's adds
 ## what the reports were paid for (SaveStepV38) and v38's retires the Military name, the blind
 ## rule and O11 (SaveStepV39), v39's adds the trip pages (SaveStepV40), v40's drops the lent
-## soldiers (SaveStepV41) and v41's drops the world dossiers (SaveStepV42).
-func test_target_version_is_forty_two_with_ten_steps() -> void:
-	assert_int(SaveMigrator.TARGET_VERSION).is_equal(42)
+## soldiers (SaveStepV41) and v41's drops the world dossiers (SaveStepV42)
+## and v42's adds the wormhole's strain (SaveStepV43).
+func test_target_version_is_forty_three_with_eleven_steps() -> void:
+	assert_int(SaveMigrator.TARGET_VERSION).is_equal(43)
 	assert_int(SaveMigrator.OLDEST_VERSION).is_equal(32)
-	var from: Array = [32, 33, 34, 35, 36, 37, 38, 39, 40, 41]
+	var from: Array = [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]
 	assert_array(SaveMigrator.built_in_steps().keys()).is_equal(from)
 
 
@@ -62,6 +63,14 @@ func test_v42_drops_the_world_dossiers() -> void:
 	)
 	assert_array(state["operations_log"]["entries"]).is_equal([lines[1], lines[2]])
 	assert_array(archive["received"]).has_size(2)
+
+
+## v42's step gives an open wormhole no strain, and leaves the input alone.
+func test_v43_adds_the_strain() -> void:
+	var data: Dictionary = {"state": {"gate": {"mode": "locked"}}}
+	var state: Dictionary = SaveStepV43.migrate(data)["state"]
+	assert_dict(state["gate"]).is_equal({"mode": "locked", "strain": 0})
+	assert_dict(data["state"]["gate"]).is_equal({"mode": "locked"})
 
 
 ## A v25 save is refused cleanly.

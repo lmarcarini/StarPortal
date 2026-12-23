@@ -184,14 +184,23 @@ flickering with the horizon. From left to right:
   amber: NEEDS DRONE BAY until the bay is built, NO DRONE when the Drone is lost and must be
   rebuilt (REBUILDING once ordered) (owner, 2026-12-22).
 
+**The instability gauge (owner, 2026-12-23).** A glass jar of purple plasma stands on the desk top,
+left of the Ring, once the Research Lab has made it (S19, a start project). It shows how unstable the
+open wormhole is, in four looks and never a number: calm (a few slow violet threads), restless,
+violent, and about to break out (a flickering pink-white storm). Its callout says the same in
+words. When a passage brings the wormhole down, the plate at the top reads WORMHOLE COLLAPSING, and
+two seconds after the Drone's screen is closed or the last of the team is through the wormhole
+closes, though time stands still. Without the gauge the rule is the same; the player just cannot see
+it coming. Once anything has gone through, the open time left reads "<0:42": it is only the longest
+the wormhole can last.
+
 Pointer and focus light a bay's rim and show a callout above it with its name and what it
 does, or why it is off. The mission sheet sits on the right above the console, never over a
 bay. LEAVE OPEN is a bare back arrow in the top left corner, and the plate no longer spells
 out that time stands still. Keys 1 to 3 still press drone, team and hail. The 2D station keeps
 the keys, and the gameplay setting "Portal keys instead of the portal console" brings them
 back. Later steps add the charge column and the Shutter lever (the lever stays interlocked
-while a wormhole is open), instability in place of the open
-drain with a recorder upgrade, a console view that opens at any time, and the rail's removal.
+while a wormhole is open), a recorder upgrade, a console view that opens at any time, and the rail's removal.
 
 **Without the Ring radio a rescue needs no hail** (owner, 2026-12-22): a missing team comes
 through on its own once the base holds a wormhole open to its world. With the radio it waits to

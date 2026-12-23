@@ -28,6 +28,13 @@ static func world_line(state: GameState) -> String:
 	return GateMonitorText.line(state)
 
 
+## What the plate says: the world line, or that the wormhole is collapsing.
+static func plate_line(state: GameState) -> String:
+	if InstabilityRules.is_collapsing(state):
+		return TranslationServer.translate(&"PORTAL_COLLAPSING")
+	return world_line(state)
+
+
 ## Draws the world plate of [param state] into [param plate] on [param item].
 static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void:
 	var o: Vector2 = plate.position
@@ -36,9 +43,11 @@ static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void
 	item.draw_circle(lamp, 10.0, RefPaint.AMBER)
 	for dx: float in [-3.5, 3.5]:
 		item.draw_rect(Rect2(lamp + Vector2(dx - 1.5, -5.0), Vector2(3.0, 10.0)), RefPaint.EDGE)
-	var line: String = world_line(state)
+	var collapsing: bool = InstabilityRules.is_collapsing(state)
+	var ink: Color = RefPaint.RED if collapsing else RefPaint.BLUE
+	var line: String = plate_line(state)
 	var room: float = plate.size.x - TEXT_LEFT - TEXT_RIGHT
-	RefText.make(RefText.LABEL, line_size(line, room), RefPaint.BLUE, 3.0).draw(
+	RefText.make(RefText.LABEL, line_size(line, room), ink, 3.0).draw(
 		item, o + Vector2(TEXT_LEFT, plate.size.y * 0.5), line, "lm"
 	)
 

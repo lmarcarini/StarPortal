@@ -1,8 +1,7 @@
 class_name GateStationView
 extends GameView
-## The Gate station: the Gate hall plate with the Ring's live layers, and the console along
-## the bottom. Enter or (A) on the station (not on another control) presses the main key.
-## The Gate tab's view. High on the left, the locker (holding, Drone rebuild).
+## The Gate tab's view: the Gate hall plate with the Ring's live layers, the console along the
+## bottom, the locker high on the left. Enter or (A) on the station presses the main key.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate)
 
 ## The team report opened by itself (show the Gate).
@@ -87,6 +86,7 @@ func _ready() -> void:
 	add_child(_hall_card)
 	_hall_card.bind(_station, self)
 	_flow.install(self, portal, _console, _panel)
+	portal.passage_shown = func() -> bool: return _drone.is_open() or _flow.watch.is_walking()
 	portal.team_requested.connect(open_mission_sheet)
 	portal.visibility_changed.connect(_on_portal_shown)
 	_flow.watch.gate_wanted.connect(send_off_started.emit)

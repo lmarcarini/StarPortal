@@ -7,7 +7,10 @@ extends Control
 ## stands still the whole time the view is up (the clock hold [constant HOLD]); leaving returns
 ## it to the player's mode and speed. A dial that locks leads straight here, and clicking the
 ## open Ring (PortalHotspot) comes back. The view closes by itself when the wormhole closes.
-## While a team walks through, the keys wait.
+## While a team walks through, the keys wait. A passage may leave the wormhole too unstable to
+## last (InstabilityRules): the plate says so, and COLLAPSE_SECONDS after the passage has been seen
+## to its end (the Drone home and its screen closed, the last of the team through) the wormhole
+## closes, though time stands still.
 ## In the 3D hall the keys give way to the portal console (GateDeskLayer: comms, mission, the
 ## horizon cut-off and the drone bay along the bottom), the mission sheet sits above it and
 ## LEAVE OPEN is a bare back arrow in the top left corner; gameplay/gate_action_rail brings the
@@ -23,6 +26,8 @@ signal team_requested
 const HOLD: StringName = &"portal_view"
 ## Seconds the camera takes to close in, and to pull back.
 const ZOOM_SECONDS: float = 0.7
+## Seconds a collapsing wormhole holds after the passage that brought it down.
+const COLLAPSE_SECONDS: float = 2.0
 ## How far the camera moves towards the Ring (share of the way), how far it drops, and the
 ## zoom of the flat plate when the station is not 3D.
 const ZOOM_SHARE: float = 0.34
@@ -47,6 +52,10 @@ const SHEET_LEAST: float = 0.85
 const CORNER: float = 32.0
 const BACK_SIZE: Vector2 = Vector2(92, 92)
 
+## True while something sent through is still to be seen (the Drone's screen, a team on the ramp).
+## Set by the Gate station.
+var passage_shown: Callable = Callable()
+
 var _simulation: Simulation = null
 var _station: StationScene = null
 var _rail: SendRail = SendRail.new()
@@ -55,6 +64,7 @@ var _leave: IconKey = IconKey.new()
 var _desk: GateDeskLayer = GateDeskLayer.new()
 var _busy: Callable = Callable()
 var _holding: bool = false
+var _collapse: float = 0.0
 var _zoom: Tween = null
 var _camera_from: Transform3D = Transform3D.IDENTITY
 
@@ -109,6 +119,7 @@ func setup(simulation: Simulation, station: StationScene, busy: Callable = Calla
 func open() -> void:
 	if _simulation == null or visible or not can_open():
 		return
+	_collapse = 0.0
 	show()
 	if not _holding:
 		_holding = true
@@ -166,8 +177,27 @@ func close_wormhole() -> void:
 	leave()
 
 
-## True while the keys wait (people walking the ramp).
+## True while the keys wait: people walking the ramp, or the wormhole collapsing.
 func is_busy() -> bool:
+	if _simulation != null and InstabilityRules.is_collapsing(_simulation.state):
+		return true
+	return _is_floor_busy()
+
+
+## Brings a collapsing wormhole down [constant COLLAPSE_SECONDS] after its last passage has been
+## seen ([param delta] seconds on). Does nothing to a wormhole that holds.
+func advance_collapse(delta: float) -> void:
+	if _simulation == null or not InstabilityRules.is_collapsing(_simulation.state):
+		_collapse = 0.0
+		return
+	if _is_floor_busy() or (passage_shown.is_valid() and passage_shown.call() == true):
+		return
+	_collapse += delta
+	if _collapse >= COLLAPSE_SECONDS:
+		_simulation.submit(CollapseWormholeCommand.new())
+
+
+func _is_floor_busy() -> bool:
 	if not _busy.is_valid():
 		return false
 	var busy: bool = _busy.call()
@@ -206,9 +236,10 @@ func get_leave_key() -> IconKey:
 	return _leave
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not visible:
 		return
+	advance_collapse(delta)
 	if not can_open():
 		leave()
 		return
@@ -230,7 +261,8 @@ func _refresh() -> void:
 	_close.visible = not desk
 	_desk.visible = desk
 	_desk.process_mode = PROCESS_MODE_DISABLED if waiting else PROCESS_MODE_INHERIT
-	_desk.modulate.a = 0.45 if waiting else 1.0
+	_desk.modulate.a = 0.45 if _is_floor_busy() else 1.0
+	_desk.refresh_gauge()
 
 
 ## Takes the focus off the station behind (its key's help card would show over the view) and

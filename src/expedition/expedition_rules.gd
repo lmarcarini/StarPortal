@@ -30,7 +30,7 @@ const MARGIN_TICKS: int = 10
 
 ## Why no team can go through the gate of [param state] now, whoever is picked, or &"": Expeditions
 ## unlocked, no team out on the connected world, an outgoing wormhole (not an answered incoming one)
-## and MARGIN_TICKS of open time left, and someone free to go.
+## that is not collapsing, MARGIN_TICKS of open time left, and someone free to go.
 static func gate_error(state: GameState) -> StringName:
 	if not ExpeditionUnlock.is_unlocked(state):
 		return LOCKED
@@ -40,6 +40,8 @@ static func gate_error(state: GameState) -> StringName:
 		return NO_WORMHOLE
 	if state.gate.is_incoming_lock():
 		return INCOMING_LOCK
+	if InstabilityRules.is_collapsing(state):
+		return InstabilityRules.COLLAPSING
 	if open_ticks_left(state) < MARGIN_TICKS:
 		return NOT_ENOUGH_TIME
 	if free_people(state).is_empty():

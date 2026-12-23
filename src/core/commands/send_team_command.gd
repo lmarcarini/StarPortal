@@ -11,8 +11,9 @@ extends Command
 ## trip is blind any more (M12-02): the team faces the world's real threats whatever the base knew.
 ## The portal view (2026-12): GO locks the expedition in. The team departs in the same tick,
 ## whoever has not reached the Gate Room yet included (the hall shows them hurrying in from just
-## outside), so a wormhole closing afterwards cannot cut it off. A team marked to leave by an
-## older save (ExpeditionsState.mustering, M16-07) still departs as MusterDeparture says.
+## outside), so a wormhole closing afterwards cannot cut it off. Going through strains the wormhole
+## by each member (InstabilityRules), so it may collapse behind the team. A team marked to leave by
+## an older save (ExpeditionsState.mustering, M16-07) still departs as MusterDeparture says.
 ## Bible: docs/content/m9-expeditions-first.md sections 2 and 3; docs/content/base-3d.md section 8
 
 ## The command's stable type id.
@@ -71,6 +72,7 @@ static func depart_now(state: GameState, team: TeamPick) -> void:
 	state.events.post(
 		&"team_sent", [plan.world_id, plan.purpose, ExpeditionSystem.team_names(state)]
 	)
+	InstabilityRules.strain_by_team(state, team.ids().size())
 
 
 ## Returns JSON-safe data: the type and the pick.

@@ -301,6 +301,12 @@ PORTAL_HINT_TEAM,Click to plan the team,Clique para planejar a equipe
 PORTAL_HINT_DRONE,Click to launch,Clique para lançar
 PORTAL_HINT_DRONE_REBUILDING,The new Drone is on its way,O novo drone está a caminho
 PORTAL_HINT_CUTOFF,Click to shut the wormhole,Clique para fechar o buraco de minhoca
+PORTAL_COLLAPSING,WORMHOLE COLLAPSING,BURACO DE MINHOCA COLAPSANDO
+PORTAL_GAUGE,INSTABILITY,INSTABILIDADE
+PORTAL_GAUGE_CALM,The plasma is calm,O plasma está calmo
+PORTAL_GAUGE_RESTLESS,The plasma is restless,O plasma está inquieto
+PORTAL_GAUGE_VIOLENT,The plasma is violent,O plasma está violento
+PORTAL_GAUGE_CRITICAL,The plasma is about to break out,O plasma está prestes a escapar
 PORTAL_STATUS_READY,READY,PRONTA
 PORTAL_STATUS_NOT_READY,NOT READY,NÃO PRONTA
 PORTAL_STATUS_THROUGH,TEAM THROUGH,EQUIPE DO OUTRO LADO

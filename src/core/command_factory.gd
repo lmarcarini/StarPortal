@@ -55,6 +55,7 @@ static func register_defaults() -> void:
 	_types[SetFlagCommand.TYPE] = SetFlagCommand
 	_types[DialCommand.TYPE] = DialCommand
 	_types[CloseWormholeCommand.TYPE] = CloseWormholeCommand
+	_types[CollapseWormholeCommand.TYPE] = CollapseWormholeCommand
 	_types[ChooseOptionCommand.TYPE] = ChooseOptionCommand
 	_types[AdvanceConversationCommand.TYPE] = AdvanceConversationCommand
 	_types[HailCommand.TYPE] = HailCommand

@@ -29,6 +29,7 @@ const _CLOSE_KEYS: Dictionary[String, StringName] = {
 	"player": &"LOG_LINE_CLOSE_PLAYER",
 	"timeout": &"LOG_LINE_CLOSE_TIMEOUT",
 	"power": &"LOG_LINE_CLOSE_POWER",
+	"unstable": &"LOG_LINE_CLOSE_UNSTABLE",
 }
 
 

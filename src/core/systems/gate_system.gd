@@ -2,7 +2,8 @@ class_name GateSystem
 extends SimSystem
 ## Runs CAIRN's Ring each tick, after PowerSystem: resolves a dial once its seals have engaged
 ## for [member BalanceConfig.dial_duration_ticks] ticks, and closes an open wormhole when it
-## times out or the capacitors run empty. Reads the transient balance and galaxy on the state.
+## times out, the capacitors run empty or strain makes it collapse (InstabilityRules).
+## Reads the transient balance and galaxy on the state.
 ## [br][br]
 ## Timing: the Simulation advances the clock after every system has ticked, so the tick
 ## being run ends at clock tick + 1. A dial that started at tick S has engaged its seals
@@ -14,8 +15,8 @@ extends SimSystem
 ## only speed; full-screen moments hold the clock).
 ## [br][br]
 ## Posts dial_resolved(outcome, address key), address_book_changed() and
-## wormhole_closed(reason), reason &"timeout" or &"power"; a dial_resolved event carries
-## nothing but the outcome and the address key.
+## wormhole_closed(reason), reason &"timeout", &"power" or &"unstable"; a dial_resolved event
+## carries nothing but the outcome and the address key.
 ## Bible: gate-and-address-spec.md#dialing-outcomes-and-energy,
 ## gate-and-address-spec.md#the-dial-console (Address Book),
 ## game-design.md#time-real-time-with-pause ,
@@ -89,6 +90,8 @@ func _close_reason(state: GameState, end_tick: int) -> StringName:
 		return REASON_POWER
 	if end_tick - state.gate.lock_started_tick >= GateQueries.max_open_ticks(state):
 		return REASON_TIMEOUT
+	if InstabilityRules.is_collapsing_at(state, end_tick):
+		return InstabilityRules.REASON
 	return &""
 
 

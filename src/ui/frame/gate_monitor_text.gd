@@ -39,12 +39,14 @@ static func color_of(state: GameState) -> Color:
 	return RefPaint.AMBER
 
 
-## "0:42" (hours:minutes) left on the open wormhole of [param state], or "".
+## "0:42" (hours:minutes) left on the open wormhole of [param state], or "". "<0:42" once
+## something has gone through: strained, it closes sooner than that (InstabilityRules).
 static func time_left(state: GameState) -> String:
 	if status_of(state) != TopBarText.GATE_OPEN:
 		return ""
 	var minutes: int = maxi(GateQueries.open_ticks_left(state), 0)
-	return "%d:%02d" % [minutes / 60, minutes % 60]
+	var most: String = "<" if state.gate.strain > 0 else ""
+	return "%s%d:%02d" % [most, minutes / 60, minutes % 60]
 
 
 ## The lines the state line of [param state] is drawn in, each at most [param room] pixels wide:
