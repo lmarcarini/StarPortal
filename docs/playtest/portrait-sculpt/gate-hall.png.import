@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcpjaq7nh4id4"
-path="res://.godot/imported/personnel-before-after.png-4f7f866f47e1f639da88540c793b766d.ctex"
+uid="uid://d3yajj2retba5"
+path="res://.godot/imported/gate-hall.png-a7e1b268fc5689dc416c594d21d837a4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/playtest/portrait-sculpt/personnel-before-after.png"
-dest_files=["res://.godot/imported/personnel-before-after.png-4f7f866f47e1f639da88540c793b766d.ctex"]
+source_file="res://docs/playtest/portrait-sculpt/gate-hall.png"
+dest_files=["res://.godot/imported/gate-hall.png-a7e1b268fc5689dc416c594d21d837a4.ctex"]
 
 [params]
 

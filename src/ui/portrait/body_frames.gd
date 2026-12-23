@@ -1,6 +1,6 @@
 class_name BodyFrames
 extends RefCounted
-## The pose table of the 64×128 full-body sprite (docs/content/portraits.md, "Full body"):
+## The pose table of the 128×256 full-body sprite (docs/content/portraits.md, "Full body"):
 ## every pose is plain data, a playback speed and a list of frames, and the painter draws
 ## whatever this table lists. A frame is a dictionary of whole-pixel values; a key left out
 ## means its default (DEFAULTS). Adding a pose (sit, carry, kneel, salute, limp) means

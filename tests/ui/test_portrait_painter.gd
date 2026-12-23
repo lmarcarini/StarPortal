@@ -209,3 +209,14 @@ func _has_colour(image: Image, area: Rect2i, colour: Color) -> bool:
 func _field(index: int) -> String:
 	var fields: Array[String] = AppearanceRules.VARIANTS.keys()
 	return fields[index % fields.size()]
+
+
+## The turned head's far cheek falls away to the jaw (owner note 2026-12-23: the jaw line on
+## that side looked too big).
+func test_the_far_jaw_is_drawn_in() -> void:
+	for jaw: String in AppearanceRules.JAWS:
+		var record: Dictionary = AppearanceRules.roll_seeded("jaw", "office")
+		record["jaw"] = jaw
+		var head := PortraitHead.new(record, RandomNumberGenerator.new())
+		var corner: int = PortraitHead.EYE + int((head.chin - PortraitHead.EYE) * 0.7)
+		assert_int(head.left[corner] - head.left[PortraitHead.EYE]).is_greater_equal(2)

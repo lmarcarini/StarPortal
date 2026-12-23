@@ -67,8 +67,8 @@ static func _draw_ears(canvas: PortraitCanvas) -> void:
 static func _base(relief: PortraitRelief, head: PortraitHead) -> void:
 	for row: int in relief.h:
 		var y: int = row + relief.y0
-		var reach: float = head.half_at(y) + 0.6
-		var middle: float = head.middle_at(y) - 1.0
+		var reach: float = (head.right_at(y) - head.left_at(y)) * 0.5 + 0.6
+		var middle: float = (head.right_at(y) + head.left_at(y)) * 0.5 - 1.0
 		var up: float = clampf((EYE - 6 - y) / 20.0, 0.0, 1.0)
 		var under: float = clampf((y - head.chin + 5) / 6.0, 0.0, 1.0)
 		var fall: float = up * up * up * 9.0 + under * under * 5.0

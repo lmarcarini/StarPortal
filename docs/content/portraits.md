@@ -16,7 +16,7 @@ Owner decisions, 2026-11-20. Every member of staff gets a procedural pixel-art p
 | Asset | Native | Typical display |
 |---|---|---|
 | Portrait | 96×96 | 288×288 (3×) in the Office and dialogue; 96×96 or 192×192 on cards |
-| Full body | 64×128, transparent | Sprite3D in the 3D stations (2D-HD) |
+| Full body | 128×256, transparent | Sprite3D in the 3D stations (2D-HD) |
 
 ## The appearance record
 
@@ -51,7 +51,8 @@ Aliens (Allied tier) are out of scope here; they get their own part sets later.
 - Garments (`PortraitOutfitKit`) all take the light of one torso (`PortraitTorso`), so they lie on the body.
 - Women have a narrower jaw, a softer brow, a smaller nose, larger eyes and fuller lips; older people have folds and wrinkles; "build" sets the shoulders.
 - On the two darkest skin tones, blond and red hair colours are mixed toward dark brown when drawn. The record keeps its value.
-- The body sprite uses the same tones. Limbs are chains of round, tapering joints (`BodyLimbs`).
+- The body sprite uses the same tones. Limbs are chains of round, tapering joints (`BodyLimbs`), shapes are bit rows (`BodyShape`) measured in units of two pixels, and the uniform's details (`BodyUniform`), the face (`BodyPartsHead`) and the hair (`BodyHair`) are drawn at the full 128×256.
+- An animation of the body sprite is drawn the first time it is played, not with the whole sheet.
 
 ## Known gaps in the prototype
 

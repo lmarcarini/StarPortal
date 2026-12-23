@@ -26,14 +26,14 @@ static func texture_for(id: StringName, record: Dictionary) -> ImageTexture:
 	return texture
 
 
-## The full-body SpriteFrames of [param id] for [param record] (BodyPainter.sprite_frames():
-## every BodyFrames animation, "walk_back" and so on), drawn on first ask.
+## The full-body SpriteFrames of [param id] for [param record]. They start empty: StaffSprite3D
+## draws each animation into them (BodyPainter.add_animation()) the first time it is played.
 static func sprite_frames_for(id: StringName, record: Dictionary) -> SpriteFrames:
 	if _bodies.has(id) and _body_records[id] == record:
 		return _bodies[id]
 	if _bodies.size() >= LIMIT:
 		clear()
-	var frames: SpriteFrames = BodyPainter.sprite_frames(record)
+	var frames: SpriteFrames = BodyPainter.empty_frames()
 	_bodies[id] = frames
 	_body_records[id] = record.duplicate()
 	return frames

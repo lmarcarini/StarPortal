@@ -2,7 +2,8 @@ class_name BodyParts
 extends RefCounted
 ## The body layer of the full-body sprite: the torso and the uniform on it, in the uniform
 ## colours of the portrait (PortraitPartsOutfit), and the order the whole figure is drawn in.
-## Limbs are in BodyLimbs (BodyPartsSeated when seated); head, hair and face in BodyPartsHead.
+## The details on it are in BodyUniform, the limbs in BodyLimbs (BodyPartsSeated when seated),
+## the head and face in BodyPartsHead and the hair in BodyHair.
 ## Proportions (owner fix 2026-12-12, the bodies read as a box on sticks): about seven and a
 ## half heads tall, the waist a third of the way down, legs half the height, a torso that
 ## narrows from the shoulders to the waist, hips under the belt and arms that reach the top of
@@ -13,8 +14,6 @@ extends RefCounted
 
 const CX: int = BodyPainter.CX
 const BELT := "#2a2622"
-const BRASS := "#c9a35a"
-const SHIRT := "#d9d4c8"
 ## Top colour, trouser colour and top saturation of each uniform variant, by field.
 const OUTFITS: Dictionary[String, Dictionary] = {
 	"military":
@@ -53,9 +52,6 @@ const OUTFITS: Dictionary[String, Dictionary] = {
 		"fatigues": ["#4b5135", "#4b5135", 1.0],
 	},
 }
-const TIES: Array[String] = ["officer", "command", "suit", "shirt_tie", "blazer"]
-const ZIPS: Array[String] = ["standard", "expedition", "coverall", "fatigues", "jacket"]
-const PATCHES: Array[String] = ["standard", "expedition", "coverall", "fatigues", "jacket"]
 
 
 ## Draws the whole figure of [param c] for its direction and frame. Seen from the back while
@@ -78,7 +74,7 @@ static func draw(c: BodyPainter) -> void:
 		BodyLimbs.arm(c, "r", PortraitTones.cloth(_hex(c, 0), _sat(c)))
 	BodyPartsHead.draw_neck(c)
 	_torso(c)
-	_details(c)
+	BodyUniform.draw(c)
 	BodyPartsHead.draw(c)
 	if knees_up:
 		BodyLimbs.leg(c, "l", PortraitTones.cloth(_hex(c, 1)))
@@ -89,7 +85,7 @@ static func draw(c: BodyPainter) -> void:
 	elif not arms_behind:
 		BodyLimbs.arm(c, "l", PortraitTones.cloth(_hex(c, 0), _sat(c)))
 		BodyLimbs.arm(c, "r", PortraitTones.cloth(_hex(c, 0), _sat(c)))
-	_sleeve_patch(c)
+	BodyUniform.sleeve_patch(c)
 
 
 ## True when the arms go under the torso: seen from the back with the arms forward.
@@ -115,7 +111,8 @@ static func _sat(c: BodyPainter) -> float:
 	return sat
 
 
-static func _top(c: BodyPainter) -> PackedColorArray:
+## The tones of the uniform's top.
+static func top_tones(c: BodyPainter) -> PackedColorArray:
 	return PortraitTones.cloth(_hex(c, 0), _sat(c))
 
 
@@ -123,19 +120,22 @@ static func _darker(hex: String) -> String:
 	return Color.html(hex).darkened(0.25).to_html(false)
 
 
-static func _coat(c: BodyPainter) -> bool:
+## True for a lab coat, whose skirt hangs over the thighs.
+static func has_coat(c: BodyPainter) -> bool:
 	return c.trait_of("variant") == "labcoat"
 
 
-## Row of the shoulders, of the waist (belt bottom) and of the crotch this frame.
+## Unit row of the shoulders this frame.
 static func shoulder_y(c: BodyPainter) -> int:
 	return 29 + c.up
 
 
+## Unit row of the waist (the bottom of the belt).
 static func waist_y(c: BodyPainter) -> int:
 	return 58 + c.up
 
 
+## Unit row of the crotch.
 static func crotch_y(c: BodyPainter) -> int:
 	return waist_y(c) + 12
 
@@ -147,130 +147,78 @@ static func coat_hem(c: BodyPainter) -> int:
 
 ## Half-width of the waist (the belt) from the front.
 static func waist_half(c: BodyPainter) -> int:
-	return c.shoulder - (4 if c.female else 5)
+	return c.shoulder - 5
 
 
 ## The torso, narrowing from the shoulders to the waist, the coat skirt of a lab coat (shorter
 ## when seated), and the belt.
 static func _torso(c: BodyPainter) -> void:
+	var outline: PackedVector2Array = (
+		_side_outline(c) if c.direction == "side" else _front_outline(c)
+	)
+	c.shaded(BodyShape.poly(outline, 2), top_tones(c))
+	if has_coat(c):
+		return
+	var waist: int = waist_y(c)
+	var half: int = (c.depth - 1) if c.direction == "side" else waist_half(c)
+	var belt: BodyShape = BodyShape.rect(CX - half, waist - 2.5, CX + half, waist)
+	c.shaded(belt, PortraitTones.cloth(BELT))
+
+
+## The outline from the front or back, down the right side and up the left.
+static func _front_outline(c: BodyPainter) -> PackedVector2Array:
 	var sy: int = shoulder_y(c)
 	var waist: int = waist_y(c)
-	var hem: int = coat_hem(c) if _coat(c) else waist
-	var side: bool = c.direction == "side"
-	var half: int = c.depth if side else c.shoulder
-	var mid: int = c.depth - 1 if side else waist_half(c)
-	var low: int = c.depth - 1 if side else c.hip
-	var flare: int = 2 if _coat(c) else 0
-	var neck: int = 3 if side else 4
-	var chest: int = (2 if c.female else 1) if side else 0
-	var end: int = (low if _coat(c) else mid) + flare
-	var points: Array[Vector2i] = [
-		Vector2i(CX - neck, sy - 1),
-		Vector2i(CX + neck + 1, sy - 1),
-		Vector2i(CX + half - 4, sy + 2),
-		Vector2i(CX + half, sy + 6),
-		Vector2i(CX + half + chest, sy + 13),
-		Vector2i(CX + mid + 1, waist - 6),
-		Vector2i(CX + mid + 1, waist),
-		Vector2i(CX + end + 1, hem + 1),
-		Vector2i(CX - end, hem + 1),
-		Vector2i(CX - mid, waist),
-		Vector2i(CX - mid + (2 if side else 0), waist - 6),
-		Vector2i(CX - half + 1, sy + 13),
-		Vector2i(CX - half + 1, sy + 6),
-		Vector2i(CX - half + 5, sy + 2),
+	var coat: bool = has_coat(c)
+	var half: float = c.shoulder
+	var mid: float = waist_half(c) + (1.5 if coat else 0.7)
+	var hem: float = (coat_hem(c) if coat else waist) + 1.0
+	var end: float = c.hip + 2.0 if coat else mid
+	var right: Array[Vector2] = [
+		Vector2(4.0, sy - 1.5),
+		Vector2(6.5, sy - 0.4),
+		Vector2(half - 2.0, sy + 1.2),
+		Vector2(half, sy + 5.0),
+		Vector2(half - 0.4, sy + 13.0),
+		Vector2(mid - (0.8 if c.female else 0.0), waist - 8.0),
+		Vector2(mid, waist - 1.0),
+		Vector2(end, hem),
+		Vector2(end, hem),
 	]
-	c.shaded(BodyPainter.poly(points), _top(c))
-	if _coat(c):
-		return
-	var belt_x: int = (c.depth - 1) if side else mid
-	var belt: PackedByteArray = BodyPainter.rect(CX - belt_x, waist - 3, CX + belt_x + 1, waist)
-	c.shaded(belt, PortraitTones.cloth(BELT))
-	if c.direction == "front":
-		c.dot(CX, waist - 2, PortraitTones.cloth(BRASS)[PortraitTones.LIGHT])
+	var out := PackedVector2Array()
+	for point: Vector2 in right:
+		out.append(Vector2(CX + 0.5 + point.x, point.y))
+	right.reverse()
+	for point: Vector2 in right:
+		out.append(Vector2(CX + 0.5 - point.x, point.y))
+	return out
 
 
-## Collar, tie, zipper, straps, vest panels, coat opening, epaulettes and shoulder patch.
-static func _details(c: BodyPainter) -> void:
-	var variant: String = c.trait_of("variant")
+## The outline from the right side: a chest that comes forward, a straight back with a hollow
+## above the belt.
+static func _side_outline(c: BodyPainter) -> PackedVector2Array:
 	var sy: int = shoulder_y(c)
-	var top: PackedColorArray = _top(c)
-	var accent_hex: String = PortraitRamp.ACCENTS.get(c.trait_of("field"), BRASS)
-	var accent: PackedColorArray = PortraitTones.cloth(accent_hex)
-	if variant == "vest":
-		_vest(c, accent)
-	if c.direction == "back":
-		c.hline(CX - 3, CX + 3, sy, top[PortraitTones.OUTLINE])
-		if _coat(c):
-			c.vline(CX, waist_y(c), coat_hem(c) - 1, top[PortraitTones.SHADOW])
-		return
-	if c.direction == "side":
-		return
-	_front_details(c, variant, accent)
-
-
-static func _front_details(c: BodyPainter, variant: String, accent: PackedColorArray) -> void:
-	var sy: int = shoulder_y(c)
-	var top: PackedColorArray = _top(c)
-	if _coat(c):
-		var under: String = "#3f6e6a" if c.trait_of("field") == "medicine" else "#2b3340"
-		var v: Array[Vector2i] = [
-			Vector2i(CX - 5, sy), Vector2i(CX + 1, sy + 18), Vector2i(CX + 6, sy)
+	var waist: int = waist_y(c)
+	var coat: bool = has_coat(c)
+	var hem: float = (coat_hem(c) if coat else waist) + 1.0
+	var flare: float = 1.5 if coat else 0.0
+	var deep: float = c.depth
+	var x: float = CX + 0.5
+	return PackedVector2Array(
+		[
+			Vector2(x - 3.5, sy - 1.5),
+			Vector2(x + 4.0, sy - 0.5),
+			Vector2(x + deep - 1.0, sy + 5.0),
+			Vector2(x + deep + (2.2 if c.female else 0.8), sy + 12.0),
+			Vector2(x + deep - 0.8, waist - 9.0),
+			Vector2(x + deep - 0.6, waist - 1.0),
+			Vector2(x + deep - 0.6 + flare, hem),
+			Vector2(x + deep - 0.6 + flare, hem),
+			Vector2(x - deep + 0.6 - flare, hem),
+			Vector2(x - deep + 0.6 - flare, hem),
+			Vector2(x - deep + 0.6, waist - 1.0),
+			Vector2(x - deep + 2.0, waist - 8.0),
+			Vector2(x - deep - 0.2, sy + 11.0),
+			Vector2(x - deep + 1.5, sy + 3.0),
 		]
-		c.shaded(BodyPainter.poly(v), PortraitTones.cloth(under))
-		c.vline(CX, sy + 18, coat_hem(c) - 1, top[PortraitTones.SHADOW])
-	elif variant in TIES:
-		var v: Array[Vector2i] = [
-			Vector2i(CX - 4, sy), Vector2i(CX + 1, sy + 10), Vector2i(CX + 5, sy)
-		]
-		c.shaded(BodyPainter.poly(v), PortraitTones.cloth(SHIRT, 0.5))
-		var tie_hex: String = "#7a2e24" if variant == "shirt_tie" else "#262a22"
-		if c.trait_of("field") == "office" and variant != "shirt_tie":
-			tie_hex = PortraitRamp.ACCENTS["office"]
-		c.vline(CX, sy + 1, sy + 15, PortraitTones.cloth(tie_hex)[PortraitTones.LIGHT])
-		c.vline(CX + 1, sy + 1, sy + 14, PortraitTones.cloth(tie_hex)[PortraitTones.SHADOW])
-	elif variant == "scrubs" or variant == "sweater":
-		var v: Array[Vector2i] = [
-			Vector2i(CX - 4, sy), Vector2i(CX + 1, sy + 6), Vector2i(CX + 5, sy)
-		]
-		c.shaded(BodyPainter.poly(v), c.skin)
-	if variant in ZIPS:
-		c.vline(CX, sy + 2, waist_y(c) - 4, top[PortraitTones.OUTLINE])
-	if variant == "expedition" or variant == "overalls":
-		for s: int in [-1, 1]:
-			c.vline(CX + s * 7, sy + 1, waist_y(c) - 4, top[PortraitTones.OUTLINE])
-	if variant == "officer" or variant == "command":
-		for s: int in [-1, 1]:
-			c.hline(
-				CX + s * (c.shoulder - 3),
-				CX + s * (c.shoulder - 1),
-				sy + 1,
-				accent[PortraitTones.LIGHT]
-			)
-
-
-## The field's patch, on the sleeve that faces the light (the near one from the side).
-static func _sleeve_patch(c: BodyPainter) -> void:
-	if c.direction == "back" or not c.trait_of("variant") in PATCHES:
-		return
-	var accent: String = PortraitRamp.ACCENTS.get(c.trait_of("field"), BRASS)
-	var x: int = CX - 3 if c.direction == "side" else CX - c.shoulder - 1
-	var y: int = shoulder_y(c) + 9
-	c.shaded(BodyPainter.rect(x, y, x + 3, y + 3), PortraitTones.cloth(accent))
-
-
-static func _vest(c: BodyPainter, accent: PackedColorArray) -> void:
-	var sy: int = shoulder_y(c)
-	var bottom: int = waist_y(c) - 4
-	if c.direction == "side":
-		c.shaded(BodyPainter.rect(CX - c.depth + 2, sy + 2, CX + c.depth - 2, bottom), accent)
-		return
-	if c.direction == "back":
-		c.shaded(BodyPainter.rect(CX - c.hip + 1, sy + 2, CX + c.hip - 1, bottom), accent)
-		return
-	for s: int in [-1, 1]:
-		var inner: int = CX + s * 3
-		var outer: int = CX + s * (c.hip - 1)
-		c.shaded(
-			BodyPainter.rect(mini(inner, outer), sy + 2, maxi(inner, outer), bottom), accent, 1
-		)
+	)

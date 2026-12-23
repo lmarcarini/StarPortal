@@ -15,13 +15,17 @@ const EYE: int = 39
 const TURN: float = 2.0
 ## Roundness of the skull's outline (2 is an ellipse).
 const ROUND: float = 2.3
+## Pixels the jaw is drawn in from the skull's outline: on the far side (viewer's left), where a
+## turned head shows the cheek falling away to the chin, and on the near side.
+const _FAR_JAW: float = 3.0
+const _NEAR_JAW: float = 1.2
 const _HALF: Dictionary[String, float] = {"round": 19.5, "oval": 18.0, "square": 19.0, "long": 17.0}
 const _CHIN: Dictionary[String, int] = {"round": 62, "oval": 64, "square": 63, "long": 66}
 ## Share of the half-width at the jaw corner, above the chin and at the chin.
 const _JAW: Dictionary[String, Vector3] = {
 	"narrow": Vector3(0.82, 0.55, 0.26),
-	"angular": Vector3(0.89, 0.62, 0.30),
-	"broad": Vector3(0.94, 0.72, 0.40),
+	"angular": Vector3(0.87, 0.60, 0.30),
+	"broad": Vector3(0.91, 0.67, 0.36),
 }
 
 var female: bool = false
@@ -84,6 +88,23 @@ func middle_at(y: float) -> float:
 	return lerpf(CX + 0.5, CX - TURN, smoothstep(EYE - 8, chin - 4, y))
 
 
+## Left (far) edge of the head at row [param y].
+func left_at(y: float) -> float:
+	return middle_at(y) - half_at(y) + _FAR_JAW * _jaw_share(y)
+
+
+## Right (near) edge of the head at row [param y].
+func right_at(y: float) -> float:
+	return middle_at(y) + half_at(y) - _NEAR_JAW * _jaw_share(y)
+
+
+## How far row [param y] belongs to the jaw: 0 at the cheekbones, 1 at the jaw's corner and
+## less again at the chin.
+func _jaw_share(y: float) -> float:
+	var t: float = (y - EYE) / float(chin - EYE)
+	return smoothstep(0.12, 0.62, t) * (1.0 - 0.7 * smoothstep(0.78, 1.0, t))
+
+
 ## True when the face covers ([param x], [param y]).
 func has(x: int, y: int) -> bool:
 	return y >= 0 and y < left.size() and x >= left[y] and x <= right[y]
@@ -97,6 +118,5 @@ func _build_rows() -> void:
 		right[y] = 0
 		if y < TOP or y > chin:
 			continue
-		var reach: float = half_at(y)
-		left[y] = ceili(middle_at(y) - reach)
-		right[y] = floori(middle_at(y) + reach)
+		left[y] = ceili(left_at(y))
+		right[y] = floori(right_at(y))

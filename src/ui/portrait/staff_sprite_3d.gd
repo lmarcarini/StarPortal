@@ -1,20 +1,21 @@
 class_name StaffSprite3D
 extends AnimatedSprite3D
 ## One staff member as a lit 2D-HD billboard in a 3D station (docs/content/portraits.md,
-## "Full body"): the 64×128 full-body SpriteFrames from [PortraitCache], turned to the camera
+## "Full body"): the 128×256 full-body SpriteFrames from [PortraitCache], turned to the camera
 ## about Y only, shaded so the hall's lights (Ring glow, spotlights) reach it, alpha scissor
-## (no sorting flicker), nearest filter, sized so a person stands about 1.8 m with the feet
-## on the node's origin, and casting no shadow. Picks front, back or side (side mirrored
+## (no sorting flicker), nearest filter with mipmaps, sized so a person stands about 1.8 m with
+## the feet on the node's origin, and casting no shadow. Picks front, back or side (side mirrored
 ## with flip_h when walking left on screen) from the way it moves seen from the camera.
-## The sheets cost about 185 ms each to draw, so they are built lazily: a sprite asks with
-## [method show_person], waits in a queue, and at most one sheet is drawn per frame for all
-## sprites together; whichever queued sprite processes first builds the head, so a
+## Drawing costs about 6 ms a picture, so it is done lazily: a sprite asks with
+## [method show_person], waits in a queue, and at most one new person is drawn per frame for all
+## sprites together, in the pose they hold; every other animation is drawn when first played.
+## In the queue, whichever queued sprite processes first builds the head, so a
 ## paused or hidden head does not stall the queue. The sprite stays hidden until its sheet
 ## is ready.
 ## Bible: docs/content/portraits.md; art-and-audio ("Characters")
 
-## Metres per sprite pixel: a 112 px tall person (head to boots) stands about 1.8 m.
-const PIXEL_SIZE: float = 1.8 / 112.0
+## Metres per sprite pixel: a 224 px tall person (head to boots) stands about 1.8 m.
+const PIXEL_SIZE: float = 1.8 / 224.0
 ## Pixels the sprite is lifted so the boots (BodyPainter.BASELINE) sit on the origin.
 const FEET_OFFSET: float = BodyPainter.H * 0.5 - (BodyPainter.BASELINE + 1)
 ## Below this share of the screen-space motion the person faces front or back, not side.
@@ -46,7 +47,7 @@ func _init() -> void:
 	double_sided = true
 	alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	alpha_scissor_threshold = 0.5
-	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	pixel_size = PIXEL_SIZE
 	offset = Vector2(0.0, -FEET_OFFSET)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -192,7 +193,9 @@ func _apply() -> void:
 		return
 	var anim := StringName(BodyFrames.animation(_pose, _direction))
 	if not sprite_frames.has_animation(anim):
-		return
+		if not anim in BodyFrames.animations():
+			return
+		BodyPainter.add_animation(sprite_frames, _record, _pose, _direction)
 	if animation != anim:
 		var at: int = frame
 		animation = anim

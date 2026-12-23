@@ -46,7 +46,7 @@ func test_the_sprite_is_a_lit_y_billboard_about_1_8_m_tall() -> void:
 	assert_bool(sprite.shaded).is_true()
 	assert_int(sprite.alpha_cut).is_equal(SpriteBase3D.ALPHA_CUT_DISCARD)
 	assert_int(sprite.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	assert_float(sprite.pixel_size * 112.0).is_equal_approx(1.8, 0.01)
+	assert_float(sprite.pixel_size * 224.0).is_equal_approx(1.8, 0.01)
 	sprite.free()
 
 

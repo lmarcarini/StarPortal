@@ -41,10 +41,12 @@ func test_different_records_differ() -> void:
 
 func test_size_and_transparent_background() -> void:
 	var image: Image = BodyPainter.paint(_record("body-c", "office"), "idle", "front", 0)
-	assert_int(image.get_width()).is_equal(64)
-	assert_int(image.get_height()).is_equal(128)
+	assert_int(image.get_width()).is_equal(128)
+	assert_int(image.get_height()).is_equal(256)
 	assert_bool(image.detect_alpha() != Image.ALPHA_NONE).is_true()
-	for corner: Vector2i in [Vector2i(0, 0), Vector2i(63, 0), Vector2i(0, 127), Vector2i(63, 127)]:
+	for corner: Vector2i in [
+		Vector2i(0, 0), Vector2i(127, 0), Vector2i(0, 255), Vector2i(127, 255)
+	]:
 		assert_float(image.get_pixelv(corner).a).is_equal(0.0)
 
 
@@ -145,12 +147,14 @@ func test_build_comes_from_the_record() -> void:
 		look["height"] = 0
 		var image: Image = BodyPainter.paint(look, "idle", "front", 0)
 		widths.append(
-			_opaque_width(image, BodyParts.shoulder_y(BodyPainter.new(look, "front", {})) + 4)
+			_opaque_width(
+				image, BodyShape.pixel(BodyParts.shoulder_y(BodyPainter.new(look, "front", {})) + 4)
+			)
 		)
 	assert_bool(widths[0] < widths[1] and widths[1] < widths[2]).is_true()
 
 
-## M8-05: "height" moves the top of the head by whole pixels; the feet stay on the baseline.
+## M8-05: "height" moves the top of the head by whole units; the feet stay on the baseline.
 func test_height_comes_from_the_record() -> void:
 	var record: Dictionary = _record("height", "office")
 	record["hair"] = "buzz"
@@ -161,8 +165,8 @@ func test_height_comes_from_the_record() -> void:
 		var image: Image = BodyPainter.paint(look, "idle", "front", 0)
 		tops.append(_top_opaque_row(image))
 		assert_int(_lowest_opaque_row(image)).is_equal(BodyPainter.BASELINE)
-	assert_int(tops[0] - tops[1]).is_equal(-AppearanceRules.HEIGHT_MIN)
-	assert_int(tops[1] - tops[2]).is_equal(AppearanceRules.HEIGHT_MAX)
+	assert_int(tops[0] - tops[1]).is_equal(-AppearanceRules.HEIGHT_MIN * BodyShape.SCALE)
+	assert_int(tops[1] - tops[2]).is_equal(AppearanceRules.HEIGHT_MAX * BodyShape.SCALE)
 
 
 func test_working_arms_go_behind_the_body_only_from_the_back() -> void:
@@ -172,3 +176,25 @@ func test_working_arms_go_behind_the_body_only_from_the_back() -> void:
 	assert_bool(BodyParts.arms_hidden_by_body("front", work)).is_false()
 	assert_bool(BodyParts.arms_hidden_by_body("side", work)).is_false()
 	assert_bool(BodyParts.arms_hidden_by_body("back", walk)).is_false()
+
+
+## The bit rows of BodyShape across the middle of the canvas, where the two words meet.
+func test_shape_runs_cross_the_middle() -> void:
+	var shape: BodyShape = BodyShape.rect(30, 10, 34, 10)
+	assert_array(Array(shape.runs(20))).is_equal([60, 69])
+	var cut: BodyShape = shape.minus(BodyShape.rect(32, 10, 32, 10))
+	assert_array(Array(cut.runs(21))).is_equal([60, 63, 66, 69])
+	assert_array(Array(cut.union(shape).runs(21))).is_equal([60, 69])
+	assert_bool(shape.has(63, 20) and shape.has(64, 20)).is_true()
+	assert_bool(shape.has(59, 20) or shape.has(70, 20)).is_false()
+	assert_array(Array(BodyShape.rect(0, 0, 63, 0).runs(0))).is_equal([0, 127])
+	assert_array(Array(shape.above(10).runs(20))).is_empty()
+
+
+## Animations are drawn into a person's SpriteFrames one at a time, as they are played.
+func test_animations_are_added_one_at_a_time() -> void:
+	var frames: SpriteFrames = BodyPainter.empty_frames()
+	assert_int(frames.get_animation_names().size()).is_equal(0)
+	BodyPainter.add_animation(frames, _record("lazy", "office"), "walk", "side")
+	assert_array(Array(frames.get_animation_names())).is_equal(["walk_side"])
+	assert_int(frames.get_frame_count(&"walk_side")).is_equal(BodyFrames.frame_count("walk"))
