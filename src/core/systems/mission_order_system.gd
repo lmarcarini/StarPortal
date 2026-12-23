@@ -90,7 +90,9 @@ static func _close(state: GameState) -> void:
 	var order: MissionOrder = state.expeditions.order
 	if state.clock.tick < order.phase_tick + MissionOrderRules.WALK_TICKS:
 		return
-	_close_wormhole(state)
+	# It may have collapsed behind the team, and the Ring be open to another world by now.
+	if state.gate.connected_world_id == order.world_id:
+		_close_wormhole(state)
 	order.enter(MissionOrder.Phase.DONE, state.clock.tick)
 	state.events.post(&"mission_order_done", [order.world_id])
 

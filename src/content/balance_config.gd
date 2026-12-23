@@ -104,6 +104,13 @@ const BALANCE_ID: StringName = &"balance"
 ## Longest a wormhole stays open, in ticks.
 @export var max_open_ticks: int = 60
 
+@export_group("Instability")
+## What one Drone flight adds to an open wormhole's instability (it collapses at 100): the least
+## and the most of the roll. A Drone and then a team of four, sent at once, always get through.
+@export var drone_strain: Vector2i = Vector2i(15, 35)
+## What each member of a team adds: the least and the most of the roll.
+@export var member_strain: Vector2i = Vector2i(8, 14)
+
 @export_group("Money")
 ## Budget a new game starts with, in thousands of dollars (m25-lean-start.md section 1; $4M
 ## since the owner playtest of 2026-12-10; the first two requests pay $2M each).

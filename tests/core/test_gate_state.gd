@@ -73,6 +73,7 @@ func test_defaults_and_dict_shape() -> void:
 				"lock_energy_mwh": "0000000000000000",
 				"connected_world_id": "",
 				"lock_started_tick": -1,
+				"strain": 0,
 				"is_hostile": false,
 				"operating": false,
 				"shutter": "open",

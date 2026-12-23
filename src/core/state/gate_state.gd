@@ -6,7 +6,7 @@ extends RefCounted
 ## Saved shape: {"mode": "idle" | "dialing" | "locked", "current_address": address or null,
 ## "dial_started_tick", "lock_energy_mwh": ExactFloat string, "connected_world_id",
 ## "lock_started_tick",
-## "is_hostile", "dial_log": [DialLogEntry], "incoming": {} | {"faction", "conversation",
+## "strain", "is_hostile", "dial_log": [DialLogEntry], "incoming": {} | {"faction", "conversation",
 ## "until_tick"}}. Unset ticks are -1.
 ## Bible: technical-architecture.md#data-model, technical-architecture.md#state-machines,
 ## gate-and-address-spec.md#dialing-outcomes-and-energy, gate-and-address-spec.md#player-tools
@@ -42,6 +42,7 @@ static var _field_rules: Dictionary[String, Array] = {
 	"lock_energy_mwh": [ExactFloat.is_finite_non_negative, "an exact float, finite and at least 0"],
 	"connected_world_id": [_is_string, "a string"],
 	"lock_started_tick": [_is_tick_or_unset, "-1 or a whole number from 0 to 2^53"],
+	"strain": [_is_strain, "a whole number from 0 to 100"],
 	"is_hostile": [_is_bool, "a bool"],
 	"operating": [_is_bool, "a bool"],
 	"shutter": [_is_shutter_name, "open or closed"],
@@ -59,6 +60,9 @@ var lock_energy_mwh: float = 0.0
 var connected_world_id: StringName = &""
 ## Tick the wormhole opened; set while LOCKED.
 var lock_started_tick: int = -1
+## While LOCKED: what has passed through has strained the wormhole this much, 0 to 100
+## (InstabilityRules; saved since format v43).
+var strain: int = 0
 ## While LOCKED: true when the lock was a hostile lock.
 var is_hostile: bool = false
 ## While LOCKED: the gate operations panel is up and slows the clock (gate_ops). Saved
@@ -107,6 +111,7 @@ func to_dict() -> Dictionary:
 		"lock_energy_mwh": ExactFloat.encode(lock_energy_mwh),
 		"connected_world_id": String(connected_world_id),
 		"lock_started_tick": lock_started_tick,
+		"strain": strain,
 		"is_hostile": is_hostile,
 		"operating": operating,
 		"shutter": SHUTTER_NAMES[shutter],
@@ -143,6 +148,7 @@ static func from_dict(data: Dictionary) -> GateState:
 		gate.lock_energy_mwh = ExactFloat.decode(energy_text)
 	gate.connected_world_id = StringName(str(data.get("connected_world_id", "")))
 	gate.lock_started_tick = type_convert(data.get("lock_started_tick", _NO_TICK), TYPE_INT)
+	gate.strain = SaveFields.read_int(data.get("strain"), 0)
 	var hostile: Variant = data.get("is_hostile")
 	if hostile is bool:
 		gate.is_hostile = hostile
@@ -259,6 +265,8 @@ static func _mode_errors(data: Dictionary) -> Array[String]:
 			errors.append("'%s' is set while \"%s\"" % [key, mode_name])
 	if data["is_hostile"] == true and mode_name != "locked":
 		errors.append("'is_hostile' is true while \"%s\"" % mode_name)
+	if data["strain"] != 0 and mode_name != "locked":
+		errors.append("'strain' is not 0 while \"%s\"" % mode_name)
 	if errors.is_empty() and mode_name == "locked" and _is_set(data["dial_started_tick"]):
 		var dial_tick: float = data["dial_started_tick"]
 		var lock_tick: float = data["lock_started_tick"]
@@ -293,6 +301,14 @@ static func _is_tick_or_unset(value: Variant) -> bool:
 		return false
 	var number: float = value
 	return number >= float(_NO_TICK)
+
+
+## True for a whole number from 0 to 100.
+static func _is_strain(value: Variant) -> bool:
+	if not JsonLimits.is_exact_int(value):
+		return false
+	var number: float = value
+	return number >= 0.0 and number <= 100.0
 
 
 static func _is_string(value: Variant) -> bool:

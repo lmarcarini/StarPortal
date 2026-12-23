@@ -62,7 +62,7 @@ E_{lock} = E_{base} \times \left(1 + \frac{d}{d_{ref}}\right) \times M_{seals}
 | Starting plant | Diesel, 30 MW output |
 | Starting storage | None. The first capacitor bank (400 MWh) is built as a room anywhere on the base (the Gate Room's Build capacitor bank button leads to the nearest free spot) before the first dial; it charges at the power the player allocates to it |
 
-At these values an early dial needs most of a day's spare output to charge. An open wormhole drains the capacitors and closes when they run empty, so holding one open means keeping enough plant output on charging. Dialing nine seals before the Halvane tap means tapping the national grid, which causes a regional blackout and an Exposure spike. Incoming wormholes cost the dialing side, never CAIRN.
+At these values an early dial needs most of a day's spare output to charge. An open wormhole drains the capacitors and closes when they run empty, so holding one open means keeping enough plant output on charging. What goes through it also wears it down ([game-design.md#time-real-time-with-pause](game-design.md#time-real-time-with-pause), Instability). Dialing nine seals before the Halvane tap means tapping the national grid, which causes a regional blackout and an Exposure spike. Incoming wormholes cost the dialing side, never CAIRN.
 
 **Seal telemetry**, an early Gate technology, improves No gate results. It reports how many glyphs of the attempt appear in the nearest real address. This gives deduction a hot-or-cold signal without making brute force viable.
 

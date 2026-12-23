@@ -4,7 +4,8 @@ extends Control
 ## stood at it looking out at the Ring. Its face holds four bays, left to right: communications
 ## (CommsBay), the mission (MissionBay), the horizon cut-off (CutoffBay) and the Drone's controls
 ## (DroneControlBay), with a vented apron below and a hazard lip at the foot. Painted in 2D over
-## the 3D hall. GateDeskLayer reads the state into the bays and acts on their presses.
+## the 3D hall. The instability gauge (PlasmaGauge) stands on the desk top, left of the Ring.
+## GateDeskLayer reads the state into the bays and acts on their presses.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
 ## Heights, in pixels: the face (where the bays sit), the desk top over it (seen from above, in
@@ -15,11 +16,15 @@ const APRON: float = 90.0
 ## Gaps around and between the bays.
 const MARGIN: float = 40.0
 const GAP: float = 18.0
+## Where the instability gauge stands: its middle, as a share of the width.
+const GAUGE_AT: float = 0.235
 
 var comms: CommsBay = CommsBay.new()
 var mission: MissionBay = MissionBay.new()
 var cutoff: CutoffBay = CutoffBay.new()
 var drone: DroneControlBay = DroneControlBay.new()
+## The plasma device on the desk (hidden before its research).
+var gauge: PlasmaGauge = PlasmaGauge.new()
 ## The open wormhole's blue light on the panel.
 var glow: PortalGlow = PortalGlow.new()
 
@@ -32,6 +37,9 @@ func _ready() -> void:
 	drone.name = "Drone"
 	for bay: ConsoleBay in get_bays():
 		add_child(bay)
+	gauge.name = "PlasmaGauge"
+	gauge.visible = false
+	add_child(gauge)
 	glow.name = "PortalGlow"
 	add_child(glow)
 	resized.connect(_layout)
@@ -53,6 +61,9 @@ func _layout() -> void:
 	glow.size = size
 	glow.top = top_y()
 	glow.reach = FACE + RAIL
+	gauge.position = Vector2(
+		size.x * GAUGE_AT - gauge.size.x * 0.5, top_y() + RAIL - 12.0 - gauge.size.y
+	)
 	var total: float = GAP * 3.0
 	for bay: ConsoleBay in get_bays():
 		total += bay.size.x

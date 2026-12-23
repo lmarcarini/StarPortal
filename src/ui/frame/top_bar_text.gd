@@ -73,9 +73,11 @@ static func gate_text(state: GameState) -> String:
 	if status != GATE_OPEN:
 		return _tr(StringName("TOPBAR_GATE_" + String(status).to_upper()))
 	var world: String = AddressBookText.name_of_world(state.gate.connected_world_id, state)
-	return _tr(&"TOPBAR_GATE_OPEN").format(
-		{"world": world, "left": short_time(GateQueries.open_ticks_left(state))}
-	)
+	var left: String = short_time(GateQueries.open_ticks_left(state))
+	# Strained, the wormhole closes before its open time runs out (InstabilityRules).
+	if state.gate.strain > 0:
+		left = "<" + left
+	return _tr(&"TOPBAR_GATE_OPEN").format({"world": world, "left": left})
 
 
 ## "1h05" or "38m" for [param ticks] in-game minutes: one word, for chips and monitors.

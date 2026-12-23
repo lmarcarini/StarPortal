@@ -22,6 +22,8 @@ const EXPECTED: Dictionary[String, Variant] = {
 	"cost_fraction_origin_rejected": 0.25,
 	"dial_duration_ticks": 2,
 	"max_open_ticks": 60,
+	"drone_strain": Vector2i(15, 35),
+	"member_strain": Vector2i(8, 14),
 	"starting_levels": 1,
 	"starting_budget_k": 4000,
 	"lift_segment_cost_k": 100,

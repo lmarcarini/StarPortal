@@ -551,3 +551,9 @@ Each entry has four fields:
 - **Decision:** The four authored world dossiers are gone from the game; a first horizon record still delivers the next puzzle's documents. Save format v42 takes the dossiers out of older saves. The Command folder is restyled as a paper folder on the desk and is called Finances. Its Requests tab is gone: the desk's request board shows the same requests, and offers are answered in the call or on the wire.
 - **Reason:** Owner, 2026-12-22: the Locations drawer already holds what is known of each world, and it was not clear what the Command folder was for. The new name is Claude's proposal.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 10
+
+## 2026-12-23 — Gate instability
+
+- **Decision:** An open wormhole can close from instability, not only from time or lack of power. Its age and everything sent through it (a Drone flight, each member of a team) add to it, and it collapses at 100, even while the portal view holds the clock. The collapse always comes after the Drone is back and after the team is through. A start project of the Research Lab, the Instability gauge (S19), puts a plasma device on the portal console that shows it in four rough steps. Save format v43 keeps the strain.
+- **Reason:** Owner, 2026-12-23: the open gate should carry risk beyond its timer, and this leaves room for later designs. The numbers are Claude's: a Drone and then a team of four sent at once always get through, so the usual visit is safe and a second flight is the gamble. Unchanged: the open drain still empties the capacitors. A team coming home adds no strain for now.
+- **Bible section:** [game-design.md#time-real-time-with-pause](bible/game-design.md#time-real-time-with-pause)

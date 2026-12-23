@@ -107,6 +107,14 @@ func test_power_profiling_cuts_the_dial_charge_by_a_quarter() -> void:
 	assert_float(after).is_equal_approx(before * 0.75, 0.001)
 
 
+func test_the_instability_gauge_is_a_start_project() -> void:
+	var project: StringName = ResearchPerks.INSTABILITY_GAUGE
+	assert_array(ResearchRules.visible_projects(_state)).contains([_state.research_defs[project]])
+	assert_bool(ResearchPerks.has(_state, project)).is_false()
+	_done(project)
+	assert_bool(ResearchPerks.has(_state, project)).is_true()
+
+
 func test_the_ring_radio_is_a_cheap_start_project_that_lets_the_base_hail() -> void:
 	var project: StringName = ResearchPerks.RING_RADIO
 	_state.flags.erase(project)

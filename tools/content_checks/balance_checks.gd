@@ -37,10 +37,14 @@ const FRACTIONS: Array[StringName] = [
 	&"cost_fraction_no_gate", &"cost_fraction_blocked", &"cost_fraction_origin_rejected"
 ]
 
+## Tunables that are a roll's least and most: at least 0, in order.
+const SPANS: Array[StringName] = [&"drone_strain", &"member_strain"]
+
 
 ## Returns the problems of [param balance]: a missing config, a tunable of POSITIVE that is not
 ## above zero (or not a finite number), a tunable of NON_NEGATIVE below zero (or not a finite
-## number), a tunable of FRACTIONS outside 0..1.
+## number), a tunable of FRACTIONS outside 0..1, a roll
+## of SPANS below 0 or out of order.
 static func check(balance: BalanceConfig) -> Array[String]:
 	var errors: Array[String] = []
 	if balance == null:
@@ -58,4 +62,8 @@ static func check(balance: BalanceConfig) -> Array[String]:
 		var value: float = type_convert(balance.get(tunable), TYPE_FLOAT)
 		if not (value >= 0.0 and value <= 1.0):
 			errors.append("balance: %s is %s, expected 0..1" % [tunable, value])
+	for tunable: StringName in SPANS:
+		var span: Vector2i = balance.get(tunable)
+		if span.x < 0 or span.y < span.x:
+			errors.append("balance: %s is %s, expected 0 <= x <= y" % [tunable, span])
 	return errors

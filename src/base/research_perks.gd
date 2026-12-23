@@ -24,6 +24,8 @@ const DIAL_RECORDS: StringName = &"dial_records"
 const RING_ECHO: StringName = &"ring_echo"
 ## S18: the portal console's Comms: hail a world, or a team out on it, through the open Ring.
 const RING_RADIO: StringName = &"ring_radio"
+## S19: the plasma device on the portal console shows how unstable the wormhole is.
+const INSTABILITY_GAUGE: StringName = &"instability_gauge"
 ## S06: incoming wormholes show their origin; warnings show their objective.
 const ORIGIN_TRACING: StringName = &"origin_tracing"
 ## S09: alien text in documents is partly translated.

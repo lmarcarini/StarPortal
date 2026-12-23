@@ -6,6 +6,7 @@ extends Control
 ## has made the Ring radio (S18; an empty slot before); the mission bay opens the mission sheet;
 ## the Drone's controls launch it from its station in the hall; the cut-off shuts the
 ## wormhole, its guard lifted first while the Drone is out (MainKeyRules.close_needs_confirm).
+## The instability gauge stands on the desk once researched (S19) and shows the wormhole's band.
 ## Every press goes through the portal view's rail, which stays as the logic (hidden) and still
 ## takes the keys 1 to 3.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
@@ -67,6 +68,7 @@ func refresh() -> void:
 	var state: GameState = _simulation.state
 	var open: bool = state.gate.mode == GateState.RingMode.LOCKED
 	_console.glow.target = 1.0 if open else 0.0
+	refresh_gauge()
 	var looks: Dictionary[StringName, SendRailRules.KeyLook] = {}
 	for look: SendRailRules.KeyLook in SendRailRules.looks(state):
 		looks[look.id] = look
@@ -93,6 +95,14 @@ func refresh() -> void:
 	_console.drone.out = station == DroneStation3D.Status.AWAY
 	_console.cutoff.armed = is_armed()
 	_console.cutoff.hint = "PORTAL_DESK_ARMED" if is_armed() else "PORTAL_HINT_CUTOFF"
+
+
+## Shows the instability gauge for the state now. The portal view calls it too while the bays wait,
+## so the plasma goes on moving as a team walks through or the wormhole collapses.
+func refresh_gauge() -> void:
+	var state: GameState = _simulation.state
+	_console.gauge.visible = ResearchPerks.has(state, ResearchPerks.INSTABILITY_GAUGE)
+	_console.gauge.band = InstabilityRules.band(state)
 
 
 func _apply(bay: ConsoleBay, look: SendRailRules.KeyLook, hint: String, own: bool) -> void:

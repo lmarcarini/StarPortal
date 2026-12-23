@@ -33,8 +33,8 @@ signal dial_started(address_key: String)
 ## Emitted when a dial resolves, with its DialOutcome.Kind and the address key; nothing else,
 ## so a failure never tells which seal was wrong (posted through the outbox).
 signal dial_resolved(outcome: int, address_key: String)
-## Emitted when the open wormhole closes: &"player", &"timeout" or &"power" (posted through
-## the outbox).
+## Emitted when the open wormhole closes: &"player", &"timeout", &"power" or &"unstable" (posted
+## through the outbox).
 signal wormhole_closed(reason: StringName)
 ## Emitted when a document arrives in the Archive, with its DocumentDef id (posted through
 ## the outbox).

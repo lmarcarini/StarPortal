@@ -65,7 +65,7 @@ func advance(delta: float) -> void:
 		_watching = false
 		return
 	_walked += delta
-	if _is_walking() and _walked < LONGEST:
+	if is_walking() and _walked < LONGEST:
 		return
 	_linger -= delta
 	if _linger > 0.0:
@@ -96,8 +96,9 @@ func _is_floor_busy() -> bool:
 	return _floor_busy.is_valid() and _floor_busy.call() == true
 
 
-# In the 3D hall the team's own sprites say when they are through; on the plate the floor cue.
-func _is_walking() -> bool:
+## True while a team walks the ramp. In the 3D hall the team's own sprites say when they are
+## through; on the plate the floor cue.
+func is_walking() -> bool:
 	var view: Station3D = _station.get_3d() if _station != null else null
 	var ramp: TeamOnRamp = view.get_root().get_node_or_null(^"TeamOnRamp") if view != null else null
 	return not ramp.walkers().is_empty() if ramp != null else _is_floor_busy()
