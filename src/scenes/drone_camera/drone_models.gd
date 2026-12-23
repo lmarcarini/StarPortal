@@ -210,7 +210,7 @@ static func _tinted_of(own: BaseMaterial3D, colour: Color) -> ShaderMaterial:
 	if _tinted.has(key):
 		return _tinted[key]
 	var made := ShaderMaterial.new()
-	made.shader = load(_SHADER) as Shader
+	made.shader = DroneAssets.shader(_SHADER)
 	made.set_shader_parameter(&"tint", colour)
 	made.set_shader_parameter(&"albedo_texture", own.albedo_texture)
 	made.set_shader_parameter(&"mean", _mean_of(own.albedo_texture))

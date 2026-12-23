@@ -44,12 +44,12 @@ static func top_of(facts: WorldFacts) -> StringName:
 
 ## The colour texture of [param surface].
 static func colour_texture(surface: StringName) -> Texture2D:
-	return load(_FOLDER % [surface, surface, "Color"]) as Texture2D
+	return DroneAssets.texture(_FOLDER % [surface, surface, "Color"])
 
 
 ## The normal map of [param surface].
 static func normal_texture(surface: StringName) -> Texture2D:
-	return load(_FOLDER % [surface, surface, "NormalGL"]) as Texture2D
+	return DroneAssets.texture(_FOLDER % [surface, surface, "NormalGL"])
 
 
 ## A material of [param colour] wearing [param surface] (drone_textured.gdshader), shared by
@@ -59,7 +59,7 @@ static func textured(colour: Color, surface: StringName) -> ShaderMaterial:
 	if _textured.has(key):
 		return _textured[key]
 	var made := ShaderMaterial.new()
-	made.shader = load(_TEXTURED) as Shader
+	made.shader = DroneAssets.shader(_TEXTURED)
 	made.set_shader_parameter(&"tint", colour)
 	made.set_shader_parameter(&"surface_colour", colour_texture(surface))
 	made.set_shader_parameter(&"surface_normal", normal_texture(surface))

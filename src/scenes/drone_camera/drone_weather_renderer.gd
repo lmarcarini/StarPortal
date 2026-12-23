@@ -99,7 +99,7 @@ static func _clouds(spec: DroneSetSpec) -> MeshInstance3D:
 	var quad := PlaneMesh.new()
 	quad.size = Vector2(_CLOUD_SIZE, _CLOUD_SIZE)
 	var material := ShaderMaterial.new()
-	material.shader = load(_CLOUD_SHADER) as Shader
+	material.shader = DroneAssets.shader(_CLOUD_SHADER)
 	material.set_shader_parameter(&"cloud_color", spec.cloud_color)
 	material.set_shader_parameter(&"cover", spec.cloud_cover)
 	material.set_shader_parameter(&"seed_offset", spec.relief_offset)
@@ -118,7 +118,7 @@ static func _shimmer(spec: DroneSetSpec) -> MeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.0, 1.5)
 	var material := ShaderMaterial.new()
-	material.shader = load(_SHIMMER_SHADER) as Shader
+	material.shader = DroneAssets.shader(_SHIMMER_SHADER)
 	material.set_shader_parameter(&"strength", 0.004 * spec.shimmer)
 	quad.material = material
 	var node := MeshInstance3D.new()

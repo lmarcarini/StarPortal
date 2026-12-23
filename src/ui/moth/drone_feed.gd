@@ -31,6 +31,8 @@ var _seconds: float = 0.0
 var _photo_taken: bool = false
 var _spec: DroneSetSpec = null
 var _picture: SubViewport = null
+## The next flight's picture, built ahead by [method prepare]; null when none is.
+var _ready_picture: SubViewport = null
 var _screen := TextureRect.new()
 var _heading: float = 0.0
 var _static_title: String = ""
@@ -66,12 +68,34 @@ func play(spec: DroneSetSpec, world_id: StringName, stamp: String, lost: bool) -
 	_thermal = false
 	_phase = Phase.FLYING
 	if spec != null and DroneCamera.can_render():
-		_picture = DroneCamera.framed(spec, stamp)
-		add_child(_picture)
+		_picture = _take_picture(spec, stamp)
 		_screen.texture = _picture.get_texture()
 	_pose_camera()
 	set_process(true)
 	queue_redraw()
+
+
+## Builds the picture of [param spec] now and draws it once, out of sight, so [method play] of
+## the same set opens without a pause. Replaces the one prepared before.
+func prepare(spec: DroneSetSpec) -> void:
+	forget_prepared()
+	if spec == null or not DroneCamera.can_render():
+		return
+	_ready_picture = DroneCamera.framed(spec, "")
+	DroneCamera.draw_once(_ready_picture)
+	add_child(_ready_picture)
+
+
+## True while a picture waits for the next flight.
+func is_prepared() -> bool:
+	return _ready_picture != null
+
+
+## Frees the picture prepared and not flown.
+func forget_prepared() -> void:
+	if _ready_picture != null:
+		_ready_picture.queue_free()
+		_ready_picture = null
 
 
 ## Shows the static with [param title] and [param reason] (a loss), then ends.
@@ -165,13 +189,25 @@ func _pose_camera() -> void:
 			camera.transform = pose.transform()
 
 
+## The prepared picture when it is of [param spec], else a new one; stamped and drawing.
+func _take_picture(spec: DroneSetSpec, stamp: String) -> SubViewport:
+	if _ready_picture == null or not DroneCamera.is_of(_ready_picture, spec):
+		forget_prepared()
+		var made: SubViewport = DroneCamera.framed(spec, stamp)
+		add_child(made)
+		return made
+	var taken: SubViewport = _ready_picture
+	_ready_picture = null
+	DroneCamera.draw_always(taken, stamp)
+	return taken
+
+
 ## A thermal frame is not the record's photo: the old photo is dropped so the record draws the
 ## plain picture again (the set is the same) with this flight's stamp.
 func _take_photo() -> void:
 	_photo_taken = true
 	if _thermal:
-		if DronePhotoRules.has_saved(_world_id):
-			DirAccess.remove_absolute(DronePhotoRules.path_of(_world_id))
+		DronePhotoSaver.remove(_world_id)
 		return
 	if _picture == null:
 		return
@@ -183,7 +219,7 @@ func _save_frame(world_id: StringName, picture: SubViewport) -> void:
 	await RenderingServer.frame_post_draw
 	if not is_instance_valid(picture) or not picture.is_inside_tree():
 		return
-	DronePhotoRules.save(world_id, picture.get_texture().get_image())
+	DronePhotoSaver.save(world_id, picture.get_texture().get_image())
 
 
 func _cut() -> void:

@@ -86,6 +86,13 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	people.show_level(level)
 
 
+## Draws the next frame even while hidden ([param on]), or only while visible again.
+func set_drawn_hidden(on: bool) -> void:
+	_viewport.render_target_update_mode = (
+		SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_WHEN_VISIBLE
+	)
+
+
 ## Shows another level (the level keys call this through the Base host).
 func show_level(level: int) -> void:
 	shell.show_level(level)

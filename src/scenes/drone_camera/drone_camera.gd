@@ -9,6 +9,7 @@ extends Node
 ## Bible: docs/content/act1-locations.md section 6 (way 1); location-record.md section 4 (Step 3)
 
 const _FEED_SHADER: String = "res://src/ui/camera/feed_shader.gdshader"
+const _SPEC_META: StringName = &"set_values"
 ## Frames to wait after the set is added, so the renderer draws it fully.
 const _SETTLE_FRAMES: int = 3
 ## The stamp's font size, at the photo's height.
@@ -43,7 +44,7 @@ static func framed(spec: DroneSetSpec, stamp: String) -> SubViewport:
 	picture.texture = inner.get_texture()
 	picture.size = Vector2(DronePhotoRules.SIZE)
 	var material := ShaderMaterial.new()
-	material.shader = load(_FEED_SHADER) as Shader
+	material.shader = DroneAssets.shader(_FEED_SHADER)
 	material.set_shader_parameter(&"scanline_strength", 0.08)
 	material.set_shader_parameter(&"grain_strength", 0.025)
 	material.set_shader_parameter(&"bloom", 0.2)
@@ -53,7 +54,30 @@ static func framed(spec: DroneSetSpec, stamp: String) -> SubViewport:
 	picture.material = material
 	outer.add_child(picture)
 	outer.add_child(_stamp(stamp))
+	outer.set_meta(_SPEC_META, spec.to_array())
 	return outer
+
+
+## Makes [param picture] draw its next frame only: it is ready to show, and costs nothing while
+## it waits.
+static func draw_once(picture: SubViewport) -> void:
+	_set_update(picture, SubViewport.UPDATE_ONCE)
+
+
+## Makes [param picture] draw every frame, stamped [param stamp].
+static func draw_always(picture: SubViewport, stamp: String) -> void:
+	(picture.get_node(^"Stamp") as Label).text = stamp
+	_set_update(picture, SubViewport.UPDATE_ALWAYS)
+
+
+## True when [param picture] is of the set [param spec].
+static func is_of(picture: SubViewport, spec: DroneSetSpec) -> bool:
+	return picture.get_meta(_SPEC_META, []) == spec.to_array()
+
+
+static func _set_update(picture: SubViewport, mode: SubViewport.UpdateMode) -> void:
+	(picture.get_node(^"Inner") as SubViewport).render_target_update_mode = mode
+	picture.render_target_update_mode = mode
 
 
 ## Returns the camera of a picture [method framed] built.
@@ -87,6 +111,7 @@ func capture(spec: DroneSetSpec, stamp: String) -> Image:
 
 static func _stamp(text: String) -> Label:
 	var label := Label.new()
+	label.name = &"Stamp"
 	label.text = text
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.position = Vector2(20, 14)

@@ -96,6 +96,7 @@ func _ready() -> void:
 		return
 	SimClock.pause()
 	_bind_views(_simulation)
+	ViewWarmUp.attach(self, view_switcher, _simulation.state)
 	var buttons: Array[Button] = get_focus_order()
 	ShellBoot.link_focus(buttons, ShellLayout.focus_below(view_switcher))
 	view_switcher.set_focus_above(buttons[0])

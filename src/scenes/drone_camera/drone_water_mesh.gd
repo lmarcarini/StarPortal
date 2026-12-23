@@ -29,7 +29,7 @@ static func build(spec: DroneSetSpec) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var material := ShaderMaterial.new()
-	material.shader = load(_SHADER) as Shader
+	material.shader = DroneAssets.shader(_SHADER)
 	material.set_shader_parameter(&"tint", water.color)
 	material.set_shader_parameter(&"sky", spec.sky_horizon)
 	material.set_shader_parameter(&"ice", water.ice)
