@@ -575,3 +575,9 @@ Each entry has four fields:
 - **Decision:** The wire shows at most three cards, only for what needs the player, the most pressing first; a key opens the others. Everything that only informs shares one slim, silent news line that leaves after 6 seconds. One cause is one card, and what the top bar or the gate monitor already shows (beds full, low charge, an open wormhole) has no card. An event told on the wire has no toast as well, and an event with its own sound adds no notice tone. The Capacitor Bank's rising whine is now two contactors and a low hum, and the room finished bell is lower and softer.
 - **Reason:** Owner, 2026-12-23: too many notifications, overwhelming even with timers and dismiss keys, and an annoying high rising sound when a room is complete. The split and the order are Claude's proposal. Changes the five cards and the timed info-only cards of 2026-12-16.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 4
+
+## 2026-12-23 — An opening video on New game
+
+- **Decision:** New game opens with a 49-second video: Gallow, 1958, miners break into the Ring and dig it out of the salt; its lamps die one by one; then the same Ring in Site CAIRN today, and the title. It leaves out 1961. The first key or click shows how to skip and the second skips. Captions are drawn by the game in its language. It counts toward the cutscene budget as one of the short videos.
+- **Reason:** Owner, 2026-12-23: asked for the opening video of the gate being unburied, played on a fresh new game. The shots and the skip are Claude's proposal.
+- **Bible section:** [art-and-audio.md](bible/art-and-audio.md#drone-feed-and-cutscenes)
