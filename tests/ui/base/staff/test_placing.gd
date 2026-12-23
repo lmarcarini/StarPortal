@@ -122,3 +122,17 @@ func test_staff_sub_tab_lists_everyone_and_tints() -> void:
 	base.get_sub_tabs().show_tab(BaseSubTabs.BUILD)
 	assert_bool(tabs.staff_tab.visible).is_false()
 	assert_bool(_plan().staff_layer.tint).is_false()
+
+
+## Placing someone clears "Move to a lit room": on the STAFF tab, the build line and POWER.
+func test_placing_clears_the_hint() -> void:
+	var base: BaseView = _shell.view_switcher.get_view(ViewSwitcher.BASE) as BaseView
+	var tabs: BaseViewTabs = base.find_child("Tabs", true, false) as BaseViewTabs
+	var pair: Array[StringName] = _pair()
+	var plan: BasePlan = _plan()
+	plan.start_placing(pair[0])
+	assert_str(tabs.power_tray.get_news()).is_equal(tr(&"STAFF_PLACE_HINT"))
+	assert_bool(plan.drop_in(pair[1])).is_true()
+	var state: GameState = SimClock.simulation.state
+	assert_str(String(state.staff.find_person(pair[0]).room_id)).is_equal(String(pair[1]))
+	assert_str(tabs.power_tray.get_news()).is_not_equal(tr(&"STAFF_PLACE_HINT"))

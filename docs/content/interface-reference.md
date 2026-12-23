@@ -270,7 +270,7 @@ comes first, so the Base is a lit 2D plan table for now.
 - `lab_panel` (right): the selected project: icon and name, discipline and tier, a GIVES
   box with one icon line per effect, three tiles for time, cost and the staff needed (and
   pieces or specimens when they apply), NEEDS as lit keys for done prerequisites, and
-  START (amber) and ADD TO QUEUE at the foot.
+  START (amber) and ADD TO QUEUE at the foot (REMOVE FROM QUEUE while the project waits in one).
 - Console: one **bench** per research building (`lab_benches`), 268 wide, scrolling when
   there are more: the building and its staff of the right field, the current project with
   a progress bar, its queue as small icon chips; an idle bench says IDLE with a lit amber

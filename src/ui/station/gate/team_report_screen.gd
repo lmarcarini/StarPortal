@@ -9,7 +9,8 @@ extends Control
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home), issue #478; owner
 ## request 2026-12-10 (the report must say what the trip did)
 
-## The World Report of [param world_id] was asked for.
+## WORLD REPORT was pressed: the location record of [param world_id] was asked for. The screen
+## closes first, so the record is not hidden under it and the clock is released.
 signal world_requested(world_id: StringName)
 ## HOLDING was pressed.
 signal holding_requested
@@ -94,6 +95,12 @@ func _focus_close() -> void:
 		_close.grab_focus()
 
 
+## WORLD REPORT: closes the screen, then asks for the world's record.
+func _ask_for_world() -> void:
+	close()
+	world_requested.emit(_debrief.world_id)
+
+
 ## Keeps [param debrief] to open later, without showing it.
 func keep(debrief: DebriefRules.Debrief) -> void:
 	_debrief = debrief
@@ -161,7 +168,7 @@ func _fill_actions() -> void:
 	var world: IconKey = _key(&"gate", &"DEBRIEF_KEY_WORLD")
 	world.name = "Action_World"
 	world.set_help("HW_ICON_GATE")
-	world.pressed.connect(func() -> void: world_requested.emit(_debrief.world_id))
+	world.pressed.connect(_ask_for_world)
 	world.visible = not _debrief.world_id.is_empty()
 	_actions.add_child(world)
 	if _debrief.brought_object:

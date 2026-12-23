@@ -75,14 +75,23 @@ static func _purpose_id(args: Dictionary) -> String:
 
 
 ## The line of a field event: its title, then its success text (the finding) or its failure
-## text naming who rolled: "Thin ice: The ice broke under Dr Ana Reis: a light injury."
+## text naming who rolled: "Thin ice: The ice broke under Dr Ana Reis: a light injury." With
+## nobody of the check's profession on the team, nobody rolled and nobody was hurt: "Thin ice:
+## The ice broke under the team: nobody was hurt."
 static func field_event_line(args: Dictionary) -> String:
 	var def: FieldEventDef = FieldEvents.find(StringName(str(args.get("event_id", ""))))
 	if def == null:
 		return ""
 	var part: String = "SUCCESS" if str(args.get("outcome", "")) == "finding" else "FAILURE"
-	var text: String = _tr(StringName(def.text_key(part))).format({"name": str(args.get("name"))})
+	var person: String = str(args.get("name", ""))
+	var nobody: bool = person.is_empty()
+	if nobody:
+		person = _tr(&"FIELD_EVENT_THE_TEAM")
+	var text: String = _tr(StringName(def.text_key(part))).format({"name": person})
+	text = text.left(1).to_upper() + text.substr(1)
 	var injury: StringName = injury_key(def, str(args.get("outcome", "")))
+	if nobody and not injury.is_empty():
+		injury = &"FIELD_OUTCOME_NOBODY"
 	if not injury.is_empty():
 		text = "%s: %s." % [text.trim_suffix("."), _tr(injury)]
 	return "%s: %s" % [_tr(StringName(def.text_key("TITLE"))), text]
