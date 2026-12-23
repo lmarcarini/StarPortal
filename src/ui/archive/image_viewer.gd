@@ -33,6 +33,8 @@ var _dragging: bool = false
 
 func _ready() -> void:
 	hide()
+	for key: Button in [_zoom_in, _zoom_out, _fit, _close]:
+		key.theme = DeskTheme.paper()
 	_frame.gui_input.connect(_on_frame_input)
 	_frame.resized.connect(_on_frame_resized)
 	_frame.draw.connect(_draw_frame_focus)
@@ -112,7 +114,7 @@ func _apply() -> void:
 
 ## Outlines the frame while it has focus, so keyboard and gamepad players see where they are.
 func _draw_frame_focus() -> void:
-	if _frame.has_focus():
+	if _frame.has_focus(true):
 		_frame.draw_style_box(
 			get_theme_stylebox(&"focus", &"Button"), Rect2(Vector2.ZERO, _frame.size)
 		)

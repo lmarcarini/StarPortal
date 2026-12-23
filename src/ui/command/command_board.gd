@@ -1,6 +1,6 @@
 class_name CommandBoard
 extends VBoxContainer
-## The left column of the Command tab (docs/content/m27-daily-rhythm.md section 4), in 32 px
+## The left sheet of the Finances folder (docs/content/m27-daily-rhythm.md section 4), in ruled
 ## rows: the header (funds and today's net), the money lines, the trend and its sparkline,
 ## and the warnings. Money lines are focusable rows; the D-pad moves along them.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
@@ -12,13 +12,12 @@ signal line_activated(index: int)
 ## Width of the section titles beside the warnings.
 const TITLE_WIDTH: int = 120
 
-var _title: Label = _label(18)
-var _funds: Label = _label(16)
+var _funds: Label = _label(RefText.MONO_BOLD, 20)
 var _money_header := CommandRow.new(false)
 var _money: VBoxContainer = _list()
 var _trend := CommandRow.new(false)
 var _sparkline := FundsSparkline.new()
-var _warnings_title: Label = _label(16)
+var _warnings_title: Label = _label(RefText.LABEL, 18)
 var _warnings: VBoxContainer = _list()
 var _lines: Array[CommandLine] = []
 
@@ -29,11 +28,11 @@ func _init() -> void:
 	header.custom_minimum_size.y = CommandRow.HEIGHT
 	header.add_theme_constant_override(&"separation", 24)
 	_funds.size_flags_horizontal = SIZE_EXPAND_FILL
-	for fixed: Label in [_title, _warnings_title]:
-		fixed.clip_text = false
-		fixed.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	for part: Label in [_title, _funds]:
-		header.add_child(part)
+	for heading: CommandRow in [_money_header, _trend]:
+		heading.set_ink(DeskPaint.INK_DIM)
+	_warnings_title.clip_text = false
+	_warnings_title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	header.add_child(_funds)
 	var warnings := HBoxContainer.new()
 	_warnings_title.custom_minimum_size = Vector2(TITLE_WIDTH, CommandRow.HEIGHT)
 	_warnings_title.size_flags_vertical = SIZE_SHRINK_BEGIN
@@ -47,7 +46,6 @@ func _init() -> void:
 ## Rereads every figure from [param state]; keeps the focused row while it stays.
 func show_state(state: GameState) -> void:
 	_lines = CommandLedger.lines(state)
-	_title.text = _tr(&"COMMAND_HEADING")
 	_funds.text = CommandText.funds_line(state)
 	_money_header.show_texts(
 		_tr(&"COMMAND_MONEY"), _tr(&"COMMAND_PER_DAY"), _tr(&"COMMAND_PER_PERIOD")
@@ -69,6 +67,12 @@ func line_rows() -> Array[CommandRow]:
 	return _rows_of(_money)
 
 
+## Marks line [param index] as the one whose breakdown is open (-1 for none).
+func mark(index: int) -> void:
+	for row: CommandRow in line_rows():
+		row.selected = row.index == index
+
+
 ## The warning rows' texts ("none" when there is no warning).
 func warning_texts() -> Array[String]:
 	var out: Array[String] = []
@@ -79,7 +83,7 @@ func warning_texts() -> Array[String]:
 
 ## The texts of the header, trend and every row title, top to bottom, for tests.
 func texts() -> Array[String]:
-	return [_title.text, _funds.text, _trend.texts()[0], _warnings_title.text]
+	return [_funds.text, _trend.texts()[0], _warnings_title.text]
 
 
 ## The sparkline, for tests.
@@ -89,7 +93,7 @@ func get_sparkline() -> FundsSparkline:
 
 ## Every label of the column, for layout tests.
 func all_labels() -> Array[Label]:
-	var out: Array[Label] = [_title, _funds, _warnings_title]
+	var out: Array[Label] = [_funds, _warnings_title]
 	for row: CommandRow in [_money_header, _trend]:
 		out.append_array(row.labels())
 	for list: VBoxContainer in [_money, _warnings]:
@@ -110,17 +114,22 @@ func _show_lines(state: GameState) -> void:
 			CommandText.signed_number(line.per_period_k)
 		)
 		rows[index].tooltip_text = "\n".join(CommandText.breakdown(state, line))
+		var is_net: bool = line.kind == CommandLine.Kind.NET
+		var is_loss: bool = is_net and line.per_period_k < 0
+		rows[index].set_ink(DeskPaint.INK_RED if is_loss else DeskPaint.INK, is_net)
 
 
 func _show_warnings(state: GameState) -> void:
 	_warnings_title.text = _tr(&"COMMAND_WARNINGS")
 	var found: PackedStringArray = warning_lines(state)
+	var ink: Color = DeskPaint.INK_DIM if found.is_empty() else DeskPaint.INK_RED
 	if found.is_empty():
 		found.append(_tr(&"COMMAND_WARNINGS_NONE"))
 	_resize(_warnings, found.size(), false)
 	var rows: Array[CommandRow] = _rows_of(_warnings)
 	for index: int in found.size():
 		rows[index].show_texts(found[index], "", "")
+		rows[index].set_ink(ink)
 		rows[index].tooltip_text = found[index]
 		rows[index].mouse_filter = MOUSE_FILTER_PASS
 
@@ -176,8 +185,9 @@ static func _list() -> VBoxContainer:
 	return list
 
 
-static func _label(font_size: int) -> Label:
+static func _label(face: Font, font_size: int) -> Label:
 	var label := Label.new()
+	label.add_theme_font_override(&"font", face)
 	label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.clip_text = true

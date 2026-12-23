@@ -1,13 +1,12 @@
 ## Tests for the Command tab: every figure read from the state, refreshing while paused on
 ## events and on showing, the money line breakdown by (A), click and hover with (B) closing it,
 ## the D-pad along the rows, and the worst case (10 money lines and a warning) fitting
-## 1280 × 720 in en and pt_BR with the real font.
+## the folder at 1920 x 1080 in en and pt_BR with the real font.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 extends GdUnitTestSuite
 
 const VIEW_SCENE: String = "res://src/ui/views/command/command_view.tscn"
-## 720 less the 56 px top bar and the 40 px tab bar.
-const VIEW_SIZE: Vector2 = Vector2(1280, 624)
+const VIEW_SIZE: Vector2 = Vector2(1920, 1080)
 
 var _root: Control = null
 var _view: CommandView = null
@@ -26,7 +25,6 @@ func before_test() -> void:
 	_root = Control.new()
 	_root.size = VIEW_SIZE
 	_view = (load(VIEW_SCENE) as PackedScene).instantiate() as CommandView
-	_view.size = VIEW_SIZE
 	_root.add_child(_view)
 	_runner = scene_runner(_root)
 	_view.setup(_simulation)
@@ -50,8 +48,7 @@ func _board() -> CommandBoard:
 
 func test_shows_figures_from_the_state() -> void:
 	var texts: Array[String] = _board().texts()
-	assert_str(texts[0]).is_equal("COMMAND")
-	assert_str(texts[1]).is_equal(CommandText.funds_line(_state()))
+	assert_str(texts[0]).is_equal(CommandText.funds_line(_state()))
 	var rows: Array[CommandRow] = _board().line_rows()
 	assert_int(rows.size()).is_equal(_board().lines().size())
 	assert_array(rows[0].texts()).is_equal(["Stipend", "+15", "+450"])
@@ -65,7 +62,7 @@ func test_shows_figures_from_the_state() -> void:
 func test_refreshes_while_paused_on_events_and_on_showing() -> void:
 	_state().budget.funds_k = 4125
 	EventBus.budget_changed.emit(4125)
-	assert_str(_board().texts()[1]).starts_with("Funds $4,125k")
+	assert_str(_board().texts()[0]).starts_with("Funds $4,125k")
 	_view.visible = false
 	_state().committee.add_funds_record(4125)
 	_state().committee.add_report_payment(300)
@@ -113,12 +110,31 @@ func test_worst_case_fits_in_both_languages() -> void:
 		await _runner.simulate_frames(2)
 		assert_int(_board().lines().size()).is_equal(10)
 		assert_int(_board().warning_texts().size()).is_equal(1)
-		var columns: Control = _view.get_node("Columns") as Control
-		var needed: Vector2 = columns.get_combined_minimum_size()
-		assert_float(needed.x).is_less_equal(VIEW_SIZE.x - 32)
-		assert_float(needed.y).is_less_equal(VIEW_SIZE.y - 16)
+		var needed: Vector2 = (_view.get_node("%Columns") as Control).get_combined_minimum_size()
+		var room: Vector2 = TwoSheetFolder.sheets(VIEW_SIZE.x).size
+		assert_float(needed.x).is_less_equal(room.x)
+		assert_float(needed.y).is_less_equal(room.y)
 		for label: Label in _board().all_labels():
 			_assert_fits(label, locale)
+
+
+## The DESK key and Esc go back to the desk; Esc closes an open breakdown first, and so does its
+## own key. Another drawer opens straight from the folder.
+func test_the_desk_key_esc_and_drawers_leave_the_folder() -> void:
+	var asked: Array[StringName] = []
+	_view.drawer_requested.connect(func(drawer: StringName) -> void: asked.append(drawer))
+	_view.open_breakdown(0)
+	assert_bool(_board().line_rows()[0].selected).is_true()
+	await _press_action(&"ui_cancel")
+	assert_bool(_view.get_panel().is_breakdown() or _board().line_rows()[0].selected).is_false()
+	assert_array(asked).is_empty()
+	_view.open_breakdown(0)
+	_view.get_panel().get_close_key().pressed.emit()
+	assert_bool(_view.get_panel().is_breakdown()).is_false()
+	await _press_action(&"ui_cancel")
+	_view.backdrop.desk_key.pressed.emit()
+	_view.backdrop.cabinet.get_drawer(&"personnel").pressed.emit()
+	assert_array(asked).is_equal([&"", &"", &"personnel"])
 
 
 func _add_room_types() -> void:

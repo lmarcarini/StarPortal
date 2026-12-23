@@ -30,7 +30,7 @@ var _refresh_queued: bool = false
 
 func _init() -> void:
 	name = &"LocationDesk"
-	_tab_row.position = Vector2(60, 0)
+	_tab_row.position = Vector2(DeskLayout.TABS_X, 0)
 	_tab_row.add_theme_constant_override(&"separation", 6)
 	add_child(_tab_row)
 	add_child(_record)
@@ -157,4 +157,4 @@ func _open_tab(world_id: StringName) -> void:
 
 
 func _layout() -> void:
-	_tab_row.size = Vector2(size.x - 60, _TAB.y)
+	_tab_row.size = Vector2(size.x - DeskLayout.TABS_X, _TAB.y)

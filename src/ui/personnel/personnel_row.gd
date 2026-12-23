@@ -1,7 +1,8 @@
 class_name PersonnelRow
 extends PanelContainer
-## One 48 px row of the Personnel tab (docs/content/m26-staff-and-money.md section 6): the
-## face from the portrait at 1:1 (docs/content/portraits.md, M8-02), then a
+## One typed line pair of the Personnel folder's list (docs/content/m26-staff-and-money.md
+## section 6): an edge in the role's colour, the face from the portrait at 1:1
+## (docs/content/portraits.md, M8-02), then a
 ## person (name, role, skill stars, salary, room or "Arriving in …") or a candidate (name,
 ## role, stars, salary, days until leaving, pipeline, fee,
 ## arrival time). The stars' tooltip gives the skill
@@ -15,16 +16,25 @@ signal chosen(id: StringName)
 signal activated(id: StringName)
 
 ## Height of a row, in pixels.
-const HEIGHT: int = 48
-## Widths of the role, stars and salary columns; the name and the last column share the rest.
-const WIDTHS: Array[int] = [120, 96, 120]
+const HEIGHT: int = 64
+## Widths of the role, stars and salary columns; the name takes the rest, and the last text
+## has a line of its own below them.
+const WIDTHS: Array[int] = [120, 64, 120]
+## Width of the edge in the role's colour.
+const _EDGE: float = 6.0
 
 var id: StringName = &""
-var _name: Label = _label(16, 0)
-var _role: Label = _label(16, WIDTHS[0])
-var _stars: Label = _label(16, WIDTHS[1])
-var _salary: Label = _label(16, WIDTHS[2])
-var _where: Label = _label(14, 0)
+## True while this row's file is open beside the list.
+var selected: bool = false:
+	set(value):
+		selected = value
+		queue_redraw()
+var _role_color: Color = CandidateLook.OTHER
+var _name: Label = _label(RefText.LABEL, 21, 0)
+var _role: Label = _label(RefText.LABEL_MEDIUM, 17, WIDTHS[0])
+var _stars: Label = _label(RefText.MONO_BOLD, 18, WIDTHS[1])
+var _salary: Label = _label(RefText.MONO, 15, WIDTHS[2])
+var _where: Label = _label(RefText.LABEL_MEDIUM, 16, 0)
 var _portrait := StaffPortrait.new()
 
 
@@ -32,21 +42,22 @@ func _init() -> void:
 	custom_minimum_size.y = HEIGHT
 	focus_mode = FOCUS_ALL
 	mouse_filter = MOUSE_FILTER_STOP
-	add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	var padding := StyleBoxEmpty.new()
+	padding.content_margin_left = _EDGE + 6.0
+	padding.content_margin_right = 8.0
+	add_theme_stylebox_override(&"panel", padding)
 	var box := HBoxContainer.new()
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override(&"separation", 12)
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
-	_name.size_flags_stretch_ratio = 1.2
-	_where.size_flags_horizontal = SIZE_EXPAND_FILL
 	_stars.mouse_filter = MOUSE_FILTER_PASS
 	_portrait.crop = StaffPortrait.FACE
 	box.add_child(_portrait)
-	for part: Label in labels():
-		box.add_child(part)
+	box.add_child(_text_lines())
 	add_child(box)
 	focus_entered.connect(_on_focus)
-	focus_exited.connect(queue_redraw)
+	for event: Signal in [focus_exited, mouse_entered, mouse_exited]:
+		event.connect(queue_redraw)
 
 
 ## Shows [param person] as it stands in [param state].
@@ -90,6 +101,8 @@ func texts() -> Array[String]:
 func _fill(name: String, role: StringName, skill: int, salary_k: int) -> void:
 	_name.text = name
 	_role.text = PersonnelText.role_name(role)
+	_role_color = CandidateLook.color_of(role)
+	queue_redraw()
 	_stars.text = PersonnelText.stars(skill)
 	_stars.tooltip_text = PersonnelText.skill(skill)
 	_salary.text = PersonnelText.salary(salary_k)
@@ -113,9 +126,15 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if has_focus():
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.12))
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.6), false, 2.0)
+	var rect := Rect2(Vector2.ZERO, size)
+	if selected:
+		draw_rect(rect, Color(RefPaint.AMBER, 0.22))
+	elif get_global_rect().has_point(get_global_mouse_position()):
+		draw_rect(rect, Color(DeskPaint.INK, 0.06))
+	draw_rect(Rect2(0, 2, _EDGE, size.y - 5), _role_color)
+	draw_line(Vector2(0, size.y - 1), Vector2(size.x, size.y - 1), Color(DeskPaint.INK, 0.2), 1.0)
+	if has_focus(true):
+		draw_rect(rect.grow(-1.0), DeskPaint.INK, false, 2.0)
 
 
 func _on_focus() -> void:
@@ -123,7 +142,26 @@ func _on_focus() -> void:
 	chosen.emit(id)
 
 
-static func _label(font_size: int, width: int) -> Label:
+## Name, role, stars and salary on one line, the place or the offer under them.
+func _text_lines() -> VBoxContainer:
+	var lines := VBoxContainer.new()
+	lines.mouse_filter = MOUSE_FILTER_IGNORE
+	lines.size_flags_horizontal = SIZE_EXPAND_FILL
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override(&"separation", 0)
+	var top := HBoxContainer.new()
+	top.mouse_filter = MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override(&"separation", 12)
+	for part: Label in [_name, _role, _stars, _salary]:
+		top.add_child(part)
+	_salary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_where.add_theme_color_override(&"font_color", DeskPaint.INK_DIM)
+	lines.add_child(top)
+	lines.add_child(_where)
+	return lines
+
+
+static func _label(face: Font, font_size: int, width: int) -> Label:
 	var label := Label.new()
 	label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	label.custom_minimum_size.x = width
@@ -131,5 +169,6 @@ static func _label(font_size: int, width: int) -> Label:
 	label.clip_text = true
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.mouse_filter = MOUSE_FILTER_IGNORE
+	label.add_theme_font_override(&"font", face)
 	label.add_theme_font_size_override(&"font_size", font_size)
 	return label

@@ -545,3 +545,9 @@ Each entry has four fields:
 - **Decision:** The Office's artefacts drawer opens the artefacts screen over the desk, and closing it returns to the desk. The screen always lists our Ring first, to read about and examine in 3D. It stays in the Gate Room and does not count as an artefact held, so conditions, holding and theft ignore it.
 - **Reason:** Owner, 2026-12-22: the drawer led to the Gate Room, because the screen did not open with no artefact held, and the portal the player starts with is the first artefact.
 - **Bible section:** [content/m4-core-systems.md](content/m4-core-systems.md) section 5
+
+## 2026-12-22 — No world dossiers in Documents, and Command becomes Finances
+
+- **Decision:** The four authored world dossiers are gone from the game; a first horizon record still delivers the next puzzle's documents. Save format v42 takes the dossiers out of older saves. The Command folder is restyled as a paper folder on the desk and is called Finances. Its Requests tab is gone: the desk's request board shows the same requests, and offers are answered in the call or on the wire.
+- **Reason:** Owner, 2026-12-22: the Locations drawer already holds what is known of each world, and it was not clear what the Command folder was for. The new name is Claude's proposal.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 10

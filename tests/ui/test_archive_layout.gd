@@ -1,8 +1,8 @@
-## Tests that the Archive fits the minimum window (1280 x 720, a 1280 x 600 view area under the
-## tab and time bars) in English, in Brazilian Portuguese and under Godot's pseudolocalization:
-## with a long document and an image read side by side, and with the image viewer open, the
-## laid-out content's minimum size fits the area and no single-line label or button is
-## narrower than its text (labels that end in an ellipsis by design are skipped).
+## Tests that the Archive fits its folder on the Office desk in English, in Brazilian Portuguese
+## and under Godot's pseudolocalization: with a long document and an image read side by side,
+## and with the image viewer open, the laid-out content's minimum size fits the area and no
+## single-line label or button is narrower than its text (labels that end in an ellipsis by
+## design are skipped).
 ## Bible: technical-architecture.md#input-accessibility-and-localisation, game-design.md#core-loop
 extends GdUnitTestSuite
 
@@ -105,7 +105,9 @@ func test_the_archive_fits_the_minimum_window_and_no_text_is_clipped(
 	]
 ) -> void:
 	await _build(locale, is_pseudo)
-	_assert_fits(_view.get_node("%Columns") as Control)
+	var columns: Control = _view.get_node("%Columns") as Control
+	var folder: Rect2 = DeskBackdrop.folder(Fixture.VIEW_SIZE.x)
+	assert_bool(folder.encloses(columns.get_rect())).is_true()
 	assert_array(_clipped(_view)).is_empty()
 	var reader: DocumentReader = _view.get_reader()
 	assert_float(reader.get_scroll().size.y).is_greater(200.0)

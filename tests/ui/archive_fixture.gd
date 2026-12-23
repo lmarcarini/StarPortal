@@ -7,8 +7,8 @@ extends RefCounted
 
 const CONTENT_ROOT: String = "res://tests/ui/fixtures/archive/"
 const VIEW_SCENE: String = "res://src/ui/views/archive/archive_view.tscn"
-## Size of the area the shell gives a view at the minimum window size.
-const VIEW_SIZE: Vector2 = Vector2(1280, 600)
+## Size the shell gives the view: the whole design window (it lies on the Office desk).
+const VIEW_SIZE: Vector2 = Vector2(1920, 1080)
 const NOTE: StringName = &"doc_note"
 const RUBBING: StringName = &"doc_rubbing"
 const DOSSIER: StringName = &"doc_dossier"

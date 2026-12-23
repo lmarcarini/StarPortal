@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/archive/document_reader.gd" id="1_reader"]
 [ext_resource type="Script" path="res://src/ui/archive/scroll_pane.gd" id="2_scroll"]
+[ext_resource type="FontFile" path="res://art/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf" id="3_label"]
 
 [node name="DocumentReader" type="PanelContainer"]
 size_flags_horizontal = 3
@@ -9,7 +10,7 @@ script = ExtResource("1_reader")
 
 [node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
@@ -23,21 +24,22 @@ theme_override_constants/separation = 0
 unique_name_in_owner = true
 layout_mode = 2
 auto_translate_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("3_label")
+theme_override_font_sizes/font_size = 26
 autowrap_mode = 3
 
 [node name="Source" type="Label" parent="Layout/Header/Heading"]
 unique_name_in_owner = true
 layout_mode = 2
 auto_translate_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
 [node name="Received" type="Label" parent="Layout/Header/Heading"]
 unique_name_in_owner = true
 layout_mode = 2
 auto_translate_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
 [node name="Actions" type="VBoxContainer" parent="Layout/Header"]
@@ -74,11 +76,11 @@ script = ExtResource("2_scroll")
 [node name="Content" type="VBoxContainer" parent="Layout/ScrollPane"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 14
 
 [node name="ImageButton" type="Button" parent="Layout/ScrollPane/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 220)
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 tooltip_text = "ARCHIVE_VIEW_IMAGE"
 text = "ARCHIVE_VIEW_IMAGE"

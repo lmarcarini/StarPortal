@@ -82,3 +82,45 @@ func test_the_desk_fills_the_window_and_the_cabinet_takes_the_right_slot() -> vo
 	assert_float(cabinet.size.x).is_equal_approx(368.0, 1.0)
 	for drawer: Button in _desk().cabinet.get_buttons():
 		assert_bool(cabinet.encloses(drawer.get_global_rect())).is_true()
+
+
+## Every drawer, folder and book laid on the desk has the DESK key in the same corner, clear
+## of its tabs, and it goes back to the bare desk.
+func test_the_desk_key_goes_back_from_every_drawer() -> void:
+	var desk: OfficeView = _desk()
+	assert_bool(desk.desk_key.visible).is_false()
+	var world_id: StringName = _state().galaxy.all_worlds()[1].id
+	var openers: Array[Callable] = [
+		desk.open_locations, desk.open_factions, desk.open_log, desk.open_record.bind(world_id)
+	]
+	for opener: Callable in openers:
+		opener.call()
+		desk.refresh()
+		await _runner.simulate_frames(2)
+		var key: Rect2 = desk.desk_key.get_global_rect()
+		assert_bool(desk.desk_key.visible and not desk.ledger.visible).is_true()
+		for tab: Control in _tabs_shown(desk):
+			assert_bool(key.intersects(tab.get_global_rect())).is_false()
+		desk.desk_key.pressed.emit()
+		assert_bool(desk.desk_key.visible).is_false()
+		assert_bool(desk.ledger.visible).is_true()
+		assert_array(_tabs_shown(desk)).is_empty()
+
+
+## The dossier opened over a drawer puts the drawer away.
+func test_the_dossier_closes_an_open_drawer() -> void:
+	_state().recruitment.candidates.append(CandidateState.new())
+	_state().recruitment.candidates[0].id = &"candidate_test"
+	_desk().open_log()
+	_desk().open_dossier(&"")
+	assert_bool(_desk().dossier.visible).is_true()
+	assert_bool(_desk().log_book.visible or _desk().desk_key.visible).is_false()
+
+
+func _tabs_shown(desk: OfficeView) -> Array[Control]:
+	var tabs: Array[Control] = []
+	tabs.append_array(desk.locations.get_tabs())
+	tabs.append_array(desk.factions.get_tabs())
+	tabs.append_array(desk.log_book.get_tabs())
+	tabs.append_array(desk.location_desk.get_tabs())
+	return tabs.filter(func(tab: Control) -> bool: return tab.is_visible_in_tree())

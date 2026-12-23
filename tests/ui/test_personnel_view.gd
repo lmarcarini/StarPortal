@@ -2,12 +2,12 @@
 ## assign and unassign through the commands with refusals shown plainly, the Assign… list
 ## with its effect, refreshing while paused and on showing, the D-pad, (A), (B), (Y) and the
 ## shoulders, the new-candidate dot and "Leaves in",
-## and the layout at 1280 × 720 in en and pt_BR with the real fonts.
+## the way back to the desk, and the layout on the desk in en and pt_BR with the real fonts.
 ## Bible: docs/content/m26-staff-and-money.md section 6
 extends GdUnitTestSuite
 
 const VIEW_SCENE: String = "res://src/ui/views/personnel/personnel_view.tscn"
-const VIEW_SIZE: Vector2 = Vector2(1280, 680)
+const VIEW_SIZE: Vector2 = Vector2(1920, 1080)
 
 var _root: Control = null
 var _view: PersonnelView = null
@@ -26,7 +26,6 @@ func before_test() -> void:
 	_root = Control.new()
 	_root.size = VIEW_SIZE
 	_view = (load(VIEW_SCENE) as PackedScene).instantiate() as PersonnelView
-	_view.size = VIEW_SIZE
 	_root.add_child(_view)
 	_runner = scene_runner(_root)
 	_view.setup(_simulation)
@@ -202,6 +201,28 @@ func test_b_backs_out_and_y_toggles_pages() -> void:
 	assert_int(_view.get_board().get_page()).is_equal(PersonnelBoard.Page.ROSTER)
 
 
+## The DESK key, Esc and the other drawers leave the folder; its own drawer does not.
+func test_the_desk_key_esc_and_drawers_leave_the_folder() -> void:
+	var asked: Array[StringName] = []
+	_view.drawer_requested.connect(func(drawer: StringName) -> void: asked.append(drawer))
+	_view.backdrop.desk_key.pressed.emit()
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	_view._unhandled_input(cancel)
+	_view.backdrop.cabinet.get_drawer(&"personnel").pressed.emit()
+	_view.backdrop.cabinet.get_drawer(&"log").pressed.emit()
+	assert_array(asked).is_equal([&"", &"", &"log"])
+
+
+## The row of the person whose file is open stays marked when focus moves to the file.
+func test_the_open_file_marks_its_row() -> void:
+	_rows()[2].grab_focus()
+	_view.get_panel().get_dismiss_button().grab_focus()
+	for index: int in _rows().size():
+		assert_bool(_rows()[index].selected).is_equal(index == 2)
+
+
 func test_refreshes_while_paused_and_on_showing() -> void:
 	_view.visible = false
 	var person: PersonState = _new_scientist(2)
@@ -227,8 +248,14 @@ func test_layout_fits_in_both_languages() -> void:
 			_rows()[0].grab_focus()
 			await _runner.simulate_frames(2)
 			var columns: Control = _view.get_node("Columns") as Control
-			var needed: Vector2 = columns.get_combined_minimum_size()
-			assert_bool(needed.x <= VIEW_SIZE.x - 32 and needed.y <= VIEW_SIZE.y).is_true()
+			var folder: Rect2 = DeskBackdrop.folder(VIEW_SIZE.x)
+			var top: float = folder.position.y - TwoSheetFolder.TABS_HEIGHT
+			(
+				assert_bool(
+					folder.expand(Vector2(folder.position.x, top)).encloses(columns.get_rect())
+				)
+				. is_true()
+			)
 			for row: PersonnelRow in _rows():
 				_assert_row_fits(row, locale)
 

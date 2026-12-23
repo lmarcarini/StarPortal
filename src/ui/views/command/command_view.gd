@@ -1,56 +1,45 @@
 class_name CommandView
 extends GameView
-## The Command tab (F6; docs/content/m27-daily-rhythm.md section 4), available from the start:
-## the [CommandBoard] (funds, money lines, trend, recent causes, warnings) on the left and the
-## [CommandPanel] (Committee summary, or a money line's breakdown) on the right. (A), Enter or
-## a click on a money line opens its breakdown; (B) or Esc closes it. Reads state only, and
-## rereads it on every money, staff and room event, on each settlement, on
-## showing and on a locale change, so it stays right while paused. Sub-tabs at the top switch
-## between this Overview and Requests (m4-core-systems.md section 4); the factions moved to the
-## Office's FACTIONS drawer (M19-04). The tab title gains "(!)" while an
-## offer has not been seen in Requests.
+## The Finances folder (docs/content/m27-daily-rhythm.md section 4), opened from the ledger on the
+## Office desk and the top bar's funds: a manila folder on the desk (DeskBackdrop,
+## TwoSheetFolder) with the [CommandBoard] (funds, money lines, trend, warnings) on the left
+## sheet and the [CommandPanel] (funding summary, or a money line's breakdown) on the right.
+## Requests are on the desk's rail and board, and offers in the call and the wire.
+## (A), Enter or a click on a money line opens its breakdown; (B) or Esc closes it, then goes
+## back to the desk. Reads state only, and rereads it on every money, staff and room event, on
+## each settlement, on showing and on a locale change, so it stays right while paused.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
-## Sub-tabs.
-## Sub-tab ids for [method show_sub_tab].
-const FINANCES_ID: StringName = &"finances"
-const REQUESTS_ID: StringName = &"requests"
-const OVERVIEW: int = 0
-const REQUESTS: int = 1
+## Another drawer was opened, or &"" to go back to the desk (the DESK key, Esc).
+signal drawer_requested(drawer: StringName)
+
+var backdrop := DeskBackdrop.new()
 
 var _simulation: Simulation = null
 ## Index of the money line whose breakdown is shown, or -1.
 var _breakdown: int = -1
-## Highest request uid seen in the Requests sub-tab.
-var _seen_uid: int = -1
-var _overview_button := Button.new()
-var _requests_button := Button.new()
-var _requests := RequestsPanel.new()
+var _folder := TwoSheetFolder.new()
 
+@onready var _columns: HBoxContainer = %Columns
 @onready var _board: CommandBoard = %Board
 @onready var _panel: CommandPanel = %Panel
-@onready var _columns: ThreeColumn = %Columns
 
 
 func _ready() -> void:
+	theme = DeskTheme.paper()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	_folder.title_key = &"COMMAND_HEADING"
+	add_child(_folder)
+	move_child(_columns, -1)
+	_columns.add_theme_constant_override(&"separation", TwoSheetFolder.COLUMN_GAP)
+	_panel.custom_minimum_size.x = TwoSheetFolder.COLUMN_WIDTH
 	_board.line_activated.connect(open_breakdown)
+	_panel.close_pressed.connect(close_breakdown)
+	backdrop.drawer_requested.connect(drawer_requested.emit)
 	visibility_changed.connect(_on_visibility_changed)
-	var stack := VBoxContainer.new()
-	stack.name = &"SubTabs"
-	for button: Button in [_overview_button, _requests_button]:
-		button.toggle_mode = true
-		button.theme_type_variation = &"KeyButton"
-		stack.add_child(button)
-	_overview_button.text = &"COMMAND_SUBTAB_FINANCES"
-	_requests_button.text = &"COMMAND_SUBTAB_REQUESTS"
-	_overview_button.pressed.connect(show_subtab.bind(OVERVIEW))
-	_requests_button.pressed.connect(show_subtab.bind(REQUESTS))
-	_columns.put_left([stack] as Array[Control])
-	for panel: Control in [_requests]:
-		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_columns.add_child(panel)
-		_columns.move_child(panel, _board.get_index() + 1)
-	show_subtab(OVERVIEW)
+	resized.connect(_layout)
+	_layout()
 
 
 func _enter_tree() -> void:
@@ -70,81 +59,24 @@ func _notification(what: int) -> void:
 func setup(simulation: Simulation) -> void:
 	_simulation = simulation
 	_breakdown = -1
-	_seen_uid = -1
-	_requests.setup(simulation)
+	backdrop.setup(simulation)
 	refresh()
 
 
 func get_default_focus() -> Control:
 	var rows: Array[CommandRow] = _board.line_rows()
-	return rows[0] if not rows.is_empty() else self
+	return rows[0] if not rows.is_empty() else backdrop.desk_key
 
 
 func get_title_key() -> StringName:
 	return &"COMMAND_TITLE"
 
 
-## The title, with "(!)" while an offer is new.
-func get_tab_title() -> String:
-	var title: String = tr(get_title_key())
-	if has_new_offer():
-		return tr(&"COMMAND_TITLE_NEW").format({"title": title})
-	return title
-
-
-## True while an offered request has not been seen in Requests.
-func has_new_offer() -> bool:
-	if _simulation == null:
-		return false
-	for record: RequestRecord in _simulation.state.requests.items:
-		if record.state == RequestRecord.RequestState.OFFERED and record.uid > _seen_uid:
-			return true
-	return false
-
-
-## Shows the Requests sub-tab ([param on]) or the Overview.
-func show_requests(on: bool) -> void:
-	show_subtab(REQUESTS if on else OVERVIEW)
-
-
-## Shows the sub-tab [param id]: finances or requests (the top bar's funds open
-## a request alert opens Requests).
-func show_sub_tab(id: StringName) -> void:
-	match id:
-		REQUESTS_ID:
-			show_subtab(REQUESTS)
-		_:
-			show_subtab(OVERVIEW)
-
-
-## Shows sub-tab [param index]: OVERVIEW (Finances) or REQUESTS.
-func show_subtab(index: int) -> void:
-	_board.visible = index == OVERVIEW
-	_panel.visible = index == OVERVIEW
-	_requests.visible = index == REQUESTS
-	_overview_button.button_pressed = index == OVERVIEW
-	_requests_button.button_pressed = index == REQUESTS
-	if index == REQUESTS:
-		_mark_seen()
-		_requests.refresh()
-
-
-## Returns the Requests panel.
-func get_requests() -> RequestsPanel:
-	return _requests
-
-
-## Returns the Requests sub-tab button.
-func get_requests_button() -> Button:
-	return _requests_button
-
-
-func _mark_seen() -> void:
-	if _simulation == null:
-		return
-	for record: RequestRecord in _simulation.state.requests.items:
-		_seen_uid = maxi(_seen_uid, record.uid)
-	title_changed.emit()
+func _layout() -> void:
+	var folder: Rect2 = DeskBackdrop.folder(size.x)
+	_folder.position = folder.position
+	_folder.size = folder.size
+	DeskLayout.place(_columns, TwoSheetFolder.sheets(size.x))
 
 
 ## Returns the board, for tests.
@@ -168,6 +100,7 @@ func refresh() -> void:
 		_panel.show_summary(_simulation.state)
 	else:
 		_show_breakdown()
+	_board.mark(_breakdown)
 
 
 ## Shows the breakdown of money line [param index] in the side panel.
@@ -175,6 +108,7 @@ func open_breakdown(index: int) -> void:
 	if _simulation == null or index < 0 or index >= _board.lines().size():
 		return
 	_breakdown = index
+	_board.mark(index)
 	_show_breakdown()
 
 
@@ -195,11 +129,13 @@ func _show_breakdown() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _breakdown < 0:
+	if not is_visible_in_tree() or not event.is_action_pressed(&"ui_cancel"):
 		return
-	if event.is_action_pressed(&"ui_cancel"):
+	get_viewport().set_input_as_handled()
+	if _breakdown >= 0:
 		close_breakdown()
-		get_viewport().set_input_as_handled()
+	else:
+		drawer_requested.emit(&"")
 
 
 func _connect_events(on: bool) -> void:
@@ -213,7 +149,6 @@ func _connect_events(on: bool) -> void:
 		EventBus.room_demolished,
 		EventBus.power_allocation_changed,
 		EventBus.research_done,
-		EventBus.request_offered,
 		EventBus.request_changed,
 		EventBus.alignment_changed,
 		EventBus.faction_met,
@@ -226,11 +161,8 @@ func _connect_events(on: bool) -> void:
 
 
 func _on_event(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void:
-	title_changed.emit()
 	if is_visible_in_tree():
 		refresh()
-		if _requests.visible:
-			_requests.refresh()
 
 
 ## Events are skipped while the tab is hidden, so showing it rereads everything.
