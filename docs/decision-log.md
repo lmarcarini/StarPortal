@@ -575,3 +575,9 @@ Each entry has four fields:
 - **Decision:** The wire shows at most three cards, only for what needs the player, the most pressing first; a key opens the others. Everything that only informs shares one slim, silent news line that leaves after 6 seconds. One cause is one card, and what the top bar or the gate monitor already shows (beds full, low charge, an open wormhole) has no card. An event told on the wire has no toast as well, and an event with its own sound adds no notice tone. The Capacitor Bank's rising whine is now two contactors and a low hum, and the room finished bell is lower and softer.
 - **Reason:** Owner, 2026-12-23: too many notifications, overwhelming even with timers and dismiss keys, and an annoying high rising sound when a room is complete. The split and the order are Claude's proposal. Changes the five cards and the timed info-only cards of 2026-12-16.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 4
+
+## 2026-12-23 — The Spine's seven discs lead to a buried Ring
+
+- **Decision:** The seven discs that drift while the Ring is quiet spell the address of a Ring closed in with fitted stone. A new project, What the Ring remembers ($600k, 36 hours, after the Spine's study), files the same address: the last one Earth's Ring dialed before it was buried. The dial is Blocked, as at every buried Ring, and the first one files a note. What lies behind the stone, and how it is cleared, is not decided.
+- **Reason:** Owner, 2026-12-23: go with the buried Ring for now, without deciding yet what is there. Rejected for now: a hall of Spines, the builders' sealed door, a first human camp, and Earth's own address. A wormhole that opens onto stone was also dropped, since a buried Ring already blocks a dial. Cost, time and the texts are Claude's proposal.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 5

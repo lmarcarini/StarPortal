@@ -4,8 +4,8 @@ extends RefCounted
 ## dials they stir, and as each seal locks that glyph's disc swings out of line and warms to a
 ## glow, its mark brightest; the eight stay out while the wormhole is open. A wormhole from the
 ## far side, whose address nobody can read, sends one long wave through the column. At rest it
-## hardly breathes.
-## Shows only the address the player dialed. Presentation only.
+## hardly breathes, and seven discs drift slowly out of line and back: the address it holds
+## ([constant CALL]), the nearest seal furthest out. Presentation only.
 ## Bible: docs/content/m4-core-systems.md section 5 (The Spine)
 
 ## How far a locked glyph's disc swings out, in radians, one to each side in turn.
@@ -17,6 +17,13 @@ const LIT: float = 5.0
 ## The glow of a locked glyph's whole disc, so it reads from across the hall.
 const WARM: Color = Color(1.0, 0.42, 0.1)
 const WARMTH: float = 0.55
+## The address the quiet column spells, first seal first: world_barrow's, dialed from Earth.
+const CALL: Array[int] = [35, 10, 19, 24, 29, 5, 15]
+## How far the first seal's disc drifts, and how much less each later one does, in radians.
+const FURTHEST: float = 0.96
+const DRIFT_STEP: float = 0.13
+## Seconds of one drift out and back.
+const DRIFT_SECONDS: float = 36.0
 const _GLYPH_NAME: String = "SpineGlyph"
 const _METAL_NAME: String = "SpineMetal"
 
@@ -55,13 +62,15 @@ static func locked(look: RingLook, address: GateAddress) -> Array[int]:
 
 
 ## Moves the discs on by [param delta] seconds; without [param motion] they jump, and no wave
-## runs through them.
+## runs through them and the drifting discs stay out.
 func advance(delta: float, look: RingLook, address: GateAddress, motion: bool) -> void:
 	_time += delta
 	var out: Array[int] = locked(look, address)
 	var share: float = 1.0 - exp(-delta * EASE) if motion else 1.0
 	for i: int in _discs.size():
 		var want: float = wave(look.phase, i, _time) if motion else 0.0
+		if look.phase == RingLook.Phase.IDLE:
+			want += drift(i) * (tide(_time) if motion else 1.0)
 		var turn: int = out.find(i)
 		if turn >= 0:
 			want = OUT if turn % 2 == 0 else -OUT
@@ -90,6 +99,18 @@ static func wave(phase: RingLook.Phase, i: int, time: float) -> float:
 		RingLook.Phase.INCOMING:
 			return 0.45 * sin(time * 2.6 - i * 0.3)
 	return 0.03 * sin(time * 0.6 - i * 0.25)
+
+
+## How far disc [param i] drifts out at rest, in radians: 0 for one outside [constant CALL].
+static func drift(i: int) -> float:
+	var seal: int = CALL.find(i)
+	return 0.0 if seal < 0 else FURTHEST - seal * DRIFT_STEP
+
+
+## How far out the drifting discs are at [param time], from 0 (in line) to 1; they rest at each
+## end.
+static func tide(time: float) -> float:
+	return smoothstep(0.25, 0.75, 0.5 - 0.5 * cos(time * TAU / DRIFT_SECONDS))
 
 
 func _light(i: int, on: bool) -> void:

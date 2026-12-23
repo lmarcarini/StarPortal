@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DocumentDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/content/document_def.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+title_key = &"DOC_RING_MEMORY_TITLE"
+body_key = &"DOC_RING_MEMORY_BODY"
+source_key = &"DOC_RING_MEMORY_SOURCE"
+world_id = &"world_barrow"
+id = &"doc_ring_memory"

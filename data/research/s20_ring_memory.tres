@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/effects/add_document_effect.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/add_address_effect.gd" id="3"]
+
+; docs/content/research-and-progression.md section 10 (S20): the Spine's address.
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("2")
+document = &"doc_ring_memory"
+
+[sub_resource type="Resource" id="fx1"]
+script = ExtResource("3")
+world = &"world_barrow"
+
+[resource]
+script = ExtResource("1")
+order = 20
+discipline = &"science"
+tier = 2
+cost_k = 600
+hours = 36
+needs = Array[StringName]([&"study_spine"])
+reveal_when = Array[Resource]([])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0"), SubResource("fx1")])
+name_key = &"RESEARCH_RING_MEMORY_NAME"
+line_key = &"RESEARCH_RING_MEMORY_LINE"
+id = &"ring_memory"

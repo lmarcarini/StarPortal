@@ -16,7 +16,8 @@ enum Kind { NOTE, IMAGE, DOSSIER, LOG, GIFT, ARTEFACT }
 ## AT_START: at tick 0 of a new game. ON_FIRST_LOCK: with the first horizon record of
 ## [member arrival_world_id], taken by the Drone's first flight through a wormhole open to it
 ## (M11-04; the pole camera took it before; the name is kept so content is unchanged).
-enum Arrival { NEVER, AT_START, ON_FIRST_LOCK }
+## ON_FIRST_BLOCKED: with the first Blocked dial at [member arrival_world_id].
+enum Arrival { NEVER, AT_START, ON_FIRST_LOCK, ON_FIRST_BLOCKED }
 
 ## Number of glyphs in an answer: the seven coordinate seals. Content depends on nothing, so
 ## this repeats GateAddress.COORDINATE_COUNT.
@@ -43,8 +44,8 @@ const GLYPH_COUNT: int = 36
 @export var pair_id: StringName = &""
 ## When the document arrives in the Archive.
 @export var arrival: Arrival = Arrival.NEVER
-## Id of the WorldDef whose first horizon record delivers the document; used by ON_FIRST_LOCK
-## only.
+## Id of the WorldDef whose first horizon record (ON_FIRST_LOCK) or first Blocked dial
+## (ON_FIRST_BLOCKED) delivers the document; no other arrival uses it.
 @export var arrival_world_id: StringName = &""
 
 
@@ -79,14 +80,14 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	return errors
 
 
-## Errors for [member arrival] against [param defs]: ON_FIRST_LOCK needs an
+## Errors for [member arrival] against [param defs]: ON_FIRST_LOCK and ON_FIRST_BLOCKED need an
 ## [member arrival_world_id] naming a WorldDef (a missing id is reported as a reference).
 func _arrival_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 	var errors: Array[String] = []
-	if arrival != Arrival.ON_FIRST_LOCK:
+	if arrival not in [Arrival.ON_FIRST_LOCK, Arrival.ON_FIRST_BLOCKED]:
 		return errors
 	if arrival_world_id.is_empty():
-		errors.append("arrival ON_FIRST_LOCK needs an arrival_world_id")
+		errors.append("arrival %s needs an arrival_world_id" % Arrival.find_key(arrival))
 	elif defs.has(arrival_world_id) and not defs[arrival_world_id] is WorldDef:
 		errors.append('arrival_world_id "%s" is not a WorldDef' % arrival_world_id)
 	return errors

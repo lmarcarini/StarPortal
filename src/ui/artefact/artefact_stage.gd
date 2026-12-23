@@ -3,7 +3,8 @@ extends SubViewportContainer
 ## The artefact on a turntable, in its own small 3D world: the def's model (a crate when it has
 ## none) in the dark under three lamps. Drag turns it, the wheel zooms, and with the focus the
 ## arrow keys do both; near a tall object, dragging up and down also climbs it. Until it is
-## touched it turns slowly (not with ambient movement off).
+## touched it turns slowly (not with ambient movement off). The Spine's discs drift as they do
+## in the hall while the Ring is quiet ([SpineDiscs]).
 ## Presentation only; a headless run builds no model.
 ## Bible: docs/content/m4-core-systems.md section 5 (The artefacts screen)
 
@@ -29,6 +30,8 @@ const _CLIMB: float = 0.45
 var _viewport: SubViewport = SubViewport.new()
 var _camera: Camera3D = Camera3D.new()
 var _model: Node3D = null
+var _discs: SpineDiscs = null
+var _quiet: RingLook = RingLook.new()
 var _box: AABB = AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)
 var _yaw: float = 0.5
 var _tilt: float = 0.12
@@ -60,6 +63,7 @@ func show_artefact(def: ArtefactDef) -> void:
 	if _model != null:
 		_model.queue_free()
 		_model = null
+		_discs = null
 	_yaw = 0.5
 	_tilt = 0.12
 	_zoom = 1.0
@@ -71,6 +75,7 @@ func show_artefact(def: ArtefactDef) -> void:
 			scene = load(FALLBACK) as PackedScene
 		_model = scene.instantiate() as Node3D
 		_viewport.add_child(_model)
+		_discs = SpineDiscs.of(_model)
 		_box = _bounds(_model)
 	_place()
 
@@ -102,9 +107,12 @@ func get_zoom() -> float:
 
 
 func _process(delta: float) -> void:
-	if _touched or not is_visible_in_tree():
+	if not is_visible_in_tree():
 		return
-	if Settings.get_bool(&"display", &"ambient_movement"):
+	var motion: bool = Settings.get_bool(&"display", &"ambient_movement")
+	if _discs != null:
+		_discs.advance(delta, _quiet, null, motion)
+	if motion and not _touched:
 		_yaw = wrapf(_yaw + IDLE_TURN * delta, -PI, PI)
 		_place()
 
