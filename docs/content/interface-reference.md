@@ -131,19 +131,27 @@ and the programme line, went on 2026-12-16: it told the player nothing.)
   portrait on the key. Click answers.
 - `top_speed`: five 40 px keys: pause, one key per speed labelled with it (1×, 3×, 10×), settings. The key of the current speed is amber.
 
-**The wire** (`wire`): cards 368 × 96, 10 px apart, at most five, then a `+N` key that
-opens the full log. Each card: dark steel, a 6 px coloured strip on the left (amber
-attention, green good news, red danger), a 34 px icon in the strip colour, a title (22) and
-one line (17, dim), and up to two 46 × 52 action keys on the right (amber for the primary
-action). New cards slide in from the left.
+**The wire** (`wire`): cards 368 × 96, 10 px apart, only for what needs the player (owner,
+2026-12-23). Three show, the most pressing first: alarms, then calls and the opening
+checklist, then warnings, then offers, and housekeeping (candidates, idle staff) last. A `+N`
+key under them opens the others, up to five, and folds them again; with none waiting it opens
+the full log. Each card: dark steel, a 6 px coloured strip on the left (amber attention, green
+good news, red danger), a 34 px icon in the strip colour, a title (22) and one line (17, dim),
+and up to two 46 × 52 action keys on the right (amber for the primary action). New cards slide
+in from the left. A card stays until acted on, dismissed or until its cause is gone. The
+**pinned** blackout card has no close key and a hazard-striped edge.
 
-Cards come in three kinds (owner, 2026-12-16). **Info only** (an event of info severity
-whose keys only go somewhere, such as a paid report, a team check-in or research done with
-nothing to pick): its strip drains over 6 seconds of running time and the card then leaves
-by itself. The timer stops while the game is paused or the mouse is on the card, and the
-corner close key still clears it at once. **Optional action** (a candidate, an offered
-request, anything with a command key): stays until acted on or until its cause is gone.
-**Pinned** (blackout): stays until resolved, with no close key and a hazard-striped edge.
+One cause is one card. Several finished rooms that need power or staff share a card; an idle
+lab's card also covers the research just finished and the new projects; the bankruptcy
+countdown covers funds in the red. What the frame already shows has no card: a full base (the
+beds cell), low charge (the charge cell) and an open wormhole (the gate monitor).
+
+**The news line:** everything that only informs (a room finished and running, research done,
+new research, a paid report, an alignment move) shares one slim plate, 368 × 40, under the
+cards: the newest item and how many more, the hover text listing all of them, a key to go there
+and a close key. It makes no sound. Its strip drains over 6 seconds of running time and the
+line then leaves; more news starts the time again. The time stops while the game is paused or
+the mouse is on the line. News from before a load is not repeated. The Log keeps the record.
 
 **Blackout** (no plant running, as at the start of a new game): NO POWER on the top bar;
 a pinned BLACKOUT card on the wire whose key opens Base › Energy; the station keys lose

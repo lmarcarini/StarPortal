@@ -17,10 +17,10 @@ Intent per sound (ask for tweaks by id):
   power_room_off      breaker clunk, tube buzz dying with falling pitch (3 takes)
   power_blackout      big relay drop, whole base winding down, last clunks
   power_brownout      the lights sag: warbling 100 Hz hum dips and recovers
-  power_capacitors    rising capacitor charge whine ending in a small relay tick
+  power_capacitors    two heavy contactors closing, then a low transformer hum that settles
   build_start         a toolbox set down, then the first hammer blows (2 takes)
   build_loop          (loop, 12 s) distant drilling, hammering and welding crackle, randomised
-  build_done          last clank, then a short positive two-tone bell
+  build_done          last clank, then two soft low notes
   build_dig_done      deep blasting rumble, rubble settling
   build_demolish      steel and concrete coming down
   build_door          blast door sliding on a motor and seating with a thud (3 takes)
@@ -200,15 +200,14 @@ def brownout(rng):
 
 
 def capacitors(rng):
-    n = int(2.2 * S.SR)
+    n = int(1.6 * S.SR)
     tt = np.arange(n) / SR
-    rise = np.clip(tt / 1.8, 0, 1)
-    f = 300 * (3600 / 300) ** rise
-    x = (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR))
-    x *= rise ** 1.5 * (tt < 1.85) * 0.25
-    x += S.bp(rng.standard_normal(n), 5000, 11000) * rise ** 2 * (tt < 1.85) * 0.02
-    S.place(x, S.hit(0.3, [(2200, 40, 0.6), (3100, 60, 0.4), (150, 30, 0.5)], rng), 1.87)
-    return x * S.env(n, 0.05, 0.25, 4.0)
+    x = np.zeros(n)
+    for at, low, amp in [(0.0, 82, 1.0), (0.22, 64, 0.8)]:  # the contactors close
+        S.place(x, clunk(rng, low, 0.9, 0.5) * amp, at)
+    swell = np.clip((tt - 0.2) / 0.3, 0, 1) * np.exp(-2.2 * np.clip(tt - 0.5, 0, None))
+    x = S.lp(x, 1400) + stack(np.full(n, 100.0), 4, 0.5) * swell * 0.035  # steady: no rise
+    return x * S.env(n, 0.002, 0.5, 4.0)
 
 
 # ---------------------------------------------------------------- construction
@@ -226,9 +225,10 @@ def build_done(rng):
     n = int(2.0 * S.SR)
     x = np.zeros(n)
     S.place(x, clunk(rng, 110, 1.0, 0.4) * 0.8, 0.0)  # last clank
-    for f, at in [(784, 0.35), (1047, 0.62)]:  # short positive two-tone bell
-        bell = S.hit(1.2, [(f, 5, 1.0), (f * 2.76, 9, 0.4), (f * 5.4, 18, 0.2)], rng, 0.7, 0.0)
-        S.place(x, bell * 0.7, at)
+    for f, at in [(294, 0.35), (392, 0.60)]:  # two soft low notes
+        note = S.hit(1.2, [(f, 5, 1.0), (f * 2, 9, 0.25)], rng, 0.7, 0.0)
+        S.place(x, note * 0.7, at)
+    x = S.lp(x, 1800)
     return x * S.env(n, 0.002, 0.5, 4.0)
 
 
@@ -330,7 +330,7 @@ SOUNDS = [
     ("power_room_off", 3, room_off, 0.8),
     ("power_blackout", 1, blackout, 0.9),
     ("power_brownout", 1, brownout, 0.7),
-    ("power_capacitors", 1, capacitors, 0.7),
+    ("power_capacitors", 1, capacitors, 0.55),
     ("build_start", 2, build_start, 0.8),
     ("build_done", 1, build_done, 0.8),
     ("build_dig_done", 1, dig_done, 0.9),

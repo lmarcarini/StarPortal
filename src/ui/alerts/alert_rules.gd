@@ -2,7 +2,7 @@ class_name AlertRules
 extends RefCounted
 ## Derives the top bar's alerts from the state with no side effects, so they are right after
 ## a load and nothing new is saved. Standing alerts last while their cause does; event-style
-## ones (research_done, team_check_in, artefact_hazard) come from the last day of the Log.
+## ones (research_done, artefact_hazard) come from the last day of the Log.
 ## site_finished is added by the alert list from this session's events (no Log entry exists).
 ## Bible: docs/content/interface-pass.md section 3 (Alerts)
 
@@ -82,8 +82,6 @@ static func _staff_alerts(state: GameState) -> Array[AlertEntry]:
 		)
 		entry.args = {"count": idle}
 		found.append(entry)
-	if StaffRules.beds(state) > 0 and StaffRules.beds_free(state) <= 0:
-		found.append(AlertEntry.create(&"beds_full", AlertEntry.INFO, ViewSwitcher.BASE, now))
 	if not state.recruitment.candidates.is_empty():
 		var waiting := AlertEntry.create(
 			&"candidate_waiting", AlertEntry.INFO, ViewSwitcher.PERSONNEL, now
@@ -112,14 +110,6 @@ static func _request_alerts(state: GameState) -> Array[AlertEntry]:
 static func _artefact_alerts(state: GameState) -> Array[AlertEntry]:
 	var found: Array[AlertEntry] = []
 	_failure_alerts(state, found)
-	var gate: GateState = state.gate
-	var standing_by: bool = gate.mode == GateState.RingMode.LOCKED and not gate.operating
-	if standing_by and not gate.is_incoming_lock():
-		found.append(
-			AlertEntry.create(
-				&"wormhole_open", AlertEntry.INFO, ViewSwitcher.GATE_ROOM, gate.lock_started_tick
-			)
-		)
 	for record: ArtefactRecord in state.artefacts.items:
 		if record.room_uid != ArtefactRecord.AT_GATE:
 			continue
@@ -170,7 +160,7 @@ static func _failure_alerts(state: GameState, found: Array[AlertEntry]) -> void:
 		found.append(entry)
 
 
-## research_done, team_check_in and artefact_hazard from the last day of the Log.
+## research_done and artefact_hazard from the last day of the Log.
 static func _log_alerts(state: GameState) -> Array[AlertEntry]:
 	var found: Array[AlertEntry] = []
 	var since: int = state.clock.tick - EVENT_TICKS
@@ -195,13 +185,6 @@ static func _from_log(entry: LogEntry) -> AlertEntry:
 		done.target = StringName(str(entry.args.get("project_id", "")))
 		done.args = {"project_id": String(done.target)}
 		return done
-	if entry.kind == &"expedition" and reason == "checked_in":
-		var check := AlertEntry.create(
-			&"team_check_in", AlertEntry.INFO, ViewSwitcher.GATE_ROOM, entry.tick
-		)
-		check.target = entry.world_id
-		check.args = {"world_id": String(entry.world_id)}
-		return check
 	if entry.kind == &"faction" and reason == "hazard":
 		var hazard := AlertEntry.create(
 			&"artefact_hazard", AlertEntry.ALARM, ViewSwitcher.GATE_ROOM, entry.tick

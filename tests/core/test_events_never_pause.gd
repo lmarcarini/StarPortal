@@ -1,6 +1,6 @@
 ## Events never pause the game (game-design.md#time-real-time-with-pause): a system posting a
 ## notice (research done, capacitors installed, document received) leaves a running SimClock
-## running at its speed, and the notice reaches EventBus.notice_posted and a toast. Uses its
+## running at its speed, and the notice reaches EventBus.notice_posted. Uses its
 ## own clock instance; restores the EventBus binding.
 ## Bible: game-design.md#time-real-time-with-pause
 extends GdUnitTestSuite
@@ -74,15 +74,14 @@ func test_notices_never_pause_a_running_clock() -> void:
 	)
 
 
-func test_each_notice_shows_a_translated_toast() -> void:
+func test_only_a_notice_the_wire_does_not_tell_shows_a_toast() -> void:
 	var toasts := EventToasts.new(_on_toast)
 	add_child(toasts)
 	_simulation.state.clock.is_paused = false
 	_clock.start(_simulation)
 	_clock.advance_by_seconds(3.0)
 	toasts.free()
-	assert_int(_toasts.size()).is_equal(3)
-	for reason: StringName in _notices:
-		var key: StringName = EventToasts.key_of(reason)
-		assert_str(tr(key)).is_not_equal(String(key))
-		assert_bool(_toasts.has(tr(key))).is_true()
+	assert_int(_notices.size()).is_equal(3)
+	var key: StringName = EventToasts.key_of(DocumentDelivery.NOTICE_REASON)
+	assert_str(tr(key)).is_not_equal(String(key))
+	assert_array(_toasts).contains_exactly([tr(key)])

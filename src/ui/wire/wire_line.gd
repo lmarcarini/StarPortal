@@ -11,6 +11,10 @@ static func of(card: WireCardData, state: GameState) -> String:
 	match card.kind:
 		&"lab_idle", &"research_done":
 			return _tr(&"WIRE_LINE_LAB").format({"n": _count(state, &"role_scientist")})
+		&"site_finished":
+			return _site(card)
+		&"staff_unassigned":
+			return card.detail
 		&"candidate_waiting":
 			return _candidate(state)
 		&"phone_call":
@@ -26,6 +30,21 @@ static func of(card: WireCardData, state: GameState) -> String:
 		&"blackout":
 			return _tr(&"WIRE_LINE_BLACKOUT")
 	return ""
+
+
+## The words of [param card] on the news line: its sentence, or its title and line for the
+## kinds whose detail is no sentence ("REPORT PAID · SILL · $340k").
+static func news(card: WireCardData) -> String:
+	if card.kind == &"world_reported" or card.kind == &"new_research":
+		return "%s · %s" % [_tr(card.title_key), card.detail]
+	return card.detail
+
+
+## The finished room's name, or how many rooms wait when the card stands for several.
+static func _site(card: WireCardData) -> String:
+	if not card.group.is_empty():
+		return _tr(&"WIRE_LINE_SITES").format({"n": card.group.size()})
+	return "" if card.entry == null else str(card.entry.args.get("name", ""))
 
 
 static func _count(state: GameState, role: StringName) -> int:

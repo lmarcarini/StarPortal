@@ -35,7 +35,7 @@ Real time earns its place through windows and drains:
 - **Calendar.** Money settles daily; there are no monthly or quarterly reviews.
 - **Parallel clocks.** Research, recruitment, construction and faction plans all advance at once, so priorities matter.
 
-Nothing demands reflexes, but events never pause the game. A finished research project, a new capacitor bank or a document arriving shows a short toast and a tone, and stays on the Wire and in the Log. Only full-screen interactions stop the clock: a call or conversation, the expedition report and the pause menu hold time while they are open, and on closing the clock runs again at the speed the player had chosen. An incoming wormhole does not pause either; it waits 30 in-game minutes for an answer at the player's speed (the slow-down to 1× was retired on 2026-12-12). It would only pause if it opened full screen by itself. A setting to pause on chosen events may come later, off by default.
+Nothing demands reflexes, but events never pause the game. Each event is told once: what needs the player is a card on the Wire, what only informs passes on its news line, and a document arriving shows a short toast. Only full-screen interactions stop the clock: a call or conversation, the expedition report and the pause menu hold time while they are open, and on closing the clock runs again at the speed the player had chosen. An incoming wormhole does not pause either; it waits 30 in-game minutes for an answer at the player's speed (the slow-down to 1× was retired on 2026-12-12). It would only pause if it opened full screen by itself. A setting to pause on chosen events may come later, off by default.
 
 ## Resources and economy
 
