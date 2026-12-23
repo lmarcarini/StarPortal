@@ -57,6 +57,9 @@ var light: float = 0.0
 var skin: PackedColorArray = PackedColorArray()
 var hair: PackedColorArray = PackedColorArray()
 
+## Torso and sleeves as one form (join()), and the pixel rows between which they part.
+var _yoke: BodyShape = null
+var _parting := Vector2i.ZERO
 ## Every pixel as RGBA bytes in one whole number, and which are painted.
 var _pixels := PackedInt32Array()
 var _cover := BodyShape.new()
@@ -159,6 +162,23 @@ static func column(s: int, k: int) -> int:
 ## shape throws a thin shadow on what is already painted round it. [param grain] adds upright
 ## strands (hair).
 func shaded(shape: BodyShape, tones: PackedColorArray, grain: float = 0.0) -> void:
+	_shade(shape, tones, grain, false)
+
+
+## Sets the form that shaded_joined() lights: [param form] is the torso with its sleeves, one
+## surface above pixel row [param rows].x and separate parts below row [param rows].y.
+func join(form: BodyShape, rows: Vector2i) -> void:
+	_yoke = form
+	_parting = rows
+
+
+## As shaded(), for the torso and sleeves: at the shoulders they take the light of the whole
+## form, with no line or shadow between them, and lower down each becomes its own.
+func shaded_joined(shape: BodyShape, tones: PackedColorArray) -> void:
+	_shade(shape, tones, 0.0, _yoke != null)
+
+
+func _shade(shape: BodyShape, tones: PackedColorArray, grain: float, joined: bool) -> void:
 	var inks := PackedInt32Array()
 	for tone: Color in tones:
 		inks.append(tone.to_abgr32())
@@ -166,46 +186,75 @@ func shaded(shape: BodyShape, tones: PackedColorArray, grain: float = 0.0) -> vo
 		var runs: PackedInt32Array = shape.runs(y)
 		if runs.is_empty():
 			continue
+		var apart: float = smoothstep(_parting.x, _parting.y, y) if joined else 1.0
 		var edge := PackedFloat32Array()
 		edge.resize(W)
-		for x: int in shape.open_columns(y, -3):
-			edge[x] += 0.09
-		for x: int in shape.open_columns(y, 2):
-			edge[x] -= 0.15
+		_add_edges(edge, shape, y, apart)
+		if apart < 1.0:
+			_add_edges(edge, _yoke, y, 1.0 - apart)
+			_add_whole_light(edge, runs, y, 1.0 - apart)
 		if grain > 0.0:
 			_add_strands(edge, runs, y, grain)
 		for i: int in range(0, runs.size(), 2):
-			_shade_run(Vector3i(runs[i], runs[i + 1], y), edge, inks)
+			_shade_run(Vector3i(runs[i], runs[i + 1], y), edge, inks, apart)
 		if y + 1 < H:
 			for x: int in shape.open_columns(y, 1):
-				_cast(x, y + 1, 0.30)
-				_cast(x, y + 2, 0.18)
+				_cast(x, y + 1, 0.30 * apart)
+				_cast(x, y + 2, 0.18 * apart)
 	_cover.add(shape)
 
 
+## Tops of [param shape] on row [param y] catch the light and undersides lose it.
+static func _add_edges(edge: PackedFloat32Array, shape: BodyShape, y: int, share: float) -> void:
+	for x: int in shape.open_columns(y, -3):
+		edge[x] += 0.09 * share
+	for x: int in shape.open_columns(y, 2):
+		edge[x] -= 0.15 * share
+
+
+## Moves the light of [param runs] toward the light of the whole form by [param share].
+func _add_whole_light(
+	edge: PackedFloat32Array, runs: PackedInt32Array, y: int, share: float
+) -> void:
+	var whole: PackedInt32Array = _yoke.runs(y)
+	for i: int in range(0, runs.size(), 2):
+		var own: PackedFloat32Array = _light_of(runs[i + 1] - runs[i] + 1)
+		for k: int in range(0, whole.size(), 2):
+			if runs[i] < whole[k] or runs[i + 1] > whole[k + 1]:
+				continue
+			var form: PackedFloat32Array = _light_of(whole[k + 1] - whole[k] + 1)
+			for x: int in range(runs[i], runs[i + 1] + 1):
+				edge[x] += (form[x - whole[k]] - own[x - runs[i]] - light) * share
+
+
 ## Shades columns [param run].x to [param run].y of row [param run].z.
-func _shade_run(run: Vector3i, edge: PackedFloat32Array, inks: PackedInt32Array) -> void:
+## [param apart] is the strength of the shadow it throws beside it.
+func _shade_run(
+	run: Vector3i, edge: PackedFloat32Array, inks: PackedInt32Array, apart: float
+) -> void:
 	var width: int = run.y - run.x + 1
-	if not _across.has(width):
-		_across[width] = _light_across(width)
-	var across: PackedFloat32Array = _across[width]
+	var across: PackedFloat32Array = _light_of(width)
 	var row: int = run.z * W
 	for i: int in width:
 		var x: int = run.x + i
 		var step: int = int((across[i] + edge[x] + light) * PortraitTones.STEPS)
 		_pixels[row + x] = inks[clampi(step, 0, PortraitTones.STEPS - 1)]
 	for k: int in [1, 2]:
-		_cast(run.x - k, run.z, 0.24 / k)
-		_cast(run.y + k, run.z, 0.38 / k)
+		_cast(run.x - k, run.z, 0.24 / k * apart)
+		_cast(run.y + k, run.z, 0.38 / k * apart)
 
 
-static func _light_across(width: int) -> PackedFloat32Array:
+## The light across a rounded row [param width] pixels wide.
+static func _light_of(width: int) -> PackedFloat32Array:
+	if _across.has(width):
+		return _across[width]
 	var out := PackedFloat32Array()
 	var middle: float = (width - 1) * 0.5
 	for i: int in width:
 		var nx: float = (i - middle) / (middle + 2.0) * 0.9
 		var value: float = 0.21 + 0.68 * (sqrt(1.0 - nx * nx) * 0.69 - nx * 0.5)
 		out.append(value - (0.10 if i >= width - 2 and width > 6 else 0.0))
+	_across[width] = out
 	return out
 
 
@@ -233,18 +282,18 @@ static func _darker(ink: int, share: float) -> int:
 	return red | green << 8 | blue << 16 | 0xFF << 24
 
 
-## Draws the contour (pixels at the edge of the figure are darkened, less toward the light) and
-## makes the image.
+## Draws the contour, as strong as the portrait's and only round the whole figure, and makes the
+## image.
 func finish() -> void:
 	for y: int in range(_cover.top, _cover.bottom + 1):
 		var runs: PackedInt32Array = _cover.runs(y)
 		for i: int in range(0, runs.size(), 2):
 			_pixels[y * W + runs[i]] = _darker(_pixels[y * W + runs[i]], 0.45)
-			_pixels[y * W + runs[i + 1]] = _darker(_pixels[y * W + runs[i + 1]], 0.62)
+			_pixels[y * W + runs[i + 1]] = _darker(_pixels[y * W + runs[i + 1]], 0.45)
 		for x: int in _cover.open_columns(y, -1):
 			_pixels[y * W + x] = _darker(_pixels[y * W + x], 0.35)
 		for x: int in _cover.open_columns(y, 1):
-			_pixels[y * W + x] = _darker(_pixels[y * W + x], 0.55)
+			_pixels[y * W + x] = _darker(_pixels[y * W + x], 0.45)
 	image = Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, _pixels.to_byte_array())
 
 

@@ -198,3 +198,18 @@ func test_animations_are_added_one_at_a_time() -> void:
 	BodyPainter.add_animation(frames, _record("lazy", "office"), "walk", "side")
 	assert_array(Array(frames.get_animation_names())).is_equal(["walk_side"])
 	assert_int(frames.get_frame_count(&"walk_side")).is_equal(BodyFrames.frame_count("walk"))
+
+
+## The arms grow out of the shoulders (owner note 2026-12-23): on the row of the shoulder joint
+## there is only cloth in its flat tones, no line or shadow between the sleeve and the torso.
+func test_no_line_between_the_shoulder_and_the_torso() -> void:
+	var record: Dictionary = _record("joined", "engineering")
+	record["variant"] = "casual"
+	record["hair"] = "buzz"
+	var canvas := BodyPainter.new(record, "front", BodyFrames.frame("idle", 0))
+	var tones: PackedColorArray = BodyParts.top_tones(canvas)
+	var y: int = BodyShape.pixel(BodyParts.shoulder_y(canvas) + 5)
+	var image: Image = BodyPainter.paint(record, "idle", "front", 0)
+	var reach: int = canvas.shoulder * BodyShape.SCALE - 3
+	for x: int in range(BodyPainter.MIDDLE - reach, BodyPainter.MIDDLE + reach):
+		assert_bool(image.get_pixel(x, y) in tones).is_true()

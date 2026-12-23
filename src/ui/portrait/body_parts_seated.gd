@@ -39,8 +39,8 @@ static func leg(c: BodyPainter, limb: String, shades: PackedColorArray) -> void:
 				_chair_front(c, limb, shades)
 
 
-## One seated arm of [param limb] in [param tones] (the sleeve), "lap" or "knees".
-static func arm(c: BodyPainter, limb: String, tones: PackedColorArray) -> void:
+## The sleeve's joints of a seated arm of [param limb], "lap" or "knees".
+static func sleeve(c: BodyPainter, limb: String) -> Array[Vector3]:
 	var sy: int = BodyParts.shoulder_y(c)
 	var on_knees: bool = c.pose.get("arms") == "knees"
 	var joints: Array[Vector3] = [BodyLimbs.shoulder(c, limb)]
@@ -49,8 +49,7 @@ static func arm(c: BodyPainter, limb: String, tones: PackedColorArray) -> void:
 		joints.append(
 			Vector3(CX + 14, FLOOR_KNEE - 1, 2.8) if on_knees else Vector3(CX + 8, sy + 23, 2.8)
 		)
-		BodyLimbs.sleeve_and_hand(c, joints, Vector2(4.0, 1.5), tones)
-		return
+		return joints
 	var s: int = c.screen_side(limb)
 	joints.append(Vector3(CX + s * (c.shoulder + 1), sy + 19, 3.2))
 	if c.direction == "back":
@@ -59,7 +58,7 @@ static func arm(c: BodyPainter, limb: String, tones: PackedColorArray) -> void:
 		joints.append(Vector3(CX + s * 7, FLOOR_KNEE - 2, 2.8))
 	else:
 		joints.append(Vector3(CX + s * (c.hip - 1), BodyParts.crotch_y(c) - 4, 2.8))
-	BodyLimbs.sleeve_and_hand(c, joints, Vector2(-s * 2.5, 3.0), tones)
+	return joints
 
 
 ## From the front on a chair: the thigh comes toward the viewer (a short block), the shin

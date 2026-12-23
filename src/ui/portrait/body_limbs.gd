@@ -95,30 +95,48 @@ static func boot(c: BodyPainter, at: Vector2i, toe: int) -> void:
 static func arm(c: BodyPainter, limb: String, tones: PackedColorArray) -> void:
 	if c.direction != "side" and c.screen_side(limb) > 0:
 		c.light = -0.05
+	var joints: Array[Vector3] = sleeve(c, limb)
+	_hand(c, joints[joints.size() - 1], _reach(c, limb))
+	if c.direction == "side" and limb == "r":
+		c.shaded(BodyShape.limb(joints), tones)
+	else:
+		c.shaded_joined(BodyShape.limb(joints), tones)
+	_elbow_folds(c, joints, tones)
+	c.light = 0.0
+
+
+## The joints of the sleeve of [param limb] in the frame's arm style: shoulder, elbow, wrist.
+static func sleeve(c: BodyPainter, limb: String) -> Array[Vector3]:
 	match str(c.pose.get("arms", "hang")):
 		"hang":
-			_hanging(c, limb, tones)
+			return _hanging(c, limb)
 		"forward":
-			_forward(c, limb, tones)
-		_:
-			BodyPartsSeated.arm(c, limb, tones)
-	c.light = 0.0
+			return _forward(c, limb)
+	return BodyPartsSeated.sleeve(c, limb)
+
+
+## From the wrist to the fingertips, in units.
+static func _reach(c: BodyPainter, limb: String) -> Vector2:
+	var s: int = c.screen_side(limb)
+	match str(c.pose.get("arms", "hang")):
+		"hang":
+			return Vector2(0.0, 5.0)
+		"forward":
+			return Vector2(4.5 if c.direction == "side" else -s * 4.0, -0.5)
+	return Vector2(4.0, 1.5) if c.direction == "side" else Vector2(-s * 2.5, 3.0)
 
 
 ## The shoulder joint of [param limb]: set into the torso's top corner.
 static func shoulder(c: BodyPainter, limb: String) -> Vector3:
-	var y: int = BodyParts.shoulder_y(c) + 5
+	var y: float = BodyParts.shoulder_y(c) + 5.3
 	if c.direction == "side":
 		return Vector3(CX - 1, y, 4.4)
 	return Vector3(CX + c.screen_side(limb) * (c.shoulder - 2.6), y, 3.9)
 
 
-## Paints a sleeve through [param joints] and a hand at its end, [param reach] from the wrist:
-## the palm, closed fingers and a thumb on the side of the body.
-static func sleeve_and_hand(
-	c: BodyPainter, joints: Array[Vector3], reach: Vector2, tones: PackedColorArray
-) -> void:
-	var wrist: Vector3 = joints[joints.size() - 1]
+## A hand at [param wrist], [param reach] long: the palm, closed fingers and a thumb on the
+## side of the body.
+static func _hand(c: BodyPainter, wrist: Vector3, reach: Vector2) -> void:
 	var from := Vector2(wrist.x, wrist.y)
 	var side: float = -1.0 if c.direction != "side" and wrist.x > CX else 1.0
 	var across: Vector2 = reach.normalized().orthogonal() * side * signf(reach.y - 0.1)
@@ -129,8 +147,6 @@ static func sleeve_and_hand(
 	var end: Vector2 = from + reach * 0.95 + across * 2.0
 	var thumb: Array[Vector3] = [Vector3(base.x, base.y, 0.7), Vector3(end.x, end.y, 0.45)]
 	c.shaded(BodyShape.limb(hand).union(BodyShape.limb(thumb)), c.skin)
-	c.shaded(BodyShape.limb(joints), tones)
-	_elbow_folds(c, joints, tones)
 
 
 ## Two short creases on the inside of the elbow.
@@ -143,7 +159,7 @@ static func _elbow_folds(c: BodyPainter, joints: Array[Vector3], tones: PackedCo
 		c.tint(x + k, y + 1 - k / 2, tones[PortraitTones.OUTLINE], 0.3)
 
 
-static func _hanging(c: BodyPainter, limb: String, tones: PackedColorArray) -> void:
+static func _hanging(c: BodyPainter, limb: String) -> Array[Vector3]:
 	var sy: int = BodyParts.shoulder_y(c)
 	var swing: int = c.value("swing_" + limb)
 	var wrist: int = BodyParts.crotch_y(c) - 4
@@ -155,12 +171,12 @@ static func _hanging(c: BodyPainter, limb: String, tones: PackedColorArray) -> v
 		var s: int = c.screen_side(limb)
 		joints.append(Vector3(CX + s * (c.shoulder + 0.5), sy + 19, 3.2))
 		joints.append(Vector3(CX + s * (c.shoulder + 0.5), wrist - swing * 0.5, 2.5))
-	sleeve_and_hand(c, joints, Vector2(0.0, 5.0), tones)
+	return joints
 
 
 ## Bent forward at chest height, the hand moved by the frame's "hand_" value. From the back
 ## the elbows show beside the body and the forearms reach in front of it.
-static func _forward(c: BodyPainter, limb: String, tones: PackedColorArray) -> void:
+static func _forward(c: BodyPainter, limb: String) -> Array[Vector3]:
 	var sy: int = BodyParts.shoulder_y(c)
 	var dy: int = c.value("hand_" + limb)
 	var joints: Array[Vector3] = [shoulder(c, limb)]
@@ -168,10 +184,9 @@ static func _forward(c: BodyPainter, limb: String, tones: PackedColorArray) -> v
 		var far: int = 0 if limb == "l" else 2
 		joints.append(Vector3(CX, sy + 20, 3.4))
 		joints.append(Vector3(CX + 12 + far, sy + 17 + dy, 2.8))
-		sleeve_and_hand(c, joints, Vector2(4.5, -0.5), tones)
-		return
+		return joints
 	var s: int = c.screen_side(limb)
 	var back: bool = c.direction == "back"
 	joints.append(Vector3(CX + s * (c.shoulder + (3 if back else 1)), sy + 20, 3.4))
 	joints.append(Vector3(CX + s * (c.shoulder - 4 if back else 9), sy + 18 + dy, 2.8))
-	sleeve_and_hand(c, joints, Vector2(-s * 4.0, -0.5), tones)
+	return joints

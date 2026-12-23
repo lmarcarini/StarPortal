@@ -61,6 +61,8 @@ static func draw(c: BodyPainter) -> void:
 	var side: bool = c.direction == "side"
 	var arms_behind: bool = arms_hidden_by_body(c.direction, c.pose)
 	var knees_up: bool = BodyPartsSeated.knees_in_front(c)
+	var torso: BodyShape = _torso_shape(c)
+	_join_sleeves(c, torso)
 	if side:
 		BodyLimbs.leg(c, "r", PortraitTones.cloth(_darker(_hex(c, 1))))
 		BodyLimbs.arm(c, "r", PortraitTones.cloth(_darker(_hex(c, 0)), _sat(c)))
@@ -73,7 +75,7 @@ static func draw(c: BodyPainter) -> void:
 		BodyLimbs.arm(c, "l", PortraitTones.cloth(_hex(c, 0), _sat(c)))
 		BodyLimbs.arm(c, "r", PortraitTones.cloth(_hex(c, 0), _sat(c)))
 	BodyPartsHead.draw_neck(c)
-	_torso(c)
+	_torso(c, torso)
 	BodyUniform.draw(c)
 	BodyPartsHead.draw(c)
 	if knees_up:
@@ -150,13 +152,24 @@ static func waist_half(c: BodyPainter) -> int:
 	return c.shoulder - 5
 
 
+static func _torso_shape(c: BodyPainter) -> BodyShape:
+	return BodyShape.poly(_side_outline(c) if c.direction == "side" else _front_outline(c), 2)
+
+
+## Makes the torso and the sleeves one form at the shoulders, as in the portrait: they part
+## from the armpit down (owner note 2026-12-23: the arms looked detached).
+static func _join_sleeves(c: BodyPainter, torso: BodyShape) -> void:
+	var form: BodyShape = torso.union(BodyShape.limb(BodyLimbs.sleeve(c, "l")))
+	if c.direction != "side":
+		form.add(BodyShape.limb(BodyLimbs.sleeve(c, "r")))
+	var sy: int = shoulder_y(c)
+	c.join(form, Vector2i(BodyShape.pixel(sy + 7), BodyShape.pixel(sy + 17)))
+
+
 ## The torso, narrowing from the shoulders to the waist, the coat skirt of a lab coat (shorter
 ## when seated), and the belt.
-static func _torso(c: BodyPainter) -> void:
-	var outline: PackedVector2Array = (
-		_side_outline(c) if c.direction == "side" else _front_outline(c)
-	)
-	c.shaded(BodyShape.poly(outline, 2), top_tones(c))
+static func _torso(c: BodyPainter, shape: BodyShape) -> void:
+	c.shaded_joined(shape, top_tones(c))
 	if has_coat(c):
 		return
 	var waist: int = waist_y(c)
