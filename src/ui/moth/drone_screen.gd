@@ -104,11 +104,15 @@ func _init() -> void:
 func _enter_tree() -> void:
 	EventBus.drone_landed.connect(_on_drone_landed)
 	EventBus.drone_lost.connect(_on_drone_lost)
+	EventBus.dial_resolved.connect(_on_dial_resolved)
+	EventBus.wormhole_closed.connect(_on_wormhole_closed)
 
 
 func _exit_tree() -> void:
 	EventBus.drone_landed.disconnect(_on_drone_landed)
 	EventBus.drone_lost.disconnect(_on_drone_lost)
+	EventBus.dial_resolved.disconnect(_on_dial_resolved)
+	EventBus.wormhole_closed.disconnect(_on_wormhole_closed)
 
 
 ## Connects the screen to [param simulation].
@@ -116,6 +120,7 @@ func setup(simulation: Simulation) -> void:
 	_simulation = simulation
 	_launch.stop()
 	_feed.stop()
+	_feed.forget_prepared()
 	_set_phase(Phase.HIDDEN)
 
 
@@ -327,6 +332,22 @@ func _on_thermal_toggled(on: bool) -> void:
 func _on_feed_finished() -> void:
 	if _phase == Phase.FEED:
 		_set_phase(Phase.SUMMARY)
+
+
+## A wormhole opened: builds the world's set behind the light of the opening Ring, ready for a
+## launch (only once there is a Drone to fly).
+func _on_dial_resolved(_outcome: int, _key: String) -> void:
+	if _simulation == null or not DroneRules.has_bay(_simulation.state):
+		return
+	var world_id: StringName = _simulation.state.gate.connected_world_id
+	if world_id.is_empty():
+		return
+	var scene: WorldScene = SceneNow.of(_simulation.state, world_id)
+	_feed.prepare(DroneSetBuilder.for_scene(scene, DroneRules.has_thermal(_simulation.state)))
+
+
+func _on_wormhole_closed(_reason: StringName) -> void:
+	_feed.forget_prepared()
 
 
 func _on_drone_landed(world_id: StringName) -> void:

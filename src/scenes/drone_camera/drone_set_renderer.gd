@@ -78,7 +78,7 @@ static func environment_of(spec: DroneSetSpec) -> Environment:
 static func _sky_of(spec: DroneSetSpec) -> ShaderMaterial:
 	var has_air: bool = spec.fog_density > 0.0
 	var material := ShaderMaterial.new()
-	material.shader = load(_SKY_SHADER) as Shader
+	material.shader = DroneAssets.shader(_SKY_SHADER)
 	material.set_shader_parameter(&"top_colour", spec.sky_top)
 	material.set_shader_parameter(
 		&"horizon_colour", spec.fog_color if has_air else spec.sky_horizon

@@ -58,12 +58,15 @@ static func has_saved(world_id: StringName) -> bool:
 	return FileAccess.file_exists(path_of(world_id))
 
 
-## Saves [param image] as the photo of [param world_id]; true on success.
+## Saves [param image] as the photo of [param world_id], whole or not at all; true on success.
 static func save(world_id: StringName, image: Image) -> bool:
 	if image == null or image.is_empty():
 		return false
 	DirAccess.make_dir_recursive_absolute(FOLDER)
-	return image.save_png(path_of(world_id)) == OK
+	var part: String = path_of(world_id) + ".part"
+	if image.save_png(part) != OK:
+		return false
+	return DirAccess.rename_absolute(part, path_of(world_id)) == OK
 
 
 ## Loads the saved photo of [param world_id] as a texture; null when there is none.

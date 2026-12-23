@@ -88,6 +88,21 @@ func get_view() -> BaseView3D:
 	return _view
 
 
+## Builds the level and draws it once while the Base is still hidden, so its first visit does not
+## stop to prepare it (ViewWarmUp); [method end_warm_up] follows once the frame is drawn.
+func warm_up() -> void:
+	if _view == null:
+		return
+	_sync()
+	_view.set_drawn_hidden(true)
+
+
+## Back to drawing only while the Base shows.
+func end_warm_up() -> void:
+	if _view != null:
+		_view.set_drawn_hidden(false)
+
+
 func _add_overlays() -> void:
 	var floor_shapes := PlanOverlay3D.new()
 	floor_shapes.bind(_plan, _build)

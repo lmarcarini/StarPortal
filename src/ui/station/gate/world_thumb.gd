@@ -45,7 +45,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or _capturing.has(_world_id):
 		return
-	_photo = DronePhotoRules.load_saved(_world_id)
+	_photo = DronePhotoSaver.photo_of(_world_id)
 	if _photo != null:
 		set_process(false)
 		queue_redraw()
@@ -79,7 +79,7 @@ func _show_drone_photo(waited: float) -> void:
 	var state: GameState = _state()
 	if state == null or _world_id.is_empty() or not state.probes.has_photo(_world_id, "wide"):
 		return
-	_photo = DronePhotoRules.load_saved(_world_id)
+	_photo = DronePhotoSaver.photo_of(_world_id)
 	_waited = waited
 	set_process(_photo == null)
 	queue_redraw()
@@ -114,7 +114,7 @@ func _capture(state: GameState) -> void:
 	var image: Image = await camera.capture(spec, stamp)
 	_end_capture()
 	camera.queue_free()
-	if image == null or not DronePhotoRules.save(wanted, image):
+	if image == null or not DronePhotoSaver.save(wanted, image):
 		return
 	if wanted == _world_id:
 		_photo = ImageTexture.create_from_image(image)

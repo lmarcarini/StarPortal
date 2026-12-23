@@ -43,7 +43,7 @@ static func _flock(mover: DroneMoverSpec) -> MultiMeshInstance3D:
 		many.set_instance_transform(index, Transform3D(Basis.IDENTITY, offset * 2.0 * SPREAD))
 		many.set_instance_custom_data(index, Color(_mixed(spot, 4), _mixed(spot, 5), 0.0, 0.0))
 	var material := ShaderMaterial.new()
-	material.shader = load(_BIRDS) as Shader
+	material.shader = DroneAssets.shader(_BIRDS)
 	material.set_shader_parameter(&"tint", mover.color)
 	material.set_shader_parameter(&"circle", CIRCLE)
 	material.set_shader_parameter(&"phase", mover.phase)
@@ -84,7 +84,7 @@ static func _sheet(mover: DroneMoverSpec, spec: DroneSetSpec) -> MeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = mover.size
 	var material := ShaderMaterial.new()
-	material.shader = load(_DRIFT) as Shader
+	material.shader = DroneAssets.shader(_DRIFT)
 	material.set_shader_parameter(&"tint", mover.color)
 	material.set_shader_parameter(&"solid", SOLID[mover.kind])
 	material.set_shader_parameter(&"size", mover.size)

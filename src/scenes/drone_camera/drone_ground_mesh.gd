@@ -63,7 +63,7 @@ static func normal_at(spec: DroneSetSpec, x: float, z: float) -> Vector3:
 ## The ground's material: its textures (DroneGroundSurfaces) over the vertex colours.
 static func material_of(spec: DroneSetSpec) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = load(_SHADER) as Shader
+	material.shader = DroneAssets.shader(_SHADER)
 	material.set_shader_parameter(
 		&"ground_colour", DroneGroundSurfaces.colour_texture(spec.ground_surface)
 	)

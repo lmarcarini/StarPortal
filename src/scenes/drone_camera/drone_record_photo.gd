@@ -20,7 +20,7 @@ func _init() -> void:
 ## A photo not yet saved is drawn after this returns, and then shown.
 func show_photo(scene: WorldScene, stamp: String) -> bool:
 	_world_id = scene.world_id
-	var saved: Texture2D = DronePhotoRules.load_saved(_world_id)
+	var saved: Texture2D = DronePhotoSaver.photo_of(_world_id)
 	if saved != null:
 		texture = saved
 		visible = true
@@ -40,7 +40,7 @@ func _capture(scene: WorldScene, stamp: String) -> void:
 	var wanted: StringName = _world_id
 	var image: Image = await camera.capture(spec, stamp)
 	camera.queue_free()
-	if image == null or not DronePhotoRules.save(wanted, image):
+	if image == null or not DronePhotoSaver.save(wanted, image):
 		return
 	if wanted == _world_id:
 		texture = ImageTexture.create_from_image(image)
