@@ -39,7 +39,7 @@ The drone feed is the one place the game goes first-person, and its low fidelity
 - **Feed rendering:** low-poly 3D, at most about 20,000 triangles per scene, in a 320 × 240 SubViewport.
 - **Feed shader:** scanlines, chroma bleed, noise, and interference that rises as the signal weakens. Overlays show a timecode, battery, signal strength and scan prompts.
 - **Feed scenes:** procedural worlds are assembled from biome kits and prop sets; story worlds are built by hand.
-- **Cutscenes:** mostly pre-rendered stills with parallax layers, voice and radio audio. Short videos are kept for the biggest moments: the first lock, the first Ninth Seal dial, and the Tenth Seal.
+- **Cutscenes:** mostly pre-rendered stills with parallax layers, voice and radio audio. Short videos are kept for the biggest moments: the opening (1958, the Ring dug out of the salt at Gallow, then the Ring in Site CAIRN today; it plays on New game and can be skipped), the first lock, the first Ninth Seal dial, and the Tenth Seal.
 - **Budget:** 8 to 12 cutscenes across the campaign.
 
 ## UI and typography

@@ -148,6 +148,26 @@ func test_start_and_add_to_queue_from_the_panel() -> void:
 	assert_str(_view.get_board().tile_of(other.id).texts()[1]).is_equal("QUEUED 1")
 
 
+## A queued project's queue key takes it out again, at no cost, and then queues it anew.
+func test_remove_from_queue_from_the_panel() -> void:
+	var other: ResearchDef = _second_available(&"engineering")
+	assert_object(other).is_not_null()
+	_view.select_project(other.id)
+	var key: RefKey = _view.get_panel().queue_key
+	assert_str(key.label).is_equal("LAB_ADD_TO_QUEUE")
+	key.pressed.emit()
+	assert_str(String(_state().research.room_queuing(other.id))).is_not_empty()
+	assert_str(key.label).is_equal("LAB_REMOVE_FROM_QUEUE")
+	assert_str(key.tr(key.label)).is_equal("REMOVE FROM QUEUE")
+	assert_bool(key.disabled).is_false()
+	var funds: int = _state().budget.funds_k
+	key.pressed.emit()
+	assert_str(String(_state().research.room_queuing(other.id))).is_empty()
+	assert_int(_state().budget.funds_k).is_equal(funds)
+	assert_str(key.label).is_equal("LAB_ADD_TO_QUEUE")
+	assert_str(_view.get_panel().get_notice()).is_empty()
+
+
 func _second_available(discipline: StringName) -> ResearchDef:
 	ResearchFixture.workshop(_state())
 	_view.refresh()

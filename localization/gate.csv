@@ -439,6 +439,8 @@ RESCUE_ALERT_GO_GATE,Go to Gate Room,Ir para a Sala do Portal
 RESCUE_ALERT_CLOSE,Close,Fechar
 ALERT_RESCUE_ENTRY,{team} missing  {time},{team} sumida  {time}
 FIELD_OUTCOME_LIGHT,a light injury,um ferimento leve
+FIELD_EVENT_THE_TEAM,the team,a equipe
+FIELD_OUTCOME_NOBODY,nobody was hurt,ninguém se feriu
 FIELD_OUTCOME_SERIOUS,a serious injury,um ferimento grave
 FIELD_OUTCOME_MEDIC,"a serious injury, kept light by the medic","um ferimento grave, mantido leve pelo médico"
 GATE_WORMHOLE_HAIL,Hail,Saudar

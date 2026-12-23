@@ -103,3 +103,18 @@ func test_dial_greyed_without_an_address() -> void:
 	_office().open_record(Fixture.WORLD_ID)
 	assert_bool(_record().get_dial_button().disabled).is_true()
 	assert_str(_record().get_dial_button().tooltip_text).is_equal("RECORD_DIAL_NO_ADDRESS")
+
+
+## WORLD REPORT on the team report closes it, releases the clock and opens the folder.
+func test_world_report_from_the_team_report() -> void:
+	_switcher.show_view(ViewSwitcher.GATE_ROOM)
+	await UiInput.settle(_root)
+	EventBus.team_lost.emit(Fixture.WORLD_ID, &"overdue")
+	await UiInput.settle(_root)
+	var report: TeamReportScreen = _station().get_team_report()
+	assert_bool(report.visible).is_true()
+	report.get_action(&"gate").pressed.emit()
+	await UiInput.settle(_root)
+	assert_bool(report.visible).is_false()
+	assert_str(String(_switcher.current_view_id())).is_equal("office")
+	assert_str(String(_record().get_world_id())).is_equal(String(Fixture.WORLD_ID))

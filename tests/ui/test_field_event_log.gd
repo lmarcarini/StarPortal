@@ -140,3 +140,29 @@ func test_trip_lines_name_purpose_and_leader() -> void:
 	assert_array(cards).has_size(1)
 	var card: WireCardData = cards[0]
 	assert_str(card.detail).contains("Survey expedition under %s came home" % NAME)
+
+
+## With nobody of the check's profession on the team nobody rolled and nobody was hurt: the line
+## says so, in every event that can hurt someone, instead of leaving a gap for the name.
+func test_line_without_a_roller_names_the_team() -> void:
+	var cases: Array = [["en", "the team", "nobody was hurt"], ["pt_BR", "a equipe", "ninguém"]]
+	for case: Array in cases:
+		var locale: String = case[0]
+		var team: String = case[1]
+		var unhurt: String = case[2]
+		TranslationServer.set_locale(locale)
+		for def: FieldEventDef in FieldEvents.all():
+			if def.setback != FieldEventDef.Setback.SERIOUS:
+				continue
+			var line: String = ExpeditionLogText.field_event_line(
+				{"event_id": String(def.id), "outcome": "serious", "name": ""}
+			)
+			assert_str(line.to_lower()).contains(team)
+			assert_str(line).contains(unhurt)
+	TranslationServer.set_locale("en")
+	var chamber: Dictionary = {"event_id": "buried_chamber", "outcome": "serious", "name": ""}
+	assert_str(ExpeditionLogText.field_event_line(chamber)).is_equal(
+		"Buried chamber: The chamber roof came down on the team: nobody was hurt."
+	)
+	var spores: Dictionary = {"event_id": "spore_bloom", "outcome": "light", "name": ""}
+	assert_str(ExpeditionLogText.field_event_line(spores)).contains(": The team breathed in")

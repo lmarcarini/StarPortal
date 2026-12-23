@@ -61,3 +61,31 @@ func test_distress_call_hold_on_ends_the_call() -> void:
 	_answer(simulation, 1)
 	assert_object(_state.conversations.active).is_null()
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.IDLE)
+
+
+## A saved talk keeps the name of the leader who spoke, whichever team is out later and across a
+## save; one from before the name was kept says "Team leader", never another team's leader.
+func test_transcript_keeps_the_leader_who_spoke() -> void:
+	TranslationServer.set_locale("en")
+	_state.speaker_defs[TeamContactRules.LEADER_SPEAKER] = (
+		load("res://data/speakers/speaker_team_leader.tres") as SpeakerDef
+	)
+	var simulation: Simulation = _simulation()
+	Fixture.advance(simulation, 60)
+	ProbeFixture.open(simulation)
+	assert_bool(simulation.submit(HailTeamCommand.new()).is_ok).is_true()
+	var spoke: String = _state.staff.find_person(_state.expedition.leader_id).name
+	_answer(simulation, TeamContactRules.Order.CARRY_ON)
+	var record: TranscriptRecord = _state.conversations.transcripts[-1]
+	assert_str(record.leader).is_equal(spoke)
+	for person: PersonState in _state.staff.people:
+		if person.name != spoke:
+			_state.expedition.leader_id = person.id
+			break
+	assert_str(TeamContactRules.leader_name(_state)).is_not_equal(spoke)
+	assert_array(TranscriptRecord.validate_dict(record.to_dict())).is_empty()
+	var loaded: TranscriptRecord = TranscriptRecord.from_dict(record.to_dict())
+	assert_str(TranscriptText.lines(_state, loaded)[0]).starts_with(spoke + ": ")
+	loaded.leader = ""
+	assert_bool(loaded.to_dict().has("leader")).is_false()
+	assert_str(TranscriptText.lines(_state, loaded)[0]).starts_with("Team leader: ")

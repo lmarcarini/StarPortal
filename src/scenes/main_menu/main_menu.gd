@@ -9,6 +9,8 @@ extends Control
 
 ## The shell scene a game runs in.
 const SHELL_SCENE: String = "res://src/scenes/shell/shell.tscn"
+## The opening video a new game starts with; it opens the shell when it ends.
+const OPENING_SCENE: String = "res://src/scenes/opening/opening_film.tscn"
 
 ## False in tests: choosing a game sets GameStart but does not change scene.
 var changes_scene: bool = true
@@ -129,7 +131,7 @@ func open_scenario(scenario: ScenarioDef) -> bool:
 		return false
 	var state: GameState = result.value
 	GameStart.start_scenario(scenario.id, state)
-	_open_shell()
+	_open_scene(SHELL_SCENE)
 	return true
 
 
@@ -148,10 +150,10 @@ func first_button() -> Button:
 	return continue_button if continue_button.visible else new_button
 
 
-## Starts a fresh game (paused, as always).
+## Starts a fresh game (paused, as always), through the opening video.
 func new_game() -> void:
 	GameStart.start_new()
-	_open_shell()
+	_open_scene(OPENING_SCENE)
 
 
 ## Loads the newest save; on failure shows why and stays on the menu.
@@ -173,7 +175,7 @@ func open_slot(slot: StringName) -> bool:
 		return false
 	var state: GameState = result.value
 	GameStart.start_slot(slot, state)
-	_open_shell()
+	_open_scene(SHELL_SCENE)
 	return true
 
 
@@ -193,6 +195,6 @@ func show_message(key: StringName) -> void:
 	message.visible = true
 
 
-func _open_shell() -> void:
+func _open_scene(path: String) -> void:
 	if changes_scene and is_inside_tree():
-		get_tree().change_scene_to_file.call_deferred(SHELL_SCENE)
+		get_tree().change_scene_to_file.call_deferred(path)

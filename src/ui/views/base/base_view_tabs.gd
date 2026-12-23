@@ -99,10 +99,10 @@ func _on_assign_pressed() -> void:
 	_plan.start_placing(_plan.staff_layer.selected())
 
 
+## The hint or refusal of placing a person; "" (placed or cancelled) clears it everywhere.
 func _on_placement_message(text: String) -> void:
 	staff_tab.show_hint(text)
-	if not text.is_empty():
-		_palette.show_message(text)
+	_palette.show_message(text)
 
 
 ## Holding a token over a level tab shows that level, so a drop can go to another level.

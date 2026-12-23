@@ -202,6 +202,8 @@ static func finish(state: GameState, cut_off: bool) -> int:
 	record.tick = active.started_tick
 	record.path = active.path
 	record.cut_off = cut_off
+	if TeamContactRules.is_team_talk(active.conversation):
+		record.leader = TeamContactRules.leader_name(state)
 	state.conversations.transcripts.append(record)
 	state.archive.add(TranscriptText.archive_id(record.uid), state.clock.tick)
 	var conversation_id: StringName = active.conversation
