@@ -111,5 +111,5 @@ func _draw_board_key() -> void:
 	RefText.make(RefText.LABEL, 17, DeskPaint.INK, 2.0).draw(
 		board_key, tag.get_center() + Vector2(0, 1), tr(&"DESK_BOARD_KEY"), "mm"
 	)
-	if board_key.has_focus() or board_key.is_hovered():
+	if board_key.has_focus(true) or board_key.is_hovered():
 		RefPaint.outline(board_key, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)

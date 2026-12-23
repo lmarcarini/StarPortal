@@ -40,7 +40,7 @@ func _draw() -> void:
 	)
 	var edge: Color = RefPaint.AMBER if button_pressed else Color(DeskPaint.INK, 0.25)
 	draw_rect(Rect2(slip.position, Vector2(6, slip.size.y)), edge)
-	if has_focus():
+	if has_focus(true):
 		draw_rect(slip.grow(-1.0), DeskPaint.INK, false, 2.0)
 	elif is_hovered():
 		draw_rect(slip, DeskPaint.INK_DIM, false, 2.0)

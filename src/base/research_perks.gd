@@ -14,8 +14,6 @@ const SHUTTER_MK2: StringName = &"shutter_mk2"
 const MOTH_RELAY: StringName = &"moth_relay"
 ## S01: the charge gauge marks what a dial needs.
 const GATE_CALIBRATION: StringName = &"gate_calibration"
-## S02: world thumbnails (destinations, team reports, field reports) show the Drone's photo.
-const HORIZON_PHOTOGRAPHY: StringName = &"horizon_photography"
 ## S04: the alien panel marks glyphs seen in the clipped document.
 const GLYPH_FREQUENCY: StringName = &"glyph_frequency"
 ## S15: the alien panel shows earlier dials of the address being composed.

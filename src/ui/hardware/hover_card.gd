@@ -1,8 +1,9 @@
 class_name HoverCard
 extends PanelContainer
 ## The one line of help for a hardware control, on a small card beside it, shown while the
-## pointer is over the control or while it has keyboard or gamepad focus. No help text is
-## ever laid out on screen otherwise.
+## pointer is over the control or while it has keyboard or gamepad focus the player can see (not
+## the hidden focus of a mouse click or a tab change). It goes away with its control. No help
+## text is ever laid out on screen otherwise.
 ## Bible: docs/content/interface-rethink.md section 2 (text last)
 
 const _GAP: float = 6.0
@@ -23,8 +24,9 @@ static func attach(control: Control, text_key: String) -> HoverCard:
 	card.set_text(text_key)
 	control.mouse_entered.connect(card.show_card)
 	control.mouse_exited.connect(card.hide)
-	control.focus_entered.connect(card.show_card)
+	control.focus_entered.connect(card._on_focus_entered)
 	control.focus_exited.connect(card.hide)
+	control.visibility_changed.connect(card._on_control_visibility)
 	return card
 
 
@@ -43,7 +45,11 @@ func _init() -> void:
 
 ## Sets the help line to translation key [param text_key].
 func set_text(text_key: String) -> void:
+	if _label.text == text_key:
+		return
 	_label.text = text_key
+	if visible:
+		show_card()
 
 
 ## The help line's key.
@@ -65,3 +71,13 @@ func show_card() -> void:
 	at.y = clampf(at.y, 0.0, maxf(0.0, screen.y - size.y))
 	global_position = at
 	show()
+
+
+func _on_focus_entered() -> void:
+	if _owner_control.has_focus(true):
+		show_card()
+
+
+func _on_control_visibility() -> void:
+	if not _owner_control.is_visible_in_tree():
+		hide()

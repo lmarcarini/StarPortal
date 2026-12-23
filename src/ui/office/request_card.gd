@@ -128,7 +128,7 @@ func _draw() -> void:
 		_draw_order_corner(rect)
 	if _result != RequestRecord.RequestState.ACTIVE:
 		_draw_result(rect)
-	if has_focus() or _hover:
+	if has_focus(true) or _hover:
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

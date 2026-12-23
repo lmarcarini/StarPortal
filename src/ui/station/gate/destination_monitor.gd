@@ -24,6 +24,8 @@ const COMPOSING_LEFT: float = 18.0
 ## Title size, and the smallest it shrinks to so a long name fits.
 const TITLE_PX: int = 38
 const MIN_TITLE_PX: int = 18
+## Below this size a long name goes on two lines instead, and is cut if it still does not fit.
+const TWO_LINE_PX: int = 24
 
 var _show: Show = Show.BLANK
 var _title: String = ""
@@ -141,7 +143,22 @@ func _draw_title(o: Vector2) -> void:
 	var left: float = 18.0 if _show == Show.COMPOSING else 178.0
 	var room: float = SCREEN.size.x - left - 14.0
 	var style: RefText = fitted_style(text, room)
-	style.draw(self, o + Vector2(left, 18), text)
+	var lines: PackedStringArray = title_lines(text, room)
+	if lines.size() > 1:
+		style = RefText.make(RefText.LABEL, 20, RefPaint.GREEN, 1.5)
+	for k: int in lines.size():
+		style.draw(
+			self, o + Vector2(left, (18.0 if lines.size() == 1 else 14.0) + k * 25.0), lines[k]
+		)
+
+
+## The lines [param text] is drawn in, each at most [param room] pixels wide: one, or two when
+## it would have to shrink below [constant TWO_LINE_PX].
+static func title_lines(text: String, room: float) -> PackedStringArray:
+	var style: RefText = fitted_style(text, room)
+	if style.size >= TWO_LINE_PX or not " " in text:
+		return PackedStringArray([RefFit.clipped(style, text, room)])
+	return RefFit.wrapped(RefText.make(RefText.LABEL, 20, RefPaint.GREEN, 1.5), text, room, 2)
 
 
 ## The green title style for [param text]: 38 px, smaller (down to [constant MIN_TITLE_PX])

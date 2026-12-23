@@ -57,5 +57,5 @@ func _draw() -> void:
 	)
 	words.draw(self, Vector2(52, top + 23), _words, "lm")
 	draw_rect(Rect2(size.x * 0.5 - 5, top - 8, 10, 16), Color8(170, 172, 168), false, 2.0)
-	if has_focus() or is_hovered():
+	if has_focus(true) or is_hovered():
 		RefPaint.outline(self, tab.grow(2.0), RefPaint.AMBER_HI, 2.0)

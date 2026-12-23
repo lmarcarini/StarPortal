@@ -72,7 +72,7 @@ func _rebuild(teams: Array[ExpeditionState]) -> void:
 func _draw_tab(tab: Button, number: int, purpose: int) -> void:
 	var rect := Rect2(Vector2.ZERO, tab.size)
 	RefPaint.paper(tab, rect, PurposeLook.colour(purpose))
-	if number == _shown or tab.has_focus():
+	if number == _shown or tab.has_focus(true):
 		RefPaint.outline(tab, rect.grow(2.0), RefPaint.AMBER, 2.0)
 	var ink: Color = RefPaint.RED if number in _missing else RefPaint.INK
 	var label: RefText = RefText.make(RefText.LABEL, 16, ink, 1.0)

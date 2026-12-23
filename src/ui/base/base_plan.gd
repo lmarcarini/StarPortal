@@ -48,6 +48,8 @@ var order_target: Callable = Callable()
 var cell_picker: Callable = Callable()
 ## The unassigned people, along the bottom of the plan.
 var tray := UnassignedTray.new()
+## The console's STAFF tray (M6-05): a person dropped on it while it shows is unassigned.
+var staff_tray: Control = null
 
 var _base: BaseState = null
 var _defs: Dictionary = {}
@@ -196,7 +198,7 @@ func drop_in(room_id: StringName, point: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 	if simulation == null or not staff_layer.assign.is_active():
 		return false
 	var done: bool = false
-	if tray.visible and tray.get_global_rect().has_point(get_global_transform() * point):
+	if _is_on_tray(get_global_transform() * point):
 		done = staff_layer.assign.unassign(simulation)
 	else:
 		done = room_id != &"" and staff_layer.assign.place(simulation, room_id)
@@ -205,6 +207,14 @@ func drop_in(room_id: StringName, point: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 		placement_message.emit(reason if not reason.is_empty() else tr(&"STAFF_PLACE_NOWHERE"))
 	staff_layer.assign.cancel()
 	return true
+
+
+func _is_on_tray(global_point: Vector2) -> bool:
+	for area: Control in [tray, staff_tray]:
+		if area != null and area.is_visible_in_tree():
+			if area.get_global_rect().has_point(global_point):
+				return true
+	return false
 
 
 ## A face tile dragged from the STAFF tray (M6-05) can drop on a room.

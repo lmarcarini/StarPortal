@@ -155,5 +155,5 @@ func _draw() -> void:
 	FactionPagePaint.left(self, FOLDER, _state, _current)
 	FactionPagePaint.right(self, FOLDER, _state, _current)
 	for row: Button in _rows:
-		if row.has_focus() or row.is_hovered():
+		if row.has_focus(true) or row.is_hovered():
 			draw_rect(Rect2(row.position, row.size).grow(2.0), DeskPaint.INK_DIM, false, 2.0)

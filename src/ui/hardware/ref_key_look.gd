@@ -40,7 +40,7 @@ static func draw(key: IconKey, paper: bool, state: int) -> void:
 	style.draw(key, Vector2(key.size.x * 0.5, key.size.y - (12.0 if paper else 14.0)), text, "ms")
 	if not key.badge_text.is_empty():
 		_badge(key, key.badge_text)
-	if key.has_focus():
+	if key.has_focus(true):
 		RefPaint.outline(key, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

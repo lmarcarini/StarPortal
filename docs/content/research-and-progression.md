@@ -104,7 +104,7 @@ driven by something the player does.
 | --- | --- |
 | Starts | Engineering and Science, with a handful of quick projects each: capacitor bank, excavation survey, survey drones, gate calibration, and the Personnel Office plan |
 | Builds the Personnel Office | Office: HR tiers, budget office |
-| Locks a world and sends the MOTH | Science: horizon photography, address triangulation, atmospheric sampling |
+| Locks a world and sends the MOTH | Science: address triangulation |
 | Brings an artefact home | Science: the Xenotech Lab plan, then Xenotech projects that consume pieces |
 | Brings a specimen home (an expedition or a MOTH with a sampler) | Science: the Bio Lab plan, then Xenobiology projects that consume specimens |
 | Talks to an alien faction and wins its trust | Science: its language; then diplomacy options; then its crafts and, at Allied, alien recruits |
@@ -184,7 +184,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | Id | Project | Tier | Gives | Needs | Shows when |
 | --- | --- | --- | --- | --- | --- |
 | S01 | Gate calibration | 1 | The charge gauge shows what a dial needs, and the top bar's charge has a lamp that lights when there is enough | | Start |
-| S02 | Horizon photography | 1 | The Drone's photo of each world goes on its cards and reports (owner, 2026-12-17) | | First lock |
+| ~~S02~~ | ~~Horizon photography~~ | | Removed 2026-12-22 (the Drone's photo goes on a location's cards and reports as soon as it is taken) | | |
 | ~~S03~~ | ~~Atmospheric sampling~~ | | Dropped 2026-12-13 (the Drone measures nothing; exact levels come from teams) | | |
 | S04 | Glyph frequency | 2 | The alien panel marks glyphs seen in the clipped document | | Three addresses deduced |
 | S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S01, X01 (the Spine) | |

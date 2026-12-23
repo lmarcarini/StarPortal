@@ -132,7 +132,7 @@ func _draw_slot(seal: int) -> void:
 		_draw_lens(slot, c, r, ink, 0.45)
 	var rim: Color = GUESS if _guess[seal] else (ink if lit else Color8(28, 52, 54))
 	slot.draw_arc(c, r - 1.0, 0, TAU, 48, rim, 2.0, true)
-	if slot.has_focus():
+	if slot.has_focus(true):
 		slot.draw_arc(c, r + 3.0, 0, TAU, 48, RefPaint.AMBER_HI, 2.0, true)
 
 

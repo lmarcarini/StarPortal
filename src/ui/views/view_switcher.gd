@@ -123,7 +123,8 @@ func setup(simulation: Simulation) -> void:
 
 
 ## Shows the view [param view_id] ([constant GATE_ROOM], [constant ARCHIVE],
-## [constant BASE]), hides the others and gives focus to its default control. An unknown id
+## [constant BASE]), hides the others and gives focus to its default control, with no focus
+## ring or hover card until the player moves it (owner playtest 2026-12-22). An unknown id
 ## warns and changes nothing.
 func show_view(view_id: StringName) -> void:
 	if not _views.has(view_id):
@@ -132,7 +133,7 @@ func show_view(view_id: StringName) -> void:
 	if not _views[view_id].is_available():
 		return
 	_activate(view_id)
-	_views[view_id].get_default_focus().grab_focus()
+	_views[view_id].get_default_focus().grab_focus(true)
 
 
 ## Returns the id of the view on screen.

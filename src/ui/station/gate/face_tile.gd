@@ -94,5 +94,5 @@ func _draw() -> void:
 		draw_rect(badge, RefPaint.PAPER)
 		draw_rect(badge, RefPaint.INK, false, 1.0)
 		HardwareIcons.draw(self, &"base", badge.grow(-2.0), RefPaint.INK)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(3.0), RefPaint.AMBER, 2.0)

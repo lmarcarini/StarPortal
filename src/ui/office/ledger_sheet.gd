@@ -58,7 +58,7 @@ func _draw() -> void:
 		self, Vector2(16, size.y - 44), tr(&"DESK_30_DAYS"), "lm"
 	)
 	DeskPaint.folded_corner(self, rect, FOLD)
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

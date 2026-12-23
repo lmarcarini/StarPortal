@@ -40,7 +40,7 @@ func _draw() -> void:
 	var pull: Rect2 = Rect2(size.x * 0.5 - 70, size.y - 34, 140, 18)
 	draw_rect(pull, Color8(14, 15, 13))
 	draw_rect(pull.grow(-3.0), Color8(46, 48, 44))
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, face.grow(3.0), RefPaint.AMBER_HI, 2.0)
 
 

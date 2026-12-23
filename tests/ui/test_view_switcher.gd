@@ -108,6 +108,7 @@ func test_switching_focuses_the_new_views_default_control() -> void:
 	assert_object(_focus_owner()).is_same(_view(&"gate_room").get_default_focus())
 	_switcher.show_view(&"archive")
 	assert_object(_focus_owner()).is_same(_view(&"archive").get_default_focus())
+	assert_bool(_focus_owner().has_focus(true)).is_false()
 
 
 ## The desk's objects open the Office's folders; a DESK key goes back from each, and the cabinet

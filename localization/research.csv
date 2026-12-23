@@ -151,8 +151,6 @@ RESEARCH_CONTRACT_WORK_NAME,"Contract work","Serviços contratados"
 RESEARCH_CONTRACT_WORK_LINE,"Installation: the Workshop earns money when idle.","Instalação: a Oficina rende dinheiro quando ociosa."
 RESEARCH_OUTPOST_KIT_NAME,"Outpost kit","Kit de posto avançado"
 RESEARCH_OUTPOST_KIT_LINE,"Story.","História."
-RESEARCH_HORIZON_PHOTOGRAPHY_NAME,"Horizon photography","Fotografia do horizonte"
-RESEARCH_HORIZON_PHOTOGRAPHY_LINE,"The Drone's photo of each world goes on its cards and reports.","A foto do Drone de cada mundo vai para seus cartões e relatórios."
 RESEARCH_GLYPH_FREQUENCY_NAME,"Glyph frequency","Frequência de glifos"
 RESEARCH_GLYPH_FREQUENCY_LINE,"The alien panel marks glyphs seen in the clipped document.","O painel alienígena marca glifos vistos no documento preso."
 RESEARCH_ORIGIN_TRACING_NAME,"Origin tracing","Rastreamento de origem"
@@ -229,6 +227,8 @@ LAB_NEW,New,Nova
 LAB_QUEUED,Queued {n},Na fila {n}
 LAB_LEFT,{time} left,faltam {time}
 LAB_NO_STAFF,no staff,sem equipe
+LAB_NO_POWER,no power,sem energia
+LAB_DAMAGED,damaged,danificada
 LAB_TIER,TIER {n},NÍVEL {n}
 LAB_PIECES,{n} PCS,{n} PÇS
 LAB_SPECIMENS,{n} SPEC.,{n} ESP.

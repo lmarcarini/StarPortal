@@ -228,3 +228,21 @@ func test_wire_new_research_card() -> void:
 	assert_str(String(card.actions[0].sub_tab)).is_equal("science")
 	_state().research.opened.append(def.id)
 	assert_object(WireRules.new_research(_state())).is_null()
+
+
+## An unpowered lab says so instead of "no staff" or a time left (owner playtest 2026-12-22).
+func test_an_unpowered_lab_says_no_power() -> void:
+	var lab: RoomState = PowerFixture.first_room(_state(), ResearchRules.LAB_DEF)
+	var def: ResearchDef = _state().research_defs[&"gate_calibration"]
+	_simulation.submit(StartResearchCommand.create(def.id))
+	assert_str(LabText.running_line(_state(), def)).contains("left")
+	lab.powered_on = false
+	assert_str(LabText.running_line(_state(), def)).ends_with("no power")
+	assert_str(LabText.staff_line(_state(), lab)).is_equal("NO POWER")
+	for person: PersonState in _state().staff.people:
+		person.room_id = &""
+	assert_str(LabText.running_line(_state(), def)).ends_with("no power")
+	var room_def: RoomDef = _state().room_defs[lab.def_id]
+	assert_str(RoomCardText.staff(_state(), lab, room_def)).ends_with("NO POWER")
+	lab.powered_on = true
+	assert_str(LabText.running_line(_state(), def)).ends_with("no staff")

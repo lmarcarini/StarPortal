@@ -5,6 +5,11 @@ extends RefCounted
 ## and the Ring drawing.
 ## Bible: docs/content/interface-reference.md section 4 (gate_monitor)
 
+## The state line's style, and the pixels it has left of the Ring.
+const LINE_PX: int = 18
+const LINE_PITCH: float = 20.0
+const LINE_GAP: float = 8.0
+
 
 ## The gate status the monitor shows: open while a wormhole is locked, else the top bar's.
 static func status_of(state: GameState) -> StringName:
@@ -42,6 +47,16 @@ static func time_left(state: GameState) -> String:
 	return "%d:%02d" % [minutes / 60, minutes % 60]
 
 
+## The lines the state line of [param state] is drawn in, each at most [param room] pixels wide:
+## the state and the world run to three lines, cut if the name is longer still.
+static func lines(state: GameState, room: float) -> PackedStringArray:
+	return RefFit.wrapped(_line_style(state), line(state), room, 3)
+
+
+static func _line_style(state: GameState) -> RefText:
+	return RefText.make(RefText.LABEL_MEDIUM, LINE_PX, color_of(state), 1.0)
+
+
 ## Draws the screen of [param state] into [param screen] on [param item].
 static func draw_screen(item: CanvasItem, screen: Rect2, state: GameState) -> void:
 	var o: Vector2 = screen.position
@@ -54,9 +69,10 @@ static func draw_screen(item: CanvasItem, screen: Rect2, state: GameState) -> vo
 	RefText.make(RefText.LABEL, 22, RefPaint.GREEN, 3.0).draw(
 		item, o + Vector2(14, 16), _tr("FRAME_MONITOR_GATE")
 	)
-	RefText.make(RefText.LABEL_MEDIUM, 18, color_of(state), 2.0).draw(
-		item, o + Vector2(14, 46), line(state)
-	)
+	var room: float = centre.x - r - 10.0 - LINE_GAP - o.x - 14.0
+	var shown: PackedStringArray = lines(state, room)
+	for k: int in shown.size():
+		_line_style(state).draw(item, o + Vector2(14, 44 + k * LINE_PITCH), shown[k])
 	RefText.make(RefText.MONO_BOLD, 20, RefPaint.TEXT).draw(
 		item, o + Vector2(14, screen.size.y - 18), time_left(state), "lm"
 	)

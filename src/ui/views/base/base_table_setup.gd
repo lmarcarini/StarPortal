@@ -22,6 +22,7 @@ static func ready(view: BaseView, card: RoomCard, modes: BaseModeKeys) -> void:
 	view.get_plan().tray.visible = false
 	view.get_plan().staff_layer.visible = false
 	card.power_pressed.connect(view.get_power().room_switch.toggle_requested.emit)
+	card.unassign_pressed.connect((view.get_node(^"Tabs") as BaseViewTabs).unassign)
 	view.resized.connect(place.bind(view, card, modes))
 	place(view, card, modes)
 

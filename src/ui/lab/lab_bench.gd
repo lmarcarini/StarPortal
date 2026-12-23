@@ -23,6 +23,7 @@ var target: bool = false:
 
 var _name: String = ""
 var _staff: String = ""
+var _stopped: bool = false
 var _project: String = ""
 var _progress: float = 0.0
 var _icon: StringName = &"lab"
@@ -48,6 +49,7 @@ func show_room(state: GameState, room: RoomState) -> void:
 	name = String(room.id)
 	_name = LabText.bench_name(state, room)
 	_staff = LabText.staff_line(state, room)
+	_stopped = not LabText.off_reason(state, room).is_empty()
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	_icon = LabText.icon_of(&"" if def == null else def.research_discipline)
 	var bench: ResearchBench = state.research.bench_of(room.id)
@@ -82,11 +84,11 @@ func _draw() -> void:
 	RefPaint.recess(self, rect)
 	if target:
 		RefPaint.outline(self, rect.grow(-1.0), RefPaint.AMBER, 2.0)
-	elif has_focus() or is_hovered():
+	elif has_focus(true) or is_hovered():
 		RefPaint.outline(self, rect.grow(-1.0), RefPaint.AMBER_HI, 1.0)
 	RefIcons.draw(self, _icon, Rect2(14, 12, 22, 22), RefPaint.AMBER)
 	RefText.make(RefText.LABEL, 17, RefPaint.TEXT, 2.0).draw(self, Vector2(42, 24), _name, "lm")
-	RefText.make(RefText.MONO, 12, RefPaint.DIM, 1.0).draw(
+	RefText.make(RefText.MONO, 12, RefPaint.RED if _stopped else RefPaint.DIM, 1.0).draw(
 		self, Vector2(size.x - 12, 24), _staff, "rm"
 	)
 	if is_idle():

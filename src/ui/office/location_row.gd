@@ -94,7 +94,7 @@ func get_words() -> PackedStringArray:
 
 
 func _draw() -> void:
-	var lift: float = -2.0 if is_hovered() or has_focus() else 0.0
+	var lift: float = -2.0 if is_hovered() or has_focus(true) else 0.0
 	var row := Rect2(Vector2(0, lift), Vector2(size.x, HEIGHT - 4))
 	DeskPaint.shadow(self, row)
 	DeskPaint.sheet(self, row)
@@ -121,7 +121,7 @@ func _draw() -> void:
 	if _team:
 		RefIcons.draw(self, &"team", Rect2(x - 96, mid - 13, 26, 26), Color8(60, 90, 160))
 	_draw_slip(Vector2(x * 0.78, mid))
-	if has_focus() or is_hovered():
+	if has_focus(true) or is_hovered():
 		RefPaint.outline(self, row.grow(2.0), RefPaint.AMBER_HI, 2.0)
 
 

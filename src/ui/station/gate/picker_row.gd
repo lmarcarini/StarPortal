@@ -49,7 +49,7 @@ func get_person() -> PersonState:
 
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
-	if (is_hovered() or has_focus()) and not disabled:
+	if (is_hovered() or has_focus(true)) and not disabled:
 		draw_rect(rect, Color(RefPaint.AMBER, 0.18))
 	var alpha: float = 0.45 if disabled else 1.0
 	var ink := Color(RefPaint.INK, alpha)

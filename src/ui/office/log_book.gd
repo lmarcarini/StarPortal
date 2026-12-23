@@ -366,7 +366,7 @@ func _draw_page() -> void:
 		var line: LogBookLine = line_of(item.entry)
 		_links[item.entry] = LogBookPaint.entry(_page, rect, item.entry, line)
 		var row: Button = _rows.get(item.entry)
-		var hot: bool = row != null and (row.has_focus() or row.is_hovered())
+		var hot: bool = row != null and (row.has_focus(true) or row.is_hovered())
 		var first: Rect2 = Rect2(rect.position, Vector2(rect.size.x, LogBookPaint.ROW))
 		LogBookPaint.open_key(_page, LogBookPaint.key_rect(first), line.open, hot)
 		if hot:

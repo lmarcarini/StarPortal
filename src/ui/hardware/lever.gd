@@ -32,5 +32,5 @@ func _draw() -> void:
 	RefPaint.key(self, handle, RefPaint.KeyStyle.OFF if disabled else RefPaint.KeyStyle.STEEL)
 	var label: RefText = RefText.make(RefText.LABEL, 20, RefPaint.DIM, 2.0)
 	label.draw(self, Vector2(size.x * 0.5, size.y - 22.0), tr(&"STATION_SHUTTER"), "mm")
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(2.0), RefPaint.AMBER_HI, 2.0)

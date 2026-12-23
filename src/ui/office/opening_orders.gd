@@ -62,5 +62,5 @@ func _draw() -> void:
 		var line_key: String = "CHECKLIST_" + String(OpeningChecklist.LINES[i]).to_upper()
 		var ink: Color = DeskPaint.INK_DIM if _done[i] else DeskPaint.INK
 		RefText.make(RefText.MONO, 17, ink).draw(self, Vector2(54, y), tr(line_key), "lm")
-	if has_focus():
+	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)

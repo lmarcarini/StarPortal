@@ -80,6 +80,23 @@ func test_hover_card_on_focus() -> void:
 	assert_bool(card.visible).is_false()
 
 
+## A mouse click or a tab change hides the focus: no card (owner playtest 2026-12-22).
+func test_hover_card_stays_away_from_hidden_focus() -> void:
+	var key: IconKey = IconKey.new()
+	_root.add_child(key)
+	key.set_help("HW_ICON_TEAM")
+	var card: HoverCard = key.find_child("HoverCard", false, false) as HoverCard
+	key.grab_focus(true)
+	assert_bool(key.has_focus()).is_true()
+	assert_bool(card.visible).is_false()
+	key.release_focus()
+	key.grab_focus()
+	assert_bool(card.visible).is_true()
+	key.hide()
+	key.show()
+	assert_bool(card.visible).is_false()
+
+
 func test_lamp_and_lever_and_gauge() -> void:
 	var lamp: IndicatorLamp = IndicatorLamp.new()
 	lamp.set_lit(true, Color.RED)

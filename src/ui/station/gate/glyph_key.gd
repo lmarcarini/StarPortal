@@ -184,5 +184,5 @@ func _draw() -> void:
 			draw_circle(c, r * share, Color(INK_REST, 0.05 * light))
 	if _marked:
 		draw_circle(c + Vector2(r * 0.7, -r * 0.7), 4.0, RefPaint.AMBER)
-	if has_focus():
+	if has_focus(true):
 		draw_arc(c, r - 2.0, 0, TAU, 40, Color(INK_HOVER, 0.6), 2.0, true)

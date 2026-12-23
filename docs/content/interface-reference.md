@@ -231,7 +231,7 @@ comes first, so the Base is a lit 2D plan table for now.
   the next level (the same command as today's Dig card).
 - `room_panel`: the selected room (replaces the Gate's destinations panel): title with
   icon, what it is doing with a progress bar, a POWER key showing state and MW, staff
-  faces (filled) and empty slots (+), installed items and + INSTALL, DEMOLISH at the foot.
+  faces (filled; a press on one unassigns the person) and empty slots (+), installed items and + INSTALL, DEMOLISH at the foot.
 - **Console** (`station_console`): four mode keys on the left (`base_console_modes`):
   BUILD, POWER, STAFF, SECURITY; the current one lit. The tray (`base_console_tray`)
   depends on the mode:
@@ -324,7 +324,7 @@ object on the desk is a control; there are no props.
 - **Field reports** (`reports`): a FIELD REPORTS tag and a manila folder for each of the
   three most recently changed known worlds (home never). Each folder: a tab in its
   classification colour (green, amber, red; grey while unclassified), the world's picture
-  clipped on (the horizon picture once Horizon photography is done, else the dark frame),
+  clipped on (the Drone's photo once it has taken one, else the dark frame),
   its name and record status, and five subject icons: Ring site and landmarks (pin),
   terrain (peaks), environment (sun and cloud), water and biology (drop), ruins and writing
   (column). One subject is one profession's section of the record; its icon is inked once
