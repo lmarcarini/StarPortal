@@ -52,6 +52,7 @@ Aliens (Allied tier) are out of scope here; they get their own part sets later.
 - Women have a narrower jaw, a softer brow, a smaller nose, larger eyes and fuller lips; older people have folds and wrinkles; "build" sets the shoulders.
 - On the two darkest skin tones, blond and red hair colours are mixed toward dark brown when drawn. The record keeps its value.
 - The body sprite uses the same tones. Limbs are chains of round, tapering joints (`BodyLimbs`), shapes are bit rows (`BodyShape`) measured in units of two pixels, and the uniform's details (`BodyUniform`), the face (`BodyPartsHead`) and the hair (`BodyHair`) are drawn at the full 128×256.
+- From the front the body wears the portrait's own head, reduced to 77 % (`BodyFace`). From the side and back the head is drawn to the same measures, hair light, clipped sides, age lines and scar.
 - The contour runs only round the whole figure. The torso and sleeves take one light at the shoulders and part from the armpit down, as in the portrait.
 - An animation of the body sprite is drawn the first time it is played, not with the whole sheet.
 

@@ -24,3 +24,18 @@ static func paint(record: Dictionary) -> Image:
 	PortraitPartsFace.draw_accessory(canvas)
 	canvas.finish()
 	return canvas.image
+
+
+## Only the head of [param record], on a transparent ground, for the body sprite (BodyFace):
+## the hair behind it when [param behind], else the head, face, hair and accessory.
+static func paint_head(record: Dictionary, behind: bool) -> Image:
+	var canvas := PortraitCanvas.new(record)
+	var hair := PortraitHair.new(canvas)
+	if behind:
+		hair.draw_back()
+		return canvas.cut_out()
+	PortraitSkull.draw(canvas)
+	PortraitPartsFace.draw(canvas)
+	hair.draw_front()
+	PortraitPartsFace.draw_accessory(canvas)
+	return canvas.cut_out()

@@ -54,6 +54,8 @@ var up: int = 0
 var strand_slant: int = 0
 ## Light added to everything shaded() paints, for parts turned from the light.
 var light: float = 0.0
+## A ball (middle and radius in units) that lights what shaded() paints next; none when z is 0.
+var dome := Vector3.ZERO
 var skin: PackedColorArray = PackedColorArray()
 var hair: PackedColorArray = PackedColorArray()
 
@@ -193,6 +195,8 @@ func _shade(shape: BodyShape, tones: PackedColorArray, grain: float, joined: boo
 		if apart < 1.0:
 			_add_edges(edge, _yoke, y, 1.0 - apart)
 			_add_whole_light(edge, runs, y, 1.0 - apart)
+		if dome.z > 0.0:
+			_add_dome_light(edge, runs, y)
 		if grain > 0.0:
 			_add_strands(edge, runs, y, grain)
 		for i: int in range(0, runs.size(), 2):
@@ -202,6 +206,20 @@ func _shade(shape: BodyShape, tones: PackedColorArray, grain: float, joined: boo
 				_cast(x, y + 1, 0.30 * apart)
 				_cast(x, y + 2, 0.18 * apart)
 	_cover.add(shape)
+
+
+## Lights [param runs] as the surface of the dome instead of as a rounded row.
+func _add_dome_light(edge: PackedFloat32Array, runs: PackedInt32Array, y: int) -> void:
+	var middle: Vector3 = dome * SCALE
+	var ny: float = clampf((y - middle.y) / middle.z, -1.0, 1.0) * 0.9
+	var towards: Vector3 = PortraitRelief.LIGHT
+	for i: int in range(0, runs.size(), 2):
+		var own: PackedFloat32Array = _light_of(runs[i + 1] - runs[i] + 1)
+		for x: int in range(runs[i], runs[i + 1] + 1):
+			var nx: float = clampf((x - middle.x) / middle.z, -1.0, 1.0) * 0.9
+			var nz: float = sqrt(maxf(0.04, 1.0 - nx * nx - ny * ny))
+			var facing: float = nx * towards.x + ny * towards.y + nz * towards.z
+			edge[x] += 0.17 + 0.60 * maxf(0.0, facing) - own[x - runs[i]]
 
 
 ## Tops of [param shape] on row [param y] catch the light and undersides lose it.
@@ -306,6 +324,17 @@ func fill(shape: BodyShape, colour: Color) -> void:
 			for x: int in range(runs[i], runs[i + 1] + 1):
 				_pixels[y * W + x] = ink
 	_cover.add(shape)
+
+
+## Copies the painted pixels of [param picture] with its corner at [param at].
+func stamp(picture: Image, at: Vector2i) -> void:
+	var used: Rect2i = picture.get_used_rect()
+	for y: int in range(maxi(used.position.y, -at.y), mini(used.end.y, H - at.y)):
+		for x: int in range(used.position.x, used.end.x):
+			var colour: Color = picture.get_pixel(x, y)
+			if colour.a > 0.0:
+				_pixels[(y + at.y) * W + x + at.x] = colour.to_abgr32()
+				_cover.set_span(y + at.y, x + at.x, x + at.x)
 
 
 ## Mixes the pixel ([param x], [param y]) toward [param colour] when something is painted there.

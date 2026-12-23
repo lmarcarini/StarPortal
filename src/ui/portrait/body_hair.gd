@@ -1,29 +1,39 @@
 class_name BodyHair
 extends RefCounted
-## The hair of the full-body sprite: one shape for each style and direction, shaded with
-## strands (broken up when curly). Rows are counted from the eyes, in units.
+## The hair of the full-body sprite from the back and the side (from the front it comes with the
+## portrait's head, BodyFace): one shape for each style, lit as a dome like the portrait's, with
+## strands (broken up when curly) and skin showing through clipped sides. Rows are counted from
+## the eyes, in units.
 ## Bible: docs/content/portraits.md ("The appearance record")
 
 const CX: int = BodyPainter.CX
-const RX: float = BodyPartsHead.RX
+const RX: float = 7.0
 const _CLOSE: Array[String] = ["military", "buzz", "receding"]
 
 
 ## Paints the record's hair on the head whose eyes are on unit row [param cy].
-static func draw(c: BodyPainter, cy: int) -> void:
+static func draw(c: BodyPainter, cy: int, head: PortraitHead) -> void:
 	var style: String = c.trait_of("hair")
 	if style == "bald":
 		return
-	var shape: BodyShape
-	match c.direction:
-		"front":
-			shape = _front(style, cy)
-		"back":
-			shape = _back(style, cy)
-		_:
-			shape = _side(style, cy)
+	var back: bool = c.direction == "back"
+	var wide: float = head.half * BodyPartsHead.SHARE if back else RX
+	var shape: BodyShape = _back(style, cy, wide) if back else _side(style, cy)
 	c.strand_slant = 5 if style == "curly" else 0
-	c.shaded(shape, c.hair, 0.30 if style == "curly" else 0.22)
+	c.dome = Vector3(CX, cy - 1.0, 13.0 if style == "long" else 10.5)
+	c.shaded(shape, c.hair, 0.30 if style == "curly" else 0.20)
+	if PortraitHairStyle.of(style, c.female).faded:
+		_fade(c, shape, cy * 2, 0.30 if style == "buzz" else 0.0)
+
+
+## Skin shows through clipped hair: [param base] everywhere, and more toward the ears and nape.
+static func _fade(c: BodyPainter, shape: BodyShape, eyes: int, base: float) -> void:
+	for y: int in range(shape.top, shape.bottom + 1):
+		var share: float = base + clampf((y - eyes + 8) / 22.0, 0.0, 0.55)
+		var runs: PackedInt32Array = shape.runs(y)
+		for i: int in range(0, runs.size(), 2):
+			for x: int in range(runs[i], runs[i + 1] + 1):
+				c.tint(x, y, c.skin[PortraitTones.SHADOW], share)
 
 
 static func _mass(x: float, y: float, size: float, nape: Vector3) -> BodyShape:
@@ -54,62 +64,9 @@ static func _curls(x: float, y: float, size: float) -> BodyShape:
 	return shape
 
 
-static func _front(style: String, cy: int) -> BodyShape:
+static func _back(style: String, cy: int, wide: float) -> BodyShape:
 	var close: bool = style in _CLOSE
-	var size: float = RX + (0.6 if close else 1.3)
-	var crown: BodyShape = BodyShape.ellipse(CX, cy - 2.0, size, size)
-	crown = crown.above(cy - 0.5 if close else cy + 1.0)
-	match style:
-		"messy":
-			crown.add(_tufts(cy))
-		"curly":
-			crown = _curls(CX, cy - 2.5, 7.6).above(cy + 3.0)
-		"bun":
-			crown.add(BodyShape.ellipse(CX + 0.5, cy - 11, 2.8, 2.6))
-		"long":
-			for s: int in [-1, 1]:
-				var x: float = CX + s * (RX + 0.6)
-				crown.add(_mass(x, cy - 2, 1.4, Vector3(x + s * 0.4, cy + 13, 1.3)))
-	return crown.minus(_forehead(style, cy))
-
-
-## The face the hair leaves clear: an arch, higher where the hair recedes, with a parting to
-## one side for a side cut.
-static func _forehead(style: String, cy: int) -> BodyShape:
-	match style:
-		"receding":
-			var arch: BodyShape = BodyShape.ellipse(CX, cy + 1.5, 6.4, 8.6)
-			for s: int in [-1, 1]:
-				arch.add(BodyShape.ellipse(CX + s * 3.6, cy - 4.5, 2.2, 3.0))
-			return arch
-		"side", "messy":
-			var points := PackedVector2Array(
-				[
-					Vector2(CX - 5.8, cy + 6.0),
-					Vector2(CX - 5.8, cy - 2.0),
-					Vector2(CX - 3.6, cy - 5.6),
-					Vector2(CX + 2.0, cy - 4.4),
-					Vector2(CX + 6.0, cy - 2.8),
-					Vector2(CX + 6.8, cy + 6.0),
-				]
-			)
-			return BodyShape.poly(points)
-	var arch := PackedVector2Array(
-		[
-			Vector2(CX - 6.2, cy + 6.0),
-			Vector2(CX - 6.2, cy - 2.6),
-			Vector2(CX - 4.6, cy - 5.6),
-			Vector2(CX + 5.6, cy - 5.6),
-			Vector2(CX + 7.2, cy - 2.6),
-			Vector2(CX + 7.2, cy + 6.0),
-		]
-	)
-	return BodyShape.poly(arch, 1)
-
-
-static func _back(style: String, cy: int) -> BodyShape:
-	var close: bool = style in _CLOSE
-	var size: float = RX + (0.6 if close else 1.2)
+	var size: float = wide + (0.6 if close else 1.2)
 	var nape := Vector3(CX, cy + (0.5 if close else 2.0), 6.2)
 	var back: BodyShape = _mass(CX, cy - 2.0, size, nape).above(cy + (4.0 if close else 6.0))
 	# The hairline at the neck is rounded, not cut square.

@@ -157,7 +157,7 @@ func test_build_comes_from_the_record() -> void:
 ## M8-05: "height" moves the top of the head by whole units; the feet stay on the baseline.
 func test_height_comes_from_the_record() -> void:
 	var record: Dictionary = _record("height", "office")
-	record["hair"] = "buzz"
+	record["hair"] = "bald"
 	var tops: Array[int] = []
 	for h: int in [AppearanceRules.HEIGHT_MIN, 0, AppearanceRules.HEIGHT_MAX]:
 		var look: Dictionary = record.duplicate()
@@ -213,3 +213,25 @@ func test_no_line_between_the_shoulder_and_the_torso() -> void:
 	var reach: int = canvas.shoulder * BodyShape.SCALE - 3
 	for x: int in range(BodyPainter.MIDDLE - reach, BodyPainter.MIDDLE + reach):
 		assert_bool(image.get_pixel(x, y) in tones).is_true()
+
+
+## The front view wears the portrait's own head, reduced (owner question 2026-12-23): changing
+## a trait only the portrait used to draw changes the body too, and a head is reduced once.
+func test_the_front_head_is_the_portraits() -> void:
+	var record: Dictionary = _record("head", "office")
+	record["accessory"] = "none"
+	record["head"] = "oval"
+	var plain: Image = BodyPainter.paint(record, "idle", "front", 0)
+	for change: Dictionary in [{"accessory": "scar"}, {"head": "long"}, {"head": "round"}]:
+		var other: Image = BodyPainter.paint(record.merged(change, true), "idle", "front", 0)
+		assert_bool(other.get_data() == plain.get_data()).is_false()
+	assert_object(BodyFace.picture(record, false)).is_same(BodyFace.picture(record, false))
+
+
+func test_a_reduced_head_keeps_its_place() -> void:
+	var image := Image.create_empty(96, 96, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(30, 20, 40, 50), Color.RED)
+	var used: Rect2i = BodyFace.reduced(image).get_used_rect()
+	assert_int(used.position.x).is_between(22, 24)
+	assert_int(used.size.x).is_between(30, 32)
+	assert_int(used.size.y).is_between(37, 40)

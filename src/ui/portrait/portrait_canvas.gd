@@ -147,6 +147,21 @@ func finish() -> void:
 			x = row.find(1, end) if end < SIZE else -1
 
 
+## The figure alone, without contour, on a transparent ground.
+func cut_out() -> Image:
+	var data: PackedByteArray = image.get_data()
+	var out := PackedByteArray()
+	out.resize(SIZE * SIZE * 4)
+	for i: int in SIZE * SIZE:
+		if figure[i] == 0:
+			continue
+		out[i * 4] = data[i * 3]
+		out[i * 4 + 1] = data[i * 3 + 1]
+		out[i * 4 + 2] = data[i * 3 + 2]
+		out[i * 4 + 3] = 255
+	return Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGBA8, out)
+
+
 ## The background every portrait starts from: dark navy, lighter at the top, a soft
 ## vignette (built once).
 static func background() -> Image:

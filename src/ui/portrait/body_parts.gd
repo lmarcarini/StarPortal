@@ -74,6 +74,7 @@ static func draw(c: BodyPainter) -> void:
 	if arms_behind:
 		BodyLimbs.arm(c, "l", PortraitTones.cloth(_hex(c, 0), _sat(c)))
 		BodyLimbs.arm(c, "r", PortraitTones.cloth(_hex(c, 0), _sat(c)))
+	BodyPartsHead.draw_behind(c)
 	BodyPartsHead.draw_neck(c)
 	_torso(c, torso)
 	BodyUniform.draw(c)
