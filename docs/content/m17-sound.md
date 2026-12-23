@@ -110,10 +110,10 @@ the walls").
 | `power_room_off` | a room switched off | breaker clunk + hum dying |
 | `power_blackout` | the last plant goes off | everything winds down, a big relay drop |
 | `power_brownout` | `supply_dropped`, `room_finished_off` | lights sag: warbling hum dip |
-| `power_capacitors` | `capacitors_installed` | rising capacitor charge whine |
+| `power_capacitors` | `capacitors_installed` | two heavy contactors closing, a low hum settling; no rising tone |
 | `build_start` | `room_build_started` | tools set down, first hammer blows |
 | `build_loop` (loop, stops_on_pause) | while any build or dig runs | distant drilling, hammering, welding, randomised |
-| `build_done` | `room_built` | last clank, a short positive two-tone bell |
+| `build_done` | `room_built` | last clank, two soft low notes |
 | `build_dig_done` | `level_dug` | deep blasting rumble, rubble settling |
 | `build_demolish` | `room_demolished` | metal and concrete coming down |
 | `build_door` | a door built or moved | blast door sliding and seating |

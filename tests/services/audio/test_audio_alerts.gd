@@ -72,9 +72,18 @@ func test_pause_reason_plays_its_tone_and_no_time_click() -> void:
 
 func test_notice_plays_its_tone_and_no_time_click() -> void:
 	_bind()
-	EventBus.notice_posted.emit(&"capacitors_installed")
+	EventBus.notice_posted.emit(&"document_received")
 	_frame()
-	assert_array(_audio.debug_log).contains_exactly([&"alert_pause_capacitors_installed"])
+	assert_array(_audio.debug_log).contains_exactly([&"alert_pause_document_received"])
+
+
+func test_a_notice_whose_event_sounds_adds_no_tone() -> void:
+	_bind()
+	EventBus.research_done.emit(&"p", &"r")
+	for reason: StringName in AlertsAudioDriver.HEARD_ALREADY:
+		EventBus.notice_posted.emit(reason)
+	_frame()
+	assert_array(_audio.debug_log).contains_exactly([&"alert_good"])
 
 
 func test_unknown_pause_reason_uses_the_generic_tone() -> void:

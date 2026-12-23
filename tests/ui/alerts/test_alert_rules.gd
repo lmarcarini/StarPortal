@@ -79,13 +79,11 @@ func test_every_kind_has_a_translated_line() -> void:
 		&"lab_idle",
 		&"research_done",
 		&"staff_unassigned",
-		&"beds_full",
 		&"candidate_waiting",
 		&"request_due",
 		&"artefact_hazard",
 		&"artefact_at_gate",
 		&"site_finished",
-		&"team_check_in",
 		&"funds_red",
 		&"rescue",
 	]

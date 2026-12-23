@@ -148,7 +148,7 @@ func _row(entry: AlertEntry) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	var choose := Button.new()
 	choose.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	choose.text = AlertText.line(entry, _state)
+	choose.text = AlertText.line(entry)
 	choose.icon = StatusLamp.icon(AlertText.lamp_status(entry.severity), 14)
 	choose.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -174,13 +174,15 @@ func _on_tick(_tick: int) -> void:
 func _on_room_built(site_id: StringName) -> void:
 	if _state == null:
 		return
+	var room: RoomState = _state.base.find_room(site_id)
+	if room == null or room.def_id == StartingBase.CORRIDOR_DEF:
+		return
 	var entry := AlertEntry.create(
 		&"site_finished", AlertEntry.INFO, ViewSwitcher.BASE, _state.clock.tick
 	)
 	entry.target = site_id
 	entry.dismissible = true
-	var room: RoomState = _state.base.find_room(site_id)
-	var def: RoomDef = null if room == null else _state.room_defs.get(room.def_id)
+	var def: RoomDef = _state.room_defs.get(room.def_id)
 	entry.args = {"name": "" if def == null else tr(def.name_key)}
 	_sites.append(entry)
 	refresh()

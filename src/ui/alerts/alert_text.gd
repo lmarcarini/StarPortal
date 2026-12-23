@@ -1,12 +1,11 @@
 class_name AlertText
 extends RefCounted
-## The line each alert shows in the list, translated, with names looked up in the content
-## and the state.
+## The line each alert shows in the list, translated, with names looked up in the content.
 ## Bible: docs/content/interface-pass.md section 3 (Alerts)
 
 
-## The line of [param entry], with names read from [param state].
-static func line(entry: AlertEntry, state: GameState) -> String:
+## The line of [param entry], with names read from the content.
+static func line(entry: AlertEntry) -> String:
 	var values: Dictionary = entry.args.duplicate()
 	match entry.kind:
 		&"research_done":
@@ -21,8 +20,6 @@ static func line(entry: AlertEntry, state: GameState) -> String:
 			values["name"] = _def_name(
 				StringName(str(entry.args.get("artefact_id", ""))), &"name_key"
 			)
-		&"team_check_in":
-			values["name"] = AddressBookText.name_of_world(entry.target, state)
 		&"funds_red":
 			var funds: int = type_convert(entry.args.get("funds", 0), TYPE_INT)
 			values["funds"] = MoneyLabel.format_k(funds)

@@ -90,13 +90,11 @@ ALERT_DISMISS,Dismiss,Dispensar
 ALERT_LAB_IDLE,A lab is idle: choose research,Um laboratório está parado: escolha uma pesquisa
 ALERT_RESEARCH_DONE,Research finished: {name},Pesquisa concluída: {name}
 ALERT_STAFF_UNASSIGNED,{count} staff unassigned,{count} pessoas sem posto
-ALERT_BEDS_FULL,Every bed is taken,Todos os leitos estão ocupados
 ALERT_CANDIDATE_WAITING,{count} candidates waiting,{count} candidatos esperando
 ALERT_REQUEST_DUE,Request due in {time}: {name},Pedido vence em {time}: {name}
 ALERT_ARTEFACT_HAZARD,Artefact hazard: {name},Perigo de artefato: {name}
 ALERT_ARTEFACT_AT_GATE,Artefact waiting at the gate: {name},Artefato esperando no anel: {name}
 ALERT_SITE_FINISHED,Finished building: {name},Obra concluída: {name}
-ALERT_TEAM_CHECK_IN,Team checked in from {name},A equipe deu notícias de {name}
 ALERT_FUNDS_RED,Funds in the red: {funds},Verba no vermelho: {funds}
 ALERT_RESCUE,{line},{line}
 CAMERA_NO_SIGNAL,NO SIGNAL,SEM SINAL
@@ -137,7 +135,6 @@ SCENARIO_FRESH_BASE_TITLE,Fresh base,Base nova
 SCENARIO_FRESH_BASE_LINE,"Day 1: the Power Plant is off, nobody is hired.","Dia 1: a usina está desligada e ninguém foi contratado."
 SCENARIO_GATE_STATION_TITLE,Gate station,Estação do Portal
 SCENARIO_GATE_STATION_LINE,"Two worlds known, a team ready, the bank full.","Dois mundos conhecidos, uma equipe pronta, o banco cheio."
-ALERT_WORMHOLE_OPEN,Wormhole open: the gate is on stand-by,Buraco de minhoca aberto: o portal está em espera
 UI_FASTER_HINT,Faster,Mais rápido
 UNIT_RAIDER_NAME,Raider,Invasor
 UNIT_BREACHER_NAME,Breacher,Arrombador
@@ -188,7 +185,4 @@ PAUSE_GAMEPLAY_KEY,Gameplay,Jogo
 PAUSE_BACK,Back,Voltar
 PAUSE_LANGUAGE,LANGUAGE,IDIOMA
 LANGUAGE_SYSTEM,System,Sistema
-NOTICE_RESEARCH_DONE,Research complete. See the Lab.,Pesquisa concluída. Veja o Laboratório.
-NOTICE_CAPACITORS_INSTALLED,Capacitor Bank online: the Ring can store more charge.,Banco de capacitores ligado: o Portal guarda mais carga.
-NOTICE_INCOMING_WORMHOLE,Incoming wormhole: the Ring is active. Answer from the call plate.,Buraco de minhoca chegando: o Portal está ativo. Atenda pela placa de chamada.
 NOTICE_DOCUMENT_RECEIVED,New document in the Archive.,Novo documento no Arquivo.

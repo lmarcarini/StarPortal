@@ -14,6 +14,11 @@ const KLAXON_KEY: StringName = &"alert_klaxon"
 ## Loop key of the incursion siren.
 const INCURSION_KEY: StringName = &"alert_incursion"
 
+## Notices whose event has a sound of its own (alert_good, power_capacitors, the klaxon): one
+## event is one sound (owner, 2026-12-23).
+const HEARD_ALREADY: Array[StringName] = [
+	&"research_done", &"capacitors_installed", &"incoming_wormhole"
+]
 ## Signals of the EventBus to the handler that queues their alert.
 const _ALERT_SIGNALS: Dictionary[StringName, StringName] = {
 	&"team_distress": &"_on_distress",
@@ -157,8 +162,11 @@ func _tone_of(reason: StringName) -> StringName:
 	return SoundBankAlerts.PAUSE_FALLBACK
 
 
-## A notice (the game does not pause for it): its reason's tone.
+## A notice (the game does not pause for it): its reason's tone, unless the event itself
+## already sounds.
 func _on_notice_posted(reason: StringName) -> void:
+	if HEARD_ALREADY.has(reason):
+		return
 	_queue(_tone_of(reason))
 
 

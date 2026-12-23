@@ -6,8 +6,7 @@ extends RefCounted
 ## saved.
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
 
-## Kind (an old alert kind, or request_offered, incoming_call, phone_call, charge_low,
-## team_returned).
+## Kind (an old alert kind, or request_offered, incoming_call, phone_call, team_returned).
 var kind: StringName = &""
 ## HardwareIcons id.
 var icon_id: StringName = &""
@@ -31,6 +30,8 @@ var actions: Array[WireAction] = []
 ## What tells apart cards of one kind and tick (an alignment move's "faction/step"); "" for
 ## none.
 var cause: String = ""
+## The cards this one stands for (several finished rooms in one card); empty for a plain card.
+var group: Array[WireCardData] = []
 
 
 ## A key naming this card's cause (dismissal).

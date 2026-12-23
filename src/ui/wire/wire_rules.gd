@@ -2,8 +2,10 @@ class_name WireRules
 extends RefCounted
 ## Derives the wire's cards and their action keys from the state and the alerts (pure: no
 ## side effects, nothing saved). Every old alert kind becomes a card; the wire adds offered
-## requests, incoming wormholes and phone calls, low charge, a team's return and each faction
-## alignment move. Each key carries the very command the old screens sent.
+## requests, incoming wormholes and phone calls, a team's return and faction alignment moves.
+## What the frame already shows for good has no card: a full base (beds), low charge and
+## an open wormhole (owner, 2026-12-23). WireDigest picks what is a card and what is news.
+## Each key carries the very command the old screens sent.
 ## Bible: docs/content/interface-rethink.md sections 3 and 6
 
 ## Icon of each card kind.
@@ -13,7 +15,6 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"new_research": &"lab",
 	&"research_done": &"lab",
 	&"staff_unassigned": &"people",
-	&"beds_full": &"base",
 	&"candidate_waiting": &"candidate",
 	&"request_due": &"clock",
 	&"mission_order_failed": &"team",
@@ -21,16 +22,13 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"team_waiting": &"team",
 	&"incursion": &"threat",
 	&"bankruptcy_countdown": &"funds",
-	&"wormhole_open": &"gate",
 	&"artefact_at_gate": &"crate",
-	&"team_check_in": &"team",
 	&"artefact_hazard": &"threat",
 	&"site_finished": &"base",
 	&"rescue": &"rescue",
 	&"request_offered": &"report",
 	&"incoming_call": &"gate",
 	&"phone_call": &"phone",
-	&"charge_low": &"charge",
 	&"team_returned": &"team",
 	&"alignment_changed": &"hail",
 	&"world_reported": &"funds",
@@ -40,8 +38,9 @@ const ICONS: Dictionary[StringName, StringName] = {
 ## Kinds that wait for the player even with only navigation keys (optional action cards:
 ## interface-rethink.md section 6, owner 2026-12-16).
 const WAITS: Array[StringName] = [&"candidate_waiting", &"request_offered", &"opening_checklist"]
-## Charge below this share of the capacity is low.
-const LOW_CHARGE: float = 0.1
+## Kinds that are news whatever their keys: an idle lab has its own card
+## (owner, 2026-12-23).
+const NEWS: Array[StringName] = [&"research_done", &"new_research"]
 ## Next projects offered on a lab card.
 const PROJECTS: int = 3
 
@@ -57,9 +56,12 @@ static func cards(state: GameState, entries: Array[AlertEntry]) -> Array[WireCar
 
 
 ## Whether [param card] is info only (owner, 2026-12-16): an event, not a condition, of info
-## severity, whose keys only go somewhere or dismiss it, and not of a kind that waits. Such a
-## card leaves the wire by itself after [constant Wire.INFO_SECONDS].
+## severity, whose keys only go somewhere or dismiss it, and not of a kind that waits; or a kind
+## in [constant NEWS]. It goes on the news line, which leaves by itself after
+## [constant Wire.INFO_SECONDS].
 static func is_info_only(card: WireCardData) -> bool:
+	if NEWS.has(card.kind):
+		return true
 	if card.condition or card.severity != AlertEntry.INFO or WAITS.has(card.kind):
 		return false
 	for action: WireAction in card.actions:
@@ -74,13 +76,13 @@ static func is_info_only(card: WireCardData) -> bool:
 static func from_alert(state: GameState, entry: AlertEntry) -> WireCardData:
 	var card: WireCardData = _card(entry.kind, entry.tick, entry.severity)
 	card.entry = entry
-	card.detail = AlertText.line(entry, state)
+	card.detail = AlertText.line(entry)
 	card.actions = WireActions.for_alert(state, entry)
 	return card
 
 
 ## Cards the old alerts did not have: offered requests, an incoming wormhole, waiting phone
-## calls, low charge, a team's return and each alignment move (from the last day of the Log)
+## calls, a team's return and each alignment move (from the last day of the Log)
 ## and new research.
 static func extra_cards(state: GameState) -> Array[WireCardData]:
 	var found: Array[WireCardData] = []
@@ -99,10 +101,6 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 		phone.cause = "%s/%d" % [contact.faction, contact.since_tick]
 		phone.actions = WireActions.phone()
 		found.append(phone)
-	if _charge_low(state):
-		var low: WireCardData = _condition(&"charge_low", state, AlertEntry.WARN)
-		low.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
-		found.append(low)
 	if PowerAlarm.is_blackout(state):
 		found.append(blackout(state))
 	if OpeningChecklist.is_open(state):
@@ -229,11 +227,6 @@ static func _returns(state: GameState) -> Array[WireCardData]:
 			card.actions = [WireAction.step(&"report", &"report", &"report")]
 			found.append(card)
 	return found
-
-
-static func _charge_low(state: GameState) -> bool:
-	var capacity: float = PowerRules.capacity_mwh(state)
-	return capacity > 0.0 and state.power.stored_mwh < capacity * LOW_CHARGE
 
 
 ## A condition card of [param kind] (now, gone with its cause).

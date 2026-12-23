@@ -78,7 +78,7 @@ func test_one_overdue_alert_per_team() -> void:
 	)
 	assert_int(overdue.size()).is_equal(2)
 	var first_alert: AlertEntry = overdue[0]
-	assert_str(AlertText.line(first_alert, _state)).contains("T-")
+	assert_str(AlertText.line(first_alert)).contains("T-")
 
 
 func test_log_entries_keep_the_team_number() -> void:

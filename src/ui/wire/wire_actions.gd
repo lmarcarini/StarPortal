@@ -70,19 +70,23 @@ static func artefact(state: GameState, uid: int) -> Array[WireAction]:
 	return keys
 
 
-## SWITCH ON room [param room_id]; ASSIGN the first free person of its slot's role.
+## What room [param room_id] still needs: SWITCH ON while it is off, ASSIGN the first free person
+## of its slot's role while it has a free slot; GO TO the Base when it needs neither.
 static func room(state: GameState, room_id: StringName) -> Array[WireAction]:
 	var keys: Array[WireAction] = []
 	var target: RoomState = state.base.find_room(room_id)
 	if target == null:
 		return [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE)]
-	var on: SwitchRoomCommand = SwitchRoomCommand.create(room_id, true)
-	keys.append(WireAction.submit(&"switch_on", &"switch_on", "WIRE_KEY_SWITCH_ON", on))
+	if not target.powered_on:
+		var on: SwitchRoomCommand = SwitchRoomCommand.create(room_id, true)
+		keys.append(WireAction.submit(&"switch_on", &"switch_on", "WIRE_KEY_SWITCH_ON", on))
 	var role: StringName = StaffRules.slot_role(state, target)
 	var free: Array[PersonState] = StaffRules.unassigned_of_role(state, role)
-	if not free.is_empty():
+	if not free.is_empty() and StaffRules.free_slots(state, target) > 0:
 		var assign: AssignStaffCommand = AssignStaffCommand.create(free[0].id, room_id)
 		keys.append(WireAction.submit(&"assign", &"assign", "WIRE_KEY_ASSIGN", assign))
+	if keys.is_empty():
+		keys.append(WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE))
 	return keys
 
 

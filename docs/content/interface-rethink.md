@@ -293,10 +293,10 @@ The wire card for each event carries the action:
 | Candidate arrived | Hire, pass |
 | Request offered (outside a conversation) | Accept, decline |
 | Artefact arrived | House it (picks the fitting room), study |
-| Room finished | Switch on, assign (offers the best free people) |
+| Room finished, still off or short of staff | Switch on, assign (offers the best free people) |
 | Team overdue | Start rescue |
 | Incoming wormhole, call waiting | Answer, ignore |
-| Funds low, charge low | Go to the place that fixes it |
+| Funds low | Go to the place that fixes it |
 
 **In conversations,** an offer is answered in the conversation: the answers include
 Accept and Decline (and "I will think about it", which puts the paper in the in-tray).
