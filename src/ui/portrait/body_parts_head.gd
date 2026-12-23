@@ -9,6 +9,7 @@ const CX: int = BodyPainter.CX
 ## Head half-width (15 px across).
 const RX: int = 7
 const EYE_WHITE := Color8(232, 228, 220)
+const LIP := Color8(168, 82, 74)
 const FRAME := Color8(30, 30, 34)
 
 
@@ -16,20 +17,26 @@ const FRAME := Color8(30, 30, 34)
 static func draw_neck(c: BodyPainter) -> void:
 	var sy: int = BodyParts.shoulder_y(c)
 	var x: int = CX + (1 if c.direction == "side" else 0)
-	c.shaded(BodyPainter.rect(x - 3, sy - 6, x + 3, sy + 1), c.skin, 1)
+	var half: int = 3 if c.female else 4
+	c.shaded(BodyPainter.rect(x - half, sy - 6, x + half, sy + 1), c.skin)
 
 
 ## Head, face, hair and accessory.
 static func draw(c: BodyPainter) -> void:
 	var cy: int = head_y(c)
-	var x: int = CX + (1 if c.direction == "side" else 0)
-	c.shaded(BodyPainter.ellipse(x, cy, RX, 9), c.skin, 2)
+	var jaw: float = 4.6 if c.female else (6.0 if c.trait_of("jaw") == "broad" else 5.2)
 	match c.direction:
 		"front":
+			_egg(c, Vector2(CX, cy), Vector2(CX, cy + 4), jaw)
 			_face_front(c, cy)
 		"side":
+			_egg(c, Vector2(CX + 1, cy), Vector2(CX + 3, cy + 5), jaw - 0.6)
 			_face_side(c, cy)
+		_:
+			_egg(c, Vector2(CX, cy), Vector2(CX, cy + 3), 5.4)
 	_hair(c, cy)
+	if c.direction == "side" and c.trait_of("hair") != "long":
+		c.fill(BodyPainter.rect(CX - 1, cy, CX, cy + 2), c.skin[PortraitTones.SHADOW + 1])
 	_accessory(c, cy)
 
 
@@ -38,47 +45,64 @@ static func head_y(c: BodyPainter) -> int:
 	return 15 + c.up
 
 
+## The skull round [param skull] tapering to a jaw of radius [param size] at [param chin].
+static func _egg(c: BodyPainter, skull: Vector2, chin: Vector2, size: float) -> void:
+	var joints: Array[Vector3] = [
+		Vector3(skull.x, skull.y - 1, RX + 0.3), Vector3(chin.x, chin.y, size)
+	]
+	c.shaded(BodyPainter.limb(joints), c.skin)
+
+
 static func _face_front(c: BodyPainter, cy: int) -> void:
-	var brow: Color = c.hair[PortraitRamp.OUTLINE]
+	var brow: Color = c.hair[PortraitTones.OUTLINE].lerp(c.skin[PortraitTones.OUTLINE], 0.4)
+	var white: Color = EYE_WHITE.lerp(c.skin[PortraitTones.MID], 0.3)
 	for s: int in [-1, 1]:
 		c.hline(CX + s * 2, CX + s * 4, cy - 2, brow)
 		c.dot(CX + s * 3, cy, BodyPainter.INK)
-		c.dot(CX + s * 4, cy, EYE_WHITE)
-	c.vline(CX, cy + 1, cy + 3, c.skin[PortraitRamp.SHADOW])
-	c.hline(CX - 2, CX + 2, cy + 5, c.skin[PortraitRamp.OUTLINE])
-	_facial_hair(c, cy, CX - RX + 1, CX + RX - 1)
+		c.dot(CX + s * 4, cy, white)
+		c.dot(CX + s * 3, cy + 1, c.skin[PortraitTones.SHADOW])
+	c.vline(CX + 1, cy + 1, cy + 2, c.skin[PortraitTones.SHADOW])
+	c.hline(CX - 1, CX + 1, cy + 3, c.skin[PortraitTones.SHADOW])
+	_facial_hair(c, cy, CX - RX, CX + RX)
+	_mouth(c, CX - 2, CX + 2, cy + 5)
 
 
 static func _face_side(c: BodyPainter, cy: int) -> void:
-	c.hline(CX + 4, CX + 6, cy - 2, c.hair[PortraitRamp.OUTLINE])
+	c.hline(CX + 4, CX + 7, cy - 2, c.hair[PortraitTones.OUTLINE])
 	c.dot(CX + 5, cy, BodyPainter.INK)
-	c.dot(CX + 9, cy + 1, c.skin[PortraitRamp.MID])
-	c.dot(CX + 9, cy + 2, c.skin[PortraitRamp.SHADOW])
-	c.dot(CX + 9, cy, c.skin[PortraitRamp.OUTLINE])
-	c.dot(CX + 10, cy + 2, c.skin[PortraitRamp.OUTLINE])
-	c.hline(CX + 6, CX + 7, cy + 5, c.skin[PortraitRamp.OUTLINE])
-	_facial_hair(c, cy, CX + 1, CX + 8)
+	c.dot(CX + 6, cy, EYE_WHITE.lerp(c.skin[PortraitTones.MID], 0.3))
+	c.vline(CX + 8, cy + 1, cy + 3, c.skin[PortraitTones.MID])
+	c.dot(CX + 9, cy + 2, c.skin[PortraitTones.MID])
+	c.dot(CX + 9, cy + 3, c.skin[PortraitTones.SHADOW])
+	_facial_hair(c, cy, CX + 1, CX + 9)
+	_mouth(c, CX + 5, CX + 7, cy + 5)
 
 
-## Beard, moustache or stubble as a block on the lower face between [param x0] and [param x1].
+static func _mouth(c: BodyPainter, x0: int, x1: int, y: int) -> void:
+	c.hline(x0, x1, y, c.skin[PortraitTones.OUTLINE])
+	if c.female:
+		c.hline(x0 + 1, x1 - 1, y + 1, LIP.lerp(c.skin[PortraitTones.MID], 0.35))
+
+
+## Beard, moustache or stubble on the lower face between [param x0] and [param x1]: the skin
+## already painted there takes the hair's colour and keeps its light.
 static func _facial_hair(c: BodyPainter, cy: int, x0: int, x1: int) -> void:
 	var kind: String = c.trait_of("facial_hair")
 	if kind == "moustache":
-		c.hline(x1 - 7, x1 - 2, cy + 4, c.hair[PortraitRamp.SHADOW])
-		c.hline(x1 - 6, x1 - 3, cy + 3, c.hair[PortraitRamp.MID])
+		c.hline(x1 - 9, x1 - 5 if c.direction == "front" else x1 - 1, cy + 4, c.hair[3])
 		return
 	if kind != "beard" and kind != "stubble":
 		return
-	var colour: Color = c.hair[PortraitRamp.SHADOW]
-	if kind == "stubble":
-		colour = c.skin[PortraitRamp.OUTLINE].lerp(c.skin[PortraitRamp.SHADOW], 0.6)
-	for y: int in range(cy + 3, cy + 10):
-		var inset: int = maxi(0, y - cy - 6)
-		c.hline(x0 + inset, x1 - inset, y, colour)
-	c.hline(x1 - 7, x1 - 3, cy + 5, c.skin[PortraitRamp.OUTLINE])
+	var share: float = 0.85 if kind == "beard" else 0.32
+	for y: int in range(cy + 3, cy + 11):
+		for x: int in range(x0, x1 + 1):
+			var middle: float = (x0 + x1) * 0.5
+			if y < cy + 5 - int(absf(x - middle) > 4.0):
+				continue
+			c.tint(x, y, c.hair[PortraitTones.SHADOW], share)
 
 
-## The hair style's shape for this direction, shaded in the hair ramp.
+## The hair style's shape for this direction, shaded with strands (broken up when curly).
 static func _hair(c: BodyPainter, cy: int) -> void:
 	var style: String = c.trait_of("hair")
 	if style == "bald":
@@ -91,89 +115,107 @@ static func _hair(c: BodyPainter, cy: int) -> void:
 			shape = _hair_back(style, cy)
 		_:
 			shape = _hair_side(style, cy)
-	c.shaded(shape, c.hair, 1)
+	c.strand_slant = 4 if style == "curly" else 0
+	c.shaded(shape, c.hair, 0.34 if style == "curly" else 0.22)
 
 
 static func _above(shape: PackedByteArray, row: int) -> PackedByteArray:
 	return BodyPainter.minus(shape, BodyPainter.rect(0, row, BodyPainter.W, BodyPainter.H))
 
 
+## A round shape of hair from ([param x], [param y]) down to a narrower [param nape].
+static func _mass(x: float, y: float, size: float, nape: Vector3) -> PackedByteArray:
+	var joints: Array[Vector3] = [Vector3(x, y, size), nape]
+	return BodyPainter.limb(joints)
+
+
+## The rounded top of the hair, from the side or back.
+static func _crown(x: int, cy: int, short: bool) -> PackedByteArray:
+	return _above(BodyPainter.ellipse(x, cy - 1, RX + (0 if short else 1), 9), cy)
+
+
+## The uneven top of messy hair.
+static func _tufts(cy: int) -> PackedByteArray:
+	var joints: Array[Vector3] = [
+		Vector3(CX - 6, cy - 5, 2.6),
+		Vector3(CX - 2, cy - 9, 2.2),
+		Vector3(CX + 2, cy - 7, 2.6),
+		Vector3(CX + 5, cy - 8, 1.8),
+	]
+	return BodyPainter.limb(joints)
+
+
 static func _hair_front(style: String, cy: int) -> PackedByteArray:
-	var crown: PackedByteArray = BodyPainter.ellipse(CX, cy - 2, RX + 1, 8)
-	match style:
-		"military", "buzz":
-			return _above(crown, cy - 4)
-		"receding":
-			var top: PackedByteArray = _above(crown, cy - 6)
-			for s: int in [-1, 1]:
-				top = BodyPainter.union(
-					top, BodyPainter.rect(CX + s * RX - 1, cy - 7, CX + s * RX + 1, cy - 1)
-				)
-			return top
-	var cap: PackedByteArray = _above(crown, cy - 3)
-	for s: int in [-1, 1]:
-		cap = BodyPainter.union(cap, BodyPainter.rect(CX + s * RX - 1, cy - 4, CX + s * RX + 1, cy))
+	var short: bool = style in ["military", "buzz", "receding"]
+	var size: float = RX + (0.6 if short else 1.4)
+	var crown: PackedByteArray = _above(
+		_mass(CX, cy - 1.5, size, Vector3(CX, cy, size)), cy + (0 if short else 2)
+	)
 	match style:
 		"messy":
-			cap = BodyPainter.union(cap, BodyPainter.ellipse(CX, cy - 8, RX + 2, 4))
+			crown = BodyPainter.union(crown, _tufts(cy))
 		"curly":
-			var puff: PackedByteArray = _above(BodyPainter.ellipse(CX, cy - 4, RX + 3, 8), cy + 2)
-			cap = BodyPainter.minus(BodyPainter.union(cap, puff), _face(cy))
-		"side":
-			cap = BodyPainter.union(cap, BodyPainter.ellipse(CX - 2, cy - 4, RX - 1, 2))
+			crown = _above(BodyPainter.ellipse(CX, cy - 3, RX + 3, 9), cy + 4)
 		"bun":
-			cap = BodyPainter.union(cap, BodyPainter.ellipse(CX, cy - 11, 4, 3))
+			crown = BodyPainter.union(crown, BodyPainter.ellipse(CX + 1, cy - 11, 3, 3))
 		"long":
 			for s: int in [-1, 1]:
 				var x: int = CX + s * (RX + 1)
-				cap = BodyPainter.union(cap, BodyPainter.rect(x - 2, cy - 4, x + 1, cy + 15))
-	return cap
-
-
-## The face below the hairline, kept clear of hair.
-static func _face(cy: int) -> PackedByteArray:
-	return BodyPainter.rect(CX - RX + 2, cy - 3, CX + RX - 2, BodyPainter.H)
+				crown = BodyPainter.union(crown, BodyPainter.rect(x - 1, cy - 3, x + 1, cy + 14))
+	# The hairline arches over the forehead, higher where the hair recedes.
+	var rise: int = 2 if style == "receding" else 0
+	var arch: PackedByteArray = BodyPainter.ellipse(CX, cy + 4 - rise, RX - 1, 8 + rise / 2)
+	if style in ["side", "messy"]:
+		arch = BodyPainter.ellipse(CX + 1, cy + 4, RX - 1, 7)
+	return BodyPainter.minus(crown, arch)
 
 
 static func _hair_back(style: String, cy: int) -> PackedByteArray:
-	var nape: int = cy + (3 if style in ["military", "buzz"] else 5)
-	var back: PackedByteArray = _above(BodyPainter.ellipse(CX, cy - 1, RX + 1, 9), nape)
+	var short: bool = style in ["military", "buzz"]
+	var back: PackedByteArray = _mass(
+		CX, cy - 1.0, RX + (0.6 if short else 1.2), Vector3(CX, cy + (2 if short else 3), 6.0)
+	)
+	back = BodyPainter.union(back, _crown(CX, cy, short))
 	match style:
 		"messy":
-			back = BodyPainter.union(back, BodyPainter.ellipse(CX, cy - 8, RX + 2, 4))
+			back = BodyPainter.union(back, _tufts(cy))
 		"curly":
-			back = BodyPainter.union(
-				back, _above(BodyPainter.ellipse(CX, cy - 3, RX + 3, 9), cy + 5)
-			)
+			back = _above(BodyPainter.ellipse(CX, cy - 2, RX + 3, 10), cy + 6)
 		"bun":
-			back = BodyPainter.union(back, BodyPainter.ellipse(CX, cy - 6, 4, 3))
+			back = BodyPainter.union(back, BodyPainter.ellipse(CX, cy - 9, 4, 4))
 		"ponytail":
-			back = BodyPainter.union(back, BodyPainter.rect(CX - 2, cy, CX + 2, cy + 17))
+			back = BodyPainter.union(back, _mass(CX, cy + 2, 3.0, Vector3(CX, cy + 17, 1.4)))
 		"long":
-			back = BodyPainter.union(back, BodyPainter.rect(CX - RX - 2, cy, CX + RX + 2, cy + 16))
+			back = BodyPainter.union(back, _mass(CX, cy, 8.4, Vector3(CX, cy + 13, 6.6)))
 	return back
 
 
 static func _hair_side(style: String, cy: int) -> PackedByteArray:
 	var short: bool = style in ["military", "buzz"]
-	var line: int = cy - (6 if style == "receding" else 3)
-	var face: PackedByteArray = BodyPainter.rect(CX + 2, line, BodyPainter.W, BodyPainter.H)
-	var mass: PackedByteArray = BodyPainter.ellipse(CX, cy - 1, RX + 1, 9)
-	mass = _above(BodyPainter.minus(mass, face), cy + (3 if short else 5))
+	var size: float = RX + (0.6 if short else 1.2)
+	var line: int = cy - (6 if style == "receding" else 4)
+	var mass: PackedByteArray = _mass(
+		CX + 0.5, cy - 1.0, size, Vector3(CX - 2, cy + (2 if short else 4), 5.0)
+	)
+	mass = BodyPainter.union(mass, _crown(CX, cy, short))
 	match style:
 		"messy":
-			mass = BodyPainter.union(mass, BodyPainter.ellipse(CX - 1, cy - 8, RX + 2, 4))
+			mass = BodyPainter.union(mass, _tufts(cy))
 		"curly":
-			var puff: PackedByteArray = _above(
-				BodyPainter.ellipse(CX - 1, cy - 3, RX + 3, 9), cy + 5
-			)
-			mass = BodyPainter.union(mass, BodyPainter.minus(puff, face))
+			mass = _above(BodyPainter.ellipse(CX - 1, cy - 2, RX + 3, 10), cy + 6)
+	# Clear of the face: the brow and everything in front of the ear.
+	mass = BodyPainter.minus(mass, BodyPainter.rect(CX + 4, line, BodyPainter.W, BodyPainter.H))
+	mass = BodyPainter.minus(mass, BodyPainter.rect(CX + 2, cy, BodyPainter.W, BodyPainter.H))
+	match style:
 		"bun":
-			mass = BodyPainter.union(mass, BodyPainter.ellipse(CX - 7, cy - 4, 3, 3))
+			mass = BodyPainter.union(mass, BodyPainter.ellipse(CX - 7, cy - 6, 3, 3))
 		"ponytail":
-			mass = BodyPainter.union(mass, BodyPainter.rect(CX - RX - 3, cy - 2, CX - RX, cy + 14))
+			var tail := Vector3(CX - 9, cy + 13, 1.4)
+			mass = BodyPainter.union(mass, _mass(CX - 7, cy - 1, 2.6, tail))
 		"long":
-			mass = BodyPainter.union(mass, BodyPainter.rect(CX - RX - 1, cy, CX, cy + 15))
+			mass = BodyPainter.union(
+				mass, _mass(CX - 3, cy + 2, 5.0, Vector3(CX - 4, cy + 13, 4.0))
+			)
 	return mass
 
 

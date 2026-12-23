@@ -63,34 +63,9 @@ static func poly(points: Array[Vector2i]) -> PortraitMask:
 	return mask
 
 
-## The pixels above the line y = [param top] + floor([param slope] × |x − [param cx]|): a
-## hairline that rises toward the middle.
-static func above_v(cx: int, top: int, slope: float) -> PortraitMask:
-	var mask := PortraitMask.new()
-	for y: int in SIZE:
-		var need: int = y - top + 1
-		if need <= 0:
-			mask.set_span(y, 0, SIZE - 1)
-			continue
-		var reach: int = ceili(need / slope - 0.000001)
-		mask.set_span(y, 0, cx - reach)
-		mask.set_span(y, cx + reach, SIZE - 1)
-	return mask
-
-
 ## The rows [param y0] to [param y1] (all columns).
 static func band(y0: int, y1: int) -> PortraitMask:
 	return rect(0, y0, SIZE - 1, y1)
-
-
-## The columns where |x − [param cx]| is more than [param reach] (all rows when [param rows_to]
-## is SIZE; else rows 0 to [param rows_to]).
-static func outside(cx: int, reach: int, rows_to: int = SIZE) -> PortraitMask:
-	var mask := PortraitMask.new()
-	for y: int in range(0, mini(SIZE - 1, rows_to) + 1):
-		mask.set_span(y, 0, cx - reach - 1)
-		mask.set_span(y, cx + reach + 1, SIZE - 1)
-	return mask
 
 
 ## Sets x0..x1 on row [param y] (clipped to the canvas).
@@ -119,14 +94,6 @@ func is_empty() -> bool:
 		if word != 0:
 			return false
 	return true
-
-
-## A new mask: this or [param other].
-func union(other: PortraitMask) -> PortraitMask:
-	var out := PortraitMask.new()
-	for i: int in SIZE * 2:
-		out.rows[i] = rows[i] | other.rows[i]
-	return out
 
 
 ## A new mask: this and [param other].
@@ -160,23 +127,6 @@ func shifted_word(y: int, dx: int, dy: int, half: int) -> int:
 		var d: int = -dx
 		return (lo << d) & FULL if half == 0 else ((hi << d) | (lo >> (WORD - d))) & FULL
 	return lo if half == 0 else hi
-
-
-## The leftmost and rightmost set columns, or (-1, -1) when empty.
-func column_range() -> Vector2i:
-	var lo: int = 0
-	var hi: int = 0
-	for y: int in SIZE:
-		lo |= rows[y * 2]
-		hi |= rows[y * 2 + 1]
-	var both: Array[int] = [lo, hi]
-	var first: int = -1
-	var last: int = -1
-	for x: int in SIZE:
-		if (both[x / WORD] >> (x % WORD)) & 1 == 1:
-			first = x if first < 0 else first
-			last = x
-	return Vector2i(first, last)
 
 
 ## The bits of columns [param x0]..[param x1] that fall in the word starting at column

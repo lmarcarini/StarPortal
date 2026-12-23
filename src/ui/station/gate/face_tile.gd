@@ -62,7 +62,7 @@ static func draw_face(item: CanvasItem, rect: Rect2, person: PersonState) -> voi
 		# The real portrait's face window (owner request 2026-11-27: the Base STAFF keys
 		# showed the stand-in silhouette while the Personnel office showed the portrait).
 		var full: ImageTexture = PortraitCache.texture_for(person.id, person.appearance)
-		item.draw_texture_rect_region(full, rect, Rect2(StaffPortrait.FACE))
+		item.draw_texture_rect_region(full, rect, StaffPortrait.head_window(rect.size))
 	else:
 		_draw_stand_in(item, rect)
 	item.draw_rect(rect, RefPaint.INK, false, 2.0)

@@ -6,7 +6,8 @@ Owner decisions, 2026-11-20. Every member of staff gets a procedural pixel-art p
 
 - Pixel art, late-90s military science fiction. Muted palette, dark outlines, readable at a glance, not cartoonish.
 - Solid colour blocks with selective shading and small highlights. Dithering only for shadow and texture (stubble), never as a general fill; the background is a smooth dark navy gradient.
-- Five-step colour ramps per material (outline, shadow, mid, light, highlight). Shadows shift cool, lights shift warm. Outlines never lighter than 26 % lightness (pale skin must not get a yellow edge).
+- Eight colour tones per material, from the darkest line to the highlight. Skin shadows turn red, cloth and hair shadows turn toward blue, and neither may turn yellow or green. Lines never lighter than 26 % lightness (pale skin must not get a yellow edge).
+- Heads, shoulders and limbs are lit forms painted in flat bands of colour (2026-12-23), not flat shapes with an outline drawn round them. The contour is dark toward the light, with a thin cool edge light on the shadow side.
 - Light from the upper left.
 - Rendered at native size, shown with nearest-neighbour scaling only, at whole multiples.
 
@@ -43,7 +44,19 @@ Aliens (Allied tier) are out of scope here; they get their own part sets later.
 - Prototype generator: `tools/portraits/pixel_portraits.py`, `tools/portraits/pixel_bodies.py` (Python, PIL, numpy). The Godot version must reproduce its look, not its exact pixels.
 - Reference sheets: `docs/reference/portraits_sheet.png` (20 portraits at 3×, columns Military, Office, Science, Engineering, Medicine) and `docs/reference/bodies_sheet.png` (portrait and full body side by side).
 
+## How the Godot painter works (2026-12-23)
+
+- `PortraitHead` turns the record into measures, `PortraitSkull` raises and sinks the features in a relief (`PortraitRelief`) and lights it, and `PortraitTones` turns the light into flat bands. Eyes, brows, lips and wrinkles are drawn over it (`PortraitPartsFace`).
+- Hair (`PortraitHair`, shapes in `PortraitHairStyle`) is a dome a little larger than the skull, parted into locks; curls are small lit balls.
+- Garments (`PortraitOutfitKit`) all take the light of one torso (`PortraitTorso`), so they lie on the body.
+- Women have a narrower jaw, a softer brow, a smaller nose, larger eyes and fuller lips; older people have folds and wrinkles; "build" sets the shoulders.
+- On the two darkest skin tones, blond and red hair colours are mixed toward dark brown when drawn. The record keeps its value.
+- The body sprite uses the same tones. Limbs are chains of round, tapering joints (`BodyLimbs`).
+
 ## Known gaps in the prototype
+
+All four are handled in the Godot painter; the list is kept for the Python prototype.
+
 
 - Shoulders read as a flat slab: round them.
 - Hair tops read like caps: add a few strand clusters and an irregular silhouette.
