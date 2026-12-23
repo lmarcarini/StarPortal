@@ -205,6 +205,8 @@ func drop_in(room_id: StringName, point: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 	if not done:
 		var reason: String = staff_layer.assign.last_reason
 		placement_message.emit(reason if not reason.is_empty() else tr(&"STAFF_PLACE_NOWHERE"))
+	else:
+		placement_message.emit("")
 	staff_layer.assign.cancel()
 	return true
 

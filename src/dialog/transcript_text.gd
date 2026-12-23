@@ -2,7 +2,8 @@ class_name TranscriptText
 extends RefCounted
 ## Transcripts in the Archive: a transcript is listed among the documents under the id
 ## "transcript_<uid>" (its read mark lives in the Archive like a document's), and is rendered
-## from its saved path with the current definitions and texts, so later text changes show in
+## from its saved path with the current definitions and texts (the team leader's name is the
+## one saved with it), so later text changes show in
 ## old transcripts. Saves keep only node ids and answer indices, so a transcript saved before
 ## M4.8-03 (when lines named a speaker key) reads with today's SpeakerDef names.
 ## Bible: docs/content/m4-core-systems.md section 3 (Transcripts)
@@ -67,7 +68,7 @@ static func lines(state: GameState, record: TranscriptRecord) -> Array[String]:
 			if node == null:
 				continue
 			if node.kind == ConversationNodeDef.Kind.LINE:
-				found.append(ConversationText.line(state, node))
+				found.append(ConversationText.saved_line(state, node, record.leader))
 			elif node.kind == ConversationNodeDef.Kind.CHOICE:
 				if choice_index >= 0 and choice_index < node.answer_count():
 					var answer: String = _tr(node.answer_key(choice_index))

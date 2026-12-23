@@ -4,13 +4,15 @@ extends Control
 ## project's icon and name, discipline and tier, a GIVES box with one line per effect, tiles
 ## for time, cost and staff (and pieces or specimens when it spends them), NEEDS as lit keys
 ## for its done prerequisites, then START (amber) and ADD TO QUEUE at the foot. While the
-## project runs, START reads CANCEL. A refusal shows above the keys. Emits only; the view
+## project runs, START reads CANCEL; while it waits in a queue, ADD TO QUEUE reads REMOVE FROM
+## QUEUE. A refusal shows above the keys. Emits only; the view
 ## submits the commands.
 ## Bible: docs/content/interface-reference.md section 9
 
 ## START (or CANCEL while it runs) was pressed for [param project_id].
 signal start_pressed(project_id: StringName)
-## ADD TO QUEUE was pressed for [param project_id].
+## ADD TO QUEUE (or REMOVE FROM QUEUE while it waits in one) was pressed for
+## [param project_id].
 signal queue_pressed(project_id: StringName)
 
 const GIVES_TOP: float = 92.0
@@ -93,7 +95,9 @@ func _show_keys(state: GameState) -> void:
 	start_key.label = "LAB_CANCEL" if running else "LAB_START"
 	start_key.style = RefPaint.KeyStyle.STEEL if running else RefPaint.KeyStyle.AMBER
 	start_key.disabled = done
-	queue_key.disabled = (done or running or not state.research.room_queuing(_def.id).is_empty())
+	var queued: bool = not state.research.room_queuing(_def.id).is_empty()
+	queue_key.label = "LAB_REMOVE_FROM_QUEUE" if queued else "LAB_ADD_TO_QUEUE"
+	queue_key.disabled = done or running
 
 
 func _layout() -> void:

@@ -19,22 +19,26 @@ const MIN_CONTRAST: float = 4.5
 ## "Speaker: text" for the Line [param node] (just the text without a speaker), with the
 ## speaker's name from [param state]'s SpeakerDefs.
 static func line(state: GameState, node: ConversationNodeDef) -> String:
-	var text: String = LocationName.fill(_tr(node.text_key))
-	if node.speaker.is_empty():
-		return text
-	return _tr(&"CONV_LINE").format({"speaker": speaker_name(state, node.speaker), "text": text})
+	return _spoken(node, speaker_name(state, node.speaker))
+
+
+## As [method line], in a saved transcript: the team leader is [param leader], the name kept
+## with the transcript, never the leader of the team out now; without one (an older save), the
+## speaker's general name.
+static func saved_line(state: GameState, node: ConversationNodeDef, leader: String) -> String:
+	if node.speaker == TeamContactRules.LEADER_SPEAKER and not leader.is_empty():
+		return _spoken(node, leader)
+	return _spoken(node, _defined_name(state, node.speaker))
 
 
 ## The name of speaker [param speaker_id]; the id itself when it has no SpeakerDef. The team
 ## leader speaker is named from the roster while a team is out.
 static func speaker_name(state: GameState, speaker_id: StringName) -> String:
 	if speaker_id == TeamContactRules.LEADER_SPEAKER:
-		var leader_id: StringName = state.expedition.leader_id
-		var leader: PersonState = state.staff.find_person(leader_id)
-		if leader != null:
-			return leader.name
-	var def: SpeakerDef = state.speaker_defs.get(speaker_id)
-	return String(speaker_id) if def == null else _tr(def.name_key)
+		var leader: String = TeamContactRules.leader_name(state)
+		if not leader.is_empty():
+			return leader
+	return _defined_name(state, speaker_id)
 
 
 ## The title of speaker [param speaker_id]; "" when none. The team leader's adds the day of
@@ -105,6 +109,18 @@ static func readable_accent(state: GameState, faction_id: StringName, ground: Co
 		if UiPalette.contrast(tried, ground) >= MIN_CONTRAST:
 			return tried
 	return UiPalette.TEXT
+
+
+static func _spoken(node: ConversationNodeDef, speaker: String) -> String:
+	var text: String = LocationName.fill(_tr(node.text_key))
+	if node.speaker.is_empty():
+		return text
+	return _tr(&"CONV_LINE").format({"speaker": speaker, "text": text})
+
+
+static func _defined_name(state: GameState, speaker_id: StringName) -> String:
+	var def: SpeakerDef = state.speaker_defs.get(speaker_id)
+	return String(speaker_id) if def == null else _tr(def.name_key)
 
 
 static func _tr(key: StringName) -> String:

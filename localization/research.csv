@@ -237,6 +237,7 @@ LAB_NEEDS,NEEDS,REQUER
 LAB_START,START,INICIAR
 LAB_CANCEL,CANCEL,CANCELAR
 LAB_ADD_TO_QUEUE,ADD TO QUEUE,ADICIONAR À FILA
+LAB_REMOVE_FROM_QUEUE,REMOVE FROM QUEUE,REMOVER DA FILA
 LAB_IDLE_PICK,IDLE · PICK A PROJECT,PARADO · ESCOLHA UM PROJETO
 LAB_ERR_BENCH_BUSY,That bench is busy: add it to the queue.,Essa bancada está ocupada: adicione à fila.
 LAB_ERR_NO_BENCH,No building of this discipline stands.,Nenhum prédio desta disciplina está de pé.

@@ -8,7 +8,7 @@ extends GameView
 signal report_opened
 ## A team sent from elsewhere is going through (show the Gate).
 signal send_off_started
-## A destination card's RECORD key asked for the location record of [param world_id].
+## A destination card's RECORD key or the team report asked for [param world_id]'s record.
 signal record_requested(world_id: StringName)
 
 ## The station def shown.
@@ -330,7 +330,7 @@ func _on_drone_changed() -> void:
 
 func _add_report_screen() -> void:
 	add_child(_report_screen)
-	_report_screen.world_requested.connect(_show_report)
+	_report_screen.world_requested.connect(record_requested.emit)
 	_report_screen.holding_requested.connect(_locker.get_screen().open)
 
 

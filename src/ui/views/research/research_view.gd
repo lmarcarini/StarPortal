@@ -166,13 +166,16 @@ func start(project_id: StringName) -> void:
 
 
 ## ADD TO QUEUE: queues [param project_id] at the target bench, or the first idle (else
-## first) building of its discipline.
+## first) building of its discipline; takes it out of the queue while it waits in one.
 func add_to_queue(project_id: StringName) -> void:
 	if _simulation == null or project_id.is_empty():
 		return
 	var state: GameState = _simulation.state
 	var def: ResearchDef = state.research_defs.get(project_id)
 	if def == null:
+		return
+	if not state.research.room_queuing(project_id).is_empty():
+		_submit(UnqueueResearchCommand.new(project_id))
 		return
 	var room: StringName = _target_for(project_id)
 	if room.is_empty():

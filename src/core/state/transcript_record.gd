@@ -3,7 +3,8 @@ extends RefCounted
 ## A saved conversation: its id, channel, world, the tick it started, the path through it
 ## (nodes reached and choices made) and whether it was cut off. The Archive renders the text
 ## from the path, so later content changes apply to old transcripts.
-## Saved shape: {"uid", "conversation", "channel", "world", "tick", "path", "cut_off"};
+## Saved shape: {"uid", "conversation", "channel", "world", "tick", "path", "cut_off"},
+## plus the optional "leader" (written only when set);
 ## path is [[node id, choice index or −1], ...].
 ## Bible: docs/content/m4-core-systems.md sections 3 and 9
 
@@ -26,11 +27,14 @@ var tick: int = 0
 var path: Array[Array] = []
 ## True when the signal was lost before the End node.
 var cut_off: bool = false
+## Name of the team leader who spoke, kept because the team out now may be another one; "" in
+## other conversations, and in saves from before the name was kept. The optional key "leader".
+var leader: String = ""
 
 
 ## Returns JSON-safe data for saving.
 func to_dict() -> Dictionary:
-	return {
+	var data: Dictionary = {
 		"uid": uid,
 		"conversation": String(conversation),
 		"channel": String(channel),
@@ -39,6 +43,9 @@ func to_dict() -> Dictionary:
 		"path": write_path(path),
 		"cut_off": cut_off,
 	}
+	if not leader.is_empty():
+		data["leader"] = leader
+	return data
 
 
 ## Builds one from valid saved [param data].
@@ -51,11 +58,12 @@ static func from_dict(data: Dictionary) -> TranscriptRecord:
 	record.tick = SaveFields.read_int(data.get("tick"))
 	record.path = read_path(data.get("path"))
 	record.cut_off = data.get("cut_off") == true
+	record.leader = str(data.get("leader", ""))
 	return record
 
 
 ## Errors of saved [param data]: keys, uid, conversation id, channel, world string, tick,
-## path and cut_off a bool.
+## path, cut_off a bool and leader, when there, a string.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = SaveFields.missing(data, KEYS)
 	if not errors.is_empty():
@@ -67,6 +75,8 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 		errors.append("'tick' is not a tick")
 	if not data["cut_off"] is bool:
 		errors.append("'cut_off' is not a bool")
+	if data.has("leader") and not data["leader"] is String:
+		errors.append("'leader' is not a string")
 	return errors
 
 
