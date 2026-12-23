@@ -3,13 +3,15 @@ extends RefCounted
 ## The uniform layer of a portrait, by the record's "field" and "variant"
 ## (docs/content/portraits.md, "Uniform variant by field"), each with its field's accent:
 ## Military red patch, Science blue, Engineering orange, Office brass, Medicine pale badge.
-## Ported from the prototype's mil/sci/eng/off/med (tools/portraits/pixel_portraits.py).
 ## Bible: docs/content/portraits.md
 
 const CX: int = PortraitCanvas.CX
 const RED_CROSS := Color8(150, 40, 36)
 const PEN := Color8(40, 60, 120)
-const TUBE := Color8(40, 44, 48)
+const PRINT := Color8(70, 78, 90)
+const TUBE: String = "#2c3036"
+const COAT: String = "#d9d6cc"
+const SCRUBS: String = "#3f6e6a"
 const _MILITARY_BASE: Dictionary[String, String] = {
 	"standard": "#4b5135",
 	"officer": "#3b4232",
@@ -27,7 +29,7 @@ const _OFFICE_BASE: Dictionary[String, String] = {
 
 ## Paints the record's uniform on the torso.
 static func draw(canvas: PortraitCanvas) -> void:
-	var torso: PortraitMask = PortraitOutfitKit.torso(canvas)
+	var torso: PortraitMask = PortraitTorso.build(canvas)
 	var variant: String = canvas.trait_of("variant")
 	match canvas.trait_of("field"):
 		"military":
@@ -44,153 +46,205 @@ static func draw(canvas: PortraitCanvas) -> void:
 
 static func _military(canvas: PortraitCanvas, torso: PortraitMask, variant: String) -> void:
 	var base: String = _MILITARY_BASE.get(variant, _MILITARY_BASE["standard"])
-	var shades: Array[Color] = PortraitRamp.ramp(base)
-	PortraitOutfitKit.body(canvas, torso, shades)
-	if variant == "casual":
-		PortraitOutfitKit.crew_neck(canvas, shades[3])
+	canvas.cloth(torso, PortraitTones.cloth(base))
+	match variant:
+		"casual":
+			PortraitOutfitKit.crew_neck(canvas, base)
+			_dog_tags(canvas)
+		"officer", "command":
+			_dress(canvas, base, variant == "command")
+		_:
+			PortraitOutfitKit.zipper(canvas)
+			PortraitOutfitKit.stand_collar(canvas, base)
+			PortraitOutfitKit.pockets(canvas, base)
+			PortraitOutfitKit.epaulettes(canvas, base)
+			PortraitOutfitKit.patch(canvas, PortraitRamp.ACCENTS["military"])
+			if variant == "expedition":
+				PortraitOutfitKit.straps(canvas, "#3a3a2c")
+				_radio(canvas)
+
+
+static func _dress(canvas: PortraitCanvas, base: String, ribbons: bool) -> void:
+	PortraitOutfitKit.shirt_v(canvas, "#c9c3b0")
+	PortraitOutfitKit.shirt_collar(canvas, "#c9c3b0")
+	PortraitOutfitKit.tie(canvas, "#262a22")
+	PortraitOutfitKit.lapels(canvas, base)
+	PortraitOutfitKit.epaulettes(canvas, base, "#c9a35a")
+	if not ribbons:
 		return
-	if variant == "officer" or variant == "command":
-		PortraitOutfitKit.shirt_v(canvas, "#c9c3b0")
-		PortraitOutfitKit.tie(canvas, "#262a22")
-		PortraitOutfitKit.lapels(canvas, base)
-		PortraitOutfitKit.epaulettes(canvas, base, "#c9a35a")
-		if variant == "command":
-			var ribbons: Array[String] = ["#7a2e24", "#2f5f86", "#c9a35a"]
-			for i: int in 3:
-				var bar: PortraitMask = PortraitMask.rect(CX + 18 + i * 4, 80, CX + 20 + i * 4, 82)
-				canvas.shaded(bar, PortraitRamp.ramp(ribbons[i]), 0, false)
-		return
-	PortraitOutfitKit.stand_collar(canvas, base)
-	PortraitOutfitKit.zipper(canvas, base)
-	PortraitOutfitKit.pockets(canvas, base)
-	PortraitOutfitKit.epaulettes(canvas, base)
-	PortraitOutfitKit.patch(canvas, PortraitRamp.ACCENTS["military"])
-	if variant == "expedition":
-		PortraitOutfitKit.straps(canvas, "#3a3a2c")
-		canvas.shaded(PortraitMask.rect(CX + 14, 74, CX + 19, 84), PortraitRamp.ramp("#2a2a2a"), 1)
+	var colours: Array[String] = ["#a03a2c", "#2f5f86", "#c9a35a", "#5a7a3a"]
+	for i: int in 8:
+		var x: int = CX + 19 + (i % 4) * 3
+		var tones: PackedColorArray = PortraitTones.cloth(colours[(i * 3 + i / 4) % 4])
+		canvas.hline(x, x + 2, 88 + (i / 4) * 3, tones[6])
+		canvas.hline(x, x + 2, 89 + (i / 4) * 3, tones[4])
+
+
+static func _dog_tags(canvas: PortraitCanvas) -> void:
+	var steel: PackedColorArray = PortraitTones.cloth("#9aa0a6")
+	for k: int in range(0, 13):
+		canvas.dot(CX - 8 + k / 2, PortraitTorso.NECK_Y + 4 + k, steel[4 if k % 2 == 0 else 2])
+		canvas.dot(CX + 8 - k / 2, PortraitTorso.NECK_Y + 4 + k, steel[4 if k % 2 == 0 else 2])
+	var tag: PortraitMask = PortraitMask.rect(CX - 2, 89, CX + 2, 95)
+	canvas.cloth(tag, steel, 0.08)
+	canvas.drop_shadow(tag)
+
+
+static func _radio(canvas: PortraitCanvas) -> void:
+	var box: PortraitMask = PortraitMask.rect(CX + 13, 82, CX + 19, 93)
+	canvas.cloth(box, PortraitTones.cloth("#33343a"))
+	canvas.drop_shadow(box)
+	canvas.hline(CX + 15, CX + 17, 85, Color8(18, 18, 22))
+	canvas.hline(CX + 15, CX + 17, 87, Color8(18, 18, 22))
+	canvas.dot(CX + 17, 90, Color8(196, 70, 50))
 
 
 static func _science(canvas: PortraitCanvas, torso: PortraitMask, variant: String) -> void:
 	var accent: String = PortraitRamp.ACCENTS["science"]
 	match variant:
 		"labcoat":
-			PortraitOutfitKit.body(canvas, torso, PortraitRamp.ramp("#d9d6cc", 0.5))
-			PortraitOutfitKit.shirt_v(canvas, "#2b3340", 30, 11)
-			PortraitOutfitKit.lapels(canvas, "#d9d6cc")
-			var points: Array[Vector2i] = [
-				Vector2i(CX - 7, 64), Vector2i(CX, 72), Vector2i(CX + 7, 64)
-			]
-			canvas.shaded(PortraitMask.poly(points), PortraitRamp.ramp(accent), 1)
-			canvas.shaded(
-				PortraitMask.rect(CX + 18, 84, CX + 26, 92), PortraitRamp.ramp("#d9d6cc", 0.5), 1
-			)
-			canvas.dot(CX + 20, 84, PEN)
-			canvas.dot(CX + 20, 85, PEN)
+			canvas.cloth(torso, PortraitTones.cloth(COAT, 0.5))
+			PortraitOutfitKit.shirt_v(canvas, accent, 30, 12)
+			PortraitOutfitKit.shirt_collar(canvas, accent)
+			PortraitOutfitKit.lapels(canvas, COAT)
+			_pens(canvas)
 		"shirt_tie":
-			PortraitOutfitKit.body(canvas, torso, PortraitRamp.ramp("#8fa6b8", 0.7))
-			PortraitOutfitKit.stand_collar(canvas, "#a9bccb")
-			PortraitOutfitKit.tie(canvas, accent, 69)
+			canvas.cloth(torso, PortraitTones.cloth("#8fa6b8", 0.7))
+			PortraitOutfitKit.tie(canvas, accent)
+			PortraitOutfitKit.shirt_collar(canvas, "#a9bccb")
+			PortraitOutfitKit.badge(canvas, "#d8d2c4", PRINT)
 		"overalls":
-			PortraitOutfitKit.body(canvas, torso, PortraitRamp.ramp("#56636b"))
-			PortraitOutfitKit.vneck(canvas, 8)
-			PortraitOutfitKit.straps(canvas, "#3e4950")
-			PortraitOutfitKit.patch(canvas, accent, 74, 84)
+			canvas.cloth(torso, PortraitTones.cloth("#8b8f8c"))
+			PortraitOutfitKit.crew_neck(canvas, "#8b8f8c")
+			PortraitOutfitKit.straps(canvas, "#46545c")
+			PortraitOutfitKit.patch(canvas, accent, CX - 4, 88)
 		_:
-			PortraitOutfitKit.body(canvas, torso, PortraitRamp.ramp("#6b5a4a"))
-			canvas.shaded(
-				PortraitMask.rect(CX - 9, 60, CX + 9, 68), PortraitRamp.ramp("#4a3e34"), 1
-			)
+			canvas.cloth(torso, PortraitTones.cloth("#6b5a4a"))
+			PortraitOutfitKit.roll_neck(canvas, "#6b5a4a")
+			PortraitOutfitKit.badge(canvas, accent, PortraitTones.cloth(accent)[7])
+
+
+static func _pens(canvas: PortraitCanvas) -> void:
+	for y: int in range(91, 96):
+		canvas.blend(CX + 20, y, Color.BLACK, 0.25)
+		canvas.blend(CX + 30, y, Color.BLACK, 0.25)
+	canvas.hline(CX + 20, CX + 30, 90, PortraitTones.cloth(COAT, 0.5)[2])
+	for y: int in range(87, 90):
+		canvas.dot(CX + 22, y, PEN)
+		canvas.dot(CX + 25, y, RED_CROSS)
 
 
 static func _engineering(canvas: PortraitCanvas, torso: PortraitMask, variant: String) -> void:
 	var base: String = _ENGINEERING_BASE.get(variant, _ENGINEERING_BASE["casual"])
 	var accent: String = PortraitRamp.ACCENTS["engineering"]
-	PortraitOutfitKit.body(canvas, torso, PortraitRamp.ramp(base))
+	canvas.cloth(torso, PortraitTones.cloth(base))
 	match variant:
 		"coverall":
+			PortraitOutfitKit.zipper(canvas)
 			PortraitOutfitKit.stand_collar(canvas, base)
-			PortraitOutfitKit.zipper(canvas, base)
 			PortraitOutfitKit.pockets(canvas, base)
 			PortraitOutfitKit.patch(canvas, accent)
 		"vest":
-			PortraitOutfitKit.vneck(canvas, 8)
-			var stripe: Color = PortraitRamp.ramp("#d8d2c4")[3]
-			for s: int in [-1, 1]:
-				var points: Array[Vector2i] = [
-					Vector2i(CX + s * 9, 66),
-					Vector2i(CX + s * 24, 66),
-					Vector2i(CX + s * 26, 96),
-					Vector2i(CX + s * 6, 96)
-				]
-				canvas.shaded(PortraitMask.poly(points), PortraitRamp.ramp(accent), 2)
-				canvas.hline(CX + s * 7, CX + s * 25, 86, stripe)
+			PortraitOutfitKit.crew_neck(canvas, base)
+			_vest(canvas, accent)
 		"jacket":
+			_band(canvas, torso, accent)
+			PortraitOutfitKit.zipper(canvas)
 			PortraitOutfitKit.stand_collar(canvas, base)
-			PortraitOutfitKit.zipper(canvas, base, 69)
-			var band: Color = PortraitRamp.ramp(accent)[2]
-			for s: int in [-1, 1]:
-				canvas.hline(CX + s * 2, CX + s * 40, 78, band)
 		_:
-			PortraitOutfitKit.crew_neck(canvas, PortraitRamp.ramp(base)[3])
-			canvas.shaded(PortraitMask.rect(CX - 26, 80, CX - 16, 86), PortraitRamp.ramp(accent), 1)
+			PortraitOutfitKit.crew_neck(canvas, base)
+			PortraitOutfitKit.badge(canvas, accent, PortraitTones.cloth(accent)[1])
+
+
+static func _vest(canvas: PortraitCanvas, accent: String) -> void:
+	for s: int in [-1, 1]:
+		var points: Array[Vector2i] = [
+			Vector2i(CX + s * 13, 74),
+			Vector2i(CX + s * 25, 78),
+			Vector2i(CX + s * 28, 96),
+			Vector2i(CX + s * 5, 96),
+			Vector2i(CX + s * 7, 84),
+		]
+		PortraitOutfitKit.piece(canvas, points, accent)
+		var stripe: Array[Vector2i] = [
+			Vector2i(CX + s * 17, 76),
+			Vector2i(CX + s * 21, 77),
+			Vector2i(CX + s * 21, 96),
+			Vector2i(CX + s * 16, 96),
+		]
+		canvas.cloth(PortraitMask.poly(stripe), PortraitTones.cloth("#d8d8cc"), 0.05)
+
+
+## A band of the accent colour across the chest, following the torso's outline.
+static func _band(canvas: PortraitCanvas, torso: PortraitMask, accent: String) -> void:
+	canvas.cloth(torso.intersect(PortraitMask.band(87, 90)), PortraitTones.cloth(accent), 0.06)
 
 
 static func _office(canvas: PortraitCanvas, torso: PortraitMask, variant: String) -> void:
 	var base: String = _OFFICE_BASE.get(variant, _OFFICE_BASE["suit"])
 	var accent: String = PortraitRamp.ACCENTS["office"]
-	PortraitOutfitKit.body(
-		canvas, torso, PortraitRamp.ramp(base, 0.6 if variant == "shirt_tie" else 1.0)
-	)
+	canvas.cloth(torso, PortraitTones.cloth(base, 0.6 if variant == "shirt_tie" else 1.0))
 	match variant:
 		"shirt_tie":
-			PortraitOutfitKit.stand_collar(canvas, "#e2ded4")
-			PortraitOutfitKit.tie(canvas, "#7a2e24", 69)
+			PortraitOutfitKit.tie(canvas, "#7a2e24")
+			PortraitOutfitKit.shirt_collar(canvas, "#dcd8ce")
 		"sweater":
-			PortraitOutfitKit.shirt_v(canvas, "#d9d4c8", 16, 9)
-			var points: Array[Vector2i] = [
-				Vector2i(CX - 5, 64), Vector2i(CX, 70), Vector2i(CX + 5, 64)
-			]
-			canvas.shaded(PortraitMask.poly(points), PortraitRamp.ramp("#d9d4c8", 0.5), 1)
+			PortraitOutfitKit.vneck(canvas, 9)
+			PortraitOutfitKit.shirt_v(canvas, "#d9d4c8", 15, 11)
+			PortraitOutfitKit.vneck(canvas, 7)
+			PortraitOutfitKit.shirt_collar(canvas, "#d9d4c8")
 		"blazer":
-			PortraitOutfitKit.shirt_v(canvas, "#24262a", 26, 11)
+			PortraitOutfitKit.shirt_v(canvas, "#34363c", 26, 12)
+			PortraitOutfitKit.roll_neck(canvas, "#34363c")
 			PortraitOutfitKit.lapels(canvas, base)
-			canvas.shaded(
-				PortraitMask.rect(CX - 8, 60, CX + 8, 67), PortraitRamp.ramp("#24262a"), 1
-			)
 		_:
 			PortraitOutfitKit.shirt_v(canvas, "#d9d4c8")
+			PortraitOutfitKit.shirt_collar(canvas, "#d9d4c8")
 			PortraitOutfitKit.tie(canvas, accent)
 			PortraitOutfitKit.lapels(canvas, base)
 
 
 static func _medicine(canvas: PortraitCanvas, torso: PortraitMask, variant: String) -> void:
-	if variant == "fatigues":
-		var olive: String = "#4b5135"
-		PortraitOutfitKit.body(canvas, torso, PortraitRamp.ramp(olive))
-		PortraitOutfitKit.stand_collar(canvas, olive)
-		PortraitOutfitKit.zipper(canvas, olive)
-		PortraitOutfitKit.pockets(canvas, olive)
-		PortraitOutfitKit.patch(canvas, PortraitRamp.ACCENTS["medicine"])
-		canvas.hline(9, 14, 85, RED_CROSS)
-		canvas.hline(9, 14, 86, RED_CROSS)
-		for y: int in [83, 84, 87, 88]:
-			canvas.dot(11, y, RED_CROSS)
-			canvas.dot(12, y, RED_CROSS)
-		return
-	var coat: bool = variant == "labcoat"
-	PortraitOutfitKit.body(
-		canvas, torso, PortraitRamp.ramp("#d9d6cc", 0.5) if coat else PortraitRamp.ramp("#3f6e6a")
-	)
-	if coat:
-		PortraitOutfitKit.shirt_v(canvas, "#3f6e6a", 30, 11)
-		PortraitOutfitKit.lapels(canvas, "#d9d6cc")
-	PortraitOutfitKit.vneck(canvas, 12)
-	canvas.shaded(
-		PortraitMask.rect(CX + 16, 82, CX + 27, 87),
-		PortraitRamp.ramp(PortraitRamp.ACCENTS["medicine"]),
-		1
-	)
-	if not coat:
-		for k: int in 14:
-			canvas.dot(CX - 12 + k / 4, 66 + k, TUBE)
-			canvas.dot(CX + 12 - k / 4, 66 + k, TUBE)
+	match variant:
+		"fatigues":
+			var olive: String = "#4b5135"
+			canvas.cloth(torso, PortraitTones.cloth(olive))
+			PortraitOutfitKit.zipper(canvas)
+			PortraitOutfitKit.stand_collar(canvas, olive)
+			PortraitOutfitKit.pockets(canvas, olive)
+			_red_cross(canvas)
+		"labcoat":
+			canvas.cloth(torso, PortraitTones.cloth(COAT, 0.5))
+			PortraitOutfitKit.shirt_v(canvas, SCRUBS, 30, 12)
+			PortraitOutfitKit.vneck(canvas, 11)
+			PortraitOutfitKit.lapels(canvas, COAT)
+			PortraitOutfitKit.badge(canvas, PortraitRamp.ACCENTS["medicine"], PRINT)
+		_:
+			canvas.cloth(torso, PortraitTones.cloth(SCRUBS))
+			PortraitOutfitKit.vneck(canvas, 13)
+			_stethoscope(canvas)
+			PortraitOutfitKit.badge(canvas, PortraitRamp.ACCENTS["medicine"], PRINT)
+
+
+static func _red_cross(canvas: PortraitCanvas) -> void:
+	var x: int = CX - canvas.shoulder + 8
+	var mask: PortraitMask = PortraitMask.rect(x - 4, 86, x + 5, 95)
+	canvas.cloth(mask, PortraitTones.cloth(PortraitRamp.ACCENTS["medicine"]), 0.1)
+	for k: int in range(-3, 4):
+		for wide: int in 2:
+			canvas.dot(x + wide, 90 + k + (1 if k > 0 else 0), RED_CROSS)
+			canvas.dot(x + k + (1 if k > 0 else 0), 90 + wide, RED_CROSS)
+
+
+## The tubes hang from the neck and meet the chest piece.
+static func _stethoscope(canvas: PortraitCanvas) -> void:
+	var tube: PackedColorArray = PortraitTones.cloth(TUBE)
+	for k: int in 22:
+		for s: int in [-1, 1]:
+			var x: int = CX + s * (12 - k * k / 90)
+			canvas.dot(x, PortraitTorso.NECK_Y + 2 + k, tube[5])
+			canvas.dot(x + 1, PortraitTorso.NECK_Y + 2 + k, tube[2])
+	var steel: PackedColorArray = PortraitTones.cloth("#9aa0a6")
+	var disc: PortraitMask = PortraitMask.ellipse(CX - 7, 93, 3, 3)
+	canvas.cloth(disc, steel, 0.1)
+	canvas.drop_shadow(disc)

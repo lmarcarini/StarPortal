@@ -5,8 +5,11 @@ extends TextureRect
 ## (the face on a 48 px list row) instead of the whole of it.
 ## Bible: docs/content/portraits.md
 
-## The face window of the portrait: 48 px square round the head.
-const FACE := Rect2i(24, 12, 48, 48)
+## The face window of the portrait: 48 px square from the hairline to the chin.
+const FACE := Rect2i(23, 15, 48, 48)
+## Rows of the whole head, hair to collar, and its middle column (head_window()).
+const HEAD_ROWS := Vector2i(6, 68)
+const HEAD_X: int = 47
 
 ## Whole-number scale (1 = 96 px).
 var portrait_scale: int = 1:
@@ -49,6 +52,14 @@ func show_record(id: StringName, record: Dictionary) -> void:
 ## The id shown, or &"".
 func get_id() -> StringName:
 	return _id
+
+
+## The part of the portrait that shows the whole head in a space of [param size], in the same
+## proportions, so the face is never stretched.
+static func head_window(size: Vector2) -> Rect2:
+	var high: float = HEAD_ROWS.y - HEAD_ROWS.x
+	var wide: float = minf(high * size.x / maxf(size.y, 1.0), PortraitPainter.SIZE - 2.0)
+	return Rect2(HEAD_X - wide * 0.5, HEAD_ROWS.x, wide, high)
 
 
 ## Sets the scale; values below 1 become 1.

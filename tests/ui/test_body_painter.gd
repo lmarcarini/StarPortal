@@ -41,10 +41,12 @@ func test_different_records_differ() -> void:
 
 func test_size_and_transparent_background() -> void:
 	var image: Image = BodyPainter.paint(_record("body-c", "office"), "idle", "front", 0)
-	assert_int(image.get_width()).is_equal(64)
-	assert_int(image.get_height()).is_equal(128)
+	assert_int(image.get_width()).is_equal(128)
+	assert_int(image.get_height()).is_equal(256)
 	assert_bool(image.detect_alpha() != Image.ALPHA_NONE).is_true()
-	for corner: Vector2i in [Vector2i(0, 0), Vector2i(63, 0), Vector2i(0, 127), Vector2i(63, 127)]:
+	for corner: Vector2i in [
+		Vector2i(0, 0), Vector2i(127, 0), Vector2i(0, 255), Vector2i(127, 255)
+	]:
 		assert_float(image.get_pixelv(corner).a).is_equal(0.0)
 
 
@@ -145,15 +147,17 @@ func test_build_comes_from_the_record() -> void:
 		look["height"] = 0
 		var image: Image = BodyPainter.paint(look, "idle", "front", 0)
 		widths.append(
-			_opaque_width(image, BodyParts.shoulder_y(BodyPainter.new(look, "front", {})) + 4)
+			_opaque_width(
+				image, BodyShape.pixel(BodyParts.shoulder_y(BodyPainter.new(look, "front", {})) + 4)
+			)
 		)
 	assert_bool(widths[0] < widths[1] and widths[1] < widths[2]).is_true()
 
 
-## M8-05: "height" moves the top of the head by whole pixels; the feet stay on the baseline.
+## M8-05: "height" moves the top of the head by whole units; the feet stay on the baseline.
 func test_height_comes_from_the_record() -> void:
 	var record: Dictionary = _record("height", "office")
-	record["hair"] = "buzz"
+	record["hair"] = "bald"
 	var tops: Array[int] = []
 	for h: int in [AppearanceRules.HEIGHT_MIN, 0, AppearanceRules.HEIGHT_MAX]:
 		var look: Dictionary = record.duplicate()
@@ -161,8 +165,8 @@ func test_height_comes_from_the_record() -> void:
 		var image: Image = BodyPainter.paint(look, "idle", "front", 0)
 		tops.append(_top_opaque_row(image))
 		assert_int(_lowest_opaque_row(image)).is_equal(BodyPainter.BASELINE)
-	assert_int(tops[0] - tops[1]).is_equal(-AppearanceRules.HEIGHT_MIN)
-	assert_int(tops[1] - tops[2]).is_equal(AppearanceRules.HEIGHT_MAX)
+	assert_int(tops[0] - tops[1]).is_equal(-AppearanceRules.HEIGHT_MIN * BodyShape.SCALE)
+	assert_int(tops[1] - tops[2]).is_equal(AppearanceRules.HEIGHT_MAX * BodyShape.SCALE)
 
 
 func test_working_arms_go_behind_the_body_only_from_the_back() -> void:
@@ -172,3 +176,62 @@ func test_working_arms_go_behind_the_body_only_from_the_back() -> void:
 	assert_bool(BodyParts.arms_hidden_by_body("front", work)).is_false()
 	assert_bool(BodyParts.arms_hidden_by_body("side", work)).is_false()
 	assert_bool(BodyParts.arms_hidden_by_body("back", walk)).is_false()
+
+
+## The bit rows of BodyShape across the middle of the canvas, where the two words meet.
+func test_shape_runs_cross_the_middle() -> void:
+	var shape: BodyShape = BodyShape.rect(30, 10, 34, 10)
+	assert_array(Array(shape.runs(20))).is_equal([60, 69])
+	var cut: BodyShape = shape.minus(BodyShape.rect(32, 10, 32, 10))
+	assert_array(Array(cut.runs(21))).is_equal([60, 63, 66, 69])
+	assert_array(Array(cut.union(shape).runs(21))).is_equal([60, 69])
+	assert_bool(shape.has(63, 20) and shape.has(64, 20)).is_true()
+	assert_bool(shape.has(59, 20) or shape.has(70, 20)).is_false()
+	assert_array(Array(BodyShape.rect(0, 0, 63, 0).runs(0))).is_equal([0, 127])
+	assert_array(Array(shape.above(10).runs(20))).is_empty()
+
+
+## Animations are drawn into a person's SpriteFrames one at a time, as they are played.
+func test_animations_are_added_one_at_a_time() -> void:
+	var frames: SpriteFrames = BodyPainter.empty_frames()
+	assert_int(frames.get_animation_names().size()).is_equal(0)
+	BodyPainter.add_animation(frames, _record("lazy", "office"), "walk", "side")
+	assert_array(Array(frames.get_animation_names())).is_equal(["walk_side"])
+	assert_int(frames.get_frame_count(&"walk_side")).is_equal(BodyFrames.frame_count("walk"))
+
+
+## The arms grow out of the shoulders (owner note 2026-12-23): on the row of the shoulder joint
+## there is only cloth in its flat tones, no line or shadow between the sleeve and the torso.
+func test_no_line_between_the_shoulder_and_the_torso() -> void:
+	var record: Dictionary = _record("joined", "engineering")
+	record["variant"] = "casual"
+	record["hair"] = "buzz"
+	var canvas := BodyPainter.new(record, "front", BodyFrames.frame("idle", 0))
+	var tones: PackedColorArray = BodyParts.top_tones(canvas)
+	var y: int = BodyShape.pixel(BodyParts.shoulder_y(canvas) + 5)
+	var image: Image = BodyPainter.paint(record, "idle", "front", 0)
+	var reach: int = canvas.shoulder * BodyShape.SCALE - 3
+	for x: int in range(BodyPainter.MIDDLE - reach, BodyPainter.MIDDLE + reach):
+		assert_bool(image.get_pixel(x, y) in tones).is_true()
+
+
+## The front view wears the portrait's own head, reduced (owner question 2026-12-23): changing
+## a trait only the portrait used to draw changes the body too, and a head is reduced once.
+func test_the_front_head_is_the_portraits() -> void:
+	var record: Dictionary = _record("head", "office")
+	record["accessory"] = "none"
+	record["head"] = "oval"
+	var plain: Image = BodyPainter.paint(record, "idle", "front", 0)
+	for change: Dictionary in [{"accessory": "scar"}, {"head": "long"}, {"head": "round"}]:
+		var other: Image = BodyPainter.paint(record.merged(change, true), "idle", "front", 0)
+		assert_bool(other.get_data() == plain.get_data()).is_false()
+	assert_object(BodyFace.picture(record, false)).is_same(BodyFace.picture(record, false))
+
+
+func test_a_reduced_head_keeps_its_place() -> void:
+	var image := Image.create_empty(96, 96, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(30, 20, 40, 50), Color.RED)
+	var used: Rect2i = BodyFace.reduced(image).get_used_rect()
+	assert_int(used.position.x).is_between(22, 24)
+	assert_int(used.size.x).is_between(30, 32)
+	assert_int(used.size.y).is_between(37, 40)

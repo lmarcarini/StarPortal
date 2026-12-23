@@ -1,17 +1,9 @@
 class_name PortraitRamp
 extends RefCounted
-## Palettes and five-step colour ramps for the portraits (docs/content/portraits.md,
-## "Style"): outline, shadow, mid, light, highlight. Shadows shift cool, lights shift warm,
-## and the outline is never lighter than 26 % lightness. Same maths as the prototype's
-## ramp() (tools/portraits/pixel_portraits.py), in HLS. Ramps are cached by colour.
+## Palettes of the portraits and body sprites (docs/content/portraits.md), indexed by the
+## appearance record, and the colour maths PortraitTones shades them with.
 ## Bible: docs/content/portraits.md
 
-## Ramp steps.
-const OUTLINE: int = 0
-const SHADOW: int = 1
-const MID: int = 2
-const LIGHT: int = 3
-const HIGHLIGHT: int = 4
 ## Skin tones, indexed by the record's "skin".
 const SKINS: Array[String] = ["#f1c9a5", "#e0ac84", "#c68a62", "#a86b45", "#7d4a2e", "#5a3420"]
 ## Hair colours, indexed by the record's "hair_colour": nine natural, then three greys.
@@ -39,38 +31,19 @@ const ACCENTS: Dictionary[String, String] = {
 	"engineering": "#c27a1e",
 	"medicine": "#d8d2c4",
 }
-## Lightness, hue and saturation shifts of the five steps.
-const _STEPS: Array[Vector3] = [
-	Vector3(-0.30, 0.04, 0.10),
-	Vector3(-0.13, 0.02, 0.05),
-	Vector3(0.0, 0.0, 0.0),
-	Vector3(0.08, -0.01, -0.06),
-	Vector3(0.14, -0.02, -0.15),
-]
-## Darkest an outline may be lifted to.
-const _OUTLINE_MAX_LIGHTNESS: float = 0.26
-
-static var _cache: Dictionary[String, Array] = {}
+## First skin tone counted as dark, and the first and last fair hair colours.
+const _DARK_SKIN: int = 4
+const _FAIR_HAIR := Vector2i(3, 7)
 
 
-## The five shades of [param hex] with saturation scaled by [param sat].
-static func ramp(hex: String, sat: float = 1.0) -> Array[Color]:
-	var key: String = "%s/%s" % [hex, sat]
-	if _cache.has(key):
-		var cached: Array[Color] = []
-		cached.assign(_cache[key])
-		return cached
-	var hls: Vector3 = rgb_to_hls(Color.html(hex))
-	var out: Array[Color] = []
-	for step: Vector3 in _STEPS:
-		var hue: float = fposmod(hls.x + step.y, 1.0)
-		var light: float = clampf(hls.y + step.x, 0.03, 0.95)
-		if step.x < -0.25:
-			light = minf(light, _OUTLINE_MAX_LIGHTNESS)
-		var saturation: float = clampf((hls.z + step.z) * sat, 0.0, 1.0)
-		out.append(_truncated(hls_to_rgb(Vector3(hue, light, saturation))))
-	_cache[key] = out
-	return out
+## The hair colour of [param record]. On the two darkest skin tones the blonds and reds are
+## mixed well toward dark brown, so they read as hair of that person and not as a wig.
+static func hair_hex(record: Dictionary) -> String:
+	var colour: int = clampi(int(str(record.get("hair_colour", 0))), 0, HAIRS.size() - 1)
+	var skin: int = int(str(record.get("skin", 0)))
+	if skin < _DARK_SKIN or colour < _FAIR_HAIR.x or colour > _FAIR_HAIR.y:
+		return HAIRS[colour]
+	return Color.html(HAIRS[colour]).lerp(Color.html(HAIRS[0]), 0.68).to_html(false)
 
 
 ## [param colour] as (hue, lightness, saturation), each 0..1 (Python's colorsys).
@@ -117,7 +90,3 @@ static func _channel(m1: float, m2: float, hue: float) -> float:
 	if h < 2.0 / 3.0:
 		return m1 + (m2 - m1) * (2.0 / 3.0 - h) * 6.0
 	return m1
-
-
-static func _truncated(colour: Color) -> Color:
-	return Color8(int(colour.r * 255.0), int(colour.g * 255.0), int(colour.b * 255.0))
