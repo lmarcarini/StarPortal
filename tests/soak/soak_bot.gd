@@ -60,7 +60,7 @@ const LAB_ORIGIN: Vector2i = Vector2i(25, 5)
 const CLOSE_AFTER_TICKS: int = 5
 ## The bot looks at its base (builds, research, digs) once every this many ticks: its checks
 ## scan the whole base, and asking on every tick cost more than the game itself.
-const BASE_EVERY_TICKS: int = 15
+const BASE_EVERY_TICKS: int = 30
 
 ## Commands submitted so far, running and paused.
 var commands_submitted: int = 0
@@ -112,8 +112,10 @@ var _book := SoakBook.new()
 ## Clock tick before which the picked address cannot be charged yet: the bot skips asking
 ## until then (with the Ring idle only an open wormhole drains the capacitors).
 var _check_at_tick: int = 0
-## _reachable_first_glyphs(), and the bank capacity and dial cost modifier it was found for.
+## _reachable_first_glyphs() and _reachable_worlds(), and the bank capacity and dial cost
+## modifier they were found for.
 var _first_glyphs: Array[int] = []
+var _worlds: Array[StringName] = []
 var _glyph_limits: Vector2 = Vector2(-1.0, 0.0)
 
 
@@ -163,7 +165,8 @@ func _work_ring(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 			installs += 1
 		return
 	var starved: bool = state.power.charge_rates.values().max() == 0
-	if charge_sets == 0 or (starved and _bank_fits(state)):
+	var look: bool = state.clock.tick % BASE_EVERY_TICKS == 0
+	if charge_sets == 0 or (starved and look and _bank_fits(state)):
 		_set_full_charge(simulation)
 		return
 	var gate: GateState = state.gate
@@ -213,6 +216,7 @@ func _pick_address(state: GameState, rng: RandomNumberGenerator) -> void:
 	if limits != _glyph_limits:
 		_glyph_limits = limits
 		_first_glyphs = _reachable_first_glyphs(state)
+		_worlds = _reachable_worlds(state, _first_glyphs)
 	var first_glyphs: Array[int] = _first_glyphs
 	var roll: float = rng.randf()
 	var book: Array[AddressEntry] = []
@@ -223,8 +227,7 @@ func _pick_address(state: GameState, rng: RandomNumberGenerator) -> void:
 		_picked = _address_from_key(entry.address_key)
 		book_picked += 1
 	elif roll < BOOK_CHANCE + TARGET_CHANCE:
-		var worlds: Array[StringName] = _reachable_worlds(state, first_glyphs)
-		var target: StringName = worlds[rng.randi_range(0, worlds.size() - 1)]
+		var target: StringName = _worlds[rng.randi_range(0, _worlds.size() - 1)]
 		_picked = state.galaxy.address_of(target, origin)
 		targets_picked += 1
 		if not targets.has(target):
