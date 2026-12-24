@@ -1,18 +1,22 @@
 class_name PortraitDef
 extends DefBase
 ## How to draw a speaker in the dialogue screen's portrait window: a kind (which renderer
-## draws it: &"placeholder", a figure drawn in code, or &"pixel", the staff's pixel-art
-## portrait rolled from a seed), that kind's parameters, and whether it is a still
-## (a fixed picture: no breathing, blinking or mouth). Later kinds slot in behind the same
-## window (docs/content/dialogue-screen.md section 3). Read only at runtime.
+## draws it: &"placeholder", a figure drawn in code, &"pixel", the staff's pixel-art portrait
+## rolled from a seed, or &"alien", the same art for another people), that kind's parameters,
+## and whether it is a still (a fixed picture: no breathing, blinking or mouth). Later kinds
+## slot in behind the same window (docs/content/dialogue-screen.md section 3). Read only at
+## runtime.
 ## Bible: docs/content/dialogue-screen.md sections 3 and 7
 
 ## Kinds a renderer exists for.
-const KINDS: Array[StringName] = [&"placeholder", &"pixel"]
+const KINDS: Array[StringName] = [&"placeholder", &"pixel", &"alien"]
 ## Pixel parameters, all text: "seed" and "field" roll the record; "sex", "age" and "variant"
 ## override it. Their values are checked against the appearance lists by the speaker tests
 ## (content depends on nothing, so not here).
 const PIXEL_PARAMS: Array[String] = ["seed", "field", "sex", "age", "variant"]
+## Alien parameters, all text: "people" and "role" say who it is, "seed" rolls the traits. Their
+## values are checked against AlienLook by the speaker tests.
+const ALIEN_PARAMS: Array[String] = ["people", "role", "seed"]
 ## Places that can stand behind a speaker whatever the call: the Gate hall, the Committee's
 ## office, and the unknown caller's dark room (CallerPlace).
 const PLACES: Array[StringName] = [&"hall", &"office", &"dark_room"]
@@ -25,13 +29,14 @@ const BUILD_PARAM: String = "build"
 @export var kind: StringName = &"placeholder"
 ## The kind's parameters. Placeholder: "skin", "hair", "clothing", "accent" (Colors) and
 ## "build" (0..1); any may be left out. Pixel: [constant PIXEL_PARAMS].
+## Alien: [constant ALIEN_PARAMS].
 @export var params: Dictionary = {}
 ## A fixed picture shown through the same video look, with no animation.
 @export var still: bool = false
 ## Where the speaker always is (one of [constant PLACES]), drawn behind them; &"" when it is
 ## wherever the call comes from.
 @export var place: StringName = &""
-## Pixel only: the speaker sits against the light, so only their outline can be made out.
+## Pixel and alien only: the speaker sits against the light, so only their outline can be made out.
 @export var in_shadow: bool = false
 
 
@@ -58,8 +63,8 @@ func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]
 		return errors
 	if not place.is_empty() and not PLACES.has(place):
 		errors.append("unknown place '%s'" % place)
-	if kind == &"pixel":
-		errors.append_array(_pixel_errors())
+	if kind != &"placeholder":
+		errors.append_array(_text_errors(ALIEN_PARAMS if kind == &"alien" else PIXEL_PARAMS))
 		return errors
 	for key: Variant in params:
 		var value: Variant = params[key]
@@ -81,10 +86,10 @@ static func _is_unit_number(value: Variant) -> bool:
 	return number >= 0.0 and number <= 1.0
 
 
-func _pixel_errors() -> Array[String]:
+func _text_errors(known: Array[String]) -> Array[String]:
 	var errors: Array[String] = []
 	for key: Variant in params:
-		if not PIXEL_PARAMS.has(str(key)):
+		if not known.has(str(key)):
 			errors.append("unknown param '%s'" % key)
 		elif not params[key] is String:
 			errors.append("param '%s' is not text" % key)

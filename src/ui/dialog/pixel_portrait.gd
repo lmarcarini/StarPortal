@@ -8,7 +8,8 @@ extends PortraitRenderer
 ## [constant FIT_SHARE] of the window, its edge pixels stretched into the thin margin left;
 ## otherwise the smallest that covers it, cropped from the sides and the bottom but never
 ## through the top of the head. A faint wash of the mood's tint lies over it. Idle: a
-## one-pixel breath. Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
+## one-pixel breath. Other peoples (kind &"alien") are drawn and shown alike.
+## Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
 ## Bible: docs/content/dialogue-screen.md section 3; docs/content/portraits.md
 
 ## Most portrait pixels cropped from the top when the portrait is taller than the window (the
@@ -35,9 +36,16 @@ var _time: float = 0.0
 
 
 ## The appearance record [param portrait] stands for: rolled from its "seed" and "field",
-## with its "sex", "age" and "variant" laid over when given.
+## with its "sex", "age" and "variant" laid over when given; for another people, rolled from
+## its "people", "role" and "seed" (AlienLook).
 static func record_of(portrait: PortraitDef) -> Dictionary:
 	var params: Dictionary = portrait.params
+	if portrait.kind == &"alien":
+		return AlienLook.roll(
+			str(params.get("people", "")),
+			str(params.get("role", "")),
+			str(params.get("seed", portrait.id))
+		)
 	var record: Dictionary = AppearanceRules.roll_seeded(
 		str(params.get("seed", portrait.id)),
 		str(params.get("field", AppearanceRules.DEFAULT_FIELD)),

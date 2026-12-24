@@ -61,6 +61,29 @@ func test_pixel_portraits_roll_valid_records() -> void:
 	assert_str(String(Registry.portrait(&"portrait_liaison").kind)).is_equal("pixel")
 
 
+func test_other_peoples_are_drawn_by_their_generator() -> void:
+	var drawn: Array[String] = []
+	for speaker: SpeakerDef in GameDefs.from_registry(Registry).speakers:
+		var portrait: PortraitDef = Registry.portrait(speaker.portrait)
+		if portrait.kind != &"alien":
+			continue
+		var people: String = str(portrait.params["people"])
+		drawn.append(people)
+		assert_bool(AlienLook.ROLES.has(people)).is_true()
+		assert_bool(AlienLook.ROLES[people].has(portrait.params["role"])).is_true()
+		assert_dict(PixelPortrait.record_of(portrait)).is_not_empty()
+	assert_array(drawn).contains(["kindred", "ossar"])
+
+
+func test_alien_params_must_be_known_text() -> void:
+	var portrait := PortraitDef.new()
+	portrait.kind = &"alien"
+	portrait.params = {"people": "oru", "role": "trader", "seed": "x"}
+	assert_array(portrait.get_content_errors({})).is_empty()
+	portrait.params = {"people": 3, "field": "office"}
+	assert_int(portrait.get_content_errors({}).size()).is_equal(2)
+
+
 func test_pixel_params_must_be_known_text() -> void:
 	var portrait := PortraitDef.new()
 	portrait.kind = &"pixel"
