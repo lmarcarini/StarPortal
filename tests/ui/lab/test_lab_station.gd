@@ -266,3 +266,27 @@ func test_an_unpowered_lab_says_no_power() -> void:
 	assert_str(RoomCardText.staff(_state(), lab, room_def)).ends_with("NO POWER")
 	lab.powered_on = true
 	assert_str(LabText.running_line(_state(), def)).ends_with("no staff")
+
+
+## A project whose lab was demolished: STOPPED on its tile, CONTINUE and CANCEL on the panel.
+func test_stranded_project_can_go_on_or_be_cancelled() -> void:
+	var id: StringName = ResearchRules.visible_projects(_state(), &"science")[0].id
+	_view.start(id)
+	_state().base.remove_room(_state().research.room_running(id))
+	_view.refresh()
+	var panel: LabPanel = _view.get_panel()
+	assert_str(_view.get_board().tile_of(id).texts()[1]).is_equal("0% · STOPPED")
+	assert_str(panel.stranded_line()).is_equal("0% DONE · ALREADY PAID")
+	assert_str(panel.start_key.label).is_equal("LAB_CONTINUE")
+	assert_bool(panel.cancel_key.visible).is_true()
+	panel.start_key.pressed.emit()
+	assert_str(panel.get_notice()).is_equal("No building of this discipline stands.")
+	var lab: RoomState = _state().base.add_room(&"room_research_lab", 1, Vector2i(30, 2))
+	panel.start_key.pressed.emit()
+	assert_str(String(ResearchRules.running_at(_state(), id))).is_equal(String(lab.id))
+	assert_bool(panel.cancel_key.visible).is_false()
+	_state().base.remove_room(lab.id)
+	_view.refresh()
+	panel.cancel_key.pressed.emit()
+	assert_str(String(_state().research.room_running(id))).is_empty()
+	assert_str(panel.start_key.label).is_equal("LAB_START")

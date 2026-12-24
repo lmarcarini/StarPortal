@@ -2,7 +2,8 @@ class_name StartResearchCommand
 extends Command
 ## The player starts a research project at a research building of its discipline (&"" picks
 ## the first idle one): pays its full cost, spends its pieces and specimens, and makes it that
-## bench's active project (ResearchSystem advances it). Posts budget_changed and
+## bench's active project (ResearchSystem advances it). A project stranded by a demolished
+## building goes on from where it stopped, at no cost. Posts budget_changed and
 ## research_started(project id, room id).
 ## Bible: docs/content/research-and-progression.md section 3
 
@@ -54,16 +55,25 @@ func apply(state: GameState) -> void:
 
 ## Pays for [param project] in full, spends its materials, makes it [param room]'s active
 ## project from zero progress, drops it from any queue and posts budget_changed and
-## research_started (also used by the queue).
+## research_started (also used by the queue). A stranded project (ResearchRules.stranded_at())
+## moves here with its progress and costs nothing more.
 static func begin(state: GameState, project: StringName, room: StringName) -> void:
 	var def: ResearchDef = state.research_defs[project]
 	for bench: ResearchBench in state.research.benches.values():
 		bench.queue.erase(project)
-	state.budget.spend(def.cost_k)
-	ResearchSpend.spend(state, def)
+	var ticks_done: int = 0
+	var stranded: StringName = ResearchRules.stranded_at(state, project)
+	if stranded.is_empty():
+		state.budget.spend(def.cost_k)
+		ResearchSpend.spend(state, def)
+	else:
+		var old: ResearchBench = state.research.bench_of(stranded)
+		ticks_done = old.ticks_done
+		old.active = &""
+		old.ticks_done = 0
 	var bench: ResearchBench = state.research.ensure_bench(room)
 	bench.active = project
-	bench.ticks_done = 0
+	bench.ticks_done = ticks_done
 	state.events.post(&"budget_changed", [state.budget.funds_k])
 	state.events.post(&"research_started", [project, room])
 

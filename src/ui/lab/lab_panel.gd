@@ -5,7 +5,9 @@ extends Control
 ## for time, cost and staff (and pieces or specimens when it spends them), NEEDS as lit keys
 ## for its done prerequisites, then START (amber) and ADD TO QUEUE at the foot. While the
 ## project runs, START reads CANCEL; while it waits in a queue, ADD TO QUEUE reads REMOVE FROM
-## QUEUE. A refusal shows above the keys. Emits only; the view
+## QUEUE. A project whose building was demolished shows how far it got in place of NEEDS, START
+## reads CONTINUE, and a CANCEL key stands above it. A refusal shows above the keys.
+## Emits only; the view
 ## submits the commands.
 ## Bible: docs/content/interface-reference.md section 9
 
@@ -14,6 +16,8 @@ signal start_pressed(project_id: StringName)
 ## ADD TO QUEUE (or REMOVE FROM QUEUE while it waits in one) was pressed for
 ## [param project_id].
 signal queue_pressed(project_id: StringName)
+## CANCEL was pressed for the stranded [param project_id].
+signal cancel_pressed(project_id: StringName)
 
 const GIVES_TOP: float = 92.0
 const TILE_SIZE: Vector2 = Vector2(104, 68)
@@ -21,12 +25,15 @@ const BUTTON_SIZE: Vector2 = Vector2(330, 58)
 
 var start_key: RefKey = RefKey.new()
 var queue_key: RefKey = RefKey.new()
+## Shown only while the project is stranded (its building was demolished).
+var cancel_key: RefKey = RefKey.new()
 
 var _def: ResearchDef = null
 var _gives: Array[String] = []
 var _tiles: Array[Array] = []
 var _needs: Array[String] = []
 var _notice: String = ""
+var _stranded: String = ""
 
 
 func _init() -> void:
@@ -38,11 +45,14 @@ func _init() -> void:
 	queue_key.name = "Queue"
 	queue_key.label = "LAB_ADD_TO_QUEUE"
 	queue_key.label_size = 20
-	for key: RefKey in [start_key, queue_key]:
+	cancel_key.name = "Cancel"
+	cancel_key.label_size = 22
+	for key: RefKey in [cancel_key, start_key, queue_key]:
 		key.size = BUTTON_SIZE
 		add_child(key)
 	start_key.pressed.connect(func() -> void: start_pressed.emit(get_project()))
 	queue_key.pressed.connect(func() -> void: queue_pressed.emit(get_project()))
+	cancel_key.pressed.connect(func() -> void: cancel_pressed.emit(get_project()))
 	resized.connect(_layout)
 
 
@@ -80,6 +90,11 @@ func gives_lines() -> Array[String]:
 	return _gives
 
 
+## "62% DONE · ALREADY PAID" for a stranded project, else "" (for tests).
+func stranded_line() -> String:
+	return _stranded
+
+
 ## The notice shown, for tests.
 func get_notice() -> String:
 	return _notice
@@ -88,9 +103,11 @@ func get_notice() -> String:
 func _show_keys(state: GameState) -> void:
 	start_key.visible = _def != null
 	queue_key.visible = _def != null
+	cancel_key.visible = false
+	_stranded = ""
 	if _def == null:
 		return
-	var running: bool = not state.research.room_running(_def.id).is_empty()
+	var running: bool = not ResearchRules.running_at(state, _def.id).is_empty()
 	var done: bool = state.research.is_done(_def.id)
 	var refund: String = LabText.money_short(ResearchRules.refund_k(_def))
 	start_key.label = tr("LAB_CANCEL").format({"refund": refund}) if running else "LAB_START"
@@ -100,12 +117,21 @@ func _show_keys(state: GameState) -> void:
 	var queued: bool = not state.research.room_queuing(_def.id).is_empty()
 	queue_key.label = "LAB_REMOVE_FROM_QUEUE" if queued else "LAB_ADD_TO_QUEUE"
 	queue_key.disabled = done or running
+	var stranded_at: StringName = ResearchRules.stranded_at(state, _def.id)
+	if stranded_at.is_empty():
+		return
+	var pct: int = floori(ResearchSpeed.progress(state, stranded_at) * 100.0)
+	_stranded = tr("LAB_STRANDED").format({"pct": pct})
+	start_key.label = "LAB_CONTINUE"
+	cancel_key.label = tr("LAB_CANCEL").format({"refund": refund})
+	cancel_key.visible = true
 
 
 func _layout() -> void:
 	var x: float = (size.x - BUTTON_SIZE.x) * 0.5
 	queue_key.position = Vector2(x, size.y - BUTTON_SIZE.y - 18)
 	start_key.position = Vector2(x, queue_key.position.y - BUTTON_SIZE.y - 10)
+	cancel_key.position = Vector2(x, start_key.position.y - BUTTON_SIZE.y - 10)
 
 
 func _draw() -> void:
@@ -119,10 +145,14 @@ func _draw() -> void:
 	dim.draw(self, Vector2(18, 70), LabText.discipline_line(_def), "lm")
 	var bottom: float = _draw_gives()
 	bottom = _draw_tiles(bottom + 22.0)
-	_draw_needs(bottom + 26.0, dim)
+	if _stranded.is_empty():
+		_draw_needs(bottom + 26.0, dim)
+	else:
+		dim.draw(self, Vector2(18, bottom + 10.0), _stranded, "lm")
+	var top_key: RefKey = cancel_key if cancel_key.visible else start_key
 	if not _notice.is_empty():
 		RefText.make(RefText.LABEL_MEDIUM, 16, RefPaint.RED, 1.0).draw(
-			self, Vector2(size.x * 0.5, start_key.position.y - 20), _notice, "mm"
+			self, Vector2(size.x * 0.5, top_key.position.y - 20), _notice, "mm"
 		)
 
 

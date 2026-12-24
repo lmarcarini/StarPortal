@@ -72,6 +72,11 @@ which ones and when is left for the story discussion.
 own queue, and needs staff of its field: no staff, no research. A second building of the
 same kind is a second slot.
 
+**Demolishing a research building** (owner, 2026-12-24). Its running project stops and keeps
+its progress. Any other building of the same discipline can go on with it from there, now or
+from its queue, with nothing more to pay; or the player cancels it for the usual half of its
+cost. Projects waiting in the demolished building's queue leave it (they were not paid for).
+
 ## 4. What a project gives
 
 | Kind | Gives | Examples |

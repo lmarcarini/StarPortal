@@ -32,6 +32,7 @@ func _ready() -> void:
 	_board.project_activated.connect(start)
 	_panel.start_pressed.connect(start)
 	_panel.queue_pressed.connect(add_to_queue)
+	_panel.cancel_pressed.connect(cancel)
 	resized.connect(_place)
 	visibility_changed.connect(_on_visibility_changed)
 	_place()
@@ -152,17 +153,24 @@ func select_project(project_id: StringName) -> void:
 
 
 ## START: starts [param project_id] at the target bench (or the first idle one of its
-## discipline); cancels it while it runs.
+## discipline), or goes on with it when its building was demolished; cancels it while it runs.
 func start(project_id: StringName) -> void:
 	if _simulation == null or project_id.is_empty():
 		return
 	select_project(project_id)
 	var state: GameState = _simulation.state
-	var running_at: StringName = state.research.room_running(project_id)
+	var running_at: StringName = ResearchRules.running_at(state, project_id)
 	var command: Command = StartResearchCommand.create(project_id, _target_for(project_id))
 	if not running_at.is_empty():
 		command = CancelResearchCommand.new(running_at)
 	_submit(command)
+
+
+## CANCEL: gives up [param project_id], running or stranded, for half its cost.
+func cancel(project_id: StringName) -> void:
+	if _simulation == null or project_id.is_empty():
+		return
+	_submit(CancelResearchCommand.new(_simulation.state.research.room_running(project_id)))
 
 
 ## ADD TO QUEUE: queues [param project_id] at the target bench, or the first idle (else

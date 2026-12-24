@@ -90,9 +90,31 @@ static func available(state: GameState, def: ResearchDef) -> bool:
 	var research: ResearchState = state.research
 	if not visible(state, def) or research.is_done(def.id):
 		return false
-	if not research.room_running(def.id).is_empty():
+	if not running_at(state, def.id).is_empty():
 		return false
 	return first_failing(state, def) == null
+
+
+## The standing building that runs [param project_id], or &"".
+static func running_at(state: GameState, project_id: StringName) -> StringName:
+	if not stranded_at(state, project_id).is_empty():
+		return &""
+	return state.research.room_running(project_id)
+
+
+## The demolished (or coming down) building whose bench still holds [param project_id] and its
+## progress, or &"". Another building of its discipline can go on with it, already paid for.
+static func stranded_at(state: GameState, project_id: StringName) -> StringName:
+	var room_id: StringName = state.research.room_running(project_id)
+	if room_id.is_empty() or has_standing_room(state, room_id):
+		return &""
+	return room_id
+
+
+## True when [param room_id] is a room that stands (built, not coming down).
+static func has_standing_room(state: GameState, room_id: StringName) -> bool:
+	var room: RoomState = state.base.find_room(room_id)
+	return room != null and PowerRules.is_standing(room)
 
 
 ## The visible projects of [param state], in list order; with [param discipline], of that
@@ -123,7 +145,8 @@ static func newly_visible(state: GameState) -> Array[ResearchDef]:
 ## building of its discipline): ok, or failed with &"unknown_project" (also when not
 ## visible), &"project_done", &"project_running", &"needs_building", &"wrong_building",
 ## &"bench_busy", &"needs_project" (detail: the first unmet need), &"requirement_unmet",
-## &"needs_pieces", &"needs_specimens" or &"insufficient_funds" (detail: the cost in $k).
+## &"needs_pieces", &"needs_specimens" or &"insufficient_funds" (detail: the cost in $k). A
+## stranded project (stranded_at()) is paid for: it needs no materials or money.
 static func can_start(
 	state: GameState, project_id: StringName, room_id: StringName = &""
 ) -> CommandResult:
@@ -132,7 +155,7 @@ static func can_start(
 		return CommandResult.fail(&"unknown_project", String(project_id))
 	if state.research.is_done(project_id):
 		return CommandResult.fail(&"project_done", String(project_id))
-	if not state.research.room_running(project_id).is_empty():
+	if not running_at(state, project_id).is_empty():
 		return CommandResult.fail(&"project_running", String(project_id))
 	var where: CommandResult = _bench_check(state, def, room_id)
 	if not where.is_ok:
@@ -142,9 +165,15 @@ static func can_start(
 			return CommandResult.fail(&"needs_project", String(need))
 	if first_failing(state, def) != null:
 		return CommandResult.fail(&"requirement_unmet", String(project_id))
+	if not stranded_at(state, project_id).is_empty():
+		return CommandResult.ok()
+	return _price_check(state, def)
+
+
+static func _price_check(state: GameState, def: ResearchDef) -> CommandResult:
 	var material: StringName = ResearchMaterials.missing(state, def)
 	if not material.is_empty():
-		return CommandResult.fail(material, String(project_id))
+		return CommandResult.fail(material, String(def.id))
 	var funds_error: StringName = state.budget.spend_error(def.cost_k)
 	if not funds_error.is_empty():
 		return CommandResult.fail(funds_error, "%d" % def.cost_k)
@@ -209,7 +238,7 @@ static func queue_error(
 		return &"project_done"
 	if not state.research.room_queuing(project_id).is_empty():
 		return &"already_queued"
-	if not state.research.room_running(project_id).is_empty():
+	if not running_at(state, project_id).is_empty():
 		return &"project_running"
 	if not _is_building_of(state, room_id, def.discipline):
 		return &"wrong_building"

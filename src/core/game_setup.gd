@@ -75,6 +75,7 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 	for def: ResearchDef in defs.research:
 		state.research_defs[def.id] = def
 	_drop_unknown_research(state)
+	ResearchSystem.drop_dead_queues(state)
 	state.galaxy = build_galaxy(state.worlds.galaxy_seed, defs)
 	var systems: Array[SimSystem] = [
 		PowerSystem.new(defs.balance),

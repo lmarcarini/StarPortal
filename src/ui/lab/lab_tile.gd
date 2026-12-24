@@ -3,7 +3,8 @@ extends Button
 ## One project on the Lab board (interface-reference.md section 9, lab_board): 260 x 68, a
 ## round icon well with a progress ring (green when done, amber in progress), the name (17)
 ## and one status line in mono (DONE in green, time and cost dim, progress amber, QUEUED n,
-## NEW with a lamp). The selected tile has an amber outline. A click or focus emits
+## NEW with a lamp, or STOPPED when its building was demolished). The selected tile has
+## an amber outline. A click or focus emits
 ## [signal chosen]; (A) or Enter emits [signal activated].
 ## Bible: docs/content/interface-reference.md section 9
 
@@ -19,6 +20,7 @@ const STATUS_INK: Dictionary[LabText.Status, Color] = {
 	LabText.Status.QUEUED: RefPaint.AMBER,
 	LabText.Status.NEW: RefPaint.AMBER,
 	LabText.Status.OPEN: RefPaint.DIM,
+	LabText.Status.STRANDED: RefPaint.AMBER,
 }
 
 ## The project shown.
