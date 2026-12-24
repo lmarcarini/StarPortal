@@ -13,6 +13,10 @@ const FOLDER: String = "user://drone_photos"
 ## Changes when the set's look changes, so older saved photos are drawn again.
 const LOOK_VERSION: int = 11
 
+## Seed of the game being played, part of every file name: two games use the same world ids for
+## different places. Set it through DronePhotoSaver.set_game().
+static var game_seed: int = 0
+
 
 ## The text stamped on a photo: "DRONE  <world name>  REC <time>".
 static func stamp(world_name: String, time_text: String) -> String:
@@ -26,15 +30,19 @@ static func ground_stamp(world_name: String, team: int, time_text: String) -> St
 
 ## Path of the saved photo of [param world_id].
 static func path_of(world_id: StringName) -> String:
-	return "%s/%s_v%d.png" % [FOLDER, String(world_id).validate_filename(), LOOK_VERSION]
+	return "%s_v%d.png" % [_stem(world_id), LOOK_VERSION]
 
 
 ## Path of the saved ground photo of [param world_id]: the one of trip [param pose] ([param
 ## close_up] false) or the landmark close-up of that trip.
 static func ground_path(world_id: StringName, pose: int, close_up: bool) -> String:
 	var kind: String = "land" if close_up else "trip"
-	var name: String = String(world_id).validate_filename()
-	return "%s/%s_g%d_%s_v%d.png" % [FOLDER, name, pose, kind, LOOK_VERSION]
+	return "%s_g%d_%s_v%d.png" % [_stem(world_id), pose, kind, LOOK_VERSION]
+
+
+# How every file name of [param world_id]'s photos in this game begins, with the folder.
+static func _stem(world_id: StringName) -> String:
+	return "%s/%d_%s" % [FOLDER, game_seed, String(world_id).validate_filename()]
 
 
 ## Saves [param image] at [param path]; true on success.

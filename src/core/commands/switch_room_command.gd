@@ -81,7 +81,7 @@ func _power_check(state: GameState, def: RoomDef) -> CommandResult:
 	var delta: float = def.power_draw_mw - def.power_output_mw
 	var spare: float = PowerRules.supply_mw(state) - PowerRules.allocated_mw(state)
 	if not on and def.power_output_mw > 0.0:
-		spare += PowerRules.charge_mw(state)
+		spare += PowerRules.charge_draw_mw(state)
 	var needed: float = delta if on else -delta
 	if needed > spare:
 		return CommandResult.fail(&"no_spare_power", "needs %s MW; %s MW spare" % [needed, spare])

@@ -186,3 +186,26 @@ func test_refunds_never_exceed_cost_on_one_run() -> void:
 				ConstructionFixture.run(game, DemolishRoomCommand.create(cells[2 - step % 3].id))
 		ConstructionFixture.advance(game, system, 200)
 		assert_int(_net_cost(game)).is_greater_equal(0)
+
+
+## One tile of the spine joins the Power Plant to the Gate Room: the tile stays until another way
+## round is built.
+func test_a_corridor_that_would_cut_the_base_in_two_stays() -> void:
+	var game: GameState = GameState.new_game(1, ConstructionFixture.state().balance)
+	game.room_defs = ConstructionFixture.state().room_defs
+	RoomDoors.settle_loaded(game.base, game.room_defs)
+	var tile: RoomState = _corridor_at(game, Vector2i(10, 10))
+	var command := DemolishRoomCommand.create(tile.id)
+	assert_str(command.validate(game).error_code).is_equal("leaves_room_unconnected")
+	var built: Dictionary[Vector3i, RoomState] = BasePaths.occupancy(game.base, game.room_defs)
+	for cell: Vector2i in [Vector2i(9, 9), Vector2i(10, 9), Vector2i(11, 9)]:
+		assert_bool(built.has(Vector3i(cell.x, cell.y, 1))).is_false()
+		game.base.add_room(StartingBase.CORRIDOR_DEF, 1, cell)
+	assert_bool(command.validate(game).is_ok).is_true()
+
+
+func _corridor_at(game: GameState, cell: Vector2i) -> RoomState:
+	for room: RoomState in game.base.rooms:
+		if room.def_id == StartingBase.CORRIDOR_DEF and room.origin == cell:
+			return room
+	return null

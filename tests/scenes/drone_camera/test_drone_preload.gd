@@ -8,6 +8,7 @@ const WORLD: StringName = &"test_preload_world"
 
 
 func after_test() -> void:
+	DronePhotoSaver.set_game(0)
 	DronePhotoSaver.remove(WORLD)
 
 
@@ -82,3 +83,16 @@ func test_a_photo_is_readable_while_and_after_it_is_saved() -> void:
 	DronePhotoSaver.save(WORLD, _image(Color.RED))
 	DronePhotoSaver.remove(WORLD)
 	assert_object(DronePhotoSaver.photo_of(WORLD)).is_null()
+
+
+## World ids repeat from game to game, for different places: each game keeps its own photos.
+func test_a_photo_of_one_game_is_not_shown_in_another() -> void:
+	DronePhotoSaver.set_game(1)
+	DronePhotoSaver.save(WORLD, _image(Color.RED))
+	var ground: String = DronePhotoRules.ground_path(WORLD, 0, false)
+	DronePhotoSaver.set_game(2)
+	assert_object(DronePhotoSaver.photo_of(WORLD)).is_null()
+	assert_str(DronePhotoRules.ground_path(WORLD, 0, false)).is_not_equal(ground)
+	DronePhotoSaver.set_game(1)
+	assert_object(DronePhotoSaver.photo_of(WORLD)).is_not_null()
+	DronePhotoSaver.remove(WORLD)

@@ -10,6 +10,14 @@ static var _images: Dictionary[StringName, Image] = {}
 static var _tasks: Dictionary[StringName, int] = {}
 
 
+## Reads and writes the photos of the game with [param base_seed] from now on, once the photos
+## of the game before it are written.
+static func set_game(base_seed: int) -> void:
+	for world_id: StringName in _tasks.keys():
+		wait(world_id)
+	DronePhotoRules.game_seed = base_seed
+
+
 ## Starts saving [param image] as the photo of [param world_id]; false when there is no image.
 static func save(world_id: StringName, image: Image) -> bool:
 	if image == null or image.is_empty():

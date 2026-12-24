@@ -87,7 +87,7 @@ BASE_BUILD_ERR_INVALID_RUN,Paint one joined corridor run.,Pinte um trecho de cor
 BASE_BUILD_ERR_NOT_BUILDABLE,This room can't be built.,Esta sala não pode ser construída.
 BASE_BUILD_ERR_FIXED_ROOM,The Gate and Control Rooms stay.,As Salas do Portal e de Controle ficam.
 BASE_BUILD_ERR_LAST_PLANT,The base's last running plant.,A última usina em funcionamento da base.
-BASE_BUILD_ERR_LEAVES_ROOM_UNCONNECTED,A room would touch no corridor.,Uma sala ficaria sem corredor.
+BASE_BUILD_ERR_LEAVES_ROOM_UNCONNECTED,A room would be cut off.,Uma sala ficaria isolada.
 BASE_BUILD_ERR_ALREADY_DEMOLISHING,Coming down.,Em demolição.
 BASE_BUILD_ERR_DEMOLITION_IN_PROGRESS,Part of the site is coming down.,Parte da obra está em demolição.
 BASE_BUILD_ERR_DIG_RUNNING,A level is already being dug.,Um nível já está sendo escavado.
