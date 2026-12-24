@@ -40,6 +40,8 @@ static func draw(canvas: PortraitCanvas) -> void:
 			_engineering(canvas, torso, variant)
 		"medicine":
 			_medicine(canvas, torso, variant)
+		"kindred":
+			KindredGarb.draw(canvas, torso, variant)
 		_:
 			_office(canvas, torso, variant)
 

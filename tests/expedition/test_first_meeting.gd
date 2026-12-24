@@ -130,8 +130,8 @@ func test_every_word_is_real_in_both_languages() -> void:
 				assert_str(TranslationServer.translate(key)).is_not_equal(english)
 
 
-func test_the_tender_is_a_picture_of_the_portrait_size() -> void:
-	var portrait: PortraitDef = Registry.portrait(&"portrait_ushen_tender")
+func test_the_knock_is_a_picture_of_the_portrait_size() -> void:
+	var portrait: PortraitDef = Registry.portrait(&"portrait_ushen_knock")
 	assert_array(portrait.get_content_errors({})).is_empty()
 	var renderer: PortraitRenderer = PortraitRenderer.create(portrait)
 	var texture: Texture2D = (renderer as PixelPortrait).get_texture()

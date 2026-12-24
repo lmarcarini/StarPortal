@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1")
-kind = &"picture"
-params = {"picture": "res://art/portraits/ushen_tender.png"}
+kind = &"alien"
+params = {"people": "ushen", "role": "lampbearer", "seed": "speaker_ushen_tender_151"}
 id = &"portrait_ushen_tender"

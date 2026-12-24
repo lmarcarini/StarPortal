@@ -43,8 +43,8 @@ The Act 1 card follows, with a picture of the meeting.
   before the call, it comes the next time the Ring is open to that world, at the latest when the
   team comes home. The meeting puts living people on the record, so it can be reported.
 - **What the choices do later:** the flags are saved for Act 2 and change nothing yet.
-- **Art:** the portrait and the card's picture (`tools/portraits/ushen_art.py`) stand in until the
-  alien art generators replace them. `tools/portraits/first_contact_capture.tscn` takes pictures
+- **Art:** the figure is a generated Ushen lampbearer ([portraits.md](portraits.md)). The channel's
+  scope and the card's picture come from `tools/portraits/ushen_art.py`. `tools/portraits/first_contact_capture.tscn` takes pictures
   of the scene.
 
 ## 3. The Kindred side story (planned)

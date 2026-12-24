@@ -1,8 +1,7 @@
-"""The pictures of the Ushen (docs/content/first-contact.md): their portrait, the knocking
-channel's scope and the scene on the Act 1 card. Pixel art at native size, in the staff portraits'
-manner (docs/content/portraits.md): forms lit from the upper left in flat bands of colour.
+"""The pictures of the Ushen (docs/content/first-contact.md): the knocking
+channel's scope and the scene on the Act 1 card. Pixel art at native size.
 
-Output: art/portraits/ushen_tender.png and ushen_knock.png (96 x 96, PortraitPainter.SIZE),
+Output: art/portraits/ushen_knock.png (96 x 96, PortraitPainter.SIZE),
 art/portraits/first_contact.png (320 x 144). Seeded: re-running makes the same files.
 
 Run:  python3 tools/portraits/ushen_art.py
@@ -15,17 +14,6 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art", "portraits")
 N = 96
-KEY = np.array([-0.5, -0.6, 0.62])  # the light from the upper left
-
-BARK = ["1a1210", "2c1f1a", "443127", "5f4636", "7d6048", "9c7c5d", "bb9b76", "d6bb93"]
-ROBE = ["0f1218", "181d26", "232b37", "303a48", "3f4b5a", "52606e", "697782", "84918f"]
-CLOTH = ["2a1613", "43211a", "612f22", "82422c", "a35a39", "c0774c", "d79a68", "e9bd8c"]
-BRASS = ["241708", "3f290e", "634116", "8c6121", "b58632", "d6ab4c", "efcf78", "fff0b8"]
-NAVY = [(9, 12, 20), (15, 20, 32)]
-
-
-def ramp(names):
-    return np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in names], float)
 
 
 def noise(rng, w, h, sx, sy):
@@ -34,115 +22,6 @@ def noise(rng, w, h, sx, sy):
     im = Image.fromarray(grid).resize((grid.shape[1] * 16, grid.shape[0] * 16), Image.BICUBIC)
     im = im.resize((int(grid.shape[1] * sx), int(grid.shape[0] * sy)), Image.BICUBIC)
     return np.asarray(im)[:h, :w]
-
-
-class Canvas:
-    """Layers of relief painted back to front."""
-
-    def __init__(self):
-        self.y, self.x = np.mgrid[0:N, 0:N].astype(float)
-        depth = (self.y / N)[..., None]
-        self.rgb = np.array(NAVY[0]) * (1 - depth) + np.array(NAVY[1]) * depth
-        self.lamp = None
-
-    def egg(self, cx, cy, rx, ry, tilt=0.0, height=1.0):
-        """Height of an ellipsoid; nan outside it."""
-        c, s = np.cos(tilt), np.sin(tilt)
-        u = ((self.x - cx) * c + (self.y - cy) * s) / rx
-        v = (-(self.x - cx) * s + (self.y - cy) * c) / ry
-        r = 1 - u * u - v * v
-        return np.where(r > 0, np.sqrt(np.clip(r, 0, None)) * min(rx, ry) * height, np.nan)
-
-    def paint(self, z, colours, dark=0.0, outline=True):
-        """Light the relief z and lay it over the picture in the bands of colours."""
-        inside = ~np.isnan(z)
-        flat = np.where(inside, z, 0)
-        gy, gx = np.gradient(flat)
-        gx, gy = np.clip(gx, -2, 2), np.clip(gy, -2, 2)
-        size = np.sqrt(gx * gx + gy * gy + 1)
-        light = (-gx * KEY[0] - gy * KEY[1] + KEY[2]) / size
-        tone = 0.18 + 0.62 * np.clip(light, 0, 1) - dark
-        warm = np.zeros((N, N))
-        if self.lamp is not None:
-            dx, dy = self.lamp[0] - self.x, self.lamp[1] - self.y
-            far = np.sqrt(dx * dx + dy * dy) + 1
-            facing = np.clip((-gx * dx / far - gy * dy / far + 0.55) / size, 0, 1)
-            warm = facing * np.clip(1 - far / 62, 0, 1) ** 1.3
-        tone = np.clip(tone + warm * 0.55, 0, 0.999)
-        lit = ramp(colours)[(tone * 8).astype(int)]
-        glow = np.round(warm * 4)[..., None] / 4
-        lit = lit * (1 - 0.3 * glow) + np.array([255, 176, 84]) * 0.3 * glow
-        if outline:
-            solid = np.pad(inside, 1)
-            edge = inside & ~(solid[:-2, 1:-1] & solid[2:, 1:-1] & solid[1:-1, :-2] & solid[1:-1, 2:])
-            lit[edge] = ramp(colours)[0]
-        self.rgb = np.where(inside[..., None], lit, self.rgb)
-
-
-def over(*parts):
-    """The highest of several relief parts."""
-    stack = np.stack([np.where(np.isnan(p), -99, p) for p in parts])
-    top = stack.max(axis=0)
-    return np.where(top < -90, np.nan, top)
-
-
-def tender():
-    """Head and shoulders of an Ushen: stooped, bark skin, a cloth over the mouth, a lamp."""
-    rng = np.random.default_rng(41)
-    c = Canvas()
-    c.lamp = (74, 72)
-    far = np.sqrt((c.x - 74) ** 2 + (c.y - 72) ** 2)
-    halo = np.round(np.clip(1 - far / 50, 0, 1) ** 1.6 * 6)[..., None] / 6
-    c.rgb = c.rgb + halo * np.array([92, 54, 20])
-    folds = np.sin(c.x * 0.55 + noise(rng, N, N, 22, 30) * 3) * 1.1
-    # the hump of the back rises behind the hood: it stands bent forward
-    c.paint(over(c.egg(33, 68, 38, 40), c.egg(50, 108, 60, 44)) + folds, ROBE, 0.14)
-    grain = noise(rng, N, N, 2.6, 15) * 1.3 + noise(rng, N, N, 5, 8) * 0.5
-    around = np.arctan2(c.y - 52, c.x - 49)
-    c.paint(c.egg(47, 45, 25, 37, 0.06, 0.8) + np.sin(around * 15) * 0.7, ROBE, 0.02)
-    mouth = c.egg(50, 45, 17, 29, 0.05)
-    c.rgb[~np.isnan(mouth)] = (10, 9, 13)
-    # the face: long and narrow, a furrowed brow, deep sockets, a flat ridge for a nose
-    plates = np.abs(np.sin(c.x * 0.62 + noise(rng, N, N, 9, 14) * 1.7)) ** 0.5 * 1.7
-    face = c.egg(50, 41, 14, 27, 0.05, 0.9) + plates
-    brow = 2.6 * np.exp(-((c.y - 33 - 0.035 * (c.x - 50) ** 2) / 2.2) ** 2)
-    furrow = 0.8 * np.sin((c.y - 0.03 * (c.x - 50) ** 2) * 1.5) * np.clip((31 - c.y) / 5, 0, 1)
-    nose = 2.0 * np.exp(-((c.x - 50.5) / 2.2) ** 2) * np.clip((c.y - 31) / 8, 0, 1)
-    eyes = ((41, 41), (59, 41))
-    sockets = sum(-4.6 * np.exp(-((c.x - ex) / 4.0) ** 2 - ((c.y - ey) / 3.6) ** 2) for ex, ey in eyes)
-    c.paint(face + brow + furrow + nose + sockets + grain * 0.8, BARK)
-    for ex, ey in eyes:  # round dark eyes, a thin amber ring, the lamp shining in them
-        for dx in range(-3, 4):
-            for dy in range(-3, 4):
-                size = dx * dx + dy * dy * 1.1
-                if size <= 11:
-                    c.rgb[ey + dy, ex + dx] = (150, 88, 32) if size > 7 and dy > 0 else (12, 8, 9)
-        c.rgb[ey - 1:ey + 1, ex + 1] = (255, 226, 160)
-        c.rgb[ey + 1, ex] = (120, 66, 26)
-    # the cloth: hung across the face from the hood, falling to a point on the chest
-    dx = c.x - 50
-    top = 48.5 + 0.018 * dx ** 2
-    half = 17.5 - 0.62 * np.clip(c.y - 64, 0, None)
-    drape = np.sqrt(np.clip(1 - (dx / 19) ** 2, 0, None)) * 11
-    drape = drape + 1.0 * np.sin((c.y - 0.05 * dx ** 2) * 0.85 + noise(rng, N, N, 12, 12)) + nose * 1.2
-    veil = np.where((c.y > top) & (np.abs(dx) < half), drape, np.nan)
-    c.paint(veil, CLOTH, 0.02)
-    hem = ~np.isnan(veil) & ((c.y < top + 1.6) | (np.abs(dx) > half - 1.6) & (c.y > 64))
-    c.rgb[hem & ((c.x + c.y) % 4 < 2)] = ramp(CLOTH)[7]
-    c.rgb[hem & ((c.x + c.y) % 4 >= 2)] = ramp(CLOTH)[5]
-    # the near shoulder and the sleeve, then the long hand round the lamp
-    c.paint(over(c.egg(14, 96, 25, 22), c.egg(98, 100, 22, 24)) + folds, ROBE, 0.12)
-    lamp_body = np.where(np.abs(c.x - 74) < 9 - 0.12 * (c.y - 80), c.egg(74, 84, 11, 9), np.nan)
-    flame = ((c.x - 74) / 3.6) ** 2 + ((c.y - 69 + 0.12 * (c.x - 74) ** 2) / 8.5) ** 2
-    c.paint(lamp_body, BRASS)
-    c.paint(c.egg(74, 76, 7, 2.6), BRASS, -0.15)
-    c.rgb[flame < 1.0] = (240, 130, 36)
-    c.rgb[flame < 0.55] = (255, 204, 96)
-    c.rgb[flame < 0.2] = (255, 247, 214)
-    for k in range(4):  # four long fingers
-        c.paint(over(c.egg(64 + k * 6.2, 90 + abs(k - 1.4), 3.0, 8.5, 0.12 * (1.5 - k)),
-                     c.egg(65 + k * 5.8, 82.5 + abs(k - 1.4), 2.3, 4.5, 0.2 * (1.5 - k))), BARK)
-    save(c.rgb, "ushen_tender")
 
 
 def knock():
@@ -255,6 +134,5 @@ def save(rgb, name):
 
 
 if __name__ == "__main__":
-    tender()
     knock()
     scene()
