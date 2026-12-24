@@ -76,6 +76,7 @@ MOTH_RECALL,RECALL,CHAMAR DE VOLTA
 DRONE_OUTCOME_OK,The Drone is back in its bay. The photo is in the record.,O drone está de volta à baia. A foto está no registro.
 DRONE_RETURN,Return,Retornar
 DRONE_BACK,Back to the portal,Voltar ao portal
+DRONE_MANUAL_KEY,"How to read this","Como ler a imagem"
 DRONE_THERMAL,Thermal,Térmica
 DRONE_THERMAL_TAG,THERMAL,TÉRMICA
 DRONE_OUTCOME_LOST,"The Drone is lost. Cause unknown; the photo came through and is in the record.","O drone foi perdido. Causa desconhecida; a foto chegou e está no registro."

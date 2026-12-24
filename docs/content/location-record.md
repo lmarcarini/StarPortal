@@ -175,6 +175,12 @@ visible. A category with nothing visible stays Unknown; Anomalous usually stays 
 | Yellow gas over pools | Swamp gas |
 | Lamps still burning in old stonework | Works that still have power |
 
+**The manual (owner, 2026-12-24):** the Drone's research puts a one-page manual in Documents: where
+the bay goes, how to fly, and how to read the picture's signs of danger. It names kinds of sign,
+never a location. The team leader's advice to get a Drone is in
+[interface-rethink.md](interface-rethink.md) section 4. The Drone's result card has a key, "How to
+read this", that opens the manual beside the photo at that last part.
+
 **Tells the player:** the shape of the danger, and so which professions to bring. The
 precise numbers are still unknown.
 
