@@ -25,7 +25,7 @@ const YEAR_MONTHS: int = 12
 ## Slot the save-and-load run writes at every month close.
 const SLOT: StringName = &"soak_month"
 ## Time budget of the whole test, in milliseconds: a ceiling for slow or shared machines, not
-## a target. A normal run takes about 80 s (decision log, 2026-11-08).
+## a target. A normal run takes about 180 s on GitHub (decision log, 2026-12-24).
 const BUDGET_MSEC: int = 200000
 
 var _service: SaveServiceScript
