@@ -294,7 +294,11 @@ func _fill_summary() -> void:
 	var scene: WorldScene = SceneNow.of(state, _world)
 	if scene != null:
 		_photo.show_photo(scene, _stamp(state, _world))
-	for line: String in DroneReadings.lines(state, _world):
+	var lines: PackedStringArray = DroneReadings.lines(state, _world)
+	var papers: String = DroneReadings.papers(state, _world)
+	if not papers.is_empty():
+		lines.append(papers)
+	for line: String in lines:
 		var label := Label.new()
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

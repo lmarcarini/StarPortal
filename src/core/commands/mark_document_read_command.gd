@@ -39,9 +39,10 @@ func validate(state: GameState) -> CommandResult:
 	return CommandResult.ok()
 
 
-## Marks the document read.
+## Marks the document read and posts document_read(document id).
 func apply(state: GameState) -> void:
 	state.archive.read[document_id] = true
+	state.events.post(&"document_read", [document_id])
 
 
 ## Returns JSON-safe data: type and document_id.

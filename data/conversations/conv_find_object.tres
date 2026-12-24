@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="2"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+id = &"l1"
+speaker = &"speaker_team_leader"
+mood = &"pleased"
+text_key = &"CONV_FIND_OBJECT_1"
+next = &"l2"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+id = &"l2"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_FIND_LIST"
+next = &"end"
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("2")
+id = &"end"
+kind = 2
+
+[resource]
+script = ExtResource("1")
+channels = Array[StringName]([&"wormhole"])
+start = &"l1"
+nodes = Array[Resource]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
+id = &"conv_find_object"

@@ -80,6 +80,31 @@ static func team_report(entry: LogEntry, switcher: ViewSwitcher) -> void:
 		gate.show_log_report(entry)
 
 
+## Shows [param found] (TripFinds), pressed on the report of a team home from [param world_id],
+## where it is now: an address on the Gate's rack, a paper in the Archive, what is in Holding in
+## the Gate's locker, anything else in the location's folder.
+static func find(found: Dictionary, world_id: StringName, switcher: ViewSwitcher) -> void:
+	var gate: GateStationView = switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
+	if gate == null:
+		return
+	match found["kind"]:
+		TripFinds.ADDRESS:
+			switcher.show_view(ViewSwitcher.GATE_ROOM)
+			# The portal view covers the rack: step back from it, as its back key does.
+			gate.portal.leave()
+			gate.get_rack().select_key(str(found["id"]))
+			return
+		TripFinds.PAPER:
+			document(StringName(str(found["id"])), switcher)
+			return
+	if DebriefFinds.is_in_holding(found, world_id, SimClock.simulation.state):
+		switcher.show_view(ViewSwitcher.GATE_ROOM)
+		gate.portal.leave()
+		gate.get_locker().get_screen().open()
+		return
+	record(world_id, switcher)
+
+
 ## Opens the Base on [param person_id]'s level with their token selected.
 static func show_on_plan(person_id: StringName, switcher: ViewSwitcher) -> void:
 	if switcher.get_view(ViewSwitcher.BASE) == null:

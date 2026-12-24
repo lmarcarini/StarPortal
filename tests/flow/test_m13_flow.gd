@@ -12,6 +12,7 @@
 ## Bible: docs/content/act1-locations.md sections 3 to 5
 extends GdUnitTestSuite
 
+const FindCallReader := preload("res://tests/flow/find_call_reader.gd")
 const PowerFixture := preload("res://tests/power/power_fixture.gd")
 const SILL: StringName = &"world_sill"
 const HEARTH: StringName = &"world_hearth"
@@ -343,4 +344,5 @@ func _until(done: Callable) -> void:
 		if done.call():
 			return
 		_simulation.advance_tick()
+		FindCallReader.hear(_simulation)
 	assert_bool(done.call()).override_failure_message("waited too long").is_true()

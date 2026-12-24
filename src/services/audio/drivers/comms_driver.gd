@@ -112,7 +112,7 @@ func _on_line(node_id: StringName) -> void:
 	var radio: bool = _channel == &"phone"
 	if node.speaker == TeamContactRules.LEADER_SPEAKER:
 		radio = true
-		var leader: PersonState = state().staff.find_person(state().expedition.leader_id)
+		var leader: PersonState = TeamContactRules.leader(state())
 		if leader != null:
 			voice = staff_voice(str(leader.appearance.get("sex", "")))
 			pitch = staff_pitch(leader.id)

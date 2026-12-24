@@ -599,3 +599,9 @@ Each entry has four fields:
 - **Decision:** Loading from the main menu shows a black screen with a small Ring in the bottom right corner, its lamps lit one after another, and a random gameplay tip on its left, never the same twice in a row. New game shows it before the opening video; Continue, Load and Scenarios show it before the base. There are 14 tips, all about how to play, and none tells anything of the story.
 - **Reason:** Owner, 2026-12-24: asked for the screen, its layout and tips without spoilers. The tips' texts are Claude's proposal. Loading is not stretched so that a tip can be read.
 - **Bible section:** [art-and-audio.md](bible/art-and-audio.md#ui-and-typography)
+
+## 2026-12-24 — Finds are announced, and say where they are
+
+- **Decision:** The team report lists everything the trip brought home, one row each, with what it is, where it is now and a press to go there. When that includes an object, a paper or a new address, the team leader calls first and names them. The 1958 papers do not come from a team but from the Drone's first photo of a world: the Drone's summary now names them and one NEW PAPERS card waits until they are read. On the Destinations rack, the player's own guesses that reached nothing sort last.
+- **Reason:** Owner, 2026-12-24: finds arrived unannounced; everything a team brings back must be spelled out on the expedition sheet, and the leader could call if it is important enough. What counts as important, the papers' card and the rack order are Claude's proposal. Unchanged: at most three cards, and the scripted first trip keeps the liaison's call in place of the leader's.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4, [content/interface-reference.md](content/interface-reference.md) section 4

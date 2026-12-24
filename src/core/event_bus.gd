@@ -39,6 +39,8 @@ signal wormhole_closed(reason: StringName)
 ## Emitted when a document arrives in the Archive, with its DocumentDef id (posted through
 ## the outbox).
 signal document_received(document_id: StringName)
+## The player read a document of the Archive (document id).
+signal document_read(document_id: StringName)
 ## Emitted when the Address Book changes: a dial recorded or a note set (posted through the
 ## outbox).
 signal address_book_changed

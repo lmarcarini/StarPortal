@@ -34,6 +34,7 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"world_reported": &"funds",
 	&"opening_checklist": &"base",
 	&"blackout": &"power",
+	&"new_papers": &"office",
 }
 ## Kinds that wait for the player even with only navigation keys (optional action cards:
 ## interface-rethink.md section 6, owner 2026-12-16).
@@ -105,6 +106,9 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 		found.append(blackout(state))
 	if OpeningChecklist.is_open(state):
 		found.append(checklist(state))
+	var papers: WireCardData = new_papers(state)
+	if papers != null:
+		found.append(papers)
 	found.append_array(_returns(state))
 	found.append_array(alignment_moves(state))
 	found.append_array(world_reports(state))
@@ -153,6 +157,37 @@ static func new_research(state: GameState) -> WireCardData:
 	card.detail = "%s · %d" % [LabText.discipline_name(newest.discipline), fresh.size()]
 	card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.RESEARCH, newest.discipline)]
 	return card
+
+
+## The NEW PAPERS card while papers the game released by itself wait unread (owner, 2026-12-24:
+## four 1958 papers came unannounced): those a Drone's first photo or a Blocked dial delivers
+## (DocumentDelivery). A paper a team, a call or research hands over is told there. Its line is
+## the title, or how many there are; its key opens the Archive. Dismissed, it comes back only when
+## another arrives. Null when there are none.
+static func new_papers(state: GameState) -> WireCardData:
+	var waiting: Array[DocumentDef] = []
+	for def: DocumentDef in state.document_defs:
+		if def.arrival < DocumentDef.Arrival.ON_FIRST_LOCK:
+			continue
+		if state.archive.has_document(def.id) and not state.archive.is_read(def.id):
+			waiting.append(def)
+	if waiting.is_empty():
+		return null
+	var card: WireCardData = _condition(&"new_papers", state, AlertEntry.INFO)
+	card.cause = _newest_of(state, waiting)
+	card.detail = DocumentText.title(waiting[0])
+	if waiting.size() > 1:
+		card.detail = TranslationServer.translate(&"WIRE_LINE_PAPERS").format({"n": waiting.size()})
+	card.actions = [WireAction.go(&"read", &"office", ViewSwitcher.ARCHIVE)]
+	return card
+
+
+## The id of the last received of [param defs].
+static func _newest_of(state: GameState, defs: Array[DocumentDef]) -> String:
+	var last: int = -1
+	for def: DocumentDef in defs:
+		last = maxi(last, state.archive.received.find(def.id))
+	return String(state.archive.received[last])
 
 
 static func _request_card(state: GameState, record: RequestRecord) -> WireCardData:

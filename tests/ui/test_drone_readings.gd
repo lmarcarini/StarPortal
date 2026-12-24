@@ -55,3 +55,20 @@ func test_keys_resolve_in_both_locales() -> void:
 				. override_failure_message("%s missing in %s" % [key, locale])
 				. is_not_equal(String(key))
 			)
+
+
+## The papers the photo releases are named on the summary, even when the clock runs on before it
+## shows; a later flight, which releases none, names none.
+func test_papers() -> void:
+	var def := DocumentDef.new()
+	def.id = &"doc_test"
+	def.title_key = &"DOC_MILESTONE_LETTER_TITLE"
+	def.arrival = DocumentDef.Arrival.ON_FIRST_LOCK
+	def.arrival_world_id = WORLD
+	_state.document_defs = [def]
+	assert_str(DroneReadings.papers(_state, WORLD)).is_empty()
+	DroneFlightEffects.photograph(_state, WORLD, _state.document_defs)
+	_state.clock.tick += 30
+	assert_str(DroneReadings.papers(_state, WORLD)).contains(DocumentText.title(def))
+	DroneFlightEffects.photograph(_state, WORLD, _state.document_defs)
+	assert_str(DroneReadings.papers(_state, WORLD)).is_empty()

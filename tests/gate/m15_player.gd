@@ -7,6 +7,8 @@ extends RefCounted
 ## each lock it flies the Drone for the world's photo (its horizon record).
 ## Bible: roadmap.md (M1.5 check), technical-architecture.md#testing-and-tooling
 
+const FindCallReader := preload("res://tests/flow/find_call_reader.gd")
+
 ## The four puzzles in play order: world id, seals 1 to 7 of the approved answer, and the
 ## documents its horizon record delivers (the next puzzle's).
 const PUZZLES: Array[Dictionary] = [
@@ -75,6 +77,7 @@ func address(glyphs: Array) -> GateAddress:
 ## Runs one tick.
 func step() -> void:
 	simulation.advance_tick()
+	FindCallReader.hear(simulation)
 	ticks_run += 1
 
 

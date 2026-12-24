@@ -4,8 +4,9 @@ extends Control
 ## own staff portrait on the video link and the name plate (the leader, the team); on the right
 ## the DebriefSheet (outcome, what it means, the trip, the field days, what came back, the team
 ## and how each came home), then labelled keys: WORLD REPORT, HOLDING when an object came back,
-## and CLOSE. While it shows the clock is held (SimClock hold [constant HOLD]); CLOSE, Esc or
-## (B) closes it and releases the hold.
+## and CLOSE. A row of what came back closes it and goes to that thing. While the team leader is on
+## a call about a find (FindCall) the report waits for the call to end. While it shows the clock
+## is held (SimClock hold [constant HOLD]); CLOSE, Esc or (B) closes it and releases the hold.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home), issue #478; owner
 ## request 2026-12-10 (the report must say what the trip did)
 
@@ -14,6 +15,8 @@ extends Control
 signal world_requested(world_id: StringName)
 ## HOLDING was pressed.
 signal holding_requested
+## A row of what came back was pressed: show [param find] (TripFinds), from [param world_id].
+signal find_requested(find: Dictionary, world_id: StringName)
 ## The screen closed.
 signal closed
 
@@ -22,6 +25,7 @@ const HOLD: StringName = &"team_report"
 var _simulation: Simulation = null
 var _debrief: DebriefRules.Debrief = null
 var _holding_clock: bool = false
+var _after_call: bool = false
 var _portrait: PortraitWindow = PortraitWindow.new()
 var _plate: NamePlate = NamePlate.new()
 var _right: VBoxContainer = VBoxContainer.new()
@@ -37,6 +41,10 @@ func _init() -> void:
 	z_index = 20
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _enter_tree() -> void:
+	EventBus.conversation_ended.connect(_on_conversation_ended)
 
 
 func _ready() -> void:
@@ -67,6 +75,7 @@ func _ready() -> void:
 	_close.text = "HW_KEY_CLOSE"
 	_close.set_meta(&"ui_sound", &"back")
 	_close.activated.connect(close)
+	_sheet.find_requested.connect(_ask_for_find)
 
 
 ## Reads [param simulation].
@@ -74,14 +83,18 @@ func setup(simulation: Simulation) -> void:
 	if visible:
 		close()
 	_simulation = simulation
+	_after_call = false
 	_portrait.portrait_defs = simulation.state.portrait_defs
 
 
-## Shows [param debrief] and holds the clock.
+## Shows [param debrief] and holds the clock; while a conversation is open, once it ends.
 func open(debrief: DebriefRules.Debrief) -> void:
 	if _simulation == null or debrief == null:
 		return
 	_debrief = debrief
+	_after_call = _simulation.state.conversations.active != null
+	if _after_call:
+		return
 	_render()
 	show()
 	if not _holding_clock:
@@ -99,6 +112,17 @@ func _focus_close() -> void:
 func _ask_for_world() -> void:
 	close()
 	world_requested.emit(_debrief.world_id)
+
+
+## A row of what came back: closes the screen, then asks for the thing.
+func _ask_for_find(find: Dictionary) -> void:
+	close()
+	find_requested.emit(find, _debrief.world_id)
+
+
+func _on_conversation_ended(_uid: int, _cut_off: bool) -> void:
+	if _after_call:
+		open(_debrief)
 
 
 ## Keeps [param debrief] to open later, without showing it.
@@ -171,13 +195,23 @@ func _fill_actions() -> void:
 	world.pressed.connect(_ask_for_world)
 	world.visible = not _debrief.world_id.is_empty()
 	_actions.add_child(world)
-	if _debrief.brought_object:
+	if _has_holding():
 		var holding: IconKey = _key(&"crate", &"DEBRIEF_KEY_HOLDING")
 		holding.name = "Action_Holding"
 		holding.set_help("HW_ICON_CRATE")
 		holding.pressed.connect(holding_requested.emit)
 		_actions.add_child(holding)
 	_actions.add_child(_close)
+
+
+## True when something from the trip is in Holding (a page saved before finds were kept only
+## knows that an object came back).
+func _has_holding() -> bool:
+	if _debrief.page == null or _debrief.page.brought.is_empty():
+		return _debrief.brought_object
+	return _debrief.page.brought.any(
+		DebriefFinds.is_in_holding.bind(_debrief.world_id, _simulation.state)
+	)
 
 
 func _key(id: StringName, label: StringName) -> IconKey:
@@ -204,6 +238,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	EventBus.conversation_ended.disconnect(_on_conversation_ended)
 	if _holding_clock:
 		_holding_clock = false
 		SimClock.release(HOLD)

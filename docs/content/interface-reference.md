@@ -146,6 +146,11 @@ lab's card also covers the research just finished and the new projects; the bank
 countdown covers funds in the red. What the frame already shows has no card: a full base (the
 beds cell), low charge (the charge cell) and an open wormhole (the gate monitor).
 
+**Papers the game releases by itself** (those a first Drone photo of a world or a first Blocked dial
+brings) have one card, NEW PAPERS, until they are read: the title, or how many, and a key to
+Documents. Dismissed, it returns only when another arrives. The Drone's summary names them too.
+Papers a team brings are on its report instead (owner, 2026-12-24).
+
 **The news line:** everything that only informs (a room finished and running, research done,
 new research, a paid report, an alignment move) shares one slim plate, 368 × 40, under the
 cards: the newest item and how many more, the hover text listing all of them, a key to go there

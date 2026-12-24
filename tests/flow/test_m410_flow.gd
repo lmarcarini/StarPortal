@@ -54,11 +54,23 @@ func _press(kind: StringName, key_id: StringName) -> void:
 
 
 func test_the_frame_end_to_end() -> void:
+	await _read_the_new_papers()
 	await _hire_from_the_base()
 	await _start_research_from_the_wire()
 	await _answer_the_briefing()
 	await _monitor_lights_during_a_dial()
 	await _station_keys_reach_every_screen()
+
+
+## The papers the Drone brought wait on the wire (owner, 2026-12-24): READ opens the Archive, and
+## the card leaves when the last one is read.
+func _read_the_new_papers() -> void:
+	await _press(&"new_papers", &"read")
+	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("archive")
+	for id: StringName in _sim().state.archive.received:
+		_sim().submit(MarkDocumentReadCommand.create(id))
+	_wire().refresh()
+	assert_object(_wire().card_of(&"new_papers")).is_null()
 
 
 ## From the Base: the candidate card's REVIEW opens the candidate dossier on the Office desk

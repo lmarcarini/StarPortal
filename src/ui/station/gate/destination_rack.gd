@@ -177,6 +177,22 @@ func select_world(world_id: StringName) -> bool:
 	return false
 
 
+## Selects the card of address [param key] as if it were clicked, showing every destination when
+## the filter hides it, and scrolls to it; false when the Address Book has no such address.
+func select_key(key: String) -> bool:
+	if _filter != DestinationText.Filter.ALL:
+		_filter = DestinationText.Filter.ALL
+		_show_filter()
+	rebuild()
+	for card: DestinationCard in get_cards():
+		if card.get_key() == key:
+			card.set_pressed_no_signal(true)
+			_on_selected(card)
+			_scroll.ensure_control_visible.call_deferred(card)
+			return true
+	return false
+
+
 ## The destination shown large, or null.
 func get_selected() -> GateDestination:
 	return _selected

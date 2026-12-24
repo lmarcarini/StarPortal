@@ -68,7 +68,7 @@ static func lines(state: GameState, record: TranscriptRecord) -> Array[String]:
 			if node == null:
 				continue
 			if node.kind == ConversationNodeDef.Kind.LINE:
-				found.append(ConversationText.saved_line(state, node, record.leader))
+				found.append(ConversationText.saved_line(state, node, record))
 			elif node.kind == ConversationNodeDef.Kind.CHOICE:
 				if choice_index >= 0 and choice_index < node.answer_count():
 					var answer: String = _tr(node.answer_key(choice_index))

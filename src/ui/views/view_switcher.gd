@@ -251,6 +251,8 @@ func _connect_view(view: GameView) -> void:
 		(view as GateStationView).report_opened.connect(show_view.bind(GATE_ROOM))
 		(view as GateStationView).send_off_started.connect(show_view.bind(GATE_ROOM))
 		(view as GateStationView).record_requested.connect(ViewRequests.record.bind(self))
+		var report: TeamReportScreen = (view as GateStationView).get_team_report()
+		report.find_requested.connect(ViewRequests.find.bind(self))
 
 
 ## Shows [param view_id] and hides the others, without moving focus.

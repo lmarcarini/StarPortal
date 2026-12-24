@@ -231,6 +231,30 @@ func _finish_off(state: GameState, count: int) -> Array[RoomState]:
 		EventBus.room_built.emit(room.id)
 	return done
 
+
 ## Info-only cards (owner, 2026-12-16): events of info severity whose keys only go somewhere.
 ## The news line drains and leaves after INFO_SECONDS of running time, not while paused.
 ## Puts a paid world report in the Log now and returns its card.
+
+
+## Papers the game releases by itself wait on one card until read; one a team brings does not (its
+## report says so).
+func test_released_papers_have_one_card_until_read() -> void:
+	var state: GameState = SimClock.simulation.state
+	assert_object(WireRules.new_papers(state)).is_null()
+	state.archive.received.append(&"doc_mark_stillwater")
+	assert_object(WireRules.new_papers(state)).is_null()
+	state.archive.received.append(&"doc_lintel_note")
+	var card: WireCardData = WireRules.new_papers(state)
+	var one: String = card.key()
+	assert_str(card.detail).is_not_empty().not_contains("DOC_")
+	assert_bool(WireRules.is_info_only(card)).is_false()
+	assert_str(String(card.actions[0].view_id)).is_equal(String(ViewSwitcher.ARCHIVE))
+	state.archive.received.append(&"doc_lintel_rubbing")
+	card = WireRules.new_papers(state)
+	assert_str(card.detail).contains("2")
+	# Another arrival is another cause: a dismissed card comes back.
+	assert_str(card.key()).is_not_equal(one)
+	for id: StringName in [&"doc_lintel_note", &"doc_lintel_rubbing"]:
+		MarkDocumentReadCommand.create(id).apply(state)
+	assert_object(WireRules.new_papers(state)).is_null()

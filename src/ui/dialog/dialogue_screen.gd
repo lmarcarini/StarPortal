@@ -178,7 +178,7 @@ func show_line(node: ConversationNodeDef, typed: bool = true) -> void:
 	var speaker_name: String = (
 		"" if node.speaker.is_empty() else ConversationText.speaker_name(state, node.speaker)
 	)
-	transcript.add_line(speaker_name, accent, LocationName.fill(tr(node.text_key)), typed)
+	transcript.add_line(speaker_name, accent, ConversationText.text(state, node), typed)
 	if speaker != null:
 		var title: String = ConversationText.speaker_title(state, node.speaker)
 		var standing: String = ConversationText.standing(state, faction)
@@ -192,7 +192,7 @@ func show_line(node: ConversationNodeDef, typed: bool = true) -> void:
 func speaker_shown(speaker: SpeakerDef, mood: StringName) -> void:
 	if speaker != null and speaker.id == TeamContactRules.LEADER_SPEAKER and _simulation != null:
 		var state: GameState = _simulation.state
-		portrait.show_person(state.staff.find_person(state.expedition.leader_id), mood, speaker)
+		portrait.show_person(TeamContactRules.leader(state), mood, speaker)
 		return
 	portrait.show_speaker(speaker, mood)
 

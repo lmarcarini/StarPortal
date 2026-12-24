@@ -445,3 +445,17 @@ LOG_BOOK_MONTH_9,September,setembro
 LOG_BOOK_MONTH_10,October,outubro
 LOG_BOOK_MONTH_11,November,novembro
 LOG_BOOK_MONTH_12,December,dezembro
+DEBRIEF_FIND_ADDRESS,New address {code},Novo endereço {code}
+DEBRIEF_PLACE_ADDRESS_NEW,"In Destinations, at the Gate. Never dialed.","Em Destinos, no Portal. Nunca discado."
+DEBRIEF_PLACE_ADDRESS,"In Destinations, at the Gate.","Em Destinos, no Portal."
+DEBRIEF_PLACE_PAPER,"In Documents, in the Office.","Em Documentos, no Escritório."
+DEBRIEF_PLACE_HOLDING,"In Holding, at the Gate.","No Depósito, no Portal."
+DEBRIEF_PLACE_OBJECT_FOLDER,Brought home. Written up in the location's folder.,Trazido para casa. Registrado na pasta do local.
+DEBRIEF_PLACE_FOLDER,In the location's folder.,Na pasta do local.
+DEBRIEF_PLACE_LEAD,"Still out there. Send an engineer to lead, and pick it as the target.",Ainda está lá. Envie um engenheiro como líder e escolha-o como alvo.
+DEBRIEF_SALVAGE_SEARCHED,"This trip was a search, so no object came home. To bring one, send an engineer to lead and pick the object as the target.","Esta viagem foi uma busca, então nenhum objeto veio para casa. Para trazer um, envie um engenheiro como líder e escolha o objeto como alvo."
+DEBRIEF_SALVAGE_NONE,The team searched and found no object to bring home.,A equipe procurou e não encontrou nenhum objeto para trazer.
+DRONE_PAPERS,"Papers released to you: {titles}. They are in Documents, in the Office.","Papéis liberados para você: {titles}. Estão em Documentos, no Escritório."
+WIRE_NEW_PAPERS,NEW PAPERS,NOVOS PAPÉIS
+WIRE_LINE_PAPERS,{n} papers to read,{n} papéis para ler
+WIRE_KEY_READ,Read in Documents,Ler em Documentos
