@@ -111,6 +111,54 @@ static func occupancy(base: BaseState, defs: Dictionary) -> Dictionary[Vector3i,
 	return cells
 
 
+## The ids of the built rooms people can walk to from [param from] in [param base], through any
+## door, with the rooms whose id is in [param gone] taken out.
+static func reachable_rooms(
+	base: BaseState, from: Vector3i, defs: Dictionary, gone: Array[StringName]
+) -> Dictionary[StringName, bool]:
+	var cells: Dictionary[Vector3i, RoomState] = occupancy(base, defs).duplicate()
+	for cell: Vector3i in cells.keys():
+		if cells[cell].id in gone:
+			cells.erase(cell)
+	var found: Dictionary[StringName, bool] = {}
+	if not cells.has(from):
+		return found
+	var gates: Dictionary[Vector4i, bool] = room_door_edges(base, defs)
+	var seen: Dictionary[Vector3i, bool] = {from: true}
+	var frontier: Array[Vector3i] = [from]
+	while not frontier.is_empty():
+		var cell: Vector3i = frontier.pop_back()
+		found[cells[cell].id] = true
+		for next: Vector3i in _neighbours(cells, cell, gates, true):
+			if not seen.has(next):
+				seen[next] = true
+				frontier.append(next)
+	return found
+
+
+## True when taking [param removing] out of [param base] would leave a room people can walk to
+## from the Gate Room today with no way there. Rooms already coming down count as gone.
+static func cuts_off_a_room(base: BaseState, defs: Dictionary, removing: Array[RoomState]) -> bool:
+	var gate: RoomState = BaseSpots.gate_room(base)
+	if gate == null:
+		return false
+	var gone: Array[StringName] = []
+	for room: RoomState in base.rooms:
+		if room.is_demolishing():
+			gone.append(room.id)
+	var from := Vector3i(gate.origin.x, gate.origin.y, gate.level)
+	var today: Dictionary[StringName, bool] = reachable_rooms(base, from, defs, gone)
+	for room: RoomState in removing:
+		gone.append(room.id)
+	var after: Dictionary[StringName, bool] = reachable_rooms(base, from, defs, gone)
+	for room: RoomState in base.rooms:
+		if room.id in gone or HALLS.has(room.def_id):
+			continue
+		if today.has(room.id) and not after.has(room.id):
+			return true
+	return false
+
+
 static func _search(
 	base: BaseState, from: Vector3i, to: Vector3i, defs: Dictionary, ignore_doors: bool
 ) -> Array[Vector3i]:

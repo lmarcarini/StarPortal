@@ -83,6 +83,21 @@ func test_save_and_load_through_the_menu_with_confirms() -> void:
 	assert_int(SimClock.simulation.state.budget.funds_k).is_not_equal(1)
 
 
+## A save made in the menu remembers the menu's hold; loaded, the clock runs again.
+func test_a_save_from_the_menu_loads_with_a_running_clock() -> void:
+	SimClock.resume()
+	var menu: PauseMenu = _shell.pause_menu
+	menu.open()
+	menu.save_button.pressed.emit()
+	menu.slots.name_field.text = "held"
+	menu.slots.save_new()
+	menu.close()
+	_shell.load_slot(&"held")
+	assert_array(SimClock.simulation.state.clock.holds).is_empty()
+	SimClock.resume()
+	assert_int(SimClock.advance_by_seconds(5.0)).is_greater(0)
+
+
 func test_bad_names_and_broken_slots() -> void:
 	var menu: PauseMenu = _shell.pause_menu
 	menu.open()

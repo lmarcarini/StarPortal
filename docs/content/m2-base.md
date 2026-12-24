@@ -212,8 +212,8 @@ time is for a full crew. Corridors are drag-placed as a run; the run is one site
 - **Demolish a room:** refunds 50% and takes a quarter of its build time, during which the room
   is off. Rooms are never moved.
 - Not allowed: the Gate Room, the Control Room, the last Power Plant, the starting lift, and
-  any corridor, lift or stairs whose removal would leave a room touching nothing. The reason
-  shows on the button.
+  any corridor, lift or stairs whose removal would leave a room touching nothing, or with no way
+  to the Gate Room. The reason shows on the button.
 
 **Digging a level.** **Dig level** in the palette shows cost and days. The new level goes below
 the deepest and arrives as an empty 36 × 20 grid; the pre-built lift extends into it for free.

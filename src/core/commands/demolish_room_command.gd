@@ -63,8 +63,8 @@ func get_type() -> StringName:
 ## down (&"already_demolishing"), the Gate and Control Rooms (&"fixed_room"), the last Power
 ## Plant (&"last_plant"), a room whose beds the people on the roster need (&"beds_needed":
 ## "Dismiss someone first.") and a connector whose removal
-## leaves a room or site touching no corridor, lift or stairs, counting rooms already coming
-## down as gone (&"leaves_room_unconnected").
+## leaves a room or site touching no corridor, lift or stairs, or a room with no way to the
+## Gate Room, counting rooms already coming down as gone (&"leaves_room_unconnected").
 func validate(state: GameState) -> CommandResult:
 	var room: RoomState = state.base.find_room(room_id)
 	var def: RoomDef = null if room == null else state.room_defs.get(room.def_id)
@@ -113,7 +113,11 @@ func _protection_error(state: GameState, room: RoomState, def: RoomDef) -> Strin
 		return &"last_plant"
 	if def.beds > 0 and StaffRules.beds_free(state) < def.beds:
 		return &"beds_needed"
-	if BaseRules.strands_a_room(state.base, state.room_defs, targets(state.base, room)):
+	var removing: Array[RoomState] = targets(state.base, room)
+	if (
+		BaseRules.strands_a_room(state.base, state.room_defs, removing)
+		or BasePaths.cuts_off_a_room(state.base, state.room_defs, removing)
+	):
 		return &"leaves_room_unconnected"
 	return &""
 
