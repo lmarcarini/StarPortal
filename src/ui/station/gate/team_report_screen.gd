@@ -3,7 +3,8 @@ extends Control
 ## The team report, full screen in the dialogue screen's frame: on the left the team leader's
 ## own staff portrait on the video link, back in the Gate hall, and the name plate
 ## (the leader, the team); on the right the DebriefSheet (outcome, what it means,
-## the trip, the field days, what came back, the team and how each came home), then labelled keys: WORLD REPORT, HOLDING when an object came back,
+## the trip, the field days, what came back, the team and how each came home), then
+## labelled keys: WORLD REPORT, HOLDING when an object came back,
 ## and CLOSE. A row of what came back closes it and goes to that thing. While the team leader is on
 ## a call about a find (FindCall) the report waits for the call to end. While it shows the clock
 ## is held (SimClock hold [constant HOLD]); CLOSE, Esc or (B) closes it and releases the hold.
