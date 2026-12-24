@@ -1,5 +1,6 @@
 ## The opening video: the words over it come and go at their times, one press only shows how to
-## skip and the second skips, it ends once, and New game goes through it.
+## skip and the second skips, it ends once, New game goes through it, and the game is ready, still
+## and silent behind it.
 ## Bible: docs/bible/art-and-audio.md#drone-feed-and-cutscenes
 extends GdUnitTestSuite
 
@@ -72,3 +73,34 @@ func test_the_mouse_moving_or_a_key_let_go_is_not_a_press() -> void:
 func test_new_game_goes_through_the_film() -> void:
 	assert_bool(ResourceLoader.exists(MainMenu.OPENING_SCENE)).is_true()
 	assert_str(MainMenu.OPENING_SCENE).is_equal(SCENE)
+
+
+func test_the_game_waits_behind_the_film_until_it_is_shown() -> void:
+	GameStart.start_new(7)
+	GameStart.failure = &""
+	var was: Node = get_tree().current_scene
+	var behind := GameBehind.new()
+	add_child(behind)
+	assert_bool(await behind.prepare()).is_true()
+	var shell: Node = behind.shell
+	assert_object(SimClock.simulation).is_not_null()
+	assert_int(shell.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+	await get_tree().process_frame
+	assert_bool(Audio.follow_sim_clock).is_false()
+	assert_bool(Audio.is_bound()).is_false()
+	await behind.reveal()
+	assert_int(shell.process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
+	assert_object(get_tree().current_scene).is_same(shell)
+	assert_bool(Audio.follow_sim_clock).is_true()
+	get_tree().current_scene = was
+	behind.free()
+	shell.free()
+	GameStart.reset()
+
+
+func test_a_film_closed_early_gives_the_sounds_back() -> void:
+	var behind := GameBehind.new()
+	add_child(behind)
+	Audio.follow_sim_clock = false
+	behind.free()
+	assert_bool(Audio.follow_sim_clock).is_true()

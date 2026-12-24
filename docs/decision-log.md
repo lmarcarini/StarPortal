@@ -588,6 +588,18 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-23: go with the buried Ring for now, without deciding yet what is there. Rejected for now: a hall of Spines, the builders' sealed door, a first human camp, and Earth's own address. A wormhole that opens onto stone was also dropped, since a buried Ring already blocks a dial. Cost, time and the texts are Claude's proposal.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 5
 
+## 2026-12-24 — The opening video ends in the game
+
+- **Decision:** New game loads first, with the game held still and silent behind the opening video. The video then clears straight to the Gate, and the first phone call rings only then.
+- **Reason:** Owner, 2026-12-24: the loading break after the video broke the immersion; loading before it is fine. Loading during the video was rejected: building the game holds the main thread, which would stop the picture and sound.
+- **Bible section:** [art-and-audio.md](bible/art-and-audio.md#drone-feed-and-cutscenes)
+
+## 2026-12-24 — A loading screen with a tip
+
+- **Decision:** Loading from the main menu shows a black screen with a small Ring in the bottom right corner, its lamps lit one after another, and a random gameplay tip on its left, never the same twice in a row. New game shows it before the opening video; Continue, Load and Scenarios show it before the base. There are 14 tips, all about how to play, and none tells anything of the story.
+- **Reason:** Owner, 2026-12-24: asked for the screen, its layout and tips without spoilers. The tips' texts are Claude's proposal. Loading is not stretched so that a tip can be read.
+- **Bible section:** [art-and-audio.md](bible/art-and-audio.md#ui-and-typography)
+
 ## 2026-12-24 — Finds are announced, and say where they are
 
 - **Decision:** The team report lists everything the trip brought home, one row each, with what it is, where it is now and a press to go there. When that includes an object, a paper or a new address, the team leader calls first and names them. The 1958 papers do not come from a team but from the Drone's first photo of a world: the Drone's summary now names them and one NEW PAPERS card waits until they are read. On the Destinations rack, the player's own guesses that reached nothing sort last.

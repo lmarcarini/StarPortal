@@ -11,6 +11,8 @@ extends Control
 const SHELL_SCENE: String = "res://src/scenes/shell/shell.tscn"
 ## The opening video a new game starts with; it opens the shell when it ends.
 const OPENING_SCENE: String = "res://src/scenes/opening/opening_film.tscn"
+## The loading screen a saved game or a scenario opens under; it opens the shell.
+const LOADER_SCENE: String = "res://src/scenes/loading/game_loader.tscn"
 
 ## False in tests: choosing a game sets GameStart but does not change scene.
 var changes_scene: bool = true
@@ -131,7 +133,7 @@ func open_scenario(scenario: ScenarioDef) -> bool:
 		return false
 	var state: GameState = result.value
 	GameStart.start_scenario(scenario.id, state)
-	_open_scene(SHELL_SCENE)
+	_open_scene(LOADER_SCENE)
 	return true
 
 
@@ -175,7 +177,7 @@ func open_slot(slot: StringName) -> bool:
 		return false
 	var state: GameState = result.value
 	GameStart.start_slot(slot, state)
-	_open_scene(SHELL_SCENE)
+	_open_scene(LOADER_SCENE)
 	return true
 
 

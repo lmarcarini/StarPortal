@@ -1,9 +1,10 @@
 class_name OpeningFilm
 extends Control
 ## The opening video of a new game: in 1958 miners at Gallow dig the Ring out of the salt, and
-## today it stands in Site CAIRN. The main menu opens it on New game; when it ends, or when the
-## player skips it, the game starts. The first key, click or button only shows how to skip, so a
-## stray press does not cost the player the film; the second skips it.
+## today it stands in Site CAIRN. The main menu opens it on New game. The game is made ready
+## behind it first ([GameBehind]), so when it ends, or when the player skips it, the game is
+## there. The first key, click or button only shows how to skip, so a stray press does not cost
+## the player the film; the second skips it.
 ## Bible: docs/bible/art-and-audio.md#drone-feed-and-cutscenes
 
 ## The film ended or was skipped (once).
@@ -12,9 +13,14 @@ signal finished
 const VIDEO: String = "res://video/opening.ogv"
 ## Seconds the skip hint stays up, and a second press skips.
 const HINT_SECONDS: float = 3.0
+## Seconds the last black takes to clear to the game.
+const REVEAL_SECONDS: float = 0.5
+## The film's canvas layer: over everything of the game, its loading cover included.
+const LAYER: int = 125
 const _SIZE: Vector2 = Vector2(16.0, 9.0)
 
-## False in tests: the end only emits [signal finished], and the scene stays.
+## False in tests: no game is made ready, the end only emits [signal finished], and the scene
+## stays.
 var changes_scene: bool = true
 ## The video.
 var player := VideoStreamPlayer.new()
@@ -23,6 +29,10 @@ var caption := Label.new()
 var title := Label.new()
 var hint := Label.new()
 
+## The game under the film.
+var behind := GameBehind.new()
+
+var _screen := Control.new()
 var _hint_left: float = 0.0
 var _done: bool = false
 
@@ -30,14 +40,20 @@ var _done: bool = false
 func _init() -> void:
 	name = &"OpeningFilm"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(behind)
+	var layer := CanvasLayer.new()
+	layer.layer = LAYER
+	add_child(layer)
+	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_screen)
 	var black := ColorRect.new()
 	black.color = Color.BLACK
 	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(black)
+	_screen.add_child(black)
 	var frame := AspectRatioContainer.new()
 	frame.ratio = _SIZE.aspect()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(frame)
+	_screen.add_child(frame)
 	player.expand = true
 	player.bus = AudioBuses.EFFECTS
 	player.finished.connect(finish)
@@ -58,15 +74,30 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	theme = UiThemeBuilder.build(Settings.get_float(&"display", &"ui_scale"))
-	add_child(ScreenGrain.new())
+	_screen.theme = UiThemeBuilder.build(Settings.get_float(&"display", &"ui_scale"))
+	var grain := ScreenGrain.new()
+	grain.layer = LAYER + 1
+	add_child(grain)
 	SimClock.stop()
 	show_at(0.0)
+	hint.modulate.a = 0.0
+	set_process(false)
+	if changes_scene:
+		var loading := LoadingScreen.new()
+		_screen.add_child(loading)
+		if not await behind.prepare():
+			return
+		await loading.clear()
+	_play()
+
+
+func _play() -> void:
 	player.stream = load(VIDEO) as VideoStream
 	if player.stream == null:
 		push_warning("OpeningFilm: no video at %s" % VIDEO)
 		finish.call_deferred()
 		return
+	set_process(true)
 	player.play()
 
 
@@ -80,7 +111,8 @@ func _input(event: InputEvent) -> void:
 	if not _is_press(event):
 		return
 	get_viewport().set_input_as_handled()
-	press()
+	if player.is_playing():
+		press()
 
 
 ## A press of any key, click or button: shows the skip hint, or skips while the hint is up.
@@ -113,13 +145,25 @@ func finish() -> void:
 	_done = true
 	player.stop()
 	set_process(false)
-	set_process_input(false)
 	caption.visible = false
 	title.modulate.a = 0.0
 	hint.modulate.a = 0.0
 	finished.emit()
 	if changes_scene:
-		get_tree().change_scene_to_file.call_deferred(MainMenu.SHELL_SCENE)
+		_show_game()
+
+
+## Clears the last black to the game behind and frees the film.
+func _show_game() -> void:
+	player.visible = false
+	await behind.reveal()
+	set_process_input(false)
+	for node: Node in _screen.find_children("*", "Control", true, false):
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var clear: Tween = create_tween()
+	clear.tween_property(_screen, "modulate:a", 0.0, REVEAL_SECONDS)
+	clear.tween_callback(queue_free)
 
 
 ## True for a fresh press that may skip; the menu's own click or key, let go, is not one.
@@ -138,4 +182,4 @@ func _add_label(label: Label, variation: StringName, size_px: int, place: Layout
 	label.add_theme_constant_override(&"shadow_offset_y", 2)
 	label.set_anchors_and_offsets_preset(place)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(label)
+	_screen.add_child(label)
