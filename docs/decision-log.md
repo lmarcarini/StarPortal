@@ -617,3 +617,9 @@ Each entry has four fields:
 - **Decision:** The soak bot has beds for its crew, keeps its analyst free to lead teams once the opening checklist's last call has rung, skips worlds that turn a team without kits straight back, and sends a team at most every four days so that report income lasts all year. Its 200 s time budget is unchanged: the simulation's tick was made faster instead, with identical results. A loaded game drops the holds of screens that were open when it was saved, so the soak checks that and has the bot open them again.
 - **Reason:** The soak had been red on main since at least early December, as the rules changed under it (beds, 2026-12-09; nobody who works in a room can go, 2026-12-17; Extreme conditions). A bot that sends no teams tests little: with teams back, the soak found that a loaded game turned specimen counts into decimals.
 - **Bible section:** [technical-architecture.md#testing-and-tooling](bible/technical-architecture.md#testing-and-tooling)
+
+## 2026-12-24 — The Drone's picture shows its dangers without naming them
+
+- **Decision:** Radiation, biohazard, spores, swamp gas and old works that still have power each have a sign in the Drone's picture. No text names them. Pictures that misled readers are mended: heat no longer bends the Ring, no snow falls where there is no air, pools can be seen, and the Drone no longer faces a mountainside.
+- **Reason:** Owner, 2026-12-24: a player should read a location's threats somewhat reliably from the footage and two short paragraphs, without the game spelling them out. The choice of signs is Claude's, from the misses of readers who knew only the picture and the guidance.
+- **Bible section:** [content/location-record.md](content/location-record.md) section 4

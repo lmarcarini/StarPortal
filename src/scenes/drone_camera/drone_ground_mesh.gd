@@ -12,6 +12,8 @@ const PATH_STRENGTH: Dictionary[StringName, float] = {
 	DronePathLayer.BED: 0.9,
 	DronePathLayer.TRAIL: 0.8,
 }
+## Most infected patches the shader takes.
+const MOST_PATCHES: int = 8
 const _SHADER: String = "res://src/scenes/drone_camera/drone_ground.gdshader"
 
 
@@ -78,6 +80,7 @@ static func material_of(spec: DroneSetSpec) -> ShaderMaterial:
 	)
 	material.set_shader_parameter(&"relief_height", spec.relief_height)
 	material.set_shader_parameter(&"wind", spec.wind)
+	_infect(material, spec)
 	material.set_shader_parameter(&"cloud_shadow", spec.cloud_shadow)
 	if spec.path != null:
 		_set_path(material, spec)
@@ -107,3 +110,17 @@ static func _path_colour(spec: DroneSetSpec) -> Color:
 	if is_bright:
 		return spec.ground_color.darkened(0.35)
 	return spec.ground_color.lerp(Color(0.56, 0.43, 0.29), 0.85)
+
+
+## Hands the shader the infected patches (DroneHazardLayer): x, z and radius of each.
+static func _infect(material: ShaderMaterial, spec: DroneSetSpec) -> void:
+	var patches := PackedVector3Array()
+	for prop: DronePropSpec in spec.props:
+		if prop.kind == &"blight" and patches.size() < MOST_PATCHES:
+			patches.append(Vector3(prop.position.x, prop.position.z, prop.size.x * 0.5))
+			var look: DroneBlightLook = DroneBlightLook.of(prop.model)
+			material.set_shader_parameter(&"rot_colour", look.rot)
+			material.set_shader_parameter(&"vein_colour", look.vein)
+	material.set_shader_parameter(&"patch_count", patches.size())
+	patches.resize(MOST_PATCHES)
+	material.set_shader_parameter(&"patches", patches)

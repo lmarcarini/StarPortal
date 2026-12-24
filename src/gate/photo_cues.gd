@@ -7,8 +7,9 @@ extends RefCounted
 ## photo) gets the same estimates. A category with no cue that raises or lowers it stays
 ## Unknown; armed guards at the Ring make Hostile High for certain. Each raising cue's bottom is
 ## a level its facts always set, so the true level is never below an estimate. The top can be
-## passed only by causes no picture shows (radiation, biohazard, the measured temperature, power
-## in old works, gravity): the Drone's modules measure those. Pure static.
+## passed only by causes this table leaves out (the measured temperature, gravity, and radiation,
+## biohazard and power in old works, whose signs DroneHazardLayer draws for the player to
+## read): the Drone's modules measure those. Pure static.
 ## Bible: docs/content/location-record.md section 4 (Step 2: photo cues and estimates)
 
 ## One thing a photo can show, in the cue table's order.

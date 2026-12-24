@@ -119,7 +119,7 @@ static func _shimmer(spec: DroneSetSpec) -> MeshInstance3D:
 	quad.size = Vector2(2.0, 1.5)
 	var material := ShaderMaterial.new()
 	material.shader = DroneAssets.shader(_SHIMMER_SHADER)
-	material.set_shader_parameter(&"strength", 0.004 * spec.shimmer)
+	material.set_shader_parameter(&"strength", 0.0009 * spec.shimmer)
 	quad.material = material
 	var node := MeshInstance3D.new()
 	node.name = &"Shimmer"

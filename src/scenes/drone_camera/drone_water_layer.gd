@@ -2,7 +2,8 @@ class_name DroneWaterLayer
 extends DroneSetLayer
 ## The water in the picture: ponds; or a DroneWaterBody the ground is cut to hold (owner,
 ## 2026-12-21): a sea from a shore past the Ring to the horizon, a lake with a far bank, or a
-## river winding away. A pond is set at the lowest of a few tries, so it lies in a hollow. The
+## river winding away. Ponds lie beside the Ring and past it, cut into
+## the ground, more of them in a marsh. The
 ## set's plants and rocks that would stand in the water are moved to its bank. On a frozen world
 ## ice floats on it. Around a Ring on the seabed the old sheet of water is kept. Cue: water.
 ## Bible: docs/content/location-record.md section 4 (photo cues)
@@ -17,6 +18,13 @@ const RIVER_TURN: Vector2 = Vector2(0.45, 0.75)
 const RIVER_REACH: float = 640.0
 ## Share of a cold world's water that is ice.
 const ICE: float = 0.9
+## Ponds: metres past the Ring and to its side, the first two for any standing water; their
+## radius; and how much of the sky they mirror, so dark water shows on dark ground.
+const POND_PLACES: Array[Vector2] = [
+	Vector2(-1.0, 8.5), Vector2(7.0, -9.0), Vector2(-5.0, -6.5), Vector2(14.0, 6.0)
+]
+const POND_RADIUS: Vector2 = Vector2(2.6, 3.8)
+const POND_SHINE: float = 0.45
 const _MOVED: Array[StringName] = [&"tree", &"fungus", &"shrub", &"tuft", &"rock", &"crack"]
 
 
@@ -32,8 +40,7 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 		colour = Color(0.22, 0.3, 0.2)
 	match facts.water:
 		WorldDef.Water.STANDING:
-			_pond(rng, spec, colour)
-			_pond(rng, spec, colour)
+			_ponds(facts, rng, spec, colour)
 		WorldDef.Water.RIVERS:
 			_body(facts, spec, _river(rng, spec), colour)
 		WorldDef.Water.LAKE:
@@ -93,11 +100,36 @@ func _river(rng: RandomNumberGenerator, spec: DroneSetSpec) -> DroneWaterBody:
 	return body
 
 
-func _pond(rng: RandomNumberGenerator, spec: DroneSetSpec, colour: Color) -> void:
-	var radius: float = rng.randf_range(2.4, 4.0)
-	var pond: DronePropSpec = _water(&"pond", radius, colour)
-	pond.position = _lowest(rng, spec, Vector3(6.0, 30.0, radius + 3.0), radius)
-	spec.props.append(pond)
+## Ponds beside the Ring and past it: more of them in a marsh.
+func _ponds(
+	facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec, colour: Color
+) -> void:
+	var places: Array[Vector2] = POND_PLACES
+	if facts.terrain != WorldDef.Terrain.MARSH:
+		places = POND_PLACES.slice(0, 2)
+	var shine: Color = colour.lerp(spec.sky_horizon, POND_SHINE)
+	var flip: float = 1.0 if rng.randf() < 0.5 else -1.0
+	var found: Array[Vector4] = []
+	for place: Vector2 in places:
+		var radius: float = rng.randf_range(POND_RADIUS.x, POND_RADIUS.y)
+		var ahead: float = DroneScatter.ring_ahead(spec) + place.x + rng.randf_range(-1.0, 1.0)
+		var lateral: float = place.y * flip
+		var at: Vector3 = DroneScatter.at(spec, ahead, lateral)
+		var level: float = _spread(spec, ahead, lateral, radius).x + 0.05
+		found.append(Vector4(at.x, level, at.z, radius))
+		var pond: DronePropSpec = _water(&"pond", radius + 0.8, shine)
+		pond.position = Vector3(at.x, level, at.z)
+		spec.props.append(pond)
+	spec.ponds = found
+	DroneScatter.clear_strip(spec, _pond_edge.bind(found), _MOVED, 1.0)
+
+
+## How far [param at] is inside the nearest of [param ponds], in metres.
+static func _pond_edge(at: Vector2, ponds: Array[Vector4]) -> float:
+	var inside: float = -INF
+	for pond: Vector4 in ponds:
+		inside = maxf(inside, pond.w - at.distance_to(Vector2(pond.x, pond.z)))
+	return inside
 
 
 ## A disc whose near edge lies a little past the Ring.

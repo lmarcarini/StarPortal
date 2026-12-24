@@ -8,6 +8,9 @@ extends RefCounted
 const EDGE: float = 52.0
 ## How far a prop stays from the line between the camera and the Ring.
 const CORRIDOR: float = 2.4
+## Room left on either side of a view that [method clear_view] opens, past a plant's own breadth.
+const VIEW_GAP: float = 0.5
+const _PLANTS: Array[StringName] = [&"tree", &"fungus", &"shrub", &"tuft"]
 
 
 ## The horizontal direction the Drone looks (a unit vector).
@@ -86,6 +89,20 @@ static func clear_strip(
 			continue
 		prop.position = Vector3(flat.x, spec.ground_height(flat.x, flat.y), flat.y)
 		kept.append(prop)
+	spec.props = kept
+
+
+## Takes away the plants of [param spec] that stand between the camera and [param point], so what
+## is there shows.
+static func clear_view(spec: DroneSetSpec, point: Vector3) -> void:
+	var eye := Vector2(spec.camera_position.x, spec.camera_position.z)
+	var end := Vector2(point.x, point.z)
+	var kept: Array[DronePropSpec] = []
+	for prop: DronePropSpec in spec.props:
+		var flat := Vector2(prop.position.x, prop.position.z)
+		var gap: float = flat.distance_to(Geometry2D.get_closest_point_to_segment(flat, eye, end))
+		if not _PLANTS.has(prop.kind) or gap > prop.size.x * 0.5 + VIEW_GAP:
+			kept.append(prop)
 	spec.props = kept
 
 

@@ -16,6 +16,9 @@ uniform float vignette : hint_range(0.0, 1.0) = 0.0;
 // The Drone's thermal camera: brightness read as heat and mapped to the thermal palette.
 uniform float thermal : hint_range(0.0, 1.0) = 0.0;
 
+// Radiation striking the Drone's sensor: how many bright specks and streaks (0 none).
+uniform float specks : hint_range(0.0, 1.0) = 0.0;
+
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
@@ -31,6 +34,20 @@ vec3 heat_colour(float t) {
 	return mix(stops[low], stops[low + 1], at - float(low));
 }
 
+// Short bright streaks, white to magenta and cyan, in new places a few times a second.
+vec3 speck_at(vec2 uv) {
+	vec2 grid = vec2(96.0, 108.0);
+	vec2 cell = floor(uv * grid);
+	float when = floor(TIME * 8.0);
+	float roll_on = hash(cell + when * 0.37);
+	float on = step(1.0 - specks * 0.03, roll_on);
+	vec2 inside = fract(uv * grid);
+	float length_of = 0.25 + 0.75 * hash(cell * 1.7 + when);
+	float streak = step(inside.x, length_of) * step(abs(inside.y - 0.5), 0.17);
+	vec3 tint = mix(vec3(1.0, 0.45, 1.0), vec3(0.5, 1.0, 1.0), step(0.5, hash(cell + 3.1)));
+	return mix(vec3(1.0), tint, 0.65) * on * streak;
+}
+
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE;
 	vec3 base = texture(TEXTURE, UV).rgb;
@@ -43,6 +60,7 @@ void fragment() {
 	float line = 0.5 + 0.5 * sin(UV.y * lines * 3.14159 * 2.0);
 	colour *= 1.0 - scanline_strength * (1.0 - line);
 	colour += (hash(UV * 512.0 + floor(TIME * 18.0)) - 0.5) * grain_strength;
+	colour = max(colour, speck_at(UV));
 	float band = fract(UV.y - TIME * 0.12);
 	colour *= 1.0 + roll * 0.12 * smoothstep(0.0, 0.04, band) * (1.0 - smoothstep(0.04, 0.1, band));
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
