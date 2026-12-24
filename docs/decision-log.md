@@ -587,3 +587,9 @@ Each entry has four fields:
 - **Decision:** The seven discs that drift while the Ring is quiet spell the address of a Ring closed in with fitted stone. A new project, What the Ring remembers ($600k, 36 hours, after the Spine's study), files the same address: the last one Earth's Ring dialed before it was buried. The dial is Blocked, as at every buried Ring, and the first one files a note. What lies behind the stone, and how it is cleared, is not decided.
 - **Reason:** Owner, 2026-12-23: go with the buried Ring for now, without deciding yet what is there. Rejected for now: a hall of Spines, the builders' sealed door, a first human camp, and Earth's own address. A wormhole that opens onto stone was also dropped, since a buried Ring already blocks a dial. Cost, time and the texts are Claude's proposal.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 5
+
+## 2026-12-24 — The opening video ends in the game
+
+- **Decision:** New game loads first, under a "Loading" line, with the game held still and silent behind the opening video. The video then clears straight to the Gate, and the first phone call rings only then.
+- **Reason:** Owner, 2026-12-24: the loading break after the video broke the immersion; loading before it is fine. Loading during the video was rejected: building the game holds the main thread, which would stop the picture and sound.
+- **Bible section:** [art-and-audio.md](bible/art-and-audio.md#drone-feed-and-cutscenes)
