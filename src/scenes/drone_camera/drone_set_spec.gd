@@ -10,6 +10,9 @@ extends RefCounted
 ## What falls from the sky.
 enum Precip { NONE, SNOW, RAIN, DUST }
 
+## Depth of a pond, and the width of its bank (m).
+const POND_DEPTH: float = 0.6
+const POND_BANK: float = 3.5
 ## How deep a dry riverbed lies (m).
 const BED_DEPTH: float = 1.1
 
@@ -83,6 +86,10 @@ var camera_target: Vector3 = Vector3(0, 2, 0)
 var camera_fov: float = 60.0
 ## The sea, lake or river (DroneWaterLayer); null for none.
 var water: DroneWaterBody = null
+## Ponds cut into the ground: x, surface height, z, radius.
+var ponds: Array[Vector4] = []
+## How speckled radiation makes the Drone's picture (0 clean, 1 heavily).
+var specks: float = 0.0
 ## The road, track, dry riverbed or trail leading away (DronePathLayer) and which it is; null
 ## and empty for none.
 var path: DroneCourse = null
@@ -104,6 +111,11 @@ func ground_height(x: float, z: float) -> float:
 
 ## [param height], the land's own at [param at], cut down where water or a dry riverbed lies.
 func carved(height: float, at: Vector2) -> float:
+	for pond: Vector4 in ponds:
+		var bank: float = at.distance_to(Vector2(pond.x, pond.z)) - pond.w
+		if bank < POND_BANK:
+			var share: float = 1.0 - smoothstep(-1.0, POND_BANK, bank)
+			return minf(height, lerpf(height, pond.y - POND_DEPTH, share))
 	if water != null:
 		return water.carve(height, at)
 	if path_look == DronePathLayer.BED:
@@ -122,7 +134,9 @@ func natural_height(x: float, z: float) -> float:
 		+ DroneHorizonRules.noise(at * 2.3, seed_value) * 0.3
 	)
 	raw = DroneTerrainRules.shape(raw, at, terrain)
-	var flat_from: float = ring_radius * 2.0
+	# Among mountains the level ground reaches the Drone's eye, so it sees cliffs, not its feet.
+	var is_steep: bool = terrain == WorldDef.Terrain.MOUNTAINOUS
+	var flat_from: float = ring_radius * (4.5 if is_steep else 2.0)
 	var distance: float = Vector2(x - ring_position.x, z - ring_position.z).length()
 	var blend: float = smoothstep(flat_from, flat_from * 3.0, distance)
 	return raw * relief_height * blend
@@ -172,6 +186,7 @@ func to_array() -> Array:
 		prop_values,
 		outland_values,
 		water.to_array() if water != null else [],
+		[ponds, snappedf(specks, 0.001)],
 		[path_look, path.to_array() if path != null else []],
 		[mover_values, wind.snappedf(0.001), cloud_shadow],
 		horizon.to_array() if horizon != null else [],

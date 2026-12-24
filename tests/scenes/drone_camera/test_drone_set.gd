@@ -73,6 +73,7 @@ func test_the_layers_listed_run_in_order() -> void:
 				&"anomaly",
 				&"set_piece",
 				&"ring_site",
+				&"hazard",
 				&"path",
 				&"horizon",
 				&"outland",
@@ -220,7 +221,7 @@ func test_the_saved_photo_path_is_per_world() -> void:
 
 
 func test_the_saved_photo_cache_changes_with_the_look() -> void:
-	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v11.png")
+	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v12.png")
 
 
 func test_the_stamp_names_the_world_and_the_time() -> void:

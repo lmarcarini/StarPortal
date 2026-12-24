@@ -163,6 +163,8 @@ static func _prop_mesh(prop: DronePropSpec) -> Node3D:
 	if built == null:
 		built = DroneSiteMeshes.build(prop)
 	if built == null:
+		built = DroneHazardMeshes.build(prop)
+	if built == null:
 		built = DroneSetPieceMeshes.build(prop)
 	if built == null:
 		built = SetKit.box(prop.size, Vector3(0, prop.size.y / 2.0, 0), prop.color)

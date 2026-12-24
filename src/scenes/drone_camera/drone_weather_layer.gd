@@ -24,7 +24,7 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 		spec.precip = _storm_precip(facts, is_frozen)
 		spec.precip_amount = (0.7 if facts.weather == WorldDef.Weather.STORMS else 1.0)
 		spec.precip_amount *= rng.randf_range(0.85, 1.0)
-	elif facts.climate == WorldDef.Climate.FROZEN:
+	elif is_frozen_with_air(facts):
 		spec.precip = DroneSetSpec.Precip.SNOW
 		spec.precip_amount = rng.randf_range(0.2, 0.3)
 	_set_clouds(facts, rng, spec, is_stormy)
@@ -34,6 +34,11 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 			spec.fog_color = spec.fog_color.lerp(Color(0.62, 0.5, 0.34), 0.6)
 	if spec.cues.has(PhotoCues.Cue.HEAT) and facts.sun != WorldDef.Sun.HIDDEN:
 		spec.shimmer = rng.randf_range(0.7, 1.0)
+
+
+## True when light snow falls on a calm world: a frozen one with air to carry it.
+static func is_frozen_with_air(facts: WorldFacts) -> bool:
+	return facts.climate == WorldDef.Climate.FROZEN and facts.atmosphere != WorldDef.Atmosphere.NONE
 
 
 func _storm_precip(facts: WorldFacts, is_frozen: bool) -> DroneSetSpec.Precip:

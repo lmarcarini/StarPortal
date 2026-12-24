@@ -51,6 +51,7 @@ static func framed(spec: DroneSetSpec, stamp: String) -> SubViewport:
 	material.set_shader_parameter(&"lines", float(DronePhotoRules.SIZE.y) / 3.0)
 	material.set_shader_parameter(&"wash", 0.0)
 	material.set_shader_parameter(&"vignette", 0.35)
+	material.set_shader_parameter(&"specks", spec.specks)
 	picture.material = material
 	outer.add_child(picture)
 	outer.add_child(_stamp(stamp))

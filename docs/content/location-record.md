@@ -164,6 +164,17 @@ visible. A category with nothing visible stays Unknown; Anomalous usually stays 
 | Guards at the Ring | Hostile (High, certain) | |
 | Giant planet in the sky | (Location type: moon) | |
 
+**Signs of danger** (drawn in the picture, never named and not counted in the estimates; tested in
+[threat-reading.md](../playtest/threat-reading.md)):
+
+| In the photo | Means |
+| --- | --- |
+| Coloured specks over the picture | Radiation; the more specks, the stronger |
+| Swollen, sick-looking growths | Biohazard; the more growths, the worse |
+| Drifting pale motes | Spores |
+| Yellow gas over pools | Swamp gas |
+| Lamps still burning in old stonework | Works that still have power |
+
 **Tells the player:** the shape of the danger, and so which professions to bring. The
 precise numbers are still unknown.
 

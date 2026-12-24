@@ -28,7 +28,9 @@ static func build(prop: DronePropSpec) -> Node3D:
 			return _holder(
 				[DroneShapes.box(prop.size, Vector3(0, prop.size.y / 2.0, 0), prop.color)]
 			)
-		&"pond", &"lake", &"sea":
+		&"pond":
+			return _pond(prop)
+		&"lake", &"sea":
 			return _holder(
 				[
 					DroneShapes.disc(
@@ -51,6 +53,15 @@ static func build(prop: DronePropSpec) -> Node3D:
 	return null
 
 
+## Still water: it mirrors the sky, so the light on the land does not tint it.
+static func _pond(prop: DronePropSpec) -> Node3D:
+	var pond: MeshInstance3D = DroneShapes.disc(
+		prop.size.x / 2.0, Vector3.ZERO, prop.color, _WATER_ALPHA, _sides(prop)
+	)
+	(pond.mesh as CylinderMesh).material = DroneShapes.material(prop.color, true, _WATER_ALPHA)
+	return _holder([pond])
+
+
 ## A bare rock: a low blob wearing the rock texture over its colour.
 static func _rock(prop: DronePropSpec) -> Node3D:
 	var rock: MeshInstance3D = DroneShapes.blob(
@@ -61,7 +72,7 @@ static func _rock(prop: DronePropSpec) -> Node3D:
 
 
 static func _sides(prop: DronePropSpec) -> int:
-	return 32 if prop.kind != &"pond" else 16
+	return 32 if prop.kind != &"pond" else 24
 
 
 static func _holder(parts: Array[MeshInstance3D]) -> Node3D:
