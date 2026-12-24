@@ -187,7 +187,8 @@ func _purpose_of(
 # works in a room with no place to stand (never, once placed).
 func _wanted(state: GameState, person: PersonState) -> Vector3i:
 	var here: RoomState = ShiftRules.room_at(state, person)
-	var room: RoomState = state.base.find_room(person.room_id)
+	var at_work: bool = here != null and here.id == person.room_id
+	var room: RoomState = here if at_work else state.base.find_room(person.room_id)
 	var working: bool = not ShiftRules.resting(state, person)
 	if working and room != null and room.is_built():
 		return person.pos() if here == room else WalkRules.first_cell(state, room)

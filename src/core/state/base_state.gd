@@ -72,6 +72,8 @@ func cancel_dig() -> bool:
 
 ## Returns the room with instance id [param room_id], or null.
 func find_room(room_id: StringName) -> RoomState:
+	if room_id.is_empty():
+		return null
 	for room: RoomState in rooms:
 		if room.id == room_id:
 			return room

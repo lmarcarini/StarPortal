@@ -24,7 +24,9 @@ const _MASK_32: int = 0xffffffff
 
 ## The hour of the day (0 to 23) at the clock's current tick.
 static func hour_of(state: GameState) -> int:
-	return TimeMath.date_of(state.clock.tick)["hour"]
+	# Campaigns start at midnight, so no calendar date is needed (asked for everyone, every tick).
+	@warning_ignore("integer_division")
+	return state.clock.tick % TimeMath.TICKS_PER_DAY / HOUR_TICKS
 
 
 ## True when [param hour] is at night.
@@ -107,7 +109,8 @@ static func bed_cell(state: GameState, person: PersonState) -> Vector3i:
 	if walking and person.purpose == PersonState.Purpose.REST and _is_quarters(kept):
 		return person.dest_pos()
 	for room: RoomState in state.base.rooms:
-		if not _is_quarters(room) or not room.is_built():
+		# Inline, not _is_quarters(): every resting person asks this of every room, every tick.
+		if room.def_id != WalkRules.QUARTERS_DEF or not room.is_built():
 			continue
 		if beds_taken(state, room, person) >= _beds(state, room):
 			continue

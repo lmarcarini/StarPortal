@@ -116,6 +116,7 @@ class SoakRun:
 	## Makes [param next] the simulation this run plays and listens to its signals.
 	func attach(next: Simulation) -> void:
 		simulation = next
+		ClassicStart.restore_beds(simulation.state)  # the defs are set again on every load
 		simulation.state.outcome.enabled = false  # the bot does not defend yet
 		simulation.day_started.connect(_on_day_started)
 		simulation.command_rejected.connect(_on_command_rejected)

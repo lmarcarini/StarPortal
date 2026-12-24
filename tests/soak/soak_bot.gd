@@ -58,6 +58,9 @@ const LAB_DEF: StringName = &"room_workshop"
 const LAB_ORIGIN: Vector2i = Vector2i(25, 5)
 ## Ticks an open wormhole stays open before the bot closes it.
 const CLOSE_AFTER_TICKS: int = 5
+## The bot looks at its base (builds, research, digs) once every this many ticks: its checks
+## scan the whole base, and asking on every tick cost more than the game itself.
+const BASE_EVERY_TICKS: int = 15
 
 ## Commands submitted so far, running and paused.
 var commands_submitted: int = 0
@@ -118,7 +121,8 @@ func act(simulation: Simulation) -> void:
 	var rng: RandomNumberGenerator = simulation.state.random.stream(STREAM_ID)
 	if simulation.commands.pending_count() == 0:
 		_work_ring(simulation, rng)
-	if simulation.commands.pending_count() == 0 and charge_sets > 0:
+	var base_tick: bool = clock.tick % BASE_EVERY_TICKS == 0
+	if base_tick and simulation.commands.pending_count() == 0 and charge_sets > 0:
 		_work_base(simulation)
 	if simulation.commands.pending_count() == 0 and SoakStaff.work(simulation):
 		staff_moves += 1
