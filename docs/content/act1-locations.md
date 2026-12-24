@@ -138,7 +138,7 @@ Codenames are for development only (section 1).
 
 ```mermaid
 flowchart TB
-  SILL --> LINTEL & MILESTONE & QUARRY
+  SILL --> MILESTONE & QUARRY
   LINTEL --> FURROW & CISTERN
   MILESTONE --> CISTERN & HOLLOW & WEIR
   QUARRY --> WEIR & ASHFALL
@@ -161,6 +161,7 @@ flowchart TB
   VIGIL --> HEARTH & CENOTAPH
   BRINK --> CENOTAPH
   CENOTAPH --> TOLLGATE
+  RUBBING([The lintel puzzle]) -.-> LINTEL
   MARKS([Seven traveller's marks]) -.-> HEARTH
   CALL([The caller, day 25]) -.-> WAYSTATION
   SPINE([The Spine's seven discs]) -.-> BARROW
@@ -182,7 +183,7 @@ flowchart TB
 | 6 | 3 | High | Kindred (HEARTH); Extreme radiation; one Beyond |
 | 7 | 1 | High | Ossar (TOLLGATE) |
 
-The shortest route to HEARTH with no kits runs SILL → LINTEL → CISTERN → STILLWATER →
+The shortest route to HEARTH with no kits runs SILL → MILESTONE → CISTERN → STILLWATER →
 SHRINE → HARBOUR → HEARTH. It is long and passes through HARBOUR's High Hostile threat;
 kits make other routes faster or safer (owner: fine).
 
@@ -194,7 +195,7 @@ the record rules.
 
 | Codename | D | What the photo shows | Danger | Conditions | Out | Thread | Lore (found by) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **SILL** | 0 | Grey plateau, thin cold air, a carved slab at the Ring's foot | — | Harsh cold, thin air | 3 | C | The slab's carvings are worn almost smooth, yet the Ring above them has no scratch, no pit, no rust. Whoever cut the slab came long after the Ring was set. (analyst) |
+| **SILL** | 0 | Grey plateau, thin cold air, a carved slab at the Ring's foot | — | Harsh cold, thin air | 2 | C | The slab's carvings are worn almost smooth, yet the Ring above them has no scratch, no pit, no rust. Whoever cut the slab came long after the Ring was set. (analyst) |
 | **LINTEL** | 1 | Barren flats, a stone disc standing on its rim | Anomalous Low | Thin air | 2 | C | The disc is carved with the same 36 marks as the Ring, in a different order. At noon it casts no shadow. (analyst, scientist) |
 | **MILESTONE** | 1 | Ice plain, rows of bronze pegs running out from the Ring | Environmental Moderate | Harsh cold | 3 | B | Rows of bronze pegs run from the Ring in every direction, each tied with a scrap of cloth. Someone was counting, and stopped halfway down a row. (soldier, analyst) |
 | **QUARRY** | 1 | Desert cliffs, house-sized blocks half cut | Environmental Moderate | Harsh heat | 2 | C | Blocks the size of houses sit half cut, bronze tools still in the grooves. The tools are bronze; the cuts are too clean for bronze. (engineer) |
@@ -226,6 +227,12 @@ the record rules.
 the single-exit locations). Far logs can also list addresses the player already has.
 
 ## 5. Other entry points
+
+### The lintel (puzzle): LINTEL
+No far log lists LINTEL (owner, 2026-12-24: a player who had copied SILL's log solved the puzzle
+only to open a world already surveyed). Its address comes from the lintel puzzle, whose papers
+arrive with SILL's first lock (m15-puzzles.md, Puzzle 2). It counts as depth 1. FURROW is reached
+only through it; the way to HEARTH also runs through MILESTONE.
 
 ### The traveller's marks (puzzle): straight to HEARTH
 Seven thread-A locations each hold a small carved mark: a single glyph inside a ring of

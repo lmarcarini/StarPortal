@@ -106,7 +106,7 @@ func test_authored_world_lists_its_out_links() -> void:
 ## On the real galaxy every authored world lists exactly the out-links of the Act 1 graph.
 func test_real_authored_logs_follow_the_graph() -> void:
 	var galaxy: GalaxyCatalogue = _real_galaxy()
-	var sill: Array[StringName] = [&"world_lintel", &"world_milestone", &"world_quarry"]
+	var sill: Array[StringName] = [&"world_milestone", &"world_quarry"]
 	assert_array(ConsoleLog.listed_worlds(&"world_sill", galaxy)).is_equal(sill)
 	var waystation: Array[StringName] = [&"world_ford", &"world_kiln"]
 	assert_array(ConsoleLog.listed_worlds(&"world_waystation", galaxy)).is_equal(waystation)
@@ -115,6 +115,8 @@ func test_real_authored_logs_follow_the_graph() -> void:
 		if record.is_authored:
 			var listed: Array[StringName] = ConsoleLog.listed_worlds(record.id, galaxy)
 			assert_array(listed).is_equal(record.out_links)
+			# Only the lintel puzzle gives LINTEL's address (owner, 2026-12-24).
+			assert_array(listed).not_contains([&"world_lintel"])
 
 
 ## WorldDef.out_links is checked: at most 3, no repeat, no self, no CAIRN, no unknown id.

@@ -86,7 +86,8 @@ func test_an_island_is_unreachable() -> void:
 func test_mermaid_lists_the_doc_edges() -> void:
 	var text: String = ActGraph.mermaid(_worlds)
 	assert_str(text).starts_with("flowchart TB\n")
-	assert_str(text).contains("  SILL --> LINTEL & MILESTONE & QUARRY\n")
+	assert_str(text).contains("  SILL --> MILESTONE & QUARRY\n")
+	assert_str(text).contains("-.-> LINTEL")
 	assert_str(text).contains("  MARKET --> SHEAF\n")
 	assert_str(text).contains("-.-> HEARTH")
 	assert_str(text).contains("-.-> WAYSTATION")
