@@ -41,9 +41,7 @@ func test_every_line_has_its_words_in_both_languages() -> void:
 	var was: String = TranslationServer.get_locale()
 	for locale: String in ["en", "pt_BR"]:
 		TranslationServer.set_locale(locale)
-		for key: StringName in [
-			&"OPENING_THEN", &"OPENING_NOW", &"OPENING_LOADING", &"OPENING_SKIP"
-		]:
+		for key: StringName in [&"OPENING_THEN", &"OPENING_NOW", &"OPENING_SKIP"]:
 			assert_str(tr(key)).is_not_equal(String(key))
 	TranslationServer.set_locale(was)
 

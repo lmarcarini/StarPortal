@@ -106,8 +106,21 @@ LOG_STRIP_EMPTY,Nothing logged yet.,Nada registrado ainda.
 MENU_TITLE,FAR SIDE PROTOCOL,FAR SIDE PROTOCOL
 OPENING_THEN,"Gallow salt mine, 1958","Mina de sal de Gallow, 1958"
 OPENING_NOW,"Site CAIRN, today","Sítio CAIRN, hoje"
-OPENING_LOADING,Loading,Carregando
 OPENING_SKIP,Press again to skip,Aperte de novo para pular
+LOADING_TIP_1,"Orders work while the game is paused. Stop the clock whenever you need to think.","As ordens funcionam com o jogo pausado. Pare o relógio sempre que precisar pensar."
+LOADING_TIP_2,"Rooms share what the Power Plant gives. If one will not switch on, switch another off first.","As salas dividem o que a Usina de energia gera. Se uma não ligar, desligue outra antes."
+LOADING_TIP_3,"The Ring runs on stored charge, not straight from the Power Plant. Fill the capacitors before you dial.","O Anel usa a carga armazenada, não a energia direta da Usina. Encha os capacitores antes de discar."
+LOADING_TIP_4,"An open wormhole uses charge every minute. Decide who goes before you dial.","Um buraco de minhoca aberto gasta carga a cada minuto. Decida quem vai antes de discar."
+LOADING_TIP_5,"Some glyphs differ by a single dot or gap. Look twice before you dial.","Alguns glifos diferem por um só ponto ou uma falha. Olhe duas vezes antes de discar."
+LOADING_TIP_6,"Whoever leads a team decides what the trip is for. Change the leader to change the mission.","Quem lidera a equipe define a finalidade da viagem. Troque o líder para mudar a missão."
+LOADING_TIP_7,"Each profession notices different things. A mixed team learns more about a place.","Cada profissão repara em coisas diferentes. Uma equipe variada aprende mais sobre um lugar."
+LOADING_TIP_8,"What you learn about a location is worth money. Open it in the Locations drawer and press REPORT.","O que você descobre sobre um local vale dinheiro. Abra-o na gaveta Locais e aperte RELATÓRIO."
+LOADING_TIP_9,"Send the Drone first. You will have a photo of the place before anyone walks in.","Envie o drone primeiro. Você terá uma foto do lugar antes de alguém entrar."
+LOADING_TIP_10,"Drag a person onto a room to give them a post there.","Arraste uma pessoa até uma sala para dar a ela um posto ali."
+LOADING_TIP_11,"Skilled staff finish research sooner. So does a full lab.","Uma equipe experiente termina a pesquisa mais cedo. Um laboratório cheio também."
+LOADING_TIP_12,"A queued project is paid for when its turn comes. Check your funds before you fill the queue.","Um projeto na fila é pago quando chega a vez dele. Confira os fundos antes de encher a fila."
+LOADING_TIP_13,"Unread papers stick out of the Documents drawer in your Office.","Os papéis não lidos ficam para fora da gaveta Documentos, no seu Escritório."
+LOADING_TIP_14,"The game saves itself at the start of each day and keeps the last three days.","O jogo salva sozinho no começo de cada dia e guarda os três últimos dias."
 MENU_CONTINUE,Continue,Continuar
 MENU_NEW_GAME,New game,Novo jogo
 MENU_LOAD,Load,Carregar

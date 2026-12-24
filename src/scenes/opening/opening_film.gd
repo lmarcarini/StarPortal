@@ -83,12 +83,11 @@ func _ready() -> void:
 	hint.modulate.a = 0.0
 	set_process(false)
 	if changes_scene:
-		caption.text = &"OPENING_LOADING"
-		caption.modulate.a = 1.0
-		caption.visible = true
+		var loading := LoadingScreen.new()
+		_screen.add_child(loading)
 		if not await behind.prepare():
 			return
-		caption.visible = false
+		await loading.clear()
 	_play()
 
 

@@ -50,6 +50,7 @@ The interface looks like government equipment, not paperwork: panels, dials and 
 - **Fonts:** IBM Plex Mono for terminals and data; Barlow Condensed for labels and headings. Both use the SIL Open Font License.
 - **Readability:** body text at least 16 px at 1080p. A UI scale setting runs from 80% to 150%.
 - **Status:** colour plus shape or icon for every status, so it reads without colour.
+- **Loading screen:** black, with a small Ring in the bottom right corner whose lamps light one after another, and one gameplay tip on its left. It covers the load between the main menu and play: before the opening video on New game, and straight into the base for a save or a scenario. Tips explain how to play and never name a people, a place or a turn of the story.
 - **Glyphs** are drawn as clean vector icons in the UI, matching the carved versions on the Ring.
 
 ## Audio direction
