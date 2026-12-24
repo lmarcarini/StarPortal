@@ -1,0 +1,226 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="conv"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="node"]
+[ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="flag"]
+[ext_resource type="Script" path="res://src/content/conversation_choice_def.gd" id="choice"]
+[ext_resource type="Script" path="res://src/content/story/conditions/has_artefact_condition.gd" id="has"]
+
+[sub_resource type="Resource" id="n_l1"]
+script = ExtResource("node")
+id = &"l1"
+speaker = &"speaker_team_leader"
+mood = &"wary"
+text_key = &"CONV_USHEN_MEET_1"
+next = &"l2"
+
+[sub_resource type="Resource" id="n_l2"]
+script = ExtResource("node")
+id = &"l2"
+speaker = &"speaker_team_leader"
+mood = &"wary"
+text_key = &"CONV_USHEN_MEET_2"
+next = &"l3"
+
+[sub_resource type="Resource" id="n_l3"]
+script = ExtResource("node")
+id = &"l3"
+speaker = &"speaker_ushen_tender"
+text_key = &"CONV_USHEN_MEET_3"
+next = &"l4"
+
+[sub_resource type="Resource" id="n_l4"]
+script = ExtResource("node")
+id = &"l4"
+speaker = &"speaker_team_leader"
+mood = &"wary"
+text_key = &"CONV_USHEN_MEET_4"
+next = &"ask_lamp"
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("flag")
+flag = &"ushen_lamp"
+value = "taken"
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_LAMP_TAKE"
+effects = Array[Resource]([SubResource("f1")])
+next = &"take"
+
+[sub_resource type="Resource" id="f2"]
+script = ExtResource("flag")
+flag = &"ushen_lamp"
+value = "traded"
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_LAMP_TRADE"
+effects = Array[Resource]([SubResource("f2")])
+next = &"trade"
+
+[sub_resource type="Resource" id="f3"]
+script = ExtResource("flag")
+flag = &"ushen_lamp"
+value = "refused"
+
+[sub_resource type="Resource" id="c3"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_LAMP_BACK"
+effects = Array[Resource]([SubResource("f3")])
+next = &"back"
+
+[sub_resource type="Resource" id="n_ask_lamp"]
+script = ExtResource("node")
+id = &"ask_lamp"
+kind = 1
+choices = Array[Resource]([SubResource("c1"), SubResource("c2"), SubResource("c3")])
+
+[sub_resource type="Resource" id="n_take"]
+script = ExtResource("node")
+id = &"take"
+speaker = &"speaker_team_leader"
+mood = &"pleased"
+text_key = &"CONV_USHEN_LAMP_TAKE_ANSWER"
+next = &"l5"
+
+[sub_resource type="Resource" id="n_trade"]
+script = ExtResource("node")
+id = &"trade"
+speaker = &"speaker_team_leader"
+mood = &"pleased"
+text_key = &"CONV_USHEN_LAMP_TRADE_ANSWER"
+next = &"l5"
+
+[sub_resource type="Resource" id="n_back"]
+script = ExtResource("node")
+id = &"back"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_USHEN_LAMP_BACK_ANSWER"
+next = &"l5"
+
+[sub_resource type="Resource" id="n_l5"]
+script = ExtResource("node")
+id = &"l5"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_USHEN_MEET_5"
+next = &"l6"
+
+[sub_resource type="Resource" id="n_l6"]
+script = ExtResource("node")
+id = &"l6"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_USHEN_MEET_6"
+next = &"l7"
+
+[sub_resource type="Resource" id="n_l7"]
+script = ExtResource("node")
+id = &"l7"
+speaker = &"speaker_ushen_tender"
+mood = &"wary"
+text_key = &"CONV_USHEN_MEET_7"
+next = &"ask_column"
+
+[sub_resource type="Resource" id="k4"]
+script = ExtResource("has")
+artefact = &"spine"
+
+[sub_resource type="Resource" id="f4"]
+script = ExtResource("flag")
+flag = &"ushen_column"
+value = "admitted"
+
+[sub_resource type="Resource" id="c4"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_COLUMN_ADMIT"
+conditions = Array[Resource]([SubResource("k4")])
+effects = Array[Resource]([SubResource("f4")])
+next = &"admit"
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("flag")
+flag = &"ushen_column"
+value = "denied"
+
+[sub_resource type="Resource" id="c5"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_COLUMN_EMPTY"
+effects = Array[Resource]([SubResource("f5")])
+next = &"empty"
+
+[sub_resource type="Resource" id="f6"]
+script = ExtResource("flag")
+flag = &"ushen_column"
+value = "asked"
+
+[sub_resource type="Resource" id="c6"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_COLUMN_ASK"
+effects = Array[Resource]([SubResource("f6")])
+next = &"more"
+
+[sub_resource type="Resource" id="n_ask_column"]
+script = ExtResource("node")
+id = &"ask_column"
+kind = 1
+choices = Array[Resource]([SubResource("c4"), SubResource("c5"), SubResource("c6")])
+
+[sub_resource type="Resource" id="n_admit"]
+script = ExtResource("node")
+id = &"admit"
+speaker = &"speaker_ushen_tender"
+mood = &"wary"
+text_key = &"CONV_USHEN_COLUMN_ADMIT_ANSWER"
+next = &"l8"
+
+[sub_resource type="Resource" id="n_empty"]
+script = ExtResource("node")
+id = &"empty"
+speaker = &"speaker_ushen_tender"
+text_key = &"CONV_USHEN_COLUMN_EMPTY_ANSWER"
+next = &"l8"
+
+[sub_resource type="Resource" id="n_more"]
+script = ExtResource("node")
+id = &"more"
+speaker = &"speaker_ushen_tender"
+mood = &"pleased"
+text_key = &"CONV_USHEN_COLUMN_ASK_ANSWER"
+next = &"l8"
+
+[sub_resource type="Resource" id="n_l8"]
+script = ExtResource("node")
+id = &"l8"
+speaker = &"speaker_ushen_tender"
+mood = &"wary"
+text_key = &"CONV_USHEN_MEET_8"
+next = &"l9"
+
+[sub_resource type="Resource" id="n_l9"]
+script = ExtResource("node")
+id = &"l9"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_USHEN_MEET_9"
+next = &"l10"
+
+[sub_resource type="Resource" id="n_l10"]
+script = ExtResource("node")
+id = &"l10"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_USHEN_MEET_10"
+next = &"end"
+
+[sub_resource type="Resource" id="n_end"]
+script = ExtResource("node")
+id = &"end"
+kind = 2
+
+[resource]
+script = ExtResource("conv")
+faction = &"faction_ushen"
+channels = Array[StringName]([&"wormhole"])
+priority = 0
+start = &"l1"
+nodes = Array[Resource]([SubResource("n_l1"), SubResource("n_l2"), SubResource("n_l3"), SubResource("n_l4"), SubResource("n_ask_lamp"), SubResource("n_take"), SubResource("n_trade"), SubResource("n_back"), SubResource("n_l5"), SubResource("n_l6"), SubResource("n_l7"), SubResource("n_ask_column"), SubResource("n_admit"), SubResource("n_empty"), SubResource("n_more"), SubResource("n_l8"), SubResource("n_l9"), SubResource("n_l10"), SubResource("n_end")])
+id = &"conv_ushen_meeting"
+once = true

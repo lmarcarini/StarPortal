@@ -163,6 +163,7 @@ generates, per **voice**, 10 phrases of 1.5–4 s into `audio/voice/<voice>/<n>.
 | --- | --- | --- |
 | `human_male`, `human_female` | human (Kindred-like phonemes, Earth rhythm), always through the Radio bus | liaison, caller, team leaders on the radio |
 | `kindred_elder`, `kindred_female` | Kindred: warm, flowing, soft l/n/s/m | `speaker_kindred_elder`, later Kindred |
+| `ushen_knock` | The Ushen heard on a hail: something hard struck three times, a pause, three more. No voice | `speaker_ushen_knock` |
 | `ossar_warden`, `ossar_guard` | Ossar: deep, guttural, clipped, growl | `speaker_ossar_warden`, intruders later |
 | `anteri` | Anteri: airy, slow, tonal | not used yet (later arcs) |
 

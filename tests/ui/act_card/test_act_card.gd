@@ -39,3 +39,13 @@ func test_its_words_are_real_in_both_languages() -> void:
 		TranslationServer.set_locale(locale)
 		for key: String in ["ACT_CARD_1_TITLE", "ACT_CARD_1_BODY"]:
 			assert_str(TranslationServer.translate(key)).is_not_equal(key)
+
+
+## Act 1 has a picture of the first contact; an act without one shows words only.
+func test_only_an_act_with_a_picture_shows_one() -> void:
+	var card: ActCard = _shell.find_child("ActCard", false, false) as ActCard
+	EventBus.act_completed.emit(1)
+	assert_bool(card.picture.visible).is_true()
+	assert_vector(card.picture.custom_minimum_size).is_equal(Vector2(960, 432))
+	EventBus.act_completed.emit(2)
+	assert_bool(card.picture.visible).is_false()

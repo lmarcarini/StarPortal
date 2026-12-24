@@ -1,9 +1,10 @@
 class_name CallerPlace
 extends RefCounted
 ## Where somebody on the portrait window is, so the picture behind them matches (owner,
-## 2026-12-24): a team or an alien on the world they call from, a leader who has just come home
-## in the Gate hall, and a speaker with a place of their own (PortraitDef.place) always there. A
-## place is one of PortraitDef.PLACES, a world's id, or &"" when it is not known.
+## 2026-12-24): a team or an alien on the world they call from (the leader at a FirstMeeting
+## too), a leader who has just come home in the Gate hall, and a speaker with a place of their
+## own (PortraitDef.place) always there. A place is one of PortraitDef.PLACES, a world's id, or
+## &"" when it is not known.
 ## Pure static; reads the state, never changes it.
 ## Bible: docs/content/portraits.md ("Places behind a caller")
 
@@ -20,7 +21,8 @@ static func of(state: GameState, speaker: SpeakerDef) -> StringName:
 			return portrait.place
 	if active == null:
 		return &""
-	return HALL if active.trip > 0 else active.world
+	var home: bool = active.trip > 0 and not FirstMeeting.is_meeting(active.conversation)
+	return HALL if home else active.world
 
 
 ## The first speaker of the conversation open now, or null.

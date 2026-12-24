@@ -50,11 +50,11 @@ static func is_team_call(state: GameState) -> bool:
 	return state.gate.is_incoming_lock() and state.gate.incoming_faction == TEAM_CALLER
 
 
-## True when [param conversation] is a talk with a team: a hail, a team's own call or its
-## leader's call about a find.
+## True when [param conversation] is a talk with a team: a hail, a team's own call, or its
+## leader's call about a find or a first meeting.
 static func is_team_talk(conversation: StringName) -> bool:
 	var in_field: bool = conversation in [HAIL_CONVERSATION, CALL_CONVERSATION]
-	return in_field or FindCall.is_call(conversation)
+	return in_field or FindCall.is_call(conversation) or FirstMeeting.is_meeting(conversation)
 
 
 ## The leader the base talks to: of the trip an open call is about (FindCall), else of the team

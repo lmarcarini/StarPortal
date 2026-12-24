@@ -248,11 +248,11 @@ func test_guards() -> void:
 	assert_int(answer["outcome"]).is_equal(DialOutcome.Kind.HOSTILE_LOCK)
 
 
-## SHEAF is a second Kindred settlement of people, like HEARTH; the others hold none.
-func test_kindred_settlements() -> void:
+## SHEAF is a second Ushen settlement of people, like HEARTH; the others hold none.
+func test_ushen_settlements() -> void:
 	for id: StringName in [&"hearth", &"sheaf"]:
 		var def: WorldDef = Registry.get_def(StringName("world_%s" % id)) as WorldDef
-		assert_str(String(def.controller)).is_equal("faction_kindred")
+		assert_str(String(def.controller)).is_equal("faction_ushen")
 		assert_int(def.life).is_equal(WorldDef.Life.PEOPLE)
 	var sheaf: WorldFacts = _facts(&"sheaf")
 	assert_int(sheaf.structures).is_equal(WorldDef.Structures.SETTLEMENT)

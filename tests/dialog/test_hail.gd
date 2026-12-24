@@ -62,6 +62,7 @@ func test_an_answered_hail_puts_living_people_on_the_record() -> void:
 	_state.conversation_defs[def.id] = def
 	_record().controller = KINDRED
 	for world: StringName in [WORLD, &"world_hearth"]:
+		_state.galaxy.get_world(world).controller = KINDRED
 		_state.gate.connected_world_id = world
 		_state.conversations.active = null
 		HailCommand.new().apply(_state)

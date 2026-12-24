@@ -79,11 +79,11 @@ CONV_REPORTS_1,"Your team is home, Director, and in one piece. There are people 
 CONV_REPORTS_2,"They also copied the addresses kept by the Ring over there, so you have new places to visit. What you learn about each one is worth money to us. Open it in the Locations drawer in your Office and press REPORT.","Ela também copiou os endereços guardados no Anel de lá, então você tem novos lugares para visitar. O que você descobrir sobre cada um vale dinheiro para nós. Abra o local na gaveta Locais do seu Escritório e aperte RELATÓRIO."
 CONV_REPORTS_3,What a trip brings back depends on who leads it. A soldier surveys the dangers. A scientist collects samples. An analyst studies ruins and inscriptions. An engineer finds objects and brings them home.,O que uma viagem traz depende de quem lidera. Um soldado reconhece os perigos. Um cientista coleta amostras. Um analista estuda ruínas e inscrições. Um engenheiro encontra objetos e os traz para casa.
 CONV_REPORTS_4,"I have pinned one job of each kind to the request board in your Office. They are not orders and there is no deadline. Go where you like, in any order, and we will pay for each one. Good luck, Director.","Prendi uma tarefa de cada tipo no quadro de pedidos do seu Escritório. Não são ordens e não têm prazo. Vá aonde quiser, na ordem que quiser, e pagaremos por cada uma. Boa sorte, Diretor."
-CONV_ACT1_1,"Director, your report has been read by everyone in this building who is allowed to read it. People. Living people, on the other side of the Ring. Nobody here expected that so soon.","Diretor, o seu relatório já foi lido por todos neste prédio que têm permissão para isso. Gente. Gente viva, do outro lado do Anel. Ninguém aqui esperava isso tão cedo."
+CONV_ACT1_1,"Director, your report has been read by everyone in this building who is allowed to read it. Somebody is alive on the other side of the Ring, and they are not human. Nobody here expected that so soon.","Diretor, o seu relatório já foi lido por todos neste prédio que têm permissão para isso. Há alguém vivo do outro lado do Anel, e não é humano. Ninguém aqui esperava isso tão cedo."
 CONV_ACT1_2,"Think about what it means. Until now your teams walked through empty ruins. Now they are guests in somebody's country, and any address you dial may be somebody's front door.","Pense no que isso significa. Até agora suas equipes andavam por ruínas vazias. Agora elas são hóspedes no país de alguém, e qualquer endereço que você discar pode ser a porta da casa de alguém."
 CONV_ACT1_3,"So be careful with them. Watch, listen, and take nothing. The Committee will decide what comes next. Until it does, you are the only ambassador Earth has.","Então tenha cuidado com eles. Observe, escute e não leve nada. O Comitê vai decidir o que vem a seguir. Até lá, você é a única embaixada que a Terra tem."
 ACT_CARD_1_TITLE,"ACT 1 COMPLETE","ATO 1 CONCLUÍDO"
-ACT_CARD_1_BODY,"You found living people beyond the Ring. Nobody on Earth knows yet. What you do with this first contact is yours to decide.","Você encontrou pessoas vivas além do Anel. Ninguém na Terra sabe ainda. O que fazer com este primeiro contato é decisão sua."
+ACT_CARD_1_BODY,"Somebody is alive beyond the Ring, and they are not human. Nobody on Earth knows yet. What you do with this first contact is yours to decide.","Há alguém vivo além do Anel, e não é humano. Ninguém na Terra sabe ainda. O que fazer com este primeiro contato é decisão sua."
 CONV_FIND_OBJECT_1,"We are home, Director, and our hands are not empty. We have the thing we went for.","Voltamos, Diretor, e não de mãos vazias. Trouxemos o que fomos buscar."
 CONV_FIND_PAPER_1,"We are home, Director. I did not want this one to wait for the report. There is a mark carved over there, and I made a careful copy of it.","Voltamos, Diretor. Não quis que isto esperasse o relatório. Há uma marca entalhada lá, e fiz uma cópia cuidadosa."
 CONV_FIND_ADDRESS_1,"We are home, Director. I did not want this one to wait for the report. We have found somewhere new to dial.","Voltamos, Diretor. Não quis que isto esperasse o relatório. Encontramos um novo lugar para discar."
@@ -163,3 +163,39 @@ CONV_TEAM_ACK_HOLD_ON_CHEERFUL,We'll hold. We've got each other.,Vamos aguentar.
 CONV_TEAM_ACK_HOLD_ON_DRY,We'll hold. We have nowhere else to be.,Vamos aguentar. Não temos outro compromisso.
 CONV_TEAM_ACK_HOLD_ON_WARY,We'll hold. Please hurry.,"Vamos aguentar. Depressa, por favor."
 CONV_TEAM_ACK_HOLD_ON_CURIOUS,We'll hold. Get that Ring back to us.,Vamos aguentar. Tragam esse Anel de volta.
+CONV_SPEAKER_USHEN_TENDER,The figure,A figura
+SPEAKER_TITLE_USHEN_TENDER,Standing by the far Ring,De pé junto ao outro Anel
+CONV_SPEAKER_USHEN_KNOCK,Open channel,Canal aberto
+SPEAKER_TITLE_USHEN_KNOCK,No voice,Nenhuma voz
+CONV_USHEN_KNOCK_1,(Three knocks. A pause. Three more.),(Três batidas. Uma pausa. Mais três.)
+CONV_USHEN_KNOCK_2,"(No voice and no words. It is something hard, struck by hand, very close to the far Ring.)","(Nenhuma voz, nenhuma palavra. É algo duro, batido à mão, muito perto do outro Anel.)"
+CONV_USHEN_KNOCK_SAME,Knock back the same way.,Responder com as mesmas batidas.
+CONV_USHEN_KNOCK_FIVE,Knock five times.,Bater cinco vezes.
+CONV_USHEN_KNOCK_LISTEN,Stay silent and listen.,Ficar em silêncio e escutar.
+CONV_USHEN_KNOCK_SAME_ANSWER,"(A long silence. Then four knocks, slower. Somebody is counting with you.)","(Um longo silêncio. Depois quatro batidas, mais lentas. Alguém está contando com você.)"
+CONV_USHEN_KNOCK_FIVE_ANSWER,"(A long silence. Then five knocks, spaced exactly like yours.)","(Um longo silêncio. Depois cinco batidas, com o mesmo ritmo das suas.)"
+CONV_USHEN_KNOCK_LISTEN_ANSWER,"(Slow, deep breathing. Cloth drags over stone. Then the three knocks again, softer.)","(Uma respiração lenta e profunda. Tecido arrastando na pedra. Depois as três batidas de novo, mais suaves.)"
+CONV_USHEN_KNOCK_LAST,"(The knocking stops, but nobody walks away. They are waiting for you to come. This is work for a Contact team.)","(As batidas param, mas ninguém se afasta. Estão esperando que você venha. Isto é trabalho para uma equipe de Contato.)"
+CONV_USHEN_WAITING_1,"(Three knocks, without hurry. Somebody is still there.)","(Três batidas, sem pressa. Ainda há alguém lá.)"
+CONV_USHEN_MEET_1,"Director, stay on the line. We are not alone here.","Diretor, fique na linha. Não estamos sozinhos aqui."
+CONV_USHEN_MEET_2,"Somebody is standing by the Ring. Two metres tall, even bent over. Skin like bark. It is not human, Director. It is not like anything I have seen.","Tem alguém de pé junto ao Anel. Dois metros de altura, mesmo curvado. A pele parece casca de árvore. Não é humano, diretor. Não se parece com nada que eu já tenha visto."
+CONV_USHEN_MEET_3,"(It lifts a cloth over its mouth. Then it holds out a small lamp, already lit, and keeps still.)","(Ela ergue um pano sobre a boca. Depois estende uma pequena lamparina, já acesa, e fica imóvel.)"
+CONV_USHEN_MEET_4,I think the lamp is for us. What do I do?,Acho que a lamparina é para nós. O que eu faço?
+CONV_USHEN_LAMP_TAKE,"Take the lamp, slowly.","Pegue a lamparina, devagar."
+CONV_USHEN_LAMP_TRADE,Give it something of yours in return.,Dê algo seu em troca.
+CONV_USHEN_LAMP_BACK,Do not touch it. Step back.,Não toque nela. Recue.
+CONV_USHEN_LAMP_TAKE_ANSWER,I have it. It is warm. It just bent down until its hand touched the ground. I think that was a thank you.,Peguei. Está quente. A figura se curvou até a mão tocar o chão. Acho que foi um agradecimento.
+CONV_USHEN_LAMP_TRADE_ANSWER,"I gave it my torch. It switched it on, off and on again. Now it is holding it up to the sky. And I have the lamp.","Dei a minha lanterna. A figura acendeu, apagou e acendeu de novo. Agora a segura voltada para o céu. E eu estou com a lamparina."
+CONV_USHEN_LAMP_BACK_ANSWER,"Stepping back. It put the lamp on the ground between us and stepped back too, exactly as far as I did.","Recuando. A figura pôs a lamparina no chão entre nós e recuou também, exatamente a mesma distância."
+CONV_USHEN_MEET_5,"There are more lamps behind it. Hundreds, one beside every stone. The stones are graves, Director, and the names on them are in many different scripts. These cannot all be its own dead.","Há mais lamparinas atrás dela. Centenas, uma ao lado de cada pedra. As pedras são túmulos, diretor, e os nomes estão em muitas escritas diferentes. Não podem ser todos mortos do povo dela."
+CONV_USHEN_MEET_6,"It said something. One word, from behind the cloth: ""Ushen"". It pointed at the lamps, and then at itself.","A figura disse algo. Uma palavra só, por trás do pano: ""Ushen"". Apontou para as lamparinas e depois para si mesma."
+CONV_USHEN_MEET_7,"(It crouches and draws in the dust with one long finger: a tall column, made of discs. Then it looks up, and waits.)","(Ela se agacha e desenha na poeira com um dedo comprido: uma coluna alta, feita de discos. Depois ergue os olhos e espera.)"
+CONV_USHEN_COLUMN_ADMIT,Nod. We have it.,Faça que sim. Está conosco.
+CONV_USHEN_COLUMN_EMPTY,Show it your empty hands.,Mostre as mãos vazias.
+CONV_USHEN_COLUMN_ASK,"Point at the drawing, and ask for more.",Aponte para o desenho e peça mais.
+CONV_USHEN_COLUMN_ADMIT_ANSWER,"(It looks at the drawing for a long time. Then it draws a small lamp beside the column, and leaves it unlit.)","(Ela olha para o desenho por muito tempo. Depois desenha uma pequena lamparina ao lado da coluna, e a deixa apagada.)"
+CONV_USHEN_COLUMN_EMPTY_ANSWER,"(It looks at the empty hands, and then past them, at the Ring you came from. It does not rub out the drawing.)","(Ela olha para as mãos vazias, e depois para além delas, para o Anel de onde vocês vieram. Não apaga o desenho.)"
+CONV_USHEN_COLUMN_ASK_ANSWER,"(It draws figures around the column, each with a lamp. Then it draws one more, with empty hands, and points at your team.)","(Ela desenha figuras ao redor da coluna, cada uma com uma lamparina. Depois desenha mais uma, de mãos vazias, e aponta para a sua equipe.)"
+CONV_USHEN_MEET_8,"(It covers its mouth, points at the Ring, and slowly closes its hand.)","(Ela cobre a boca, aponta para o Anel e fecha a mão devagar.)"
+CONV_USHEN_MEET_9,Quiet. I think it means quiet. Or it wants the Ring closed. It is walking back to the lamps now.,Silêncio. Acho que quer dizer silêncio. Ou quer o Anel fechado. Agora está voltando para as lamparinas.
+CONV_USHEN_MEET_10,"Director, all those empty worlds we walked through... I think somebody has been looking after them.","Diretor, todos aqueles mundos vazios por onde passamos... Acho que alguém vem cuidando deles."

@@ -1,4 +1,4 @@
-## Tests for the end of Act 1 (M13-09): meeting the Kindred (HEARTH or SHEAF) ends the act
+## Tests for the end of Act 1 (M13-09): meeting the Ushen (HEARTH or SHEAF) ends the act
 ## at once, after the conversation that made it; the Committee liaison rings two hours after the
 ## first report on living people, and never without one.
 ## Bible: docs/content/act1-locations.md section 1
@@ -47,9 +47,9 @@ func test_nothing_happens_before_first_contact() -> void:
 	assert_bool(Act1Rules.is_complete(state)).is_false()
 
 
-func test_meeting_the_kindred_ends_act_1_on_the_next_tick_and_once() -> void:
+func test_meeting_the_first_people_ends_act_1_on_the_next_tick_and_once() -> void:
 	var state: GameState = _state()
-	FactionRules.meet(state, Act1Rules.KINDRED)
+	FactionRules.meet(state, Act1Rules.FIRST_PEOPLE)
 	FactionSystem.new().tick(state)
 	assert_bool(Act1Rules.is_complete(state)).is_true()
 	assert_bool(Act1Rules.end_act(state)).is_false()
@@ -57,7 +57,7 @@ func test_meeting_the_kindred_ends_act_1_on_the_next_tick_and_once() -> void:
 
 func test_the_act_waits_for_the_first_conversation_to_end() -> void:
 	var state: GameState = _state()
-	FactionRules.meet(state, Act1Rules.KINDRED)
+	FactionRules.meet(state, Act1Rules.FIRST_PEOPLE)
 	state.conversations.active = ActiveConversation.new()
 	assert_bool(Act1Rules.end_act(state)).is_false()
 	state.conversations.active = null
@@ -69,7 +69,7 @@ func test_the_call_rings_two_hours_after_a_report_on_living_people() -> void:
 	var system := FactionSystem.new()
 	state.factions.met.append(FactionRules.COMMITTEE)
 	state.clock.tick = 10 * TimeMath.TICKS_PER_DAY
-	FactionRules.meet(state, Act1Rules.KINDRED)
+	FactionRules.meet(state, Act1Rules.FIRST_PEOPLE)
 	_people_on_file(state, HEARTH)
 	system.tick(state)
 	system.on_day(state)
@@ -94,7 +94,7 @@ func test_the_call_rings_two_hours_after_a_report_on_living_people() -> void:
 
 func test_reports_without_living_people_never_bring_the_call() -> void:
 	var state: GameState = _state()
-	FactionRules.meet(state, Act1Rules.KINDRED)
+	FactionRules.meet(state, Act1Rules.FIRST_PEOPLE)
 	for world: StringName in [HEARTH, &"world_sill"]:
 		state.worlds.statuses[world] = WorldsState.WorldStatus.VISITED
 		WorldProgress.raise_fact(

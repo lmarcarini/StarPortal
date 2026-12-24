@@ -70,6 +70,8 @@ These are settled; changing one means editing this table first, then every tab t
 | The Anteri | The vanished builders of the Rings |
 | The Ossarin Hierarchate, "the Ossar" | A theocratic empire that claims the Ring network |
 | The Halvane | An ancient, dwindling scholar species; generous and demanding |
+| The Ushen | Tall, stooped tenders of the dead worlds; the first aliens the player meets |
+| The Oru | River and sea traders who travel by Ring |
 | The Kindred | Human-descended peoples scattered across many worlds |
 | The Murmur | Something that lives inside the network itself |
 | The Dravian Federation | A rival power that wants a Ring of its own, or failing that, yours |

@@ -1,7 +1,8 @@
 class_name Act1Rules
 extends RefCounted
 ## The end of Act 1 (act1-locations.md section 1): the first contact with living people, which is
-## the Kindred met at HEARTH or SHEAF (a Contact trip or a hail; they hold no other world). It
+## the Ushen met face to face at HEARTH or SHEAF by a Contact trip (FirstMeeting; a hail only
+## gets their knocking, and they hold no other world). It
 ## sets the flag Act 2 builds on, once, and posts act_completed, which shows the "Act 1
 ## complete" card (ActCard). Earth does not know yet: the Committee liaison rings
 ## (conv_act1_liaison) balance.people_call_minutes after the player first reports a world with
@@ -10,7 +11,7 @@ extends RefCounted
 ## Bible: docs/content/act1-locations.md section 1 (and section 5, HEARTH / SHEAF)
 
 ## The faction whose people live at HEARTH and SHEAF.
-const KINDRED: StringName = &"faction_kindred"
+const FIRST_PEOPLE: StringName = &"faction_ushen"
 ## Flag (true) set once first contact is made. The hook for Act 2.
 const COMPLETE_FLAG: StringName = &"act1_complete"
 ## Flag stamped with the tick living people were first reported. The hook for hiding them.
@@ -28,7 +29,7 @@ static func is_complete(state: GameState) -> bool:
 
 ## True when first contact has been made and Act 1 is not yet marked complete.
 static func is_due(state: GameState) -> bool:
-	return not is_complete(state) and state.factions.met.has(KINDRED)
+	return not is_complete(state) and state.factions.met.has(FIRST_PEOPLE)
 
 
 ## Every tick (FactionSystem): ends Act 1 on first contact, once the conversation that made it

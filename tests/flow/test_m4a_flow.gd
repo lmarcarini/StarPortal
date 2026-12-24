@@ -1,6 +1,6 @@
 ## The M4a loop through commands on the real content (M4-20): the Committee's call on day 2
 ## (the liaison's briefing; the addresses and the HEARTH survey are given by the test);
-## dial HEARTH, hail the Kindred and answer;
+## dial HEARTH, hail it and answer the knocking (a hail does not meet the Ushen);
 ## accept and fulfil the survey and see the reward; an Ossar incoming wormhole answered and one
 ## ignored; the wormhole cannot be closed during a hail (M4.8-02); transcripts in the Archive.
 ## Bible: docs/content/m4-core-systems.md sections 2 to 4 and 8
@@ -87,7 +87,7 @@ func test_m4a_loop() -> void:
 	_build_bank()
 	_dial(&"world_hearth")
 	_submit(HailCommand.new())
-	assert_array(_state.factions.met).contains([&"faction_kindred"])
+	assert_array(_state.factions.met).not_contains([Act1Rules.FIRST_PEOPLE])
 	_talk_to_the_end()
 	assert_bool(_state.conversations.transcripts[-1].cut_off).is_false()
 	var funds: int = _state.budget.funds_k

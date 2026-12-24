@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="conv"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="node"]
+[ext_resource type="Script" path="res://src/content/conversation_choice_def.gd" id="choice"]
+
+[sub_resource type="Resource" id="n_l1"]
+script = ExtResource("node")
+id = &"l1"
+speaker = &"speaker_ushen_knock"
+text_key = &"CONV_USHEN_KNOCK_1"
+next = &"l2"
+
+[sub_resource type="Resource" id="n_l2"]
+script = ExtResource("node")
+id = &"l2"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_2"
+next = &"ask"
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_KNOCK_SAME"
+next = &"same"
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_KNOCK_FIVE"
+next = &"five"
+
+[sub_resource type="Resource" id="c3"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_KNOCK_LISTEN"
+next = &"listen"
+
+[sub_resource type="Resource" id="n_ask"]
+script = ExtResource("node")
+id = &"ask"
+kind = 1
+choices = Array[Resource]([SubResource("c1"), SubResource("c2"), SubResource("c3")])
+
+[sub_resource type="Resource" id="n_same"]
+script = ExtResource("node")
+id = &"same"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_SAME_ANSWER"
+next = &"last"
+
+[sub_resource type="Resource" id="n_five"]
+script = ExtResource("node")
+id = &"five"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_FIVE_ANSWER"
+next = &"last"
+
+[sub_resource type="Resource" id="n_listen"]
+script = ExtResource("node")
+id = &"listen"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_LISTEN_ANSWER"
+next = &"last"
+
+[sub_resource type="Resource" id="n_last"]
+script = ExtResource("node")
+id = &"last"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_LAST"
+next = &"end"
+
+[sub_resource type="Resource" id="n_end"]
+script = ExtResource("node")
+id = &"end"
+kind = 2
+
+[resource]
+script = ExtResource("conv")
+faction = &"faction_ushen"
+channels = Array[StringName]([&"wormhole"])
+priority = 10
+start = &"l1"
+nodes = Array[Resource]([SubResource("n_l1"), SubResource("n_l2"), SubResource("n_ask"), SubResource("n_same"), SubResource("n_five"), SubResource("n_listen"), SubResource("n_last"), SubResource("n_end")])
+id = &"conv_ushen_knock"
+once = true
