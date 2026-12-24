@@ -3,7 +3,8 @@ extends RefCounted
 ## The conversation running now: its id, channel, world, phase, the node shown, the tick that
 ## node appeared, the tick it started, the path so far and whether it was cut off.
 ## Saved shape: {"conversation", "channel", "world", "phase", "node", "node_tick",
-## "started_tick", "path", "cut_off"}, plus the optional "trip" (written only when set).
+## "started_tick", "path", "cut_off"}, plus the optional "trip" and "voice" (written only when
+## set).
 ## Bible: docs/content/m4-core-systems.md sections 3 and 9, docs/content/dialogue-screen.md
 ## section 7
 
@@ -46,6 +47,8 @@ var path: Array[Array] = []
 var cut_off: bool = false
 ## Number of the trip a leader's call is about (FindCall); 0 in every other conversation.
 var trip: int = 0
+## How the team leader speaks in it (TeamVoice); "" in other conversations. Optional key "voice".
+var voice: String = ""
 
 
 ## Returns JSON-safe data for saving.
@@ -63,6 +66,8 @@ func to_dict() -> Dictionary:
 	}
 	if trip > 0:
 		data["trip"] = trip
+	if not voice.is_empty():
+		data["voice"] = voice
 	return data
 
 
@@ -79,6 +84,7 @@ static func from_dict(data: Dictionary) -> ActiveConversation:
 	active.path = TranscriptRecord.read_path(data.get("path"))
 	active.cut_off = data.get("cut_off") == true
 	active.trip = SaveFields.read_int(data.get("trip"))
+	active.voice = str(data.get("voice", ""))
 	return active
 
 
@@ -101,6 +107,8 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 		errors.append("'cut_off' is not a bool")
 	if data.has("trip") and not SaveFields.is_tick(data["trip"]):
 		errors.append("'trip' is not a whole number of at least 0")
+	if data.has("voice") and not data["voice"] is String:
+		errors.append("'voice' is not a string")
 	for key: String in ["node_tick", "started_tick"]:
 		if not SaveFields.is_tick(data[key]):
 			errors.append("'%s' is not a tick" % key)

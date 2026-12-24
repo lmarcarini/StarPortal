@@ -47,7 +47,7 @@ DIALOG_LINK_CLOSED,LINK CLOSED,CONEXÃO ENCERRADA
 DIALOG_SIGNAL_LOST,SIGNAL LOST,SINAL PERDIDO
 CONV_SPEAKER_TEAM_LEADER,Team leader,Líder da equipe
 SPEAKER_TITLE_TEAM,Threshold team,Equipe Threshold
-CONV_TEAM_HAIL_1,"Base, we read you. All in hand out here.","Base, na escuta. Tudo sob controle aqui."
+CONV_TEAM_HAIL_1,"Base, we read you. The work goes on.","Base, na escuta. O trabalho continua."
 CONV_TEAM_CALL_1,"Base, we're in trouble. Need your call.","Base, estamos em apuros. Precisamos de ordens."
 CONV_TEAM_ACK_CARRY_ON,Understood. Carrying on.,Entendido. Seguimos.
 CONV_TEAM_ACK_COME_HOME,Copy. Packing up and coming through.,Copiado. Recolhendo e atravessando.
@@ -88,3 +88,73 @@ CONV_FIND_OBJECT_1,"We are home, Director, and our hands are not empty. We have 
 CONV_FIND_PAPER_1,"We are home, Director. I did not want this one to wait for the report. There is a mark carved over there, and I made a careful copy of it.","Voltamos, Diretor. Não quis que isto esperasse o relatório. Há uma marca entalhada lá, e fiz uma cópia cuidadosa."
 CONV_FIND_ADDRESS_1,"We are home, Director. I did not want this one to wait for the report. We have found somewhere new to dial.","Voltamos, Diretor. Não quis que isto esperasse o relatório. Encontramos um novo lugar para discar."
 CONV_FIND_LIST,"This is what matters most: {finds}. My report lists everything we brought back, and where to find it.",Isto é o que mais importa: {finds}. Meu relatório lista tudo o que trouxemos e onde encontrar.
+TEAM_VOICE_OPEN_1_STEADY,"Base, we read you.","Base, na escuta."
+TEAM_VOICE_OPEN_1_CHEERFUL,Base! Good to hear you.,Base! Que bom ouvir vocês.
+TEAM_VOICE_OPEN_1_DRY,Base. Still here.,Base. Ainda por aqui.
+TEAM_VOICE_OPEN_1_WARY,"Base, keep it short, please.","Base, sejam breves, por favor."
+TEAM_VOICE_OPEN_1_CURIOUS,"Base, good timing.","Base, chegaram na hora certa."
+TEAM_VOICE_OPEN_2_STEADY,"Base, this is the team. Go ahead.","Base, aqui é a equipe. Prossigam."
+TEAM_VOICE_OPEN_2_CHEERFUL,"Base, hello! Loud and clear.","Base, olá! Alto e claro."
+TEAM_VOICE_OPEN_2_DRY,"Ah, base. You remembered us.","Ah, base. Lembraram de nós."
+TEAM_VOICE_OPEN_2_WARY,"Base, we hear you. Keep that Ring steady.","Base, estamos ouvindo. Mantenham esse Anel firme."
+TEAM_VOICE_OPEN_2_CURIOUS,"Base, you should see this place.","Base, vocês precisavam ver este lugar."
+TEAM_VOICE_HURT_STEADY,"We have someone hurt. We're managing, but they need a proper bed.","Temos alguém ferido. Estamos dando conta, mas falta uma cama de verdade."
+TEAM_VOICE_HURT_CHEERFUL,"We have someone hurt, but spirits are good. We look after our own.","Temos alguém ferido, mas o ânimo está bom. Aqui um cuida do outro."
+TEAM_VOICE_HURT_DRY,One of us got hurt. This place has a poor sense of hospitality.,Alguém da equipe se feriu. Este lugar não sabe receber visitas.
+TEAM_VOICE_HURT_WARY,"Someone is hurt, and I don't want there to be a second one.","Temos alguém ferido, e não quero que haja mais ninguém."
+TEAM_VOICE_HURT_CURIOUS,Someone is hurt. The samples can wait for now.,Temos alguém ferido. As amostras podem esperar por enquanto.
+TEAM_VOICE_PEOPLE_STEADY,There are people here. We keep our distance and our hands in sight.,Há pessoas aqui. Mantemos distância e as mãos à vista.
+TEAM_VOICE_PEOPLE_CHEERFUL,"There are people here, and one of them waved back!","Há pessoas aqui, e uma delas acenou de volta!"
+TEAM_VOICE_PEOPLE_DRY,We have company. People. They find us as strange as you do.,Temos companhia. Pessoas. Elas nos acham tão estranhos quanto vocês acham.
+TEAM_VOICE_PEOPLE_WARY,"There are people here. They watch us, and we watch them.","Há pessoas aqui. Elas nos observam, e nós as observamos."
+TEAM_VOICE_PEOPLE_CURIOUS,There are people here. I've filled half a notebook just watching.,Há pessoas aqui. Já enchi meio caderno só de observar.
+TEAM_VOICE_DANGER_STEADY,This is a bad place to stand still. We move in pairs and keep watch.,Este é um lugar ruim para ficar parado. Andamos em duplas e com vigia.
+TEAM_VOICE_DANGER_CHEERFUL,"It's rough out here, but nobody is complaining. Much.","Aqui é difícil, mas ninguém está reclamando. Muito."
+TEAM_VOICE_DANGER_DRY,Everything here wants us gone. We're trying not to take it personally.,Tudo aqui quer nos ver longe. Tentamos não levar para o lado pessoal.
+TEAM_VOICE_DANGER_WARY,I don't like this place. Nobody sleeps without a watch.,Não gosto deste lugar. Ninguém dorme sem vigia.
+TEAM_VOICE_DANGER_CURIOUS,"It's dangerous here, and I still want a closer look.","É perigoso aqui, e mesmo assim quero ver mais de perto."
+TEAM_VOICE_RUINS_STEADY,"There are old stones here, cut by hand. No sign of who cut them.","Há pedras antigas aqui, cortadas à mão. Nenhum sinal de quem as cortou."
+TEAM_VOICE_RUINS_CHEERFUL,We had lunch among ruins. Best view any of us has had.,Almoçamos entre ruínas. A melhor vista que já tivemos.
+TEAM_VOICE_RUINS_DRY,Somebody built here and then left. We're looking for the reason.,Alguém construiu aqui e depois foi embora. Estamos procurando o motivo.
+TEAM_VOICE_RUINS_WARY,There are ruins here. Too quiet for my taste.,Há ruínas aqui. Silêncio demais para o meu gosto.
+TEAM_VOICE_RUINS_CURIOUS,There's cut stone here. I could spend a month on one wall.,Há pedra talhada aqui. Eu passaria um mês em uma só parede.
+TEAM_VOICE_LIFE_STEADY,There's life all around us. We log it and touch nothing.,Há vida por toda parte. Registramos tudo e não tocamos em nada.
+TEAM_VOICE_LIFE_CHEERFUL,"There are living things out here, and the team is enjoying the walk.","Há coisas vivas por aqui, e a equipe está gostando do passeio."
+TEAM_VOICE_LIFE_DRY,Things live here. None of them has bitten us yet.,Há coisas vivas aqui. Nenhuma nos mordeu ainda.
+TEAM_VOICE_LIFE_WARY,"There's life here, and I can't tell yet what it eats.","Há vida aqui, e ainda não sei do que ela se alimenta."
+TEAM_VOICE_LIFE_CURIOUS,Nothing that lives here is in our books. I keep stopping to look.,Nada do que vive aqui está nos nossos livros. Paro a toda hora para olhar.
+TEAM_VOICE_QUIET_STEADY,"Bare ground and sky, nothing else. The work is going to plan.","Chão nu e céu, mais nada. O trabalho segue como planejado."
+TEAM_VOICE_QUIET_CHEERFUL,"There's nobody here but us, and we have the good biscuits.","Não há ninguém aqui além de nós, e trouxemos os biscoitos bons."
+TEAM_VOICE_QUIET_DRY,Nothing here but rocks. We've grown fond of a few.,Nada aqui além de pedras. Já nos afeiçoamos a algumas.
+TEAM_VOICE_QUIET_WARY,Nothing moves out here. I keep checking anyway.,Nada se move por aqui. Continuo conferindo mesmo assim.
+TEAM_VOICE_QUIET_CURIOUS,"It looks empty, but the ground has plenty to say.","Parece vazio, mas o chão tem muito a dizer."
+CONV_TEAM_CALL_1_STEADY,"Base, we're in trouble. Need your call.","Base, estamos em apuros. Precisamos de ordens."
+CONV_TEAM_CALL_1_CHEERFUL,"Base, are we glad to hear you. We're in trouble.","Base, que alívio ouvir vocês. Estamos em apuros."
+CONV_TEAM_CALL_1_DRY,"Base, it's gone wrong out here. Properly wrong. Your call.","Base, deu errado por aqui. Muito errado. Vocês decidem."
+CONV_TEAM_CALL_1_WARY,"Base, I knew it. We're in trouble. What do we do?","Base, eu sabia. Estamos em apuros. O que fazemos?"
+CONV_TEAM_CALL_1_CURIOUS,"Base, I took us in too deep. We're in trouble. Your call.","Base, eu nos levei longe demais. Estamos em apuros. Vocês decidem."
+CONV_TEAM_ACK_CARRY_ON_STEADY,Understood. Carrying on.,Entendido. Seguimos.
+CONV_TEAM_ACK_CARRY_ON_CHEERFUL,With pleasure. Back to it.,Com prazer. De volta ao trabalho.
+CONV_TEAM_ACK_CARRY_ON_DRY,"More of the same, then. Understood.","Mais do mesmo, então. Entendido."
+CONV_TEAM_ACK_CARRY_ON_WARY,Understood. Eyes open.,Entendido. Olhos abertos.
+CONV_TEAM_ACK_CARRY_ON_CURIOUS,Good. I wasn't done here.,Ótimo. Eu ainda não tinha terminado aqui.
+CONV_TEAM_ACK_COME_HOME_STEADY,Copy. Packing up and coming through.,Copiado. Recolhendo e atravessando.
+CONV_TEAM_ACK_COME_HOME_CHEERFUL,Home it is! Put the kettle on.,Para casa! Podem passar o café.
+CONV_TEAM_ACK_COME_HOME_DRY,Copy. I was starting to like it here.,Copiado. Eu estava começando a gostar daqui.
+CONV_TEAM_ACK_COME_HOME_WARY,Gladly. We're already packed.,Com prazer. Já está tudo guardado.
+CONV_TEAM_ACK_COME_HOME_CURIOUS,Already? Copy. Packing the samples.,Já? Copiado. Guardando as amostras.
+CONV_TEAM_ACK_STAY_LONGER_STEADY,One more day. We'll make it count.,Mais um dia. Vamos aproveitar.
+CONV_TEAM_ACK_STAY_LONGER_CHEERFUL,One more day? We're in!,Mais um dia? Estamos dentro!
+CONV_TEAM_ACK_STAY_LONGER_DRY,One more day. Nobody had plans anyway.,Mais um dia. Ninguém tinha planos mesmo.
+CONV_TEAM_ACK_STAY_LONGER_WARY,"One more day. One, base.","Mais um dia. Um só, base."
+CONV_TEAM_ACK_STAY_LONGER_CURIOUS,One more day! There's so much left to see.,Mais um dia! Ainda há tanto para ver.
+CONV_TEAM_ACK_COME_THROUGH_STEADY,Moving now. Keep it open.,Indo agora. Mantenham aberto.
+CONV_TEAM_ACK_COME_THROUGH_CHEERFUL,We see the light. Here we come!,Estamos vendo a luz. Lá vamos nós!
+CONV_TEAM_ACK_COME_THROUGH_DRY,Moving. Don't start without us.,Indo. Não comecem sem a gente.
+CONV_TEAM_ACK_COME_THROUGH_WARY,Moving now. Don't close it on us.,Indo agora. Não fechem antes da hora.
+CONV_TEAM_ACK_COME_THROUGH_CURIOUS,Moving. I'm leaving the heavy samples.,Indo. Vou deixar as amostras pesadas.
+CONV_TEAM_ACK_HOLD_ON_STEADY,We'll hold. Don't be long.,Vamos aguentar. Não demorem.
+CONV_TEAM_ACK_HOLD_ON_CHEERFUL,We'll hold. We've got each other.,Vamos aguentar. Temos uns aos outros.
+CONV_TEAM_ACK_HOLD_ON_DRY,We'll hold. We have nowhere else to be.,Vamos aguentar. Não temos outro compromisso.
+CONV_TEAM_ACK_HOLD_ON_WARY,We'll hold. Please hurry.,"Vamos aguentar. Depressa, por favor."
+CONV_TEAM_ACK_HOLD_ON_CURIOUS,We'll hold. Get that Ring back to us.,Vamos aguentar. Tragam esse Anel de volta.

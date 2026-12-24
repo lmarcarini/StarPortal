@@ -23,10 +23,13 @@ static func line(state: GameState, node: ConversationNodeDef) -> String:
 
 
 ## The words of the Line [param node] in the open conversation: locations by the name the player
-## reads, and what the team brought in a leader's call (DebriefFinds.TOKEN).
+## reads, what the team brought in a leader's call (DebriefFinds.TOKEN), and a team leader's
+## own way of saying it (TeamVoice).
 static func text(state: GameState, node: ConversationNodeDef) -> String:
 	var active: ActiveConversation = state.conversations.active
-	return _filled(state, node, 0 if active == null else active.trip)
+	if active == null:
+		return _filled(state, node, 0, "")
+	return _filled(state, node, active.trip, active.voice)
 
 
 ## As [method line], in the saved transcript [param record]: the team leader is the name kept
@@ -35,7 +38,7 @@ static func text(state: GameState, node: ConversationNodeDef) -> String:
 static func saved_line(
 	state: GameState, node: ConversationNodeDef, record: TranscriptRecord
 ) -> String:
-	var words: String = _filled(state, node, record.trip)
+	var words: String = _filled(state, node, record.trip, record.voice)
 	if node.speaker == TeamContactRules.LEADER_SPEAKER and not record.leader.is_empty():
 		return _spoken(node, record.leader, words)
 	return _spoken(node, _defined_name(state, node.speaker), words)
@@ -131,8 +134,13 @@ static func _spoken(node: ConversationNodeDef, speaker: String, words: String) -
 	return _tr(&"CONV_LINE").format({"speaker": speaker, "text": words})
 
 
-static func _filled(state: GameState, node: ConversationNodeDef, trip: int) -> String:
-	return DebriefFinds.fill(LocationName.fill(_tr(node.text_key)), trip, state)
+static func _filled(
+	state: GameState, node: ConversationNodeDef, trip: int, voice: String
+) -> String:
+	var words: PackedStringArray = []
+	for key: StringName in TeamVoice.keys(node.text_key, voice):
+		words.append(_tr(key))
+	return DebriefFinds.fill(LocationName.fill(" ".join(words)), trip, state)
 
 
 static func _defined_name(state: GameState, speaker_id: StringName) -> String:
