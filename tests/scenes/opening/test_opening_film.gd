@@ -104,3 +104,10 @@ func test_a_film_closed_early_gives_the_sounds_back() -> void:
 	Audio.follow_sim_clock = false
 	behind.free()
 	assert_bool(Audio.follow_sim_clock).is_true()
+
+
+func test_the_film_and_its_shader_agree_on_the_stored_picture() -> void:
+	var shader: String = FileAccess.get_file_as_string(OpeningFilm._SHADER)
+	var tool: String = FileAccess.get_file_as_string("res://tools/cutscene/film.py")
+	assert_str(shader).contains("LIFT = 1.5")
+	assert_str(tool).contains("LIFT = 1.5")

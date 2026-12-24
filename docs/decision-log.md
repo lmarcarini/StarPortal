@@ -600,6 +600,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-24: asked for the screen, its layout and tips without spoilers. The tips' texts are Claude's proposal. Loading is not stretched so that a tip can be read.
 - **Bible section:** [art-and-audio.md](bible/art-and-audio.md#ui-and-typography)
 
+## 2026-12-24 — A sharper, louder opening video
+
+- **Decision:** The opening video is 1920 x 1080 instead of 1280 x 720. It is stored with its shadows lifted, and the game puts them back and adds the film grain. Its sound is mixed again with less deep bass and more of what small speakers play.
+- **Reason:** Owner, 2026-12-24: the picture looked too compressed, and the sound was lower than the rest of the game even after changing the sound settings. The level in the file already matched the game's loud sounds, but most of it was bass.
+- **Bible section:** [art-and-audio.md](bible/art-and-audio.md#drone-feed-and-cutscenes)
+
 ## 2026-12-24 — Finds are announced, and say where they are
 
 - **Decision:** The team report lists everything the trip brought home, one row each, with what it is, where it is now and a press to go there. When that includes an object, a paper or a new address, the team leader calls first and names them. The 1958 papers do not come from a team but from the Drone's first photo of a world: the Drone's summary now names them and one NEW PAPERS card waits until they are read. On the Destinations rack, the player's own guesses that reached nothing sort last.

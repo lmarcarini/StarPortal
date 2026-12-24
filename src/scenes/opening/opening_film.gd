@@ -17,6 +17,7 @@ const HINT_SECONDS: float = 3.0
 const REVEAL_SECONDS: float = 0.5
 ## The film's canvas layer: over everything of the game, its loading cover included.
 const LAYER: int = 125
+const _SHADER: String = "res://src/scenes/opening/opening_film.gdshader"
 const _SIZE: Vector2 = Vector2(16.0, 9.0)
 
 ## False in tests: no game is made ready, the end only emits [signal finished], and the scene
@@ -55,6 +56,9 @@ func _init() -> void:
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_screen.add_child(frame)
 	player.expand = true
+	var look := ShaderMaterial.new()
+	look.shader = load(_SHADER) as Shader
+	player.material = look
 	player.bus = AudioBuses.EFFECTS
 	player.finished.connect(finish)
 	frame.add_child(player)
