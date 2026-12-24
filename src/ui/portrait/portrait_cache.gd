@@ -8,6 +8,10 @@ extends RefCounted
 ## Most portraits kept; past this the cache is emptied and refilled as asked.
 const LIMIT: int = 512
 
+## Added to an id for the portrait on a transparent ground, and for that one in shadow.
+const FIGURE: String = "#figure"
+const SHADOW: String = "#shadow"
+
 static var _textures: Dictionary[StringName, ImageTexture] = {}
 static var _records: Dictionary[StringName, Dictionary] = {}
 static var _bodies: Dictionary[StringName, SpriteFrames] = {}
@@ -18,12 +22,16 @@ static var _body_records: Dictionary[StringName, Dictionary] = {}
 static func texture_for(id: StringName, record: Dictionary) -> ImageTexture:
 	if _textures.has(id) and _records[id] == record:
 		return _textures[id]
-	if _textures.size() >= LIMIT:
-		clear()
-	var texture: ImageTexture = ImageTexture.create_from_image(PortraitPainter.paint(record))
-	_textures[id] = texture
-	_records[id] = record.duplicate()
-	return texture
+	return _keep(id, record, PortraitPainter.paint(record))
+
+
+## The portrait of [param id] on a transparent ground, to stand before a place; with
+## [param in_shadow] only its outline can be made out.
+static func figure_for(id: StringName, record: Dictionary, in_shadow: bool = false) -> ImageTexture:
+	var key := StringName(String(id) + (SHADOW if in_shadow else FIGURE))
+	if _textures.has(key) and _records[key] == record:
+		return _textures[key]
+	return _keep(key, record, PortraitPainter.paint_figure(record, in_shadow))
 
 
 ## The full-body SpriteFrames of [param id] for [param record]. They start empty: StaffSprite3D
@@ -55,3 +63,12 @@ static func clear() -> void:
 	_records.clear()
 	_bodies.clear()
 	_body_records.clear()
+
+
+static func _keep(id: StringName, record: Dictionary, image: Image) -> ImageTexture:
+	if _textures.size() >= LIMIT:
+		clear()
+	var texture: ImageTexture = ImageTexture.create_from_image(image)
+	_textures[id] = texture
+	_records[id] = record.duplicate()
+	return texture

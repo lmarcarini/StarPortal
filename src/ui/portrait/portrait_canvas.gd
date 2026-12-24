@@ -147,7 +147,8 @@ func finish() -> void:
 			x = row.find(1, end) if end < SIZE else -1
 
 
-## The figure alone, without contour, on a transparent ground.
+## The figure alone, as painted so far, on a transparent ground (before finish() it has no
+## contour).
 func cut_out() -> Image:
 	var data: PackedByteArray = image.get_data()
 	var out := PackedByteArray()

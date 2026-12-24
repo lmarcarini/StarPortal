@@ -16,6 +16,9 @@ const PICTURE_PARAM: String = "picture"
 ## override it. Their values are checked against the appearance lists by the speaker tests
 ## (content depends on nothing, so not here).
 const PIXEL_PARAMS: Array[String] = ["seed", "field", "sex", "age", "variant"]
+## Places that can stand behind a speaker whatever the call: the Gate hall, the Committee's
+## office, and the unknown caller's dark room (CallerPlace).
+const PLACES: Array[StringName] = [&"hall", &"office", &"dark_room"]
 ## Placeholder parameters that are colours.
 const COLOUR_PARAMS: Array[String] = ["skin", "hair", "clothing", "accent"]
 ## Placeholder parameter that is a number from 0 (slight) to 1 (broad).
@@ -28,6 +31,11 @@ const BUILD_PARAM: String = "build"
 @export var params: Dictionary = {}
 ## A fixed picture shown through the same video look, with no animation.
 @export var still: bool = false
+## Where the speaker always is (one of [constant PLACES]), drawn behind them; &"" when it is
+## wherever the call comes from.
+@export var place: StringName = &""
+## Pixel only: the speaker sits against the light, so only their outline can be made out.
+@export var in_shadow: bool = false
 
 
 ## The colour parameter [param key], or [param fallback] when it is not set.
@@ -51,10 +59,14 @@ func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]
 	if not KINDS.has(kind):
 		errors.append("unknown portrait kind '%s'" % kind)
 		return errors
+	if not place.is_empty() and not PLACES.has(place):
+		errors.append("unknown place '%s'" % place)
 	if kind == &"pixel":
-		return _pixel_errors()
+		errors.append_array(_pixel_errors())
+		return errors
 	if kind == &"picture":
-		return _picture_errors()
+		errors.append_array(_picture_errors())
+		return errors
 	for key: Variant in params:
 		var value: Variant = params[key]
 		if COLOUR_PARAMS.has(str(key)):

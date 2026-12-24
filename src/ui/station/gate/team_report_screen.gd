@@ -1,9 +1,10 @@
 class_name TeamReportScreen
 extends Control
 ## The team report, full screen in the dialogue screen's frame: on the left the team leader's
-## own staff portrait on the video link and the name plate (the leader, the team); on the right
-## the DebriefSheet (outcome, what it means, the trip, the field days, what came back, the team
-## and how each came home), then labelled keys: WORLD REPORT, HOLDING when an object came back,
+## own staff portrait on the video link, back in the Gate hall, and the name plate
+## (the leader, the team); on the right the DebriefSheet (outcome, what it means,
+## the trip, the field days, what came back, the team and how each came home), then
+## labelled keys: WORLD REPORT, HOLDING when an object came back,
 ## and CLOSE. A row of what came back closes it and goes to that thing. While the team leader is on
 ## a call about a find (FindCall) the report waits for the call to end. While it shows the clock
 ## is held (SimClock hold [constant HOLD]); CLOSE, Esc or (B) closes it and releases the hold.
@@ -172,8 +173,9 @@ func _render() -> void:
 	var speaker: SpeakerDef = state.speaker_defs.get(TeamContactRules.LEADER_SPEAKER)
 	var mood: StringName = &"neutral" if _debrief.outcome < 2 else &"wary"
 	_portrait.set_channel(&"wormhole", AddressBookText.name_of_world(_debrief.world_id, state))
-	_portrait.show_person(_leader(), mood, speaker)
 	var leader: PersonState = _leader()
+	_portrait.set_place(state, &"" if leader == null else CallerPlace.HALL)
+	_portrait.show_person(leader, mood, speaker)
 	var title: String = "" if leader == null else DebriefText.role_line(leader.role, true)
 	_plate.show_speaker(_debrief.leader, UiPalette.SELECT, title, "")
 	_sheet.show_debrief(_debrief, state)

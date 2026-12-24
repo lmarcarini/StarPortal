@@ -31,6 +31,8 @@ const LIGHT: Dictionary[StringName, Color] = {
 }
 
 var _texture: Texture2D = null
+var _id: StringName = &""
+var _record: Dictionary = {}
 var _time: float = 0.0
 
 
@@ -52,27 +54,44 @@ static func record_of(portrait: PortraitDef) -> Dictionary:
 ## Paints the portrait of [param portrait].
 func setup(portrait: PortraitDef) -> void:
 	super.setup(portrait)
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if portrait.kind == &"picture":
 		_texture = load(str(portrait.params[PortraitDef.PICTURE_PARAM])) as Texture2D
 		return
-	_texture = PortraitCache.texture_for(
-		StringName("speaker_" + String(portrait.id)), record_of(portrait)
-	)
+	show_record(StringName("speaker_" + String(portrait.id)), record_of(portrait))
 
 
 ## Shows the staff portrait of [param id] drawn from [param record] (a person's appearance)
 ## instead of the one rolled from the definition: a team leader on the link looks as they do
 ## in the Personnel office and on the face tiles.
 func show_record(id: StringName, record: Dictionary) -> void:
-	if not record.is_empty():
-		_texture = PortraitCache.texture_for(id, record)
-		queue_redraw()
+	if record.is_empty():
+		return
+	_id = id
+	_record = record
+	_paint()
+
+
+## Puts [param place] behind the portrait, in place of its own navy ground.
+func set_backdrop(place: Texture2D) -> void:
+	super.set_backdrop(place)
+	_paint()
 
 
 ## The portrait texture drawn.
 func get_texture() -> Texture2D:
 	return _texture
+
+
+## Takes the portrait on its own ground, or cut out when a place stands behind it. A picture
+## keeps the ground it was painted on.
+func _paint() -> void:
+	if _record.is_empty():
+		return
+	if backdrop == null and not def.in_shadow:
+		_texture = PortraitCache.texture_for(_id, _record)
+	else:
+		_texture = PortraitCache.figure_for(_id, _record, def.in_shadow)
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -115,13 +134,16 @@ func _draw() -> void:
 		return
 	var tint: Color = LIGHT.get(mood, LIGHT[&"neutral"])
 	var at: Rect2 = portrait_rect()
+	if backdrop != null:
+		draw_backdrop(scale_for(size))
 	_draw_margins(at)
 	draw_texture_rect(_texture, at, false)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(tint, WASH))
 
 
 ## Fills whatever the portrait at [param at] leaves uncovered with its own edge pixels
-## stretched outward, so the navy background and the shoulders run on to the window's edges.
+## stretched outward, so the shoulders (and the navy ground, with no place behind) run on to the
+## window's edges.
 func _draw_margins(at: Rect2) -> void:
 	var last: float = PortraitPainter.SIZE - 1
 	var full: float = PortraitPainter.SIZE

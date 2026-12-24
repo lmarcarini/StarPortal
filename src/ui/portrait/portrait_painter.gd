@@ -13,17 +13,16 @@ const SIZE: int = PortraitCanvas.SIZE
 
 ## The portrait of [param record] (an AppearanceRules record) as an RGB8 image.
 static func paint(record: Dictionary) -> Image:
-	var canvas := PortraitCanvas.new(record)
-	var hair := PortraitHair.new(canvas)
-	hair.draw_back()
-	PortraitTorso.draw_neck(canvas)
-	PortraitPartsOutfit.draw(canvas)
-	PortraitSkull.draw(canvas)
-	PortraitPartsFace.draw(canvas)
-	hair.draw_front()
-	PortraitPartsFace.draw_accessory(canvas)
-	canvas.finish()
-	return canvas.image
+	return _painted(record).image
+
+
+## The same portrait on a transparent ground, for a caller with a place behind them. With
+## [param in_shadow] only the outline can be made out (PortraitShadow).
+static func paint_figure(record: Dictionary, in_shadow: bool = false) -> Image:
+	var figure: Image = _painted(record).cut_out()
+	if in_shadow:
+		PortraitShadow.apply(figure)
+	return figure
 
 
 ## Only the head of [param record], on a transparent ground, for the body sprite (BodyFace):
@@ -39,3 +38,18 @@ static func paint_head(record: Dictionary, behind: bool) -> Image:
 	hair.draw_front()
 	PortraitPartsFace.draw_accessory(canvas)
 	return canvas.cut_out()
+
+
+## The canvas with every layer of [param record] painted and closed.
+static func _painted(record: Dictionary) -> PortraitCanvas:
+	var canvas := PortraitCanvas.new(record)
+	var hair := PortraitHair.new(canvas)
+	hair.draw_back()
+	PortraitTorso.draw_neck(canvas)
+	PortraitPartsOutfit.draw(canvas)
+	PortraitSkull.draw(canvas)
+	PortraitPartsFace.draw(canvas)
+	hair.draw_front()
+	PortraitPartsFace.draw_accessory(canvas)
+	canvas.finish()
+	return canvas

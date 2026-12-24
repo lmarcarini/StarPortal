@@ -13,12 +13,17 @@ const KINDS: Dictionary[StringName, String] = {
 	&"picture": "res://src/ui/dialog/pixel_portrait.gd",
 }
 
+## Side of a place's picture, in its own pixels.
+const BACKDROP_SIZE: int = 128
+
 static var _extra_kinds: Dictionary[StringName, Script] = {}
 
 ## The definition drawn.
 var def: PortraitDef = null
 ## The mood shown (&"neutral" when none).
 var mood: StringName = &"neutral"
+## The place behind the speaker (PlaceBackdrop, BACKDROP_SIZE pixels a side); null for none.
+var backdrop: Texture2D = null
 ## True while the speaker talks (the mouth moves).
 var talking: bool = false
 ## Idle movement (breathing, blinking) on; off for a still or with reduced motion.
@@ -62,6 +67,7 @@ func _notification(what: int) -> void:
 func setup(portrait: PortraitDef) -> void:
 	def = portrait
 	rng.seed = hash(portrait.id)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	queue_redraw()
@@ -71,6 +77,20 @@ func setup(portrait: PortraitDef) -> void:
 func set_mood(new_mood: StringName) -> void:
 	mood = &"neutral" if new_mood.is_empty() else new_mood
 	queue_redraw()
+
+
+## Puts [param place] behind the speaker (null: the renderer's own plain ground).
+func set_backdrop(place: Texture2D) -> void:
+	backdrop = place
+	queue_redraw()
+
+
+## Draws the place over the whole renderer at [param scale] times its size, centred. It keeps
+## still while the speaker breathes.
+func draw_backdrop(scale: int) -> void:
+	var side: float = BACKDROP_SIZE * scale
+	var corner := Vector2(floorf((size.x - side) * 0.5), floorf((size.y - side) * 0.5))
+	draw_texture_rect(backdrop, Rect2(corner, Vector2(side, side)), false)
 
 
 ## Starts or stops the mouth (a still never talks).
