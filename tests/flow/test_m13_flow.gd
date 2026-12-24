@@ -21,6 +21,7 @@ const SHEAF: StringName = &"world_sheaf"
 const CALLER_ROUTE: Array[StringName] = [
 	&"world_waystation", &"world_ford", &"world_market", &"world_sheaf"
 ]
+const MAX_TRIPS: int = 40
 const MAX_TICKS: int = 12 * TimeMath.TICKS_PER_DAY
 
 var _simulation: Simulation = null
@@ -233,9 +234,10 @@ func _file_address(world: StringName) -> void:
 
 ## Dials [param world], sends the analyst on an Archaeological trip with [param kits] and waits
 ## until the team is home and the Ring is idle. A trip the dice hurt (the analyst injured or the
-## far log not copied) is repeated after the analyst has been healed, up to eight times.
+## far log not copied) is repeated after the analyst has been healed, up to MAX_TRIPS times: an
+## analyst alone brings a log home about one time in five from the harder worlds.
 func _visit(world: StringName, kits: Array[StringName] = []) -> void:
-	for attempt: int in 8:
+	for attempt: int in MAX_TRIPS:
 		_dial_world(world)
 		_heal()
 		var pick: TeamPick = _analyst_pick(kits)

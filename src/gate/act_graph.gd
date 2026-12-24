@@ -10,7 +10,10 @@ extends RefCounted
 ## WAYSTATION and the Spine's buried BARROW (section 5). The seven traveller's marks (to HEARTH)
 ## add no edge: they are a shortcut from a puzzle, not a log.
 const ENTRY_POINTS: Array[StringName] = [&"world_sill", &"world_waystation", &"world_barrow"]
-## The world the traveller's marks dial directly, and the world the caller's address leads to.
+## The world the lintel puzzle leads to, from papers that arrive with SILL's first lock: no log
+## lists it (owner, 2026-12-24), and it counts as one step from SILL.
+const LINTEL_TARGET: StringName = &"world_lintel"
+## The world the traveller's marks dial directly.
 const MARKS_TARGET: StringName = &"world_hearth"
 const _PREFIX: String = "world_"
 const _C := KitDef.Condition
@@ -28,7 +31,8 @@ static func act_worlds(worlds: Array[WorldDef]) -> Array[WorldDef]:
 	return found
 
 
-## The depth of every world [param worlds] reaches from [constant ENTRY_POINTS] along out-links
+## The depth of every world [param worlds] reaches from [constant ENTRY_POINTS] and
+## [constant LINTEL_TARGET] along out-links
 ## (breadth first, so the shortest path), by world id. A world nothing reaches has no entry.
 static func depths(worlds: Array[WorldDef]) -> Dictionary[StringName, int]:
 	var by_id: Dictionary[StringName, WorldDef] = _by_id(worlds)
@@ -38,6 +42,9 @@ static func depths(worlds: Array[WorldDef]) -> Dictionary[StringName, int]:
 		if by_id.has(entry):
 			found[entry] = 0
 			queue.append(entry)
+	if by_id.has(LINTEL_TARGET):
+		found[LINTEL_TARGET] = 1
+		queue.append(LINTEL_TARGET)
 	while not queue.is_empty():
 		var current: StringName = queue.pop_front()
 		for link: StringName in by_id[current].out_links:
@@ -102,7 +109,7 @@ static func kits_of(def: WorldDef) -> Array[StringName]:
 
 
 ## The graph as a mermaid flowchart, like the one in the design document: one line per world with
-## out-links (worlds in depth order), then the three entry arrows. Deterministic.
+## out-links (worlds in depth order), then the four entry arrows. Deterministic.
 static func mermaid(worlds: Array[WorldDef]) -> String:
 	var lines: Array[String] = ["flowchart TB"]
 	for def: WorldDef in sorted_by_depth(worlds):
@@ -112,6 +119,7 @@ static func mermaid(worlds: Array[WorldDef]) -> String:
 		for link: StringName in def.out_links:
 			targets.append(codename(link))
 		lines.append("  %s --> %s" % [codename(def.id), " & ".join(targets)])
+	lines.append("  RUBBING([The lintel puzzle]) -.-> %s" % codename(LINTEL_TARGET))
 	lines.append("  MARKS([Seven traveller's marks]) -.-> %s" % codename(MARKS_TARGET))
 	lines.append("  CALL([The caller, day 25]) -.-> %s" % codename(ENTRY_POINTS[1]))
 	lines.append("  SPINE([The Spine's seven discs]) -.-> %s" % codename(ENTRY_POINTS[2]))

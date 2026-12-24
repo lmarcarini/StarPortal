@@ -210,7 +210,8 @@ answer: the Ring can be dialed, and nothing comes back. **Safe:** yes.
 **Delivered:** on SILL's first lock, Folder 1 of the Object 58 file arrives in the Archive, with a
 notification on the wormhole screen. It holds documents 2A and 2B and a Records Section slip:
 "Released to the Director on the first confirmed lock, under Standing Order 61/4. Folder 2 is held
-until the second."
+until the second." This is the only source of LINTEL's address: SILL's far log does not list it
+(owner, 2026-12-24).
 
 **Teaches:** read two things together; a description can name a carving by a mark that only the
 other source shows.
