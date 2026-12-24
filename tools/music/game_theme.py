@@ -1,11 +1,13 @@
-"""The music under play: "The Long Watch", five quiet minutes in E minor and G major.
+"""The music under play: "Standing Orders", a driving piece in C minor and E flat major.
 
     VSCO_DIR=/path/to/vsco-2-ce python3 tools/music/game_theme.py [out.ogg]
 
-Written to be worked under for hours: thin, unhurried, with rests, and no drums for most of it.
-Harp and clarinet open; a horn gives the watch its own tune; the strings answer it as a hymn; a
-light march for woodwinds and field drum passes through; then the Ring's own hour, two chords
-that do not belong together, with the menu theme's seven-note call far off on bells.
+The base at work: low strings keep an even march going underneath, horns and trombones carry the
+tunes, and the field drums come and go. It steps back twice, for the cellos and for the Ring (two
+chords that do not belong together, with the menu theme's seven-note call on bells), and opens
+into E flat major in the middle. The owner's notes on the first version (2026-12-24): no long
+high violins, nothing that sounds Celtic, not so calm. So the violins only play short notes, and
+there is no harp or flute.
 """
 import os
 import sys
@@ -14,92 +16,98 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import menu_theme as M  # noqa: E402
 import orchestra as O  # noqa: E402
 
-BPM = 76
-BARS = 92
-TUNES = 9  # the first parts of the score carry the tunes, the rest accompany
-DAWN, WATCH, HYMN, MARCH, RING, HOME = (4 * b for b in (0, 16, 34, 50, 68, 84))
+BPM = 100
+BARS = 120
+TUNES = 7  # the first parts of the score carry the tunes, the rest accompany
+START, ORDERS, REPLY, CELLOS, MARCH, RING, BUILD, FULL, CLOSE = (4 * b for b in (0, 8, 24, 40, 56, 72, 88, 96, 112))
 
-DAWN_CHORDS = "Em9 | Cmaj7 | G | Dsus | Em9 | Cmaj7 | Am7 | Dsus D"
-REED = """-:4 | -:1 B4:1 E5:1 D5:1 | B4:3 A4:1 | G4:2 A4:2 | -:4 | -:1 E5:1 G5:1 F#5:1 | E5:2 C5:2 | D5:4
- | -:4 | -:4 | -:1 D5:1 B4:1 G4:1 | A4:4 | -:4 | -:1 G4:1 B4:1 E5:1 | C5:2 B4:1 A4:1 | A4:4"""
-WATCH_TUNE = """B3:2 E4:2 | G4:3 F#4:1 | D4:3 B3:1 | A3:4 | B3:2 E4:2 | G4:2 A4:2 | C5:3 B4:1 | A4:4"""
-WATCH_CHORDS = "Em | C | G | D/F# | Em | C | Am7 | Dsus D"
-ANSWER = """G4:2 C5:2 | B4:1 A4:3 | D5:2 B4:2 | G4:4 | E5:3 D5:1 | B4:3 G4:1 | C5:2 B4:1 A4:1 | A4:2 B4:2 | G4:4 | -:4"""
-ANSWER_CHORDS = "C | D | G/B | Em | C | G/B | Am7 | Dsus D | G | Gsus2"
-HYMN_TUNE = """D5:3 E5:1 | F#5:2 D5:2 | G5:3 F#5:1 | E5:4 | C5:2 E5:2 | D5:3 B4:1 | A4:2 C5:2 | B4:2 A4:2
- | D5:3 E5:1 | F#5:2 A5:2 | B5:3 A5:1 | G5:4 | E5:2 G5:2 | D5:3 B4:1 | C5:1 B4:1 A4:2 | G4:4"""
-HYMN_CHORDS = "G | D/F# | Em | C | Am7 | G/B | C | D | G | D/F# | Em | C | Am7 | G/D | Dsus D | G"
-MARCH_TUNE = """A4:1.5 B4:.5 D5:1 E5:1 | F#5:3 E5:1 | D5:1.5 C#5:.5 B4:2 | A4:4
- | B4:1.5 C#5:.5 D5:1 F#5:1 | E5:2 D5:2 | C#5:1.5 D5:.5 E5:2 | E5:3 -:1"""
-MARCH_HOME = MARCH_TUNE[: MARCH_TUNE.rindex("C#5:1.5")] + "D5:1.5 E5:.5 F#5:1 E5:1 | D5:3 -:1"
-MARCH_CHORDS = "D | D/F# | G | D | Bm | G | A | Asus A"
-MARCH_CHORDS_HOME = "D | D/F# | G | D | Bm | G | A | D"
-RING_CHORDS = "Em7 | Em7 | Ebmaj7 | Ebmaj7 | Em7 | Em7 | Ebmaj7 | Ebmaj7 | Cmaj7 | Cmaj7 | Bm7 | Bm7 | Cmaj7 | Cmaj7 | Dsus | Dsus"
+ORDERS_TUNE = """C4:1.5 D4:.5 Eb4:1 G4:1 | Ab4:2 G4:1 F4:1 | Eb4:1.5 F4:.5 G4:1 Bb4:1 | F4:1 D4:1 B3:2
+ | C4:1.5 D4:.5 Eb4:1 G4:1 | C5:2 Ab4:1 Eb4:1 | F4:1.5 G4:.5 Ab4:1 F4:1 | G4:3 -:1"""
+ORDERS_CHORDS = "Cm | Fm/Ab | Eb | G/B | Cm | Ab | Db/F | Gsus G"
+REPLY_TUNE = """Eb4:1 C4:1 Ab4:2 | F4:1.5 G4:.5 F4:1 D4:1 | D4:1 G4:2 Bb4:1 | G4:2 Eb4:2
+ | F4:1.5 G4:.5 Ab4:1 C5:1 | Db5:2 C5:1 Ab4:1 | Bb4:1.5 Ab4:.5 F4:2 | G4:2 D4:1 B3:1"""
+REPLY_CHORDS = "Ab | Bb | Gm | Cm | Fm | Db | Bb | G"
+CELLO_TUNE = """C4:2 Eb4:1 C4:1 | Bb3:3 G3:1 | Ab3:1.5 Bb3:.5 C4:1 F3:1 | G3:3 -:1
+ | C4:2 Eb4:2 | F4:2 Eb4:1 Db4:1 | C4:1.5 Bb3:.5 Ab3:1 F3:1 | G3:2 B3:2"""
+CELLO_CHORDS = "Ab | Eb/G | Fm | G | Ab | Db | Fm | G"
+MARCH_TUNE = """Eb4:1.5 F4:.5 G4:1 Bb4:1 | C5:2 Bb4:1 Ab4:1 | Bb4:1.5 Ab4:.5 F4:1 D4:1 | Eb4:3 -:1
+ | G4:1.5 Ab4:.5 Bb4:1 Eb5:1 | Db5:2 Bb4:1 Gb4:1 | """
+MARCH_A, MARCH_B = "C5:1.5 Bb4:.5 Ab4:1 Eb4:1 | F4:3 -:1", "D5:1.5 C5:.5 Bb4:1 F4:1 | Eb4:3 -:1"
+MARCH_CHORDS = "Eb | Ab | Bb | Eb | Eb/G | Gb | Ab | Bb | Eb | Ab | Bb | Eb | Eb/G | Gb | Bb | Eb"
+RING_CHORDS = "Cm | Cm | Em | Em | Cm | Cm | Em | Em | Ab | Ab | E | E | Fm | Db | G | G"
+DRIVE = [0, 0, 0, 1, 0, 0, 2, 1]
 
 
-def far_drum(start, bars, vel):
-    """A field drum with the snares slack, across the yard: it marks time and leaves room."""
+def stabs(prog, low, vel, rhythm):
+    """Short brass chords on the given beats of each chord."""
     out = []
-    for b in range(bars):
-        steps = [(0, 1), (1.5, .45), (1.75, .55), (2, .8), (3, .5)] if b % 2 == 0 else [(0, .9), (1, .5), (2, .8), (2.5, .4), (2.75, .5), (3, .6)]
-        out += [O.Note(start + 4 * b + at, 0.2, 60, vel * v) for at, v in steps]
-        if b % 8 == 7:
-            out += [O.Note(start + 4 * b + 3 + i / 8, 0.1, 60, vel * (0.25 + 0.05 * i)) for i in range(1, 8)]
+    for (at, dur, _), v in zip(prog, O.voicings(prog, low, low + 15, 3)):
+        out += [O.Note(at + b, 0.3, p, vel * f) for b, f in rhythm if b < dur for p in v]
     return out
 
 
 def score():
-    dawn = O.changes(DAWN_CHORDS + " | " + DAWN_CHORDS, DAWN)
-    watch, answer = O.changes(WATCH_CHORDS, WATCH), O.changes(ANSWER_CHORDS, WATCH + 32)
-    hymn = O.changes(HYMN_CHORDS, HYMN)
-    march = O.changes(MARCH_CHORDS + " | " + MARCH_CHORDS_HOME, MARCH)
-    turn = O.changes("Dsus2 | Dsus2", MARCH + 64)
-    ring = O.changes(RING_CHORDS, RING)
-    home = O.changes("Em9 | Cmaj7 | G | Dsus | Em9 | Cmaj7 | Am7 | Dsus", HOME)
-    reed = O.line(REED, DAWN, 0.5)
-    tune = O.line(WATCH_TUNE, WATCH, 0.55)
-    reply = O.line(ANSWER, WATCH + 32, 0.5)
-    hymnal = O.ramp(O.line(HYMN_TUNE, HYMN, 0.62), 0.8, 1.05)
-    first, second = O.line(MARCH_TUNE, MARCH, 0.55), O.line(MARCH_HOME, MARCH + 32, 0.66)
-    call = O.line("G4:1.5 A4:.5 B4:1 E4:1 | C5:2 B4:1 F#4:1", 0, 0.5)  # the menu's call, gone minor
+    start = O.changes("Cm | Cm | Ab | G | Cm | Cm | Db | G", START)
+    orders = O.changes(ORDERS_CHORDS + " | " + ORDERS_CHORDS, ORDERS)
+    reply = O.changes(REPLY_CHORDS + " | " + REPLY_CHORDS, REPLY)
+    cello = O.changes(CELLO_CHORDS + " | " + CELLO_CHORDS, CELLOS)
+    march, ring = O.changes(MARCH_CHORDS, MARCH), O.changes(RING_CHORDS, RING)
+    build = O.changes("Cm | Cm | Ab | Ab | Fm | Db | G | G", BUILD)
+    full = O.changes(ORDERS_CHORDS + " | " + REPLY_CHORDS, FULL)
+    close = O.changes("Cm | Cm | Ab | G | Cm | Cm | Db | G", CLOSE)
+    first, again = O.line(ORDERS_TUNE, ORDERS, 0.55), O.line(ORDERS_TUNE, ORDERS + 32, 0.66)
+    ask, ask2 = O.line(REPLY_TUNE, REPLY, 0.62), O.line(REPLY_TUNE, REPLY + 32, 0.7)
+    low = O.line(CELLO_TUNE, CELLOS, 0.6)
+    solo = O.line(CELLO_TUNE, CELLOS + 32, 0.5)
+    major = O.line(MARCH_TUNE + MARCH_A, MARCH, 0.68) + O.line(MARCH_TUNE + MARCH_B, MARCH + 32, 0.78)
+    grand = O.line(ORDERS_TUNE, FULL, 0.8) + O.line(REPLY_TUNE, FULL + 32, 0.85)
+    call = O.line("Eb5:1.5 F5:.5 G5:1 C5:1 | Ab5:2 G5:1 D5:1", 0, 0.5)  # the menu's call, gone minor
+    far = O.line("-:4 | Eb4:2 C4:2 | E4:4 | -:4 | F4:2 Ab4:2 | F4:4 | G4:4 | -:4", RING + 32, 0.5)
+    climb = O.ramp(O.line("C4:4 | D4:2 Eb4:2 | Eb4:4 | F4:2 Ab4:2 | Ab4:4 | Ab4:2 F4:2 | G4:4 | B4:4", BUILD, 0.65), 0.7, 1.1)
+    drive, busy = lambda prog, v: O.pattern(prog, 36, DRIVE, 0.5, v), [0, 1, 2, 1]
     parts = [
         # tunes
-        O.part("clarinet", reed + O.line("-:4 | -:1 B4:1 E5:1 D5:1 | B4:4 | -:4 | -:4 | -:1 E5:1 G5:1 E5:1 | E5:2 C5:2 | A4:4", HOME, 0.42),
-               5, 0.6, pan=0.15),
-        O.part("horn", tune + O.shift(second, up=-12), 3.5, 0.6, players=2, spread=0.15, pan=-0.25),
-        O.part("violins", reply + hymnal, 4, 0.5, players=2, spread=0.35, pan=-0.35),
-        O.part("violas", O.shift(hymnal[16:], up=-12), -1, 0.45, pan=0.15),
-        O.part("cellos", O.shift(reply, up=-12), -1, 0.45, pan=0.3),
-        O.part("flute", first + O.shift(second, up=0), 1.5, 0.55, pan=-0.1),
-        O.part("oboe", O.shift(first[9:], 0) + second, 0, 0.5, pan=0.1),
-        O.part("glock", O.shift(call, RING + 16, up=12) + O.shift(call, RING + 48, up=12), 5, 0.85, pan=0.35),
-        O.part("horn", O.shift(O.line("F#4:1.5 G4:.5 A4:1 D4:1 | B4:2 A4:2", 0, 0.4), RING + 40, up=-12), 3, 0.9, players=1, pan=-0.3),
-        # harmony
-        O.part("violas", O.pad(dawn, 55, 69, 3, 0.36) + O.pad(watch, 55, 69, 3, 0.38) + O.pad(answer, 55, 67, 2, 0.38)
-               + O.pad(hymn[:8], 55, 69, 2, 0.45) + O.pad(march, 57, 69, 2, 0.4) + O.pad(turn, 55, 69, 3, 0.35) + O.pad(home, 55, 69, 3, 0.34),
-               -4, 0.55, pan=0.25),
-        O.part("violins", O.pad(dawn[9:], 69, 81, 2, 0.32) + O.pad(watch, 67, 79, 2, 0.32) + O.pad(ring, 71, 86, 3, 0.2) + O.pad(home, 67, 81, 2, 0.32),
-               -5, 0.65, pan=-0.4),
-        O.part("cellos", O.pad(dawn, 40, 55, 2, 0.4) + O.pad(watch, 40, 55, 2, 0.42) + O.pad(hymn, 45, 59, 2, 0.48)
-               + O.pad(march[8:], 45, 59, 2, 0.45) + O.pad(turn, 45, 59, 2, 0.36) + O.pad(ring, 40, 55, 2, 0.36) + O.pad(home, 40, 55, 2, 0.38),
-               -4, 0.5, pan=0.35),
-        O.part("basses", O.bass(watch, 33, 0.45) + O.bass(answer, 33, 0.42) + O.bass(hymn, 33, 0.5) + O.bass(march, 33, 0.48)
-               + O.bass(ring, 28, 0.42), -2, 0.4, players=2, spread=0.15, pan=0.4),
-        O.part("horn", O.pad(hymn[8:], 53, 67, 3, 0.4), -4, 0.65, pan=-0.35),
-        O.part("trombone", O.pad(hymn[8:], 48, 62, 2, 0.4) + O.pad(march[8:], 48, 62, 3, 0.42), -5, 0.55, players=2, spread=0.2, pan=0.35),
-        O.part("harp", O.pattern(dawn, 52, [0, 2, 3, 4, None, 3, 2, None], 0.5, 0.5)
-               + O.pattern(answer, 50, [0, 1, 2, 3, 4, 3, 2, 1], 0.5, 0.42) + O.pattern(hymn[8:], 50, [0, 1, 2, 3, 4, 5, 4, 3], 0.5, 0.45)
-               + O.pattern(ring, 64, [0, None, None, 2, None, None, 3, None], 0.5, 0.4)
-               + O.pattern(home, 52, [0, 2, 3, 4, None, None, None, None], 0.5, 0.42), -2, 0.6, pan=-0.5),
-        # motion
-        O.part("cellos_sp", O.ramp(O.pattern(watch, 40, [0, None, 1, None, 2, None, 1, None], 0.5, 0.42), 0.7, 1)
-               + O.pattern(march, 45, [0, None, 1, 0, 2, None, 1, None], 0.5, 0.48), -3, 0.45, pan=0.35),
-        O.part("violas_sp", O.pattern(march[8:], 57, [0, 1, 2, 1], 0.5, 0.42), -4, 0.45, pan=0.1),
+        O.part("horn", first + again + ask2 + major + grand + climb, 4.5, 0.5, players=3, spread=0.18, pan=-0.25),
+        O.part("horn", solo + far, 5, 0.7, players=1, pan=-0.2),
+        O.part("trombone", O.shift(again, up=-12) + ask + O.shift(grand, up=-12), 2.5, 0.4, players=2, spread=0.2, pan=0.3),
+        O.part("trumpet", major[len(major) // 2:] + grand, 2.5, 0.45, players=2, spread=0.2, pan=0.2),
+        O.part("cellos", low + O.shift(solo, up=-12), 4, 0.45, players=2, spread=0.25, pan=0.3),
+        O.part("clarinet", O.shift(ask, up=0), -2, 0.5, pan=0.1),
+        O.part("glock", O.shift(call, RING) + O.shift(call, RING + 16), 2, 0.8, pan=0.35),
+        # harmony, kept low and dark
+        O.part("violas", O.pad(reply, 51, 65, 2, 0.4) + O.pad(cello, 51, 65, 3, 0.42) + O.pad(march, 51, 65, 3, 0.45)
+               + O.pad(ring, 48, 63, 3, 0.42, 4) + O.pad(full, 51, 65, 3, 0.5), -5, 0.5, pan=0.15),
+        O.part("trombone", O.pad(orders[8:], 46, 60, 3, 0.42) + O.pad(march, 46, 60, 3, 0.55) + O.pad(ring[8:], 43, 58, 3, 0.45, 6)
+               + O.pad(build, 46, 60, 3, 0.52, 3), -4, 0.45, players=2, spread=0.2, pan=0.35),
+        O.part("trombone_st", stabs(start[4:], 46, 0.45, ((0, 1), (1.5, .8))) + stabs(reply[8:], 46, 0.6, ((0, 1), (1.5, .8), (2, .9)))
+               + stabs(full, 46, 0.72, ((0, 1), (1.5, .8), (2, .9))) + stabs(close[:4], 46, 0.45, ((0, 1), (1.5, .8))), 0, 0.45, pan=0.3),
+        O.part("tuba", O.bass(orders[8:], 31, 0.45) + O.bass(march, 31, 0.6) + O.bass(ring, 31, 0.45) + O.bass(full, 31, 0.68), -2, 0.35, pan=0.15),
+        O.part("basses", O.bass(orders, 31, 0.5) + O.bass(reply, 31, 0.52) + O.bass(cello, 31, 0.5) + O.bass(march, 31, 0.58)
+               + O.bass(ring, 31, 0.5) + O.bass(build, 31, 0.55) + O.bass(full, 31, 0.65), -2, 0.3, players=2, spread=0.15, pan=0.4),
+        # the engine room
+        O.part("cellos_sp", drive(start, 0.55) + drive(orders, 0.55) + drive(reply, 0.6) + drive(cello[8:], 0.42) + drive(march, 0.6)
+               + O.pattern(ring, 36, [0, None, 0, None, 0, None, 1, None], 0.5, 0.5) + O.ramp(drive(build, 0.6), 0.8, 1.1)
+               + drive(full, 0.7) + O.ramp(drive(close, 0.58), 1.05, 0.95), 0, 0.3, players=2, spread=0.2, pan=0.3),
+        O.part("basses_sp", O.pattern(start + orders, 36, [0, None, None, 0, None, None, 0, None], 0.5, 0.55)
+               + O.pattern(reply + march + build + full + close, 36, [0, None, 0, 0], 0.5, 0.6), -2, 0.3, pan=0.4),
+        O.part("violas_sp", O.pattern(start + orders[:8], 48, DRIVE, 0.5, 0.5) + O.pattern(cello[8:], 48, DRIVE, 0.5, 0.42)
+               + O.pattern(ring, 48, DRIVE, 0.5, 0.45) + O.pattern(close, 48, DRIVE, 0.5, 0.52)
+               + O.pattern(orders[8:], 48, busy, 0.25, 0.42) + O.pattern(reply, 48, busy, 0.25, 0.48) + O.pattern(march, 51, busy, 0.25, 0.5)
+               + O.ramp(O.pattern(build, 48, busy, 0.25, 0.52), 0.7, 1.1) + O.pattern(full, 48, busy, 0.25, 0.58), 2, 0.35, pan=0.05),
+        O.part("violins_sp", O.pattern(reply[8:], 55, [2, None, 1, 2, None, 1, 2, None], 0.5, 0.45) + O.pattern(march[8:], 58, [2, None, 1, 2, None, 1, 2, None], 0.5, 0.5)
+               + O.pattern(full, 55, [2, None, 1, 2, None, 1, 2, None], 0.5, 0.58), 0, 0.35, pan=-0.35),
         # drums
-        O.part("snare", far_drum(MARCH, 16, 0.38), -1, 0.6, human=0.004, pan=0.2),
-        O.part("timpani", M.timpani(hymn[8:], 0.36, ((0, 1),)) + M.timpani(march[8:], 0.42, ((0, 1), (2, .6))), 0, 0.55, pan=0.2),
-        O.part("gong", M.hits([RING, RING + 32], 0.36), -9, 0.7),
-        O.part("ting", M.hits([HYMN + 32, MARCH + 32], 0.4), -12, 0.6, pan=0.3),
+        O.part("snare", M.snare(ORDERS + 32, 8, 0.4) + M.snare(REPLY, 16, 0.46) + M.snare(MARCH, 16, 0.56, True)
+               + O.ramp(M.snare(BUILD, 8, 0.55, True), 0.55, 1.1) + M.snare(FULL, 16, 0.64, True) + M.snare(CLOSE, 4, 0.4), 4.5, 0.35, human=0.004, pan=0.1),
+        O.part("tenor", M.hits([START + 4 * b + k for b in range(24) for k in (0, 1.5)], 0.5)
+               + M.hits([RING + 4 * b + k for b in range(16) for k in (0, 3)], 0.45)
+               + M.hits([at + 4 * b + k for at, n in ((REPLY, 16), (MARCH, 16), (BUILD, 8), (FULL, 16)) for b in range(n) for k in (0, 1.5, 2.5)], 0.6)
+               + M.hits([CLOSE + 4 * b + k for b in range(8) for k in (0, 1.5)], 0.5), 1, 0.4, pan=-0.15),
+        O.part("timpani", M.timpani(orders[8:], 0.45, ((0, 1), (3, .6))) + M.timpani(march, 0.6) + M.timpani(build, 0.55) + M.timpani(full, 0.7), 1.5, 0.45, pan=0.2),
+        O.part("bassdrum", M.hits([ORDERS, REPLY, MARCH, MARCH + 32, RING, RING + 32, FULL, FULL + 32, CLOSE], 0.65), 0, 0.4),
+        O.part("gong", M.hits([RING, RING + 32], 0.45), -8, 0.6),
+        O.part("crash", M.hits([MARCH, FULL], 0.7), -9, 0.5, pan=-0.2),
+        O.part("swell", [O.Note(FULL - 11.4, 11.5, 60, 1.0)], -14, 0.5, pan=0.2),
     ]
     return parts
 

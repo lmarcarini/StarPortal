@@ -192,10 +192,12 @@ Two pieces for orchestra, one for the main menu and one for play. The owner's di
 | Id | Piece | Plays |
 | --- | --- | --- |
 | `music_menu` | "Eighth Seal", D major, 84 bpm, 2:46 a lap | while the main menu is open |
-| `music_game` | "The Long Watch", E minor and G major, 76 bpm, 4:51 a lap | from 3 s after a game starts, also while time is stopped |
+| `music_game` | "Standing Orders", C minor and E flat major, 100 bpm, 4:48 a lap | from 3 s after a game starts, also while time is stopped |
 
 - The menu's tune is an address: seven notes ask and an eighth, the home note, answers. The
   game's piece hears the same seven notes far off, in its passage for the Ring.
+- The game's piece is led by horns, trombones, low strings and field drums. The owner turned down
+  a first version (2026-12-24): too calm, too Celtic, too many long high violin notes.
 - The opening film keeps its own score. No game is bound while it runs, so no music plays under it.
 - Both are written in Python (`tools/music/`) and played by recorded instruments from VSCO 2
   Community Edition (CC0), not synthesised.
