@@ -629,3 +629,9 @@ Each entry has four fields:
 - **Decision:** The leader of the second team to come home calls once to say that going in blind is dangerous and suggests a Survey Drone, unless it is researched or on its way. The Drone's research puts a short manual in Documents: where to build its bay, how to fly it and how to read a picture for danger. A key on the Drone's result card opens the manual beside the photo.
 - **Reason:** Owner, 2026-12-24: the guidance is essential, and should come early but not at the very start, without disrupting play or feeling like a tutorial. The call and the manual are the owner's idea. The wording, one call for finds and advice together, and the key on the card are Claude's proposal.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4, [content/location-record.md](content/location-record.md) section 4
+
+## 2026-12-24 — The Relay is cut, and projects say what they do
+
+- **Decision:** The Drone's Relay (E17) is gone, with its rule; a save that names it loads without it. A project's line now says what it lets the player do and what that is good for: a project that unlocks a room or an installation names it and says what it does, and a kit says whether it removes a difficulty or lets a team stay at all.
+- **Reason:** Owner, 2026-12-24, after a blind playtest: the Relay cost $3M and nobody knew what it did, while dialing a team's world already hails it. Lines such as "Plan: the Ready Room" did not say what the player gets. Dial records, Ring echo analysis, the Instability gauge and Xenolinguistics keep their lines until they are reworked. The wording is Claude's.
+- **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10

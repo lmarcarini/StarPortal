@@ -29,20 +29,12 @@ const ORDER_NAMES: Array[String] = [
 
 
 ## The team the base talks to now (M10-03), or null: with the Ring locked, the team on its
-## world (on a call too); with the base's own wormhole open to a world with no team, the MOTH
-## relay (Mk III, E17) carries the hail to the first team away in the Ring's queue. A MISSING
-## team can only be reached on its own world, where Come through can bring it home. The team
-## returned is GameState.expedition whenever it is not null (ExpeditionsState.focus).
+## world (on a call too). A team is only ever reached on its own world. The team returned is
+## GameState.expedition whenever it is not null (ExpeditionsState.focus).
 static func talk_target(state: GameState) -> ExpeditionState:
 	if state.gate.mode != GateState.RingMode.LOCKED:
 		return null
-	var there: ExpeditionState = state.expeditions.at_world(state.gate.connected_world_id)
-	if there != null:
-		return there
-	if state.gate.is_incoming_lock() or not ResearchPerks.has(state, ResearchPerks.MOTH_RELAY):
-		return null
-	var plan: ExpeditionState = state.expedition
-	return plan if plan.mode == ExpeditionState.Mode.AWAY else null
+	return state.expeditions.at_world(state.gate.connected_world_id)
 
 
 ## True when the base can hail a team (HAIL TEAM, M9-06): it has the Ring radio (S18), its own
