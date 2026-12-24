@@ -75,6 +75,7 @@ func _init() -> void:
 	_root.add_child(_photo)
 	_root.add_child(_feed)
 	_feed.finished.connect(_on_feed_finished)
+	_feed.cut.connect(func() -> void: Audio.cut_drone_flight())
 	_return_button.text = &"DRONE_RETURN"
 	_style_button(_return_button)
 	_return_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -109,6 +110,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	_refresh_sound(Phase.HIDDEN)
 	EventBus.drone_landed.disconnect(_on_drone_landed)
 	EventBus.drone_lost.disconnect(_on_drone_lost)
 	EventBus.dial_resolved.disconnect(_on_dial_resolved)
@@ -280,7 +282,14 @@ func _set_phase(phase: Phase) -> void:
 	if phase == Phase.SUMMARY:
 		_fill_summary()
 	if was != phase:
+		_refresh_sound(phase)
 		changed.emit()
+
+
+# No music from the launch to the card; on the feed, only the Drone is heard.
+func _refresh_sound(phase: Phase) -> void:
+	Audio.set_music_cover(self, &"" if phase == Phase.HIDDEN else MusicAudioDriver.SILENCE)
+	Audio.set_drone_flight(phase == Phase.FEED)
 
 
 func _fill_summary() -> void:

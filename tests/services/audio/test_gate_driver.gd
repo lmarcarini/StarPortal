@@ -158,7 +158,9 @@ func test_every_gate_sound_has_its_files() -> void:
 		assert_int(entry.takes.size()).is_greater(0)
 		for path: String in entry.takes:
 			assert_bool(ResourceLoader.exists(path)).is_true()
-		assert_str(String(entry.bus)).is_equal("Gate")
+		# The Drone in flight is heard while its feed has the Gate bus turned off.
+		var bus: String = "Effects" if id == &"gate_drone_flight" else "Gate"
+		assert_str(String(entry.bus)).is_equal(bus)
 
 
 func test_gate_low_pass_follows_the_view() -> void:

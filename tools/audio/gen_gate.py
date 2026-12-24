@@ -32,6 +32,8 @@ Intent of each sound (ask the owner-facing tweaks by id):
   bubbling chirps and a low whump.
 - gate_drone_launch (1): a small electric motor spooling up with a rising whine, then
   shooting through the horizon as a lighter splash.
+- gate_drone_flight (loop, 12 s): the Drone in the air, heard from its own camera: four small
+  ducted rotors that never quite agree, leaning into turns, with wind over the microphone.
 """
 import os
 import subprocess
@@ -314,6 +316,35 @@ def gate_drone_launch():
     return S.lp(out, 8000)
 
 
+def gate_drone_flight():
+    """Periodic over its length: every tone and sway completes whole cycles."""
+    secs = 12
+    rng = S.rng_for("gate_drone_flight", 1)
+    n = secs * SR
+    tt = np.arange(n) / SR
+
+    def sway(cycles, phase):
+        return np.sin(2 * np.pi * cycles * tt / secs + phase)
+
+    lean = 0.6 * sway(2, 0.4) + 0.4 * sway(5, 1.9)
+    out = np.zeros(n)
+    for k, blade in enumerate((168.0, 173.0, 179.0, 184.0)):
+        side = 1 if k % 2 else -1
+        sway_f = 1 + 0.035 * side * lean + 0.012 * sway(7 + k, k) + 0.006 * sway(23 + 4 * k, 2 * k)
+        turns = np.cumsum(blade * sway_f) / SR
+        turns *= round(turns[-1]) / turns[-1]
+        ph = 2 * np.pi * turns
+        rotor = sum(a * np.sin(h * ph + h * k) for h, a in ((1, 1.0), (2, 0.7), (3, 0.45), (4, 0.3), (6, 0.16), (8, 0.08)))
+        whine = 0.10 * np.sin(14 * ph) + 0.05 * np.sin(21 * ph + k)
+        chop = 0.75 + 0.25 * np.sin(ph)
+        air = pnoise(n, 600, 5200, rng) * chop
+        out += (0.8 + 0.2 * side * lean) * (rotor * 0.34 + whine + 0.30 * air / np.std(air))
+    wind = pnoise(n, 90, 900, rng)
+    gust = 0.55 + 0.25 * sway(3, 0.7) + 0.2 * sway(4, 2.6)
+    out = out / np.std(out) + 0.45 * gust * wind / np.std(wind)
+    return sat(out / np.max(np.abs(out)), 1.6)
+
+
 # ---------------------------------------------------------------- output
 def save_loop(sound_id, samples, peak):
     """Like S.save_ogg without the end fade, so the loop point does not click."""
@@ -342,7 +373,7 @@ ONE_SHOTS = [
     ("gate_step_through", 2, gate_step_through, 0.8),
     ("gate_drone_launch", 1, lambda t: gate_drone_launch(), 0.75),
 ]
-LOOPS = [("gate_dial_hum", gate_dial_hum, 0.6), ("gate_horizon", gate_horizon, 0.5)]
+LOOPS = [("gate_dial_hum", gate_dial_hum, 0.6), ("gate_horizon", gate_horizon, 0.5), ("gate_drone_flight", gate_drone_flight, 0.7)]
 
 
 def main():

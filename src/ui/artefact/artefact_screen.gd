@@ -42,6 +42,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group(Wire.COVER_GROUP)
+	visibility_changed.connect(_refresh_music)
 	var ground := ColorRect.new()
 	ground.color = DialogueScreen.GROUND
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -67,9 +68,15 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	Audio.set_music_cover(self, &"")
 	EventBus.artefact_arrived.disconnect(_on_arrived)
 	for bus_signal: Signal in _signals():
 		bus_signal.disconnect(_on_changed)
+
+
+# The screen has music of its own while it is seen.
+func _refresh_music() -> void:
+	Audio.set_music_cover(self, &"music_artefact" if is_visible_in_tree() else &"")
 
 
 ## Reads [param simulation].

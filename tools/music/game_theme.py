@@ -1,6 +1,6 @@
 """The music under play: "Standing Orders", a driving piece in C minor and E flat major.
 
-    VSCO_DIR=/path/to/vsco-2-ce python3 tools/music/game_theme.py [out.ogg]
+    VSCO_DIR=/path/to/vsco-2-ce python3 tools/music/game_theme.py [full.ogg quiet.ogg]
 
 The base at work: low strings keep an even march going underneath, horns and trombones carry the
 tunes, and the field drums come and go. It steps back twice, for the cellos and for the Ring (two
@@ -8,6 +8,10 @@ chords that do not belong together, with the menu theme's seven-note call on bel
 into E flat major in the middle. The owner's notes on the first version (2026-12-24): no long
 high violins, nothing that sounds Celtic, not so calm. So the violins only play short notes, and
 there is no harp or flute.
+
+It is rendered twice, bar for bar the same: in full, and toned down for a base without power (a
+lone horn, a clarinet, cellos and a soft pulse; no brass choir, no field drums). The game plays
+both at once and moves between them on a bar line.
 """
 import os
 import sys
@@ -112,11 +116,41 @@ def score():
     return parts
 
 
+def score_quiet():
+    """The same bars with the power out."""
+    prog = {
+        START: "Cm | Cm | Ab | G | Cm | Cm | Db | G", ORDERS: ORDERS_CHORDS + " | " + ORDERS_CHORDS,
+        REPLY: REPLY_CHORDS + " | " + REPLY_CHORDS, CELLOS: CELLO_CHORDS + " | " + CELLO_CHORDS, MARCH: MARCH_CHORDS,
+        RING: RING_CHORDS, BUILD: "Cm | Cm | Ab | Ab | Fm | Db | G | G", FULL: ORDERS_CHORDS + " | " + REPLY_CHORDS,
+        CLOSE: "Cm | Cm | Ab | G | Cm | Cm | Db | G"}
+    whole = [c for at, names in prog.items() for c in O.changes(names, at)]
+    pulse = [0, None, None, 0, None, None, 1, None]
+    horn = (O.line(ORDERS_TUNE, ORDERS + 32, 0.42) + O.line(MARCH_TUNE + MARCH_A, MARCH, 0.45) + O.line(ORDERS_TUNE, FULL, 0.45)
+            + O.line("-:4 | Eb4:2 C4:2 | E4:4 | -:4 | F4:2 Ab4:2 | F4:4 | G4:4 | -:4", RING + 32, 0.4))
+    reed = O.line(ORDERS_TUNE, ORDERS, 0.4) + O.line(REPLY_TUNE, REPLY + 32, 0.42) + O.line(MARCH_TUNE + MARCH_B, MARCH + 32, 0.42)
+    low = O.line(REPLY_TUNE, REPLY, 0.45, up=-12) + O.line(CELLO_TUNE, CELLOS, 0.48) + O.line(REPLY_TUNE, FULL + 32, 0.48, up=-12)
+    call = O.line("Eb5:1.5 F5:.5 G5:1 C5:1 | Ab5:2 G5:1 D5:1", 0, 0.42)
+    return [
+        O.part("horn", horn, 4.5, 0.75, players=1, pan=-0.2),
+        O.part("clarinet", reed, 4.5, 0.65, pan=0.15),
+        O.part("cellos", low, 4.5, 0.55, pan=0.3),
+        O.part("glock", O.shift(call, RING) + O.shift(call, RING + 16), 0, 0.85, pan=0.35),
+        O.part("violas", O.pad(whole, 48, 63, 3, 0.32), -7, 0.6, pan=0.1),
+        O.part("basses", O.bass(whole, 31, 0.42), -2, 0.4, pan=0.4),
+        O.part("cellos_sp", O.pattern(whole, 36, pulse, 0.5, 0.34), 0, 0.45, pan=0.3),
+        O.part("violas_sp", O.pattern(whole, 48, pulse, 0.5, 0.3), -1, 0.5, pan=0.05),
+        O.part("timpani", M.timpani(whole[1::2], 0.26, ((0, 1),)), -1, 0.6, pan=0.2),
+        O.part("tenor", M.hits([8 * b + k for b in range(BARS // 2) for k in (0, 1.5)], 0.3), -3, 0.6, pan=-0.15),
+    ]
+
+
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "../../audio/music/game_theme_1.ogg")
-    audio, start = O.perform(score(), BPM, BARS * 4, 12, -18.0)
-    O.save_loop(audio, out)
-    print("%s  %.1f s, loops from %.4f s, %.1f LUFS, peak %.1f dB" % ((out, audio.shape[1] / O.SR, start) + O.lufs(out)))
+    music = os.path.join(os.path.dirname(__file__), "../../audio/music")
+    outs = sys.argv[1:3] if len(sys.argv) > 2 else [os.path.join(music, "game_theme_1.ogg"), os.path.join(music, "game_theme_quiet_1.ogg")]
+    for out, parts, loudness in ((outs[0], score(), -18.0), (outs[1], score_quiet(), -21.5)):
+        audio, start = O.perform(parts, BPM, BARS * 4, 12, loudness)
+        O.save_loop(audio, out)
+        print("%s  %.1f s, loops from %.4f s, %.1f LUFS, peak %.1f dB" % ((out, audio.shape[1] / O.SR, start) + O.lufs(out)))
 
 
 if __name__ == "__main__":

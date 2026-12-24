@@ -1,7 +1,8 @@
 class_name SoundBankGate
 extends RefCounted
-## Sounds of the gate group (docs/content/m17-sound.md section 4), all on the Gate bus, which is
-## low-passed while the Gate station is not shown. Files: tools/audio/gen_gate.py.
+## Sounds of the gate group (docs/content/m17-sound.md section 4), on the Gate bus, which is
+## low-passed while the Gate station is not shown (the Drone in flight is on Effects: its feed
+## turns the Gate bus down). Files: tools/audio/gen_gate.py.
 
 
 ## id to entry for this group, merged by [method SoundBank.merged].
@@ -29,6 +30,12 @@ static func entries() -> Dictionary[StringName, SoundEntry]:
 		&"gate_shutter_close": _shot("gate_shutter_close", 1, {&"max_voices": 2}),
 		&"gate_shutter_open": _shot("gate_shutter_open", 1, {&"max_voices": 2}),
 		&"gate_step_through": _shot("gate_step_through", 2, {&"pitch_jitter": 0.04}),
+		&"gate_drone_flight":
+		SoundEntry.make(
+			SoundBank.takes("gate", "gate_drone_flight", 1),
+			AudioBuses.EFFECTS,
+			{&"loop": true, &"max_voices": 1, &"volume_db": -12.0}
+		),
 		&"gate_drone_launch": _shot("gate_drone_launch", 1, {&"max_voices": 2}),
 	}
 

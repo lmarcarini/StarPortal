@@ -1,0 +1,11 @@
+[gd_resource type="AudioStreamSynchronized" format=3]
+
+[ext_resource type="AudioStream" path="res://audio/music/game_theme_quiet_1.ogg" id="1_quiet"]
+[ext_resource type="AudioStream" path="res://audio/music/game_theme_1.ogg" id="2_full"]
+
+[resource]
+stream_count = 2
+stream_0/stream = ExtResource("1_quiet")
+stream_0/volume = 0.0
+stream_1/stream = ExtResource("2_full")
+stream_1/volume = 0.0

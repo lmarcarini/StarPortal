@@ -150,8 +150,24 @@ def shift(notes, beats=0.0, up=0):
 
 
 # ---------------------------------------------------------------- the instruments
+def glass():
+    """The one voice that is not recorded: something between a bowed glass and the Ring, at C4,
+    its overtones out of tune with each other and beating slowly."""
+    t = np.arange(int(9 * SR)) / SR
+    out = []
+    for side in (-1, 1):
+        x = np.zeros(len(t))
+        for r, a, d in ((1, 1, 0.45), (2.01, 0.5, 0.6), (2.76, 0.38, 0.7), (4.07, 0.16, 1.0), (5.41, 0.08, 1.4)):
+            for det in (-0.35, 0.4):
+                x += a * np.sin(2 * np.pi * (261.63 * r + det * r ** 0.5 + 0.08 * side) * t + 1.7 * r * side) * np.exp(-d * t)
+        out.append(x * np.minimum(t / 0.35, 1) ** 2)
+    return np.array(out, np.float32)
+
+
 def read(path):
     """A sample as float stereo (2, n) at SR."""
+    if path == "glass":
+        return glass()
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(np.float32)
@@ -190,6 +206,10 @@ VOICES = {
     "clarinet": ("Woodwinds/Clarinet/susLong", "*", 2, True),
     "harp": ("Strings/Harp", "*", 1, False),
     "glock": ("Percussion/Glock", "*", 2, False),
+    "horn_mute": ("Brass/F Horn/mute", "*", 2, True),
+    "bassoon": ("Woodwinds/Bassoon/sus", "*", 2, True),
+    "violas_tr": ("Strings/Viola Section/trem", "*", 2, True),
+    "cellos_tr": ("Strings/Cello Section/trem", "*", 2, True),
 }
 _TIMPANI = {1: 41.46, 2: 46.8, 3: 49.5, 4: 52.46, 5: 54.6}
 _DRUMS = {
@@ -216,6 +236,8 @@ def library(voice):
                 m = re.search(rule, os.path.basename(p))
                 if m:
                     out.append(Sample(p, 60.0, _LEVELS[m[1]]))
+    elif voice == "glass":
+        out.append(Sample("glass", 60.0, 0.5))
     elif voice in ("timpani", "timpani_roll"):
         sub = "Percussion/Timpani" + ("/Rolls" if voice.endswith("roll") else "")
         for p in sorted(glob.glob(os.path.join(SAMPLES, sub, "Timpani*.wav"))):
@@ -303,7 +325,7 @@ def stem(voice, notes, bpm, seconds, players=1, spread=0.25, pan=0.0, release=0.
             cents = rng.normal(0, 3.0) + (k - (players - 1) / 2) * 5.0
             ratio = 1 + rng.normal(0, 0.012) if drum else 2 ** ((note.midi - s.midi + cents / 100) / 12)
             dur = note.dur * beat
-            ring = 0.0 if held else {"harp": 4.0, "glock": 4.0, "timpani": 2.5}.get(voice, 8.0 if drum else 0.6)
+            ring = 0.0 if held else {"harp": 4.0, "glock": 4.0, "timpani": 2.5, "glass": 6.0}.get(voice, 8.0 if drum else 0.6)
             length = int((dur + release + on / ratio + ring) * SR)
             y = repitch(x, ratio, length)
             n = y.shape[1]

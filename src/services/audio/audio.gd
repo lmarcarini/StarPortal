@@ -18,6 +18,8 @@ signal view_changed(view_id: StringName)
 
 ## The view that is the Gate station; every other view low-passes the Gate bus.
 const GATE_VIEW: StringName = &"gate_room"
+## Loop key of the Drone in flight.
+const DRONE_KEY: StringName = &"drone_flight"
 ## Longest [member debug_log] / [member debug_played] kept.
 const DEBUG_LOG_MAX: int = 512
 
@@ -51,6 +53,7 @@ var _simulation: Simulation = null
 var _view: StringName = &""
 var _focused: bool = true
 var _menu_muffle: bool = false
+var _drone_flight: bool = false
 var _linear: Dictionary[StringName, float] = {}
 var _streams: Dictionary[StringName, Array] = {}
 var _warned: Dictionary[StringName, bool] = {}
@@ -182,6 +185,31 @@ func set_menu_open(open: bool) -> void:
 			(driver as MusicAudioDriver).set_menu_open(open)
 
 
+## Screen [param source] covers the game's music with [param id]: a track of the bank,
+## [constant MusicAudioDriver.SILENCE], or [code]&""[/code] to give the music back.
+func set_music_cover(source: Node, id: StringName) -> void:
+	for driver: AudioDriver in drivers:
+		if driver is MusicAudioDriver:
+			(driver as MusicAudioDriver).set_cover(source.get_instance_id(), id)
+
+
+## The Drone's camera is on screen: the Drone's flight is heard and the base is not (World, Gate
+## and Ambience go silent; alerts and UI stay).
+func set_drone_flight(on: bool) -> void:
+	_drone_flight = on
+	if on:
+		start_loop(&"gate_drone_flight", DRONE_KEY)
+	else:
+		stop_loop(DRONE_KEY, 0.3)
+	_apply_volumes()
+
+
+## The Drone's signal broke off: its sound stops dead, and static takes over.
+func cut_drone_flight() -> void:
+	stop_loop(DRONE_KEY, 0.0)
+	play(&"radio_static")
+
+
 ## Window focus changed; with audio/mute_unfocused on, Master is muted while unfocused.
 func set_focused(focused: bool) -> void:
 	_focused = focused
@@ -244,9 +272,12 @@ func _apply_volumes() -> void:
 		var bus: StringName = AudioBuses.VOLUME_BUSES[key]
 		var extra: float = AudioBuses.MUFFLE_DB if _is_muffled(bus) else 0.0
 		var linear: float = _linear.get(key, 1.0)
+		if _drone_flight and bus == AudioBuses.AMBIENCE:
+			linear = 0.0
 		AudioBuses.set_volume(bus, linear, extra)
 	for bus: StringName in [AudioBuses.WORLD, AudioBuses.GATE]:
-		AudioBuses.set_volume(bus, 1.0, AudioBuses.MUFFLE_DB if _menu_muffle else 0.0)
+		var open: float = 0.0 if _drone_flight else 1.0
+		AudioBuses.set_volume(bus, open, AudioBuses.MUFFLE_DB if _menu_muffle else 0.0)
 	var silent: bool = not _focused and _mute_unfocused()
 	var master: float = _linear.get(&"master", 1.0)
 	AudioBuses.set_muted(AudioBuses.MASTER, silent or master <= 0.0)

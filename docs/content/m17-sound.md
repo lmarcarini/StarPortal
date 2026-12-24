@@ -186,18 +186,28 @@ A new section beside GRAPHICS and GAMEPLAY, same hardware style:
 
 ## 7. Music
 
-Two pieces for orchestra, one for the main menu and one for play. The owner's direction
+Three pieces for orchestra: for the main menu, for play and for the artefact screen. The owner's direction
 (2026-12-24): hopeful, grandiose, military, and a little less industrial than the opening film.
 
 | Id | Piece | Plays |
 | --- | --- | --- |
 | `music_menu` | "Eighth Seal", D major, 84 bpm, 2:46 a lap | while the main menu is open |
 | `music_game` | "Standing Orders", C minor and E flat major, 100 bpm, 4:48 a lap | from 3 s after a game starts, also while time is stopped |
+| `music_artefact` | "Specimen", no settled key, 54 bpm, 2:31 a lap | while the artefact screen is open, over the game's music |
 
 - The menu's tune is an address: seven notes ask and an eighth, the home note, answers. The
   game's piece hears the same seven notes far off, in its passage for the Ring.
 - The game's piece is led by horns, trombones, low strings and field drums. The owner turned down
   a first version (2026-12-24): too calm, too Celtic, too many long high violin notes.
+- **Power.** The game's piece is two recordings of the same bars playing together. While no
+  generator runs, only the toned-down one is heard (lone horn, clarinet, cellos, a soft pulse).
+  When a generator starts, the full one takes over on the next bar line, at most 2.4 s later; when
+  the last one stops, it goes back the same way.
+- **Artefact screen.** Quiet and eerie: chords a tritone apart, muted horn, bassoon, and a glassy
+  voice that gets the seven-note call wrong. The game's music runs on unheard and comes back.
+- **Drone footage.** No music from the launch until the photo card is closed. On the live feed only
+  the Drone is heard (`gate_drone_flight`): World, Gate and Ambience are off, alerts stay. A lost
+  Drone's sound stops dead into radio static.
 - The opening film keeps its own score. No game is bound while it runs, so no music plays under it.
 - Both are written in Python (`tools/music/`) and played by recorded instruments from VSCO 2
   Community Edition (CC0), not synthesised.
