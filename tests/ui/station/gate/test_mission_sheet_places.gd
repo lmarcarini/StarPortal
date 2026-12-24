@@ -95,3 +95,20 @@ func _sheet_with_team() -> MissionSheet:
 
 func _id(role: StringName) -> StringName:
 	return Fixture.person_of(_simulation.state, role).id
+
+
+## Act 1 playtest: the room was printed over the name of a person at work.
+func test_the_room_leaves_the_name_clear() -> void:
+	var state: GameState = _simulation.state
+	var row := PickerRow.new()
+	_holder.add_child(row)
+	row.size = Vector2(264, 52)
+	var person: PersonState = state.staff.people[0]
+	person.name = "Dr Bartholomew Kowalski"
+	person.room_id = state.base.rooms[0].id
+	row.show_person(state, person, false)
+	assert_str(row.get_status()).contains("LEVEL")
+	var name_width: float = RefText.make(RefText.LABEL, 17, RefPaint.INK, 1.0).width(person.name)
+	var line: String = row.get_status_line()
+	var line_width: float = RefText.make(RefText.LABEL, 13, RefPaint.INK, 1.0).width(line)
+	assert_float(58.0 + name_width + line_width).is_less(row.size.x - 6.0)

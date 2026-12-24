@@ -50,6 +50,8 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 	for conversation: ConversationDef in defs.conversations:
 		state.conversation_defs[conversation.id] = conversation
 	ConversationRules.settle_loaded(state)
+	# A loaded game opens without the screens that held the clock when it was saved.
+	TimeControl.release_all_but(state.clock, [ConversationRules.HOLD])
 	state.speaker_defs.clear()
 	for speaker: SpeakerDef in defs.speakers:
 		state.speaker_defs[speaker.id] = speaker

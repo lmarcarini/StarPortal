@@ -299,7 +299,8 @@ The wire card for each event carries the action:
 
 | Event | Buttons on the card |
 | --- | --- |
-| Lab idle, research finished | The three best next projects as icons; "tree" |
+| Lab idle (only while a project can start), research finished | The three best next projects as icons, each naming its cost; "tree" |
+| Drone lost | Rebuild |
 | Candidate arrived | Hire, pass |
 | Request offered (outside a conversation) | Accept, decline |
 | Artefact arrived | House it (picks the fitting room), study |

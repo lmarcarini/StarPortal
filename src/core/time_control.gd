@@ -77,6 +77,14 @@ static func release_hold(clock: ClockState, reason: StringName) -> bool:
 	return true
 
 
+## Releases every hold but [param kept]: a save remembers the holds of the screens that were
+## open (the pause menu it was made from), which are closed once it is loaded.
+static func release_all_but(clock: ClockState, kept: Array[StringName]) -> void:
+	for reason: StringName in clock.holds.duplicate():
+		if not reason in kept:
+			release_hold(clock, reason)
+
+
 ## Applies a player request for [param wanted] (RUNNING or PAUSED).
 static func _request(clock: ClockState, wanted: ClockState.Mode) -> bool:
 	if clock.mode == ClockState.Mode.HELD:

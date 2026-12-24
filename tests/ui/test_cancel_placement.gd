@@ -150,3 +150,14 @@ func test_the_prompt_names_the_ways_out() -> void:
 	TranslationServer.set_locale("pt_BR")
 	_ghost().recheck()
 	assert_str(_view.get_palette().get_hint()).contains("botão direito, Esc ou (B) cancela")
+
+
+## The refusal under the pointer goes with the ghost (Act 1 playtest: "Overlaps the Workshop"
+## showed while a person was dragged).
+func test_the_refusal_hint_goes_with_the_ghost() -> void:
+	var gate: RoomState = PowerFixture.first_room(_simulation.state, &"room_gate")
+	_view.get_build().start_placing(LAB)
+	_ghost().move_to(gate.origin)
+	assert_str(_view.get_plan().tooltip_text).is_not_empty()
+	_ghost().stop(true)
+	assert_str(_view.get_plan().tooltip_text).is_empty()

@@ -135,7 +135,7 @@ func test_start_and_add_to_queue_from_the_panel() -> void:
 	_view.select_project(first)
 	_view.get_panel().start_key.pressed.emit()
 	assert_str(String(_state().research.room_running(first))).is_not_empty()
-	assert_str(_view.get_panel().start_key.label).is_equal("LAB_CANCEL")
+	assert_str(_view.get_panel().start_key.label).starts_with("CANCEL · $")
 	assert_bool(_view.get_panel().queue_key.disabled).is_true()
 	var bench: LabBench = _view.get_benches().benches()[0]
 	assert_bool(bench.is_idle()).is_false()

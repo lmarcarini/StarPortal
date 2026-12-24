@@ -23,9 +23,18 @@ static func closer(
 	return Transform3D(Basis.IDENTITY, eye).looking_at(target, Vector3.UP)
 
 
-## The plate's main line: "OPEN · SILL", upper case.
+## The plate's main line: "OPEN · SILL", upper case; "GUARDED · SILL" when the far side is held
+## (the red horizon).
 static func world_line(state: GameState) -> String:
+	if is_guarded(state):
+		var world: String = AddressBookText.name_of_world(state.gate.connected_world_id, state)
+		return TranslationServer.translate(&"PORTAL_GUARDED").format({"world": world.to_upper()})
 	return GateMonitorText.line(state)
+
+
+## True while the open wormhole leads to a guarded world.
+static func is_guarded(state: GameState) -> bool:
+	return state.gate.mode == GateState.RingMode.LOCKED and state.gate.is_hostile
 
 
 ## What the plate says: the world line, or that the wormhole is collapsing.
@@ -43,8 +52,8 @@ static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void
 	item.draw_circle(lamp, 10.0, RefPaint.AMBER)
 	for dx: float in [-3.5, 3.5]:
 		item.draw_rect(Rect2(lamp + Vector2(dx - 1.5, -5.0), Vector2(3.0, 10.0)), RefPaint.EDGE)
-	var collapsing: bool = InstabilityRules.is_collapsing(state)
-	var ink: Color = RefPaint.RED if collapsing else RefPaint.BLUE
+	var alarm: bool = InstabilityRules.is_collapsing(state) or is_guarded(state)
+	var ink: Color = RefPaint.RED if alarm else RefPaint.BLUE
 	var line: String = plate_line(state)
 	var room: float = plate.size.x - TEXT_LEFT - TEXT_RIGHT
 	RefText.make(RefText.LABEL, line_size(line, room), ink, 3.0).draw(

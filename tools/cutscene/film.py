@@ -17,7 +17,9 @@ import numpy as np
 
 from grade import curve, haze, read
 
-W, H, FPS = 1280, 720, 24
+W, H, FPS = 1920, 1080, 24
+K = H / 720  # sizes in pixels below are for a picture 720 high
+LIFT = 1.5  # shadows are stored lifted (see picture_out); opening_film.gdshader puts them back
 CUT = [("tunnel", 132), ("find", 144), ("dig", 264), ("marks", 120), ("reveal", 240), ("hall", 156), ("title", 120)]
 HAZE = dict(tunnel=0.05, find=0.05, dig=0.032, marks=0.05, reveal=0.03)
 STILL = 116
@@ -217,11 +219,11 @@ def motes(shape, z, meta, t, near, far, gain):
     for dx, wx in ((0, 1 - fx), (1, fx)):
         for dy, wy in ((0, 1 - fy), (1, fy)):
             np.add.at(out, (y.astype(int) + dy, x.astype(int) + dx), s * (wx * wy)[:, None])
-    return cv2.GaussianBlur(out, (0, 0), 0.8)
+    return cv2.GaussianBlur(out, (0, 0), 0.8 * K) * K * K
 
 
 _first = {}
-_noise = cv2.GaussianBlur(np.random.default_rng(5).random((H + 400, W + 400)).astype(np.float32), (0, 0), 34)
+_noise = cv2.GaussianBlur(np.random.default_rng(5).random((H + int(400 * K), W + int(400 * K))).astype(np.float32), (0, 0), 34 * K)
 _noise = (_noise - _noise.min()) / (_noise.max() - _noise.min())
 
 
@@ -231,8 +233,8 @@ def puff(f):
     if t < 0 or t > 4:
         return None
     r = 90 + 330 * (1 - math.exp(-t * 2.4))
-    g = np.exp(-(((U + 0) ** 2 + (V + 40 * t) ** 2) / (r * r)))
-    o = int(30 + t * 45)
+    g = np.exp(-(((U / K) ** 2 + (V / K + 40 * t) ** 2) / (r * r)))
+    o = int((30 + t * 45) * K)
     n = _noise[o:o + H, o // 2:o // 2 + W] * 0.6 + cv2.resize(_noise[o // 2:o // 2 + H // 2, o:o + W // 2], (W, H)) * 0.4
     return (g * np.clip(n * 2 - 0.45, 0, 1) * 0.75 * min(t / 0.08, 1) * math.exp(-t * 1.25))[..., None]
 
@@ -252,7 +254,7 @@ def develop(rgb, z, meta, shot, f, exposure):
             x = x * (1 - p) + p * np.array([0.30, 0.20, 0.125], np.float32)
     small = cv2.resize(x, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
     hot = np.minimum(np.maximum(small - 0.9, 0), 12)
-    bloom = 0.10 * cv2.GaussianBlur(hot, (0, 0), 3) + 0.10 * cv2.GaussianBlur(hot, (0, 0), 12)
+    bloom = 0.10 * cv2.GaussianBlur(hot, (0, 0), 3 * K) + 0.10 * cv2.GaussianBlur(hot, (0, 0), 12 * K)
     x = (x + cv2.resize(bloom, (W, H), interpolation=cv2.INTER_CUBIC)) * exposure
     y = curve(np.maximum(x, 0) * VIGNETTE)
     lum = y.mean(-1, keepdims=True)
@@ -277,8 +279,8 @@ def hall(f):
     def strike(at):
         return float(np.interp(t - at, [0, 0.04, 0.16, 0.42], [0.0, 0.55, 0.42, 1.0]))
     a, b, c = strike(0.4), strike(1.2), strike(2.0)
-    side = 1 / (1 + np.exp(-(_xx - W / 2) / 70))
-    ring = np.exp(-(((_xx - W / 2) / 330) ** 4 + ((_yy - 320) / 330) ** 4))
+    side = 1 / (1 + np.exp(-(_xx - W / 2) / (70 * K)))
+    ring = np.exp(-(((_xx - W / 2) / (330 * K)) ** 4 + ((_yy - 320 * K) / (330 * K)) ** 4))
     m = (a * (1 - side) + b * side) * (1 - ring) + ring * (0.10 * a + 0.10 * b + 0.80 * c)
     y = y * m[..., None] ** 0.8
     out = 1 - sstep((t - 5.7) / 0.75)
@@ -311,6 +313,13 @@ def picture(shot, f):
     return y
 
 
+def picture_out(y):
+    """8 bits, shadows lifted: Theora turns dark, even places to blocks when they are stored as
+    they are. No grain here, it would cost most of the bitrate: the game adds it."""
+    y = np.clip(y, 0, 1) ** (1 / LIFT) * 255
+    return (y + 0.5).astype(np.uint8)
+
+
 def main():
     total = sum(n for _, n in CUT)
     first, last = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, total)
@@ -318,20 +327,16 @@ def main():
     enc = None
     if not stills:
         enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-", "-c:v", "ffv1", "-pix_fmt", "yuv444p", sys.argv[3]], stdin=subprocess.PIPE)
-    grain = np.random.default_rng(1).normal(0, 1, (H + 64, W + 64)).astype(np.float32)
     at = 0
     want = eval(os.environ["ONLY"]) if "ONLY" in os.environ else None
     for shot, n in CUT:
         for f in range(n):
             if first <= at < last and (want is None or (shot, f) in want):
                 y = picture(shot, f)
-                gy, gx = (at * 37) % 64, (at * 53) % 64
-                y = y * 255 + (grain[gy:gy + H, gx:gx + W] * 1.5)[..., None] * (y.max() > 0)
-                y = np.clip(y + 0.5, 0, 255).astype(np.uint8)
                 if stills:
-                    cv2.imwrite("%s/%s_%03d.jpg" % (stills, shot, f), y[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
+                    cv2.imwrite("%s/%s_%03d.jpg" % (stills, shot, f), np.clip(y * 255 + 0.5, 0, 255).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])
                 else:
-                    enc.stdin.write(y.tobytes())
+                    enc.stdin.write(picture_out(y).tobytes())
             at += 1
     if enc:
         enc.stdin.close()

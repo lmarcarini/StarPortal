@@ -10,6 +10,8 @@ const _FACE_EDGE: Color = Color8(10, 10, 9)
 ## Stripe period and width, in pixels.
 const PERIOD: float = 34.0
 const STRIPE: float = 17.0
+## Width of the striped border round the dark face, in pixels.
+const BORDER: float = 14.0
 
 
 ## The striped face over [param rect], with the dark inner face 14 px in.
@@ -28,6 +30,6 @@ static func face(item: CanvasItem, rect: Rect2) -> void:
 		for piece: PackedVector2Array in Geometry2D.intersect_polygons(stripe, shape):
 			item.draw_colored_polygon(piece, RefPaint.HAZARD_YELLOW)
 		k += PERIOD
-	var inner: Rect2 = rect.grow(-14.0)
+	var inner: Rect2 = rect.grow(-BORDER)
 	item.draw_polygon(RefPaint.rounded(inner, 4.0), [_FACE])
 	RefPaint.outline(item, inner, _FACE_EDGE, 2.0)

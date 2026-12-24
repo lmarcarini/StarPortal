@@ -8,11 +8,14 @@
 extends GdUnitTestSuite
 
 const ShellScript := preload("res://src/scenes/shell/shell.gd")
+const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
 const SHELL_SCENE: String = "res://src/scenes/shell/shell.tscn"
 ## Every kind AlertRules (and the alert list) can raise.
 const OLD_KINDS: Array[StringName] = [
 	&"funds_red",
 	&"lab_idle",
+	&"no_way_in",
+	&"team_waiting",
 	&"research_done",
 	&"staff_unassigned",
 	&"candidate_waiting",
@@ -258,3 +261,70 @@ func test_released_papers_have_one_card_until_read() -> void:
 	for id: StringName in [&"doc_lintel_note", &"doc_lintel_rubbing"]:
 		MarkDocumentReadCommand.create(id).apply(state)
 	assert_object(WireRules.new_papers(state)).is_null()
+
+
+## Act 1 playtest: the card said "8 candidates" after people were hired.
+func test_the_candidate_count_follows_the_state() -> void:
+	var state: GameState = SimClock.simulation.state
+	state.recruitment.candidates.resize(1)
+	_wire().refresh()
+	var data: WireCardData = _wire().card_of(&"candidate_waiting").get_data()
+	assert_str(WireLine.of(data, state)).is_equal("1 candidates available")
+	state.recruitment.candidates.append(state.recruitment.candidates[0])
+	EventBus.candidates_changed.emit()
+	var line: String = _wire().card_of(&"candidate_waiting").get("_line")
+	assert_str(line).is_equal("2 candidates available")
+
+
+## Act 1 playtest: LAB IDLE stayed after a project was started with the clock stopped.
+func test_lab_idle_goes_at_once_when_a_project_starts() -> void:
+	var state: GameState = SimClock.simulation.state
+	state.clock.is_paused = true
+	var lab: RoomState = PowerFixture.lab(state)
+	lab.build_ticks_left = 0
+	lab.powered_on = true
+	StaffFixture.fill(state, lab)
+	_shell.frame.alert_list.refresh()
+	assert_bool(_has_kind(&"lab_idle")).is_true()
+	var data: WireCardData = null
+	for card: WireCardData in _wire().get_cards():
+		data = card if card.kind == &"lab_idle" else data
+	var start: WireAction = data.actions[0]
+	assert_object(start.command).is_not_null()
+	assert_str(start.help).contains("$")
+	assert_str(WireLine.of(data, state)).starts_with("Research Lab · ")
+	SimClock.simulation.submit(start.command)
+	await _runner.await_input_processed()
+	assert_bool(_has_kind(&"lab_idle")).is_false()
+
+
+func test_a_returned_teams_card_names_its_world() -> void:
+	var state: GameState = SimClock.simulation.state
+	var entry: LogEntry = LogEntry.create(
+		state.clock.tick, &"expedition", &"world_sill", {"reason": "returned"}
+	)
+	state.operations_log.entries.append(entry)
+	assert_bool(DebriefRules.is_return_entry(entry)).is_true()
+	var cards: Array[WireCardData] = WireRules.cards(state, []).filter(
+		func(c: WireCardData) -> bool: return c.kind == &"team_returned"
+	)
+	assert_int(cards.size()).is_equal(1)
+	assert_str(WireLine.of(cards[0], state)).is_equal(LocationName.of(&"world_sill", state))
+
+
+## Act 1 playtest: the Drone was lost and nothing said it can be rebuilt.
+func test_a_lost_drone_has_a_card_that_rebuilds_it() -> void:
+	var state: GameState = ProbeFixture.state()
+	assert_array(_drone_cards(state)).is_empty()
+	state.probes.rack = 0
+	var cards: Array[WireCardData] = _drone_cards(state)
+	assert_int(cards.size()).is_equal(1)
+	assert_str(WireLine.of(cards[0], state)).is_equal("Rebuild: $150k, 1 day")
+	cards[0].actions[0].command.apply(state)
+	assert_array(_drone_cards(state)).is_empty()
+
+
+func _drone_cards(state: GameState) -> Array[WireCardData]:
+	return WireRules.cards(state, []).filter(
+		func(c: WireCardData) -> bool: return c.kind == &"drone_lost"
+	)

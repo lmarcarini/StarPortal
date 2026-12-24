@@ -95,7 +95,7 @@ class Find:
     def __init__(self):
         self.salt = salt_material()
         self.wood, self.iron = plain("wood", (0.20, 0.12, 0.06), 0.9, tex="wood"), plain("iron", (0.12, 0.12, 0.13), 0.35, 0.95)
-        self.wall = Wall(self.salt, x=(-5.6, 0.4), z=(0.2, 4.4), step=0.016)
+        self.wall = Wall(self.salt, x=(-5.6, 0.4), z=(0.2, 4.4), step=0.004, soft=3.0)
         ring(0.55)
         self.cam = camera(bpy.context.scene, 45)
         self.fire = lamp((-4.3, -2.3, 3.3), 60, LAMP_C, 0.06)

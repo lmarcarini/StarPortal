@@ -151,6 +151,9 @@ brings) have one card, NEW PAPERS, until they are read: the title, or how many, 
 Documents. Dismissed, it returns only when another arrives. The Drone's summary names them too.
 Papers a team brings are on its report instead (owner, 2026-12-24).
 
+**A lost Drone** has one card, DRONE LOST, until it is rebuilt: the price and the time, and a key that
+pays for it. A returned team's card names its world (Act 1 playtest, 2026-12-24).
+
 **The news line:** everything that only informs (a room finished and running, research done,
 new research, a paid report, an alignment move) shares one slim plate, 368 × 40, under the
 cards: the newest item and how many more, the hover text listing all of them, a key to go there

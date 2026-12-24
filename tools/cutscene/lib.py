@@ -2,6 +2,7 @@
 import math, os, re, glob
 import bpy
 import numpy as np
+from scipy.ndimage import gaussian_filter
 from mathutils import Matrix, Vector
 from scipy.spatial import cKDTree
 from skimage import measure
@@ -316,7 +317,7 @@ def sstep(x):
 class Wall:
     """The salt face the Ring sits in. depth(p) digs it back: p 0 is untouched, 1 is all clear."""
 
-    def __init__(self, mat, x=(-11, 11), z=(-0.3, 10.8), step=0.045):
+    def __init__(self, mat, x=(-11, 11), z=(-0.3, 10.8), step=0.045, soft=0.0):
         self.nu, self.nv = int((x[1] - x[0]) / step), int((z[1] - z[0]) / step)
         u, w = np.meshgrid(np.linspace(*x, self.nu), np.linspace(*z, self.nv))
         self.p = np.c_[u.ravel(), w.ravel()]
@@ -324,6 +325,8 @@ class Wall:
         mid = facets(self.p, 5, 7.0, 0.30, 0.045)
         fine = facets(self.p, 7, 60.0, 0.35, 0.010)
         self.rel = big + mid + fine
+        if soft:  # eases sheer edges, in grid steps, so that they do not show as stairs up close
+            self.rel = gaussian_filter(self.rel.reshape(self.nv, self.nu), soft).ravel()
         far = np.linalg.norm(self.p - FIND, axis=1)
         self.when = far / 9.0 * 0.58 + 0.20 * vnoise(self.p + 40, 11, 0.8) + 0.05 * vnoise(self.p + 40, 12, 3.0)
         rr = np.linalg.norm(self.p - np.array([0, RING_Z]), axis=1) + 0.7 * vnoise(self.p + 40, 13, 0.9)

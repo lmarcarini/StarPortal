@@ -264,6 +264,7 @@ func _start(state: GameState, is_new_game: bool = false) -> bool:
 		_start_error = built.error_code
 		return false
 	_simulation = built.value
+	DronePhotoSaver.set_game(state.random.base_seed)
 	ShellBoot.apply_settings(_simulation)
 	SimClock.start(_simulation)
 	time_bar.refresh()
@@ -343,7 +344,13 @@ func _on_committee_warning(reason: StringName) -> void:
 	show_message(CommitteeText.warning_line(reason, days), COMMITTEE_MESSAGE_SECONDS)
 
 
+# The day's events reach the Log only after day_started, so the save waits for the tick's end.
 func _on_day_started(_day_index: int) -> void:
+	if not EventBus.tick_advanced.is_connected(_autosave):
+		EventBus.tick_advanced.connect(_autosave, CONNECT_ONE_SHOT)
+
+
+func _autosave(_tick: int) -> void:
 	if _simulation == null or SimClock.simulation != _simulation:
 		return
 	var result: Result = SaveService.autosave(_simulation.state)

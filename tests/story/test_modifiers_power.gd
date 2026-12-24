@@ -107,3 +107,19 @@ func test_field_check_bonus_reaches_the_roll() -> void:
 		assert_int(FieldCheck.chance(2 + ModifierRules.total(_state, &"field_check_bonus"), 2))
 		. is_equal(35)
 	)
+
+
+## Faster charging draws no more power, so stopping it frees no more: switching a plant off
+## is refused when the rest cannot carry the rooms.
+func test_faster_charging_frees_no_extra_power_for_a_plant_switch() -> void:
+	PowerFixture.load_room_defs(_state)
+	var spare_plant: RoomState = _state.base.add_room(StartingBase.PLANT_DEF, 2, Vector2i(6, 11))
+	PowerFixture.add_bank(_state, 10)
+	for column: int in 30:
+		if PowerRules.spare_mw(_state) < 5.0:
+			break
+		_state.base.add_room(&"room_research_lab", 2, Vector2i(column, 0))
+	var command := SwitchRoomCommand.create(spare_plant.id, false)
+	assert_str(command.validate(_state).error_code).is_equal("no_spare_power")
+	_give(&"charge_rate_pct", 300)
+	assert_str(command.validate(_state).error_code).is_equal("no_spare_power")

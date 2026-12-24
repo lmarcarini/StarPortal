@@ -32,12 +32,12 @@ var quit_button := RefKey.new()
 var gameplay_button := RefKey.new()
 var graphics_button := RefKey.new()
 var sound_button := RefKey.new()
+## The Gameplay, Graphics and Sound pages (shared with the main menu).
+var pages := SettingsPages.new()
 ## The Failure states setting (M4c-15), on the Gameplay page.
-var failure_toggle := LampSwitch.new()
-## Opens the team report by itself when a team comes home (gameplay/auto_open_team_report).
-var report_toggle := LampSwitch.new()
-## Shows the portal view's key rail instead of the portal console (gameplay/gate_action_rail).
-var rail_toggle := LampSwitch.new()
+var failure_toggle: LampSwitch = pages.failure_toggle
+## Opens the team report by itself when a team comes home, on the Gameplay page.
+var report_toggle: LampSwitch = pages.report_toggle
 ## The confirm question and its Yes key.
 var question := Label.new()
 var yes_button := RefKey.new()
@@ -47,15 +47,14 @@ var slots := SlotList.new()
 var saved_tick: int = -1
 
 ## The GRAPHICS page's settings.
-var graphics := GraphicsPanel.new()
+var graphics: GraphicsPanel = pages.graphics
 ## The Sound page's settings.
-var audio := AudioPanel.new()
+var audio: AudioPanel = pages.audio
 ## The language row, on the Gameplay page.
-var language := LanguagePanel.new()
+var language: LanguagePanel = pages.language
 
 var _keys := VBoxContainer.new()
 var _labels: Dictionary[RefKey, StringName] = {}
-var _pages: Dictionary[StringName, VBoxContainer] = {}
 var _confirm := HBoxContainer.new()
 var _pending: Callable = Callable()
 
@@ -102,7 +101,8 @@ func _build_keys(column: VBoxContainer) -> void:
 	resume_button.style = RefPaint.KeyStyle.AMBER
 	resume_button.set_meta(&"ui_sound", &"back")
 	column.add_child(_keys)
-	_build_pages(column)
+	pages.back_pressed.connect(_show_keys)
+	column.add_child(pages)
 	_build_confirm(column)
 	resume_button.pressed.connect(close)
 	save_button.pressed.connect(_show_slots.bind(SlotList.Mode.SAVE))
@@ -112,58 +112,6 @@ func _build_keys(column: VBoxContainer) -> void:
 	sound_button.pressed.connect(show_page.bind(&"sound"))
 	menu_button.pressed.connect(_ask.bind(&"PAUSE_CONFIRM_MENU", menu_requested.emit))
 	quit_button.pressed.connect(_ask.bind(&"PAUSE_CONFIRM_QUIT", _quit))
-
-
-## The settings pages: Gameplay (switches and language), Graphics, Sound; each ends in Back.
-func _build_pages(column: VBoxContainer) -> void:
-	var gameplay: VBoxContainer = _page(column, &"gameplay")
-	gameplay.add_child(PauseMenuParts.heading(&"PAUSE_GAMEPLAY"))
-	_switch(gameplay, failure_toggle, &"PAUSE_FAILURE_STATES", &"failure_states")
-	failure_toggle.toggled.connect(_on_failure_toggled)
-	_switch(gameplay, report_toggle, &"PAUSE_AUTO_TEAM_REPORT", &"auto_open_team_report")
-	report_toggle.toggled.connect(
-		func(on: bool) -> void: Settings.set_value(&"gameplay", &"auto_open_team_report", on)
-	)
-	_switch(gameplay, rail_toggle, &"PAUSE_GATE_ACTION_RAIL", &"gate_action_rail")
-	rail_toggle.toggled.connect(
-		func(on: bool) -> void: Settings.set_value(&"gameplay", &"gate_action_rail", on)
-	)
-	gameplay.add_child(language)
-	_page(column, &"graphics").add_child(graphics)
-	_page(column, &"sound").add_child(audio)
-	var controls: Dictionary[StringName, Array] = {
-		&"gameplay": [failure_toggle, report_toggle, rail_toggle] + language.get_buttons(),
-		&"graphics": graphics.get_buttons(),
-		&"sound": audio.get_controls(),
-	}
-	for id: StringName in _pages:
-		var back_key := RefKey.new()
-		_style_key(back_key, &"PAUSE_BACK", KEY)
-		back_key.set_meta(&"ui_sound", &"back")
-		back_key.pressed.connect(_show_keys)
-		_pages[id].add_child(back_key)
-		var order: Array[Control] = []
-		order.assign(controls[id])
-		order.append(back_key)
-		_link_focus(order)
-
-
-func _page(column: VBoxContainer, id: StringName) -> VBoxContainer:
-	var page := VBoxContainer.new()
-	page.name = "%sPage" % String(id).capitalize()
-	page.add_theme_constant_override(&"separation", 10)
-	page.visible = false
-	column.add_child(page)
-	_pages[id] = page
-	return page
-
-
-## Tab order through [param order]; arrows follow the layout (the faders keep left and right
-## for themselves).
-func _link_focus(order: Array[Control]) -> void:
-	for index: int in order.size() - 1:
-		order[index].focus_next = order[index].get_path_to(order[index + 1])
-		order[index + 1].focus_previous = order[index + 1].get_path_to(order[index])
 
 
 func _build_confirm(column: VBoxContainer) -> void:
@@ -191,30 +139,16 @@ func _style_key(key: RefKey, label: StringName, key_size: Vector2) -> void:
 	_labels[key] = label
 
 
-func _switch(
-	page: VBoxContainer, toggle: LampSwitch, label: StringName, setting: StringName
-) -> void:
-	toggle.label = label
-	toggle.custom_minimum_size = Vector2(KEY.x, 48)
-	toggle.set_pressed_no_signal(Settings.get_bool(&"gameplay", setting))
-	page.add_child(toggle)
-
-
 ## Shows settings page [param id] (&"gameplay", &"graphics" or &"sound") with its first
 ## control focused.
 func show_page(id: StringName) -> void:
 	_hide_all()
-	_pages[id].visible = true
-	var first: Control = _pages[id].find_children("*", "BaseButton", true, false)[0] as Control
-	first.grab_focus.call_deferred()
+	pages.show_page(id)
 
 
 ## The settings page shown, or &"" on the main keys, a list or a question.
 func shown_page() -> StringName:
-	for id: StringName in _pages:
-		if _pages[id].visible:
-			return id
-	return &""
+	return pages.shown_page()
 
 
 ## Opens the menu and holds the clock.
@@ -273,8 +207,7 @@ func _hide_all() -> void:
 	slots.visible = false
 	_confirm.visible = false
 	question.visible = false
-	for page: VBoxContainer in _pages.values():
-		page.visible = false
+	pages.hide_pages()
 
 
 func _show_slots(mode: SlotList.Mode) -> void:
@@ -319,12 +252,6 @@ func _on_yes() -> void:
 	_pending = Callable()
 	if then.is_valid():
 		then.call()
-
-
-func _on_failure_toggled(on: bool) -> void:
-	Settings.set_value(&"gameplay", &"failure_states", on)
-	if SimClock.simulation != null:
-		ShellBoot.apply_settings(SimClock.simulation)
 
 
 func _quit() -> void:

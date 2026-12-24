@@ -212,8 +212,8 @@ time is for a full crew. Corridors are drag-placed as a run; the run is one site
 - **Demolish a room:** refunds 50% and takes a quarter of its build time, during which the room
   is off. Rooms are never moved.
 - Not allowed: the Gate Room, the Control Room, the last Power Plant, the starting lift, and
-  any corridor, lift or stairs whose removal would leave a room touching nothing. The reason
-  shows on the button.
+  any corridor, lift or stairs whose removal would leave a room touching nothing, or with no way
+  to the Gate Room. The reason shows on the button.
 
 **Digging a level.** **Dig level** in the palette shows cost and days. The new level goes below
 the deepest and arrives as an empty 36 × 20 grid; the pre-built lift extends into it for free.
@@ -298,7 +298,8 @@ fittings, corridors darker. A cell is 24 px, so a level is 864 × 480 px at 1× 
 - **Energy layer** (P, or the button at the end of the meter): the plan dims the scenery and
   draws on each room a switch and its MW (`ON 4`, `OFF`); always-on rooms show a lock instead
   of a switch; plants show `+30`; banks show their charge rate (`CHG 26`) with − and + steps.
-  Clicking a room toggles it; a refused switch-on shows the MW it needs. The power bar grows
+  Clicking a room only selects it, here as in every mode (owner, 2026-12-24); its card's POWER
+  key and the breakers switch it. A refused switch-on shows the MW it needs. The power bar grows
   to label every block. The instrument-panel styling of concept A is used for the switches and
   meter.
 - **Messages** (bottom strip): the latest event, also in the Log.
@@ -309,8 +310,8 @@ nothing to cancel it moves focus to the build palette. The debug overlay is on F
 
 **Gamepad.** The shoulder buttons switch tabs, except while placing a room, when they rotate
 it; the triggers keep time speed. The D-pad moves a cell cursor, the left stick pans, the right
-stick zooms; Y and X change level; A selects the room under the cursor (toggles it on the
-energy layer; on a bank, left and right on the D-pad change its charge rate); the view button toggles the energy layer; the menu button focuses the build
+stick zooms; Y and X change level; A selects the room under the cursor (on a bank,
+on the energy layer, left and right on the D-pad change its charge rate); the view button toggles the energy layer; the menu button focuses the build
 palette, where A picks a room, the ghost follows the cursor, A builds and B cancels. On the
 plan with nothing to cancel, B focuses the build palette.
 

@@ -51,6 +51,11 @@ const VALUES: Dictionary = {
 		# The 2D station always uses the rail.
 		&"gate_action_rail": false,
 	},
+	&"menu":
+	{
+		# The world last shown behind the main menu, so the next one differs (MenuWorlds.pick).
+		&"last_world": "",
+	},
 	# One key per InputActions.ACTIONS entry, holding that action's bindings encoded by
 	# InputService. An empty Dictionary means "use the built-in defaults".
 	&"input":

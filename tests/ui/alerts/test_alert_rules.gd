@@ -90,3 +90,18 @@ func test_every_kind_has_a_translated_line() -> void:
 	for kind: StringName in kinds:
 		var key: StringName = AlertText.key_of(kind)
 		assert_str(TranslationServer.translate(key)).is_not_equal(String(key))
+
+
+## Act 1 playtest: LAB IDLE nagged when there was nothing to research.
+func test_lab_idle_needs_a_project_that_can_start() -> void:
+	StaffFixture.fill(_state, _lab(_state))
+	assert_array(_kinds()).contains([&"lab_idle"])
+	_state.budget.funds_k = 0
+	assert_array(_kinds()).not_contains([&"lab_idle"])
+
+
+func _lab(state: GameState) -> RoomState:
+	var lab: RoomState = PowerFixture.lab(state)
+	lab.build_ticks_left = 0
+	lab.powered_on = true
+	return lab
