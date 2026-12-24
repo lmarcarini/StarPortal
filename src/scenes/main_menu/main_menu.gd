@@ -83,9 +83,14 @@ func _ready() -> void:
 	theme = UiThemeBuilder.build(Settings.get_float(&"display", &"ui_scale"))
 	RenderingServer.set_default_clear_color(UiPalette.GROUND)
 	SimClock.stop()
+	Audio.set_menu_open(true)
 	refresh()
 	first_button().grab_focus.call_deferred()
 	show_start_failure()
+
+
+func _exit_tree() -> void:
+	Audio.set_menu_open(false)
 
 
 ## Shows why the last game could not start (GameStart.failure), once.

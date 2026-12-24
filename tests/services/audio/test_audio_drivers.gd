@@ -53,7 +53,7 @@ func _simulation() -> Simulation:
 
 
 func test_service_creates_one_driver_per_group() -> void:
-	assert_int(_audio.drivers.size()).is_equal(6)
+	assert_int(_audio.drivers.size()).is_equal(7)
 	for driver: AudioDriver in _audio.drivers:
 		assert_object(driver.service).is_same(_audio)
 		assert_object(driver.get_parent()).is_same(_audio)
