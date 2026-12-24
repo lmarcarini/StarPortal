@@ -349,7 +349,7 @@ undergrowth").
 
 ### Expedition history
 One entry per trip: date, team number, purpose, leader and members, days, each day's event
-with the check and its outcome, what each member added to the record, injuries, and the
+with the check (the profession it tested and who rolled) and its outcome, what each member added to the record, injuries, and the
 photos. Drone flights (and losses) and hails get one-line entries.
 
 ## 6. Money: funding and reports

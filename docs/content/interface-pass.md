@@ -142,8 +142,8 @@ changes content. The mock-up's Diplomacy, Intelligence and Missions map to Comma
 (Factions, Requests), Archive and Expeditions. A tab that is not yet available (Research
 before the first lab) stays hidden, as now.
 
-Tab buttons carry an icon and a label, and a dot when something inside needs attention (the
-Personnel dot generalised).
+Tab buttons carry an icon and a label. (The attention dot was retired by the owner on
+2026-12-24: the wire already tells the news.)
 
 **One layout for every instrument tab** so the eye learns it once:
 

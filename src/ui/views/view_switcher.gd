@@ -11,8 +11,7 @@ extends Control
 ## (view_next E and view_previous Q wrap over the stations; view_gate_room F1, view_base F2,
 ## view_research F3 for the Lab, view_office F4) and the gamepad shoulders switch stations;
 ## the tabs switch folders. Each tab has a code-drawn icon (TabIcon), lit
-## orange on the current tab, and a dot while its view needs attention
-## ([method GameView.needs_attention]). A view that is not available
+## orange on the current tab. A view that is not available
 ## ([method GameView.is_available]: the Research tab before a lab finishes) has its tab
 ## hidden, is skipped by view_next and view_previous, and its action does nothing.
 ## Hidden views stay in the tree and keep their own state, but are invisible, do not process
@@ -31,7 +30,7 @@ extends Control
 ## Emitted with the id of the view just shown: once for the first view when the switcher is
 ## ready, then each time another view replaces it.
 signal view_changed(view_id: StringName)
-## The station on screen changed (or its attention or availability did).
+## The station on screen changed (or its availability did).
 signal stations_changed
 
 ## Id of the Gate Room view.
@@ -59,9 +58,6 @@ const STATIONS: Dictionary[StringName, Array] = {
 }
 ## Station order for the keys and Q/E.
 const STATION_ORDER: Array[StringName] = [&"gate", &"base", &"lab", &"office"]
-
-## Added to a tab's title while its view needs attention.
-const ATTENTION_DOT: String = " •"
 
 const _ACTION_NEXT: StringName = &"view_next"
 const _ACTION_PREVIOUS: StringName = &"view_previous"
@@ -185,14 +181,6 @@ func is_station_available(station: StringName) -> bool:
 	return not folder_of(station).is_empty()
 
 
-## True when a view of station [param station] needs attention (GameView.needs_attention).
-func station_needs_attention(station: StringName) -> bool:
-	for id: StringName in STATIONS.get(station, []):
-		if _views.has(id) and _views[id].is_available() and _views[id].needs_attention():
-			return true
-	return false
-
-
 ## The station hosting [param view_id]: the current one when it does, else the first.
 func station_of(view_id: StringName) -> StringName:
 	var here: Array = STATIONS.get(_station, [])
@@ -227,7 +215,6 @@ func _collect_views() -> void:
 		_set_active(id, false)
 		_connect_view(view)
 		view.availability_changed.connect(_refresh_availability)
-		view.title_changed.connect(_refresh_titles)
 
 
 ## Listens to the requests of the views that make any: the Archive's unread count, the Office's
@@ -319,15 +306,12 @@ func _refresh_availability() -> void:
 	stations_changed.emit()
 
 
-## Sets each tab's title, with the dot while its view needs attention, and its icon.
+## Sets each tab's title and its icon.
 func _refresh_titles() -> void:
 	var scale: float = Settings.get_float(&"display", &"ui_scale")
 	for index: int in _ids.size():
 		var view: GameView = _views[_ids[index]]
-		var title: String = view.get_tab_title()
-		if view.needs_attention():
-			title += ATTENTION_DOT
-		_tabs.set_tab_title(index, title)
+		_tabs.set_tab_title(index, view.get_tab_title())
 		var color: Color = UiPalette.SELECT if _ids[index] == _current else UiPalette.TEXT_DIM
 		_tabs.set_tab_icon(index, TabIcon.texture(_ids[index], scale, color))
 

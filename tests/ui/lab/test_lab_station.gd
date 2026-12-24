@@ -117,14 +117,12 @@ func test_new_lamp_and_opening_clears_it() -> void:
 	_state().research.revealed.append(def.id)
 	_view.refresh()
 	assert_bool(_view.get_tabs().key_of(&"science").has_new).is_true()
-	assert_bool(_view.needs_attention()).is_true()
 	_view.show_discipline(&"engineering")
 	assert_object(_view.get_board().tile_of(def.id)).is_null()
 	_view.select_project(def.id)
 	assert_str(String(_view.get_discipline())).is_equal("science")
 	assert_bool(_state().research.opened.has(def.id)).is_true()
 	assert_bool(_view.get_tabs().key_of(&"science").has_new).is_false()
-	assert_bool(_view.needs_attention()).is_false()
 	assert_int(_view.get_board().tile_of(def.id).get_status()).is_not_equal(LabText.Status.NEW)
 
 

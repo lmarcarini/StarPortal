@@ -1,5 +1,5 @@
 ## The tab bar of the interface pass: seven tabs in the loop's order, default keys F1 to F7
-## in that order, icons drawn in code, the selected style and the attention dot.
+## in that order, icons drawn in code, and the selected style.
 ## Bible: docs/content/interface-pass.md section 4
 extends GdUnitTestSuite
 
@@ -71,14 +71,3 @@ func test_selected_tab_is_lit_orange() -> void:
 	var lit := theme.get_stylebox(&"tab_selected", &"TabBar") as StyleBoxFlat
 	assert_object(lit.border_color).is_equal(UiPalette.SELECT)
 	assert_object(theme.get_color(&"font_selected_color", &"TabBar")).is_equal(UiPalette.SELECT)
-
-
-func test_dot_shows_while_a_view_needs_attention() -> void:
-	var switcher: ViewSwitcher = auto_free(
-		(load(SWITCHER_SCENE) as PackedScene).instantiate() as ViewSwitcher
-	)
-	add_child(switcher)
-	var command: GameView = switcher.get_view(&"command")
-	assert_bool(command.needs_attention()).is_false()
-	var index: int = ORDER.find(&"command")
-	assert_str(switcher.get_tab_bar().get_tab_title(index)).not_contains("•")

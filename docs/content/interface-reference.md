@@ -169,8 +169,7 @@ plant runs.
 
 **Bottom bar** (`bottom_bar`): full width, 200 px, steel with a hazard-patterned lip on top.
 - `station_keys`: four keys 148 × 168, 10 px apart: a 56 px icon over a 26 px label. The
-  current station is amber; a red lamp in the top right corner when something there needs
-  the player.
+  current station is amber. No lamp for news: the wire brings it (owner, 2026-12-24).
 - Gate station: `dest_crt`, `dial_block` (with `seal_lamps` and `main_key`),
   `charge_gauge`, `shutter`.
 - Other stations: `station_console` (that station's own controls) and `gate_monitor`.
