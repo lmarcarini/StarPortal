@@ -37,7 +37,7 @@ Generated once at hire from the staff member's seed, stored with the staff membe
 
 Each field keeps an accent colour so a squad reads at a glance: Military red patch, Science blue, Engineering orange, Office brass, Medicine pale badge.
 
-Aliens (Allied tier) are out of scope here; they get their own part sets later.
+Other peoples have their own generators: see "Other peoples" below.
 
 ## Reference
 
@@ -72,6 +72,22 @@ On the portrait window (a call, the team report) the navy ground gives way to th
 - A world is rendered once, while the link opens, reduced to 128×128 and toned down so the face stands out. The three fixed places are `art/portrait_places/`, made by `tools/portraits/places.py`.
 - `PortraitDef.in_shadow` sets a pixel portrait against the light (`PortraitShadow`): only the outline shows. The unknown caller uses it, because who they are stays open until Act 2.
 - Portraits on files and cards (Personnel, candidates, face tiles) keep the navy ground.
+
+## Other peoples (owner, 2026-12-24)
+
+Every people has a generator of its own, in place of the grey placeholder figure. The art is the staff's: 96×96, lit forms in flat bands, light from the upper left. A `PortraitDef` of kind `alien` names the `people`, the `role` and a `seed`; `AlienLook` rolls the record from them and `PortraitPainter` hands it to the people's painter (`src/ui/portrait/alien/`).
+
+| People | How they look | Roles | What differs from one to the next |
+|---|---|---|---|
+| Ushen | Tall and stooped, the back rising behind the head. Skin like bark that splits into a broken crown. Large dark eyes, no nose. A cloth over the mouth, because a Ring is near whenever we see them | `tender`, `lampbearer` (a lit lamp in four long fingers), `elder` (a taller crown) | Bark, lichen, crown, eyes, cloth, robe, width |
+| Oru | Low and broad, no neck, smooth wet skin, dark above and pale at the throat, small eyes far apart, a very wide mouth, a fin at each side of the head. They wear what they trade | `trader`, `boatman` (no whiskers, one string of beads), `matriarch` (coins on the brow, three strings) | Skin, markings, fins and their rings, eyes, coat, beads, width |
+| Ossar | Heavy and grey, bone plates on brow, cheeks and chin, slits for a nose, small gold eyes in deep shadow. Bone, bronze and liturgical gold | `warden` (a bronze Ring behind the head), `envoy` (a mitre with chains), `acolyte` (a hood) | Skin, eyes, the crest on the skull, jaw, robe, width |
+| Kindred | Human, drawn by the staff's painter in homespun, a woven shawl and an amber pin | `elder` (long grey hair, wool collar, ochre on the cheekbones), `weaver`, `carter` | Everything a person's record holds, and the colours of the hearth |
+
+- `AlienForm` raises any outline as a lit form, `AlienGarb` gives a torso under any shoulder line, beads, rings of metal and lamp light. A new people needs its traits in `AlienLook`, one painter and one line in `PortraitPainter`.
+- The Ushen's covered mouth, the Ossar's worship of the Ring and the Oru's trade goods come from the story, so keep them when changing the art.
+- Sheet of all four: `godot --headless --path . res://tools/portraits/aliens.tscn -- out.png`; the picture kept for reference is `docs/reference/aliens_sheet.png`.
+- There are no full-body sprites of these peoples yet. Intruders in the Gate hall are still mannequins.
 
 ## Known gaps in the prototype
 
