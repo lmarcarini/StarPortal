@@ -1,11 +1,10 @@
 class_name DroneHazardMeshes
 extends RefCounted
-## The meshes of DroneHazardLayer's props: diseased growth, clouds of spores, swamp gas and the
-## lamps of ruins that still have power. A few primitives each, sized and coloured by the prop,
-## varied only by where it stands. Static; touches no scene.
+## The meshes of DroneHazardLayer's props: infected ground (DroneBlightMesh), clouds of spores,
+## swamp gas and the lamps of ruins that still have power. A few primitives each, sized and
+## coloured by the prop, varied only by where it stands. Static; touches no scene.
 ## Bible: docs/content/location-record.md section 4 (photo cues)
 
-const _SORE: Color = Color("#7d2f4a")
 const _STONE: Color = Color("#6f6a62")
 const _SPORES: int = 34
 
@@ -16,7 +15,7 @@ static var _puffs: Dictionary[String, StandardMaterial3D] = {}
 static func build(prop: DronePropSpec) -> Node3D:
 	match prop.kind:
 		&"blight":
-			return _blight(prop)
+			return DroneBlightMesh.build(prop)
 		&"spore_cloud":
 			return _spore_cloud(prop)
 		&"gas_plume":
@@ -26,23 +25,6 @@ static func build(prop: DronePropSpec) -> Node3D:
 		&"live_post":
 			return _live_post(prop)
 	return null
-
-
-## A stained mat with swollen domes on it, each with a dark sore on top.
-static func _blight(prop: DronePropSpec) -> Node3D:
-	var root := Node3D.new()
-	var half: float = prop.size.x / 2.0
-	var mat := Vector3(prop.size.x, prop.size.y * 0.3, prop.size.z)
-	root.add_child(DroneShapes.blob(mat, Vector3.ZERO, prop.color.lerp(_SORE, 0.45)))
-	for index: int in 7:
-		var angle: float = index * 2.4
-		var out: float = half * 0.75 * sqrt(index / 7.0)
-		var width: float = prop.size.x * (0.34 - index * 0.028)
-		var at := Vector3(cos(angle) * out, prop.size.y * 0.2, sin(angle) * out)
-		root.add_child(DroneShapes.blob(Vector3(width, width * 1.1, width), at, prop.color))
-		var sore: Vector3 = at + Vector3(0, width * 0.45, 0)
-		root.add_child(DroneShapes.blob(Vector3.ONE * width * 0.42, sore, _SORE))
-	return root
 
 
 ## A drift of dull grains in their own dust. They do not shine, so they are not taken for lights.

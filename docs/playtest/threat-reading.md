@@ -34,7 +34,7 @@ picture with the guidance above.
 
 ## What changed in the picture
 
-- New signs: specks for radiation, sick growths for biohazard, motes for spores, gas over pools for
+- New signs: specks for radiation, rot and stalks for biohazard, motes for spores, gas over pools for
   swamp gas, burning lamps for old works with power.
 - Mended: heat no longer bends the Ring (it was read as an anomaly), no snow falls without air,
   pools can be seen, the Drone no longer faces a mountainside, and one animal stands in plain sight
@@ -49,6 +49,15 @@ picture with the guidance above.
 - They are AI readers. A person may look less closely, or notice other things.
 - The spores were made duller after the first set was read, because some readers took them for
   anomalous lights. The first set was not read again after that.
+
+## The biohazard sign, drawn again
+
+The first biohazard sign was a clump of swollen domes; the owner found it lame. It is now black,
+red-veined rot on the ground with bent, swollen-tipped stalks. Two new agents read 12 pictures with
+the guidance above: all 8 locations with a biohazard were called diseased and rated moderate, and
+the one location with no biological threat was rated none. Both agents had been passed the
+owner's remark about "sick-look growth", so they knew to expect something of the kind. The scores
+in the table are from the first sign.
 
 ## Still hard to read
 

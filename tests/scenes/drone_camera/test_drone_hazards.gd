@@ -117,3 +117,23 @@ func test_every_sign_builds_a_node() -> void:
 		var prop := DronePropSpec.create(kind, Vector3.ZERO, Vector3.ONE, Color.RED)
 		var node: Node3D = auto_free(DroneHazardMeshes.build(prop))
 		assert_int(node.get_child_count()).is_greater(0)
+
+
+func test_the_ground_rots_under_every_patch() -> void:
+	var facts: WorldFacts = _forest()
+	var clean: ShaderMaterial = DroneGroundMesh.material_of(DroneSetBuilder.build(facts))
+	var none: int = clean.get_shader_parameter(&"patch_count")
+	facts.biohazard = WorldDef.Biohazard.HIGH
+	var sick: ShaderMaterial = DroneGroundMesh.material_of(DroneSetBuilder.build(facts))
+	var many: int = sick.get_shader_parameter(&"patch_count")
+	assert_int(none).is_equal(0)
+	assert_int(many).is_equal(_count(facts, &"blight"))
+
+
+func test_a_patch_is_the_same_every_time() -> void:
+	var prop := DronePropSpec.create(&"blight", Vector3(3, 0, 5), Vector3(3, 1.4, 3), Color.RED)
+	var first: Node3D = auto_free(DroneBlightMesh.build(prop))
+	var second: Node3D = auto_free(DroneBlightMesh.build(prop))
+	var one: MeshInstance3D = first.get_child(0)
+	var two: MeshInstance3D = second.get_child(0)
+	assert_array(one.mesh.surface_get_arrays(0)).is_equal(two.mesh.surface_get_arrays(0))

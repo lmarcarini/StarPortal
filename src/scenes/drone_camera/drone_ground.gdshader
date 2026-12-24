@@ -29,6 +29,9 @@ uniform vec2 path_sway = vec2(5.0, 47.0);
 uniform vec2 path_width = vec2(2.0, 0.0);
 uniform vec2 path_ends = vec2(0.0, 400.0);
 uniform bool path_paved = false;
+// Infected patches (DroneHazardLayer): x, z and radius of each, and how many there are.
+uniform vec3 patches[8];
+uniform int patch_count = 0;
 
 varying vec3 ground_at;
 varying float upright;
@@ -86,6 +89,34 @@ float path_at(vec2 at, out float shade) {
 	return shown * path_strength;
 }
 
+// Rot creeping out from each infected patch: x how black the ground is, y how much of a vein
+// shows. Veins branch outward and run past the rot's ragged edge.
+vec2 rot_at(vec2 at) {
+	vec2 most = vec2(0.0);
+	for (int index = 0; index < patch_count; index++) {
+		vec2 off = at - patches[index].xy;
+		float out_by = length(off) / patches[index].z;
+		if (out_by > 2.2) {
+			continue;
+		}
+		vec2 warped = off + 0.55 * vec2(noise(at * 1.7), noise(at * 1.7 + 9.0));
+		float turn = atan(warped.y, warped.x);
+		float edge = out_by + (noise(at * 1.3) - 0.5) * 0.7 + (noise(at * 4.0) - 0.5) * 0.25;
+		float rot = 1.0 - smoothstep(0.75, 1.05, edge);
+		float vein = 0.0;
+		for (int split = 0; split < 3; split++) {
+			float arms = 5.0 * exp2(float(split));
+			float bend = (noise(at * 1.1 + float(split) * 7.0) - 0.5) * 2.4;
+			float gap = abs(fract(turn * arms / TAU + bend) - 0.5) * TAU * length(off) / arms;
+			float from = smoothstep(0.25 * float(split), 0.25 * float(split) + 0.2, out_by);
+			vein = max(vein, from * (1.0 - smoothstep(0.03, 0.09, gap)));
+		}
+		vein *= 1.0 - smoothstep(1.1, 1.9, edge);
+		most = max(most, vec2(rot, vein));
+	}
+	return most;
+}
+
 void fragment() {
 	vec2 uv = ground_at.xz * tile;
 	float level = relief_height > 0.0 ? clamp(ground_at.y / relief_height, 0.0, 1.0) : 0.0;
@@ -103,6 +134,11 @@ void fragment() {
 		ground *= 1.0 - cloud_shadow * smoothstep(0.56, 0.7, cover);
 	}
 	ALBEDO = ground * mix(vec3(1.0), texture_detail, detail);
+	if (patch_count > 0) {
+		vec2 rot = rot_at(ground_at.xz);
+		ALBEDO = mix(ALBEDO, vec3(0.022, 0.009, 0.012) * (0.6 + noise(ground_at.xz * 6.0)), rot.x * 0.93);
+		ALBEDO = mix(ALBEDO, vec3(0.32, 0.03, 0.03), rot.y * 0.85);
+	}
 	NORMAL_MAP = mix(texture(ground_normal, uv).rgb, texture(top_normal, uv).rgb, top);
 	NORMAL_MAP_DEPTH = 1.2;
 	ROUGHNESS = 0.95;

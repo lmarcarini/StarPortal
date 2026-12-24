@@ -22,7 +22,7 @@ const SPECKS: Dictionary[int, float] = {
 }
 ## Ruins a lamp can hang on.
 const _WORKS: Array[StringName] = [&"ruin_column", &"ruin_wall", &"carved_slab", &"stone_block"]
-const _SICK: Color = Color("#7f7638")
+const _SICK: Color = Color("#7a1f1c")
 const _SPORE: Color = Color("#a8a06a")
 const _GAS: Color = Color("#b9cc4a")
 const _LAMP: Color = Color("#ff5a1c")
@@ -52,13 +52,13 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 		_posts(POSTS[facts.energy_potential], rng, spec)
 
 
-## One patch of swollen, blotched growth, bigger where the biohazard is severe.
+## One patch of rotten, veined ground with stalks growing out of it, bigger where it is severe.
 func _blight(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
-	var big: float = 1.35 if facts.biohazard == WorldDef.Biohazard.HIGH else 1.0
-	var width: float = rng.randf_range(1.8, 2.8) * big
+	var big: float = 1.3 if facts.biohazard == WorldDef.Biohazard.HIGH else 1.0
+	var width: float = rng.randf_range(2.6, 3.8) * big
 	var at: Vector3 = DroneScatter.in_view(spec, rng, 5.0, 17.0, 3.5)
-	var colour: Color = _SICK.lightened(rng.randf_range(0.0, 0.15))
-	var patch := DronePropSpec.create(&"blight", at, Vector3(width, width * 0.35, width), colour)
+	var size := Vector3(width, rng.randf_range(1.1, 1.6) * big, width)
+	var patch := DronePropSpec.create(&"blight", at, size, _SICK)
 	spec.props.append(patch.with_yaw(rng.randf_range(0.0, TAU)))
 
 
