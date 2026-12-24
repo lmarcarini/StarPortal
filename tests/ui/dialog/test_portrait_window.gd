@@ -16,6 +16,11 @@ func before_test() -> void:
 	Settings.set_value(&"display", &"ambient_movement", true)
 	_fixture = DialogueFixture.new(self)
 	_screen = _fixture.screen
+	# The shipped speakers are drawn in pixel art; these tests watch the placeholder's movement.
+	for id: StringName in [&"portrait_kindred_elder", &"portrait_ossar_warden"]:
+		var figure := PortraitDef.new()
+		figure.id = id
+		_fixture.state.portrait_defs[id] = figure
 
 
 func after_test() -> void:

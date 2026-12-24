@@ -4,7 +4,8 @@ extends RefCounted
 ## pixel art from lit forms, in flat bands of colour, light from the upper left on a smooth
 ## navy background. Layers, back to front: hair behind, neck, uniform, ears, head, face, hair
 ## in front, accessory, contour. The same record always gives the same pixels. UI side only:
-## the simulation keeps the record, never the image.
+## the simulation keeps the record, never the image. A record of another people (AlienLook) goes
+## to that people's own painter, on the same canvas.
 ## Bible: docs/content/portraits.md
 
 ## Portrait side, in pixels.
@@ -43,6 +44,10 @@ static func paint_head(record: Dictionary, behind: bool) -> Image:
 ## The canvas with every layer of [param record] painted and closed.
 static func _painted(record: Dictionary) -> PortraitCanvas:
 	var canvas := PortraitCanvas.new(record)
+	if record.has("people"):
+		_paint_people(canvas)
+		canvas.finish()
+		return canvas
 	var hair := PortraitHair.new(canvas)
 	hair.draw_back()
 	PortraitTorso.draw_neck(canvas)
@@ -51,5 +56,18 @@ static func _painted(record: Dictionary) -> PortraitCanvas:
 	PortraitPartsFace.draw(canvas)
 	hair.draw_front()
 	PortraitPartsFace.draw_accessory(canvas)
+	if canvas.trait_of("field") == "kindred" and canvas.trait_of("variant") == "elder":
+		KindredGarb.draw_mark(canvas)
 	canvas.finish()
 	return canvas
+
+
+## Somebody of another people (AlienLook), each with a painter of their own.
+static func _paint_people(canvas: PortraitCanvas) -> void:
+	match canvas.trait_of("people"):
+		"ushen":
+			UshenPortrait.new(canvas).draw()
+		"oru":
+			OruPortrait.new(canvas).draw()
+		"ossar":
+			OssarPortrait.new(canvas).draw()
