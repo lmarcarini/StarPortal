@@ -1,10 +1,11 @@
 class_name SoundBank
 extends RefCounted
-## The sound bank: sound id to [SoundEntry]. The default bank ([method merged]) merges the six
-## group files, one per feature card, so cards never edit the same file:
+## The sound bank: sound id to [SoundEntry]. The default bank ([method merged]) merges the
+## seven group files, one per feature card, so cards never edit the same file:
 ## [SoundBankUi], [SoundBankGate], [SoundBankBase], [SoundBankComms], [SoundBankAlerts],
-## [SoundBankAmbience] (each a static [code]entries()[/code] in bank_<group>.gd). A group file
-## may name a sound before its Ogg files exist: the service skips missing files with one warning.
+## [SoundBankAmbience], [SoundBankMusic] (each a static [code]entries()[/code] in
+## bank_<group>.gd). A group file may name a sound before its Ogg files exist: the service skips
+## missing files with one warning.
 ## Design: docs/content/m17-sound.md section 3.
 
 ## Resource folder of the generated sounds (tools/audio/ writes <group>/<id>_<n>.ogg here).
@@ -33,6 +34,7 @@ static func merged() -> SoundBank:
 	bank.add_all(SoundBankComms.entries())
 	bank.add_all(SoundBankAlerts.entries())
 	bank.add_all(SoundBankAmbience.entries())
+	bank.add_all(SoundBankMusic.entries())
 	bank.add_all(test_entries())
 	return bank
 

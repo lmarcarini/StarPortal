@@ -29,6 +29,7 @@ const _DRIVER_SCRIPTS: Array[GDScript] = [
 	preload("res://src/services/audio/drivers/comms_driver.gd"),
 	preload("res://src/services/audio/drivers/alerts_driver.gd"),
 	preload("res://src/services/audio/drivers/ambience_driver.gd"),
+	preload("res://src/services/audio/drivers/music_driver.gd"),
 ]
 
 ## Every id asked of [method play] or [method start_loop], newest last (for tests; capped).
@@ -172,6 +173,13 @@ func set_menu_muffle(on: bool) -> void:
 	for bus: StringName in AudioBuses.MUFFLED:
 		AudioBuses.set_effect(bus, AudioBuses.MUFFLE_EFFECT, on)
 	_apply_volumes()
+
+
+## The main menu opened or closed: its theme plays while it is open and no game is bound.
+func set_menu_open(open: bool) -> void:
+	for driver: AudioDriver in drivers:
+		if driver is MusicAudioDriver:
+			(driver as MusicAudioDriver).set_menu_open(open)
 
 
 ## Window focus changed; with audio/mute_unfocused on, Master is muted while unfocused.

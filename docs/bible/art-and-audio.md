@@ -61,7 +61,7 @@ Sound sells the weight of the Ring and the isolation of the base; the dial seque
 - **Radio:** key lines are fully voiced through a band-pass filter, with static that grows with distance and danger. Other lines voice only their opening words, then continue as text.
 - **Base ambience:** changes with depth. The surface is wind and vehicles; the deep levels are ventilation and the Ring's low drone.
 - **Alerts:** a klaxon for incoming wormholes, a distinct tone for each auto-pause reason.
-- **Music:** analog synthesisers and low strings in three adaptive layers: calm, tension and incursion.
+- **Music:** a hopeful, grand, military orchestra: one piece for the main menu, a driving one under play ([m17-sound.md](../content/m17-sound.md) section 7). Adaptive layers for tension and incursion can follow.
 - **Factions:** each has a sonic motif, such as Ossar choral drones or Halvane glass tones.
 
 **Voice in two languages.** Key lines are recorded in English and Brazilian Portuguese. Opening-words clips are short, so both languages stay affordable.

@@ -2,8 +2,7 @@
 
 First pass, 2026-12-09, from the owner's request ("call ring, building energy on and off,
 generator on and off, construction, alerts, and the controls in the pause menu") and a sweep of
-the game for everything that happens without a sound. Music is out of scope (a later
-milestone). Builds on [art-and-audio.md#audio-direction](../bible/art-and-audio.md#audio-direction).
+the game for everything that happens without a sound. The music is in section 7. Builds on [art-and-audio.md#audio-direction](../bible/art-and-audio.md#audio-direction).
 
 ## 1. Direction
 
@@ -28,7 +27,7 @@ milestone). Builds on [art-and-audio.md#audio-direction](../bible/art-and-audio.
 | Bus | Sends to | Volume setting | Carries |
 | --- | --- | --- | --- |
 | Master | | `audio/master` | everything |
-| Music | Master | `audio/music` | nothing yet |
+| Music | Master | `audio/music` | the menu theme and the game's music |
 | Effects | Master | `audio/effects` | alerts |
 | UI | Effects | | switches, keys, hover |
 | World | Effects | | base, power, construction, comms ringing |
@@ -185,7 +184,28 @@ A new section beside GRAPHICS and GAMEPLAY, same hardware style:
 - A **lamp switch** MUTE IN BACKGROUND (`audio/mute_unfocused`).
 - Every label in en and pt_BR.
 
-## 7. Out of scope
+## 7. Music
 
-Music; captions for sounds (the bible wants them; a follow-up once the sound list settles);
+Two pieces for orchestra, one for the main menu and one for play. The owner's direction
+(2026-12-24): hopeful, grandiose, military, and a little less industrial than the opening film.
+
+| Id | Piece | Plays |
+| --- | --- | --- |
+| `music_menu` | "Eighth Seal", D major, 84 bpm, 2:46 a lap | while the main menu is open |
+| `music_game` | "Standing Orders", C minor and E flat major, 100 bpm, 4:48 a lap | from 3 s after a game starts, also while time is stopped |
+
+- The menu's tune is an address: seven notes ask and an eighth, the home note, answers. The
+  game's piece hears the same seven notes far off, in its passage for the Ring.
+- The game's piece is led by horns, trombones, low strings and field drums. The owner turned down
+  a first version (2026-12-24): too calm, too Celtic, too many long high violin notes.
+- The opening film keeps its own score. No game is bound while it runs, so no music plays under it.
+- Both are written in Python (`tools/music/`) and played by recorded instruments from VSCO 2
+  Community Edition (CC0), not synthesised.
+- Each file opens cleanly once, then loops from its import setting `loop_offset`, where the
+  ending still rings under the opening. A re-rendered file with another tempo needs a new offset;
+  the script prints it.
+
+## 8. Out of scope
+
+Captions for sounds (the bible wants them; a follow-up once the sound list settles);
 real recorded voice lines; 3D positional audio in the stations.

@@ -1,6 +1,6 @@
 class_name AudioDriver
 extends Node
-## Base of the six per-group drivers (drivers/<group>_driver.gd), which turn what happens in
+## Base of the seven per-group drivers (drivers/<group>_driver.gd), which turn what happens in
 ## the game into [code]service.play(id)[/code] calls. The [AudioService] creates every driver as
 ## its child, sets [member service], binds each to the running simulation when a game starts
 ## and unbinds it on the return to the menu. A driver reads the simulation, never writes it.
