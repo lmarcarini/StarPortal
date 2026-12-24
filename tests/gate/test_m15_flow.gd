@@ -234,7 +234,8 @@ func _assert_log(player: M15Player) -> void:
 		var id: String = entry.args["document_id"]
 		documents.append(id)
 	for id: StringName in player.state().archive.received:
-		if not M15Player.START_DOCUMENTS.has(id):
+		# The transcript of the leader's call is filed without a log entry.
+		if not M15Player.START_DOCUMENTS.has(id) and not String(id).begins_with("transcript_"):
 			assert_array(documents).contains([String(id)])
 	var dials: int = player.state().gate.dial_log.size()
 	assert_int(_of_kind(log_state, &"dial").size()).is_equal(dials)

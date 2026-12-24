@@ -2,7 +2,8 @@ class_name DestinationText
 extends RefCounted
 ## Pure rules for the destination rack: a card's address, name and status icons from an
 ## Address Book entry, the rack's order (pinned, then a world with a team on it, then the most
-## recently dialled) and its filters.
+## recently dialled, then addresses never dialled, and last the player's own guesses that reached
+## nothing) and its filters.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Destinations)
 
 ## Rack filters, cycled by the filter key.
@@ -73,9 +74,12 @@ static func _passes(entry: AddressEntry, state: GameState, filter: Filter) -> bo
 	return true
 
 
-## Sort key: pinned, then team there, then last dialled tick (never dialled last).
+## Sort key: pinned, then team there, then last dialled tick, then never dialled; a guess of the
+## player's that reached nothing comes under everything, so it never hides a new address.
 static func _rank(entry: AddressEntry, state: GameState) -> float:
 	var rank: float = float(entry.last_dialed_tick + 1)
+	if entry.source == AddressEntry.Source.DIALED and entry.world_id.is_empty():
+		rank -= 1.0e12
 	if has_team(entry, state):
 		rank += 1.0e12
 	if entry.pinned:

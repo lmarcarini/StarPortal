@@ -42,6 +42,14 @@ static func open_page(state: GameState, number: int) -> TripPage:
 	return null
 
 
+## The page of team [param number] in [param state], open or closed; null when none.
+static func numbered(state: GameState, number: int) -> TripPage:
+	for page: TripPage in state.expeditions.trips:
+		if page.number == number:
+			return page
+	return null
+
+
 ## Adds a field day to [param plan]'s page: [param event_id] (&"" for a quiet day), the
 ## [param outcome] ("finding", a setback name, or QUIET) and who rolled.
 static func add_day(

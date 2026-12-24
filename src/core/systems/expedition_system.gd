@@ -12,9 +12,10 @@ extends SimSystem
 ## A day whose result is ExpeditionState.DAY_MISSED (a field event's worst setback) leaves the team
 ## in trouble: it calls the base (ExpeditionRescue.miss) and the rescue window runs until it is home
 ## or lost. On return the team brings back what ExpeditionReturns gives (nothing when recalled
-## before its last day) and goes back to the rooms it kept; its trip page closes (TripPages) and
-## the plan clears. A team met by an Extreme condition its kits do not cover turns back in the tick
-## after it departs (ExpeditionFieldDay.turn_back; M13-02). Events: team_sent
+## before its last day) and goes back to the rooms it kept; its trip page closes (TripPages) with
+## everything it brought (TripFinds), the plan clears, and its leader calls when something
+## important came home (FindCall). A team met by an Extreme condition its kits do not cover turns
+## back in the tick after it departs (ExpeditionFieldDay.turn_back; M13-02). Events: team_sent
 ## (SendTeamCommand) and team_returned(world id, purpose, success, team names),
 ## prologue_completed(world id) once at the first return (section 1), and ExpeditionRescue's.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4
@@ -87,14 +88,19 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	var purpose: int = plan.purpose
 	var team: Array[String] = team_names(state)
 	var success: bool = false
-	var specimen: int = -1
 	var found: Array[StringName] = []
 	var added: Dictionary = {}
+	var had: TripFinds.Before = TripFinds.before(state, world_id)
+	var page: TripPage = TripPages.open_page(state, plan.number)
+	var scripted: bool = plan.scripted
 	if plan.day_results.size() >= plan.days():
 		success = ExpeditionReturns.apply(state, rng, found, added)
-		specimen = SpecimenRules.add(state, world_id)
+		SpecimenRules.add(state, world_id)
 	var early: bool = plan.coming_home
 	var days: int = plan.day_results.size()
+	var brought: Array[Dictionary] = TripFinds.since(state, world_id, had)
+	if page != null:
+		page.brought = brought
 	TripPages.close(state, plan, _page_outcome(success, early), added)
 	plan.clear()
 	TeamContactRules.open_return(state, world_id)
@@ -105,10 +111,12 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 		"early": early,
 		"team": team,
 		"days": days,
-		"specimens": 1 if specimen >= 0 else 0,
+		"specimens": _specimens(brought),
 		"found": found,
 	}
 	state.events.post(&"team_debrief", [world_id, summary])
+	if not scripted:
+		FindCall.ring(state, page)
 	if state.flags.get(PROLOGUE_FLAG, false) != true:
 		state.flags[PROLOGUE_FLAG] = true
 		state.events.post(PROLOGUE_EVENT, [world_id])
@@ -119,6 +127,14 @@ static func _page_outcome(success: bool, early: bool) -> String:
 	if early:
 		return "early"
 	return "success" if success else "failed"
+
+
+## How many specimens are among [param brought].
+static func _specimens(brought: Array[Dictionary]) -> int:
+	var count: int = 0
+	for find: Dictionary in TripFinds.of_kind(brought, TripFinds.SPECIMENS):
+		count += type_convert(find["n"], TYPE_INT)
+	return count
 
 
 ## The names of [param state]'s team, leader first (people no longer on the roster skipped).

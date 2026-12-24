@@ -60,6 +60,7 @@ static func name_of(faction_id: StringName) -> String:
 	return String(TranslationServer.translate(NAME_KEY))
 
 
-## True for a conversation that belongs to no faction (the caller's).
+## True for a conversation that belongs to no faction (the caller's); a talk with one of our own
+## teams has no faction either, but is no stranger's.
 static func is_nameless(def: ConversationDef) -> bool:
-	return def != null and def.faction.is_empty()
+	return def != null and def.faction.is_empty() and not TeamContactRules.is_team_talk(def.id)

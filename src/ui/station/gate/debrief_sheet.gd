@@ -3,11 +3,17 @@ extends VBoxContainer
 ## The right side of the team report (owner request 2026-12-10): what the trip did, readable at a
 ## glance. From the top: the outcome banner (icon, title in the outcome's colour, what it means,
 ## the purpose, world and team number, the days and dates, the purpose stamp); the Drone's photo of
-## the world beside the field days, one line each; what came back (each finding as an icon with its
-## name, the specimens, and the world report fields the members added); the team (face, name, role,
+## the world beside the field days, one line each; what came back (a row for each thing brought
+## home, saying what it is and where it is now, DebriefFindRow; then the mission's other results and
+## the world report fields the members added); the team (face, name, role,
 ## and how each came home). Presentation only.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home)
 
+## The player pressed the row of [param find] (TripFinds): show it where it is.
+signal find_requested(find: Dictionary)
+
+## Rows side by side in what came back.
+const FIND_COLUMNS: int = 2
 ## Width of the text columns, at UI scale 1.
 const TEXT_WIDTH: float = 560.0
 ## Face tile size.
@@ -30,7 +36,7 @@ func show_debrief(debrief: DebriefRules.Debrief, state: GameState) -> void:
 	_debrief = debrief
 	add_child(_banner(state))
 	add_child(_days_row())
-	add_child(_found_section())
+	add_child(_found_section(state))
 	add_child(_team_section(state))
 
 
@@ -118,27 +124,55 @@ func _day_line(index: int, entry: Dictionary) -> HBoxContainer:
 	return line
 
 
-func _found_section() -> VBoxContainer:
+func _found_section(state: GameState) -> VBoxContainer:
 	var section := VBoxContainer.new()
 	section.name = "Found"
 	section.add_theme_constant_override(&"separation", 6)
 	section.add_child(_heading(&"DEBRIEF_SECTION_FOUND"))
+	var brought: Array[Dictionary] = _brought()
+	if not brought.is_empty():
+		section.add_child(_find_rows(brought, state))
+	var note: String = DebriefFinds.salvage_note(_debrief.page, state)
+	if not note.is_empty():
+		section.add_child(_wrapped(_label("Note", note, 18, UiPalette.WARN)))
 	var chips := HFlowContainer.new()
 	chips.name = "Findings"
 	chips.add_theme_constant_override(&"h_separation", 22)
 	chips.add_theme_constant_override(&"v_separation", 6)
 	section.add_child(chips)
 	for id: StringName in _debrief.findings:
-		chips.add_child(_chip(id, DebriefText.finding(id)))
-	if _debrief.specimens > 0:
+		if brought.is_empty() or not id in DebriefFinds.COVERED:
+			chips.add_child(_chip(id, DebriefText.finding(id)))
+	if brought.is_empty() and _debrief.specimens > 0:
 		chips.add_child(_chip(&"specimen", DebriefText.specimens(_debrief.specimens)))
 	var fields: PackedStringArray = DebriefText.added_by_role(_debrief.page)
 	if not fields.is_empty():
 		var text: String = "%s: %s" % [tr(&"DEBRIEF_ADDED"), " · ".join(fields)]
 		section.add_child(_wrapped(_label("Added", text, 18, UiPalette.TEXT)))
-	if chips.get_child_count() == 0 and fields.is_empty():
+	if chips.get_child_count() == 0 and fields.is_empty() and brought.is_empty():
 		section.add_child(_label("Added", tr(&"DEBRIEF_NOTHING"), 18, UiPalette.TEXT_DIM))
 	return section
+
+
+## Everything the trip brought home; empty without a page or on one saved before finds were kept.
+func _brought() -> Array[Dictionary]:
+	if _debrief.page == null:
+		return []
+	return _debrief.page.brought
+
+
+func _find_rows(brought: Array[Dictionary], state: GameState) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.name = "Brought"
+	grid.columns = FIND_COLUMNS
+	grid.add_theme_constant_override(&"h_separation", 12)
+	grid.add_theme_constant_override(&"v_separation", 6)
+	for find: Dictionary in brought:
+		var row := DebriefFindRow.new()
+		grid.add_child(row)
+		row.show_find(find, _debrief.world_id, state)
+		row.pressed.connect(find_requested.emit.bind(find))
+	return grid
 
 
 func _team_section(state: GameState) -> VBoxContainer:

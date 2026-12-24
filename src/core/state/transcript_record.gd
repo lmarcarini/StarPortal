@@ -4,7 +4,7 @@ extends RefCounted
 ## (nodes reached and choices made) and whether it was cut off. The Archive renders the text
 ## from the path, so later content changes apply to old transcripts.
 ## Saved shape: {"uid", "conversation", "channel", "world", "tick", "path", "cut_off"},
-## plus the optional "leader" (written only when set);
+## plus the optional "leader" and "trip" (written only when set);
 ## path is [[node id, choice index or −1], ...].
 ## Bible: docs/content/m4-core-systems.md sections 3 and 9
 
@@ -30,6 +30,8 @@ var cut_off: bool = false
 ## Name of the team leader who spoke, kept because the team out now may be another one; "" in
 ## other conversations, and in saves from before the name was kept. The optional key "leader".
 var leader: String = ""
+## Number of the trip a leader's call was about (FindCall); 0 in other conversations.
+var trip: int = 0
 
 
 ## Returns JSON-safe data for saving.
@@ -45,6 +47,8 @@ func to_dict() -> Dictionary:
 	}
 	if not leader.is_empty():
 		data["leader"] = leader
+	if trip > 0:
+		data["trip"] = trip
 	return data
 
 
@@ -59,11 +63,12 @@ static func from_dict(data: Dictionary) -> TranscriptRecord:
 	record.path = read_path(data.get("path"))
 	record.cut_off = data.get("cut_off") == true
 	record.leader = str(data.get("leader", ""))
+	record.trip = SaveFields.read_int(data.get("trip"))
 	return record
 
 
 ## Errors of saved [param data]: keys, uid, conversation id, channel, world string, tick,
-## path, cut_off a bool and leader, when there, a string.
+## path, cut_off a bool and, when there, leader a string and trip a whole number.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = SaveFields.missing(data, KEYS)
 	if not errors.is_empty():
@@ -77,6 +82,8 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 		errors.append("'cut_off' is not a bool")
 	if data.has("leader") and not data["leader"] is String:
 		errors.append("'leader' is not a string")
+	if data.has("trip") and not SaveFields.is_tick(data["trip"]):
+		errors.append("'trip' is not a whole number of at least 0")
 	return errors
 
 

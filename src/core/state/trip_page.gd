@@ -10,7 +10,7 @@ extends RefCounted
 ## (-1 while away), "outcome": OUTCOMES, "people": [{"id", "name", "role"}], "days":
 ## [{"event_id" ("" for a quiet day), "roller", "outcome"}], "added": {person id: [fact name]},
 ## "injuries": {person id: "light" | "serious" | "deceased"}, "photo_pose" (optional, written
-## when >= 0)}.
+## when >= 0), "brought" (optional, written when not empty): [{"kind", "id", "n" for specimens}]}.
 ## Bible: docs/content/location-record.md section 5 (Expedition history)
 
 ## How a trip ended; "away" while it runs.
@@ -40,6 +40,9 @@ var days: Array[Dictionary] = []
 var added: Dictionary = {}
 ## Injuries by person id (INJURIES).
 var injuries: Dictionary = {}
+## Everything the team brought home, most important first (TripFinds): {"kind", "id"}, and "n"
+## for specimens. Empty while away, and on a page saved before finds were kept.
+var brought: Array[Dictionary] = []
 ## The index of this trip among the world's trips: the seed of the camera angles of its ground
 ## photos (DroneGroundPose), so the photos are drawn again, never stored. -1 for a page saved
 ## before ground photos: it has none.
@@ -81,6 +84,8 @@ func to_dict() -> Dictionary:
 	}
 	if photo_pose >= 0:
 		data["photo_pose"] = photo_pose
+	if not brought.is_empty():
+		data["brought"] = brought.duplicate(true)
 	return data
 
 
@@ -93,16 +98,9 @@ static func from_dict(data: Dictionary) -> TripPage:
 	page.departed_tick = type_convert(data.get("departed_tick", 0), TYPE_INT)
 	page.ended_tick = type_convert(data.get("ended_tick", -1), TYPE_INT)
 	page.outcome = str(data.get("outcome", "away"))
-	for key: String in ["people", "days"]:
-		var list: Variant = data.get(key, [])
-		if not list is Array:
-			continue
-		var entries: Array = list
-		for entry: Variant in entries:
-			if entry is Dictionary:
-				var entry_dict: Dictionary = entry
-				var target: Array[Dictionary] = page.people if key == "people" else page.days
-				target.append(entry_dict.duplicate(true))
+	page.people = _objects(data.get("people", []))
+	page.days = _objects(data.get("days", []))
+	page.brought = _objects(data.get("brought", []))
 	page.added = _dict_copy(data.get("added", {}))
 	page.injuries = _dict_copy(data.get("injuries", {}))
 	page.photo_pose = type_convert(data.get("photo_pose", -1), TYPE_INT)
@@ -111,7 +109,8 @@ static func from_dict(data: Dictionary) -> TripPage:
 
 ## Errors for saved [param data], empty when valid: a team number of at least 1, a world id,
 ## a known purpose and outcome, ticks, "people" and "days" arrays of objects, "added" and
-## "injuries" objects (injuries among INJURIES), an optional "photo_pose" of at least 0.
+## "injuries" objects (injuries among INJURIES), an optional "photo_pose" of at least 0 and an
+## optional "brought" array of objects with a kind and an id.
 static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	var number_value: Variant = data.get("number")
@@ -134,6 +133,8 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 		and not (JsonLimits.is_exact_int(data["photo_pose"]) and data["photo_pose"] >= 0)
 	):
 		errors.append("trip 'photo_pose' is not a whole number of at least 0")
+	if data.has("brought") and not _is_find_list(data["brought"]):
+		errors.append("trip 'brought' is not an array of finds")
 	if not data.get("added") is Dictionary:
 		errors.append("trip 'added' is not an object")
 	var injury_data: Variant = data.get("injuries")
@@ -153,6 +154,33 @@ static func _dict_copy(value: Variant) -> Dictionary:
 		return {}
 	var dict: Dictionary = value
 	return dict.duplicate(true)
+
+
+static func _objects(value: Variant) -> Array[Dictionary]:
+	var objects: Array[Dictionary] = []
+	if not value is Array:
+		return objects
+	var entries: Array = value
+	for entry: Variant in entries:
+		if entry is Dictionary:
+			var entry_dict: Dictionary = entry
+			objects.append(entry_dict.duplicate(true))
+	return objects
+
+
+static func _is_find_list(value: Variant) -> bool:
+	if not _is_object_list(value):
+		return false
+	var list: Array = value
+	return list.all(
+		func(entry: Dictionary) -> bool:
+			if (
+				entry.get("kind") == TripFinds.SPECIMENS
+				and not JsonLimits.is_exact_int(entry.get("n"))
+			):
+				return false
+			return entry.get("kind") is String and entry.get("id") is String
+	)
 
 
 static func _is_object_list(value: Variant) -> bool:

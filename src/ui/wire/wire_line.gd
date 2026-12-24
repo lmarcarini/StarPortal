@@ -19,7 +19,7 @@ static func of(card: WireCardData, state: GameState) -> String:
 			return _candidate(state)
 		&"phone_call":
 			return _caller(state)
-		&"request_offered", &"new_research", &"alignment_changed", &"world_reported":
+		&"request_offered", &"new_research", &"alignment_changed", &"world_reported", &"new_papers":
 			return card.detail
 		&"opening_checklist":
 			return _tr(&"WIRE_LINE_CHECKLIST").format(

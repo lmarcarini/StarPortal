@@ -68,7 +68,7 @@ func test_mark_read() -> void:
 	command.apply(_state)
 	assert_bool(_state.archive.is_read(&"doc_note")).is_true()
 	assert_bool(command.validate(_state).is_ok).is_true()
-	assert_array(_events()).is_empty()
+	assert_array(_events()).is_equal([[&"document_read", [&"doc_note"]]])
 	assert_array(GameState.validate_dict(_state.to_dict())).is_empty()
 
 

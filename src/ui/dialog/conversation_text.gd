@@ -19,16 +19,26 @@ const MIN_CONTRAST: float = 4.5
 ## "Speaker: text" for the Line [param node] (just the text without a speaker), with the
 ## speaker's name from [param state]'s SpeakerDefs.
 static func line(state: GameState, node: ConversationNodeDef) -> String:
-	return _spoken(node, speaker_name(state, node.speaker))
+	return _spoken(node, speaker_name(state, node.speaker), text(state, node))
 
 
-## As [method line], in a saved transcript: the team leader is [param leader], the name kept
+## The words of the Line [param node] in the open conversation: locations by the name the player
+## reads, and what the team brought in a leader's call (DebriefFinds.TOKEN).
+static func text(state: GameState, node: ConversationNodeDef) -> String:
+	var active: ActiveConversation = state.conversations.active
+	return _filled(state, node, 0 if active == null else active.trip)
+
+
+## As [method line], in the saved transcript [param record]: the team leader is the name kept
 ## with the transcript, never the leader of the team out now; without one (an older save), the
 ## speaker's general name.
-static func saved_line(state: GameState, node: ConversationNodeDef, leader: String) -> String:
-	if node.speaker == TeamContactRules.LEADER_SPEAKER and not leader.is_empty():
-		return _spoken(node, leader)
-	return _spoken(node, _defined_name(state, node.speaker))
+static func saved_line(
+	state: GameState, node: ConversationNodeDef, record: TranscriptRecord
+) -> String:
+	var words: String = _filled(state, node, record.trip)
+	if node.speaker == TeamContactRules.LEADER_SPEAKER and not record.leader.is_empty():
+		return _spoken(node, record.leader, words)
+	return _spoken(node, _defined_name(state, node.speaker), words)
 
 
 ## The name of speaker [param speaker_id]; the id itself when it has no SpeakerDef. The team
@@ -45,7 +55,9 @@ static func speaker_name(state: GameState, speaker_id: StringName) -> String:
 ## the mission ("Threshold team · 2/3").
 static func speaker_title(state: GameState, speaker_id: StringName) -> String:
 	var def: SpeakerDef = state.speaker_defs.get(speaker_id)
-	if speaker_id == TeamContactRules.LEADER_SPEAKER and def != null and state.expedition.is_out():
+	var active: ActiveConversation = state.conversations.active
+	var away: bool = state.expedition.is_out() and (active == null or active.trip == 0)
+	if speaker_id == TeamContactRules.LEADER_SPEAKER and def != null and away:
 		var plan: ExpeditionState = state.expedition
 		return (
 			"%s · %d/%d"
@@ -72,6 +84,8 @@ static func header(state: GameState, conversation: ConversationDef) -> String:
 		return ""
 	if CallerRules.is_nameless(conversation):
 		return _tr(CallerRules.NAME_KEY)
+	if TeamContactRules.is_team_talk(conversation.id):
+		return _defined_name(state, TeamContactRules.LEADER_SPEAKER)
 	var faction: FactionDef = state.faction_defs.get(conversation.faction)
 	return String(conversation.faction) if faction == null else _tr(faction.name_key)
 
@@ -111,11 +125,14 @@ static func readable_accent(state: GameState, faction_id: StringName, ground: Co
 	return UiPalette.TEXT
 
 
-static func _spoken(node: ConversationNodeDef, speaker: String) -> String:
-	var text: String = LocationName.fill(_tr(node.text_key))
+static func _spoken(node: ConversationNodeDef, speaker: String, words: String) -> String:
 	if node.speaker.is_empty():
-		return text
-	return _tr(&"CONV_LINE").format({"speaker": speaker, "text": text})
+		return words
+	return _tr(&"CONV_LINE").format({"speaker": speaker, "text": words})
+
+
+static func _filled(state: GameState, node: ConversationNodeDef, trip: int) -> String:
+	return DebriefFinds.fill(LocationName.fill(_tr(node.text_key)), trip, state)
 
 
 static func _defined_name(state: GameState, speaker_id: StringName) -> String:

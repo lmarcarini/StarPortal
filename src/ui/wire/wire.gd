@@ -348,6 +348,8 @@ static func _signals() -> Array[StringName]:
 		&"staff_changed",
 		&"power_allocation_changed",
 		&"room_built",
+		&"document_received",
+		&"document_read",
 		&"budget_changed",
 		&"game_loaded",
 	]

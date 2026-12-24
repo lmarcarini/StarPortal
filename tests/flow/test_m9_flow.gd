@@ -12,6 +12,7 @@ extends GdUnitTestSuite
 
 const SCENARIO: String = "res://data/scenarios/scenario_gate_station.json"
 const VIEW: PackedScene = preload("res://src/ui/station/gate/gate_station_view.tscn")
+const FindCallReader := preload("res://tests/flow/find_call_reader.gd")
 const M15Player := preload("res://tests/gate/m15_player.gd")
 const MAX_TICKS: int = 8 * TimeMath.TICKS_PER_DAY
 const SILL: StringName = &"world_sill"
@@ -290,4 +291,5 @@ func _until(done: Callable) -> void:
 		if done.call():
 			return
 		_simulation.advance_tick()
+		FindCallReader.hear(_simulation)
 	assert_bool(done.call()).override_failure_message("waited too long").is_true()

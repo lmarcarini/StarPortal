@@ -58,15 +58,29 @@ static func is_team_call(state: GameState) -> bool:
 	return state.gate.is_incoming_lock() and state.gate.incoming_faction == TEAM_CALLER
 
 
-## True when [param conversation] is a talk with a team: a hail or a team's own call.
+## True when [param conversation] is a talk with a team: a hail, a team's own call or its
+## leader's call about a find.
 static func is_team_talk(conversation: StringName) -> bool:
-	return conversation in [HAIL_CONVERSATION, CALL_CONVERSATION]
+	var in_field: bool = conversation in [HAIL_CONVERSATION, CALL_CONVERSATION]
+	return in_field or FindCall.is_call(conversation)
+
+
+## The leader the base talks to: of the trip an open call is about (FindCall), else of the team
+## out now; null when there is none.
+static func leader(state: GameState) -> PersonState:
+	var active: ActiveConversation = state.conversations.active
+	if active == null or active.trip == 0:
+		return state.staff.find_person(state.expedition.leader_id)
+	var page: TripPage = TripPages.numbered(state, active.trip)
+	if page == null or page.people.is_empty():
+		return null
+	return state.staff.find_person(StringName(str(page.people[0]["id"])))
 
 
 ## The name of the leader of the team the base talks to, or "" when no team is out.
 static func leader_name(state: GameState) -> String:
-	var leader: PersonState = state.staff.find_person(state.expedition.leader_id)
-	return "" if leader == null else leader.name
+	var person: PersonState = leader(state)
+	return "" if person == null else person.name
 
 
 ## Records that the base heard from the team now.

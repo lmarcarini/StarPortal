@@ -234,6 +234,16 @@ opens as a friendly incoming wormhole, the gate monitor lights on every station,
 team walks down the ramp. If the Shutter is closed their code opens it. A **debrief card**
 follows: what they found, who is hurt, what they carried back.
 
+**Everything a team brings back is listed (owner, 2026-12-24).** The report has a row for each
+thing the return added: an address, a paper, an object, something seen that can still be fetched,
+a piece of the world's story, specimens. Each row says what it is and where it is now, and
+pressing it goes there (an address is chosen on the Destinations rack). A Salvage trip that only
+searched says so, and what to do next. HOLDING shows only when something is in Holding.
+
+**The leader calls about what matters (owner, 2026-12-24).** When a team brings an object, a paper
+or a new address, its leader calls over the open Ring before the report and names them. Nothing
+else is worth a call, and the scripted first trip has none: the liaison's own call explains it.
+
 **A team can only talk through an open gate (owner decision).** The automatic check-ins
 that arrived as messages every 24 hours go: they made no sense with the gate closed.
 Instead:
