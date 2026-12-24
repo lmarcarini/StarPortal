@@ -3,8 +3,7 @@ extends Control
 ## The Drone's manual beside its photo (owner, 2026-12-24), so the player can compare the words
 ## with the picture: a paper sheet on the left of the Drone's summary, opened by a small key on
 ## the summary's card. The key shows only once the Archive holds the manual (DroneAdvice).
-## It opens at the part on reading the picture, and that marks the document read, as reading it in
-## the Office does.
+## Opening it marks the document read, as reading it in the Office does.
 ## Bible: docs/content/location-record.md section 4 (Step 2)
 
 ## The sheet's width, and its gap from the screen's edges.
@@ -86,13 +85,3 @@ func _open() -> void:
 		_simulation.submit(MarkDocumentReadCommand.create(DroneAdvice.MANUAL))
 	visible = true
 	_reader.get_default_focus().grab_focus()
-	_show_reading_part()
-
-
-## Scrolls to the manual's last part, how to read the picture: what the player opened it for
-## here. Its length is known only once the sheet has been laid out.
-func _show_reading_part() -> void:
-	for _frame: int in 2:
-		await get_tree().process_frame
-	var pane: ScrollPane = _reader.get_scroll()
-	pane.scroll_vertical = pane.max_scroll()

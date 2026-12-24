@@ -184,7 +184,8 @@ func test_the_summary_offers_no_manual_before_it_is_in_documents() -> void:
 	assert_bool(_screen().get_manual().get_key().visible).is_false()
 
 
-## The manual opens beside the photo, counts as read, and Esc closes it before the summary.
+## The manual opens beside the photo, fits without scrolling and counts as read; Esc closes it
+## before the summary.
 func test_the_manual_opens_beside_the_photo() -> void:
 	DeliverDocumentCommand.deliver(_simulation.state, DroneAdvice.MANUAL)
 	await _land()
@@ -196,11 +197,12 @@ func test_the_manual_opens_beside_the_photo() -> void:
 	assert_bool(manual.is_open()).is_true()
 	assert_str(String(manual.get_reader().get_document_id())).is_equal(String(DroneAdvice.MANUAL))
 	assert_bool(_simulation.state.archive.is_read(DroneAdvice.MANUAL)).is_true()
-	for _frame: int in 3:
-		await get_tree().process_frame
 	var pane: ScrollPane = manual.get_reader().get_scroll()
-	assert_int(pane.max_scroll()).is_greater(0)
-	assert_int(pane.scroll_vertical).is_equal(pane.max_scroll())
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		for _frame: int in 3:
+			await get_tree().process_frame
+		assert_int(pane.max_scroll()).is_equal(0)
 	_cancel()
 	assert_bool(manual.is_open()).is_false()
 	assert_int(_screen().get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
