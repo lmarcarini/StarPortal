@@ -64,3 +64,12 @@ func test_finished_bank_is_switchable_at_once() -> void:
 		assert_bool(PowerRules.is_bank_on(_state, bank)).is_true()
 	assert_bool(_run(SwitchRoomCommand.create(bank.id, false)).is_ok).is_true()
 	assert_int(_state.power.charge_rates[bank.id]).is_equal(0)
+
+
+## Two plants, A switched off: A, the spare one, may be demolished.
+func test_a_stopped_plant_can_be_demolished_while_another_runs() -> void:
+	var plant_a: RoomState = PowerFixture.first_room(_state, &"room_power_plant")
+	_state.base.add_room(&"room_power_plant", 2, Vector2i(6, 11))
+	assert_bool(_run(SwitchRoomCommand.create(plant_a.id, false)).is_ok).is_true()
+	assert_bool(_run(DemolishRoomCommand.create(plant_a.id)).is_ok).is_true()
+	assert_float(PowerRules.supply_mw(_state)).is_equal(30.0)

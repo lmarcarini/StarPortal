@@ -231,7 +231,7 @@ static func from_dict(data: Dictionary) -> GameState:
 ## operations log entry's "tick" must not be later than the clock's tick. Every person's room must
 ## exist and a person still arriving has none (StaffSaveChecks.roster_errors()). With [param defs],
 ## ids are also checked against the content (StaffSaveChecks.content_errors()): room def ids,
-## research ids, role ids, and each assignment's role and slot count, and candidate roles. Errors
+## research ids, role ids, and each assignment's role, and candidate roles. Errors
 ## from a sub-state are prefixed with its key, e.g. "clock: 'tick' is not a whole number ...".
 static func validate_dict(data: Dictionary, defs: GameDefs = null) -> Array[String]:
 	var errors: Array[String] = []

@@ -106,3 +106,20 @@ func test_no_ring_radio_no_hail_to_the_team() -> void:
 	_state.flags.erase(ResearchPerks.RING_RADIO)
 	assert_bool(TeamContactRules.can_hail_team(_state)).is_false()
 	assert_str(String(HailTeamCommand.new().validate(_state).error_code)).is_equal("no_radio")
+
+
+## The rescue window closes while the team's call rings: the call ends with the team.
+func test_a_lost_teams_ringing_call_ends() -> void:
+	var simulation: Simulation = _simulation(0)
+	_send_and_close(simulation)
+	Fixture.advance(simulation, DAY + 3)
+	assert_bool(_state.gate.has_incoming()).is_true()
+	_state.expedition.missed_tick -= ExpeditionRescue.WINDOW_DAYS * DAY
+	Fixture.advance(simulation, 1)
+	assert_bool(_events.has(&"team_lost")).is_true()
+	assert_bool(_events.has(&"team_call_missed")).is_true()
+	assert_bool(_state.gate.has_incoming()).is_false()
+	assert_int(_state.expeditions.caller_number).is_equal(0)
+	assert_str(String(simulation.submit(AnswerIncomingCommand.new()).error_code)).is_equal(
+		"no_incoming"
+	)

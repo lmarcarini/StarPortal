@@ -313,16 +313,16 @@ func _from_horizon(path: PackedVector3Array) -> bool:
 	return path[0].z < _ramp_path()[0].z
 
 
-func _on_team_sent(_world: StringName, purpose: int, team: Array) -> void:
-	var ids: Array[StringName] = RampCrew.ids_of(_state(), team)
+func _on_team_sent(world: StringName, purpose: int, team: Array) -> void:
+	var ids: Array[StringName] = RampCrew.team_ids(_state(), world, team)
 	if ids.is_empty():
 		ids = _ramp.duplicate()
 	_mark.lead(ids, purpose)
 	_unshown = maxi(0, team.size() - send(ids))
 
 
-func _on_team_returned(_world: StringName, purpose: int, _success: bool, team: Array) -> void:
-	var ids: Array[StringName] = RampCrew.ids_of(_state(), team)
+func _on_team_returned(world: StringName, purpose: int, _success: bool, team: Array) -> void:
+	var ids: Array[StringName] = RampCrew.team_ids(_state(), world, team)
 	_mark.lead(ids, purpose)
 	var injured: Array[StringName] = []
 	var state: GameState = _state()

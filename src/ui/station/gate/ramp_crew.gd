@@ -63,13 +63,34 @@ static func along(path: PackedVector3Array, distance: float) -> Vector3:
 	return path[path.size() - 1]
 
 
-## Ids of the people named in [param team] (events carry names or ids), in that order.
+## Ids of the [param team] (names, leader first) an event says went to or came from [param world]:
+## those on the newest trip page of the world with that team, else by name (ids_of()).
+static func team_ids(state: GameState, world: StringName, team: Array) -> Array[StringName]:
+	if state == null:
+		return []
+	var pages: Array[TripPage] = TripPages.of_world(state, world)
+	pages.reverse()
+	for page: TripPage in pages:
+		var ids: Array[StringName] = []
+		var names: Array[String] = []
+		for member: Dictionary in page.people:
+			ids.append(StringName(str(member["id"])))
+			names.append(str(member["name"]))
+		if names == Array(team, TYPE_STRING, &"", null):
+			return ids
+	return ids_of(state, team)
+
+
+## Ids of the people named in [param team] (events carry names or ids), in that order; nobody
+## twice.
 static func ids_of(state: GameState, team: Array) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	if state == null:
 		return ids
 	for entry: Variant in team:
 		for person: PersonState in state.staff.people:
+			if person.id in ids:
+				continue
 			if person.name == str(entry) or person.id == StringName(str(entry)):
 				ids.append(person.id)
 				break

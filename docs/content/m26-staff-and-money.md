@@ -29,7 +29,7 @@ until those labs exist (M4); in M2.6 every scientist is a physics scientist, sho
 
 | Field | Values | Notes |
 | --- | --- | --- |
-| Name | Given name and surname | Drawn from a name list per pipeline |
+| Name | Given name and surname | Drawn from a name list per pipeline; never the name of someone on base or on the list |
 | Role | Scientist, Engineer, Analyst | Fixed for life |
 | Skill | 1 to 5 | One number; it is the role's skill |
 | Salary | $k a month | Steeper than skill (revised 2026-12-16): skill 1 = $12k, 2 = $27k, 3 = $45k, 4 = $72k, 5 = $105k (about $0.4k, $0.9k, $1.5k, $2.4k and $3.5k a day) |

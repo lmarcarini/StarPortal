@@ -183,7 +183,7 @@ func _render() -> void:
 ## The leader's roster entry, or null.
 func _leader() -> PersonState:
 	for person: PersonState in _debrief.people:
-		if person.name == _debrief.leader:
+		if person.id == _debrief.leader_id:
 			return person
 	return null
 

@@ -210,7 +210,7 @@ func _member_card(member: Dictionary, person: PersonState) -> HBoxContainer:
 	card.add_child(face)
 	face.show_person(person)
 	var person_id: String = str(member.get("id", ""))
-	var leader: bool = str(member.get("name", "")) == _debrief.leader
+	var leader: bool = StringName(person_id) == _debrief.leader_id
 	if leader:
 		face.name = "Leader"
 		var tab := LeaderTab.new()

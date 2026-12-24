@@ -96,16 +96,25 @@ static func is_open_to_team(state: GameState) -> bool:
 
 
 ## Loses the whole team of [param state] for [param reason]: the whole team leaves the roster,
-## team_lost is posted and the plan clears.
+## team_lost is posted and the plan clears. A call still ringing ends (team_call_missed).
 static func lose_team(state: GameState, reason: StringName) -> void:
 	var plan: ExpeditionState = state.expedition
 	var world_id: StringName = plan.world_id
+	_stop_ringing(state, plan)
 	TripPages.close(state, plan, "lost")
 	for person_id: StringName in plan.member_ids():
 		state.staff.remove_person(person_id)
 	plan.clear()
 	_end_team_call(state, world_id)
 	state.events.post(&"team_lost", [world_id, reason])
+
+
+## Ends the unanswered call of [param plan]'s team, if it is the one ringing at the Ring: there is
+## nobody left to answer. Another team's or a faction's call is left alone.
+static func _stop_ringing(state: GameState, plan: ExpeditionState) -> void:
+	var ringing: bool = state.gate.incoming_faction == TeamContactRules.TEAM_CALLER
+	if ringing and state.gate.has_incoming() and state.expeditions.caller() == plan:
+		TeamContactRules.ignore_call(state)
 
 
 ## Closes the team's own call wormhole, from [param world], once it has nobody left to bring

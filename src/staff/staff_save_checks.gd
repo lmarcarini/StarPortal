@@ -26,7 +26,8 @@ static func roster_errors(data: Dictionary) -> Array[String]:
 
 ## Errors of the ids in valid [param data] against [param defs]: unknown room def ids, unknown
 ## research ids (active and done), unknown role ids, and people in a room whose slots take
-## another role or more people than it has slots.
+## another role. A room with more people than slots is no error: an update may have cut its slots,
+## so everyone stays and it takes nobody new until it is under the limit.
 static func content_errors(data: Dictionary, defs: GameDefs) -> Array[String]:
 	var room_defs: Dictionary[StringName, RoomDef] = {}
 	for def: RoomDef in defs.rooms:
@@ -55,7 +56,6 @@ static func _people_errors(
 	for role: RoleDef in defs.roles:
 		roles[role.id] = true
 	var errors: Array[String] = []
-	var filled: Dictionary[StringName, int] = {}
 	for index: int in staff.people.size():
 		var person: PersonState = staff.people[index]
 		if not roles.has(person.role):
@@ -66,9 +66,6 @@ static func _people_errors(
 			continue
 		if def.staff_role != person.role:
 			errors.append("staff: people %d is in a room without %s slots" % [index, person.role])
-		filled[room.id] = filled.get(room.id, 0) + 1
-		if filled[room.id] == def.staff_slots + 1:
-			errors.append("staff: room '%s' holds more people than slots" % room.id)
 	return errors
 
 
