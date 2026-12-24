@@ -39,9 +39,10 @@ func teams() -> Array[ExpeditionState]:
 	for slot: ExpeditionState in _slots:
 		if slot.is_out():
 			found.append(slot)
-	found.sort_custom(
-		func(a: ExpeditionState, b: ExpeditionState) -> bool: return a.number < b.number
-	)
+	if found.size() > 1:
+		found.sort_custom(
+			func(a: ExpeditionState, b: ExpeditionState) -> bool: return a.number < b.number
+		)
 	return found
 
 
@@ -140,6 +141,8 @@ func free_slot() -> ExpeditionState:
 ## The person ids of every team out.
 func away_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
+	if not any_out():
+		return ids
 	for team: ExpeditionState in teams():
 		ids.append_array(team.away_ids())
 	return ids

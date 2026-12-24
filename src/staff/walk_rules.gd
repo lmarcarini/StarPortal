@@ -103,9 +103,7 @@ static func nearest_quarters(state: GameState, from: Vector3i) -> Vector3i:
 ## and every door's blocking state (doors change without a room revision).
 static func base_key(state: GameState) -> int:
 	var parts: PackedInt64Array = [RoomState.revision, state.base.rooms.size()]
-	for room: RoomState in state.base.rooms:
-		if room.doors.is_empty():
-			continue
+	for room: RoomState in RoomIndex.not_halls(state.base):
 		for door: RoomDoorState in room.doors:
 			parts.append(int(door.blocks()))
 	for door: DoorState in state.base.doors:

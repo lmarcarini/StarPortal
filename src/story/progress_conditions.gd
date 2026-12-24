@@ -8,9 +8,21 @@ extends RefCounted
 ## StoryRules.check() hands them here.
 ## Bible: docs/content/research-and-progression.md sections 6 and 10
 
+# Whether each kind of condition is a progress condition, by its script: requests ask every tick.
+static var _handled: Dictionary[Script, bool] = {}
+
 
 ## True when [param condition] is one of the progress conditions.
 static func handles(condition: ConditionDef) -> bool:
+	if condition == null:
+		return false
+	var kind: Script = condition.get_script()
+	if not _handled.has(kind):
+		_handled[kind] = _is_progress(condition)
+	return _handled[kind]
+
+
+static func _is_progress(condition: ConditionDef) -> bool:
 	return (
 		condition is CountAtLeastCondition
 		or condition is HeldAtLeastCondition

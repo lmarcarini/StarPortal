@@ -12,8 +12,8 @@ extends RefCounted
 const _COUNT_KEYS: Array[String] = ["build_ticks_left"]
 
 ## Transient, not saved, shared by every room: goes up whenever a room's switch is flipped or
-## it starts or stops building or being demolished, so PowerRules knows its cached totals are
-## stale. Counting down build or demolition ticks does not change it.
+## it starts or stops building, being demolished or being repaired, so PowerRules knows its
+## cached totals are stale. Counting down those ticks does not change it.
 static var revision: int = 0
 
 ## Unique instance id within the base, e.g. &"room_1".
@@ -58,7 +58,11 @@ var damaged: bool = false:
 			revision += 1
 		damaged = value
 ## Ticks of repair left (M4c); 0 when not being repaired.
-var repair_ticks_left: int = 0
+var repair_ticks_left: int = 0:
+	set(value):
+		if (value > 0) != (repair_ticks_left > 0):
+			revision += 1
+		repair_ticks_left = value
 ## Installations fitted to it (M4c-18); optional when loading.
 var installations: Array[InstallationState] = []
 ## Doors between this room and the halls next to it (M16-02); optional when loading.
