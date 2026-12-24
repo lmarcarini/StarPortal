@@ -252,6 +252,10 @@ Instead:
 - While the base holds a wormhole open to a world with a team on it, the **hail** icon
   reaches the team: a short status (where they are in the mission, injuries) and the
   orders Carry on, Come home now, or Stay longer.
+- **How teams talk (owner, 2026-12-24).** No two teams sound the same. The leader answers with a
+  greeting and a line about what matters most where they are: someone hurt, people nearby, a
+  dangerous place, ruins, living things, or nothing at all. The words follow the leader's hidden
+  temper (`recruitment.md`), in the call for help and the answers to orders too.
 - A team in trouble opens the gate from its side and calls: an incoming wormhole with a
   distress conversation. That is how the base hears of trouble before the return.
 - A team that neither returns nor calls by its time is **overdue**: a card on the wire,

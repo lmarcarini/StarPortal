@@ -161,7 +161,8 @@ static func answer_call(state: GameState) -> void:
 	state.expeditions.caller_number = 0
 	hear(state)
 	state.events.post(&"team_called", [plan.world_id])
-	ConversationRules.start(state, CALL_CONVERSATION, &"incoming", plan.world_id)
+	if ConversationRules.start(state, CALL_CONVERSATION, &"incoming", plan.world_id):
+		state.conversations.active.voice = TeamVoice.of(state, plan)
 
 
 ## The team comes home through its own friendly wormhole: the Ring opens as an answered

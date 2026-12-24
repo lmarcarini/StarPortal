@@ -203,6 +203,7 @@ static func finish(state: GameState, cut_off: bool) -> int:
 	record.path = active.path
 	record.cut_off = cut_off
 	record.trip = active.trip
+	record.voice = active.voice
 	if TeamContactRules.is_team_talk(active.conversation):
 		record.leader = TeamContactRules.leader_name(state)
 	state.conversations.transcripts.append(record)

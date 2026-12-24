@@ -64,6 +64,11 @@ field and on expeditions:
 Plus one trait, usually with a twist (Polyglot, Night owl, Claustrophobic, Lucky,
 Ex-Continuity as a later story hook).
 
+**Hidden temper** (owner, 2026-12-24). Everyone also has a temper: steady, cheerful, dry, wary or
+curious. It is never shown and changes no number. It is heard in how they talk on the radio when
+they lead a team (`interface-rethink.md`, section 4), so the player gets to know people by ear.
+It comes from the person's id and name and is not saved.
+
 **Expeditions.** Any mix of people up to the team size. Each field brings something
 obvious: Military survival and fights; Science finds and specimens; Engineering salvage,
 artefact recovery and camps; Medicine field healing; Office contact, trade and documents.

@@ -48,7 +48,8 @@ func apply(state: GameState) -> void:
 	var conversation: StringName = (
 		TeamContactRules.CALL_CONVERSATION if missing else TeamContactRules.HAIL_CONVERSATION
 	)
-	ConversationRules.start(state, conversation, &"wormhole", plan.world_id)
+	if ConversationRules.start(state, conversation, &"wormhole", plan.world_id):
+		state.conversations.active.voice = TeamVoice.of(state, plan)
 
 
 ## Returns JSON-safe data: just the type.
