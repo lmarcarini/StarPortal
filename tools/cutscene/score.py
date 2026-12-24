@@ -9,7 +9,7 @@ import os
 import sys
 
 import numpy as np
-from scipy import signal
+from scipy import ndimage, signal
 from scipy.io import wavfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio"))
@@ -254,12 +254,33 @@ def beds():
     return b
 
 
+def master(x):
+    """Balances the mix to be heard next to the game's own sounds, on small speakers too: less deep
+    bass, overtones of what is left of it, more body and air, and the quiet parts brought up."""
+    def sos(kind, f, order=1):
+        return signal.butter(order, f, btype=kind, fs=SR, output="sos")
+    x = signal.sosfilt(sos("high", 38, 2), x)
+    x = x / np.max(np.abs(x))
+    low = signal.sosfilt(sos("low", 160, 2), x)
+    grit = signal.sosfilt(sos("band", (180, 1400), 2), np.tanh(low * 9))
+    body = signal.sosfilt(sos("band", (350, 3200)), x)
+    air = signal.sosfilt(sos("high", 3000), x)
+    x = x - 0.72 * low + 0.14 * grit + 2.4 * body + 1.1 * air
+    # a slow hand on the level: half way, in dB, from where each moment is to the target
+    heard = signal.sosfilt(sos("high", 250, 2), x)
+    slow = np.sqrt(signal.sosfiltfilt(sos("low", 0.7), (heard ** 2).mean(0)).clip(1e-7))
+    x = x * np.clip((0.17 / slow) ** 0.45, 0.35, 4.0)
+    # peaks: rounded off, then held under -1.5 dB
+    x = np.tanh(x * 1.15)
+    peak = ndimage.maximum_filter1d(np.abs(x).max(0), int(0.006 * SR))
+    gain = ndimage.uniform_filter1d(np.minimum(1.0, 0.80 / np.maximum(peak, 1e-6)), int(0.006 * SR))
+    return x * gain
+
+
 def main():
     fx = reverb(foley(), 2.6, 3800, 0.42)
     mus = reverb(score(), 4.2, 3000, 0.50)
-    x = fx + mus * 1.25 + beds()
-    x = signal.sosfilt(signal.butter(2, 28, btype="high", fs=SR, output="sos"), x)
-    x = np.tanh(x / np.max(np.abs(x)) * 1.9) / np.tanh(1.9) * 0.89
+    x = master(fx * 1.15 + mus * 1.25 + beds())
     x *= np.minimum(1, (LENGTH - T) / 1.2)
     wavfile.write(sys.argv[1], SR, (x.T * 32767).astype(np.int16))
     for a in range(0, 49, 3):
