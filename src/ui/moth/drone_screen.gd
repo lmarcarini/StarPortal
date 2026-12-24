@@ -75,6 +75,7 @@ func _init() -> void:
 	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_photo)
 	_root.add_child(_feed)
+	_feed.set_cast(_make_team)
 	_feed.finished.connect(_on_feed_finished)
 	_feed.cut.connect(func() -> void: Audio.cut_drone_flight())
 	_return_button.text = &"DRONE_RETURN"
@@ -315,7 +316,7 @@ func _fill_summary() -> void:
 	var state: GameState = _simulation.state
 	var scene: WorldScene = SceneNow.of(state, _world)
 	if scene != null:
-		_photo.show_photo(scene, _stamp(state, _world))
+		_photo.show_photo(scene, _stamp(state, _world), _make_team)
 	var lines: PackedStringArray = DroneReadings.lines(state, _world)
 	var papers: String = DroneReadings.papers(state, _world)
 	if not papers.is_empty():
@@ -327,6 +328,16 @@ func _fill_summary() -> void:
 		label.add_theme_font_size_override(&"font_size", LINE_SIZE)
 		label.text = line
 		_lines.add_child(label)
+
+
+## The team out on the flight's world, for its picture of [param spec]; null with none there.
+func _make_team(spec: DroneSetSpec) -> DroneTeam:
+	if _simulation == null:
+		return null
+	var state: GameState = _simulation.state
+	return DroneTeam.create(
+		spec, DroneTeam.people_at(state, _world), DroneTeam.is_waiting(state, _world)
+	)
 
 
 func _stamp(state: GameState, world_id: StringName) -> String:
