@@ -590,6 +590,12 @@ Each entry has four fields:
 
 ## 2026-12-24 — The opening video ends in the game
 
-- **Decision:** New game loads first, under a "Loading" line, with the game held still and silent behind the opening video. The video then clears straight to the Gate, and the first phone call rings only then.
+- **Decision:** New game loads first, with the game held still and silent behind the opening video. The video then clears straight to the Gate, and the first phone call rings only then.
 - **Reason:** Owner, 2026-12-24: the loading break after the video broke the immersion; loading before it is fine. Loading during the video was rejected: building the game holds the main thread, which would stop the picture and sound.
 - **Bible section:** [art-and-audio.md](bible/art-and-audio.md#drone-feed-and-cutscenes)
+
+## 2026-12-24 — A loading screen with a tip
+
+- **Decision:** Loading from the main menu shows a black screen with a small Ring in the bottom right corner, its lamps lit one after another, and a random gameplay tip on its left, never the same twice in a row. New game shows it before the opening video; Continue, Load and Scenarios show it before the base. There are 14 tips, all about how to play, and none tells anything of the story.
+- **Reason:** Owner, 2026-12-24: asked for the screen, its layout and tips without spoilers. The tips' texts are Claude's proposal. Loading is not stretched so that a tip can be read.
+- **Bible section:** [art-and-audio.md](bible/art-and-audio.md#ui-and-typography)
