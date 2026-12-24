@@ -1,7 +1,8 @@
 class_name CancelResearchCommand
 extends Command
 ## The player cancels the project running at [member room_id]: half its cost comes back
-## (ResearchRules.refund_k(); materials spent are not) and its progress is lost. Posts
+## (ResearchRules.refund_k(); materials spent are not) and its progress is lost. Also
+## cancels a project stranded by a demolished building, wherever it was queued to go on. Posts
 ## budget_changed and research_cancelled(project id, room id).
 ## Bible: docs/content/research-and-progression.md section 3
 
@@ -43,6 +44,8 @@ func apply(state: GameState) -> void:
 	var def: ResearchDef = state.research_defs.get(project_id)
 	if def != null:
 		state.budget.credit(ResearchRules.refund_k(def))
+	for other: ResearchBench in state.research.benches.values():
+		other.queue.erase(project_id)
 	bench.active = &""
 	bench.ticks_done = 0
 	state.events.post(&"budget_changed", [state.budget.funds_k])

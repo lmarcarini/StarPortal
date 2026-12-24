@@ -187,3 +187,72 @@ func test_commands_round_trip() -> void:
 		var data: Dictionary = JSON.parse_string(JSON.stringify(command.to_dict()))
 		var rebuilt: Command = CommandFactory.from_dict(data).value
 		assert_dict(rebuilt.to_dict()).is_equal(command.to_dict())
+
+
+## A project under way at the lab, whose lab then goes: [param gone] removes it at once,
+## otherwise it is only coming down.
+func _strand(gone: bool = true) -> void:
+	_run(StartResearchCommand.create(&"t_sci"))
+	_ticks(60)
+	_lab.demolish_ticks_left = 10
+	if gone:
+		_state.base.remove_room(_lab.id)
+
+
+func _second_lab() -> RoomState:
+	var room: RoomState = _state.base.add_room(&"room_research_lab", 1, Vector2i(30, 2))
+	room.powered_on = true
+	return room
+
+
+func test_another_lab_goes_on_with_a_stranded_project_for_free() -> void:
+	for gone: bool in [false, true]:
+		before_test()
+		var def: ResearchDef = _state.research_defs[&"t_sci"]
+		def.piece_artefact = ART
+		def.piece_count = 1
+		StoryRulesItems.give_artefact(_state, ART)
+		_strand(gone)
+		var done: int = _state.research.bench_of(_lab.id).ticks_done
+		assert_int(done).is_greater(0)
+		var none: CommandResult = _run(StartResearchCommand.create(&"t_sci"))
+		assert_str(String(none.error_code)).is_equal("needs_building")
+		var other: RoomState = _second_lab()
+		_state.budget.funds_k = 0
+		assert_bool(_run(StartResearchCommand.create(&"t_sci")).is_ok).is_true()
+		assert_int(_state.budget.funds_k).is_equal(0)
+		assert_str(String(_state.research.room_running(&"t_sci"))).is_equal(String(other.id))
+		assert_int(_state.research.bench_of(other.id).ticks_done).is_equal(done)
+		assert_bool(_state.research.bench_of(_lab.id).is_running()).is_false()
+
+
+func test_a_stranded_project_waits_in_a_busy_labs_queue() -> void:
+	_strand()
+	var other: RoomState = _second_lab()
+	_run(StartResearchCommand.create(&"t_sci_b", other.id))
+	assert_bool(_run(QueueResearchCommand.new(&"t_sci", other.id)).is_ok).is_true()
+	var done: int = _state.research.bench_of(_lab.id).ticks_done
+	_run(CancelResearchCommand.new(other.id))
+	ResearchSystem.start_next(_state, other.id)
+	assert_str(String(_state.research.bench_of(other.id).active)).is_equal("t_sci")
+	assert_int(_state.research.bench_of(other.id).ticks_done).is_equal(done)
+
+
+func test_cancelling_a_stranded_project_refunds_half_and_leaves_the_queue() -> void:
+	_strand()
+	var other: RoomState = _second_lab()
+	_run(StartResearchCommand.create(&"t_sci_b", other.id))
+	_run(QueueResearchCommand.new(&"t_sci", other.id))
+	var funds: int = _state.budget.funds_k
+	assert_bool(_run(CancelResearchCommand.new(_lab.id)).is_ok).is_true()
+	assert_int(_state.budget.funds_k).is_equal(funds + 50)
+	assert_str(String(_state.research.room_running(&"t_sci"))).is_empty()
+	assert_str(String(_state.research.room_queuing(&"t_sci"))).is_empty()
+
+
+func test_demolishing_a_lab_frees_its_queue_and_keeps_its_project() -> void:
+	_run(StartResearchCommand.create(&"t_sci"))
+	_run(QueueResearchCommand.new(&"t_sci_b", _lab.id))
+	assert_bool(_run(DemolishRoomCommand.create(_lab.id)).is_ok).is_true()
+	assert_str(String(_state.research.room_queuing(&"t_sci_b"))).is_empty()
+	assert_str(String(ResearchRules.stranded_at(_state, &"t_sci"))).is_equal(String(_lab.id))

@@ -7,7 +7,7 @@ extends RefCounted
 ## docs/content/research-and-progression.md section 7
 
 ## What a tile's status line shows.
-enum Status { DONE, RUNNING, QUEUED, NEW, OPEN }
+enum Status { DONE, RUNNING, QUEUED, NEW, OPEN, STRANDED }
 
 ## Icon of each discipline (tabs, tiles, benches).
 const ICONS: Dictionary[StringName, StringName] = {
@@ -34,21 +34,24 @@ static func status(state: GameState, def: ResearchDef) -> Status:
 	var research: ResearchState = state.research
 	if research.is_done(def.id):
 		return Status.DONE
-	if not research.room_running(def.id).is_empty():
+	if not ResearchRules.running_at(state, def.id).is_empty():
 		return Status.RUNNING
 	if not research.room_queuing(def.id).is_empty():
 		return Status.QUEUED
+	if not research.room_running(def.id).is_empty():
+		return Status.STRANDED
 	if research.is_new(def.id):
 		return Status.NEW
 	return Status.OPEN
 
 
-## The tile's status line: "DONE", "62% · 4H LEFT", "QUEUED 1", "NEW" or "1D · $300K".
+## The tile's status line: "DONE", "62% · 4H LEFT", "QUEUED 1", "NEW", "1D · $300K" or
+## "62% · STOPPED" when its building was demolished.
 static func status_line(state: GameState, def: ResearchDef) -> String:
 	match status(state, def):
 		Status.DONE:
 			return _tr(&"LAB_DONE")
-		Status.RUNNING:
+		Status.RUNNING, Status.STRANDED:
 			return running_line(state, def)
 		Status.QUEUED:
 			var room: StringName = state.research.room_queuing(def.id)
@@ -60,12 +63,15 @@ static func status_line(state: GameState, def: ResearchDef) -> String:
 
 
 ## "62% · 4H LEFT" for the running [param def], or why it stands still: "62% · NO POWER",
-## "62% · DAMAGED" or "62% · NO STAFF".
+## "62% · DAMAGED", "62% · NO STAFF" or "62% · STOPPED" (its building was demolished).
 static func running_line(state: GameState, def: ResearchDef) -> String:
-	var room: RoomState = state.base.find_room(state.research.room_running(def.id))
-	if room == null:
+	var room_id: StringName = state.research.room_running(def.id)
+	if room_id.is_empty():
 		return ""
-	var pct: int = floori(ResearchSpeed.progress(state, room.id) * 100.0)
+	var pct: int = floori(ResearchSpeed.progress(state, room_id) * 100.0)
+	if not ResearchRules.stranded_at(state, def.id).is_empty():
+		return "%d%% · %s" % [pct, _tr(&"LAB_STOPPED")]
+	var room: RoomState = state.base.find_room(room_id)
 	var stopped: String = off_reason(state, room)
 	if not stopped.is_empty():
 		return "%d%% · %s" % [pct, stopped]

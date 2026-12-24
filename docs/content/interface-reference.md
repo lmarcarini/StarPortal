@@ -279,6 +279,8 @@ comes first, so the Base is a lit 2D plan table for now.
   box with one icon line per effect, three tiles for time, cost and the staff needed (and
   pieces or specimens when they apply), NEEDS as lit keys for done prerequisites, and
   START (amber) and ADD TO QUEUE at the foot (REMOVE FROM QUEUE while the project waits in one).
+  A project whose building was demolished reads "62% · STOPPED" on its tile; the panel shows
+  how far it got in place of NEEDS, CONTINUE in place of START, and CANCEL above it.
 - Console: one **bench** per research building (`lab_benches`), 268 wide, scrolling when
   there are more: the building and its staff of the right field, the current project with
   a progress bar, its queue as small icon chips; an idle bench says IDLE with a lit amber
