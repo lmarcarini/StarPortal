@@ -98,7 +98,7 @@ func test_assignment_to_missing_room_is_rejected() -> void:
 	assert_str("; ".join(GameState.validate_dict(data))).contains("missing room 'room_999'")
 
 
-func test_wrong_role_or_overfull_room_is_rejected() -> void:
+func test_wrong_role_is_rejected_and_an_overfull_room_loads() -> void:
 	var errors: Array[String] = _errors_after(
 		func(data: Dictionary) -> void:
 			for index: int in 4:
@@ -106,7 +106,25 @@ func test_wrong_role_or_overfull_room_is_rejected() -> void:
 	)
 	var text: String = "; ".join(errors)
 	assert_str(text).contains("in a room without role_scientist slots")
-	assert_str(text).contains("holds more people than slots")
+	assert_str(text).not_contains("more people")
+	var data: Dictionary = _data(_state())
+	for index: int in 3:
+		data["staff"]["people"][index]["role"] = "role_analyst"
+		data["staff"]["people"][index]["room_id"] = "room_2"
+	var defs: GameDefs = GameDefs.from_registry(Registry)
+	var cut: Array[RoomDef] = []
+	for def: RoomDef in defs.rooms:
+		var copy: RoomDef = def.duplicate()
+		copy.staff_slots = mini(copy.staff_slots, 1)
+		cut.append(copy)
+	defs.rooms = cut
+	assert_array(GameState.validate_dict(data, defs)).is_empty()
+	var loaded: GameState = GameState.from_dict(data)
+	for def: RoomDef in cut:
+		loaded.room_defs[def.id] = def
+	var room: RoomState = loaded.base.find_room(&"room_2")
+	assert_int(StaffRules.assigned(loaded, room).size()).is_equal(4)
+	assert_int(StaffRules.free_slots(loaded, room)).is_equal(0)
 
 
 func test_arriving_person_with_a_room_is_rejected() -> void:

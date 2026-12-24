@@ -149,3 +149,32 @@ func test_a_lost_team_lists_the_missing() -> void:
 	var sheet: DebriefSheet = _view.get_team_report().get_sheet()
 	assert_str(sheet.get_text_of("Outcome")).is_equal("Team lost")
 	assert_str(sheet.get_text_of("Status")).is_equal("Missing")
+
+
+## Two people of one name: the report shows the ones who went, by id, not the first of that name.
+func test_namesakes_are_not_mixed_up() -> void:
+	var stay: PersonState = _people()[0]
+	var leader: PersonState = _people()[1]
+	var medic: PersonState = _people()[2]
+	stay.name = leader.name
+	medic.name = leader.name
+	var world: StringName = Fixture.DialFixture.OPEN_ID
+	var page := TripPage.new()
+	page.world_id = world
+	page.departed_tick = 0
+	page.outcome = "success"
+	page.ended_tick = _simulation.state.clock.tick
+	for person: PersonState in [leader, medic]:
+		page.people.append(
+			{"id": String(person.id), "name": person.name, "role": String(person.role)}
+		)
+	_simulation.state.expeditions.trips.append(page)
+	var team: Array = [leader.name, medic.name]
+	var debrief: DebriefRules.Debrief = DebriefRules.of_return(
+		_simulation.state, world, {"team": team}
+	)
+	assert_array(debrief.people).contains_exactly([leader, medic])
+	assert_str(String(debrief.leader_id)).is_equal(String(leader.id))
+	assert_array(RampCrew.team_ids(_simulation.state, world, team)).contains_exactly(
+		[leader.id, medic.id]
+	)

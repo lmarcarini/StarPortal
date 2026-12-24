@@ -81,36 +81,62 @@ func load_file(path: String, defs: GameDefs = null) -> Result:
 
 ## Writes [param state] to autosave_1, after shifting older autosaves down one slot.
 ## The oldest (autosave_3) is dropped, so at most three autosave files exist. The new file
-## is fully written before anything is rotated. Known gap: a crash after the rotation and
-## before the final rename leaves the newest data only in autosave_1.json.tmp, which is
-## not read back.
+## is fully written before anything is rotated. A crash before the final rename leaves the
+## newest data in autosave_1.json.tmp; listing the slots, or the next autosave, puts it in place.
 func autosave(state: GameState) -> Result:
 	if state.outcome.has_failed():
 		return Result.fail(&"game_over")
+	recover_autosave()
 	var slot := StringName(AUTOSAVE_PREFIX + "1")
 	var path := slot_path(slot)
 	var written := _write_temp(path, _serialize(state))
 	if not written.is_ok:
 		return written
-	for index: int in range(AUTOSAVE_SLOTS - 1, 0, -1):
+	var rotated := _rotate_autosaves()
+	if not rotated.is_ok:
+		return rotated
+	EventBus.game_saved.emit(slot)
+	return Result.ok(path)
+
+
+## Finishes an autosave that a crash cut short: when autosave_1.json.tmp is a complete save no
+## older than autosave_1, it becomes autosave_1. A partial file is left alone. Returns true when
+## one was recovered.
+func recover_autosave() -> bool:
+	var path := slot_path(StringName(AUTOSAVE_PREFIX + "1"))
+	if not FileAccess.file_exists(path + TEMP_SUFFIX):
+		return false
+	var newest := _file_entry(path + TEMP_SUFFIX)
+	if newest.is_empty():
+		return false
+	var current := _file_entry(path)
+	if not current.is_empty() and current["saved_at_unix"] > newest["saved_at_unix"]:
+		return false
+	return _rotate_autosaves().is_ok
+
+
+## Shifts the autosaves down one slot, dropping the oldest, and puts autosave_1.json.tmp in
+## autosave_1. When autosave_1 is already empty (a crash after the shift) nothing is shifted.
+func _rotate_autosaves() -> Result:
+	var path := slot_path(StringName(AUTOSAVE_PREFIX + "1"))
+	var shifts: int = AUTOSAVE_SLOTS - 1 if FileAccess.file_exists(path) else 0
+	for index: int in range(shifts, 0, -1):
 		var from_path := slot_path(StringName(AUTOSAVE_PREFIX + str(index)))
 		if not FileAccess.file_exists(from_path):
 			continue
 		var moved := _move_file(from_path, slot_path(StringName(AUTOSAVE_PREFIX + str(index + 1))))
 		if not moved.is_ok:
 			return moved
-	var replaced := _replace_with_temp(path)
-	if not replaced.is_ok:
-		return replaced
-	EventBus.game_saved.emit(slot)
-	return Result.ok(path)
+	return _replace_with_temp(path)
 
 
 ## Returns one entry per readable save file, newest first:
 ## {slot: StringName, tick: int, saved_at_unix: int, format_version: int}.
 ## Temporary files, invalid names, unreadable or corrupt files, and files whose header
-## "tick" differs from the state's clock tick are skipped.
+## "tick" differs from the state's clock tick are skipped. First recovers an autosave cut short
+## by a crash (recover_autosave()).
 func list_slots() -> Array[Dictionary]:
+	recover_autosave()
 	var slots: Array[Dictionary] = []
 	var dir := DirAccess.open(saves_dir)
 	if dir == null:
@@ -132,6 +158,7 @@ func list_slots() -> Array[Dictionary]:
 ## why (a newer or older format, a broken file...), newest file first. Usable entries have
 ## "error" = &"" (the save list, M4.6-02).
 func list_all_slots() -> Array[Dictionary]:
+	recover_autosave()
 	var slots: Array[Dictionary] = []
 	var dir := DirAccess.open(saves_dir)
 	if dir == null:
@@ -325,7 +352,16 @@ static func _header_tick_matches_clock(data: Dictionary) -> bool:
 
 ## Returns the list_slots() entry for [param slot], or {} when it cannot be read.
 func _slot_entry(slot: StringName) -> Dictionary:
-	var read := _read_data(slot_path(slot))
+	var entry := _file_entry(slot_path(slot))
+	if not entry.is_empty():
+		entry["slot"] = slot
+	return entry
+
+
+## Returns {tick, saved_at_unix, format_version} of the save at [param path], or {} when it
+## cannot be read.
+func _file_entry(path: String) -> Dictionary:
+	var read := _read_data(path)
 	if not read.is_ok:
 		return {}
 	var data: Dictionary = read.value
@@ -337,7 +373,6 @@ func _slot_entry(slot: StringName) -> Dictionary:
 	var tick: int = data["tick"]
 	var saved_at_unix: int = data["saved_at_unix"]
 	return {
-		"slot": slot,
 		"tick": tick,
 		"saved_at_unix": saved_at_unix,
 		"format_version": version.value,

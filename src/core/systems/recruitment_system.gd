@@ -14,6 +14,8 @@ extends SimSystem
 
 ## Id of the system and of its random stream.
 const ID: StringName = &"recruitment"
+## Most times a candidate is drawn again because someone already has the name.
+const MAX_REDRAWS: int = 100
 
 var _balance: BalanceConfig
 var _roles: Array[RoleDef] = []
@@ -72,10 +74,26 @@ func _arrive(state: GameState, day: int) -> bool:
 	var role: RoleDef = _pick_role(state, rng)
 	if role == null:
 		return false
-	var candidate: CandidateState = RecruitmentRules.draw_candidate(rng, _balance, role, _names)
+	var candidate: CandidateState = _draw_new_name(state, rng, role)
 	candidate.leaves_day = day + RecruitmentRules.STAY_DAYS
 	state.recruitment.add_candidate(candidate)
 	return true
+
+
+## A candidate of [param role] whose name nobody on base or on the list has.
+func _draw_new_name(state: GameState, rng: RandomNumberGenerator, role: RoleDef) -> CandidateState:
+	var taken: Array[String] = []
+	for person: PersonState in state.staff.people:
+		taken.append(person.name)
+	for listed: CandidateState in state.recruitment.candidates:
+		taken.append(listed.name)
+	var roles: Array[RoleDef] = _roles + _expedition_roles
+	var drawn: CandidateState = RecruitmentRules.draw_candidate(rng, _balance, role, _names)
+	for attempt: int in MAX_REDRAWS:
+		if not StaffNames.is_taken(drawn.name, taken, roles):
+			break
+		drawn = RecruitmentRules.draw_candidate(rng, _balance, role, _names)
+	return drawn
 
 
 ## A missing profession first (no draw), else the seeded draw.

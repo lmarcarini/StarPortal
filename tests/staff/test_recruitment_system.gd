@@ -215,3 +215,23 @@ func test_bad_recruitment_data_is_rejected() -> void:
 	data = JSON.parse_string(JSON.stringify(_game.to_dict()))
 	data.erase("recruitment")
 	assert_array(GameState.validate_dict(data)).is_not_empty()
+
+
+## With a name list of six names, everyone who arrives still has a name of their own, titles
+## aside.
+func test_no_two_people_share_a_name() -> void:
+	var names := StaffNameListDef.new()
+	names.unisex_names = ["Ana", "Rui"]
+	names.surnames = ["Costa", "Lima", "Reis"]
+	_system = RecruitmentSystem.new(_defs.balance, _defs.roles, names)
+	_game.recruitment.candidates.clear()
+	for day: int in range(1, 3):
+		_game.clock.tick = day * TimeMath.TICKS_PER_DAY
+		_system.on_day(_game)
+	var seen: Array[String] = []
+	for candidate: CandidateState in _game.recruitment.candidates:
+		var bare: String = StaffNames.without_title(candidate.name, _defs.roles)
+		assert_array(seen).not_contains([bare])
+		seen.append(bare)
+	assert_int(seen.size()).is_equal(4)
+	assert_bool(StaffNames.is_taken("Dr Ana Lima", ["Ana Lima"], _defs.roles)).is_true()

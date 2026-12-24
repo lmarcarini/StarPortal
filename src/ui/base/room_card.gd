@@ -15,6 +15,8 @@ signal unassign_pressed(person_id: StringName)
 
 const FACE: float = 74.0
 const FACE_PITCH: float = 84.0
+## Faces that fit across the card. A room over its slots (after an update) shows this many.
+const MOST_FACES: int = 4
 const STAFF_Y: float = 194.0
 ## Where the [RoomPanel] (installed items, the action) starts.
 const PANEL_Y: float = 318.0
@@ -119,7 +121,7 @@ func _sync_faces() -> void:
 	var state: GameState = _state()
 	var people: Array[PersonState] = []
 	if state != null and _room != null and _def != null:
-		people = RoomCardText.people(state, _room).slice(0, _def.staff_slots)
+		people = RoomCardText.people(state, _room).slice(0, maxi(_def.staff_slots, MOST_FACES))
 	while _faces.size() < people.size():
 		var face := RoomFaceKey.new()
 		face.position = _slot_rect(_faces.size()).position

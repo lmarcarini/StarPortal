@@ -60,11 +60,11 @@ func get_type() -> StringName:
 
 
 ## Rejects an unknown room (&"unknown_room"), a site (&"not_built"), a room already coming
-## down (&"already_demolishing"), the Gate and Control Rooms (&"fixed_room"), the last Power
-## Plant (&"last_plant"), a room whose beds the people on the roster need (&"beds_needed":
-## "Dismiss someone first.") and a connector whose removal
-## leaves a room or site touching no corridor, lift or stairs, or a room with no way to the
-## Gate Room, counting rooms already coming down as gone (&"leaves_room_unconnected").
+## down (&"already_demolishing"), the Gate and Control Rooms (&"fixed_room"), the last running
+## Power Plant (&"last_plant"; a stopped one may go while another runs), a room whose beds the
+## people on the roster need (&"beds_needed": "Dismiss someone first.") and a connector whose
+## removal leaves a room or site touching no corridor, lift or stairs, or a room with no way to
+## the Gate Room, counting rooms already coming down as gone (&"leaves_room_unconnected").
 func validate(state: GameState) -> CommandResult:
 	var room: RoomState = state.base.find_room(room_id)
 	var def: RoomDef = null if room == null else state.room_defs.get(room.def_id)
@@ -110,7 +110,7 @@ func _protection_error(state: GameState, room: RoomState, def: RoomDef) -> Strin
 		return &"fixed_room"
 	if ArtefactRules.slots_used(state, ArtefactRules.room_uid_of(room.id)) > 0:
 		return &"holds_artefacts"
-	if def.power_output_mw > 0.0 and _plants_left(state) <= 1:
+	if def.power_output_mw > 0.0 and _plants_left(state, room) == 0:
 		return &"last_plant"
 	if def.beds > 0 and StaffRules.beds_free(state) < def.beds:
 		return &"beds_needed"
@@ -123,10 +123,13 @@ func _protection_error(state: GameState, room: RoomState, def: RoomDef) -> Strin
 	return &""
 
 
-## Running plants of the base: built, not coming down and switched on (m2-base.md section 3).
-func _plants_left(state: GameState) -> int:
+## Running plants of the base without [param leaving]: built, not coming down and switched on
+## (m2-base.md section 3).
+func _plants_left(state: GameState, leaving: RoomState) -> int:
 	var count: int = 0
 	for other: RoomState in state.base.rooms:
+		if other == leaving:
+			continue
 		var def: RoomDef = state.room_defs.get(other.def_id)
 		if def != null and def.power_output_mw > 0.0 and PowerRules.is_running(other, def):
 			count += 1

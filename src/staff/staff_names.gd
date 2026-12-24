@@ -22,6 +22,22 @@ static func draw(
 	return " ".join(parts)
 
 
+## True when [param wanted] is, titles aside, one of [param taken]: "Dr Ana Ferreira" and
+## "Ana Ferreira" are the same name. [param roles] gives the titles.
+static func is_taken(wanted: String, taken: Array[String], roles: Array[RoleDef]) -> bool:
+	var bare: String = without_title(wanted, roles)
+	return taken.any(func(other: String) -> bool: return without_title(other, roles) == bare)
+
+
+## [param full_name] without the title of any of [param roles].
+static func without_title(full_name: String, roles: Array[RoleDef]) -> String:
+	for role: RoleDef in roles:
+		for title: String in role.titles:
+			if not title.is_empty() and full_name.begins_with(title + " "):
+				return full_name.trim_prefix(title + " ")
+	return full_name
+
+
 static func _pick(rng: RandomNumberGenerator, options: Array[String]) -> String:
 	if options.is_empty():
 		return ""

@@ -18,12 +18,14 @@ class Debrief:
 	var world_id: StringName = &""
 	## The purpose (ExpeditionState.Purpose).
 	var purpose: int = 0
-	## Members still on the roster, by name.
+	## Members still on the roster, leader first.
 	var people: Array[PersonState] = []
 	## Finding icons (HardwareIcons ids).
 	var findings: Array[StringName] = []
 	## The leader's name ("" when unknown).
 	var leader: String = ""
+	## The leader's person id (&"" when unknown).
+	var leader_id: StringName = &""
 	## Field days done (0 when unknown).
 	var days: int = 0
 	## Specimens of alien life the team brought home (M7-03).
@@ -48,11 +50,10 @@ static func of_return(state: GameState, world: StringName, summary: Dictionary) 
 		d.outcome = Outcome.SUCCESS if summary.get("success", false) == true else Outcome.FAILED
 	var team: Variant = summary.get("team", [])
 	var names: Array = team if team is Array else []
-	d.people = people_named(state, names)
-	d.leader = str(names[0]) if not names.is_empty() else ""
 	d.days = type_convert(summary.get("days", 0), TYPE_INT)
 	d.specimens = type_convert(summary.get("specimens", 0), TYPE_INT)
 	d.page = page_of(state, world, state.clock.tick)
+	_fill_people(d, state, names)
 	if state.worlds.has_reached(world, WorldsState.WorldStatus.SURVEYED):
 		d.findings.append(&"surveyed")
 	var found: Variant = summary.get("found", [])
@@ -83,6 +84,7 @@ static func of_log(state: GameState, entry: LogEntry) -> Debrief:
 	}
 	var d: Debrief = of_return(state, entry.world_id, summary)
 	d.page = page_of(state, entry.world_id, entry.tick)
+	_fill_people(d, state, names)
 	d.findings.assign(d.findings.filter(func(id: StringName) -> bool: return id == &"surveyed"))
 	return d
 
@@ -102,11 +104,7 @@ static func of_end(world: StringName, lost: bool, state: GameState = null) -> De
 		return d
 	d.page = page_of(state, world, state.clock.tick)
 	if d.page != null:
-		var names: Array = d.page.people.map(
-			func(p: Dictionary) -> String: return str(p.get("name", ""))
-		)
-		d.people = people_named(state, names)
-		d.leader = str(names[0]) if not names.is_empty() else ""
+		_fill_people(d, state, [])
 		d.days = d.page.days.size()
 		d.purpose = d.page.purpose
 	return d
@@ -121,6 +119,24 @@ static func page_of(state: GameState, world: StringName, tick: int) -> TripPage:
 		if page.world_id == world and not page.is_open() and page.ended_tick <= tick:
 			return page
 	return null
+
+
+## Sets who went on [param d]: from its page by person id, so two people of one name are never
+## mixed up; without a page, by [param names] (leader first).
+static func _fill_people(d: Debrief, state: GameState, names: Array) -> void:
+	if d.page == null or d.page.people.is_empty():
+		d.people = people_named(state, names)
+		d.leader = str(names[0]) if not names.is_empty() else ""
+		var first: PersonState = null if d.people.is_empty() else d.people[0]
+		d.leader_id = first.id if first != null and first.name == d.leader else &""
+		return
+	d.people.clear()
+	for member: Dictionary in d.page.people:
+		var person: PersonState = state.staff.find_person(StringName(str(member["id"])))
+		if person != null:
+			d.people.append(person)
+	d.leader = str(d.page.people[0]["name"])
+	d.leader_id = StringName(str(d.page.people[0]["id"]))
 
 
 ## The people of [param state] called [param names], in the order of [param names] (the leader

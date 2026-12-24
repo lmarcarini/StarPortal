@@ -211,7 +211,8 @@ time is for a full crew. Corridors are drag-placed as a run; the run is one site
 - **Cancel a site:** refunds 75% of its cost at any point, instantly.
 - **Demolish a room:** refunds 50% and takes a quarter of its build time, during which the room
   is off. Rooms are never moved.
-- Not allowed: the Gate Room, the Control Room, the last Power Plant, the starting lift, and
+- Not allowed: the Gate Room, the Control Room, the last running Power Plant (a
+  switched-off one may go while another runs), the starting lift, and
   any corridor, lift or stairs whose removal would leave a room touching nothing, or with no way
   to the Gate Room. The reason shows on the button.
 
