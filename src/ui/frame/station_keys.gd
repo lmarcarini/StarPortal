@@ -2,11 +2,10 @@ class_name StationKeys
 extends Control
 ## The frame's four station keys, bottom left (interface-reference.md section 4,
 ## station_keys): Gate, Base, Lab and Office, 148 x 168 and 10 px apart, each a 56 px icon
-## over a 26 px label. The current station's key is amber; a red lamp in its top right corner
-## when something there needs the player (the hosted views' needs_attention()). The Lab key is
-## off (dim, unavailable) until a Research Lab exists. In a blackout the keys lose their
-## backlight and the Base key, where the fix is, gets a red lamp and outline. Keyboard
-## (F1-F4, Q/E), mouse and gamepad.
+## over a 26 px label. The current station's key is amber. The Lab key is off (dim, unavailable)
+## until a Research Lab exists. The keys carry no news: the wire does (owner, 2026-12-24). In a
+## blackout they lose their backlight and the Base key, where the fix is, gets a red lamp and
+## outline. Keyboard (F1-F4, Q/E), mouse and gamepad.
 ## Bible: docs/content/interface-reference.md section 4
 
 ## The player pressed the key of [param station].
@@ -15,14 +14,11 @@ signal station_chosen(station: StringName)
 ## Key size and gap, in pixels.
 const KEY: Vector2 = Vector2(148, 168)
 const GAP: float = 10.0
-## Seconds between two reads of the attention lamps.
-const POLL_SECONDS: float = 0.5
 ## How the keys look with no backlight.
 const UNLIT: Color = Color(0.62, 0.62, 0.6)
 
 var _switcher: ViewSwitcher = null
 var _keys: Dictionary[StringName, RefKey] = {}
-var _poll: float = 0.0
 var _blackout: bool = false
 
 
@@ -58,8 +54,7 @@ func bind(switcher: ViewSwitcher) -> void:
 	refresh()
 
 
-## Lights the current station's key and the attention lamps; an unavailable station's key
-## is off.
+## Lights the current station's key; an unavailable station's key is off.
 func refresh() -> void:
 	if _switcher == null:
 		return
@@ -69,7 +64,7 @@ func refresh() -> void:
 		var current: bool = station == _switcher.current_station()
 		key.style = RefPaint.KeyStyle.AMBER if current else RefPaint.KeyStyle.STEEL
 		var flagged: bool = _blackout and station == &"base"
-		key.lamp = _switcher.station_needs_attention(station) or flagged
+		key.lamp = flagged
 		key.alarm = flagged
 		key.modulate = UNLIT if _blackout and not flagged else Color.WHITE
 
@@ -97,7 +92,7 @@ func is_current(station: StringName) -> bool:
 	return _keys[station].style == RefPaint.KeyStyle.AMBER
 
 
-## Whether [param station]'s attention lamp is lit.
+## Whether [param station]'s blackout lamp is lit.
 func has_lamp(station: StringName) -> bool:
 	return _keys[station].lamp
 
@@ -109,10 +104,3 @@ func get_buttons() -> Array[Button]:
 		if not _keys[station].disabled:
 			found.append(_keys[station])
 	return found
-
-
-func _process(delta: float) -> void:
-	_poll -= delta
-	if _poll <= 0.0:
-		_poll = POLL_SECONDS
-		refresh()

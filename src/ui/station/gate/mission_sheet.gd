@@ -10,10 +10,10 @@ extends PaperCard
 ## two (the leader's included); gamepad A opens the picker, Y then Y on a second place swaps.
 ## Folder tabs above the paper hold the saved teams, and the SAVE TEAM key beside the places saves
 ## one (card #587: SavedTeamTabs, SavedTeamKey; a load fills the draft, never sends). Then the
-## Salvage target row (SalvageTargetRow) or Search, the Hazards (TeamStarsPanel: the team's stars,
-## no lamps), Will study (WillStudyRow), the loadout slip on the left edge (LoadoutPanel, M13-02;
-## GO warns once before an Extreme condition would turn the team back), and the GO hazard key,
-## which submits SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows
+## Salvage targets by name (SalvageTargetRow) or Search, the Hazards (TeamStarsPanel: the team's
+## stars, no lamps), Will study (WillStudyRow), the loadout slip on the left edge (LoadoutPanel,
+## M13-02; GO warns once before an Extreme condition would turn the team back), and the GO hazard
+## key, which submits SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows
 ## beside GO. M16-07: adding someone submits MUSTER (they walk to the Gate Room), taking them off
 ## or closing without GO submits RELEASE (SheetMuster), and the GO key's caption shows who is on
 ## the way.
@@ -69,6 +69,7 @@ func _ready() -> void:
 	_places.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.add_child(_places)
 	_body.add_child(_days_help)
+	_targets.name = "SalvageTargets"
 	_targets.position = Vector2(16, LOWER_TOP)
 	_targets.target_chosen.connect(choose_target)
 	_body.add_child(_targets)
@@ -381,7 +382,7 @@ func _render_lower() -> void:
 	_targets.visible = salvage
 	if salvage:
 		_targets.show_targets(_simulation.state, _draft)
-	_stars.position.y = LOWER_TOP + (48.0 if salvage else 4.0)
+	_stars.position.y = LOWER_TOP + 4.0 + (_targets.lines_height() + 4.0 if salvage else 0.0)
 	_stars.show_team(_simulation.state, _draft.people)
 	_study.position = Vector2(16, _stars.position.y + _stars.size.y + 8.0)
 	_study.show_team(_simulation.state, _draft.people, get_purpose(), _draft.world_id)

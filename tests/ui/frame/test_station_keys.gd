@@ -1,5 +1,5 @@
 ## The four station keys (M4.10-03): Gate, Base, Lab and Office reach every screen; the
-## current key is lit; lamps follow the hosted views' needs_attention(); Lab is off while
+## current key is lit; no key carries a lamp for news; Lab is off while
 ## nothing can be researched (no Research Lab, no visible project); F1-F4 and the mouse.
 ## Bible: docs/content/interface-rethink.md section 3
 extends GdUnitTestSuite
@@ -54,11 +54,17 @@ func test_keys_light_the_current_station_and_the_lab_is_off() -> void:
 	assert_bool(_keys().is_current(&"gate")).is_false()
 
 
-func test_lamps_follow_needs_attention() -> void:
-	var switcher: ViewSwitcher = _shell.view_switcher
+## News is the wire's (owner, 2026-12-24): an unopened project or a new candidate lights no key.
+func test_news_lights_no_station_key() -> void:
+	var state: GameState = SimClock.simulation.state
+	PowerFixture.lab(state)
+	EventBus.room_built.emit(&"lab")
+	var project: ResearchDef = ResearchRules.visible_projects(state, &"science")[0]
+	state.research.revealed.append(project.id)
+	assert_bool(LabTabs.has_new(state, &"science")).is_true()
 	_keys().refresh()
 	for station: StringName in ViewSwitcher.STATION_ORDER:
-		assert_bool(_keys().has_lamp(station)).is_equal(switcher.station_needs_attention(station))
+		assert_bool(_keys().has_lamp(station)).is_false()
 
 
 func test_f_keys_reach_the_stations() -> void:

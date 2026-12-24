@@ -73,7 +73,7 @@ The frame is thin and physical, bolted around the scene.
 | Top left | Clock and speed | A wall clock with a date flap; three keys: pause, play, fast. (The slow lamp was retired 2026-12-12) |
 | Top right | Three gauges: funds, power and charge, Confidence | Needles and bars, one number each. Detail on hover. Click goes to the station that owns it |
 | Left edge | **The wire:** the last few events as icon cards | Replaces the log line and the alert list. Each card carries its action buttons (section 6). Cards age out to a stack; the stack opens the full log |
-| Bottom left | Four station keys: Gate, Base, Lab, Office | Large icons, lit when current, a lamp when something there needs the player |
+| Bottom left | Four station keys: Gate, Base, Lab, Office | Large icons, lit when current; news comes on the wire, not as a lamp here (owner, 2026-12-24) |
 | Bottom right | Gate monitor | A small live picture of the gate, on every station but Gate. Shows dialling, an open wormhole, an incoming one. Click goes to Gate |
 
 Removed from the frame: Save and Load (pause menu), the debug button, the tab titles with
@@ -178,8 +178,9 @@ flickering with the horizon. From left to right:
 - **Horizon cut-off:** a big red button in a hazard frame under a clear guard. It shuts the
   wormhole; while the Drone is out the first press lifts the guard and a second, within three
   seconds, presses it.
-- **Drone control:** a small screen (READY, or IN FLIGHT with its radar sweeping), two sticks and
-  a LAUNCH key. It launches the Drone from its station in the hall. The slot is empty, like the
+- **Drone control:** a small screen (READY, or IN FLIGHT with its radar sweeping) and a
+  LAUNCH key. It launches the Drone from its station in the hall; the Drone flies its sweep by
+  itself, so there are no flight sticks (owner, 2026-12-24). The slot is empty, like the
   Comms, until the Survey Drone is researched (E03). Then the controls are there but warn in
   amber: NEEDS DRONE BAY until the bay is built, NO DRONE when the Drone is lost and must be
   rebuilt (REBUILDING once ordered) (owner, 2026-12-22).

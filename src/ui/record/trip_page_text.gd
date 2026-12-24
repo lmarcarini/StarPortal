@@ -3,9 +3,10 @@ extends RefCounted
 ## One trip's page in the location record's Expedition history, as record rows (M12-04,
 ## docs/content/location-record.md section 5): a heading row (date, team number, purpose, days
 ## and how it ended), then the team (leader first, with professions), each field day's event with
-## its check and outcome, what each member added to the record, the injuries, and a line on the
-## ground photos (shown in GroundPhotoStrip). Also the one-line entries of Drone flights and hails.
-## Pure; translated with the TranslationServer so it stays static.
+## its check (the profession it tested, who rolled) and outcome, what each member added to the
+## record, the injuries, and a line on the ground photos (shown in GroundPhotoStrip). Also the
+## one-line entries of Drone flights and hails. Pure; translated with the TranslationServer so it
+## stays static.
 ## Bible: docs/content/location-record.md section 5 (Expedition history)
 
 ## Log entries shown as one line in the history: Drone flights and losses, unanswered hails.
@@ -69,8 +70,22 @@ static func day(entry: Dictionary) -> String:
 	var line: String = ExpeditionLogText.field_event_line(
 		{"event_id": entry.get("event_id", ""), "outcome": outcome, "name": entry.get("roller")}
 	)
-	var check: StringName = &"RECORD_TRIP_PASSED" if outcome == "finding" else &"RECORD_TRIP_FAILED"
-	return "%s (%s)" % [line, _tr(check)]
+	return "%s (%s)" % [line, check(entry)]
+
+
+## What the check of field day [param entry] tested and how it went: "Engineer check: Dr Ana Reis
+## failed", or "Engineer check failed: no engineer on the team" when nobody had the profession.
+static func check(entry: Dictionary) -> String:
+	var def: FieldEventDef = FieldEvents.find(StringName(str(entry.get("event_id", ""))))
+	if def == null:
+		return ""
+	var roller: String = str(entry.get("roller", ""))
+	var key: String = "RECORD_TRIP_CHECK_PASSED"
+	if str(entry.get("outcome", "")) != "finding":
+		key = "RECORD_TRIP_CHECK_FAILED"
+	if roller.is_empty():
+		key += "_NOBODY"
+	return _tr(StringName(key)).format({"role": PersonnelText.role_name(def.role), "name": roller})
 
 
 ## What each profession added (noise audit, 2026-12-12): "Soldier +4 · Scientist +7"; "Nothing

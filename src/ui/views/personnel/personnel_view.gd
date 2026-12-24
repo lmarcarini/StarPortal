@@ -85,12 +85,6 @@ func get_title_key() -> StringName:
 	return &"STAFF_TITLE"
 
 
-## True while a new candidate is unseen: the switcher then shows the tab's dot
-## ("Personnel •").
-func needs_attention() -> bool:
-	return _board.new_candidates
-
-
 ## Shows sub-tab [param id] (&"candidates" or &"roster"); anything else keeps the current one.
 func show_sub_tab(id: StringName) -> void:
 	if id == &"candidates":
@@ -118,9 +112,7 @@ func refresh() -> void:
 	if is_visible_in_tree() and _board.get_page() == PersonnelBoard.Page.CANDIDATES:
 		_seen_number = newest
 	var unseen: bool = newest > _seen_number and not state.recruitment.candidates.is_empty()
-	if unseen != _board.new_candidates:
-		_board.new_candidates = unseen
-		title_changed.emit()
+	_board.new_candidates = unseen
 	_board.show_state(state)
 	var shown: StringName = _panel.get_id()
 	if _board.row_of(shown) == null:

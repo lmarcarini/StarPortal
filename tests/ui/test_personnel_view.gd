@@ -83,13 +83,8 @@ func test_new_candidate_dot_and_countdown() -> void:
 	_state().events.drain()
 	EventBus.candidates_changed.emit()
 	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8) •"])
-	assert_bool(_view.needs_attention()).is_true()
-	var titles: Array[int] = [0]
-	_view.title_changed.connect(func() -> void: titles[0] += 1)
 	board.show_page(PersonnelBoard.Page.CANDIDATES)
 	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8)"])
-	assert_bool(_view.needs_attention()).is_false()
-	assert_int(titles[0]).is_equal(1)
 	assert_str(_rows()[0].texts()[4]).contains("Leaves in 4 d · ")
 	assert_str(_rows()[7].texts()[4]).contains("Leaves in 12 d · ")
 

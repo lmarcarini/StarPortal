@@ -151,6 +151,20 @@ func test_the_photo_pose_is_optional_in_a_save() -> void:
 	assert_array(TripPage.validate_dict(data)).is_not_empty()
 
 
+## The page and the team's report say which profession a check tested and who rolled (owner,
+## 2026-12-24).
+func test_a_day_names_what_its_check_tested() -> void:
+	var ice: Dictionary = {"event_id": "thin_ice", "outcome": "finding", "roller": "Dr Ana Reis"}
+	assert_str(TripPageText.day(ice)).ends_with("(Engineer check: Dr Ana Reis passed)")
+	ice["outcome"] = "light"
+	assert_str(TripPageText.day(ice)).ends_with("(Engineer check: Dr Ana Reis failed)")
+	ice["roller"] = ""
+	assert_str(TripPageText.day(ice)).ends_with(
+		"(Engineer check: failed with nobody of that profession)"
+	)
+	assert_str(TripPageText.day({"event_id": "", "outcome": "quiet"})).is_equal("A quiet day.")
+
+
 func test_only_a_team_that_came_back_has_photos() -> void:
 	Fixture.set_trip(_state, ExpeditionState.Purpose.SURVEY, Fixture.WORLD_ID)
 	var page: TripPage = TripPages.open(_state, _state.expedition)

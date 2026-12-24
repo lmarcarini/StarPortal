@@ -1,11 +1,12 @@
 class_name DroneControlBay
 extends ConsoleBay
-## The Drone's controls on the portal console (replaces DRONE): a phosphor scope with the Drone
-## seen from above and its status, two flight sticks and a big launch key under its lamps. The
-## Drone itself rests on its station in the hall (DroneStation3D). Docked and ready, the launch
-## key glows green; while the Drone is out the scope sweeps and the lamps blink amber; when it
-## cannot fly the key is dark. The slot is empty until the Survey Drone is researched (E03); then
-## the controls warn in amber that the Drone bay must be built, and later that the Drone is lost.
+## The Drone's controls on the portal console (replaces DRONE): a wide phosphor scope with the
+## Drone seen from above and its status, and a big launch key under its lamps. It has no flight
+## sticks: the Drone flies its sweep by itself (owner, 2026-12-24). The Drone itself rests on its
+## station in the hall (DroneStation3D). Docked and ready, the launch key glows green; while the
+## Drone is out the scope sweeps and the lamps blink amber; when it cannot fly the key is dark.
+## The slot is empty until the Survey Drone is researched (E03); then the controls warn in amber
+## that the Drone bay must be built, and later that the Drone is lost.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
 ## The bay's size.
@@ -13,8 +14,7 @@ const BAY_SIZE: Vector2 = Vector2(560, 200)
 ## The lamps' colour while the Drone is out.
 const AMBER: Color = Color(1.0, 0.68, 0.2)
 
-const _SCOPE: Rect2 = Rect2(22, 22, 230, 146)
-const _STICKS: Array[Vector2] = [Vector2(312, 96), Vector2(396, 96)]
+const _SCOPE: Rect2 = Rect2(22, 22, 406, 146)
 const _KEY: Rect2 = Rect2(452, 62, 84, 84)
 const _KEY_ON: Color = Color8(70, 168, 84)
 const _KEY_OFF: Color = Color8(44, 58, 47)
@@ -58,10 +58,6 @@ func _paint_bay() -> void:
 	PanelPaint.face(self, Rect2(Vector2.ZERO, size))
 	PanelPaint.screws(self, Rect2(Vector2.ZERO, size))
 	_paint_scope()
-	for stick: Vector2 in _STICKS:
-		_paint_stick(stick)
-	PanelPaint.stencil(self, Vector2(293, 152), "LIFT", 13)
-	PanelPaint.stencil(self, Vector2(371, 152), "STEER", 13)
 	_paint_launch_key()
 	PanelPaint.stencil(self, Vector2(22, 190), "DRONE CONTROL", 14)
 
@@ -69,7 +65,7 @@ func _paint_bay() -> void:
 func _paint_scope() -> void:
 	PanelPaint.screen(self, _SCOPE, docked or out or is_warning())
 	var green: Color = PanelPaint.PHOSPHOR
-	var middle: Vector2 = _SCOPE.position + Vector2(160, 84)
+	var middle: Vector2 = _SCOPE.position + Vector2(326, 76)
 	for ring: float in [24.0, 48.0]:
 		draw_arc(middle, ring, 0.0, TAU, 40, Color(green, 0.14), 1.0, true)
 	draw_line(middle - Vector2(54, 0), middle + Vector2(54, 0), Color(green, 0.1), 1.0)
@@ -83,7 +79,7 @@ func _paint_scope() -> void:
 	var at: Vector2 = _SCOPE.position + Vector2(12, 24)
 	var status: String = tr(status_key())
 	var ink: Color = AMBER if is_warning() else green
-	draw_string(RefText.MONO_BOLD, at, status, HORIZONTAL_ALIGNMENT_LEFT, 206, 16, ink)
+	draw_string(RefText.MONO_BOLD, at, status, HORIZONTAL_ALIGNMENT_LEFT, 250, 16, ink)
 	for i: int in 3:
 		var y: float = _SCOPE.position.y + 62.0 + 26.0 * i
 		var label: String = ["PWR", "LNK", "CAM"][i]
@@ -104,19 +100,6 @@ func _paint_plan(at: Vector2, ink: Color) -> void:
 		var blade: Vector2 = Vector2.from_angle(get_time() * 2.5 * corner.x * corner.y) * 8.0
 		draw_line(tip - blade, tip + blade, Color(ink, 0.6), 1.5, true)
 	draw_colored_polygon(RefPaint.rounded(Rect2(at - Vector2(17, 8), Vector2(34, 16)), 7.0), ink)
-
-
-func _paint_stick(at: Vector2) -> void:
-	draw_circle(at, 34.0, PanelPaint.SEAM)
-	draw_circle(at, 31.0, Color8(30, 32, 34))
-	draw_arc(at, 25.0, 0.0, TAU, 32, Color(1, 1, 1, 0.08), 2.0, true)
-	for turn: int in 4:
-		var way: Vector2 = Vector2.from_angle(TAU * turn / 4.0)
-		draw_line(at + way * 25.0, at + way * 29.0, Color(1, 1, 1, 0.3), 2.0)
-	draw_circle(at + Vector2(2, 4), 17.0, Color(0, 0, 0, 0.5))
-	draw_circle(at, 16.0, Color8(18, 19, 20))
-	draw_circle(at, 14.0, Color8(62, 65, 68))
-	draw_circle(at + Vector2(-2, -3), 9.0, Color8(84, 88, 92))
 
 
 func _paint_launch_key() -> void:

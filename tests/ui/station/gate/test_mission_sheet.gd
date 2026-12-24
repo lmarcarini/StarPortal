@@ -182,10 +182,37 @@ func test_salvage_offers_search_and_targets() -> void:
 	)
 	var sheet: MissionSheet = _sheet_with_team()
 	sheet.pick(_id(StartingStaff.ENGINEER))
-	sheet.choose_target(Fixture.ANCHOR_ID)
+	var lines: Array[SalvageTargetLine] = _targets_of(sheet).get_lines()
+	assert_int(lines.size()).is_equal(2)
+	assert_str(lines[0].shown_name()).is_equal("Search for a target")
+	assert_bool(lines[0].is_chosen).is_true()
+	assert_str(String(lines[1].name_key)).is_equal("TARGET_ANCHOR")
+	lines[1].pressed.emit()
+	assert_str(String(sheet.get_draft().target_id)).is_equal(String(Fixture.ANCHOR_ID))
+	assert_bool(_targets_of(sheet).get_lines()[1].is_chosen).is_true()
 	assert_str(String(sheet.reason())).is_empty()
 	sheet.go()
 	assert_str(String(state.expedition.target_id)).is_equal(String(Fixture.ANCHOR_ID))
+
+
+func _targets_of(sheet: MissionSheet) -> SalvageTargetRow:
+	return sheet.find_child("SalvageTargets", true, false) as SalvageTargetRow
+
+
+## Every target name fits its line in both languages.
+func test_target_names_fit_their_line() -> void:
+	var locale: String = TranslationServer.get_locale()
+	for language: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(language)
+		for def: WorldDef in Registry.get_all_of(WorldDef):
+			for target: WorldTargetDef in def.targets:
+				var line: SalvageTargetLine = auto_free(SalvageTargetLine.new())
+				line.name_key = target.name_key
+				line.size = SalvageTargetLine.SIZE
+				var room: float = SalvageTargetLine.SIZE.x - SalvageTargetLine.TEXT_X
+				var style := RefText.make(RefText.LABEL, line.font_size(), Color.BLACK, 0.3)
+				assert_float(style.width(line.shown_name())).is_less(room)
+	TranslationServer.set_locale(locale)
 
 
 func test_training_adds_a_place() -> void:

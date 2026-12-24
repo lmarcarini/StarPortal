@@ -39,7 +39,7 @@ var goes_back: bool = false:
 		queue_redraw()
 ## Label size, in pixels.
 var label_size: int = 22
-## Red lamp in the top right corner (something needs the player there).
+## Red lamp in the top right corner (a blackout's Base key).
 var lamp: bool = false:
 	set(value):
 		lamp = value

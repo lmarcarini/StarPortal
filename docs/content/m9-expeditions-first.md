@@ -80,7 +80,7 @@ can happen, and what comes back.
 | --- | --- | --- | --- | --- |
 | Soldier | **Military** reconnaissance | 1 | Threat raised to GOOD with its reasons; the world's targets marked recoverable (as a MOTH Close look) | Never blind; soldier checks are 1 easier; later trips to this world are not blind |
 | Scientist | **Scientific** survey | 2 | Today's Survey: world SURVEYED (Confidence +3 the first time), threat and biohazard GOOD, a survey report | None beyond the survey |
-| Engineer | **Salvage** | 1 | One recoverable target brought home (today's Recover); with none known, the team searches and marks targets recoverable but brings nothing | The only purpose with a choice: the target, on the sheet |
+| Engineer | **Salvage** | 1 | One recoverable target brought home (today's Recover); with none known, the team searches and marks targets recoverable but brings nothing | The only purpose with a choice: the target, on the sheet, each one by its name |
 | Analyst | **Archaeological** | 2 | The far Ring's log copied (section 6); on ruins, a 30% chance of one more address and any marks document on the targets | Addresses |
 | Medic | **Contact** | 1 | On a world with people or a controller: they are met (`FactionRules.meet`), standing +2, and the world's first conversation opens at the debrief. Elsewhere: nothing new, and no warning on the sheet | Injuries in the field are one step lighter for the whole team |
 

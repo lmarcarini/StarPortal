@@ -80,16 +80,6 @@ func is_available() -> bool:
 	return _available
 
 
-## The station's lamp: a visible project not yet opened.
-func needs_attention() -> bool:
-	if _simulation == null:
-		return false
-	for discipline: StringName in ResearchRules.open_disciplines(_simulation.state):
-		if LabTabs.has_new(_simulation.state, discipline):
-			return true
-	return false
-
-
 ## The research categories loaded by the Registry (content checks).
 static func categories() -> Array[ResearchCategoryDef]:
 	var found: Array[ResearchCategoryDef] = []

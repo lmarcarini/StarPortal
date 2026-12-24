@@ -267,8 +267,10 @@ RECORD_GROUND_LANDMARK,Team T-{n} · landmark,Equipe T-{n} · marco
 RECORD_GROUND_PENDING,"Team T-{n}: 2 photos on file (the camera needs a display to draw them)","Equipe T-{n}: 2 fotos arquivadas (a câmera precisa de uma tela para desenhá-las)"
 RECORD_TRIP_LEADER,"leader, {role}","líder, {role}"
 RECORD_TRIP_QUIET,A quiet day.,Um dia tranquilo.
-RECORD_TRIP_PASSED,check passed,teste aprovado
-RECORD_TRIP_FAILED,check failed,teste falhou
+RECORD_TRIP_CHECK_PASSED,{role} check: {name} passed,Teste de {role}: {name} passou
+RECORD_TRIP_CHECK_FAILED,{role} check: {name} failed,Teste de {role}: {name} falhou
+RECORD_TRIP_CHECK_PASSED_NOBODY,{role} check: passed with nobody of that profession,Teste de {role}: passou sem ninguém dessa profissão
+RECORD_TRIP_CHECK_FAILED_NOBODY,{role} check: failed with nobody of that profession,Teste de {role}: falhou sem ninguém dessa profissão
 RECORD_TRIP_NOTHING,Nothing new,Nada de novo
 RECORD_TRIP_NO_INJURIES,None,Nenhum
 RECORD_TRIP_INJURY_LIGHT,light injury,ferimento leve
