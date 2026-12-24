@@ -1,9 +1,9 @@
 class_name SoakExpeditions
 extends RefCounted
-## The soak bot's expeditions, kept cheap: on an open wormhole to a Probed world whose true
-## threat is MED or HIGH (where the worst field events can happen), with no team out, it sends
-## a mixed team (M9-02: the leader's role and the team size turn with each send), at most
-## MAX_SENDS times a run. While a team is
+## The soak bot's expeditions, kept cheap: on an open wormhole with no team out,
+## and at most once every TRIP_EVERY_TICKS, it sends a mixed team (M9-02: the leader's role and the
+## team size turn with each send) to a Probed world where a field event can leave a team missing,
+## at most MAX_SENDS times a run, or else an Archaeological one to copy a far log. While a team is
 ## missing it dials the team's world (rescue_address()) and, on a lock there, orders Come through
 ## and keeps the wormhole open until the team is through. Deterministic: no random draws.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model; Missed check-in and rescue)
@@ -13,9 +13,12 @@ const OUTCOMES: Array[String] = [
 	"field_event", "field_event:injury", "team_distress", "team_rescued"
 ]
 ## Most teams the bot sends in a run.
-const MAX_SENDS: int = 12
+const MAX_SENDS: int = 20
 ## Most Archaeological teams the bot sends to copy far logs in a run (M9-04).
-const MAX_DIGS: int = 24
+const MAX_DIGS: int = 60
+## Least time between two departures, in ticks (four days): trips, and the reports they pay for,
+## last all year, since the stipend alone does not cover the base's costs.
+const TRIP_EVERY_TICKS: int = 5760
 ## Leader roles, in turn (a role with nobody free is skipped).
 const LEADER_ROLES: Array[StringName] = [
 	StartingStaff.SOLDIER,
@@ -29,6 +32,8 @@ const LEADER_ROLES: Array[StringName] = [
 var sends: int = 0
 ## Archaeological teams sent to copy far logs so far.
 var digs: int = 0
+## Tick before which the bot sends nobody (TRIP_EVERY_TICKS after the last departure).
+var _next_trip_tick: int = 0
 
 
 ## Submits at most one expedition command on [param simulation] (a hail with its order counts as
@@ -42,9 +47,19 @@ func work(simulation: Simulation) -> bool:
 		return true
 	if plan.mode == ExpeditionState.Mode.MISSING:
 		return _rescue(simulation)
-	if plan.mode == ExpeditionState.Mode.IDLE and _dig(simulation):
-		return true
-	if plan.mode != ExpeditionState.Mode.IDLE or sends >= MAX_SENDS or not _worth_sending(state):
+	if plan.mode != ExpeditionState.Mode.IDLE or state.clock.tick < _next_trip_tick:
+		return false
+	if _turns_teams_back(state) or not (_send(simulation) or _dig(simulation)):
+		return false
+	_next_trip_tick = state.clock.tick + TRIP_EVERY_TICKS
+	return true
+
+
+## Sends a mixed team to a world worth it (_worth_sending()), at most MAX_SENDS times a run;
+## true when it did.
+func _send(simulation: Simulation) -> bool:
+	var state: GameState = simulation.state
+	if sends >= MAX_SENDS or not _worth_sending(state):
 		return false
 	var team: TeamPick = _team(state, sends)
 	if team == null or not _try(simulation, SendTeamCommand.create(team)):
@@ -124,7 +139,22 @@ static func _worth_sending(state: GameState) -> bool:
 	if not state.worlds.has_reached(world_id, WorldsState.WorldStatus.PROBED):
 		return false
 	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
-	return facts != null and facts.threat >= WorldDef.Threat.MED
+	return facts != null and _can_go_missing(facts)
+
+
+## True when a field event on a world of [param facts] can end with the team missing.
+static func _can_go_missing(facts: WorldFacts) -> bool:
+	return FieldEvents.pool(ExpeditionState.Purpose.NONE, facts).any(
+		func(def: FieldEventDef) -> bool: return def.setback == FieldEventDef.Setback.MISSED
+	)
+
+
+## True when an Extreme condition of the connected world sends a team straight home (M13-02): the
+## bot packs no kits, so such a trip would only use up its sends.
+static func _turns_teams_back(state: GameState) -> bool:
+	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, state.gate.connected_world_id)
+	var no_kits: Array[StringName] = []
+	return facts == null or not LoadoutRules.turned_back_by(facts, no_kits).is_empty()
 
 
 ## Mixed teams (M9-02): the leader's role turns through LEADER_ROLES (from the first with
@@ -146,8 +176,7 @@ static func _team(state: GameState, sent: int) -> TeamPick:
 
 static func _fit(state: GameState, role: StringName) -> Array[PersonState]:
 	return state.staff.people.filter(
-		func(p: PersonState) -> bool:
-			return p.role == role and not p.is_injured() and p.is_on_base(state.clock.tick)
+		func(p: PersonState) -> bool: return p.role == role and ExpeditionRules.is_free(state, p)
 	)
 
 

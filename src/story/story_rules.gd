@@ -50,7 +50,10 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 
 ## True when every one of [param conditions] holds (true for none).
 static func check_all(state: GameState, conditions: Array[ConditionDef]) -> bool:
-	return failing(state, conditions).is_empty()
+	for condition: ConditionDef in conditions:
+		if not check(state, condition):
+			return false
+	return true
 
 
 ## The conditions of [param conditions] that do not hold, in order.

@@ -43,8 +43,8 @@ static func _here(state: GameState, person: PersonState, room: RoomState) -> boo
 ## Every built Security Post of [param state], in build order.
 static func posts(state: GameState) -> Array[RoomState]:
 	var found: Array[RoomState] = []
-	for room: RoomState in state.base.rooms:
-		if room.def_id == POST_DEF and room.is_built():
+	for room: RoomState in RoomIndex.of_def(state.base, POST_DEF):
+		if room.is_built():
 			found.append(room)
 	return found
 

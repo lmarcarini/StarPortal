@@ -25,6 +25,9 @@ var next_room_number: int = 1
 ## Blast doors on corridor cells (M4c).
 var doors: Array[DoorState] = []
 
+# Memory only: the rooms find_room() found, checked again on every use.
+var _last_found: Dictionary[StringName, RoomState] = {}
+
 
 ## Places a new built, unturned room of [param def_id] at [param origin] on level
 ## [param level] (1 the top) with
@@ -72,8 +75,14 @@ func cancel_dig() -> bool:
 
 ## Returns the room with instance id [param room_id], or null.
 func find_room(room_id: StringName) -> RoomState:
+	if room_id.is_empty():
+		return null
+	var last: RoomState = _last_found.get(room_id)
+	if last != null and last.id == room_id and rooms.has(last):
+		return last
 	for room: RoomState in rooms:
 		if room.id == room_id:
+			_last_found[room_id] = room
 			return room
 	return null
 

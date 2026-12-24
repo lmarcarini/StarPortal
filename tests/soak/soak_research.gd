@@ -48,6 +48,8 @@ static func work_research(simulation: Simulation, order: Array[StringName]) -> b
 	for project_id: StringName in order:
 		if state.research.is_done(project_id):
 			continue
+		if not state.research.room_queuing(project_id).is_empty():
+			return false  # queued already: its bench starts it once there is money
 		var next := StartResearchCommand.create(project_id)
 		if not next.validate(state).is_ok:
 			return false

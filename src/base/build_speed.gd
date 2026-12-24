@@ -53,8 +53,8 @@ static func bonus(state: GameState) -> int:
 		return 0
 	var running: bool = false
 	var skill: int = 0
-	for room: RoomState in state.base.rooms:
-		if room.def_id == WORKSHOP_DEF and PowerRules.is_running(room, def):
+	for room: RoomState in RoomIndex.of_def(state.base, WORKSHOP_DEF):
+		if PowerRules.is_running(room, def):
 			running = true
 			for person: PersonState in StaffRules.working(state, room):
 				skill += LeanRules.room_skill(person)

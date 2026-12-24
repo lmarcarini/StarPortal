@@ -41,6 +41,19 @@ func take(state: GameState, months_closed: int) -> bool:
 	return false
 
 
+## The holds of [param held] a loaded game keeps: only a running conversation's.
+static func kept_holds(held: Array[StringName]) -> Array[StringName]:
+	return held.filter(func(reason: StringName) -> bool: return reason == ConversationRules.HOLD)
+
+
+## Puts the holds [param held] had when the game was saved back on the loaded [param clock], in
+## the same order (the bot releases them by index), as a player opening the same screens would.
+static func reopen_screens(clock: ClockState, held: Array[StringName]) -> void:
+	for reason: StringName in held:
+		TimeControl.add_hold(clock, reason)
+	clock.holds.assign(held)
+
+
 ## Counts the ticks in 1..[param year_ticks] that TimeMath says start a day.
 static func expected_day_starts(year_ticks: int) -> int:
 	var count := 0

@@ -103,6 +103,11 @@ func test_the_page_keeps_its_finds_in_a_save() -> void:
 	assert_array(TripPage.validate_dict(data)).is_empty()
 	var loaded: TripPage = TripPage.from_dict(data)
 	assert_array(_kinds(loaded)).is_equal(_kinds(page))
+	assert_array(loaded.brought).is_equal(page.brought)
+	var specimens: Array[Dictionary] = TripFinds.of_kind(loaded.brought, TripFinds.SPECIMENS)
+	assert_array(specimens).is_not_empty()
+	for find: Dictionary in specimens:
+		assert_int(typeof(find["n"])).is_equal(TYPE_INT)
 	data["brought"] = [{"kind": "paper"}]
 	assert_array(TripPage.validate_dict(data)).is_not_empty()
 	data["brought"] = [{"kind": "specimens", "id": "plants"}]

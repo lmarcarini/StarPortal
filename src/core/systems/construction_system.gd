@@ -24,6 +24,8 @@ const MAX_ACTIVE_SITES: int = 3
 # only gets work by setting its build or demolition ticks, which moves the revision.
 var _idle_base: int = -1
 var _idle_revision: int = -1
+# Memory only: _work_key() when no room was last found under repair or being fitted.
+var _quiet_key: PackedInt64Array = []
 
 
 ## Returns the system id, &"construction".
@@ -37,12 +39,12 @@ func tick(state: GameState) -> void:
 	if state.incursion.is_active():
 		return
 	var idle: bool = _is_idle(state.base)
-	var doors_building: bool = _doors_building(state.base)
-	var repairing: bool = RepairRules.any(state.base)
-	var fitting: bool = InstallationRules.any_building(state)
-	var waiting: bool = doors_building or repairing or fitting
+	var waiting: bool = _small_work(state.base)
 	if idle and state.base.digging_level() == 0 and not waiting:
 		return
+	var doors_building: bool = waiting and _doors_building(state.base)
+	var repairing: bool = waiting and RepairRules.any(state.base)
+	var fitting: bool = waiting and InstallationRules.any_building(state)
 	var step: int = BuildSpeed.progress(state)
 	if fitting:
 		InstallationRules.tick(state, step)
@@ -97,6 +99,39 @@ static func _has_work(base: BaseState) -> bool:
 	for room: RoomState in base.rooms:
 		if room.build_ticks_left > 0 or room.demolish_ticks_left > 0:
 			return true
+	return false
+
+
+## True when a door, a repair or an installation of [param base] is being worked on: one pass over
+## the rooms, asked on every tick, before the rules of each look for themselves.
+func _small_work(base: BaseState) -> bool:
+	var building := func(item: InstallationState) -> bool: return not item.is_built()
+	if _rooms_need_work(base, building):
+		return true
+	for room: RoomState in RoomIndex.not_halls(base):
+		for door: RoomDoorState in room.doors:
+			if door.build_ticks_left > 0:
+				return true
+			if not door.installations.is_empty() and door.installations.any(building):
+				return true
+	for door: DoorState in base.doors:
+		if not door.is_built() or door.installations.any(building):
+			return true
+	return false
+
+
+## True when a room of [param base] is under repair or has an installation [param building].
+## Skips the rooms while nothing that starts either has changed since none was found.
+func _rooms_need_work(base: BaseState, building: Callable) -> bool:
+	var key: PackedInt64Array = [
+		base.get_instance_id(), base.rooms.hash(), RoomState.revision, InstallationState.revision
+	]
+	if key == _quiet_key:
+		return false
+	for room: RoomState in base.rooms:
+		if room.repair_ticks_left > 0 or room.installations.any(building):
+			return true
+	_quiet_key = key
 	return false
 
 

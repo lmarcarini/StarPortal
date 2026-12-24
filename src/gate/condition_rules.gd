@@ -134,10 +134,13 @@ static func record_shows(
 	state: GameState, condition: KitDef.Condition, at_band: KitDef.Band
 ) -> bool:
 	for world_id: StringName in state.worlds.reports:
+		var report: WorldReport = state.worlds.reports[world_id]
+		if report == null or report.confidence_of(FACTS[condition]) < WorldReport.Confidence.POOR:
+			continue
 		var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
 		if facts == null:
 			continue
-		var shown: int = shown_band(facts, state.worlds.reports[world_id], condition)
+		var shown: int = shown_band(facts, report, condition)
 		if shown >= at_band and shown <= _BAND.EXTREME:
 			return true
 	return false

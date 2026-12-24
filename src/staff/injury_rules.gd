@@ -62,6 +62,8 @@ static func speeds(state: GameState, away: Array[StringName] = []) -> Dictionary
 ## people healed this tick, in roster order.
 static func recover(state: GameState, away: Array[StringName] = []) -> Array[PersonState]:
 	var healed: Array[PersonState] = []
+	if not state.staff.people.any(func(p: PersonState) -> bool: return p.is_injured()):
+		return healed
 	var by_id: Dictionary[StringName, int] = speeds(state, away)
 	for person: PersonState in state.staff.people:
 		if not by_id.has(person.id):
@@ -78,9 +80,7 @@ static func recover(state: GameState, away: Array[StringName] = []) -> Array[Per
 ## speed (MEDIC_SPEED with a medic at work in it, else INFIRMARY_SPEED).
 static func _infirmary_places(state: GameState) -> Array[int]:
 	var places: Array[int] = []
-	for room: RoomState in state.base.rooms:
-		if room.def_id != ExpeditionUnlock.INFIRMARY_DEF:
-			continue
+	for room: RoomState in RoomIndex.of_def(state.base, ExpeditionUnlock.INFIRMARY_DEF):
 		var def: RoomDef = state.room_defs.get(room.def_id)
 		if not PowerRules.is_running(room, def):
 			continue

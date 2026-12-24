@@ -101,6 +101,9 @@ static func from_dict(data: Dictionary) -> TripPage:
 	page.people = _objects(data.get("people", []))
 	page.days = _objects(data.get("days", []))
 	page.brought = _objects(data.get("brought", []))
+	for find: Dictionary in page.brought:
+		if find.has("n"):  # JSON reads every number back as a float
+			find["n"] = type_convert(find["n"], TYPE_INT)
 	page.added = _dict_copy(data.get("added", {}))
 	page.injuries = _dict_copy(data.get("injuries", {}))
 	page.photo_pose = type_convert(data.get("photo_pose", -1), TYPE_INT)

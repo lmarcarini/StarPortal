@@ -34,6 +34,10 @@ static func work(simulation: Simulation, rng: RandomNumberGenerator) -> bool:
 static func _setup(state: GameState) -> Command:
 	var post: RoomState = _post(state)
 	if post == null:
+		# Asked before the search for a spot, which tries every cell of the level.
+		var cost_k: int = state.room_defs[SquadRules.POST_DEF].build_cost_k
+		if not SquadRules.POST_DEF in state.unlocks.rooms or state.budget.funds_k < cost_k:
+			return null
 		var gate: RoomState = BaseSpots.gate_room(state.base)
 		var target: Rect2i = BaseRules.footprint(gate, state.room_defs[gate.def_id])
 		var spot: Vector2i = BaseSpots.nearest_spot(

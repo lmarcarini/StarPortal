@@ -28,6 +28,9 @@ var _paths: Dictionary[StringName, PackedVector3Array] = {}
 var _key: int = -1
 var _base_id: int = 0
 var _following: Dictionary[StringName, bool] = {}
+# Memory only: everyone who stands where they should be until the hour, their room, their purpose
+# or the base changes (_stamp() when that was last found), so most ticks skip most people.
+var _settled: Dictionary[StringName, PackedInt64Array] = {}
 
 
 ## Returns the system id, &"walk".
@@ -45,10 +48,15 @@ func tick(state: GameState) -> void:
 	for person: PersonState in state.staff.people:
 		if WalkRules.is_away(state, person, away_ids):
 			_leave(person, person.id in away_ids)
+		elif not squads.has(person.id) and _is_settled(state, person):
+			continue
 		elif _stand(state, person):
-			if not _follow(state, person, squads):
+			if _follow(state, person, squads):
+				_settled.erase(person.id)
+			else:
 				_head(state, person)
 				_walk(state, person)
+				_settle(state, person)
 	MusterDeparture.tick_departure(state)
 
 
@@ -60,6 +68,7 @@ func _watch_base(state: GameState) -> void:
 	_key = key
 	_base_id = state.base.get_instance_id()
 	_paths.clear()
+	_settled.clear()
 	for person: PersonState in state.staff.people:
 		person.stay_ticks = 0
 
@@ -71,6 +80,44 @@ func _leave(person: PersonState, on_team: bool) -> void:
 	_paths.erase(person.id)
 	_following.erase(person.id)
 	person.stay_ticks = 0
+
+
+# What decides whether a settled person moves: the hour (shifts, and the hourly roll for a break),
+# their room, and where and how they stand.
+func _stamp(state: GameState, person: PersonState) -> PackedInt64Array:
+	return [
+		state.clock.tick / ShiftRules.HOUR_TICKS,
+		hash(person.room_id),
+		person.cell.x,
+		person.cell.y,
+		person.level,
+		person.walk_state,
+		person.purpose,
+		person.stay_ticks,
+	]
+
+
+func _is_settled(state: GameState, person: PersonState) -> bool:
+	return _settled.has(person.id) and _settled[person.id] == _stamp(state, person)
+
+
+# Remembers [param person] as settled when only a change in _stamp() or the base can move them:
+# at work in their own room, or resting in a Quarters. Someone looking for a bed is not: a bed may
+# come free. Nor is someone called or back from the Ring; a squad's soldiers are never asked.
+func _settle(state: GameState, person: PersonState) -> void:
+	_settled.erase(person.id)
+	if person.walk_state != PersonState.WalkState.AT_ROOM or person.stay_ticks > 0:
+		return
+	if not person.purpose in [PersonState.Purpose.WORK, PersonState.Purpose.REST]:
+		return
+	var here: RoomState = ShiftRules.room_at(state, person)
+	if here == null:
+		return
+	var beds: Array[RoomState] = RoomIndex.of_def(state.base, WalkRules.QUARTERS_DEF)
+	var resting: bool = ShiftRules.resting(state, person)
+	var in_place: bool = here.def_id == WalkRules.QUARTERS_DEF or beds.is_empty()
+	if in_place if resting else here.id == person.room_id:
+		_settled[person.id] = _stamp(state, person)
 
 
 # Makes sure [param person] stands on a built room cell; false when the base has no place.
@@ -143,6 +190,9 @@ func _head(state: GameState, person: PersonState) -> void:
 # Keeps a called person heading for, or standing in, the Gate Room, and an injured person back
 # from the Ring in the Infirmary until they are healed. True when [param person] is so held.
 func _heads_for_post(state: GameState, person: PersonState) -> bool:
+	var called: bool = person.purpose == PersonState.Purpose.MUSTER
+	if not called and person.purpose != PersonState.Purpose.HOME:
+		return false
 	var post: Vector3i = MusterRules.post_cell(state, person)
 	if post.z == PersonState.NO_LEVEL:
 		return false
@@ -187,7 +237,8 @@ func _purpose_of(
 # works in a room with no place to stand (never, once placed).
 func _wanted(state: GameState, person: PersonState) -> Vector3i:
 	var here: RoomState = ShiftRules.room_at(state, person)
-	var room: RoomState = state.base.find_room(person.room_id)
+	var at_work: bool = here != null and here.id == person.room_id
+	var room: RoomState = here if at_work else state.base.find_room(person.room_id)
 	var working: bool = not ShiftRules.resting(state, person)
 	if working and room != null and room.is_built():
 		return person.pos() if here == room else WalkRules.first_cell(state, room)

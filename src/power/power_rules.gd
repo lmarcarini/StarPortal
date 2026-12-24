@@ -15,6 +15,9 @@ const DRAW: int = 1
 const BANKS: int = 2
 const RATED_BANKS: int = 3
 const CHARGE: int = 4
+## The bank_capacity_pct and charge_rate_pct modifiers.
+const CAPACITY_CHANGE: int = 5
+const CHARGE_CHANGE: int = 6
 
 
 ## True when [param room] is built and not being demolished.
@@ -44,19 +47,24 @@ static func has_switch(def: RoomDef) -> bool:
 
 
 ## [supply MW, running rooms' draw MW, standing banks, standing banks that have a charge
-## rate, MW allocated to charging] for [param state], over powered_rooms() only. Cached on the
-## PowerState (memory only) and summed again only when the powered rooms, a room's switch,
-## build or demolition state (RoomState.revision) or the charge rates change.
+## rate, MW allocated to charging, the percent changes of capacity and of charging] for
+## [param state], over powered_rooms() only. Cached on the PowerState (memory only) and summed
+## again only when the powered rooms, a room's switch, build or demolition state
+## (RoomState.revision), the charge rates or the modifiers change.
 static func totals(state: GameState) -> PackedFloat64Array:
 	var power: PowerState = state.power
-	var plant_bonus: float = float(ModifierRules.total(state, &"plant_output_mw"))
-	var rate_pct: float = ModifierRules.percent(state, &"charge_rate_pct", 100.0)
+	var modifiers: Dictionary[StringName, int] = ModifierRules.totals(state)
+	var plant_bonus: int = modifiers.get(&"plant_output_mw", 0)
+	var rate_change: int = modifiers.get(&"charge_rate_pct", 0)
+	var rate_pct: float = 100.0 + rate_change
+	var capacity_change: int = modifiers.get(&"bank_capacity_pct", 0)
 	if (
 		power.totals_revision == RoomState.revision
 		and _gathered_for(state)
 		and power.totals_rates == power.charge_rates
 		and power.totals_plant_bonus == plant_bonus
 		and power.totals_rate_pct == rate_pct
+		and int(power.totals_cache[CAPACITY_CHANGE]) == capacity_change
 	):
 		return power.totals_cache
 	var sums: PackedFloat64Array = _sum(state)
@@ -93,7 +101,9 @@ static func _sum(state: GameState) -> PackedFloat64Array:
 				supply += plant_bonus
 			draw += def.power_draw_mw
 	var charge: float = _sum_charge(state, int(rated) == rates.size())
-	return PackedFloat64Array([supply, draw, banks, rated, charge])
+	var capacity_change: int = ModifierRules.total(state, &"bank_capacity_pct")
+	var charge_change: int = ModifierRules.total(state, &"charge_rate_pct")
+	return PackedFloat64Array([supply, draw, banks, rated, charge, capacity_change, charge_change])
 
 
 ## MW drawn for charging: each standing bank that is on (a saved rate above 0) draws its
@@ -169,8 +179,8 @@ static func charge_mw(state: GameState) -> float:
 
 ## charge_mw() given [param state]'s [param sums] from totals(): the banks' draw with the
 ## charge_rate_pct modifier.
-static func charge_mw_of(state: GameState, sums: PackedFloat64Array) -> float:
-	return ModifierRules.percent(state, &"charge_rate_pct", sums[CHARGE])
+static func charge_mw_of(_state: GameState, sums: PackedFloat64Array) -> float:
+	return sums[CHARGE] * (100.0 + sums[CHARGE_CHANGE]) / 100.0
 
 
 ## MW the banks that are on draw from the supply (no modifier): what charging allocates.
@@ -200,7 +210,7 @@ static func capacity_of(state: GameState, sums: PackedFloat64Array) -> float:
 	if state.balance == null:
 		return 0.0
 	var capacity: float = sums[BANKS] * state.balance.capacitor_bank_capacity_mwh
-	return ModifierRules.percent(state, &"bank_capacity_pct", capacity)
+	return capacity * (100.0 + sums[CAPACITY_CHANGE]) / 100.0
 
 
 ## MWh per tick a charge rate of [param rate_mw] gives.
