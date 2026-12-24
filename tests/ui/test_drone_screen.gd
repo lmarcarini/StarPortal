@@ -174,6 +174,25 @@ func test_the_feed_is_heard_as_the_drone_alone() -> void:
 	assert_str(music.current_cover()).is_empty()
 
 
+## With a team out on the world, the flight's picture gets that team; with none, nobody.
+func test_a_team_on_the_world_is_in_the_picture() -> void:
+	await _launch()
+	var state: GameState = _simulation.state
+	var spec: DroneSetSpec = DroneSetBuilder.for_scene(SceneNow.of(state, ProbeFixture.WORLD_ID))
+	assert_object(_screen()._make_team(spec)).is_null()
+	var person := PersonState.new()
+	person.id = &"scout"
+	state.staff.people.append(person)
+	var pick := TeamPick.new()
+	pick.leader_id = person.id
+	state.expeditions.free_slot().depart(
+		pick, ProbeFixture.WORLD_ID, ExpeditionState.Purpose.SURVEY, state.clock.tick
+	)
+	var team: DroneTeam = auto_free(_screen()._make_team(spec))
+	assert_int(team.sprites().size()).is_equal(1)
+	assert_str(String(team.sprites()[0].name)).is_equal("Staff_scout")
+
+
 func _land() -> void:
 	await _launch()
 	_screen().cut_short()

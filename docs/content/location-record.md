@@ -214,6 +214,13 @@ photo is a frame of that same feed. The 2D camcorder sketch is gone.
 - Limits: no free flight, no physics, one sweep template fitted to the set, one photo per
   flight, the existing set pieces only, and a fixed object budget per set.
 
+**A team in the picture** (owner, 2026-12-24): when a team is out on the location, the feed
+shows them near the Ring: the same people, in the same clothes, as walked up the ramp. The
+leader looks up at the Drone, one person walks up and down and the others work; the injured,
+and everybody of a team in trouble, stand and wait. The thermal camera shows them as hot as
+any living body. The photo of that flight keeps them; a photo drawn anew for the record shows
+the empty site.
+
 **Loss:** each flight rolls once, at launch, against the location's real Environmental and
 Hostile levels. On a loss the feed cuts to static partway through the sweep, and the photo
 taken before the cut is kept.

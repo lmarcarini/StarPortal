@@ -41,6 +41,11 @@ static func is_warm(kind: StringName) -> bool:
 	return WARM_HEAT.has(kind)
 
 
+## True when props of [param kind] show only while thermal is on.
+static func is_hidden(kind: StringName) -> bool:
+	return kind in [DroneHeatLayer.ANIMAL, DroneHeatLayer.PERSON, DroneHeatLayer.HOUSE]
+
+
 ## The heat of a warm prop of [param kind] (0 when it is not warm).
 static func heat_of_kind(kind: StringName) -> float:
 	return WARM_HEAT.get(kind, 0.0)
@@ -86,6 +91,9 @@ static func set_on(set_root: Node, on: bool) -> void:
 
 
 static func _paint(node: Node, on: bool, warm: float) -> void:
+	if node is DroneTeam:
+		(node as DroneTeam).set_thermal(on)
+		return
 	var own_heat: float = node.get_meta(WARM, 0.0)
 	var heat: float = maxf(warm, own_heat)
 	if node.has_meta(HIDDEN):

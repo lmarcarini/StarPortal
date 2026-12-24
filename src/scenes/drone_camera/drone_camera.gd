@@ -86,6 +86,13 @@ static func camera_of(picture: SubViewport) -> Camera3D:
 	return picture.get_node_or_null(^"Inner/DroneSet/Camera") as Camera3D
 
 
+## Puts [param team] (DroneTeam.create; null for nobody) in the set of a picture
+## [method framed] built.
+static func add_team(picture: SubViewport, team: DroneTeam) -> void:
+	if team != null:
+		picture.get_node(^"Inner/DroneSet").add_child(team)
+
+
 ## Turns the thermal camera (DroneThermal and the shader's thermal palette) of a picture
 ## [method framed] built on or off.
 static func set_thermal(picture: SubViewport, on: bool) -> void:
@@ -96,12 +103,18 @@ static func set_thermal(picture: SubViewport, on: bool) -> void:
 
 
 ## Renders [param spec] and returns the photo with [param stamp] on it; null when it cannot draw.
-## The camera node must be in the scene tree.
-func capture(spec: DroneSetSpec, stamp: String) -> Image:
+## [param team] (DroneTeam.create) is in the picture when given. The camera node must be in the
+## scene tree.
+func capture(spec: DroneSetSpec, stamp: String, team: DroneTeam = null) -> Image:
 	if not can_render() or not is_inside_tree():
+		if team != null:
+			team.free()
 		return null
 	var outer: SubViewport = framed(spec, stamp)
+	add_team(outer, team)
 	add_child(outer)
+	while team != null and StaffSprite3D.pending() > 0:
+		StaffSprite3D.build_next()
 	for frame: int in _SETTLE_FRAMES:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

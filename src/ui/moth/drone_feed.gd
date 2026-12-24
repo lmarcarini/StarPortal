@@ -33,6 +33,8 @@ var _seconds: float = 0.0
 var _photo_taken: bool = false
 var _spec: DroneSetSpec = null
 var _picture: SubViewport = null
+## Makes the team in the next flight's picture ([method set_cast]).
+var _cast: Callable = Callable()
 ## The next flight's picture, built ahead by [method prepare]; null when none is.
 var _ready_picture: SubViewport = null
 var _screen := TextureRect.new()
@@ -71,10 +73,18 @@ func play(spec: DroneSetSpec, world_id: StringName, stamp: String, lost: bool) -
 	_phase = Phase.FLYING
 	if spec != null and DroneCamera.can_render():
 		_picture = _take_picture(spec, stamp)
+		var team: DroneTeam = _cast.call(spec) if _cast.is_valid() else null
+		DroneCamera.add_team(_picture, team)
 		_screen.texture = _picture.get_texture()
 	_pose_camera()
 	set_process(true)
 	queue_redraw()
+
+
+## Sets who is seen on the next flights: [param cast] makes the team there for a set
+## (Callable(DroneSetSpec) -> DroneTeam, null for nobody).
+func set_cast(cast: Callable) -> void:
+	_cast = cast
 
 
 ## Builds the picture of [param spec] now and draws it once, out of sight, so [method play] of
