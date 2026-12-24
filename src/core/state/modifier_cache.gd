@@ -8,6 +8,6 @@ extends RefCounted
 ## Total per key (clamped where the key is a percent).
 var totals: Dictionary[StringName, int] = {}
 ## The source signature the totals belong to; empty before the first sum.
-var signature: Array = []
+var signature: PackedInt64Array = []
 ## How many times the totals were summed (for tests and the soak budget).
 var rebuilds: int = 0

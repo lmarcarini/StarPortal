@@ -100,7 +100,12 @@ static func facts_of(record: WorldRecord) -> WorldFacts:
 static func facts_for_id(galaxy: GalaxyCatalogue, world_id: StringName) -> WorldFacts:
 	if galaxy == null:
 		return null
-	return facts_of(galaxy.get_world(world_id))
+	var record: WorldRecord = galaxy.get_world(world_id)
+	if record == null or record.authored_facts != null:
+		return facts_of(record)
+	if not galaxy.derived_facts.has(world_id):
+		galaxy.derived_facts[world_id] = facts_of(record)
+	return galaxy.derived_facts[world_id]
 
 
 ## Derives the facts of the procedural world [param world_id]; [param guarded] puts armed guards

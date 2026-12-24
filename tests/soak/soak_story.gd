@@ -6,15 +6,28 @@ extends RefCounted
 ## hails a held world once per lock while its faction has something to say, then looks after
 ## artefacts (SoakArtefacts). One command per call at most.
 
+## Ticks between two looks while nothing waits on the bot.
+const LOOK_EVERY_TICKS: int = 5
+
 
 ## Submits one story command when one applies and no other command is queued.
 static func work(simulation: Simulation) -> void:
 	var state: GameState = simulation.state
-	if simulation.commands.pending_count() > 0:
+	if simulation.commands.pending_count() > 0 or not _is_look_tick(state):
 		return
 	var command: Command = _next(state)
 	if command != null and command.validate(state).is_ok:
 		simulation.submit(command)
+
+
+## True on every tick while someone talks, a wormhole is coming in or one is open; else once every
+## LOOK_EVERY_TICKS.
+static func _is_look_tick(state: GameState) -> bool:
+	if state.conversations.active != null or state.gate.has_incoming():
+		return true
+	if state.gate.mode == GateState.RingMode.LOCKED:
+		return true
+	return state.clock.tick % LOOK_EVERY_TICKS == 0
 
 
 static func _next(state: GameState) -> Command:

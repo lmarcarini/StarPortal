@@ -64,19 +64,30 @@ static func open_disciplines(state: GameState) -> Array[StringName]:
 ## True when [param def] may be shown: done, running, queued or revealed; or (not a story
 ## project) its discipline is open, its needs are done and its reveal conditions hold.
 static func visible(state: GameState, def: ResearchDef) -> bool:
+	return _is_known(state, def) or reveals_now(state, def)
+
+
+## True when [param def] is done, revealed, running or queued.
+static func _is_known(state: GameState, def: ResearchDef) -> bool:
 	var research: ResearchState = state.research
 	if research.is_done(def.id) or research.revealed.has(def.id):
 		return true
-	if not research.room_running(def.id).is_empty() or not research.room_queuing(def.id).is_empty():
-		return true
-	return reveals_now(state, def)
+	return (
+		not research.room_running(def.id).is_empty() or not research.room_queuing(def.id).is_empty()
+	)
 
 
 ## True when [param def] (not yet revealed) qualifies to be revealed in [param state].
 static func reveals_now(state: GameState, def: ResearchDef) -> bool:
-	if def.story:
-		return false
 	if not def.discipline in START_DISCIPLINES and buildings(state, def.discipline).is_empty():
+		return false
+	return _qualifies(state, def)
+
+
+## True when [param def], whose discipline is open, may be revealed: not a story project, its
+## needs are done and its reveal conditions hold.
+static func _qualifies(state: GameState, def: ResearchDef) -> bool:
+	if def.story:
 		return false
 	for need: StringName in def.needs:
 		if not state.research.is_done(need):
@@ -114,7 +125,7 @@ static func newly_visible(state: GameState) -> Array[ResearchDef]:
 	for def: ResearchDef in projects(state):
 		if state.research.revealed.has(def.id) or not def.discipline in open:
 			continue
-		if visible(state, def):
+		if _is_known(state, def) or _qualifies(state, def):
 			found.append(def)
 	return found
 

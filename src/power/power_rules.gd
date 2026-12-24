@@ -49,8 +49,10 @@ static func has_switch(def: RoomDef) -> bool:
 ## build or demolition state (RoomState.revision) or the charge rates change.
 static func totals(state: GameState) -> PackedFloat64Array:
 	var power: PowerState = state.power
-	var plant_bonus: float = float(ModifierRules.total(state, &"plant_output_mw"))
-	var rate_pct: float = ModifierRules.percent(state, &"charge_rate_pct", 100.0)
+	var modifiers: Dictionary[StringName, int] = ModifierRules.totals(state)
+	var plant_bonus: int = modifiers.get(&"plant_output_mw", 0)
+	var rate_change: int = modifiers.get(&"charge_rate_pct", 0)
+	var rate_pct: float = 100.0 + rate_change
 	if (
 		power.totals_revision == RoomState.revision
 		and _gathered_for(state)

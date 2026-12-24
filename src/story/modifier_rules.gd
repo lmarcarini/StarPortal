@@ -23,7 +23,7 @@ static func percent(state: GameState, key: StringName, base: float) -> float:
 
 ## Every total, from the cache, rebuilt first when a source changed.
 static func totals(state: GameState) -> Dictionary[StringName, int]:
-	var signature: Array = _signature(state)
+	var signature: PackedInt64Array = _signature(state)
 	if state.modifiers.signature != signature:
 		state.modifiers.totals = compute(state)
 		state.modifiers.signature = signature
@@ -93,12 +93,8 @@ static func _add(sums: Dictionary[StringName, int], modifier: ModifierEffect) ->
 
 ## Everything the totals depend on, cheap to build: room changes, research done and where
 ## each artefact is.
-static func _signature(state: GameState) -> Array:
-	var placed: PackedInt64Array = []
-	for record: ArtefactRecord in state.artefacts.items:
-		placed.append(record.uid)
-		placed.append(record.room_uid)
-	return [
+static func _signature(state: GameState) -> PackedInt64Array:
+	var signature: PackedInt64Array = [
 		RoomState.revision,
 		InstallationState.revision,
 		state.installation_defs.size(),
@@ -108,5 +104,8 @@ static func _signature(state: GameState) -> Array:
 		state.research.done.size(),
 		state.research_defs.size(),
 		state.artefact_defs.size(),
-		placed,
 	]
+	for record: ArtefactRecord in state.artefacts.items:
+		signature.append(record.uid)
+		signature.append(record.room_uid)
+	return signature

@@ -7,6 +7,8 @@ extends RefCounted
 ## Addresses the copied far logs list, and how many logs they were built from.
 var _logged: Dictionary[String, bool] = {}
 var _logged_from: int = -1
+## The addresses read from the book's keys so far (a year's book holds well over a thousand).
+var _parsed: Dictionary[String, GateAddress] = {}
 
 
 ## The Address Book's far-log entries, in book order, whose seal 1 is one of
@@ -32,9 +34,12 @@ func reachable(state: GameState, first_glyphs: Array[int]) -> Array[AddressEntry
 	return found
 
 
-static func _address_of(key: String) -> GateAddress:
+func _address_of(key: String) -> GateAddress:
+	if _parsed.has(key):
+		return _parsed[key]
 	var seals: Array[int] = []
 	for part: String in key.split("-"):
 		seals.append(int(part))
 	var origin: int = seals.pop_back()
-	return GateAddress.create(seals, origin)
+	_parsed[key] = GateAddress.create(seals, origin)
+	return _parsed[key]

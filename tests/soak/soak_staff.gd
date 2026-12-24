@@ -51,6 +51,9 @@ static func assign(simulation: Simulation) -> bool:
 		return false
 	for person: PersonState in state.staff.people:
 		if person.role == FIELD_ROLE:
+			# The opening checklist wants the Control Room staffed until its last call has rung.
+			if not state.flags.get(OpeningChecklist.EXCAVATION_FLAG, false):
+				continue
 			if person.is_assigned() and StaffRules.unassign_error(state, person.id).is_empty():
 				simulation.submit(UnassignStaffCommand.create(person.id))
 				return true

@@ -37,12 +37,12 @@ func tick(state: GameState) -> void:
 	if state.incursion.is_active():
 		return
 	var idle: bool = _is_idle(state.base)
-	var doors_building: bool = _doors_building(state.base)
-	var repairing: bool = RepairRules.any(state.base)
-	var fitting: bool = InstallationRules.any_building(state)
-	var waiting: bool = doors_building or repairing or fitting
+	var waiting: bool = _small_work(state.base)
 	if idle and state.base.digging_level() == 0 and not waiting:
 		return
+	var doors_building: bool = waiting and _doors_building(state.base)
+	var repairing: bool = waiting and RepairRules.any(state.base)
+	var fitting: bool = waiting and InstallationRules.any_building(state)
 	var step: int = BuildSpeed.progress(state)
 	if fitting:
 		InstallationRules.tick(state, step)
@@ -96,6 +96,28 @@ func _is_idle(base: BaseState) -> bool:
 static func _has_work(base: BaseState) -> bool:
 	for room: RoomState in base.rooms:
 		if room.build_ticks_left > 0 or room.demolish_ticks_left > 0:
+			return true
+	return false
+
+
+## True when a door, a repair or an installation of [param base] is being worked on: one pass over
+## the rooms, asked on every tick, before the rules of each look for themselves.
+static func _small_work(base: BaseState) -> bool:
+	var building := func(item: InstallationState) -> bool: return not item.is_built()
+	for room: RoomState in base.rooms:
+		if room.repair_ticks_left > 0:
+			return true
+		if not room.installations.is_empty() and room.installations.any(building):
+			return true
+		if room.doors.is_empty():
+			continue
+		for door: RoomDoorState in room.doors:
+			if door.build_ticks_left > 0:
+				return true
+			if not door.installations.is_empty() and door.installations.any(building):
+				return true
+	for door: DoorState in base.doors:
+		if not door.is_built() or door.installations.any(building):
 			return true
 	return false
 

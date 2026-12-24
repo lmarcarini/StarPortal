@@ -108,9 +108,8 @@ static func bed_cell(state: GameState, person: PersonState) -> Vector3i:
 	var walking: bool = person.walk_state == PersonState.WalkState.WALKING
 	if walking and person.purpose == PersonState.Purpose.REST and _is_quarters(kept):
 		return person.dest_pos()
-	for room: RoomState in state.base.rooms:
-		# Inline, not _is_quarters(): every resting person asks this of every room, every tick.
-		if room.def_id != WalkRules.QUARTERS_DEF or not room.is_built():
+	for room: RoomState in RoomIndex.of_def(state.base, WalkRules.QUARTERS_DEF):
+		if not room.is_built():
 			continue
 		if beds_taken(state, room, person) >= _beds(state, room):
 			continue

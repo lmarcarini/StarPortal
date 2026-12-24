@@ -206,7 +206,9 @@ func _pick_address(state: GameState, rng: RandomNumberGenerator) -> void:
 	var origin: int = state.galaxy.home().origin_glyph
 	var first_glyphs: Array[int] = _reachable_first_glyphs(state)
 	var roll: float = rng.randf()
-	var book: Array[AddressEntry] = _book.reachable(state, first_glyphs)
+	var book: Array[AddressEntry] = []
+	if roll < BOOK_CHANCE:
+		book = _book.reachable(state, first_glyphs)
 	if roll < BOOK_CHANCE and not book.is_empty():
 		var entry: AddressEntry = book[rng.randi_range(0, book.size() - 1)]
 		_picked = _address_from_key(entry.address_key)
