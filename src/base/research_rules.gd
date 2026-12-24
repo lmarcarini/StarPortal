@@ -12,8 +12,6 @@ extends RefCounted
 
 ## The Research Lab's def id.
 const LAB_DEF: StringName = &"room_research_lab"
-## Share of the cost a cancel refunds, in percent.
-const REFUND_PERCENT: int = 50
 ## Disciplines open from the start (section 3): their projects show before their building
 ## stands (they cannot start until it does).
 const START_DISCIPLINES: Array[StringName] = [&"engineering", &"science"]
@@ -70,7 +68,7 @@ static func visible(state: GameState, def: ResearchDef) -> bool:
 ## True when [param def] is done, revealed, running or queued.
 static func _is_known(state: GameState, def: ResearchDef) -> bool:
 	var research: ResearchState = state.research
-	if research.is_done(def.id) or research.revealed.has(def.id):
+	if research.is_done(def.id) or research.revealed.has(def.id) or research.is_paid(def.id):
 		return true
 	return (
 		not research.room_running(def.id).is_empty() or not research.room_queuing(def.id).is_empty()
@@ -122,6 +120,18 @@ static func stranded_at(state: GameState, project_id: StringName) -> StringName:
 	return room_id
 
 
+## True when [param project_id] needs no more money or materials: it runs, waits paid for, or is
+## stranded.
+static func is_paid_for(state: GameState, project_id: StringName) -> bool:
+	var research: ResearchState = state.research
+	return research.is_paid(project_id) or not research.room_running(project_id).is_empty()
+
+
+## Most projects a bench's queue takes.
+static func queue_max(state: GameState) -> int:
+	return 5 if state.balance == null else state.balance.research_queue_max
+
+
 ## True when [param room_id] is a room that stands (built, not coming down).
 static func has_standing_room(state: GameState, room_id: StringName) -> bool:
 	var room: RoomState = state.base.find_room(room_id)
@@ -157,7 +167,8 @@ static func newly_visible(state: GameState) -> Array[ResearchDef]:
 ## visible), &"project_done", &"project_running", &"needs_building", &"wrong_building",
 ## &"bench_busy", &"needs_project" (detail: the first unmet need), &"requirement_unmet",
 ## &"needs_pieces", &"needs_specimens" or &"insufficient_funds" (detail: the cost in $k). A
-## stranded project (stranded_at()) is paid for: it needs no materials or money.
+## project paid for already needs no materials or money. Only a bench named by [param room_id]
+## sets its running project aside; with none named, no idle bench is &"bench_busy".
 static func can_start(
 	state: GameState, project_id: StringName, room_id: StringName = &""
 ) -> CommandResult:
@@ -176,12 +187,13 @@ static func can_start(
 			return CommandResult.fail(&"needs_project", String(need))
 	if first_failing(state, def) != null:
 		return CommandResult.fail(&"requirement_unmet", String(project_id))
-	if not stranded_at(state, project_id).is_empty():
-		return CommandResult.ok()
 	return _price_check(state, def)
 
 
+## Whether [param def] can be paid for now, all at once; ok when it is already.
 static func _price_check(state: GameState, def: ResearchDef) -> CommandResult:
+	if is_paid_for(state, def.id):
+		return CommandResult.ok()
 	var material: StringName = ResearchMaterials.missing(state, def)
 	if not material.is_empty():
 		return CommandResult.fail(material, String(def.id))
@@ -213,12 +225,6 @@ static func total_ticks(def: ResearchDef) -> int:
 	return def.hours * TICKS_PER_HOUR
 
 
-## What cancelling [param def] refunds, in $k: half its cost, rounded down (materials spent
-## are not returned).
-static func refund_k(def: ResearchDef) -> int:
-	return def.cost_k * REFUND_PERCENT / 100
-
-
 ## Why the first queued project of [param room_id] has not started: &"" when nothing waits
 ## or it runs; &"waiting_for_funds", &"requirements_not_met" or the can_start() code.
 static func queue_wait(state: GameState, room_id: StringName) -> StringName:
@@ -238,8 +244,29 @@ static func queue_wait(state: GameState, room_id: StringName) -> StringName:
 
 ## Why [param project_id] cannot be queued at [param room_id]: &"" when it can;
 ## &"unknown_project" (also not visible), &"project_done", &"already_queued",
-## &"project_running", &"wrong_building" or &"queue_full".
+## &"project_running", &"wrong_building", &"queue_full", or why it cannot be paid for now
+## (&"requirement_unmet", &"needs_pieces", &"needs_specimens", &"insufficient_funds"): a project
+## is paid for in full when it joins a queue.
 static func queue_error(
+	state: GameState, project_id: StringName, room_id: StringName
+) -> StringName:
+	return queue_check(state, project_id, room_id).error_code
+
+
+## As [method queue_error], with the detail can_start() gives.
+static func queue_check(
+	state: GameState, project_id: StringName, room_id: StringName
+) -> CommandResult:
+	var place: StringName = _queue_place_error(state, project_id, room_id)
+	if not place.is_empty():
+		return CommandResult.fail(place)
+	var def: ResearchDef = state.research_defs[project_id]
+	if first_failing(state, def) != null:
+		return CommandResult.fail(&"requirement_unmet", String(project_id))
+	return _price_check(state, def)
+
+
+static func _queue_place_error(
 	state: GameState, project_id: StringName, room_id: StringName
 ) -> StringName:
 	var def: ResearchDef = state.research_defs.get(project_id)
@@ -254,8 +281,7 @@ static func queue_error(
 	if not _is_building_of(state, room_id, def.discipline):
 		return &"wrong_building"
 	var bench: ResearchBench = state.research.bench_of(room_id)
-	var most: int = 5 if state.balance == null else state.balance.research_queue_max
-	if bench != null and bench.queue.size() >= most:
+	if bench != null and bench.queue.size() >= queue_max(state):
 		return &"queue_full"
 	return &""
 
@@ -267,7 +293,7 @@ static func _bench_check(state: GameState, def: ResearchDef, room_id: StringName
 	if not _is_building_of(state, room, def.discipline):
 		return CommandResult.fail(&"wrong_building", String(room))
 	var bench: ResearchBench = state.research.bench_of(room)
-	if bench != null and bench.is_running():
+	if room_id.is_empty() and bench != null and bench.is_running():
 		return CommandResult.fail(&"bench_busy", String(bench.active))
 	return CommandResult.ok()
 

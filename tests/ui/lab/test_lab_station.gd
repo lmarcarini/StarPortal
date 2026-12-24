@@ -133,7 +133,8 @@ func test_start_and_add_to_queue_from_the_panel() -> void:
 	_view.select_project(first)
 	_view.get_panel().start_key.pressed.emit()
 	assert_str(String(_state().research.room_running(first))).is_not_empty()
-	assert_str(_view.get_panel().start_key.label).starts_with("CANCEL · $")
+	assert_str(_view.get_panel().start_key.label).is_equal("LAB_RUNNING")
+	assert_bool(_view.get_panel().start_key.disabled).is_true()
 	assert_bool(_view.get_panel().queue_key.disabled).is_true()
 	var bench: LabBench = _view.get_benches().benches()[0]
 	assert_bool(bench.is_idle()).is_false()
@@ -146,7 +147,7 @@ func test_start_and_add_to_queue_from_the_panel() -> void:
 	assert_str(_view.get_board().tile_of(other.id).texts()[1]).is_equal("QUEUED 1")
 
 
-## A queued project's queue key takes it out again, at no cost, and then queues it anew.
+## A queued project's queue key takes it out again; it stays paid for, and goes back for free.
 func test_remove_from_queue_from_the_panel() -> void:
 	var other: ResearchDef = _second_available(&"engineering")
 	assert_object(other).is_not_null()
@@ -164,6 +165,9 @@ func test_remove_from_queue_from_the_panel() -> void:
 	assert_int(_state().budget.funds_k).is_equal(funds)
 	assert_str(key.label).is_equal("LAB_ADD_TO_QUEUE")
 	assert_str(_view.get_panel().get_notice()).is_empty()
+	assert_str(_view.get_panel().paid_line()).is_equal("0% DONE · ALREADY PAID")
+	key.pressed.emit()
+	assert_int(_state().budget.funds_k).is_equal(funds)
 
 
 func _second_available(discipline: StringName) -> ResearchDef:
@@ -178,12 +182,26 @@ func _second_available(discipline: StringName) -> ResearchDef:
 	return defs[1]
 
 
-func test_cancel_while_running() -> void:
-	var id: StringName = ResearchRules.visible_projects(_state(), &"science")[0].id
-	_view.start(id)
+## START on another project sets the running one aside and says so first (owner, 2026-12-24).
+func test_starting_another_project_sets_the_first_aside() -> void:
+	var defs: Array[ResearchDef] = ResearchRules.visible_projects(_state(), &"science")
+	var first: StringName = defs[0].id
+	_view.start(first)
+	_view.start(first)
 	assert_bool(_state().research.is_running()).is_true()
-	_view.start(id)
-	assert_bool(_state().research.room_running(id).is_empty()).is_true()
+	var bench: ResearchBench = _state().research.bench_of(_state().research.room_running(first))
+	bench.ticks_done = ResearchRules.total_ticks(defs[0]) / 2
+	_view.select_project(defs[1].id)
+	var panel: LabPanel = _view.get_panel()
+	assert_str(panel.set_aside_line()).contains(ResearchText.name_of(_state(), first))
+	panel.start_key.pressed.emit()
+	assert_str(String(bench.active)).is_equal(String(defs[1].id))
+	assert_str(_view.get_board().tile_of(first).texts()[1]).is_equal("QUEUED 1")
+	_state().research.bench_of(_state().research.room_queuing(first)).queue.clear()
+	_view.select_project(first)
+	assert_str(_view.get_board().tile_of(first).texts()[1]).is_equal("50% · PAUSED")
+	assert_str(panel.paid_line()).is_equal("50% DONE · ALREADY PAID")
+	assert_str(panel.start_key.label).is_equal("LAB_CONTINUE")
 
 
 func test_benches_one_per_building_and_idle() -> void:
@@ -266,25 +284,17 @@ func test_an_unpowered_lab_says_no_power() -> void:
 	assert_str(LabText.running_line(_state(), def)).ends_with("no staff")
 
 
-## A project whose lab was demolished: STOPPED on its tile, CONTINUE and CANCEL on the panel.
-func test_stranded_project_can_go_on_or_be_cancelled() -> void:
+## A project whose lab was demolished: STOPPED on its tile, and what is done stays on the panel.
+func test_stranded_project_can_go_on() -> void:
 	var id: StringName = ResearchRules.visible_projects(_state(), &"science")[0].id
 	_view.start(id)
 	_state().base.remove_room(_state().research.room_running(id))
 	_view.refresh()
 	var panel: LabPanel = _view.get_panel()
 	assert_str(_view.get_board().tile_of(id).texts()[1]).is_equal("0% · STOPPED")
-	assert_str(panel.stranded_line()).is_equal("0% DONE · ALREADY PAID")
-	assert_str(panel.start_key.label).is_equal("LAB_CONTINUE")
-	assert_bool(panel.cancel_key.visible).is_true()
+	assert_str(panel.paid_line()).is_equal("0% DONE · ALREADY PAID")
 	panel.start_key.pressed.emit()
 	assert_str(panel.get_notice()).is_equal("No building of this discipline stands.")
 	var lab: RoomState = _state().base.add_room(&"room_research_lab", 1, Vector2i(30, 2))
 	panel.start_key.pressed.emit()
 	assert_str(String(ResearchRules.running_at(_state(), id))).is_equal(String(lab.id))
-	assert_bool(panel.cancel_key.visible).is_false()
-	_state().base.remove_room(lab.id)
-	_view.refresh()
-	panel.cancel_key.pressed.emit()
-	assert_str(String(_state().research.room_running(id))).is_empty()
-	assert_str(panel.start_key.label).is_equal("LAB_START")

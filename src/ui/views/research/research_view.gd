@@ -32,7 +32,6 @@ func _ready() -> void:
 	_board.project_activated.connect(start)
 	_panel.start_pressed.connect(start)
 	_panel.queue_pressed.connect(add_to_queue)
-	_panel.cancel_pressed.connect(cancel)
 	resized.connect(_place)
 	visibility_changed.connect(_on_visibility_changed)
 	_place()
@@ -142,25 +141,17 @@ func select_project(project_id: StringName) -> void:
 	refresh()
 
 
-## START: starts [param project_id] at the target bench (or the first idle one of its
-## discipline), or goes on with it when its building was demolished; cancels it while it runs.
+## START: starts [param project_id], or goes on with it, at the target bench, else the first
+## idle one of its discipline, else the first, whose project is set aside with its progress.
+## Nothing while it runs.
 func start(project_id: StringName) -> void:
 	if _simulation == null or project_id.is_empty():
 		return
 	select_project(project_id)
 	var state: GameState = _simulation.state
-	var running_at: StringName = ResearchRules.running_at(state, project_id)
-	var command: Command = StartResearchCommand.create(project_id, _target_for(project_id))
-	if not running_at.is_empty():
-		command = CancelResearchCommand.new(running_at)
-	_submit(command)
-
-
-## CANCEL: gives up [param project_id], running or stranded, for half its cost.
-func cancel(project_id: StringName) -> void:
-	if _simulation == null or project_id.is_empty():
+	if not ResearchRules.running_at(state, project_id).is_empty():
 		return
-	_submit(CancelResearchCommand.new(_simulation.state.research.room_running(project_id)))
+	_submit(StartResearchCommand.create(project_id, _room_for(project_id)))
 
 
 ## ADD TO QUEUE: queues [param project_id] at the target bench, or the first idle (else
@@ -175,10 +166,7 @@ func add_to_queue(project_id: StringName) -> void:
 	if not state.research.room_queuing(project_id).is_empty():
 		_submit(UnqueueResearchCommand.new(project_id))
 		return
-	var room: StringName = _target_for(project_id)
-	if room.is_empty():
-		room = ResearchRules.pick_room(state, def)
-	_submit(QueueResearchCommand.new(project_id, room))
+	_submit(QueueResearchCommand.new(project_id, _room_for(project_id)))
 
 
 ## Rereads the tabs, board, panel and benches from the simulation.
@@ -197,9 +185,19 @@ func refresh() -> void:
 		_selected = &"" if first == null else first.project_id
 	_board.select(_selected)
 	var shown: ResearchDef = state.research_defs.get(_selected)
-	_panel.show_project(state, shown)
+	_panel.show_project(state, shown, _room_for(_selected))
 	_benches.show_state(state)
 	_signature = _research_signature(state)
+
+
+## The bench START and ADD TO QUEUE use for [param project_id]: the target, else the first idle
+## (else first) building of its discipline; &"" when none stands.
+func _room_for(project_id: StringName) -> StringName:
+	var target: StringName = _target_for(project_id)
+	var def: ResearchDef = _simulation.state.research_defs.get(project_id)
+	if not target.is_empty() or def == null:
+		return target
+	return ResearchRules.pick_room(_simulation.state, def)
 
 
 func _target_for(project_id: StringName) -> StringName:
@@ -275,7 +273,6 @@ func _connect_events(on: bool) -> void:
 	var signals: Array[Signal] = [
 		EventBus.research_started,
 		EventBus.research_queue_changed,
-		EventBus.research_cancelled,
 		EventBus.research_done,
 		EventBus.research_revealed,
 		EventBus.research_opened,

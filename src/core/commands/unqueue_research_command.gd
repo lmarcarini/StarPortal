@@ -1,6 +1,7 @@
 class_name UnqueueResearchCommand
 extends Command
-## The player takes [member project_id] out of whichever bench queue holds it.
+## The player takes [member project_id] out of whichever bench queue holds it. It stays
+## paid for, with its progress.
 ## Bible: docs/content/research-and-progression.md section 3
 
 ## The command's stable type id.

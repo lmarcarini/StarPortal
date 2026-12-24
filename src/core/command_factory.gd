@@ -103,7 +103,6 @@ static func register_defaults() -> void:
 	_types[DemolishRoomCommand.TYPE] = DemolishRoomCommand
 	_types[DigLevelCommand.TYPE] = DigLevelCommand
 	_types[StartResearchCommand.TYPE] = StartResearchCommand
-	_types[CancelResearchCommand.TYPE] = CancelResearchCommand
 	_types[AskEmergencyFundsCommand.TYPE] = AskEmergencyFundsCommand
 	_types[AssignStaffCommand.TYPE] = AssignStaffCommand
 	_types[UnassignStaffCommand.TYPE] = UnassignStaffCommand

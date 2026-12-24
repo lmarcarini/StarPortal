@@ -177,9 +177,6 @@ signal lift_segment_refused(level: int, cost_k: int)
 ## Emitted when a research project starts, with its id and its building's room id (posted
 ## through the outbox).
 signal research_started(project_id: StringName, room_id: StringName)
-## Emitted when a bench's project is cancelled, with its id and room id (posted through the
-## outbox).
-signal research_cancelled(project_id: StringName, room_id: StringName)
 ## Emitted when a research project finishes and its unlocks apply, with its id and the room
 ## id of its bench (&"" when finished outside a bench) (posted through the outbox).
 signal research_done(project_id: StringName, room_id: StringName)
