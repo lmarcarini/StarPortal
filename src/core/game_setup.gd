@@ -140,7 +140,7 @@ static func _missing_content(defs: GameDefs) -> String:
 
 
 ## Drops research ids [param state]'s content no longer has (an old save after a content
-## change): from done, queue and revealed, and the active project with its progress.
+## change): from done, queue, revealed and paid, and the active project with its progress.
 static func _drop_unknown_research(state: GameState) -> void:
 	var research: ResearchState = state.research
 	var lists: Array = [research.done, research.revealed, research.opened]
@@ -149,6 +149,9 @@ static func _drop_unknown_research(state: GameState) -> void:
 		if bench.is_running() and not state.research_defs.has(bench.active):
 			bench.active = &""
 			bench.ticks_done = 0
+	for project_id: StringName in research.paid.keys():
+		if not state.research_defs.has(project_id):
+			research.paid.erase(project_id)
 	for list: Array[StringName] in lists:
 		for project_id: StringName in list.duplicate():
 			if not state.research_defs.has(project_id):

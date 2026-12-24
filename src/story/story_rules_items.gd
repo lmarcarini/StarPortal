@@ -106,6 +106,7 @@ static func _complete(state: GameState, project: StringName) -> bool:
 		return true
 	StoryRules.apply_all(state, def.effects, def.id)
 	state.research.done.append(project)
+	state.research.paid.erase(project)
 	state.events.post(&"research_done", [project, &""])
 	return true
 

@@ -7,7 +7,7 @@ extends RefCounted
 ## docs/content/research-and-progression.md section 7
 
 ## What a tile's status line shows.
-enum Status { DONE, RUNNING, QUEUED, NEW, OPEN, STRANDED }
+enum Status { DONE, RUNNING, QUEUED, NEW, OPEN, STRANDED, PAUSED }
 
 ## Icon of each discipline (tabs, tiles, benches).
 const ICONS: Dictionary[StringName, StringName] = {
@@ -40,13 +40,15 @@ static func status(state: GameState, def: ResearchDef) -> Status:
 		return Status.QUEUED
 	if not research.room_running(def.id).is_empty():
 		return Status.STRANDED
+	if research.is_paid(def.id):
+		return Status.PAUSED
 	if research.is_new(def.id):
 		return Status.NEW
 	return Status.OPEN
 
 
 ## The tile's status line: "DONE", "62% · 4H LEFT", "QUEUED 1", "NEW", "1D · $300K" or
-## "62% · STOPPED" when its building was demolished.
+## "62% · STOPPED" when its building was demolished, or "62% · PAUSED" when it was set aside.
 static func status_line(state: GameState, def: ResearchDef) -> String:
 	match status(state, def):
 		Status.DONE:
@@ -57,9 +59,20 @@ static func status_line(state: GameState, def: ResearchDef) -> String:
 			var room: StringName = state.research.room_queuing(def.id)
 			var place: int = state.research.bench_of(room).queue.find(def.id) + 1
 			return _tr(&"LAB_QUEUED").format({"n": place})
+		Status.PAUSED:
+			return "%d%% · %s" % [percent_done(state, def), _tr(&"LAB_PAUSED")]
 		Status.NEW:
 			return _tr(&"LAB_NEW")
 	return "%s · %s" % [hours_short(def.hours), money_short(def.cost_k)]
+
+
+## How much of [param def] is done, in whole percent: on its bench, or as it was set aside.
+static func percent_done(state: GameState, def: ResearchDef) -> int:
+	var room_id: StringName = state.research.room_running(def.id)
+	if not room_id.is_empty():
+		return floori(ResearchSpeed.progress(state, room_id) * 100.0)
+	var ticks: int = state.research.paid.get(def.id, 0)
+	return clampi(ticks * 100 / maxi(1, ResearchRules.total_ticks(def)), 0, 100)
 
 
 ## "62% · 4H LEFT" for the running [param def], or why it stands still: "62% · NO POWER",

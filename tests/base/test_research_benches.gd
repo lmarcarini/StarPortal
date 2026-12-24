@@ -139,8 +139,6 @@ func test_each_bench_has_its_own_queue() -> void:
 	)
 	_ticks(ResearchRules.total_ticks(_state.research_defs[&"t_sci"]) + 2)
 	assert_str(String(_state.research.bench_of(_lab.id).active)).is_equal("t_sci_b")
-	assert_bool(_run(CancelResearchCommand.new(_lab.id)).is_ok).is_true()
-	assert_str(String(_run(CancelResearchCommand.new(shop.id)).error_code)).is_equal("no_research")
 
 
 func test_needs_reveal_follow_ups() -> void:
@@ -181,7 +179,6 @@ func test_commands_round_trip() -> void:
 	for command: Command in [
 		StartResearchCommand.create(&"t_sci", _lab.id),
 		QueueResearchCommand.new(&"t_sci", _lab.id, 0),
-		CancelResearchCommand.new(_lab.id),
 		UnqueueResearchCommand.new(&"t_sci"),
 	]:
 		var data: Dictionary = JSON.parse_string(JSON.stringify(command.to_dict()))
@@ -232,22 +229,10 @@ func test_a_stranded_project_waits_in_a_busy_labs_queue() -> void:
 	_run(StartResearchCommand.create(&"t_sci_b", other.id))
 	assert_bool(_run(QueueResearchCommand.new(&"t_sci", other.id)).is_ok).is_true()
 	var done: int = _state.research.bench_of(_lab.id).ticks_done
-	_run(CancelResearchCommand.new(other.id))
+	_state.research.set_aside(other.id)
 	ResearchSystem.start_next(_state, other.id)
 	assert_str(String(_state.research.bench_of(other.id).active)).is_equal("t_sci")
 	assert_int(_state.research.bench_of(other.id).ticks_done).is_equal(done)
-
-
-func test_cancelling_a_stranded_project_refunds_half_and_leaves_the_queue() -> void:
-	_strand()
-	var other: RoomState = _second_lab()
-	_run(StartResearchCommand.create(&"t_sci_b", other.id))
-	_run(QueueResearchCommand.new(&"t_sci", other.id))
-	var funds: int = _state.budget.funds_k
-	assert_bool(_run(CancelResearchCommand.new(_lab.id)).is_ok).is_true()
-	assert_int(_state.budget.funds_k).is_equal(funds + 50)
-	assert_str(String(_state.research.room_running(&"t_sci"))).is_empty()
-	assert_str(String(_state.research.room_queuing(&"t_sci"))).is_empty()
 
 
 func test_demolishing_a_lab_frees_its_queue_and_keeps_its_project() -> void:
@@ -255,4 +240,5 @@ func test_demolishing_a_lab_frees_its_queue_and_keeps_its_project() -> void:
 	_run(QueueResearchCommand.new(&"t_sci_b", _lab.id))
 	assert_bool(_run(DemolishRoomCommand.create(_lab.id)).is_ok).is_true()
 	assert_str(String(_state.research.room_queuing(&"t_sci_b"))).is_empty()
+	assert_bool(_state.research.is_paid(&"t_sci_b")).is_true()
 	assert_str(String(ResearchRules.stranded_at(_state, &"t_sci"))).is_equal(String(_lab.id))

@@ -21,6 +21,7 @@ const STATUS_INK: Dictionary[LabText.Status, Color] = {
 	LabText.Status.NEW: RefPaint.AMBER,
 	LabText.Status.OPEN: RefPaint.DIM,
 	LabText.Status.STRANDED: RefPaint.AMBER,
+	LabText.Status.PAUSED: RefPaint.AMBER,
 }
 
 ## The project shown.
@@ -60,8 +61,9 @@ func show_project(state: GameState, def: ResearchDef) -> void:
 	_line = LabText.status_line(state, def).to_upper()
 	_icon = LabText.icon_of(def.discipline)
 	_status = LabText.status(state, def)
-	var room: StringName = state.research.room_running(def.id)
-	_progress = 1.0 if _status == LabText.Status.DONE else ResearchSpeed.progress(state, room)
+	_progress = LabText.percent_done(state, def) / 100.0
+	if _status == LabText.Status.DONE:
+		_progress = 1.0
 	queue_redraw()
 
 

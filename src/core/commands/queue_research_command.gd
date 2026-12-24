@@ -1,8 +1,9 @@
 class_name QueueResearchCommand
 extends Command
 ## The player puts [member project_id] in [member room_id]'s queue at [member position]
-## (−1 = at the end; also moves a project already queued there). A bench with nothing
-## running starts it at once when it can.
+## (−1 = at the end; also moves a project already queued there), paying for it in full (it is
+## then free to start, and to take out and put back). A bench with nothing running starts it at
+## once when it can.
 ## Bible: docs/content/research-and-progression.md section 3
 
 ## The command's stable type id.
@@ -44,16 +45,19 @@ func get_type() -> StringName:
 	return TYPE
 
 
-## ResearchRules.queue_error(), except that a project queued at this bench may be moved.
+## ResearchRules.queue_check(), except that a project queued at this bench may be moved.
 func validate(state: GameState) -> CommandResult:
 	if state.research.room_queuing(project_id) == room_id:
 		return CommandResult.ok()
-	var error: StringName = ResearchRules.queue_error(state, project_id, room_id)
-	return CommandResult.fail(error) if not error.is_empty() else CommandResult.ok()
+	return ResearchRules.queue_check(state, project_id, room_id)
 
 
-## Inserts (or moves) the project and starts it at once when the bench is idle and it can.
+## Inserts (or moves) the project, pays for it unless it is paid for, and starts it at once when
+## the bench is idle and it can.
 func apply(state: GameState) -> void:
+	# One queued unpaid by an older save pays when it starts.
+	if state.research.room_queuing(project_id).is_empty():
+		ResearchSpend.pay(state, state.research_defs[project_id])
 	var queue: Array[StringName] = state.research.ensure_bench(room_id).queue
 	queue.erase(project_id)
 	var at: int = queue.size() if position < 0 else mini(position, queue.size())

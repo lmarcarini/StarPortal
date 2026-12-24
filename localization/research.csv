@@ -30,7 +30,6 @@ RESEARCH_STATE_ACTIVE,ACTIVE,ATIVO
 RESEARCH_STATE_DONE,done,concluído
 RESEARCH_STATE_LOCKED,locked,bloqueado
 RESEARCH_START,Start,Iniciar
-RESEARCH_CANCEL,Cancel ({refund} back),Cancelar ({refund} de volta)
 RESEARCH_SELECTED,SELECTED,SELECIONADO
 RESEARCH_ERR_OTHER,Not possible right now.,Não é possível agora.
 RESEARCH_ONE_LAB_ENOUGH,A second lab runs a second project.,Um segundo laboratório conduz um segundo projeto.
@@ -237,8 +236,10 @@ LAB_NEEDS,NEEDS,REQUER
 LAB_START,START,INICIAR
 LAB_CONTINUE,CONTINUE,CONTINUAR
 LAB_STOPPED,stopped,parada
-LAB_STRANDED,{pct}% DONE · ALREADY PAID,{pct}% FEITO · JÁ PAGO
-LAB_CANCEL,CANCEL · {refund} BACK,CANCELAR · {refund} DE VOLTA
+LAB_PAID,{pct}% DONE · ALREADY PAID,{pct}% FEITO · JÁ PAGO
+LAB_RUNNING,IN PROGRESS,EM ANDAMENTO
+LAB_PAUSED,paused,pausada
+LAB_SETS_ASIDE,"Sets aside {name}, which keeps its progress.","Deixa de lado {name}, que mantém o progresso."
 LAB_ADD_TO_QUEUE,ADD TO QUEUE,ADICIONAR À FILA
 LAB_REMOVE_FROM_QUEUE,REMOVE FROM QUEUE,REMOVER DA FILA
 LAB_IDLE_PICK,IDLE · PICK A PROJECT,PARADO · ESCOLHA UM PROJETO

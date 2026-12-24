@@ -74,8 +74,15 @@ same kind is a second slot.
 
 **Demolishing a research building** (owner, 2026-12-24). Its running project stops and keeps
 its progress. Any other building of the same discipline can go on with it from there, now or
-from its queue, with nothing more to pay; or the player cancels it for the usual half of its
-cost. Projects waiting in the demolished building's queue leave it (they were not paid for).
+from its queue, with nothing more to pay. Projects waiting in the demolished building's queue
+leave it and stay paid for.
+
+**Paying and switching** (owner, 2026-12-24). A project is paid for in full, money and
+materials, when it starts or joins a queue; what cannot be paid for now cannot be queued. There
+is no cancel and no refund: paid is paid, and progress is never lost. Starting another project on
+a busy bench sets the running one aside with its progress, first in that bench's queue (when the
+queue is full it waits outside it). A project taken out of a queue also stays paid for. Going
+back to either costs nothing. The Lab names the project START would set aside before the press.
 
 ## 4. What a project gives
 

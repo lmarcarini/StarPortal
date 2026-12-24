@@ -60,9 +60,9 @@ static func start_next(state: GameState, room_id: StringName) -> bool:
 	return true
 
 
-## Empties the queues of buildings that no longer stand (nothing in a queue is paid for), so
-## those projects can be queued elsewhere. Their active projects stay, stranded with their
-## progress, until another building goes on with them or the player cancels them.
+## Empties the queues of buildings that no longer stand (those projects stay paid for), so they
+## can be queued elsewhere. Their active projects stay, stranded with their progress, until
+## another building goes on with them.
 static func drop_dead_queues(state: GameState) -> void:
 	for room_id: StringName in state.research.benches:
 		var queue: Array[StringName] = state.research.benches[room_id].queue
@@ -82,6 +82,7 @@ static func finish(state: GameState, def: ResearchDef, room_id: StringName) -> v
 	if bench != null and bench.active == def.id:
 		bench.active = &""
 		bench.ticks_done = 0
+	state.research.paid.erase(def.id)
 	state.events.post(&"research_done", [def.id, room_id])
 	state.events.post(&"notice_posted", [NOTICE_REASON])
 	reveal_new(state)
