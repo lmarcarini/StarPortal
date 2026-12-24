@@ -11,6 +11,8 @@ extends Control
 
 ## The sweep ended (or the feed was cut and the static has played).
 signal finished
+## The signal of a lost Drone broke off: static from here.
+signal cut
 
 ## Phases: IDLE (nothing to show), FLYING, STATIC (signal lost), DONE.
 enum Phase { IDLE, FLYING, STATIC, DONE }
@@ -228,6 +230,7 @@ func _cut() -> void:
 	if _picture != null:
 		_picture.queue_free()
 		_picture = null
+	cut.emit()
 
 
 func _draw() -> void:

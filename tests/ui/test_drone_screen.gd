@@ -156,3 +156,19 @@ func test_the_thermal_toggle() -> void:
 	await _launch()
 	assert_bool(toggle.button_pressed).is_false()
 	assert_bool(_screen().get_feed().is_thermal()).is_false()
+
+
+## From the launch to the card there is no music, and the feed carries the Drone's own sound.
+func test_the_feed_is_heard_as_the_drone_alone() -> void:
+	var music: MusicAudioDriver = null
+	for driver: AudioDriver in Audio.drivers:
+		if driver is MusicAudioDriver:
+			music = driver
+	await _launch()
+	await get_tree().process_frame
+	assert_str(music.current_cover()).is_equal(MusicAudioDriver.SILENCE)
+	assert_bool(Audio.is_loop_running(AudioService.DRONE_KEY)).is_true()
+	_cancel()
+	assert_bool(AudioBuses.is_muted(AudioBuses.WORLD)).is_false()
+	_cancel()
+	assert_str(music.current_cover()).is_empty()
