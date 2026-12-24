@@ -3,9 +3,10 @@ extends Node
 ## The power part of the Base tab (docs/content/m2-base.md section 6), kept apart from [BaseView]:
 ## the power strip above the plan, the selected room's switch and a bank's stored charge in the
 ## panel, and the energy layer over the plan. The base_energy_layer action (P, the gamepad View
-## button) or the strip's button toggles the layer. On the layer a click or (A) on a room toggles
-## it, a Capacitor Bank included. Every change is a command; refusals are shown plainly, and one for
-## lack of power outlines the bar's spare part for a moment.
+## button) or the strip's button toggles the layer. A click or (A) on a room only selects it, on the
+## layer too (owner, 2026-12-24): the room card's POWER key and the breakers switch it. Every change
+## is a command; refusals are shown plainly, and one for lack of power outlines the bar's spare part
+## for a moment.
 ## Bible: docs/content/m2-base.md sections 3 and 6
 
 ## The words of a refused switch for the Base console, or "" when a new one is tried.
@@ -34,7 +35,6 @@ func attach(column: Control, plan: BasePlan, panel: Control) -> void:
 	plan.add_child(layer)
 	strip.energy_pressed.connect(toggle_layer)
 	room_switch.toggle_requested.connect(_toggle)
-	plan.gui_input.connect(_on_plan_input)
 
 
 func _enter_tree() -> void:
@@ -155,38 +155,6 @@ func _after(room_id: StringName, refused: String) -> void:
 	var short_of_power: bool = need > PowerRules.spare_mw(state)
 	if not refused.is_empty() and short_of_power:
 		strip.bar.flash_spare()
-
-
-func _on_plan_input(event: InputEvent) -> void:
-	if not layer.visible or _simulation == null:
-		return
-	var target: StringName = &""
-	if event is InputEventMouseButton:
-		var click := event as InputEventMouseButton
-		if click.button_index != MOUSE_BUTTON_LEFT or not click.pressed:
-			return
-		target = _plan.item_at(_plan.cell_at(click.position))
-	elif event.is_action_pressed(&"ui_accept"):
-		target = _plan.item_at(_plan.cursor)
-	_act(target)
-
-
-## Selects [param target] and toggles it when it has a switch (a bank included).
-func _act(target: StringName) -> void:
-	if target == &"":
-		return
-	_plan.select(target)
-	if PowerRules.is_switchable(_def_of(target)):
-		_toggle(target)
-
-
-## The RoomDef of room [param target], or null.
-func _def_of(target: StringName) -> RoomDef:
-	var room: RoomState = _simulation.state.base.find_room(target)
-	if room == null:
-		return null
-	var def: RoomDef = _simulation.state.room_defs.get(room.def_id)
-	return def
 
 
 func _on_tick(_tick: int) -> void:

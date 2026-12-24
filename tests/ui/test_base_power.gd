@@ -36,6 +36,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	SimClock.stop()
 	EventBus.bind_simulation(null)
 	if is_instance_valid(_root):
 		_root.free()
@@ -122,16 +123,28 @@ func test_energy_layer_action_click_and_dpad() -> void:
 	assert_str(_power.layer.tag_of(plant.id)).is_equal("+30")
 	assert_str(_power.layer.tag_of(bank.id)).is_equal("CHG 10")
 	_click(plan, bank.origin)
+	assert_str(String(plan.selected())).is_equal(String(bank.id))
+	assert_bool(PowerRules.is_bank_on(_simulation.state, bank)).is_true()
+	_power.room_switch.toggle_requested.emit(bank.id)
 	assert_bool(PowerRules.is_bank_on(_simulation.state, bank)).is_false()
 	assert_str(_power.layer.tag_of(bank.id)).is_equal("OFF")
 	plan.show_level(1)
 	var lab: RoomState = PowerFixture.lab(_simulation.state)
+	SimClock.start(_simulation)
 	_click(plan, lab.origin)
+	assert_str(String(plan.selected())).is_equal(String(lab.id))
+	assert_bool(lab.powered_on).is_true()
+	var card: RoomCard = _view.find_child("RoomCard", true, false) as RoomCard
+	assert_bool(card.power_key.disabled).is_false()
+	card.power_key.pressed.emit()
 	assert_bool(lab.powered_on).is_false()
 	assert_str(_power.layer.tag_of(lab.id)).is_equal("OFF")
 	plan.cursor = lab.origin
+	plan.select(&"")
 	plan.gui_input.emit(_action(&"ui_accept"))
-	assert_bool(lab.powered_on).is_true()
+	BasePlanInput.handle(plan, _action(&"ui_accept"))
+	assert_str(String(plan.selected())).is_equal(String(lab.id))
+	assert_bool(lab.powered_on).is_false()
 	await _press_action(&"base_energy_layer")
 	assert_bool(_power.is_layer_on()).is_false()
 
