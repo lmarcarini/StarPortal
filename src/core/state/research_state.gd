@@ -14,6 +14,10 @@ extends RefCounted
 ## Saved keys, in to_dict() order.
 const _KEYS: Array[String] = ["done", "revealed", "opened", "kits", "benches"]
 
+## Projects cut from the game that a save may still name (the Drone's Relay, owner 2026-12-24):
+## from_dict() drops them, so none is left running on a bench or blocking its queue.
+const _CUT: Array[StringName] = [&"moth_mk3"]
+
 ## Projects finished, in the order they finished; no duplicates.
 var done: Array[StringName] = []
 ## Projects revealed so far, in the order they appeared; no duplicates.
@@ -139,7 +143,20 @@ static func from_dict(data: Dictionary) -> ResearchState:
 	for key: Variant in paid_data:
 		if key is String and not str(key).is_empty():
 			research.paid[StringName(str(key))] = SaveFields.read_int(paid_data[key])
+	for project_id: StringName in _CUT:
+		research._forget(project_id)
 	return research
+
+
+func _forget(project_id: StringName) -> void:
+	for ids: Array[StringName] in [done, revealed, opened]:
+		ids.erase(project_id)
+	paid.erase(project_id)
+	for bench: ResearchBench in benches.values():
+		bench.queue.erase(project_id)
+		if bench.active == project_id:
+			bench.active = &""
+			bench.ticks_done = 0
 
 
 ## Returns human-readable errors for saved [param data], empty when it is valid: every key

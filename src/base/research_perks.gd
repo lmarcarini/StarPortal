@@ -10,8 +10,6 @@ const BLAST_DOOR: StringName = &"plan_blast_door"
 const DOOR_ID: StringName = &"blast_door"
 ## E14: a stopped wave costs no charge.
 const SHUTTER_MK2: StringName = &"shutter_mk2"
-## E17: the Drone's relay passes a hail on to a team away.
-const MOTH_RELAY: StringName = &"moth_relay"
 ## S01: the charge gauge marks what a dial needs.
 const GATE_CALIBRATION: StringName = &"gate_calibration"
 ## S04: the alien panel marks glyphs seen in the clipped document.

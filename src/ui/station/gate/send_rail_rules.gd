@@ -69,14 +69,10 @@ static func drone(state: GameState) -> KeyLook:
 	return look
 
 
-## True when the team key is HAIL TEAM (M10-03): a team is on the Ring's world; or none is, no
-## team can go through, and the Drone's relay reaches a team away elsewhere. Else it is SEND TEAM.
+## True when the team key is HAIL TEAM (M10-03): a team is on the Ring's world. Else it is SEND
+## TEAM.
 static func team_is_hail(state: GameState) -> bool:
-	if state.expeditions.is_out_at(state.gate.connected_world_id):
-		return true
-	if not ExpeditionRules.gate_error(state).is_empty():
-		return TeamContactRules.can_hail_team(state)
-	return false
+	return state.expeditions.is_out_at(state.gate.connected_world_id)
 
 
 ## The team key (M9-06, M10-03): SEND TEAM opens the mission sheet when a team can go through

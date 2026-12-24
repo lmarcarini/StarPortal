@@ -68,7 +68,7 @@ func is_out_at(world: StringName) -> bool:
 
 ## The team to show and talk to with the Ring on [param world]: the acting team while a system
 ## runs one, else the team out there, else the calling team, else the first team away in
-## queue() (the one a MOTH relay reaches), else the first in queue(), else a free (IDLE) slot.
+## queue(), else the first in queue(), else a free (IDLE) slot.
 ## Never null.
 func focus(world: StringName) -> ExpeditionState:
 	if acting != null:

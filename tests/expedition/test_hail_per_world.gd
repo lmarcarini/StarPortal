@@ -1,6 +1,6 @@
 ## Tests for talking to many teams (M10-03): the base hails, recalls and orders only the team on
-## the Ring's world; a world with no team gets SEND TEAM on the rail; a MOTH relay reaches the
-## first team away when nobody can go; Charge at maximum works while any team is missing; a
+## the Ring's world; a world with no team gets SEND TEAM on the rail, even when nobody can
+## go; Charge at maximum works while any team is missing; a
 ## mission order to a world with a team is refused.
 ## Bible: docs/content/m10-many-teams.md section 2
 extends GdUnitTestSuite
@@ -76,15 +76,12 @@ func test_a_world_with_no_team_sends_and_does_not_hail() -> void:
 	assert_object(SendRailRules.command_for(_state, &"team")).is_instanceof(SendTeamCommand)
 
 
-func test_relay_reaches_the_first_team_away_only_when_nobody_can_go() -> void:
-	_state.flags[ResearchPerks.MOTH_RELAY] = true
+func test_a_world_with_no_team_never_hails_a_team_elsewhere() -> void:
 	_open(EMPTY)
-	assert_object(TeamContactRules.talk_target(_state)).is_same(_first)
-	assert_bool(SendRailRules.team_is_hail(_state)).is_false()
 	for person: PersonState in ExpeditionRules.free_people(_state):
 		person.injury = PersonState.Injury.LIGHT
-	assert_bool(SendRailRules.team_is_hail(_state)).is_true()
-	assert_object(SendRailRules.command_for(_state, &"team")).is_instanceof(HailTeamCommand)
+	assert_bool(SendRailRules.team_is_hail(_state)).is_false()
+	assert_object(SendRailRules.command_for(_state, &"team")).is_instanceof(SendTeamCommand)
 
 
 func test_charge_at_maximum_while_any_team_is_missing() -> void:
