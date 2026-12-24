@@ -6,10 +6,10 @@ extends RefCounted
 ## Bible: gate-and-address-spec.md#glyphs-and-the-hidden-address-math,
 ## gate-and-address-spec.md#dialing-outcomes-and-energy
 
-var _worlds: Array[WorldRecord] = []
 ## Facts derived for procedural worlds so far (WorldFactRules.facts_for_id); memory only.
 var derived_facts: Dictionary[StringName, WorldFacts] = {}
 
+var _worlds: Array[WorldRecord] = []
 var _by_id: Dictionary[StringName, WorldRecord] = {}
 var _anchors_ly: Array[Vector3i] = []
 var _home: WorldRecord

@@ -112,6 +112,9 @@ var _book := SoakBook.new()
 ## Clock tick before which the picked address cannot be charged yet: the bot skips asking
 ## until then (with the Ring idle only an open wormhole drains the capacitors).
 var _check_at_tick: int = 0
+## _reachable_first_glyphs(), and the bank capacity and dial cost modifier it was found for.
+var _first_glyphs: Array[int] = []
+var _glyph_limits: Vector2 = Vector2(-1.0, 0.0)
 
 
 ## Acts once on [param simulation] before its next tick: while running, on its action tick
@@ -204,7 +207,13 @@ func _pick_address(state: GameState, rng: RandomNumberGenerator) -> void:
 	if _picked != null:
 		return
 	var origin: int = state.galaxy.home().origin_glyph
-	var first_glyphs: Array[int] = _reachable_first_glyphs(state)
+	var limits := Vector2(
+		PowerRules.capacity_mwh(state), ModifierRules.total(state, &"dial_cost_pct")
+	)
+	if limits != _glyph_limits:
+		_glyph_limits = limits
+		_first_glyphs = _reachable_first_glyphs(state)
+	var first_glyphs: Array[int] = _first_glyphs
 	var roll: float = rng.randf()
 	var book: Array[AddressEntry] = []
 	if roll < BOOK_CHANCE:
