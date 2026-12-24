@@ -1,8 +1,8 @@
 class_name DroneSetPieceSitesB
 extends RefCounted
-## Where the hand-placed set pieces of SHRINE, CROWN, THRESHOLD and CENOTAPH stand. Pure: each
-## function adds props to a DroneSetSpec from the generator it is given. The meshes are built by
-## DroneSetPieceMeshesB.
+## Where the hand-placed set pieces of SHRINE, CROWN, THRESHOLD, CENOTAPH and DISTAFF stand. Pure:
+## each function adds props to a DroneSetSpec from the generator it is given. The meshes are built
+## by DroneSetPieceMeshesB.
 ## Bible: docs/content/act1-locations.md section 6 (way 2, authored set pieces)
 
 const _FIGURE: Color = Color("#8c877d")
@@ -10,6 +10,7 @@ const _LAWN: Color = Color("#4c8a3c")
 const _HEDGE: Color = Color("#2f6a30")
 const _LIGHT: Color = Color("#bfe9ff")
 const _MARKER: Color = Color("#5f5c56")
+const _BURNT: Color = Color("#6b5f54")
 const _FLOWERS: Array[Color] = [Color("#f2efe6"), Color("#e8c93c"), Color("#9a6fd0")]
 
 
@@ -106,3 +107,23 @@ static func cenotaph_markers(rng: RandomNumberGenerator, spec: DroneSetSpec) -> 
 			toward
 		)
 		radius += 1.7
+
+
+## DISTAFF: a street of roofless, burned houses on both sides of the Ring, and more streets of
+## them behind it, up to the edge of the view.
+static func burned_city(rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
+	var facing: float = DroneScatter.toward_camera(spec)
+	var ring: float = DroneScatter.ring_ahead(spec)
+	for block: int in 5:
+		for column: int in range(-4, 5):
+			if column == 0 or (block == 0 and absi(column) == 1):
+				continue
+			var lateral: float = column * 6.4 - signf(column) * 1.2 + rng.randf_range(-0.4, 0.4)
+			var ahead: float = ring + block * 7.5 + rng.randf_range(-0.6, 0.6)
+			var size := Vector3(
+				rng.randf_range(4.2, 5.4), rng.randf_range(2.2, 3.6), rng.randf_range(4.0, 5.2)
+			)
+			var tint: Color = _BURNT.darkened(rng.randf_range(0.0, 0.3))
+			var at: Vector3 = DroneScatter.at(spec, ahead, lateral)
+			if DroneScatter.is_clear(spec, at, 4.5):
+				DroneSetPieceSites.add(spec, &"burned_house", at, size, tint, facing)

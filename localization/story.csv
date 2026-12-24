@@ -94,6 +94,7 @@ STORY_FX_DEVELOP_KIT,Kit developed: {name},Kit desenvolvido: {name}
 COND_RECORD_SHOWS,Requires a world record that shows the condition,Requer um registro de mundo que mostre a condição
 FACTION_CALLER_UNKNOWN,No number,Sem número
 COND_OPENING_COMPLETE,Requires the opening checklist to be done,Requer que a lista de abertura esteja concluída
+COND_DOCUMENT_HELD,Requires the document {name},Requer o documento {name}
 REQ_OPENING,Get the Ring running,Pôr o Anel para funcionar
 REQ_OPENING_TEXT,"Switch the Power Plant on, build a Capacitor Bank and post someone in the Control Room. The liaison will call with the next step when all three are done.","Ligue a Usina, construa um Banco de Capacitores e coloque alguém na Sala de Controle. O Comitê ligará com o próximo passo quando as três coisas estiverem prontas."
 REQ_FIRST_TRIP,First steps,Primeiros passos

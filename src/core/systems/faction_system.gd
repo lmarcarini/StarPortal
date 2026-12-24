@@ -14,13 +14,16 @@ func get_id() -> StringName:
 ## Every tick: rings the liaison's second call as soon as the opening checklist is complete
 ## ([method ring_excavation_call]) and the third as soon as the first team is home
 ## ([method ring_reports_call]), without waiting for the day round or its cooldown; ends Act 1 on
-## first contact and rings the call that follows a report on living people (Act1Rules).
+## first contact and rings the calls that follow a report on living people (Act1Rules)
+## and on the dead city (KindredTrail).
 func tick(state: GameState) -> void:
 	ring_excavation_call(state)
 	ring_reports_call(state)
 	Act1Rules.end_act(state)
 	if Act1Rules.call_due(state):
 		_ring_committee(state, Act1Rules.CONVERSATION)
+	if KindredTrail.call_due(state):
+		_ring_committee(state, KindredTrail.CONVERSATION)
 
 
 ## The contact round. (Cultural exchange, S11, moves its faction one step through the

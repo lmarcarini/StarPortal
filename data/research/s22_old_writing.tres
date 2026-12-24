@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/effects/add_document_effect.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/add_address_effect.gd" id="3"]
+[ext_resource type="Script" path="res://src/content/story/conditions/document_held_condition.gd" id="4"]
+
+; docs/content/research-and-progression.md section 10 (S22): the old writing gives the dead city.
+
+[sub_resource type="Resource" id="shows"]
+script = ExtResource("4")
+documents = Array[StringName]([&"doc_writing_harbour", &"doc_writing_vigil", &"doc_writing_market"])
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("2")
+document = &"doc_old_writing"
+
+[sub_resource type="Resource" id="fx1"]
+script = ExtResource("3")
+world = &"world_distaff"
+
+[resource]
+script = ExtResource("1")
+order = 22
+discipline = &"science"
+tier = 2
+cost_k = 300
+hours = 24
+needs = Array[StringName]([])
+reveal_when = Array[Resource]([SubResource("shows")])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0"), SubResource("fx1")])
+name_key = &"RESEARCH_OLD_WRITING_NAME"
+line_key = &"RESEARCH_OLD_WRITING_LINE"
+id = &"old_writing"

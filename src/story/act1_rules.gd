@@ -56,11 +56,4 @@ static func on_report(state: GameState, lines: Array[ReportRules.Line]) -> void:
 ## True while the liaison's call about living people should ring: reported long enough ago and
 ## not heard yet. Sets [constant CALL_FLAG], which the conversation asks for.
 static func call_due(state: GameState) -> bool:
-	if not state.flags.has(REPORTED_FLAG) or state.conversations.count.get(CONVERSATION, 0) > 0:
-		return false
-	if state.flags.get(CALL_FLAG, false) != true:
-		var since: int = type_convert(state.flags[REPORTED_FLAG], TYPE_INT)
-		if state.clock.tick - since < state.balance.people_call_minutes:
-			return false
-		state.flags[CALL_FLAG] = true
-	return true
+	return ReportCall.is_due(state, REPORTED_FLAG, CALL_FLAG, CONVERSATION)
