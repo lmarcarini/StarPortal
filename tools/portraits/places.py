@@ -57,17 +57,28 @@ def committee_office() -> Image.Image:
         draw.line((14, y + 2, 41, y + 2), fill="#e4dfbd")
     draw.line((20, 14, 20, 66), fill="#5b5747")
     draw.line((35, 14, 35, 66), fill="#5b5747")
-    # A flag on its pole.
-    draw.line((108, 10, 108, 127), fill="#a5843f")
-    draw.rectangle((107, 7, 109, 10), fill="#d2ad5a")
-    draw.polygon(((107, 13), (90, 26), (88, 96), (107, 104)), fill="#7d2b2b")
-    for x, colour in ((104, "#5e1f22"), (99, "#a9a18d"), (95, "#5e1f22"), (91, "#a9a18d")):
-        draw.line((x, 16 + (107 - x) * 0.7, x - 1, 100), fill=colour, width=2)
-    draw.polygon(((107, 13), (92, 25), (92, 48), (107, 46)), fill="#27365a")
-    draw.line((103, 17, 102, 46), fill="#1c2744", width=2)
-    # A framed seal beside it.
-    draw.rectangle((112, 24, 126, 42), fill="#a5843f")
-    draw.rectangle((114, 26, 124, 40), fill="#d8d2bd")
+    # A bookcase: bound reports, a box file and a brass clock.
+    draw.rectangle((86, 14, 127, 127), fill="#2c1e15")
+    draw.rectangle((87, 15, 126, 16), fill="#6a4c35")
+    spines = ("#6b2f2a", "#33463f", "#7a6238", "#2f3c52", "#59402c", "#7d7763")
+    for shelf in range(5):
+        top, foot = 19 + shelf * 22, 37 + shelf * 22
+        draw.rectangle((88, foot + 1, 126, foot + 3), fill="#5e432f")
+        x = 89
+        while x < 125:
+            pick = (x * 7 + shelf * 5) % 11
+            width, drop = 3 + pick % 3, pick % 4
+            if shelf == 1 and 102 <= x <= 112:
+                x += width  # room for the clock
+                continue
+            draw.rectangle((x, top + drop, x + width - 1, foot), fill=spines[pick % 6])
+            draw.line((x, top + drop, x, foot), fill="#1f1510")
+            draw.line((x + 1, top + drop + 3, x + width - 1, top + drop + 3), fill="#a5843f")
+            x += width
+    draw.ellipse((102, 48, 112, 58), fill="#a5843f")
+    draw.ellipse((104, 50, 110, 56), fill="#d8d2bd")
+    draw.line((107, 53, 107, 51), fill="#2c1e15")
+    draw.line((107, 53, 109, 53), fill="#2c1e15")
     return lit(image, glow((26, 40), 120, 0.55, 1.1))
 
 
