@@ -8,6 +8,9 @@ extends Control
 const GROUP: StringName = &"staff_drag_line"
 
 var _from: Control = null
+## The person dragged: the tray may free their tile during the drag.
+var _person_id: StringName = &""
+var _showing: bool = false
 var _to: Vector2 = Vector2.ZERO
 var _fixed: bool = false
 
@@ -28,38 +31,46 @@ static func begin(tile: Control) -> void:
 
 ## Follows the pointer from [param tile].
 func follow(tile: Control) -> void:
-	_from = tile
+	_take(tile)
 	_fixed = false
 	queue_redraw()
 
 
 ## Shows a still line from [param tile] to global point [param to] (screenshots, tests).
 func show_line(tile: Control, to: Vector2) -> void:
-	_from = tile
+	_take(tile)
 	_to = to
 	_fixed = true
 	queue_redraw()
 
 
-## The tile shown now for the same person as [param old] (the tray rebuilds its tiles).
-func _current_tile(old: Control) -> Control:
-	var id: StringName = (old as StaffFaceKey).person_id if old is StaffFaceKey else &""
+func _take(tile: Control) -> void:
+	_from = tile
+	_person_id = (tile as StaffFaceKey).person_id if tile is StaffFaceKey else &""
+	_showing = true
+
+
+## The tile shown now for the person dragged (the tray rebuilds its tiles), or null.
+func _current_tile() -> Control:
+	if is_instance_valid(_from) and _from.is_inside_tree():
+		return _from
 	for node: Node in get_parent().find_children("*", "StaffFaceKey", true, false):
-		if (node as StaffFaceKey).person_id == id and node.is_inside_tree():
+		if (node as StaffFaceKey).person_id == _person_id and node.is_inside_tree():
 			return node as Control
 	return null
 
 
 ## True while a line shows.
 func is_showing() -> bool:
-	return _from != null
+	return _showing
 
 
 func _process(_delta: float) -> void:
-	if _from == null:
+	if not _showing:
 		return
 	if not _fixed:
 		if not get_viewport().gui_is_dragging():
+			_showing = false
 			_from = null
 		else:
 			_to = get_global_mouse_position()
@@ -67,12 +78,11 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if _from == null or not is_instance_valid(_from):
+	if not _showing:
 		return
-	if not _from.is_inside_tree():
-		_from = _current_tile(_from)
-		if _from == null:
-			return
+	_from = _current_tile()
+	if _from == null:
+		return
 	var a: Vector2 = _from.get_global_rect().get_center() - global_position
 	var b: Vector2 = _to - global_position
 	draw_dashed_line(a, b, RefPaint.AMBER, 3.0, 12.0)

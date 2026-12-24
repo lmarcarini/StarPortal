@@ -45,6 +45,7 @@ func attach(
 	_palette.get_parent().add_child(power_tray)
 	power_tray.toggle_requested.connect(_power.room_switch.toggle_requested.emit)
 	_palette.message_shown.connect(power_tray.show_news)
+	_power.notice_changed.connect(_palette.show_message)
 	_palette.get_parent().add_child(security_tab)
 	security_tab.squad_picked.connect(_on_squad_picked)
 	show_sub_tab()

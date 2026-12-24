@@ -203,3 +203,14 @@ func test_breakers_switch_rooms() -> void:
 	assert_bool(lab.powered_on).is_false()
 	assert_str(PowerTrayText.line(_simulation.state)).starts_with("SUPPLY ")
 	tray.free()
+
+
+## Act 1 playtest: a breaker with too little power did nothing and said nothing.
+func test_a_refused_breaker_says_why_on_the_console() -> void:
+	var lab: RoomState = PowerFixture.lab(_simulation.state)
+	lab.powered_on = false
+	PowerFixture.add_bank(_simulation.state, 25)
+	var tray: PowerTray = (_view._tabs as BaseViewTabs).power_tray
+	tray.toggle_requested.emit(lab.id)
+	assert_bool(lab.powered_on).is_false()
+	assert_str(tray.get_news()).is_equal("Needs 5 MW; 0 MW spare.")

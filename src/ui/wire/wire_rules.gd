@@ -34,7 +34,9 @@ const ICONS: Dictionary[StringName, StringName] = {
 	&"world_reported": &"funds",
 	&"opening_checklist": &"base",
 	&"blackout": &"power",
+	&"no_way_in": &"base",
 	&"new_papers": &"office",
+	&"drone_lost": &"drone",
 }
 ## Kinds that wait for the player even with only navigation keys (optional action cards:
 ## interface-rethink.md section 6, owner 2026-12-16).
@@ -109,6 +111,8 @@ static func extra_cards(state: GameState) -> Array[WireCardData]:
 	var papers: WireCardData = new_papers(state)
 	if papers != null:
 		found.append(papers)
+	if DroneRules.has_bay(state) and DroneRules.owned(state) == 0:
+		found.append(drone_lost(state))
 	found.append_array(_returns(state))
 	found.append_array(alignment_moves(state))
 	found.append_array(world_reports(state))
@@ -126,6 +130,16 @@ static func blackout(state: GameState) -> WireCardData:
 	card.dismissible = false
 	card.detail = TranslationServer.translate(&"WIRE_BLACKOUT_DETAIL")
 	card.actions = [WireAction.go(&"go_to", &"go_to", ViewSwitcher.BASE, BaseSubTabs.ENERGY)]
+	return card
+
+
+## The DRONE LOST card while the bay stands empty and nothing is being rebuilt: its key pays for
+## the new Drone, as the key on the Gate station does. A condition card.
+static func drone_lost(state: GameState) -> WireCardData:
+	var card: WireCardData = _condition(&"drone_lost", state, AlertEntry.WARN)
+	card.detail = TranslationServer.translate(&"GATE_ERR_BAY_EMPTY")
+	var order: OrderDroneCommand = OrderDroneCommand.new()
+	card.actions = [WireAction.submit(&"rebuild", &"drone", "STATION_ORDER_DRONE", order)]
 	return card
 
 
@@ -258,6 +272,7 @@ static func _returns(state: GameState) -> Array[WireCardData]:
 		if DebriefRules.is_return_entry(entry):
 			var card: WireCardData = _card(&"team_returned", entry.tick, AlertEntry.INFO)
 			var world: String = AddressBookText.name_of_world(entry.world_id, state)
+			card.place = world
 			card.detail = ExpeditionLogText.line(entry.args, world.to_upper())
 			card.actions = [WireAction.step(&"report", &"report", &"report")]
 			found.append(card)

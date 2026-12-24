@@ -112,7 +112,9 @@ func _apply(bay: ConsoleBay, look: SendRailRules.KeyLook, hint: String, own: boo
 
 func _mission_screen(state: GameState, look: SendRailRules.KeyLook, team_hail: bool) -> void:
 	var bay: MissionBay = _console.mission
-	var world: String = PortalViewText.world_line(state).get_slice("·", 1).strip_edges()
+	var world: String = ""
+	if not state.gate.connected_world_id.is_empty():
+		world = AddressBookText.name_of_world(state.gate.connected_world_id, state).to_upper()
 	bay.status_ok = look.state == IconKey.KeyState.READY and not team_hail
 	if team_hail:
 		bay.status_line = tr("PORTAL_STATUS_THROUGH")

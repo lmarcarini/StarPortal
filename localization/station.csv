@@ -459,3 +459,9 @@ DRONE_PAPERS,"Papers released to you: {titles}. They are in Documents, in the Of
 WIRE_NEW_PAPERS,NEW PAPERS,NOVOS PAPÉIS
 WIRE_LINE_PAPERS,{n} papers to read,{n} papéis para ler
 WIRE_KEY_READ,Read in Documents,Ler em Documentos
+WIRE_DRONE_LOST,DRONE LOST,DRONE PERDIDO
+WIRE_LINE_DRONE_LOST,"Rebuild: $150k, 1 day","Reconstruir: US$ 150 mil, 1 dia"
+WIRE_LINE_BENCH,"{room} · {n} staff","{room} · {n} na equipe"
+PORTAL_GUARDED,GUARDED · {world},VIGIADO · {world}
+WIRE_NO_WAY_IN,NO DOORWAY,SEM PORTA
+WIRE_TEAM_WAITING,TEAM WAITING,EQUIPE ESPERANDO

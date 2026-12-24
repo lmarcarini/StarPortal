@@ -23,7 +23,8 @@ static func for_alert(state: GameState, entry: AlertEntry) -> Array[WireAction]:
 	return [WireAction.go(&"go_to", &"go_to", entry.view_id, entry.sub_tab)]
 
 
-## Up to WireRules.PROJECTS projects that may start now, cheapest first, then TREE.
+## Up to WireRules.PROJECTS projects that may start now, cheapest first, each naming its cost in
+## the hover help, then TREE.
 static func research(state: GameState) -> Array[WireAction]:
 	var ready: Array[ResearchDef] = []
 	for def: ResearchDef in state.research_defs.values():
@@ -32,7 +33,8 @@ static func research(state: GameState) -> Array[WireAction]:
 	ready.sort_custom(func(a: ResearchDef, b: ResearchDef) -> bool: return a.cost_k < b.cost_k)
 	var keys: Array[WireAction] = []
 	for def: ResearchDef in ready.slice(0, WireRules.PROJECTS):
-		var hint: String = TranslationServer.translate(def.name_key)
+		var name: String = TranslationServer.translate(def.name_key)
+		var hint: String = "%s · %s" % [name, LabText.money_short(def.cost_k)]
 		keys.append(WireAction.submit(def.id, &"study", hint, StartResearchCommand.create(def.id)))
 	keys.append(WireAction.go(&"tree", &"tree", ViewSwitcher.RESEARCH))
 	return keys

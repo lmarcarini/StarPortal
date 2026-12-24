@@ -63,3 +63,15 @@ func test_orders() -> void:
 	assert_array(DocumentText.read_with_order(&"c", &"", received)).is_equal([&"d", &"b", &"a"])
 	var alone: Array[StringName] = [&"c"]
 	assert_array(DocumentText.read_with_order(&"c", &"", alone)).is_empty()
+
+
+## A paper never shows a world's internal name (Act 1 playtest: "Carved mark, SHRINE").
+func test_carved_marks_name_their_world_by_its_code() -> void:
+	var seen: int = 0
+	for def: DocumentDef in Registry.get_all_of(DocumentDef):
+		if not String(def.id).begins_with("doc_mark_"):
+			continue
+		seen += 1
+		var internal: String = String(def.world_id).trim_prefix("world_").to_upper()
+		assert_str(DocumentText.title(def)).not_contains(internal)
+	assert_int(seen).is_equal(7)

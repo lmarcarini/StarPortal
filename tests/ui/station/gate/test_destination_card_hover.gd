@@ -73,3 +73,18 @@ func test_a_click_on_a_key_runs_only_that_key() -> void:
 	_click(at)
 	assert_int(_orders).is_equal(1)
 	assert_int(_selections).is_equal(0)
+
+
+## Act 1 playtest: a click on the glyphs of an address card did nothing, and the wrong world was
+## dialed.
+func test_a_click_on_the_glyphs_selects_the_card() -> void:
+	var address: GateAddress = GateAddress.create([1, 2, 3, 4, 5, 6, 7], 0)
+	_card.show_destination(GateDestination.of(address, "", &""), "key", false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var glyphs: Array[Node] = _card.find_children("*", "GlyphIcon", true, false)
+	assert_array(glyphs).is_not_empty()
+	var at: Vector2 = (glyphs[2] as Control).get_global_rect().get_center()
+	_move(at)
+	_click(at)
+	assert_int(_selections).is_equal(1)

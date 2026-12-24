@@ -237,3 +237,20 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	assert_object(archive.get_node_or_null("%Sections")).is_null()
 	shell.free()
 	GameStart.reset()
+
+
+## Act 1 playtest: the glyphs of a dial ran off the page's right edge, because the strip was
+## placed by the width it had before its glyphs took theirs.
+func test_a_dials_glyphs_stay_on_the_page() -> void:
+	var seen: int = 0
+	for row: Button in _book.get_rows():
+		var strip: AddressStrip = row.get_node_or_null(^"Strip") as AddressStrip
+		if strip == null:
+			continue
+		seen += 1
+		var late: Control = strip.get_child(0) as Control
+		late.custom_minimum_size.x += 200.0
+		await UiInput.settle(_book)
+		assert_float(strip.size.x).is_greater(300.0)
+		assert_float(strip.get_rect().end.x).is_less(LogBook.PAGE.size.x)
+	assert_int(seen).is_greater(0)
