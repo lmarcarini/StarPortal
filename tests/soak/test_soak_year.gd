@@ -252,7 +252,8 @@ func _wants_mid_scan_reload(run: SoakRun) -> bool:
 
 
 ## Saves the run's state, loads it into a new Simulation and switches the run to it, then
-## checks the run now drives the loaded copy rather than the original. [param mid_scan]
+## checks the run now drives the loaded copy rather than the original. The load drops the holds
+## of open screens (the bot's own), so the bot opens them again before it plays on. [param mid_scan]
 ## counts it as an extra mid-scan reload rather than a month close's; [param extra] counts it
 ## nowhere (SoakReloads counts it).
 func _reload(run: SoakRun, mid_scan: bool = false, extra: bool = false) -> void:
@@ -267,6 +268,9 @@ func _reload(run: SoakRun, mid_scan: bool = false, extra: bool = false) -> void:
 	var built: Result = GameSetup.build(loaded_state, _defs)
 	assert_bool(built.is_ok).override_failure_message(str(built.error_code)).is_true()
 	var copy: Simulation = built.value
+	var held: Array[StringName] = run.simulation.state.clock.holds
+	assert_array(copy.state.clock.holds).is_equal(SoakReloads.kept_holds(held))
+	SoakReloads.reopen_screens(copy.state.clock, held)
 	assert_dict(copy.state.to_dict()).is_equal(before)
 	run.attach(copy)
 	assert_object(run.simulation).is_same(copy)

@@ -614,6 +614,6 @@ Each entry has four fields:
 
 ## 2026-12-24 — The soak bot plays by today's rules
 
-- **Decision:** The soak bot has beds for its crew, keeps its analyst free to lead teams once the opening checklist's last call has rung, skips worlds that turn a team without kits straight back, and sends a team at most every four days so that report income lasts all year. Its 200 s time budget is unchanged: the simulation's tick was made faster instead, with identical results.
+- **Decision:** The soak bot has beds for its crew, keeps its analyst free to lead teams once the opening checklist's last call has rung, skips worlds that turn a team without kits straight back, and sends a team at most every four days so that report income lasts all year. Its 200 s time budget is unchanged: the simulation's tick was made faster instead, with identical results. A loaded game drops the holds of screens that were open when it was saved, so the soak checks that and has the bot open them again.
 - **Reason:** The soak had been red on main since at least early December, as the rules changed under it (beds, 2026-12-09; nobody who works in a room can go, 2026-12-17; Extreme conditions). A bot that sends no teams tests little: with teams back, the soak found that a loaded game turned specimen counts into decimals.
 - **Bible section:** [technical-architecture.md#testing-and-tooling](bible/technical-architecture.md#testing-and-tooling)
