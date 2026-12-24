@@ -106,6 +106,7 @@ LOG_STRIP_EMPTY,Nothing logged yet.,Nada registrado ainda.
 MENU_TITLE,FAR SIDE PROTOCOL,FAR SIDE PROTOCOL
 OPENING_THEN,"Gallow salt mine, 1958","Mina de sal de Gallow, 1958"
 OPENING_NOW,"Site CAIRN, today","Sítio CAIRN, hoje"
+OPENING_LOADING,Loading,Carregando
 OPENING_SKIP,Press again to skip,Aperte de novo para pular
 MENU_CONTINUE,Continue,Continuar
 MENU_NEW_GAME,New game,Novo jogo
