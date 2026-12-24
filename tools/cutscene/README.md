@@ -10,6 +10,7 @@ the game's own Ring, glyphs and Gate hall. The words over it are not in the vide
 | `shots.py` | The five mine shots: tunnel, find, dig, marks, reveal |
 | `hall_film.tscn` | Films today's shot in the game's Gate hall, from where the mine's last shot stood |
 | `grade.py`, `film.py` | Haze, dust and film look; makes the frames between the rendered ones; the cut |
+| `menu_still.py` | The main menu's first picture, `art/plates/ring_buried.jpg`: the Dig shot half done, with nobody there |
 | `score.py` | All of the sound |
 | `render.sh` | Runs everything, in order |
 

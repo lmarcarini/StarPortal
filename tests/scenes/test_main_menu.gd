@@ -104,6 +104,34 @@ func test_the_shell_starts_from_a_loaded_slot() -> void:
 	shell.free()
 
 
+func test_the_plate_opens_in_place_of_the_keys_and_esc_backs_out() -> void:
+	var menu: MainMenu = _menu()
+	menu.settings_button.pressed.emit()
+	assert_bool(menu.settings.is_visible_in_tree()).is_true()
+	assert_bool(menu.new_button.is_visible_in_tree()).is_false()
+	menu.settings.key_of(&"sound").pressed.emit()
+	assert_bool(menu.settings.pages.audio.is_visible_in_tree()).is_true()
+	var esc := InputEventAction.new()
+	esc.action = &"ui_cancel"
+	esc.pressed = true
+	menu._unhandled_input(esc)
+	assert_str(String(menu.settings.pages.shown_page())).is_empty()
+	assert_bool(menu.settings.is_visible_in_tree()).is_true()
+	menu._unhandled_input(esc)
+	assert_bool(menu.settings.is_visible_in_tree()).is_false()
+	assert_bool(menu.new_button.is_visible_in_tree()).is_true()
+	menu.free()
+
+
+func test_without_a_visited_world_the_buried_ring_shows_with_no_name() -> void:
+	var menu: MainMenu = _menu()
+	await get_tree().process_frame
+	assert_str(String(menu.backdrop.world_id)).is_empty()
+	assert_str(menu.caption.text).is_empty()
+	assert_str(menu.continue_button.detail).is_empty()
+	menu.free()
+
+
 func test_menu_fits_pt_br_at_1280() -> void:
 	var locale: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("pt_BR")
@@ -112,6 +140,8 @@ func test_menu_fits_pt_br_at_1280() -> void:
 	await get_tree().process_frame
 	assert_float(menu.get_combined_minimum_size().x).is_less_equal(1280.0)
 	assert_float(menu.get_combined_minimum_size().y).is_less_equal(720.0)
+	for key: MenuKey in menu.keys():
+		assert_float(key.global_position.x + key.size.x).is_less_equal(1280.0)
 	TranslationServer.set_locale(locale)
 	menu.free()
 
