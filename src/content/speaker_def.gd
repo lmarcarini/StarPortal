@@ -15,6 +15,7 @@ const VOICES: Array[StringName] = [
 	&"ossar_warden",
 	&"ossar_guard",
 	&"anteri",
+	&"ushen_knock",
 ]
 
 ## Translation key of the name.

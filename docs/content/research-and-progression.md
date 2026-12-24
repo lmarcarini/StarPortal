@@ -260,7 +260,7 @@ starts with four (S01, S15, S16, S18). S19 made it five on 2026-12-23 (owner).
 | B04 | Isolation ward | 3 | Installation in the Infirmary: contagious cases contained | B01 | *story*: first contagion |
 | B05 | Regenerative compounds | 3 | Serious injuries heal twice as fast | B03 | |
 | B06 | Toxin resistance | 3 | Hazardous worlds' risk lowered one step | B03 | |
-| B07 | Alien physiology | 4 | Alien recruits possible (a surprise) | B05 | A faction at Allied |
+| B07 | Alien physiology | 4 | Alien recruits possible (a surprise) | B05 | The Ushen at Allied |
 
 That is 60 projects, about a quarter of them boosts, with Engineering and Science open
 at the start (eight projects) and three disciplines opened by what the player builds or

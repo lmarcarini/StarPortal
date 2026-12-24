@@ -127,12 +127,15 @@ func test_unknown_voice_fails_the_content_check() -> void:
 	assert_array(speaker.get_content_errors({})).contains(["unknown voice 'squeaky'"])
 
 
-func test_shipped_speakers_have_known_voices_and_the_player_is_silent() -> void:
+func test_shipped_speakers_have_known_voices_and_three_are_silent() -> void:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
-	assert_int(defs.speakers.size()).is_equal(6)
+	var silent: Array[StringName] = [
+		&"speaker_player", &"speaker_ushen_tender", &"speaker_ushen_line"
+	]
+	assert_int(defs.speakers.size()).is_equal(9)
 	for speaker: SpeakerDef in defs.speakers:
 		assert_array(speaker.get_content_errors({})).is_empty()
-		if speaker.id == &"speaker_player":
+		if speaker.id in silent:
 			assert_bool(speaker.voice.is_empty()).is_true()
 		else:
 			assert_bool(SpeakerDef.VOICES.has(speaker.voice)).is_true()

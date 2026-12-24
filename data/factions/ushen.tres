@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/faction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"alien"
+name_key = &"FACTION_USHEN"
+accent = Color(0.9, 0.72, 0.42, 1)
+start_alignment = 2
+traits = Array[int]([2])
+id = &"faction_ushen"

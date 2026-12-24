@@ -629,3 +629,9 @@ Each entry has four fields:
 - **Decision:** The leader of the second team to come home calls once to say that going in blind is dangerous and suggests a Survey Drone, unless it is researched or on its way. The Drone's research puts a short manual in Documents: where to build its bay, how to fly it and how to read a picture for danger. A key on the Drone's result card opens the manual beside the photo.
 - **Reason:** Owner, 2026-12-24: the guidance is essential, and should come early but not at the very start, without disrupting play or feeling like a tutorial. The call and the manual are the owner's idea. The wording, one call for finds and advice together, and the key on the card are Claude's proposal.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4, [content/location-record.md](content/location-record.md) section 4
+
+## 2026-12-24 — The Ushen are first contact; the Kindred become a side story
+
+- **Decision:** Act 1 ends when a Contact team meets the Ushen, a new people who are not human, face to face at HEARTH or SHEAF. A hail there gets knocking and no longer meets anyone. The Kindred become an optional side story of Act 2: old human writing, a dead city that misleads, a trail of camps, refugees under threat, friendship. The Oru are the second people. Until that story is built, the Kindred's conversations, requests and gift cannot be reached in play. The clues at STILLWATER, MIRE and HARBOUR change to fit.
+- **Reason:** Owner, 2026-12-24: the Kindred should not be the first alien encounter and make a better side story; the owner chose the Ushen, then the Oru, from three proposals. The scene, its choices, ending Act 1 only at a face-to-face meeting, and how Act 2 plays and ends are Claude's proposal.
+- **Bible section:** [lore-and-arcs.md](bible/lore-and-arcs.md), [content/first-contact.md](content/first-contact.md), [content/act1-locations.md](content/act1-locations.md)

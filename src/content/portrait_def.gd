@@ -1,14 +1,17 @@
 class_name PortraitDef
 extends DefBase
 ## How to draw a speaker in the dialogue screen's portrait window: a kind (which renderer
-## draws it: &"placeholder", a figure drawn in code, or &"pixel", the staff's pixel-art
-## portrait rolled from a seed), that kind's parameters, and whether it is a still
+## draws it: &"placeholder", a figure drawn in code, &"pixel", the staff's pixel-art
+## portrait rolled from a seed, or &"picture", a pixel-art picture from a file), that kind's
+## parameters, and whether it is a still
 ## (a fixed picture: no breathing, blinking or mouth). Later kinds slot in behind the same
 ## window (docs/content/dialogue-screen.md section 3). Read only at runtime.
 ## Bible: docs/content/dialogue-screen.md sections 3 and 7
 
 ## Kinds a renderer exists for.
-const KINDS: Array[StringName] = [&"placeholder", &"pixel"]
+const KINDS: Array[StringName] = [&"placeholder", &"pixel", &"picture"]
+## Picture parameter: the path of a square pixel-art PNG (tools/portraits/ushen_art.py).
+const PICTURE_PARAM: String = "picture"
 ## Pixel parameters, all text: "seed" and "field" roll the record; "sex", "age" and "variant"
 ## override it. Their values are checked against the appearance lists by the speaker tests
 ## (content depends on nothing, so not here).
@@ -50,6 +53,8 @@ func get_content_errors(_defs: Dictionary[StringName, DefBase]) -> Array[String]
 		return errors
 	if kind == &"pixel":
 		return _pixel_errors()
+	if kind == &"picture":
+		return _picture_errors()
 	for key: Variant in params:
 		var value: Variant = params[key]
 		if COLOUR_PARAMS.has(str(key)):
@@ -77,4 +82,14 @@ func _pixel_errors() -> Array[String]:
 			errors.append("unknown param '%s'" % key)
 		elif not params[key] is String:
 			errors.append("param '%s' is not text" % key)
+	return errors
+
+
+func _picture_errors() -> Array[String]:
+	var errors: Array[String] = []
+	var path: Variant = params.get(PICTURE_PARAM)
+	if params.size() != 1 or not path is String:
+		errors.append("a picture takes one param, 'picture', a path")
+	elif not ResourceLoader.exists(str(path)):
+		errors.append("picture '%s' does not exist" % path)
 	return errors

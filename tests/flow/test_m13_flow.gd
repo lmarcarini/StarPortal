@@ -3,7 +3,7 @@
 ## (1) the kit-free route SILL -> ... -> HEARTH, one Archaeological trip per world copying the
 ## far log whose out-links lead on; (2) the marks route: the seven mark documents collected, the
 ## notch order dialled from them locks HEARTH; (3) the caller route: the day 25 call files
-## WAYSTATION, then FORD, MARKET and SHEAF, and meeting the Kindred at SHEAF ends Act 1 and, two
+## WAYSTATION, then FORD, MARKET and SHEAF, and meeting the Ushen at SHEAF ends Act 1 and, two
 ## hours after the report on them, brings the liaison's call; (4) the loadout: an Extreme
 ## condition without its kit turns the team back, with the kit it does not, and Beyond refuses;
 ## (5) a lore finding pays a report. These flow tests stand in for the old soak runs of the card.
@@ -91,7 +91,7 @@ func test_the_caller_route_ends_act_1() -> void:
 	# This start skips the opening; its first call must not hold the Committee's line.
 	state.conversations.count[OpeningChecklist.BRIEFING] = 1
 	_contact(SHEAF)
-	assert_bool(state.factions.met.has(Act1Rules.KINDRED)).is_true()
+	assert_bool(state.factions.met.has(Act1Rules.FIRST_PEOPLE)).is_true()
 	assert_bool(Act1Rules.is_complete(state)).is_true()
 	# Earth hears of them only from a report; the liaison rings two hours after it.
 	var quiet: int = state.clock.tick + 5 * TimeMath.TICKS_PER_DAY
@@ -287,7 +287,7 @@ func _dial_address(address: GateAddress, world: StringName) -> void:
 	assert_str(String(state.gate.connected_world_id)).is_equal(String(world))
 
 
-## Sends a medic (the Contact purpose) to [param world].
+## Sends a medic (the Contact purpose) to [param world] and talks the first meeting through.
 func _contact(world: StringName) -> void:
 	var medic := PersonState.new()
 	medic.name = "Test Medic"
@@ -296,6 +296,10 @@ func _contact(world: StringName) -> void:
 	_state().staff.add_person(medic)
 	_dial_world(world)
 	assert_bool(_submit(SendTeamCommand.create(TeamPick.create(medic.id, [])))).is_true()
+	_until(func() -> bool: return _state().conversations.active != null)
+	assert_bool(FirstMeeting.is_meeting(_state().conversations.active.conversation)).is_true()
+	assert_bool(Act1Rules.is_complete(_state())).is_false()
+	_talk()
 	_until(
 		func() -> bool:
 			return (
@@ -329,12 +333,21 @@ func _answer_call(conversation: StringName) -> void:
 	)]
 	assert_str(String(pending.conversation)).is_equal(String(conversation))
 	assert_bool(_simulation.submit(AnswerCallCommand.new()).is_ok).is_true()
+	_talk()
+
+
+## Plays the open conversation out, taking the first answer allowed at each choice.
+func _talk() -> void:
 	for guard: int in 40:
 		var active: ActiveConversation = _state().conversations.active
 		if active == null:
 			return
 		if active.phase == ActiveConversation.Phase.CHOICE:
-			_simulation.submit(ChooseOptionCommand.new(0))
+			for choice: Dictionary in ConversationRules.choices(_state()):
+				if choice["enabled"]:
+					var index: int = choice["index"]
+					_simulation.submit(ChooseOptionCommand.new(index))
+					break
 		else:
 			_simulation.submit(AdvanceConversationCommand.new())
 	assert_object(_state().conversations.active).is_null()

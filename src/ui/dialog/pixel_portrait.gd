@@ -8,7 +8,9 @@ extends PortraitRenderer
 ## [constant FIT_SHARE] of the window, its edge pixels stretched into the thin margin left;
 ## otherwise the smallest that covers it, cropped from the sides and the bottom but never
 ## through the top of the head. A faint wash of the mood's tint lies over it. Idle: a
-## one-pixel breath. Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
+## one-pixel breath. A "picture" kind shows its file instead, a pixel-art square of the same
+## size (PortraitPainter.SIZE), for those who are not human.
+## Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
 ## Bible: docs/content/dialogue-screen.md section 3; docs/content/portraits.md
 
 ## Most portrait pixels cropped from the top when the portrait is taller than the window (the
@@ -28,7 +30,7 @@ const LIGHT: Dictionary[StringName, Color] = {
 	&"angry": Color(0.7, 0.25, 0.2),
 }
 
-var _texture: ImageTexture = null
+var _texture: Texture2D = null
 var _time: float = 0.0
 
 
@@ -51,6 +53,9 @@ static func record_of(portrait: PortraitDef) -> Dictionary:
 func setup(portrait: PortraitDef) -> void:
 	super.setup(portrait)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if portrait.kind == &"picture":
+		_texture = load(str(portrait.params[PortraitDef.PICTURE_PARAM])) as Texture2D
+		return
 	_texture = PortraitCache.texture_for(
 		StringName("speaker_" + String(portrait.id)), record_of(portrait)
 	)

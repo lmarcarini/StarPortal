@@ -124,14 +124,13 @@ func test_a_location_row_opens_its_folder() -> void:
 	var state: GameState = _state()
 	var held: WorldRecord = null
 	for world: WorldRecord in state.galaxy.all_worlds():
-		if world.controller == KINDRED:
+		if world.controller == Act1Rules.FIRST_PEOPLE:
 			held = world
 			break
-	if held == null:
-		return
-	FactionRules.meet(state, KINDRED)
+	assert_object(held).is_not_null()
+	FactionRules.meet(state, Act1Rules.FIRST_PEOPLE)
 	state.worlds.statuses[held.id] = WorldsState.WorldStatus.PROBED
-	_desk().open_factions(KINDRED)
+	_desk().open_factions(Act1Rules.FIRST_PEOPLE)
 	var rows: Array[Button] = _desk().factions.get_rows()
 	assert_int(rows.size()).is_equal(1)
 	rows[0].pressed.emit()

@@ -14,7 +14,9 @@ extends SimSystem
 ## or lost. On return the team brings back what ExpeditionReturns gives (nothing when recalled
 ## before its last day) and goes back to the rooms it kept; its trip page closes (TripPages) with
 ## everything it brought (TripFinds), the plan clears, and its leader calls when something
-## important came home (FindCall). A team met by an Extreme condition its kits do not cover turns
+## important came home (FindCall). A Contact team's leader calls about people met for the first
+## time while the Ring is open to their world, or else on coming home (FirstMeeting).
+## A team met by an Extreme condition its kits do not cover turns
 ## back in the tick after it departs (ExpeditionFieldDay.turn_back; M13-02). Events: team_sent
 ## (SendTeamCommand) and team_returned(world id, purpose, success, team names),
 ## prologue_completed(world id) once at the first return (section 1), and ExpeditionRescue's.
@@ -59,6 +61,8 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 	if _turned_back(state, plan):
 		_return(state, state.random.stream(ID))
 		return
+	if state.clock.tick - plan.departed_tick >= FirstMeeting.WALK_TICKS:
+		FirstMeeting.ring(state, plan.world_id, plan.purpose, plan.number)
 	if plan.mode != ExpeditionState.Mode.AWAY or state.clock.tick < plan.next_day_end_tick():
 		return
 	if state.gate.mode == GateState.RingMode.LOCKED or state.gate.has_incoming():
@@ -93,6 +97,7 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	var had: TripFinds.Before = TripFinds.before(state, world_id)
 	var page: TripPage = TripPages.open_page(state, plan.number)
 	var scripted: bool = plan.scripted
+	var number: int = plan.number
 	if plan.day_results.size() >= plan.days():
 		success = ExpeditionReturns.apply(state, rng, found, added)
 		SpecimenRules.add(state, world_id)
@@ -115,7 +120,8 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 		"found": found,
 	}
 	state.events.post(&"team_debrief", [world_id, summary])
-	if not scripted:
+	var met: bool = success and FirstMeeting.ring(state, world_id, purpose, number)
+	if not scripted and not met:
 		FindCall.ring(state, page)
 	if state.flags.get(PROLOGUE_FLAG, false) != true:
 		state.flags[PROLOGUE_FLAG] = true
