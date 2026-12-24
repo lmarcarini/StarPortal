@@ -623,3 +623,9 @@ Each entry has four fields:
 - **Decision:** Radiation, biohazard, spores, swamp gas and old works that still have power each have a sign in the Drone's picture. No text names them. Pictures that misled readers are mended: heat no longer bends the Ring, no snow falls where there is no air, pools can be seen, and the Drone no longer faces a mountainside.
 - **Reason:** Owner, 2026-12-24: a player should read a location's threats somewhat reliably from the footage and two short paragraphs, without the game spelling them out. The choice of signs is Claude's, from the misses of readers who knew only the picture and the guidance.
 - **Bible section:** [content/location-record.md](content/location-record.md) section 4
+
+## 2026-12-24 — A team leader asks for a Drone, and the Drone comes with a manual
+
+- **Decision:** The leader of the second team to come home calls once to say that going in blind is dangerous and suggests a Survey Drone, unless it is researched or on its way. The Drone's research puts a short manual in Documents: where to build its bay, how to fly it and how to read a picture for danger. A key on the Drone's result card opens the manual beside the photo.
+- **Reason:** Owner, 2026-12-24: the guidance is essential, and should come early but not at the very start, without disrupting play or feeling like a tutorial. The call and the manual are the owner's idea. The wording, one call for finds and advice together, and the key on the card are Claude's proposal.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4, [content/location-record.md](content/location-record.md) section 4

@@ -172,3 +172,39 @@ func test_the_feed_is_heard_as_the_drone_alone() -> void:
 	assert_bool(AudioBuses.is_muted(AudioBuses.WORLD)).is_false()
 	_cancel()
 	assert_str(music.current_cover()).is_empty()
+
+
+func _land() -> void:
+	await _launch()
+	_screen().cut_short()
+
+
+func test_the_summary_offers_no_manual_before_it_is_in_documents() -> void:
+	await _land()
+	assert_bool(_screen().get_manual().get_key().visible).is_false()
+
+
+## The manual opens beside the photo, fits without scrolling and counts as read; Esc closes it
+## before the summary.
+func test_the_manual_opens_beside_the_photo() -> void:
+	DeliverDocumentCommand.deliver(_simulation.state, DroneAdvice.MANUAL)
+	await _land()
+	var manual: DroneManualSheet = _screen().get_manual()
+	assert_bool(manual.get_key().is_visible_in_tree()).is_true()
+	manual.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	manual.size = Vector2(1920, 1080)
+	manual.get_key().pressed.emit()
+	assert_bool(manual.is_open()).is_true()
+	assert_str(String(manual.get_reader().get_document_id())).is_equal(String(DroneAdvice.MANUAL))
+	assert_bool(_simulation.state.archive.is_read(DroneAdvice.MANUAL)).is_true()
+	var pane: ScrollPane = manual.get_reader().get_scroll()
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		for _frame: int in 3:
+			await get_tree().process_frame
+		assert_int(pane.max_scroll()).is_equal(0)
+	_cancel()
+	assert_bool(manual.is_open()).is_false()
+	assert_int(_screen().get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
+	_cancel()
+	assert_bool(_screen().is_open()).is_false()

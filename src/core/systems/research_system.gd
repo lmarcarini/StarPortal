@@ -30,10 +30,12 @@ func tick(state: GameState) -> void:
 		_advance(state, room_id)
 
 
-## Once a day: benches waiting for money or requirements try their queues again.
+## Once a day: benches waiting for money or requirements try their queues again, and
+## a Drone researched before its manual existed gets it (DroneAdvice).
 func on_day(state: GameState) -> void:
 	for room_id: StringName in state.research.benches.keys():
 		start_next(state, room_id)
+	DroneAdvice.hand_manual(state)
 
 
 ## Records every newly visible project as revealed, posting research_revealed for each.

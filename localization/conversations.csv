@@ -88,6 +88,11 @@ CONV_FIND_OBJECT_1,"We are home, Director, and our hands are not empty. We have 
 CONV_FIND_PAPER_1,"We are home, Director. I did not want this one to wait for the report. There is a mark carved over there, and I made a careful copy of it.","Voltamos, Diretor. Não quis que isto esperasse o relatório. Há uma marca entalhada lá, e fiz uma cópia cuidadosa."
 CONV_FIND_ADDRESS_1,"We are home, Director. I did not want this one to wait for the report. We have found somewhere new to dial.","Voltamos, Diretor. Não quis que isto esperasse o relatório. Encontramos um novo lugar para discar."
 CONV_FIND_LIST,"This is what matters most: {finds}. My report lists everything we brought back, and where to find it.",Isto é o que mais importa: {finds}. Meu relatório lista tudo o que trouxemos e onde encontrar.
+CONV_DRONE_ADVICE_1,"We are home, Director. One thing before my report, because it should not wait for the next trip.","Voltamos, Diretor. Uma coisa antes do meu relatório, porque não deve esperar a próxima viagem."
+CONV_DRONE_ADVICE_FINDS_1,"We are home, Director, and not with empty hands.","Voltamos, Diretor, e não de mãos vazias."
+CONV_DRONE_ADVICE_FINDS_2,"There is one more thing, and it should not wait for the next trip.","Há mais uma coisa, e ela não deve esperar a próxima viagem."
+CONV_DRONE_ADVICE_2,"We are going through that Ring blind. The first look anyone gets at a place is from the people already standing in it. One day that will cost us someone.","Estamos atravessando aquele Anel às cegas. Quem primeiro vê o lugar já está de pé nele. Um dia isso vai nos custar alguém."
+CONV_DRONE_ADVICE_3,"The engineers in the Workshop think they can build a Survey Drone: a camera that goes through before we do. If you ask me, it is worth the money.","Os engenheiros da Oficina acham que conseguem construir um drone de reconhecimento: uma câmera que atravessa antes de nós. Se quer minha opinião, vale o dinheiro."
 TEAM_VOICE_OPEN_1_STEADY,"Base, we read you.","Base, na escuta."
 TEAM_VOICE_OPEN_1_CHEERFUL,Base! Good to hear you.,Base! Que bom ouvir vocês.
 TEAM_VOICE_OPEN_1_DRY,Base. Still here.,Base. Ainda por aqui.

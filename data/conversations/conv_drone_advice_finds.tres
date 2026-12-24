@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="2"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+id = &"l1"
+speaker = &"speaker_team_leader"
+mood = &"pleased"
+text_key = &"CONV_DRONE_ADVICE_FINDS_1"
+next = &"l2"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+id = &"l2"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_FIND_LIST"
+next = &"l3"
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("2")
+id = &"l3"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_DRONE_ADVICE_FINDS_2"
+next = &"l4"
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("2")
+id = &"l4"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_DRONE_ADVICE_2"
+next = &"l5"
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("2")
+id = &"l5"
+speaker = &"speaker_team_leader"
+text_key = &"CONV_DRONE_ADVICE_3"
+next = &"end"
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("2")
+id = &"end"
+kind = 2
+
+[resource]
+script = ExtResource("1")
+channels = Array[StringName]([&"wormhole"])
+start = &"l1"
+nodes = Array[Resource]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r6")])
+id = &"conv_drone_advice_finds"

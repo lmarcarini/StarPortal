@@ -245,6 +245,12 @@ searched says so, and what to do next. HOLDING shows only when something is in H
 or a new address, its leader calls over the open Ring before the report and names them. Nothing
 else is worth a call, and the scripted first trip has none: the liaison's own call explains it.
 
+**The second team home asks for a Drone (owner, 2026-12-24).** Once, the leader of the second team
+to come home (the first after the scripted trip) calls to say that going in blind is dangerous and
+that the Workshop could build a Survey Drone. If that team also found something important, the same
+call names it first. There is no such call when the Drone is already researched, being researched
+or queued. It is advice, not a request: nothing is tracked and nothing is lost by ignoring it.
+
 **A team can only talk through an open gate (owner decision).** The automatic check-ins
 that arrived as messages every 24 hours go: they made no sense with the gate closed.
 Instead:

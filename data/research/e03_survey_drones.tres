@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
+[ext_resource type="Script" path="res://src/content/story/effects/add_document_effect.gd" id="3"]
 
 ; docs/content/research-and-progression.md section 10 (E03); location-record.md section 4, Step 2:
 ; the Survey Drone, its bay and camera (M11-04).
@@ -9,6 +10,10 @@
 [sub_resource type="Resource" id="fx0"]
 script = ExtResource("2")
 flag = &"survey_drones_researched"
+
+[sub_resource type="Resource" id="fx1"]
+script = ExtResource("3")
+document = &"doc_drone_manual"
 
 [resource]
 script = ExtResource("1")
@@ -21,7 +26,7 @@ needs = Array[StringName]([])
 reveal_when = Array[Resource]([])
 requires = Array[Resource]([])
 story = false
-effects = Array[Resource]([SubResource("fx0")])
+effects = Array[Resource]([SubResource("fx0"), SubResource("fx1")])
 name_key = &"RESEARCH_SURVEY_DRONES_NAME"
 line_key = &"RESEARCH_SURVEY_DRONES_LINE"
 id = &"survey_drones"

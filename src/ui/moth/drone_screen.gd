@@ -7,7 +7,7 @@ extends CanvasLayer
 ## the Ring (DroneLaunch), over the hall; then a white flash opens on the feed. FEED: the live feed
 ## (DroneFeed) flies the sweep, with one key, RETURN (or Esc / B), that cuts it short. SUMMARY:
 ## the photo that went into the record, under a card with the outcome and the photo's estimates
-## (DroneReadings), and BACK (or Esc / B) to the portal. Nothing here changes state.
+## (DroneReadings), a key to the manual (DroneManualSheet), and BACK (or Esc / B) to the portal.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 
 ## The screen opened or closed.
@@ -56,6 +56,7 @@ var _card := PanelContainer.new()
 var _headline := Label.new()
 var _lines := VBoxContainer.new()
 var _back_button := Button.new()
+var _manual := DroneManualSheet.new()
 
 
 func _init() -> void:
@@ -93,6 +94,7 @@ func _init() -> void:
 	_thermal_button.toggled.connect(_on_thermal_toggled)
 	_root.add_child(_thermal_button)
 	_root.add_child(_build_card())
+	_root.add_child(_manual)
 	_back_button.pressed.connect(close)
 	_flash.color = Color(1, 1, 1, 0)
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -205,6 +207,11 @@ func get_back_button() -> Button:
 	return _back_button
 
 
+## Returns the manual beside the summary's photo.
+func get_manual() -> DroneManualSheet:
+	return _manual
+
+
 ## Returns the feed's Return button.
 func get_return_button() -> Button:
 	return _return_button
@@ -235,7 +242,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	_root.get_viewport().set_input_as_handled()
 	if _phase == Phase.LAUNCH or _phase == Phase.FEED:
 		cut_short()
-	else:
+	elif not _manual.close():
 		close()
 
 
@@ -261,8 +268,13 @@ func _build_card() -> Control:
 	column.add_child(_lines)
 	_back_button.text = &"DRONE_BACK"
 	_style_button(_back_button)
-	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(_back_button)
+	var keys := HBoxContainer.new()
+	keys.alignment = BoxContainer.ALIGNMENT_END
+	keys.add_theme_constant_override(&"separation", 12)
+	_style_button(_manual.get_key())
+	keys.add_child(_manual.get_key())
+	keys.add_child(_back_button)
+	column.add_child(keys)
 	return _card
 
 
@@ -279,6 +291,7 @@ func _set_phase(phase: Phase) -> void:
 	_return_button.visible = phase == Phase.FEED
 	_thermal_button.visible = phase == Phase.FEED and _has_thermal
 	_card.visible = phase == Phase.SUMMARY
+	_manual.offer(_simulation if phase == Phase.SUMMARY else null)
 	if phase == Phase.SUMMARY:
 		_fill_summary()
 	if was != phase:
