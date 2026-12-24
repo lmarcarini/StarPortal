@@ -95,6 +95,10 @@ fixed picture shown through the same video look, for callers who would not be on
 whose art is only a photograph. A still does not breathe, blink or move its mouth; the
 frame's "LIVE" becomes "STILL".
 
+**Behind the speaker** stands the place they are in (owner, 2026-12-24): the world a team or an
+alien calls from, the Gate hall, the Committee's office, the unknown caller's dark room. See
+`portraits.md`, "Places behind a caller".
+
 **What this milestone builds:** the window, the video look, and a **placeholder
 portrait** drawn in code: a head-and-shoulders figure tinted with the faction's colour,
 with three behaviours:

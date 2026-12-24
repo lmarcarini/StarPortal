@@ -43,6 +43,9 @@ const LIGHT_PULL: Dictionary[StringName, float] = {
 	&"neutral": 0.0, &"pleased": 0.25, &"wary": 0.2, &"angry": 0.4
 }
 
+## Strength of the light's tint over the place behind the figure.
+const WASH: float = 0.12
+
 var _time: float = 0.0
 var _next_blink: float = 3.0
 var _blink_left: float = 0.0
@@ -104,6 +107,10 @@ func _draw() -> void:
 func _draw_light(shown: StringName) -> void:
 	var accent: Color = def.colour("accent", UiPalette.TEXT_DIM)
 	var tint: Color = accent.lerp(LIGHT[shown], LIGHT_PULL[shown])
+	if backdrop != null:
+		draw_backdrop(maxi(1, ceili(maxf(size.x, size.y) / BACKDROP_SIZE)))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(tint, WASH))
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), tint.darkened(0.8))
 	draw_circle(
 		Vector2(size.x * 0.5, size.y * 0.45), minf(size.x, size.y) * 0.42, tint.darkened(0.6)

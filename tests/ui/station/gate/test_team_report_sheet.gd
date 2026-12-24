@@ -132,7 +132,7 @@ func test_the_link_shows_the_leaders_own_portrait() -> void:
 	var window: PortraitWindow = windows[0] as PortraitWindow
 	var renderer: PixelPortrait = window.get_renderer() as PixelPortrait
 	assert_object(renderer).is_not_null()
-	var own: Texture2D = PortraitCache.texture_for(leader.id, leader.appearance)
+	var own: Texture2D = PortraitCache.figure_for(leader.id, leader.appearance)
 	assert_object(renderer.get_texture()).is_same(own)
 
 

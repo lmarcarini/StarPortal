@@ -56,6 +56,23 @@ Aliens (Allied tier) are out of scope here; they get their own part sets later.
 - The contour runs only round the whole figure. The torso and sleeves take one light at the shoulders and part from the armpit down, as in the portrait.
 - An animation of the body sprite is drawn the first time it is played, not with the whole sheet.
 
+## Places behind a caller (owner, 2026-12-24)
+
+On the portrait window (a call, the team report) the navy ground gives way to the place the speaker is in. `CallerPlace` decides which, `PlaceBackdrop` supplies the picture.
+
+| Who | Place |
+|---|---|
+| A team hailed or calling from an expedition, an alien on their own world | That world: the 3D set the Drone films, by its own light, seen from the ground with the Ring over the speaker's shoulder |
+| A leader who has just come home (the call about finds, the team report) | The Gate hall |
+| The Committee's liaison | An office in the capital |
+| The unknown caller | A dark room, street light through blinds |
+
+- A speaker who is always in one place has it in their `PortraitDef.place`; everyone else is where the call comes from.
+- Pictures are 128×128, drawn at the portrait's own scale, so both have the same pixels. The place keeps still while the speaker breathes.
+- A world is rendered once, while the link opens, reduced to 128×128 and toned down so the face stands out. The three fixed places are `art/portrait_places/`, made by `tools/portraits/places.py`.
+- `PortraitDef.in_shadow` sets a pixel portrait against the light (`PortraitShadow`): only the outline shows. The unknown caller uses it, because who they are stays open until Act 2.
+- Portraits on files and cards (Personnel, candidates, face tiles) keep the navy ground.
+
 ## Known gaps in the prototype
 
 All four are handled in the Godot painter; the list is kept for the Python prototype.

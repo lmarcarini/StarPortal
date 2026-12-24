@@ -187,9 +187,11 @@ func show_line(node: ConversationNodeDef, typed: bool = true) -> void:
 	portrait.set_talking(transcript.is_typing())
 
 
-## The portrait window shows [param speaker] in [param mood]; the team leader on a link shows
-## as the leader's own staff portrait.
+## The portrait window shows [param speaker] in [param mood], where they are; the team leader on
+## a link shows as the leader's own staff portrait.
 func speaker_shown(speaker: SpeakerDef, mood: StringName) -> void:
+	if _simulation != null:
+		portrait.set_place(_simulation.state, CallerPlace.of(_simulation.state, speaker))
 	if speaker != null and speaker.id == TeamContactRules.LEADER_SPEAKER and _simulation != null:
 		var state: GameState = _simulation.state
 		portrait.show_person(TeamContactRules.leader(state), mood, speaker)
@@ -364,6 +366,7 @@ func _refresh_strip() -> void:
 			"" if active.world.is_empty() else AddressBookText.name_of_world(active.world, state)
 		)
 		portrait.set_channel(active.channel, world)
+		portrait.set_place(state, CallerPlace.of(state, CallerPlace.first_speaker(state)))
 	var scale: float = Settings.get_float(&"display", &"ui_scale")
 	transcript.set_ui_scale(scale)
 	answers.set_ui_scale(scale)
