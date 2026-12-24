@@ -240,7 +240,6 @@ taken before the cut is kept.
 | Upgrade | Research | On the feed | In the record |
 | --- | --- | --- | --- |
 | Thermal camera | E16 (was Long-range flight) | A toggle, off at each flight's start: a thermal palette (navy cold through blue, cyan, green, yellow, orange and red to white hot): scenery cool and varying with its colour and the sun, warm bodies red to white; animals in cover show, and where people live a settlement (warm houses, people) at the edge of the view | Animals and life Fair; Hostile Estimated from animals or guards, Inhabitants from people. The record keeps the plain photo |
-| Relay | E17 (now needs E03) | (unchanged: hail a team without holding your own wormhole open) | |
 
 Later ideas, not built: night vision (a world at night reads instead of black) and a
 long-range lens (the sweep reaches the horizon). The Atmospheric sensor (S03), Sampler arm
@@ -519,7 +518,7 @@ exactly the same way; the player just wouldn't have known to bring the engineers
   trip. `FieldCheck` returns success for it, and its returns always copy the far log.
 - The pole camera, the canister and the MOTH merge into one Drone (`MothRules` losses carry
   over, with the table above). E03 becomes Survey Drone. Since 2026-12-13 the Drone has no
-  measuring modules: E16 becomes the thermal camera and E17 the relay.
+  measuring modules: E16 becomes the thermal camera and E17 the relay (cut 2026-12-24).
 - The blind-expedition rule is removed (M4c-22's threat step and late first check-in).
   **O11 Survival training is retired** from the research list.
 - `WorldsState.WorldStatus` maps to the record statuses.

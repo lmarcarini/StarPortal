@@ -121,7 +121,7 @@ driven by something the player does.
 | Brings a specimen home (an expedition or a MOTH with a sampler) | Science: the Bio Lab plan, then Xenobiology projects that consume specimens |
 | Talks to an alien faction and wins its trust | Science: its language; then diplomacy options; then its crafts and, at Allied, alien recruits |
 | Builds a Security Post | Office: squad doctrine; Engineering: sentries and blast-door upgrades |
-| Goes deeper in each tree | Long chains: MOTH Mk II and Mk III, the Shutter and its upgrades, 9-seal dialing, alien power |
+| Goes deeper in each tree | Long chains: the Drone's thermal camera, the Shutter and its upgrades, 9-seal dialing, alien power |
 
 ## 7. What the Lab station shows
 
@@ -182,7 +182,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E14 | Shutter Mk II | 4 | A stopped wave costs no charge | E13 | |
 | ~~E15~~ | ~~Sample canister~~ | | Dropped 2026-12-13 (the Drone is a scout; specimens come with teams) | | |
 | E16 | Drone thermal camera | 3 | A thermal toggle on the Drone's feed: warm bodies show through cover (location-record.md section 4, Step 3) | E03 | |
-| E17 | Drone relay | 4 | Relay: hail a team without opening your own wormhole for long | E03 | |
+| ~~E17~~ | ~~Drone relay~~ | | Cut 2026-12-24 (dialing a team's world already reaches it) | | |
 | E18 | Ready Room | 2 | Plan: Ready Room | | First expedition sent |
 | E19 | *(removed 2026-12-18: Field camp, the long stay)* | | | | |
 | E20 | Artefact Vault | 2 | Plan: Vault | | An artefact in holding |
@@ -262,6 +262,6 @@ starts with four (S01, S15, S16, S18). S19 made it five on 2026-12-23 (owner).
 | B06 | Toxin resistance | 3 | Hazardous worlds' risk lowered one step | B03 | |
 | B07 | Alien physiology | 4 | Alien recruits possible (a surprise) | B05 | The Ushen at Allied |
 
-That is 60 projects, about a quarter of them boosts, with Engineering and Science open
+That is 59 projects, about a quarter of them boosts, with Engineering and Science open
 at the start (eight projects) and three disciplines opened by what the player builds or
 brings home.

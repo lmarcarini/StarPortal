@@ -126,14 +126,25 @@ func test_the_long_stay_is_gone() -> void:
 	assert_int(_state.expedition.days()).is_equal(2)
 
 
-func test_moth_relay_hails_through_any_wormhole() -> void:
-	_state.gate.mode = GateState.RingMode.LOCKED
-	_state.gate.connected_world_id = &"elsewhere"
-	_state.expedition.world_id = &"team_world"
-	_state.expedition.mode = ExpeditionState.Mode.AWAY
-	assert_bool(TeamContactRules.can_hail_team(_state)).is_false()
-	_done(&"moth_mk3")
-	assert_bool(TeamContactRules.can_hail_team(_state)).is_true()
+## The Relay is cut (owner 2026-12-24): a save that names it loads without it, its bench free.
+func test_the_relay_is_gone_from_the_game_and_from_saves() -> void:
+	const RELAY: StringName = &"moth_mk3"
+	assert_bool(_state.research_defs.has(RELAY)).is_false()
+	var saved := ResearchState.new()
+	saved.done.assign([RELAY, &"bank_array"])
+	saved.revealed.assign([RELAY])
+	saved.paid[RELAY] = 5
+	var bench: ResearchBench = saved.ensure_bench(&"r1")
+	bench.active = RELAY
+	bench.ticks_done = 40
+	saved.ensure_bench(&"r2").queue.assign([RELAY, &"lift_shaft"])
+	var loaded: ResearchState = ResearchState.from_dict(saved.to_dict())
+	assert_array(loaded.done).is_equal([&"bank_array"])
+	assert_array(loaded.revealed).is_empty()
+	assert_bool(loaded.is_paid(RELAY)).is_false()
+	assert_bool(loaded.is_running()).is_false()
+	assert_int(loaded.bench_of(&"r1").ticks_done).is_equal(0)
+	assert_array(loaded.bench_of(&"r2").queue).is_equal([&"lift_shaft"])
 
 
 func test_glyph_frequency_marks_the_clipped_glyphs() -> void:

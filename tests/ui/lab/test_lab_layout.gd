@@ -58,3 +58,19 @@ func test_wrap_keeps_rows_within_width() -> void:
 	assert_str(" ".join(rows)).is_equal(line)
 	for row: String in rows:
 		assert_float(style.width(row)).is_less_equal(200.0)
+
+
+## Every project's effects leave the panel room for its tiles and needs above the keys, in both
+## languages: at most 6 rows of text.
+func test_every_projects_effects_fit_the_panel() -> void:
+	var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, Color.WHITE, 1.0)
+	var was: String = TranslationServer.get_locale()
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		for def: ResearchDef in GameDefs.from_registry(Registry).research:
+			var rows: int = 0
+			for line: String in LabText.gives(def):
+				rows += LabPanel.wrap(style, line, 276.0).size()
+			var id: String = "%s in %s: %d rows" % [def.id, locale, rows]
+			assert_int(rows).override_failure_message(id).is_between(1, 6)
+	TranslationServer.set_locale(was)

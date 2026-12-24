@@ -1,10 +1,10 @@
 keys,en,pt_BR
-RESEARCH_EXCAVATION_SURVEY_LINE,Dig Level 2 and build Stairs.,Escavar o Nível 2 e construir Escadas.
-RESEARCH_LIFT_SHAFT_LINE,Build Lifts.,Construir Elevadores.
-RESEARCH_DEEP_EXCAVATION_LINE,Dig Levels 3 and 4.,Escavar os Níveis 3 e 4.
-RESEARCH_SECOND_PLANT_LINE,"Plan: a second power plant.","Planta: uma segunda usina."
+RESEARCH_EXCAVATION_SURVEY_LINE,"Lets you dig Level 2, which gives you more space to build. Lets you build the Stairs down to it.","Permite escavar o Nível 2, que dá mais espaço para construir. Permite construir as Escadas até ele."
+RESEARCH_LIFT_SHAFT_LINE,"Lets you build Lifts. A Lift joins every level, where Stairs join two.","Permite construir Elevadores. Um Elevador liga todos os níveis; as Escadas ligam só dois."
+RESEARCH_DEEP_EXCAVATION_LINE,"Lets you dig Levels 3 and 4, for more space to build.","Permite escavar os Níveis 3 e 4, para ter mais espaço para construir."
+RESEARCH_SECOND_PLANT_LINE,"Lets you build a second Power Plant, for another 35 MW.","Permite construir uma segunda Usina, com mais 35 MW."
 RESEARCH_FUEL_CONTRACTS_LINE,Diesel plant upkeep from $150k to $100k per 30 days.,Manutenção da usina a diesel de $150k para $100k a cada 30 dias.
-RESEARCH_BANK_ARRAY_LINE,"A second Capacitor Bank; banks charge twice as fast.","Um segundo Banco de Capacitores; carregam duas vezes mais rápido."
+RESEARCH_BANK_ARRAY_LINE,"Lets you build a second Capacitor Bank. All banks charge twice as fast.","Permite construir um segundo Banco de Capacitores. Todos os bancos carregam duas vezes mais rápido."
 RESEARCH_FIELD_ENGINEERING_LINE,Workshop (sites build faster).,Oficina (obras ficam prontas mais rápido).
 RESEARCH_UNKNOWN_NAME,Unknown,Desconhecido
 RESEARCH_LOCK_ALIEN_FIND,Requires an alien find,Requer achado alienígena
@@ -42,9 +42,9 @@ RESEARCH_EMPTY,Nothing to research yet,Nada para pesquisar ainda
 RESEARCH_STUB,from {name},de {name}
 LOG_LINE_RESEARCH_DIG,Level {n} can now be dug from the Base tab.,O Nível {n} já pode ser escavado na aba Base.
 RESEARCH_CAPACITOR_LATTICE_NAME,"Capacitor lattice","Treliça de capacitores"
-RESEARCH_CAPACITOR_LATTICE_LINE,"Bank capacity doubled.","Capacidade dos bancos dobrada."
+RESEARCH_CAPACITOR_LATTICE_LINE,"Every Capacitor Bank holds twice the charge.","Cada Banco de Capacitores guarda o dobro da carga."
 RESEARCH_CONTAINMENT_NAME,Containment,Contenção
-RESEARCH_CONTAINMENT_LINE,Unlocks the Containment room for dangerous artefacts.,Libera a sala de Contenção para artefatos perigosos.
+RESEARCH_CONTAINMENT_LINE,"Lets you build Containment. It holds 1 artefact of any kind and keeps its danger away from the base.","Permite construir a Contenção. Ela guarda 1 artefato de qualquer tipo e mantém seu perigo longe da base."
 RESEARCH_CAT_DEFENCE,Defence,Defesa
 RESEARCH_CAT_LIFE,Life and language,Vida e linguagem
 RESEARCH_ERR_REQUIREMENT,{reason},{reason}
@@ -81,17 +81,17 @@ RESEARCH_MOTH_BATTERIES_LINE,The MOTH flies 50% longer.,[EN] The MOTH flies 50% 
 RESEARCH_MOTH_SHIELDING_NAME,MOTH shielding,[EN] MOTH shielding
 RESEARCH_MOTH_SHIELDING_LINE,The MOTH flies another 25% longer.,[EN] The MOTH flies another 25% longer.
 RESEARCH_STUDY_RESONANT_LATTICE_NAME,Study the Lattice,[EN] Study the Lattice
-RESEARCH_STUDY_RESONANT_LATTICE_LINE,"Its hazard controlled; follow-ups revealed.","Seu perigo controlado; continuações reveladas."
+RESEARCH_STUDY_RESONANT_LATTICE_LINE,"Its danger is brought under control. Shows what else can be researched from it.","Seu perigo fica sob controle. Mostra o que mais pode ser pesquisado a partir dela."
 RESEARCH_LATTICE_HARMONICS_NAME,"Lattice harmonics","Harmônicos da Treliça"
 RESEARCH_LATTICE_HARMONICS_LINE,"The Resonant Lattice recharges the capacitors.","A Treliça Ressonante recarrega os capacitores."
 RESEARCH_STUDY_SPINE_NAME,Study the Spine,Estudar a Espinha
 RESEARCH_STUDY_SPINE_LINE,"How the Ring holds a wormhole open; two gate projects follow.","Como o Anel mantém um buraco de minhoca aberto; dois projetos do portal vêm em seguida."
 RESEARCH_STUDY_KINDRED_LOOM_NAME,Study the Loom,[EN] Study the Loom
-RESEARCH_STUDY_KINDRED_LOOM_LINE,"Its hazard controlled; follow-ups revealed.","Seu perigo controlado; continuações reveladas."
+RESEARCH_STUDY_KINDRED_LOOM_LINE,"Its danger is brought under control. Shows what else can be researched from it.","Seu perigo fica sob controle. Mostra o que mais pode ser pesquisado a partir dele."
 RESEARCH_LOOM_PEDAGOGY_NAME,Loom pedagogy,[EN] Loom pedagogy
 RESEARCH_LOOM_PEDAGOGY_LINE,Research is 10% faster.,[EN] Research is 10% faster.
 RESEARCH_STUDY_OSSAR_EFFIGY_NAME,Study the Effigy,[EN] Study the Effigy
-RESEARCH_STUDY_OSSAR_EFFIGY_LINE,"Its hazard controlled; follow-ups revealed.","Seu perigo controlado; continuações reveladas."
+RESEARCH_STUDY_OSSAR_EFFIGY_LINE,"Its danger is brought under control. Shows what else can be researched from it.","Seu perigo fica sob controle. Mostra o que mais pode ser pesquisado a partir dela."
 RESEARCH_EFFIGY_WARDS_NAME,"Effigy wards","Proteções da Efígie"
 RESEARCH_EFFIGY_WARDS_LINE,"Incursion warnings come twice as early.","Alertas de incursão chegam com o dobro de antecedência."
 RESEARCH_FIELD_MEDICINE_NAME,"Field medicine","Medicina de campo"
@@ -103,7 +103,7 @@ RESEARCH_STAFF_WELFARE_LINE,Room upkeep is 5% lower.,[EN] Room upkeep is 5% lowe
 RESEARCH_PERIMETER_ALARMS_NAME,Perimeter alarms,[EN] Perimeter alarms
 RESEARCH_PERIMETER_ALARMS_LINE,Room upkeep is 5% lower.,[EN] Room upkeep is 5% lower.
 RESEARCH_IRIS_STUDIES_NAME,Iris studies,[EN] Iris studies
-RESEARCH_IRIS_STUDIES_LINE,"Installation: the Shutter.","Instalação: o Obturador."
+RESEARCH_IRIS_STUDIES_LINE,"Lets you install the Shutter in the Gate Room. While it is closed, nothing comes through the Ring.","Permite instalar o Obturador na Sala do Portal. Enquanto está fechado, nada atravessa o Anel."
 RESEARCH_HARDENED_CORRIDORS_NAME,Hardened corridors,[EN] Hardened corridors
 RESEARCH_HARDENED_CORRIDORS_LINE,Sites and digs finish 10% faster.,[EN] Sites and digs finish 10% faster.
 RESEARCH_SENTRY_DRILLS_NAME,Sentry drills,[EN] Sentry drills
@@ -123,41 +123,39 @@ RESEARCH_THE_SHUTTER_LINE,"A barrier over the Ring, installed in the Gate Room: 
 RESEARCH_AUTOMATED_DEFENCE_NAME,Automated defence,Defesa automatizada
 RESEARCH_AUTOMATED_DEFENCE_LINE,Sentry guns for rooms and plating for blast doors.,Torretas para salas e blindagem para portas.
 RESEARCH_SURVEY_DRONES_NAME,Survey Drone,Drone de reconhecimento
-RESEARCH_SURVEY_DRONES_LINE,"The Drone bay for the Gate Room: a flight brings a photo and its sky.","A baia do drone na Sala do Portal: um voo traz uma foto e o céu."
+RESEARCH_SURVEY_DRONES_LINE,"Lets you install the Drone bay in the Gate Room. A flight shows you a world before you send a team there.","Permite instalar a baia do drone na Sala do Portal. Um voo mostra um mundo antes de você enviar uma equipe."
 RESEARCH_PLAN_PERSONNEL_OFFICE_NAME,"Personnel Office","Departamento de Pessoal"
-RESEARCH_PLAN_PERSONNEL_OFFICE_LINE,"Plan: the Personnel Office (Office research).","Planta: o Departamento de Pessoal (pesquisa do Escritório)."
+RESEARCH_PLAN_PERSONNEL_OFFICE_LINE,"Lets you build the Personnel Office. Its analysts research better candidates, more funds and larger teams.","Permite construir o Departamento de Pessoal. Seus analistas pesquisam candidatos melhores, mais verbas e equipes maiores."
 RESEARCH_PREFAB_MODULES_NAME,"Prefab modules","Módulos pré-fabricados"
-RESEARCH_PREFAB_MODULES_LINE,"Building time halved.","Tempo de construção pela metade."
+RESEARCH_PREFAB_MODULES_LINE,"Everything you build is ready in half the time.","Tudo o que você constrói fica pronto na metade do tempo."
 RESEARCH_PLAN_SECURITY_POST_NAME,"Security Post","Posto de Segurança"
-RESEARCH_PLAN_SECURITY_POST_LINE,"Plan: the Security Post.","Planta: o Posto de Segurança."
+RESEARCH_PLAN_SECURITY_POST_LINE,"Lets you build the Security Post. Its soldiers form a squad that you send against intruders.","Permite construir o Posto de Segurança. Seus soldados formam um esquadrão que você envia contra invasores."
 RESEARCH_BLAST_DOORS_NAME,"Blast doors","Portas blindadas"
-RESEARCH_BLAST_DOORS_LINE,"Plan: bulkheads on corridors, and blast doors for room doors.",Planta: anteparas nos corredores e portas blindadas nas portas das salas.
+RESEARCH_BLAST_DOORS_LINE,"Lets you build blast doors in corridors and on rooms. Intruders must break through them.","Permite construir portas blindadas em corredores e salas. Invasores precisam arrombá-las."
 RESEARCH_SENTRY_GUN_NAME,"Sentry gun","Torre de sentinela"
-RESEARCH_SENTRY_GUN_LINE,"Installation: the sentry gun.","Instalação: a torre de sentinela."
+RESEARCH_SENTRY_GUN_LINE,"Lets you install sentry guns in rooms. A gun fires on intruders in its room.","Permite instalar torretas em salas. Uma torreta atira em invasores na sua sala."
 RESEARCH_DOOR_PLATING_NAME,"Door plating","Blindagem de portas"
-RESEARCH_DOOR_PLATING_LINE,"Installation: door plating.","Instalação: blindagem de portas."
+RESEARCH_DOOR_PLATING_LINE,"Lets you install plating on blast doors. A plated door takes twice as long to break.","Permite instalar blindagem nas portas blindadas. Uma porta reforçada leva o dobro do tempo para ser arrombada."
 RESEARCH_SHUTTER_MK2_NAME,"Shutter Mk II","Obturador Mk II"
 RESEARCH_SHUTTER_MK2_LINE,"A stopped wave costs the Shutter no charge.","Uma onda barrada não custa carga ao Obturador."
 RESEARCH_MOTH_MK2_NAME,"Thermal camera","Câmera térmica"
 RESEARCH_MOTH_MK2_LINE,"The Drone's feed can switch to thermal: warm bodies show through cover.","A transmissão do drone pode mudar para térmica: corpos quentes aparecem através da cobertura."
-RESEARCH_MOTH_MK3_NAME,"Relay","Retransmissor"
-RESEARCH_MOTH_MK3_LINE,"The Drone relays a hail to a team in the field.","O drone retransmite um chamado à equipe em campo."
 RESEARCH_PLAN_READY_ROOM_NAME,"Ready Room","Sala de Preparação"
-RESEARCH_PLAN_READY_ROOM_LINE,"Plan: the Ready Room.","Planta: a Sala de Preparação."
+RESEARCH_PLAN_READY_ROOM_LINE,"Lets you build the Ready Room. With it, the Personnel Office can research teams of five.","Permite construir a Sala de Preparação. Com ela, o Departamento de Pessoal pode pesquisar equipes de cinco."
 RESEARCH_ARTEFACT_VAULT_NAME,"Artefact Vault","Cofre de Artefatos"
-RESEARCH_ARTEFACT_VAULT_LINE,"Plan: the Artefact Vault.","Planta: o Cofre de Artefatos."
+RESEARCH_ARTEFACT_VAULT_LINE,"Lets you build the Artefact Vault. It holds 2 safe artefacts and puts their effects to work.","Permite construir o Cofre de Artefatos. Ele guarda 2 artefatos seguros e põe seus efeitos para funcionar."
 RESEARCH_CONTRACT_WORK_NAME,"Contract work","Serviços contratados"
-RESEARCH_CONTRACT_WORK_LINE,"Installation: the Workshop earns money when idle.","Instalação: a Oficina rende dinheiro quando ociosa."
+RESEARCH_CONTRACT_WORK_LINE,"Lets you install contract work in the Workshop. It earns $20k a day while nothing is being built.","Permite instalar serviços contratados na Oficina. Eles rendem $20k por dia enquanto nada está em construção."
 RESEARCH_OUTPOST_KIT_NAME,"Outpost kit","Kit de posto avançado"
 RESEARCH_OUTPOST_KIT_LINE,"Story.","História."
 RESEARCH_GLYPH_FREQUENCY_NAME,"Glyph frequency","Frequência de glifos"
-RESEARCH_GLYPH_FREQUENCY_LINE,"The alien panel marks glyphs seen in the clipped document.","O painel alienígena marca glifos vistos no documento preso."
+RESEARCH_GLYPH_FREQUENCY_LINE,"Clip a document beside the alien panel, and the panel marks the glyphs that appear in it.","Prenda um documento ao lado do painel alienígena, e o painel marca os glifos que aparecem nele."
 RESEARCH_ORIGIN_TRACING_NAME,"Origin tracing","Rastreamento de origem"
 RESEARCH_ORIGIN_TRACING_LINE,"Incoming wormholes show their origin; warnings their objective.","Buracos de minhoca recebidos mostram a origem; alertas, o objetivo."
 RESEARCH_XENOARCHAEOLOGY_NAME,"Xenoarchaeology","Xenoarqueologia"
-RESEARCH_XENOARCHAEOLOGY_LINE,"Plan: the Xenotech Lab.","Planta: o Laboratório Xenotec."
+RESEARCH_XENOARCHAEOLOGY_LINE,"Lets you build the Xenotech Lab. Its scientists study the artefacts you bring home.","Permite construir o Laboratório Xenotec. Seus cientistas estudam os artefatos que você traz para casa."
 RESEARCH_EXOBIOLOGY_NAME,"Exobiology","Exobiologia"
-RESEARCH_EXOBIOLOGY_LINE,"Plan: the Bio Lab.","Planta: o Laboratório Bio."
+RESEARCH_EXOBIOLOGY_LINE,"Lets you build the Bio Lab. Its medics use alien specimens to research better treatment for your teams.","Permite construir o Laboratório Bio. Seus médicos usam espécimes alienígenas para pesquisar tratamentos melhores para suas equipes."
 RESEARCH_DIALECTS_KINDRED_NAME,"Kindred dialects","Dialetos Kindred"
 RESEARCH_DIALECTS_KINDRED_LINE,"New answers in Kindred conversations.","Novas respostas nas conversas com os Kindred."
 RESEARCH_DIALECTS_OSSAR_NAME,"Ossar dialects","Dialetos Ossar"
@@ -203,7 +201,7 @@ RESEARCH_ANTERITE_CELLS_LINE,"Story.","História."
 RESEARCH_SPECIMEN_ANALYSIS_NAME,"Specimen analysis","Análise de espécimes"
 RESEARCH_SPECIMEN_ANALYSIS_LINE,"A world's life shown in its report; specimens graded.","A vida de um mundo aparece no relatório; espécimes classificados."
 RESEARCH_COLD_STORE_NAME,"Cold store","Câmara fria"
-RESEARCH_COLD_STORE_LINE,"Installation: a specimen cold store in the Bio Lab.","Instalação: uma câmara fria de espécimes no Laboratório Bio."
+RESEARCH_COLD_STORE_LINE,"Lets you install a cold store in the Bio Lab. Specimens in it no longer spoil.","Permite instalar uma câmara fria no Laboratório Bio. Os espécimes deixam de estragar."
 RESEARCH_ISOLATION_WARD_NAME,"Isolation ward","Ala de isolamento"
 RESEARCH_ISOLATION_WARD_LINE,"Story.","História."
 RESEARCH_REGENERATIVE_COMPOUNDS_NAME,"Regenerative compounds","Compostos regenerativos"
@@ -251,31 +249,31 @@ LAB_ERR_PIECES,Needs more artefact pieces.,Precisa de mais peças de artefato.
 LAB_ERR_SPECIMENS,Needs more specimens.,Precisa de mais espécimes.
 KIT_COLD_WEATHER_GEAR_NAME,"Cold-weather gear","Equipamento para frio"
 RESEARCH_DEVELOP_COLD_WEATHER_GEAR_NAME,"Cold-weather gear","Equipamento para frio"
-RESEARCH_DEVELOP_COLD_WEATHER_GEAR_LINE,"Teams can work in harsh cold (-25 °C and below).","Equipes podem trabalhar em frio severo (-25 °C ou menos)."
+RESEARCH_DEVELOP_COLD_WEATHER_GEAR_LINE,"Checks are no longer harder for teams in harsh cold (-25 °C and below).","Os testes deixam de ser mais difíceis para equipes em frio severo (-25 °C ou menos)."
 KIT_DESERT_GEAR_NAME,"Desert gear","Equipamento para deserto"
 RESEARCH_DEVELOP_DESERT_GEAR_NAME,"Desert gear","Equipamento para deserto"
-RESEARCH_DEVELOP_DESERT_GEAR_LINE,"Teams can work in harsh heat (45 °C and above).","Equipes podem trabalhar em calor severo (45 °C ou mais)."
+RESEARCH_DEVELOP_DESERT_GEAR_LINE,"Checks are no longer harder for teams in harsh heat (45 °C and above).","Os testes deixam de ser mais difíceis para equipes em calor severo (45 °C ou mais)."
 KIT_REBREATHERS_NAME,"Rebreathers","Respiradores"
 RESEARCH_DEVELOP_REBREATHERS_NAME,"Rebreathers","Respiradores"
-RESEARCH_DEVELOP_REBREATHERS_LINE,"Teams can work in thin air and swamp gas.","Equipes podem trabalhar em ar rarefeito e gás de pântano."
+RESEARCH_DEVELOP_REBREATHERS_LINE,"Checks are no longer harder for teams in thin air and swamp gas.","Os testes deixam de ser mais difíceis para equipes em ar rarefeito e gás de pântano."
 KIT_DOSIMETRY_NAME,"Dosimetry and shielding","Dosimetria e blindagem"
 RESEARCH_DEVELOP_DOSIMETRY_NAME,"Dosimetry and shielding","Dosimetria e blindagem"
-RESEARCH_DEVELOP_DOSIMETRY_LINE,"Teams can work under raised radiation.","Equipes podem trabalhar sob radiação elevada."
+RESEARCH_DEVELOP_DOSIMETRY_LINE,"Checks are no longer harder for teams in raised radiation.","Os testes deixam de ser mais difíceis para equipes em radiação elevada."
 KIT_CLIMBING_RIG_NAME,"Climbing rig","Equipamento de escalada"
 RESEARCH_DEVELOP_CLIMBING_RIG_NAME,"Climbing rig","Equipamento de escalada"
-RESEARCH_DEVELOP_CLIMBING_RIG_LINE,"Teams can reach a Ring on a ledge, a cliff or a canopy.","Equipes podem chegar a um Anel numa saliência, num penhasco ou numa copa de árvores."
+RESEARCH_DEVELOP_CLIMBING_RIG_LINE,"Lets teams work where the Ring stands on a ledge, a cliff or a canopy. Without it they turn back at once.","Permite que equipes trabalhem onde o Anel fica numa saliência, num penhasco ou numa copa de árvores. Sem isso, elas voltam na hora."
 KIT_COOLED_SUITS_NAME,"Cooled suits","Trajes refrigerados"
 RESEARCH_DEVELOP_COOLED_SUITS_NAME,"Cooled suits","Trajes refrigerados"
-RESEARCH_DEVELOP_COOLED_SUITS_LINE,"Teams can work in extreme heat (70 °C and above).","Equipes podem trabalhar em calor extremo (70 °C ou mais)."
+RESEARCH_DEVELOP_COOLED_SUITS_LINE,"Lets teams work in extreme heat (70 °C and above). Without it they turn back at once.","Permite que equipes trabalhem em calor extremo (70 °C ou mais). Sem isso, elas voltam na hora."
 KIT_ARCTIC_HABITAT_NAME,"Arctic habitat","Abrigo ártico"
 RESEARCH_DEVELOP_ARCTIC_HABITAT_NAME,"Arctic habitat","Abrigo ártico"
-RESEARCH_DEVELOP_ARCTIC_HABITAT_LINE,"Teams can work in extreme cold (-70 °C and below).","Equipes podem trabalhar em frio extremo (-70 °C ou menos)."
+RESEARCH_DEVELOP_ARCTIC_HABITAT_LINE,"Lets teams work in extreme cold (-70 °C and below). Without it they turn back at once.","Permite que equipes trabalhem em frio extremo (-70 °C ou menos). Sem isso, elas voltam na hora."
 KIT_RADIATION_SUITS_NAME,"Radiation suits","Trajes antirradiação"
 RESEARCH_DEVELOP_RADIATION_SUITS_NAME,"Radiation suits","Trajes antirradiação"
-RESEARCH_DEVELOP_RADIATION_SUITS_LINE,"Teams can work under high radiation.","Equipes podem trabalhar sob radiação alta."
+RESEARCH_DEVELOP_RADIATION_SUITS_LINE,"Lets teams work in high radiation. Without it they turn back at once.","Permite que equipes trabalhem em radiação alta. Sem isso, elas voltam na hora."
 KIT_SEALED_SUITS_NAME,"Sealed suits","Trajes selados"
 RESEARCH_DEVELOP_SEALED_SUITS_NAME,"Sealed suits","Trajes selados"
-RESEARCH_DEVELOP_SEALED_SUITS_LINE,"Teams can work in toxic or missing air and severe biohazards.","Equipes podem trabalhar em ar tóxico ou ausente e com risco biológico grave."
+RESEARCH_DEVELOP_SEALED_SUITS_LINE,"Lets teams work in toxic or missing air and severe biohazards. Without it they turn back at once.","Permite que equipes trabalhem em ar tóxico ou ausente e com risco biológico grave. Sem isso, elas voltam na hora."
 RESEARCH_DIAL_RECORDS_NAME,"Dial records","Registro de discagens"
 RESEARCH_DIAL_RECORDS_LINE,"The alien panel says when an address was dialed before, and what the Ring answered.","O painel alienígena avisa quando um endereço já foi discado, e o que o Anel respondeu."
 RESEARCH_RING_MEMORY_NAME,"What the Ring remembers","O que o Anel lembra"
