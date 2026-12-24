@@ -119,12 +119,7 @@ func _draw() -> void:
 		ink = RefPaint.RED
 	if is_hovered() and not disabled:
 		draw_polygon(RefPaint.rounded(rect, 6.0), [Color(1, 1, 1, 0.06)])
-	var word: RefText = RefText.make(RefText.LABEL, label_size, ink, 3.0)
-	var lift: float = 8.0 if not caption.is_empty() else 0.0
-	word.draw(self, Vector2(size.x * 0.5, size.y * 0.5 + 2.0 - lift), tr(text), "mm")
-	if not caption.is_empty():
-		var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 13, ink, 1.0)
-		small.draw(self, Vector2(size.x * 0.5, size.y - 11.0), caption, "mm")
+	_draw_words(ink)
 	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)
 	if _holding:
@@ -139,3 +134,37 @@ func _draw() -> void:
 			4.0,
 			true
 		)
+
+
+## The part of the key words may cover: inside the stripes of a hazard key.
+func get_face() -> Rect2:
+	var rect: Rect2 = Rect2(Vector2.ZERO, size)
+	var is_striped: bool = key_style == KeyStyle.HAZARD and not disabled
+	return rect.grow(-RefHazard.BORDER) if is_striped else rect.grow(-4.0)
+
+
+## Where the caption is drawn: along the foot of the face.
+func get_caption_rect() -> Rect2:
+	var face: Rect2 = get_face()
+	var style: RefText = _caption_style(RefPaint.TEXT)
+	var room: Vector2 = Vector2(style.width(caption), style.size)
+	return Rect2(Vector2(face.get_center().x - room.x * 0.5, face.end.y - room.y - 2.0), room)
+
+
+func _caption_style(ink: Color) -> RefText:
+	var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 14, ink, 0.5)
+	return RefFit.shrunk(style, caption, get_face().size.x - 12.0, 10)
+
+
+## The label, smaller and higher to make room for a caption under it.
+func _draw_words(ink: Color) -> void:
+	var middle: Vector2 = size * 0.5 + Vector2(0, 2)
+	if caption.is_empty():
+		RefText.make(RefText.LABEL, label_size, ink, 3.0).draw(self, middle, tr(text), "mm")
+		return
+	var foot: Rect2 = get_caption_rect()
+	var top: float = get_face().position.y
+	var px: int = mini(label_size, int(foot.position.y - top))
+	var at: Vector2 = Vector2(middle.x, (top + foot.position.y) * 0.5 + 1.0)
+	RefText.make(RefText.LABEL, px, ink, 3.0).draw(self, at, tr(text), "mm")
+	_caption_style(ink).draw(self, foot.get_center(), caption, "mm")

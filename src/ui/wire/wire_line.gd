@@ -9,7 +9,13 @@ extends RefCounted
 ## The line of [param card] in [param state].
 static func of(card: WireCardData, state: GameState) -> String:
 	match card.kind:
-		&"lab_idle", &"research_done":
+		&"lab_idle":
+			return _bench(card, state)
+		&"team_returned":
+			return card.place
+		&"drone_lost":
+			return _tr(&"WIRE_LINE_DRONE_LOST")
+		&"research_done":
 			return _tr(&"WIRE_LINE_LAB").format({"n": _count(state, &"role_scientist")})
 		&"site_finished":
 			return _site(card)
@@ -45,6 +51,21 @@ static func _site(card: WireCardData) -> String:
 	if not card.group.is_empty():
 		return _tr(&"WIRE_LINE_SITES").format({"n": card.group.size()})
 	return "" if card.entry == null else str(card.entry.args.get("name", ""))
+
+
+## The idle bench: its room's name and how many work there.
+static func _bench(card: WireCardData, state: GameState) -> String:
+	var id: StringName = &""
+	if card.entry != null:
+		id = StringName(str(card.entry.args.get("room", "")))
+	var room: RoomState = state.base.find_room(id)
+	var def: RoomDef = null if room == null else state.room_defs.get(room.def_id)
+	if def == null:
+		return ""
+	var staff: int = (
+		state.staff.people.filter(func(p: PersonState) -> bool: return p.room_id == id).size()
+	)
+	return _tr(&"WIRE_LINE_BENCH").format({"room": _tr(def.name_key), "n": staff})
 
 
 static func _count(state: GameState, role: StringName) -> int:

@@ -316,11 +316,12 @@ func _show_stack(y: float) -> void:
 	_stack.set_help("WIRE_STACK_LESS" if _is_open else "WIRE_STACK_MORE")
 
 
-## What the cards look like now: kinds, keys and which keys are refused.
+## What the cards look like now: kinds, lines, keys and which keys are refused.
 func _signature_of(state: GameState) -> String:
 	var parts: PackedStringArray = []
 	for data: WireCardData in _shown_cards():
 		parts.append(data.key())
+		parts.append(WireLine.of(data, state))
 		if data.kind == &"opening_checklist":
 			parts.append(data.detail)
 		for action: WireAction in data.actions:
@@ -344,6 +345,9 @@ static func _signals() -> Array[StringName]:
 		&"alignment_changed",
 		&"world_reported",
 		&"research_started",
+		&"research_cancelled",
+		&"research_queue_changed",
+		&"drone_lost",
 		&"candidates_changed",
 		&"staff_changed",
 		&"power_allocation_changed",
@@ -358,4 +362,6 @@ static func _signals() -> Array[StringName]:
 func _on_event(
 	_a: Variant = null, _b: Variant = null, _c: Variant = null, _d: Variant = null
 ) -> void:
+	if alerts != null:
+		alerts.refresh()
 	refresh()

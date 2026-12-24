@@ -137,7 +137,14 @@ func _draw() -> void:
 	RefText.make(RefText.LABEL, 22, RefPaint.TEXT, 2.0).draw(
 		self, Vector2(70, 22), tr(_data.title_key)
 	)
-	RefText.make(RefText.LABEL_MEDIUM, 17, RefPaint.DIM, 1.0).draw(self, Vector2(70, 52), _line)
+	var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 17, RefPaint.DIM, 1.0)
+	small.draw(self, Vector2(70, 52), RefFit.clipped(small, _line, _line_room()))
+
+
+## Pixels the line has before the first key.
+func _line_room() -> float:
+	var keys: int = shown_actions(_data).size()
+	return SIZE.x - 12.0 - keys * (KEY.x + 6.0) - 70.0 - 6.0
 
 
 ## Yellow and black stripes down the left edge of a pinned card.

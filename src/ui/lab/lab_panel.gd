@@ -92,7 +92,9 @@ func _show_keys(state: GameState) -> void:
 		return
 	var running: bool = not state.research.room_running(_def.id).is_empty()
 	var done: bool = state.research.is_done(_def.id)
-	start_key.label = "LAB_CANCEL" if running else "LAB_START"
+	var refund: String = LabText.money_short(ResearchRules.refund_k(_def))
+	start_key.label = tr("LAB_CANCEL").format({"refund": refund}) if running else "LAB_START"
+	start_key.label_size = 22 if running else 26
 	start_key.style = RefPaint.KeyStyle.STEEL if running else RefPaint.KeyStyle.AMBER
 	start_key.disabled = done
 	var queued: bool = not state.research.room_queuing(_def.id).is_empty()

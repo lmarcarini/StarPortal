@@ -120,3 +120,15 @@ func test_gallery_builds() -> void:
 	)
 	_root.add_child(gallery)
 	assert_object(gallery.find_child("Icons", true, false)).is_not_null()
+
+
+## Act 1 playtest: GO's small line was drawn over the stripes and could not be read.
+func test_a_hazard_keys_caption_stays_inside_the_stripes() -> void:
+	var key: BigKey = BigKey.new()
+	key.key_style = BigKey.KeyStyle.HAZARD
+	_root.add_child(key)
+	key.custom_minimum_size = Vector2.ZERO
+	key.size = Vector2(160, 68)
+	for line: String in ["3 ON THE WAY · 12 min", "4 A CAMINHO · 120 min"]:
+		key.caption = line
+		assert_bool(key.get_face().encloses(key.get_caption_rect())).is_true()

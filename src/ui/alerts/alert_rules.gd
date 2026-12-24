@@ -45,8 +45,11 @@ static func _base_alerts(state: GameState) -> Array[AlertEntry]:
 		var red := AlertEntry.create(&"funds_red", AlertEntry.ALARM, ViewSwitcher.COMMAND, now)
 		red.args = {"funds": state.budget.funds_k}
 		found.append(red)
-	if _lab_idle(state):
-		found.append(AlertEntry.create(&"lab_idle", AlertEntry.WARN, ViewSwitcher.RESEARCH, now))
+	var idle: RoomState = _idle_bench(state)
+	if idle != null:
+		var bench := AlertEntry.create(&"lab_idle", AlertEntry.WARN, ViewSwitcher.RESEARCH, now)
+		bench.args = {"room": String(idle.id)}
+		found.append(bench)
 	var shut_in: Array[RoomState] = RoomDoors.rooms_without_way_in(state.base)
 	if not shut_in.is_empty():
 		var lost := AlertEntry.create(&"no_way_in", AlertEntry.WARN, ViewSwitcher.BASE, now)
@@ -56,14 +59,27 @@ static func _base_alerts(state: GameState) -> Array[AlertEntry]:
 	return found
 
 
-static func _lab_idle(state: GameState) -> bool:
+## The first staffed research building with nothing to do and a project it could start now, or
+## null: with nothing to start, idle is no news.
+static func _idle_bench(state: GameState) -> RoomState:
 	for room: RoomState in state.base.rooms:
 		var def: RoomDef = state.room_defs.get(room.def_id)
 		if def == null or def.research_discipline.is_empty():
 			continue
 		var bench: ResearchBench = state.research.bench_of(room.id)
 		var busy: bool = bench != null and (bench.is_running() or not bench.queue.is_empty())
-		if not busy and ResearchSpeed.speed(state, room) > 0:
+		if busy or ResearchSpeed.speed(state, room) <= 0:
+			continue
+		if _has_project(state, room, def.research_discipline):
+			return room
+	return null
+
+
+static func _has_project(state: GameState, room: RoomState, discipline: StringName) -> bool:
+	for def: ResearchDef in state.research_defs.values():
+		if def.discipline != discipline:
+			continue
+		if ResearchRules.can_start(state, def.id, room.id).is_ok:
 			return true
 	return false
 

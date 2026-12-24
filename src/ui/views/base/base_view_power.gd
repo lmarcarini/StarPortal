@@ -8,6 +8,9 @@ extends Node
 ## lack of power outlines the bar's spare part for a moment.
 ## Bible: docs/content/m2-base.md sections 3 and 6
 
+## The words of a refused switch for the Base console, or "" when a new one is tried.
+signal notice_changed(text: String)
+
 var strip: PowerStrip = PowerStrip.new()
 var room_switch: RoomSwitch = RoomSwitch.new()
 var charge: ChargeControl = ChargeControl.new()
@@ -130,9 +133,12 @@ func _show_selection() -> void:
 
 
 func _toggle(room_id: StringName) -> void:
+	notice_changed.emit("")
 	var refused: String = PowerActions.toggle(_simulation, room_id)
 	_after(room_id, refused)
 	room_switch.show_notice(refused)
+	if not refused.is_empty():
+		notice_changed.emit(refused)
 
 
 ## Refreshes after a power action on [param room_id]; marks the room on the layer when it

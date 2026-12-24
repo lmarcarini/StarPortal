@@ -79,6 +79,8 @@ func stop(by_player: bool = false) -> void:
 	_painting = false
 	_start = _NO_START
 	_set_placing(false)
+	if _plan != null:
+		_plan.tooltip_text = ""
 	if by_player:
 		cancelled.emit()
 

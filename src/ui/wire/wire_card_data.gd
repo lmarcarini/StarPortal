@@ -14,6 +14,8 @@ var icon_id: StringName = &""
 var title_key: StringName = &""
 ## The full sentence, for the hover card.
 var detail: String = ""
+## The place the card is about, for its line (a returned team's world); "" for none.
+var place: String = ""
 ## AlertEntry severity.
 var severity: StringName = AlertEntry.INFO
 ## Tick of the cause.

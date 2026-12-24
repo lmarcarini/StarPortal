@@ -72,14 +72,16 @@ static func add_strip(row: Button, line: LogBookLine) -> void:
 	row.add_child(strip)
 	strip.setup(line.address)
 	strip.modulate = Color(0.25, 0.24, 0.2)
-	var width: float = strip.get_combined_minimum_size().x
 	var key: float = 0.0
 	if line.open != LogBookRules.OPEN_NONE:
 		key = LogBookPaint.OPEN_KEY_SIZE.x + LogBookPaint.OPEN_KEY_INSET
-	strip.size = Vector2(width, _STRIP_GLYPH)
-	strip.position = Vector2(
-		row.size.x - 28.0 - key - width, (LogBookPaint.ROW - _STRIP_GLYPH) * 0.5
-	)
+	# Held by its right end: the glyphs may take their width only once the row is on the page.
+	strip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	strip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	strip.offset_right = -28.0 - key
+	strip.offset_left = strip.offset_right
+	strip.offset_top = (LogBookPaint.ROW - _STRIP_GLYPH) * 0.5
+	strip.offset_bottom = strip.offset_top + _STRIP_GLYPH
 
 
 ## Links Up and Down through [param rows]: the first goes Up to [param tab], the last Down to

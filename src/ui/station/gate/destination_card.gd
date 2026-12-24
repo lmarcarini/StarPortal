@@ -51,6 +51,7 @@ func _ready() -> void:
 	add_child(_name)
 	_glyphs.position = Vector2(8, 40)
 	_glyphs.scale = Vector2(0.85, 0.85)
+	_glyphs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_glyphs.add_theme_constant_override(&"separation", 0)
 	add_child(_glyphs)
 	_team_key.name = "TeamKey"
@@ -116,6 +117,7 @@ func _render() -> void:
 		for glyph: int in _destination.address.coordinates:
 			var icon: GlyphIcon = GlyphIcon.new()
 			icon.glyph_index = glyph
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_glyphs.add_child(icon)
 	_show_team_key()
 	queue_redraw()

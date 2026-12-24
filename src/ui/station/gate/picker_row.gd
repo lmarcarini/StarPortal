@@ -9,6 +9,8 @@ const _DOT: float = 4.0
 
 var _person: PersonState = null
 var _status: String = ""
+## The status without the level, for a line too short for all of it.
+var _short_status: String = ""
 var _skill: int = 0
 
 
@@ -29,17 +31,50 @@ func show_person(state: GameState, person: PersonState, on_team: bool) -> void:
 	var error: StringName = ExpeditionRules.person_error(state, person.id)
 	disabled = error == ExpeditionRules.WORKS_IN_ROOM
 	if disabled:
-		var room: String = PersonnelText.room_name(state, state.base.find_room(person.room_id))
-		_status = room.to_upper()
+		var room: RoomState = state.base.find_room(person.room_id)
+		_status = PersonnelText.room_name(state, room).to_upper()
+		_short_status = _room_only(state, room)
 	else:
 		_status = tr(&"PICKER_ON_TEAM" if on_team else &"PICKER_FREE")
 	tooltip_text = "%s · %s" % [person.name, PersonnelText.role_name(person.role)]
+	if disabled:
+		tooltip_text += " · " + _status
 	queue_redraw()
 
 
 ## The status shown: FREE, ON TEAM, or the room.
 func get_status() -> String:
 	return _status
+
+
+## The status as drawn in the space the person's name leaves on their line: without the level
+## when that is short, and cut if it must be. The full room is in the hover text.
+func get_status_line() -> String:
+	if (
+		not disabled
+		or RefText.make(RefText.LABEL, 13, RefPaint.INK, 1.0).width(_status) <= _status_room()
+	):
+		return _status
+	return RefFit.clipped(_status_style(RefPaint.INK, _short_status), _short_status, _status_room())
+
+
+## Pixels between the end of the name and the row's right margin.
+func _status_room() -> float:
+	var name_end: float = _FACE + 14.0 + _name_style(RefPaint.INK).width(_person.name)
+	return size.x - 6.0 - name_end - 10.0
+
+
+static func _name_style(ink: Color) -> RefText:
+	return RefText.make(RefText.LABEL, 17, ink, 1.0)
+
+
+func _status_style(ink: Color, line: String) -> RefText:
+	return RefFit.shrunk(RefText.make(RefText.LABEL, 13, ink, 1.0), line, _status_room(), 11)
+
+
+static func _room_only(state: GameState, room: RoomState) -> String:
+	var def: RoomDef = null if room == null else state.room_defs.get(room.def_id)
+	return "" if def == null else String(TranslationServer.translate(def.name_key)).to_upper()
 
 
 ## The person shown.
@@ -58,7 +93,7 @@ func _draw() -> void:
 	if disabled:
 		draw_rect(face, Color(RefPaint.PAPER, 0.5))
 	var left: float = face.end.x + 10.0
-	RefText.make(RefText.LABEL, 17, ink, 1.0).draw(self, Vector2(left, 6), _person.name)
+	_name_style(ink).draw(self, Vector2(left, 6), _person.name)
 	var role: String = PersonnelText.role_name(_person.role).to_upper()
 	RefText.make(RefText.LABEL_MEDIUM, 13, Color(DeskPaint.INK_DIM, alpha), 1.0).draw(
 		self, Vector2(left, 28), role
@@ -70,7 +105,7 @@ func _draw() -> void:
 		else:
 			draw_arc(centre, _DOT, 0, TAU, 12, ink, 1.0)
 	var status_ink: Color = DeskPaint.INK_GREEN if _status == tr(&"PICKER_FREE") else ink
-	RefText.make(RefText.LABEL, 13, status_ink, 1.0).draw(
-		self, Vector2(size.x - 6, 6), _status, "ra"
+	_status_style(status_ink, get_status_line()).draw(
+		self, Vector2(size.x - 6, 6), get_status_line(), "ra"
 	)
 	draw_line(Vector2(0, size.y - 1), Vector2(size.x, size.y - 1), Color(RefPaint.INK, 0.2))
