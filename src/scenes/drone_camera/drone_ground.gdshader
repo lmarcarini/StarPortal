@@ -32,6 +32,9 @@ uniform bool path_paved = false;
 // Infected patches (DroneHazardLayer): x, z and radius of each, and how many there are.
 uniform vec3 patches[8];
 uniform int patch_count = 0;
+// The dead ground of a patch and its veins (DroneBlightLook).
+uniform vec3 rot_colour : source_color = vec3(0.1);
+uniform vec3 vein_colour : source_color = vec3(0.6, 0.18, 0.18);
 
 varying vec3 ground_at;
 varying float upright;
@@ -136,8 +139,8 @@ void fragment() {
 	ALBEDO = ground * mix(vec3(1.0), texture_detail, detail);
 	if (patch_count > 0) {
 		vec2 rot = rot_at(ground_at.xz);
-		ALBEDO = mix(ALBEDO, vec3(0.022, 0.009, 0.012) * (0.6 + noise(ground_at.xz * 6.0)), rot.x * 0.93);
-		ALBEDO = mix(ALBEDO, vec3(0.32, 0.03, 0.03), rot.y * 0.85);
+		ALBEDO = mix(ALBEDO, rot_colour * (0.6 + noise(ground_at.xz * 6.0)), rot.x * 0.93);
+		ALBEDO = mix(ALBEDO, vein_colour, rot.y * 0.85);
 	}
 	NORMAL_MAP = mix(texture(ground_normal, uv).rgb, texture(top_normal, uv).rgb, top);
 	NORMAL_MAP_DEPTH = 1.2;

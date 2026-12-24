@@ -65,7 +65,7 @@ func _shoot(id: StringName, path: String) -> void:
 
 
 func _truth_of(facts: WorldFacts) -> Dictionary:
-	var found: Dictionary = {}
+	var found: Dictionary = {"BIOME": WorldDef.Biome.keys()[facts.biome]}
 	for category: ThreatRules.Category in ThreatRules.visible_categories(false):
 		var assessment: ThreatRules.Assessment = ThreatRules.assess(facts, category)
 		found[ThreatRules.Category.keys()[category]] = {

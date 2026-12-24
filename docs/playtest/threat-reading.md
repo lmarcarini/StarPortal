@@ -59,6 +59,12 @@ the one location with no biological threat was rated none. Both agents had been 
 owner's remark about "sick-look growth", so they knew to expect something of the kind. The scores
 in the table are from the first sign.
 
+Each biome then got its own form of it (DroneBlightLook): bent stalks in forests, curling red
+fingers on the steppe, forked thorns in deserts, violet needles on ice, and pale arching roots in
+marshes. Two more agents read 12 pictures: all 11 infections were noticed. The first desert form had arching
+runners that looked like spiders, so it was drawn again; a third agent saw growths, not animals,
+in all 4 desert pictures. These three agents also knew the owner's remarks.
+
 ## Still hard to read
 
 - Glassfield: its glowing ground looks anomalous, but its real danger is radiation and storms.

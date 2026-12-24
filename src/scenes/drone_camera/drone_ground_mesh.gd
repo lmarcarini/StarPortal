@@ -118,6 +118,9 @@ static func _infect(material: ShaderMaterial, spec: DroneSetSpec) -> void:
 	for prop: DronePropSpec in spec.props:
 		if prop.kind == &"blight" and patches.size() < MOST_PATCHES:
 			patches.append(Vector3(prop.position.x, prop.position.z, prop.size.x * 0.5))
+			var look: DroneBlightLook = DroneBlightLook.of(prop.model)
+			material.set_shader_parameter(&"rot_colour", look.rot)
+			material.set_shader_parameter(&"vein_colour", look.vein)
 	material.set_shader_parameter(&"patch_count", patches.size())
 	patches.resize(MOST_PATCHES)
 	material.set_shader_parameter(&"patches", patches)

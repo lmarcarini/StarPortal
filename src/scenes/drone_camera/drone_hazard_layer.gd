@@ -4,7 +4,7 @@ extends DroneSetLayer
 ## threat-reading experiment, docs/playtest/threat-reading.md): diseased growth where there is a
 ## biohazard, drifting spores, gas rising off a swamp, lamps still burning on ruins that have
 ## power, and specks on the picture where there is radiation. How many there are follows how bad
-## it is. Runs after every layer that places ruins and water; only plants that hide a lit post go.
+## it is. Runs after every layer that places ruins and water; only plants that hide a sign go.
 ## Bible: docs/content/location-record.md section 4 (photo cues)
 
 ## Patches of diseased growth, by WorldDef.Biohazard.
@@ -22,7 +22,6 @@ const SPECKS: Dictionary[int, float] = {
 }
 ## Ruins a lamp can hang on.
 const _WORKS: Array[StringName] = [&"ruin_column", &"ruin_wall", &"carved_slab", &"stone_block"]
-const _SICK: Color = Color("#7a1f1c")
 const _SPORE: Color = Color("#a8a06a")
 const _GAS: Color = Color("#b9cc4a")
 const _LAMP: Color = Color("#ff5a1c")
@@ -35,8 +34,8 @@ func layer_id() -> StringName:
 func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
 	spec.specks = SPECKS.get(facts.radiation, 0.0)
 	var patches: int = BLIGHT.get(facts.biohazard, 0)
-	for _index: int in patches:
-		_blight(facts, rng, spec)
+	for index: int in patches:
+		_blight(facts, rng, spec, 10.0 if index == 0 else 17.0)
 	var biological: ThreatRules.Assessment = ThreatRules.assess(
 		facts, ThreatRules.Category.BIOLOGICAL
 	)
@@ -52,14 +51,41 @@ func apply(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) ->
 		_posts(POSTS[facts.energy_potential], rng, spec)
 
 
-## One patch of rotten, veined ground with stalks growing out of it, bigger where it is severe.
-func _blight(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
+## One patch of rotten, veined ground with its biome's growths, bigger where it is severe,
+## at most [param far] metres ahead. No plant hides it.
+func _blight(facts: WorldFacts, rng: RandomNumberGenerator, spec: DroneSetSpec, far: float) -> void:
 	var big: float = 1.3 if facts.biohazard == WorldDef.Biohazard.HIGH else 1.0
 	var width: float = rng.randf_range(2.6, 3.8) * big
-	var at: Vector3 = DroneScatter.in_view(spec, rng, 5.0, 17.0, 3.5)
+	var at: Vector3 = _dry_place(rng, spec, far)
+	DroneScatter.clear_view(spec, at)
+	var kind: StringName = DroneBlightLook.name_for(facts)
+	var look: DroneBlightLook = DroneBlightLook.of(kind)
 	var size := Vector3(width, rng.randf_range(1.1, 1.6) * big, width)
-	var patch := DronePropSpec.create(&"blight", at, size, _SICK)
+	var patch := DronePropSpec.create(&"blight", at, size, look.flesh)
+	patch.with_model(kind)
 	spec.props.append(patch.with_yaw(rng.randf_range(0.0, TAU)))
+
+
+## A place in view that is not under water; the last one tried when none is dry.
+func _dry_place(rng: RandomNumberGenerator, spec: DroneSetSpec, far: float) -> Vector3:
+	var at := Vector3.ZERO
+	for attempt: int in 24:
+		at = DroneScatter.in_view(spec, rng, 5.0, far if attempt < 12 else 17.0, 3.5)
+		if not _is_wet(spec, at):
+			break
+	return at
+
+
+## True in a pond or in the pool the Ring stands in.
+func _is_wet(spec: DroneSetSpec, at: Vector3) -> bool:
+	for pond: Vector4 in spec.ponds:
+		if Vector2(at.x - pond.x, at.z - pond.z).length() < pond.w + 1.0:
+			return true
+	for prop: DronePropSpec in spec.props:
+		var off := Vector2(at.x - prop.position.x, at.z - prop.position.z)
+		if prop.kind == &"ring_pool" and off.length() < prop.size.x * 0.5 + 1.0:
+			return true
+	return false
 
 
 func _spores(rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:

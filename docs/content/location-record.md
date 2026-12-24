@@ -170,7 +170,7 @@ visible. A category with nothing visible stays Unknown; Anomalous usually stays 
 | In the photo | Means |
 | --- | --- |
 | Coloured specks over the picture | Radiation; the more specks, the stronger |
-| Black, red-veined rot on the ground with bent, swollen-tipped stalks | Biohazard; the more patches, the worse |
+| Black, veined rot on the ground with something growing out of it: stalks in a forest, curling fingers on a steppe, thorns in a desert, needles on ice, arching roots in a marsh | Biohazard; the more patches, the worse |
 | Drifting pale motes | Spores |
 | Yellow gas over pools | Swamp gas |
 | Lamps still burning in old stonework | Works that still have power |
