@@ -33,14 +33,10 @@ const MARGIN: float = 12.0
 const CLEAR_SECONDS: float = 0.9
 ## The flood's colour.
 const FLOOD: Color = Color8(214, 255, 246)
-## The dial record line (S15): width and gap from the bottom left corner, in pixels.
-const RECORD_WIDTH: float = 420.0
-const RECORD_GAP: float = 16.0
 
 var _simulation: Simulation = null
 var _compose: AddressDraft = AddressDraft.new()
 var _keys: Array[GlyphKey] = []
-var _record: Label = Label.new()
 var _device: AlienDevice = AlienDevice.new()
 var _phase: Phase = Phase.COMPOSE
 var _flood: ColorRect = ColorRect.new()
@@ -85,12 +81,6 @@ func _ready() -> void:
 	_pencil.toggle_mode = true
 	_pencil.set_help("STATION_PANEL_PENCIL")
 	_lamps.seal_pressed.connect(clear_seal)
-	_record.name = "DialRecord"
-	_record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_record.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_record.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_record.add_theme_color_override(&"font_color", RefPaint.AMBER)
-	add_child(_record)
 	_flood.name = "Flood"
 	_flood.color = Color(FLOOD, 0.0)
 	_flood.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -171,11 +161,6 @@ func get_address() -> GateAddress:
 ## The key of glyph [param glyph].
 func get_key(glyph: int) -> GlyphKey:
 	return _keys[glyph]
-
-
-## The dial record line under the keys (S15 Dial records); empty when nothing to say.
-func get_record_text() -> String:
-	return _record.text
 
 
 ## Shows a refusal from the dial on the centre key: hover reason and a shake.
@@ -318,8 +303,6 @@ func _place_keys() -> void:
 	_dial.custom_minimum_size = Vector2(sphere, sphere)
 	_dial.size = _dial.custom_minimum_size
 	_dial.position = centre - _dial.size * 0.5
-	_record.size = Vector2(RECORD_WIDTH, size.y * 0.25)
-	_record.position = Vector2(RECORD_GAP, size.y - RECORD_GAP - _record.size.y)
 
 
 ## The free area the device fits in: right of the side keys, left of the clue clip, inside
@@ -347,9 +330,6 @@ func _render() -> void:
 		key.set_marked(seen.has(key.get_glyph()))
 	_lamps.show_draft(_compose, _origin())
 	_dial.set_charge(AddressDraft.SEALS - _compose.firm.count(-1), AddressDraft.SEALS)
-	_record.text = ""
-	if _simulation != null:
-		_record.text = DialRecordText.record_line(_simulation.state, get_address())
 
 
 func _origin() -> int:

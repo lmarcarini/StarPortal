@@ -21,7 +21,7 @@ static func check(
 	for def: ResearchDef in research:
 		if not housed.has(def.discipline):
 			errors.append("research %s: no building researches '%s'" % [def.id, def.discipline])
-		for condition: ConditionDef in def.reveal_when:
+		for condition: ConditionDef in def.reveal_when + def.requires:
 			var problem: String = _unmet(condition, ids)
 			if not problem.is_empty():
 				errors.append("research %s: reveal %s" % [def.id, problem])
@@ -32,7 +32,9 @@ static func _unmet(condition: ConditionDef, ids: Dictionary[StringName, bool]) -
 	if condition is CountAtLeastCondition:
 		var counter: StringName = (condition as CountAtLeastCondition).counter
 		var known: Array = ProgressCounters.COUNTERS.values()
-		known.append_array([ProgressCounters.LOCKS, ProgressCounters.ALIEN_TALKS])
+		known.append_array(
+			[ProgressCounters.LOCKS, ProgressCounters.ALIEN_TALKS, ProgressCounters.COLLAPSES]
+		)
 		return "" if known.has(counter) else "counts unknown '%s'" % counter
 	if condition is HeldAtLeastCondition:
 		var what: StringName = (condition as HeldAtLeastCondition).what

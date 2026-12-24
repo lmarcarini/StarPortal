@@ -63,6 +63,9 @@ static func status_line(state: GameState, def: ResearchDef) -> String:
 			return "%d%% · %s" % [percent_done(state, def), _tr(&"LAB_PAUSED")]
 		Status.NEW:
 			return _tr(&"LAB_NEW")
+	var tasks: String = task_count(state, def)
+	if not tasks.is_empty():
+		return _tr(&"LAB_TO_DO").format({"count": tasks})
 	return "%s · %s" % [hours_short(def.hours), money_short(def.cost_k)]
 
 
@@ -144,6 +147,26 @@ static func gives(def: ResearchDef) -> Array[String]:
 		if not line.is_empty() and found.size() < MOST_GIVES:
 			found.append(line[0].to_upper() + line.substr(1))
 	return found
+
+
+## What [param def] asks the player to do before it can start, that is not done in [param state]:
+## "See 2 wormholes collapse", or "" when nothing is left to do.
+static func task(state: GameState, def: ResearchDef) -> String:
+	return "" if _open_task(state, def) == null else StoryText.reason(_open_task(state, def))
+
+
+## How far that task is: "1/2", or "" when nothing is left to do.
+static func task_count(state: GameState, def: ResearchDef) -> String:
+	var open: CountAtLeastCondition = _open_task(state, def)
+	if open == null:
+		return ""
+	return "%d/%d" % [ProgressCounters.value(state, open.counter), open.amount]
+
+
+static func _open_task(state: GameState, def: ResearchDef) -> CountAtLeastCondition:
+	if state.research.is_done(def.id):
+		return null
+	return ResearchRules.first_failing(state, def) as CountAtLeastCondition
 
 
 ## The panel's tiles of [param def]: [icon, text] for time, cost, staff, and pieces or

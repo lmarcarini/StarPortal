@@ -14,9 +14,10 @@ extends RefCounted
 ## Saved keys, in to_dict() order.
 const _KEYS: Array[String] = ["done", "revealed", "opened", "kits", "benches"]
 
-## Projects cut from the game that a save may still name (the Drone's Relay, owner 2026-12-24):
-## from_dict() drops them, so none is left running on a bench or blocking its queue.
-const _CUT: Array[StringName] = [&"moth_mk3"]
+## Projects cut from the game that a save may still name (the Drone's Relay, Dial records and Ring
+## echo analysis, owner 2026-12-24): from_dict() drops them, so none is left running on a bench or
+## blocking its queue.
+const _CUT: Array[StringName] = [&"moth_mk3", &"dial_records", &"ring_echo_analysis"]
 
 ## Projects finished, in the order they finished; no duplicates.
 var done: Array[StringName] = []
