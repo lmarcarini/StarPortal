@@ -4,7 +4,7 @@ extends Control
 ## POWER mode's tag text for each room with a power role (`ON 4`, `OFF`, `LOCK 2` for an
 ## always-on room, `+30` for a plant, `CHG 26` for a bank), the MW a refused switch-on
 ## needs, and whether a room shows as unpowered. The 3D view draws the tags and the tints
-## (M16-19); the Base view turns clicks and (A) into commands.
+## (M16-19).
 ## Bible: docs/content/m2-base.md sections 3 and 6
 
 var _plan: BasePlan = null
