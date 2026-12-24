@@ -581,3 +581,9 @@ Each entry has four fields:
 - **Decision:** New game opens with a 49-second video: Gallow, 1958, miners break into the Ring and dig it out of the salt; its lamps die one by one; then the same Ring in Site CAIRN today, and the title. It leaves out 1961. The first key or click shows how to skip and the second skips. Captions are drawn by the game in its language. It counts toward the cutscene budget as one of the short videos.
 - **Reason:** Owner, 2026-12-23: asked for the opening video of the gate being unburied, played on a fresh new game. The shots and the skip are Claude's proposal.
 - **Bible section:** [art-and-audio.md](bible/art-and-audio.md#drone-feed-and-cutscenes)
+
+## 2026-12-23 — The Spine's seven discs lead to a buried Ring
+
+- **Decision:** The seven discs that drift while the Ring is quiet spell the address of a Ring closed in with fitted stone. A new project, What the Ring remembers ($600k, 36 hours, after the Spine's study), files the same address: the last one Earth's Ring dialed before it was buried. The dial is Blocked, as at every buried Ring, and the first one files a note. What lies behind the stone, and how it is cleared, is not decided.
+- **Reason:** Owner, 2026-12-23: go with the buried Ring for now, without deciding yet what is there. Rejected for now: a hall of Spines, the builders' sealed door, a first human camp, and Earth's own address. A wormhole that opens onto stone was also dropped, since a buried Ring already blocks a dial. Cost, time and the texts are Claude's proposal.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 5

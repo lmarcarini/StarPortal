@@ -163,6 +163,7 @@ flowchart TB
   CENOTAPH --> TOLLGATE
   MARKS([Seven traveller's marks]) -.-> HEARTH
   CALL([The caller, day 25]) -.-> WAYSTATION
+  SPINE([The Spine's seven discs]) -.-> BARROW
   WAYSTATION --> FORD & KILN
   FORD --> MARKET
   KILN --> MARKET
@@ -271,6 +272,20 @@ diplomacy and first contact. Continuity (the 1961 cover-up) remains one candidat
 | **MARKET** | 2 | A paved square of empty stalls around the Ring | — | — | 1 | A | The stalls are swept and their awnings rolled. It looks less abandoned than closed for the season. (analyst) |
 | **SHEAF** | 3 | Grain fields and stone barns around the Ring, smoke from chimneys | (Act 2) | — | — | A | A Kindred farming settlement. People in the fields stop work and stare at the Ring. |
 
+### The Spine's address: a buried Ring
+While the Ring is quiet, seven of the Spine's discs drift out of line and back, the first seal's
+furthest out and each later one a little less (`SpineDiscs.CALL`). A careful player reads the
+address off them in the portal room or on the artefacts screen. Everyone else gets it from the
+research **What the Ring remembers** (S20, after the Spine's study): it is also the last address
+Earth's Ring dialed before it was buried.
+
+- It leads to **BARROW**, a Ring closed in with fitted stone (`ring_status` buried). As at every
+  buried Ring the dial is **Blocked**: no wormhole forms, and no Drone or team can go.
+- The first Blocked dial there files a note, "Echo of a closed Ring": the stone was cut to fit,
+  ours was found closed in too, and the echo does not say from which side it was laid.
+- **What lies behind the stone is open on purpose** (owner, 2026-12-23), and so is how it is ever
+  cleared. Its facts in the data are placeholders. It has no depth, no lore line and no way in.
+
 ## 6. Making the location pictures
 
 The pictures must show every photo cue in `location-record.md`, section 4: the player
@@ -301,3 +316,4 @@ one prompt per plate, in the same form as `plate-prompts.md`, for the owner to g
 
 1. Who the caller is: decided with Act 2.
 2. SHEAF's details (which Kindred, how it relates to HEARTH): decided with Act 2.
+3. What lies behind BARROW's stone, and how it is ever cleared (section 5): the owner decides later.

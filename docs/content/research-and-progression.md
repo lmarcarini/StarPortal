@@ -201,6 +201,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | X01 (the Spine) | |
 | S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($50k, 2 hours) | | Start |
 | S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($100k, 4 hours) | | Start |
+| S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and an address that is Blocked for now | X01 (the Spine) | |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
 four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for

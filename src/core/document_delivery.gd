@@ -4,7 +4,8 @@ extends RefCounted
 ## Arrival.ON_FIRST_LOCK arrives with the first photo of its world: when the Drone's flight
 ## takes the world's horizon record (DroneFlightEffects, M11-04; the pole camera took it before).
 ## The record is taken once per world (WorldsState.horizon_records), and a document the Archive
-## already holds is skipped, so nothing is ever delivered twice. AT_START documents are
+## already holds is skipped, so nothing is ever delivered twice. ON_FIRST_BLOCKED arrives with the
+## first Blocked dial at its world (GateSystem). AT_START documents are
 ## delivered once by GameSetup.build_new(). Each delivery posts document_received (through
 ## DeliverDocumentCommand.deliver). Call only from Command.apply(), SimSystem.tick() or game
 ## setup.
@@ -30,9 +31,26 @@ static func deliver_start_documents(state: GameState, documents: Array[DocumentD
 static func deliver_first_photo_documents(
 	state: GameState, world_id: StringName, documents: Array[DocumentDef]
 ) -> bool:
+	return _deliver_arrivals(state, world_id, documents, DocumentDef.Arrival.ON_FIRST_LOCK)
+
+
+## Like [method deliver_first_photo_documents], for the ON_FIRST_BLOCKED documents of
+## [param world_id], after a Blocked dial there.
+static func deliver_blocked_documents(
+	state: GameState, world_id: StringName, documents: Array[DocumentDef]
+) -> bool:
+	return _deliver_arrivals(state, world_id, documents, DocumentDef.Arrival.ON_FIRST_BLOCKED)
+
+
+static func _deliver_arrivals(
+	state: GameState,
+	world_id: StringName,
+	documents: Array[DocumentDef],
+	arrival: DocumentDef.Arrival
+) -> bool:
 	var delivered: bool = false
 	for def: DocumentDef in _sorted(documents):
-		if def.arrival != DocumentDef.Arrival.ON_FIRST_LOCK or def.arrival_world_id != world_id:
+		if def.arrival != arrival or def.arrival_world_id != world_id:
 			continue
 		if state.archive.has_document(def.id):
 			continue

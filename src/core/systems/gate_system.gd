@@ -62,7 +62,8 @@ func tick(state: GameState) -> void:
 
 ## Resolves the dial in progress at [param end_tick]: spends the outcome's cost, logs the
 ## attempt, marks a reached world LOCKED, posts dial_resolved, then records the dial in the
-## Address Book (the world only on a lock) and posts address_book_changed.
+## Address Book (the world only on a lock) and posts address_book_changed. A Blocked dial then
+## delivers the documents that wait for it.
 func _resolve(state: GameState, end_tick: int) -> void:
 	var gate: GateState = state.gate
 	var answer: Dictionary = DialResolver.resolve(gate.current_address, state.galaxy)
@@ -81,6 +82,8 @@ func _resolve(state: GameState, end_tick: int) -> void:
 	state.events.post(&"dial_resolved", [outcome as int, entry.address.key()])
 	state.address_book.record_dial(entry)
 	state.events.post(&"address_book_changed", [])
+	if outcome == DialOutcome.Kind.BLOCKED:
+		DocumentDelivery.deliver_blocked_documents(state, entry.world_id, state.document_defs)
 
 
 ## Returns why the open wormhole closes as [param end_tick] begins, or &"" when it stays open.

@@ -39,6 +39,7 @@ const DEPTHS: Dictionary[StringName, int] = {
 	&"kiln": 1,
 	&"market": 2,
 	&"sheaf": 3,
+	&"barrow": 0,
 }
 
 var _worlds: Array[WorldDef] = []
@@ -108,6 +109,8 @@ func test_page_lists_every_world_with_the_players_name() -> void:
 	page.show_graph(_worlds, state)
 	assert_int(page.world_row_count()).is_equal(DEPTHS.size())
 	var first: TreeItem = page.tree.get_root().get_first_child().get_first_child()
+	assert_str(first.get_text(0)).is_equal("BARROW")
+	first = first.get_next()
 	assert_str(first.get_text(0)).is_equal("SILL")
 	assert_str(first.get_text(1)).is_equal("Grey Plateau")
 	assert_str(first.get_text(2)).is_equal("probed")

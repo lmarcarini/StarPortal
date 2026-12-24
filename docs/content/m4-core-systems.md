@@ -251,6 +251,8 @@ little, glides with a slight float and settles.
 **The Spine** answers the Ring while it stands in the portal room (`SpineDiscs`): as each seal of
 a dial locks, that glyph's disc swings out of line and glows; the eight stay out while the
 wormhole is open. An incoming wormhole sends a wave through the column and shows no glyphs.
+While the Ring is quiet, here and on the artefacts screen, seven discs drift out of line and back:
+an address, the first seal furthest out ([act1-locations.md](act1-locations.md) section 5).
 
 The first artefact, the Spine, stands on HOLLOW and comes home with a Salvage team. Two gate
 projects, Wormhole stabiliser and Power profiling, wait for its study. Its model is built by `tools/artefacts/build_spine.py`: 36 discs,
