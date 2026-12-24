@@ -26,10 +26,17 @@ const PEOPLE: Array[StringName] = [&"guard"]
 
 ## The dusk set of [param facts], ready for [method build].
 static func spec_of(facts: WorldFacts) -> DroneSetSpec:
+	var spec: DroneSetSpec = ground_view(facts)
+	_darken(spec)
+	return spec
+
+
+## The set of [param facts] by its own light, with nobody there, seen from the ground (also
+## what stands behind a caller on that world, PlaceBackdrop).
+static func ground_view(facts: WorldFacts) -> DroneSetSpec:
 	var spec: DroneSetSpec = DroneSetBuilder.build(facts)
 	_place_camera(spec)
 	_clear_view(spec)
-	_darken(spec)
 	return spec
 
 

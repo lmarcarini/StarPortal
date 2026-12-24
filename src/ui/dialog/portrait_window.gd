@@ -5,7 +5,8 @@ extends PanelContainer
 ## PortraitDef kind, seen through the same video look on every channel (scanlines, grain, a
 ## slow roll), in a frame whose accent and label depend on the channel. A still shows a fixed
 ## picture and reads STILL instead of LIVE. With reduced motion (display/ambient_movement off)
-## only the mouth moves. Presentation only.
+## only the mouth moves. Behind the speaker stands the place they call from (set_place()).
+## Presentation only.
 ## Bible: docs/content/dialogue-screen.md section 3
 
 ## Pixels of the frame at UI scale 1.
@@ -24,6 +25,8 @@ var _channel_label := Label.new()
 var _state_label := Label.new()
 var _renderer: PortraitRenderer = null
 var _speaker: StringName = &""
+var _place: StringName = &""
+var _places := PlaceBackdrop.new()
 
 
 func _init() -> void:
@@ -50,6 +53,8 @@ func _init() -> void:
 	layers.add_child(_video)
 	_add_label(layers, _channel_label, Control.PRESET_TOP_LEFT)
 	_add_label(layers, _state_label, Control.PRESET_TOP_RIGHT)
+	_places.drawn.connect(_on_place_drawn)
+	add_child(_places, false, Node.INTERNAL_MODE_BACK)
 	set_channel(&"wormhole", "")
 
 
@@ -90,6 +95,15 @@ func show_person(person: PersonState, mood: StringName, fallback: SpeakerDef = n
 		_swap_to_person(person, key)
 	if _renderer != null:
 		_renderer.set_mood(mood)
+
+
+## Puts [param place] (CallerPlace) behind whoever is shown now or next. A world's picture is
+## drawn on the first call from it and appears a few frames later.
+func set_place(state: GameState, place: StringName) -> void:
+	_place = place
+	var picture: Texture2D = _places.picture_of(state, place)
+	if _renderer != null and _renderer.backdrop != picture:
+		_renderer.set_backdrop(picture)
 
 
 ## The mouth moves while [param on] (follows the transcript's typing).
@@ -135,6 +149,11 @@ func get_video() -> SubViewportContainer:
 	return _video
 
 
+func _on_place_drawn(place: StringName, picture: Texture2D) -> void:
+	if place == _place and _renderer != null:
+		_renderer.set_backdrop(picture)
+
+
 func _swap(speaker: SpeakerDef) -> void:
 	clear()
 	_speaker = speaker.id
@@ -142,6 +161,7 @@ func _swap(speaker: SpeakerDef) -> void:
 	_renderer = PortraitRenderer.create(portrait)
 	if _renderer == null:
 		return
+	_renderer.set_backdrop(_places.kept(_place))
 	_viewport.add_child(_renderer)
 	_renderer.set_animated(Settings.get_bool(&"display", &"ambient_movement"))
 	_sync_on_screen()
@@ -161,6 +181,7 @@ func _swap_to_person(person: PersonState, key: StringName) -> void:
 	if _renderer == null:
 		return
 	(_renderer as PixelPortrait).show_record(person.id, person.appearance)
+	_renderer.set_backdrop(_places.kept(_place))
 	_viewport.add_child(_renderer)
 	_renderer.set_animated(Settings.get_bool(&"display", &"ambient_movement"))
 	_sync_on_screen()

@@ -7,4 +7,5 @@ script = ExtResource("1")
 kind = &"pixel"
 params = {"seed": "speaker_liaison", "field": "office", "sex": "male", "age": "older", "variant": "suit"}
 still = true
+place = &"office"
 id = &"portrait_liaison"
