@@ -47,6 +47,10 @@ static func reason(condition: ConditionDef) -> String:
 	var id: StringName = refs[0] if not refs.is_empty() else &""
 	if condition is StandingAtLeastCondition or condition is StandingBelowCondition:
 		return _alignment_reason(condition, condition is StandingAtLeastCondition)
+	if condition is CountAtLeastCondition:
+		var count: CountAtLeastCondition = condition
+		var counted: StringName = StringName("COND_" + String(count.counter).to_upper())
+		return _tr(counted).format({"amount": count.amount})
 	var status: String = ""
 	if condition is WorldStatusAtLeastCondition:
 		var status_index: int = (condition as WorldStatusAtLeastCondition).status

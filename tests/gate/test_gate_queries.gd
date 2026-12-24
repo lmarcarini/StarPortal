@@ -49,20 +49,6 @@ func test_ticks_until_ready_never() -> void:
 	assert_int(GateQueries.ticks_until_ready(_state, _address)).is_equal(-1)
 
 
-## Earlier attempts are the log entries with the same seals, oldest first.
-func test_previous_attempts() -> void:
-	var other := GateAddress.create(_address.coordinates, (_address.origin + 1) % 36)
-	if other.seals().count(other.origin) > 1:
-		other.origin = (_address.origin + 2) % 36
-	var first: DialLogEntry = _log(_address, 5)
-	_log(other, 6)
-	var third: DialLogEntry = _log(_address, 9)
-	var found: Array[DialLogEntry] = GateQueries.previous_attempts(_state, _address)
-	assert_array(found).contains_exactly([first, third])
-	var none: GateAddress = GateAddress.create([30, 31, 32, 33, 34, 35, 0], 1)
-	assert_array(GateQueries.previous_attempts(_state, none)).is_empty()
-
-
 ## Time left is 0 unless LOCKED; then max_open_ticks less the ticks open so far, never below 0.
 func test_open_ticks_left() -> void:
 	assert_int(GateQueries.open_ticks_left(_state)).is_equal(0)

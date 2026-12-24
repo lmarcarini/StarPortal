@@ -103,6 +103,8 @@ func refresh_gauge() -> void:
 	var state: GameState = _simulation.state
 	_console.gauge.visible = ResearchPerks.has(state, ResearchPerks.INSTABILITY_GAUGE)
 	_console.gauge.band = InstabilityRules.band(state)
+	var scaled: bool = ResearchPerks.has(state, ResearchPerks.GAUGE_SCALE)
+	_console.gauge.reading = InstabilityRules.level(state) if scaled else -1
 
 
 func _apply(bay: ConsoleBay, look: SendRailRules.KeyLook, hint: String, own: bool) -> void:

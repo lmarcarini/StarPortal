@@ -2,8 +2,9 @@ class_name ProgressCounters
 extends RefCounted
 ## Whole-number progress counters kept in GameState.flags, counted from domain events as the
 ## simulation drains them (M7): locks made, Drone flights, expeditions sent,
-## incursion warnings and alien conversations. Research "Shows when" conditions read them
-## (CountAtLeastCondition). Never touches a Node.
+## incursion warnings, alien conversations and wormholes seen to collapse. Research conditions
+## read them (CountAtLeastCondition): what shows a project, and what it asks the player to do
+## first. Never touches a Node.
 ## Bible: docs/content/research-and-progression.md sections 6 and 10
 
 ## Counter flag of each counted event.
@@ -14,8 +15,10 @@ const COUNTERS: Dictionary[StringName, StringName] = {
 }
 ## Counter of locks made (dial_resolved with a LOCK outcome).
 const LOCKS: StringName = &"count_locks_made"
-## Counter of conversations with aliens (not on the phone).
+## Counter of conversations with aliens (not on the phone, and not with one's own team).
 const ALIEN_TALKS: StringName = &"count_alien_conversations"
+## Counter of wormholes that collapsed under the strain of what went through them.
+const COLLAPSES: StringName = &"count_collapses"
 
 
 ## Counts [param event_name] with [param args] into [param state]'s counters.
@@ -26,8 +29,13 @@ static func count(state: GameState, event_name: StringName, args: Array) -> void
 		if type_convert(args[0], TYPE_INT) == DialOutcome.Kind.LOCK:
 			bump(state, LOCKS)
 	elif event_name == &"conversation_started" and args.size() >= 2:
-		if StringName(str(args[1])) != &"phone":
+		# A talk with one's own team has no faction.
+		var def: ConversationDef = state.conversation_defs.get(StringName(str(args[0])))
+		if def != null and not def.faction.is_empty() and StringName(str(args[1])) != &"phone":
 			bump(state, ALIEN_TALKS)
+	elif event_name == &"wormhole_closed" and not args.is_empty():
+		if StringName(str(args[0])) == InstabilityRules.REASON:
+			bump(state, COLLAPSES)
 
 
 ## Adds one to counter [param key].

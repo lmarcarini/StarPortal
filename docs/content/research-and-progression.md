@@ -203,22 +203,29 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S06 | Origin tracing | 3 | An incoming wormhole shows where it comes from; an incursion warning shows its objective | S01 | First incursion warning |
 | S07 | Xenoarchaeology | 2 | Plan: Xenotech Lab | | An artefact in holding |
 | S08 | Exobiology | 2 | Plan: Bio Lab | | A specimen in holding |
-| S09 | Xenolinguistics | 2 | Alien text in documents partly translated | | First alien conversation |
+| S09 | Xenolinguistics | 2 | Alien text in documents partly translated | | First alien conversation (a talk with one's own team does not count) |
 | S10 | Dialects (one per faction) | 3 | New answers in that faction's conversations | S09 | Faction at Friendly |
 | S11 | Cultural exchange (one per faction) | 3 | Envoy exchange: the faction's daily favour | S10 | Faction at Trusted |
 | S12 | Long-range dialing | 4 | *story* | S05 | *story* |
 | S13 | Domain glyphs | 4 | *story* (ninth seal) | S12 | *story* |
-| S15 | Dial records | 1 | The alien panel says when the address being composed was dialed before: how often, the last outcome and when | | Start |
-| S16 | Ring echo analysis | 1 | A Blocked dial tells whether the far Ring is buried or shielded (the Log line, and the Dial records line) | | Start |
+| ~~S15~~ | ~~Dial records~~ | | Cut 2026-12-24 (nobody guesses addresses) | | |
+| ~~S16~~ | ~~Ring echo analysis~~ | | Cut 2026-12-24 (closed Rings are rare; a later project may open them) | | |
 | S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | X01 (the Spine) | |
 | S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($50k, 2 hours) | | Start |
 | S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($100k, 4 hours) | | Start |
 | S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and an address that is Blocked for now | X01 (the Spine) | |
+| S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($50k, 4 hours). **First:** see 2 wormholes collapse | S19 | |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
 four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for
 the study of the Spine (owner). S18 joined the start projects the same day (owner), so the lab
-starts with four (S01, S15, S16, S18). S19 made it five on 2026-12-23 (owner).
+starts with four (S01, S15, S16, S18). S19 made it five on 2026-12-23 (owner). S15 and S16
+were cut on 2026-12-24 (owner), which leaves three (S01, S18, S19).
+
+**Something to do first (owner, 2026-12-24):** a project may ask the player to do something in the
+field before it can start. It is shown from the moment it is revealed, with the task and how far
+it is ("See 2 wormholes collapse, 1/2"), and cannot be started or queued until then. S21 is the
+first. In the data it is a `requires` condition that counts something (`CountAtLeastCondition`).
 
 ### Office (Personnel Office, analysts)
 
@@ -262,6 +269,6 @@ starts with four (S01, S15, S16, S18). S19 made it five on 2026-12-23 (owner).
 | B06 | Toxin resistance | 3 | Hazardous worlds' risk lowered one step | B03 | |
 | B07 | Alien physiology | 4 | Alien recruits possible (a surprise) | B05 | A faction at Allied |
 
-That is 59 projects, about a quarter of them boosts, with Engineering and Science open
-at the start (eight projects) and three disciplines opened by what the player builds or
+That is 58 projects, about a quarter of them boosts, with Engineering and Science open
+at the start (six projects) and three disciplines opened by what the player builds or
 brings home.

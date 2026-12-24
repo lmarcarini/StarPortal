@@ -6,7 +6,9 @@ extends Control
 ## for its done prerequisites, then START (amber) and ADD TO QUEUE at the foot. While the
 ## project runs, START is off and reads IN PROGRESS; while it waits in a queue, ADD TO QUEUE
 ## reads REMOVE FROM QUEUE. A project paid for before (set aside, queued or stranded) shows how
-## far it got in place of NEEDS, and START reads CONTINUE once it has some progress. Above the
+## far it got in place of NEEDS, and START reads CONTINUE once it has some progress. A project that
+## asks the player to do something first says what and how far it is under FIRST, with both keys
+## off until it is done. Above the
 ## keys: a refusal, else which project START would set aside. Emits only; the view submits the
 ## commands.
 ## Bible: docs/content/interface-reference.md section 9
@@ -31,6 +33,8 @@ var _needs: Array[String] = []
 var _notice: String = ""
 var _paid: String = ""
 var _sets_aside: String = ""
+var _task: String = ""
+var _task_count: String = ""
 
 
 func _init() -> void:
@@ -96,6 +100,11 @@ func set_aside_line() -> String:
 	return _sets_aside
 
 
+## What the player must do before the project can start, or "".
+func task_line() -> String:
+	return _task
+
+
 ## The notice shown, for tests.
 func get_notice() -> String:
 	return _notice
@@ -105,8 +114,10 @@ func _show_keys(state: GameState) -> void:
 	start_key.visible = _def != null
 	queue_key.visible = _def != null
 	_paid = ""
+	_task = "" if _def == null else LabText.task(state, _def)
 	if _def == null:
 		return
+	_task_count = LabText.task_count(state, _def)
 	var running: bool = not ResearchRules.running_at(state, _def.id).is_empty()
 	var done: bool = state.research.is_done(_def.id)
 	var pct: int = LabText.percent_done(state, _def)
@@ -115,10 +126,10 @@ func _show_keys(state: GameState) -> void:
 		start_key.label = "LAB_RUNNING"
 	start_key.label_size = 22 if running else 26
 	start_key.style = RefPaint.KeyStyle.STEEL if running else RefPaint.KeyStyle.AMBER
-	start_key.disabled = done or running
+	start_key.disabled = done or running or not _task.is_empty()
 	var queued: bool = not state.research.room_queuing(_def.id).is_empty()
 	queue_key.label = "LAB_REMOVE_FROM_QUEUE" if queued else "LAB_ADD_TO_QUEUE"
-	queue_key.disabled = done or running
+	queue_key.disabled = done or running or (not queued and not _task.is_empty())
 	if not running and not done and ResearchRules.is_paid_for(state, _def.id):
 		_paid = tr("LAB_PAID").format({"pct": pct})
 
@@ -148,7 +159,7 @@ func _draw() -> void:
 	var bottom: float = _draw_gives()
 	bottom = _draw_tiles(bottom + 22.0)
 	if _paid.is_empty():
-		_draw_needs(bottom + 26.0, dim)
+		_draw_task(_draw_needs(bottom + 26.0, dim), dim)
 	else:
 		dim.draw(self, Vector2(18, bottom + 10.0), _paid, "lm")
 	_draw_message()
@@ -222,9 +233,24 @@ func _draw_tiles(top: float) -> float:
 	return top + rows * (TILE_SIZE.y + 8)
 
 
-func _draw_needs(top: float, dim: RefText) -> void:
-	if _needs.is_empty():
+## What the player must do first, and how far it is.
+func _draw_task(top: float, dim: RefText) -> void:
+	if _task.is_empty():
 		return
+	dim.draw(self, Vector2(18, top), tr(&"LAB_FIRST"), "lm")
+	var ink: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, RefPaint.AMBER, 1.0)
+	RefText.make(RefText.MONO_BOLD, 18, RefPaint.TEXT, 1.0).draw(
+		self, Vector2(size.x - 18, top + 32), _task_count, "rm"
+	)
+	var y: float = top + 32.0
+	for row: String in LabPanel.wrap(ink, _task, size.x - 36 - 60):
+		ink.draw(self, Vector2(18, y), row, "lm")
+		y += 28.0
+
+
+func _draw_needs(top: float, dim: RefText) -> float:
+	if _needs.is_empty():
+		return top
 	dim.draw(self, Vector2(18, top), tr(&"LAB_NEEDS"), "lm")
 	var key: RefText = RefText.make(RefText.LABEL, 15, RefPaint.AMBER, 2.5)
 	var x: float = 18.0
@@ -238,3 +264,4 @@ func _draw_needs(top: float, dim: RefText) -> void:
 		RefPaint.key(self, rect, RefPaint.KeyStyle.LIT)
 		key.draw(self, rect.get_center() + Vector2(0, 1), need, "mm")
 		x += width + 10.0
+	return y + 66.0

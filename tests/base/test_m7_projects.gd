@@ -3,6 +3,8 @@
 ## Bible: docs/content/research-and-progression.md section 10
 extends GdUnitTestSuite
 
+const KINDRED_HAIL: StringName = &"conv_kindred_first_hail"
+
 const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
 
 var _state: GameState
@@ -11,6 +13,13 @@ var _state: GameState
 func before_test() -> void:
 	TranslationServer.set_locale("en")
 	_state = ResearchFixture.state()
+	for id: StringName in [
+		KINDRED_HAIL,
+		TeamContactRules.HAIL_CONVERSATION,
+		TeamContactRules.CALL_CONVERSATION,
+		&"conv_find_object"
+	]:
+		_state.conversation_defs[id] = Registry.get_def(id) as ConversationDef
 
 
 func _shown() -> Array[StringName]:
@@ -32,8 +41,6 @@ func test_the_start_shows_e01_to_e04_and_s01_then_s02_after_a_lock() -> void:
 		&"survey_drones",
 		&"bank_array",
 		&"gate_calibration",
-		&"dial_records",
-		&"ring_echo_analysis",
 		&"ring_radio",
 		&"instability_gauge",
 	]
@@ -57,9 +64,9 @@ func test_reveal_conditions() -> void:
 		ProgressCounters.count(_state, event, [])
 		assert_array(_shown()).contains([project])
 	assert_array(_shown()).not_contains([&"xenolinguistics"])
-	ProgressCounters.count(_state, &"conversation_started", [&"c", &"phone"])
+	ProgressCounters.count(_state, &"conversation_started", [KINDRED_HAIL, &"phone"])
 	assert_array(_shown()).not_contains([&"xenolinguistics"])
-	ProgressCounters.count(_state, &"conversation_started", [&"c", &"wormhole"])
+	ProgressCounters.count(_state, &"conversation_started", [KINDRED_HAIL, &"wormhole"])
 	assert_array(_shown()).contains([&"xenolinguistics"])
 
 
@@ -207,7 +214,16 @@ func test_xenolinguistics_glosses_alien_text() -> void:
 func test_the_security_post_plan_waits_for_first_contact() -> void:
 	_done(&"plan_personnel_office")
 	assert_array(_shown()).not_contains([&"plan_security_post"])
-	ProgressCounters.count(_state, &"conversation_started", [&"c", &"phone"])
+	ProgressCounters.count(_state, &"conversation_started", [KINDRED_HAIL, &"phone"])
 	assert_array(_shown()).not_contains([&"plan_security_post"])
-	ProgressCounters.count(_state, &"conversation_started", [&"c", &"wormhole"])
+	ProgressCounters.count(_state, &"conversation_started", [KINDRED_HAIL, &"wormhole"])
 	assert_array(_shown()).contains([&"plan_security_post"])
+
+
+## Hailing one's own team, or its leader's call, is no talk with aliens (owner 2026-12-24).
+func test_talking_to_a_team_is_not_first_contact() -> void:
+	for own: StringName in [
+		TeamContactRules.HAIL_CONVERSATION, TeamContactRules.CALL_CONVERSATION, &"conv_find_object"
+	]:
+		ProgressCounters.count(_state, &"conversation_started", [own, &"wormhole"])
+	assert_array(_shown()).not_contains([&"xenolinguistics"])

@@ -635,3 +635,9 @@ Each entry has four fields:
 - **Decision:** The Drone's Relay (E17) is gone, with its rule; a save that names it loads without it. A project's line now says what it lets the player do and what that is good for: a project that unlocks a room or an installation names it and says what it does, and a kit says whether it removes a difficulty or lets a team stay at all.
 - **Reason:** Owner, 2026-12-24, after a blind playtest: the Relay cost $3M and nobody knew what it did, while dialing a team's world already hails it. Lines such as "Plan: the Ready Room" did not say what the player gets. Dial records, Ring echo analysis, the Instability gauge and Xenolinguistics keep their lines until they are reworked. The wording is Claude's.
 - **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10
+
+## 2026-12-24 — Research can ask for something to be done first
+
+- **Decision:** A project can show a task to do in the field, with its progress, before it can start. The first is the Precise scale: after two collapsed wormholes, the plasma device also reads the instability in percent. Dial records and Ring echo analysis are cut. Talking to one's own team no longer counts as talking with aliens, so Xenolinguistics and the Security Post wait for real first contact.
+- **Reason:** Owner, 2026-12-24: prerequisites that give the player something to look forward to, rather than quests; the number is a cheap nice-to-have; nobody is expected to guess addresses, and closed Rings are rare; documents that stay untranslatable for a while are good. The early Xenolinguistics was a bug: any hail to a team revealed it. The Precise scale's task, price and name are Claude's proposal.
+- **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10
