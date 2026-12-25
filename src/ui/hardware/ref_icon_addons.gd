@@ -21,6 +21,7 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"orbit": orbit,
 		&"spectrum": spectrum,
 		&"bed": bed,
+		&"moon": moon,
 		&"pin": pin,
 		&"peaks": peaks,
 		&"weather": weather,
@@ -154,6 +155,22 @@ static func hammer(p: RefPen) -> void:
 	p.shape(
 		[Vector2(0.83, -0.05), Vector2(0.55, 0.23), Vector2(-0.23, -0.55), Vector2(0.05, -0.83)]
 	)
+
+
+## A crescent moon, filled: resting.
+static func moon(p: RefPen) -> void:
+	var pts: Array[Vector2] = []
+	for i: int in 25:
+		var outer: float = deg_to_rad(lerpf(-60.0, -300.0, i / 24.0))
+		pts.append(Vector2(cos(outer), sin(outer)) * 0.95)
+	var tip: Vector2 = pts[0]
+	var centre := Vector2(0.62, 0.0)
+	var from: float = (pts[-1] - centre).angle()
+	var to: float = (tip - centre).angle()
+	for i: int in range(1, 24):
+		var inner: float = lerpf(from, from + angle_difference(from, to), i / 24.0)
+		pts.append(centre + Vector2.from_angle(inner) * tip.distance_to(centre))
+	p.fill(pts)
 
 
 ## A thermometer: a tube, its bulb and the mercury.

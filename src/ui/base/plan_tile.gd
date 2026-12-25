@@ -47,7 +47,7 @@ static func of(room: RoomState, def: RoomDef, state_now: GameState, site: SitePr
 	tile.slots = def.staff_slots
 	if state_now != null:
 		var people: Array[PersonState] = RoomCardText.people(state_now, room)
-		tile.here = StaffRules.present(state_now, room).size()
+		tile.here = StaffRules.working(state_now, room).size()
 		for person: PersonState in people.slice(0, tile.slots):
 			tile.letters.append(_letter(person.role))
 	return tile

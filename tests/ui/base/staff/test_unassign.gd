@@ -53,6 +53,23 @@ func test_a_press_on_a_face_unassigns() -> void:
 	assert_int(_card().get_faces().size()).is_equal(1)
 
 
+## Someone resting shows a moon and says so (owner, 2026-12-25); someone at work does not.
+func test_a_resting_face_shows_a_moon() -> void:
+	_view.get_plan().select(_lab().id)
+	var face: RoomFaceKey = _card().get_faces()[0]
+	assert_bool(face.is_resting()).is_false()
+	var person: PersonState = face.get_person()
+	person.place(WalkRules.first_cell(_state, _lab()))
+	person.purpose = PersonState.Purpose.REST
+	_card()._sync_faces()
+	var shown: Array[RoomFaceKey] = _card().get_faces().filter(
+		func(key: RoomFaceKey) -> bool: return key.is_resting()
+	)
+	assert_int(shown.size()).is_equal(1)
+	assert_object(shown[0].get_person()).is_same(person)
+	assert_str(PersonCardText.activity(_state, person)).is_equal(tr("STAFF_ACT_REST"))
+
+
 func test_a_face_dropped_on_another_face_unassigns() -> void:
 	_view.get_sub_tabs().show_tab(BaseSubTabs.STAFF)
 	var person: PersonState = StaffRules.assigned(_state, _lab())[0]

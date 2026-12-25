@@ -90,6 +90,22 @@ func test_staff_reasons() -> void:
 	assert_int(_reason()).is_equal(ResearchPause.Reason.AWAY)
 
 
+## Off-shift staff with no free bed rest in the lab itself: no work, and back at it in the morning
+## (owner, 2026-12-25).
+func test_staff_resting_in_the_lab_do_not_work() -> void:
+	var person: PersonState = _scientist()
+	_state.base.remove_room(_quarters().id)
+	var system := WalkSystem.new()
+	_state.clock.tick = 23 * HOUR
+	system.tick(_state)
+	assert_bool(StaffRules.is_present(_state, person, _lab)).is_true()
+	assert_int(_reason()).is_equal(ResearchPause.Reason.RESTING)
+	assert_int(ResearchSpeed.speed(_state, _lab)).is_equal(0)
+	_state.clock.tick = 30 * HOUR
+	system.tick(_state)
+	assert_int(_reason()).is_equal(ResearchPause.Reason.NONE)
+
+
 func test_staff_with_no_path_to_the_lab() -> void:
 	var person: PersonState = _scientist()
 	_put(person, _quarters())

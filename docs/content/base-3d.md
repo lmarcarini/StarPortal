@@ -171,8 +171,8 @@ their own seeded random stream (`walk`).
 - **Shifts:** as today, everyone works by day (06:00 to 22:00); at night, one person in
   four stays on shift (by a fixed rule from their id) and the rest go to rest.
 - **Rest:** a person resting walks to the Quarters with a free bed nearest them and stays
-  there. With no Quarters, people
-  rest where they are.
+  there. With no Quarters, or no free bed, people rest where they are. Resting is never
+  working, also in one's own room (owner, 2026-12-25).
 - **Drifting:** a person at work rolls once an hour; with a small chance (starting value
   3%) they go on a short break: a walk to another room or to a corridor cell where
   another person on a break is, a stay of 10 to 30 ticks, and back. Two people on a break

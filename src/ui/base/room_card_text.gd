@@ -41,13 +41,13 @@ static func people(state: GameState, room: RoomState) -> Array[PersonState]:
 	return out
 
 
-## "STAFF 2/4 · SPEED 67%" (the speed only for a research building; in its place, why nothing
-## moves there: "NO POWER", "RESTING"), or "" for a room without slots.
+## "STAFF 2/4 · SPEED 67%" (the people at work there; the speed only for a research building; in
+## its place, why nothing moves there: "NO POWER", "STAFF RESTING"), or "" without slots.
 static func staff(state: GameState, room: RoomState, def: RoomDef) -> String:
 	if def.staff_slots <= 0:
 		return ""
 	var line: String = _tr(&"BASE_STAFF_LINE").format(
-		{"n": StaffRules.present(state, room).size(), "of": def.staff_slots}
+		{"n": StaffRules.working(state, room).size(), "of": def.staff_slots}
 	)
 	if def.research_discipline.is_empty():
 		return line

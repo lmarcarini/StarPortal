@@ -246,7 +246,8 @@ comes first, so the Base is a lit 2D plan table for now.
   the next level (the same command as today's Dig card).
 - `room_panel`: the selected room (replaces the Gate's destinations panel): title with
   icon, what it is doing with a progress bar, a POWER key showing state and MW, staff
-  faces (filled; a press on one unassigns the person) and empty slots (+), installed items and + INSTALL, DEMOLISH at the foot.
+  faces (filled; dimmed while the person is not at work there, with a moon while they rest; a
+  press on one unassigns the person) and empty slots (+), installed items and + INSTALL, DEMOLISH at the foot.
 - **Console** (`station_console`): four mode keys on the left (`base_console_modes`):
   BUILD, POWER, STAFF, SECURITY; the current one lit. The tray (`base_console_tray`)
   depends on the mode:

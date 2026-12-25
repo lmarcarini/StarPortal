@@ -54,6 +54,14 @@ static func resting(state: GameState, person: PersonState) -> bool:
 	return not person.is_assigned() or not on_shift(person.id, hour_of(state))
 
 
+## True when [param person] is resting or on the way to rest now, wherever that is: in a bed, or
+## where they stand when no bed is free (WalkSystem sets the purpose).
+static func is_at_rest(person: PersonState) -> bool:
+	if not person.has_position() or person.walk_state == PersonState.WalkState.AWAY:
+		return false
+	return person.purpose == PersonState.Purpose.REST
+
+
 ## True when the clock is on the hour, when each worker rolls for a break.
 static func is_roll_tick(state: GameState) -> bool:
 	return state.clock.tick % HOUR_TICKS == 0
