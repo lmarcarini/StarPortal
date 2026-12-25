@@ -353,7 +353,8 @@ object on the desk is a control; there are no props.
   three most recently changed known worlds (home never). Each folder: a tab in its
   classification colour (green, amber, red; grey while unclassified), the world's picture
   clipped on (the Drone's photo once it has taken one, else the dark frame),
-  its name and record status, and five subject icons: Ring site and landmarks (pin),
+  its name (two lines at most, then cut), its address code and record status on lines of
+  their own, and the subject icons in rows of three; nothing on a folder widens it. Icons: Ring site and landmarks (pin),
   terrain (peaks), environment (sun and cloud), water and biology (drop), ruins and writing
   (column). One subject is one profession's section of the record; its icon is inked once
   anything in it is known and faded (30 %) until then; its hover names the subject, how
@@ -365,8 +366,10 @@ object on the desk is a control; there are no props.
   the face, name, role and skill, and a tag counting the files ("8 FILES"). A click opens
   the **dossier** over the desk: one large open folder for the chosen candidate (photo,
   name, role, skill, preferred work, pay, fee, days left on the list), with a tab clipped
-  along the top for every candidate (a click moves between them) and a stand of two rubber
-  stamps beside it. HIRE files the person onto the roster (the bed count is on the top
+  along the top for every candidate (a click moves between them) and a steel tray with two
+  hand stamps beside it (owner, 2026-12-25): a green handle for HIRE and a red one for
+  REJECT, the word on a paper label on the mount. A stamp lifts under the pointer and goes
+  down on its ink pad when pressed. HIRE files the person onto the roster (the bed count is on the top
   bar); REJECT takes the candidate off the list at no cost (`RejectCandidateCommand`). The
   next file then opens; with none left, or on DESK, the dossier closes. A refused HIRE is
   greyed and says why in red (no free bed, not enough funds). The wire's REVIEW key opens

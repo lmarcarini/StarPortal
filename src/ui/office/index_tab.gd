@@ -39,11 +39,13 @@ func _draw() -> void:
 			DeskPaint.shadow(self, tab)
 			DeskPaint.sheet(self, tab, DeskPaint.MANILA.lightened(0.08 if active else 0.0))
 			var mid := Vector2(14, tab.get_center().y)
-			RefText.make(RefText.LABEL, 17, DeskPaint.INK, 2.0).draw(self, mid, words, "lm")
-			if count >= 0:
-				RefText.make(RefText.MONO_BOLD, 17, DeskPaint.INK).draw(
-					self, Vector2(size.x - 14, mid.y), str(count), "rm"
-				)
+			var number: String = str(count) if count >= 0 else ""
+			var figures: RefText = RefText.make(RefText.MONO_BOLD, 17, DeskPaint.INK)
+			figures.draw(self, Vector2(size.x - 14, mid.y), number, "rm")
+			var room: float = size.x - 36.0 - figures.width(number)
+			RefFit.draw_name(
+				self, mid, RefText.make(RefText.LABEL, 17, DeskPaint.INK, 2.0), words, room
+			)
 		Look.CHIP:
 			var fill: Color = DeskPaint.SHEET if active else Color8(58, 60, 54)
 			draw_rect(rect, fill)

@@ -2,7 +2,7 @@ class_name CandidateDossier
 extends Control
 ## The candidate dossier over the Office desk (owner, 2026-12-16): one large open manila
 ## folder for the chosen candidate, with a tab clipped along the top for every candidate (a
-## click moves between them), and a stand of rubber stamps beside it: HIRE files the person
+## click moves between them), and a tray of hand stamps beside it: HIRE files the person
 ## onto the roster, REJECT sends them away. A stamped file slides away and the next one opens;
 ## with none left, or on DESK, the dossier closes. The folder holds the photo, name, role,
 ## skill, preferred work, pay, fee and days left on the list; a refused HIRE (no bed, no
@@ -14,7 +14,7 @@ signal stamped(command: Command)
 ## The dossier closed (DESK, or no file left).
 signal closed
 
-## The folder, the tabs' row and the stamp stand, relative to the dossier.
+## The folder, the tabs' row and the stamp tray, relative to the dossier.
 const FOLDER: Rect2 = Rect2(180, 150, 680, 600)
 const TABS_Y: float = 84.0
 const STAND: Rect2 = Rect2(900, 220, 180, 440)
@@ -43,7 +43,7 @@ func _init() -> void:
 	hire_stamp.pressed.connect(_stamp.bind(true))
 	reject_stamp.pressed.connect(_stamp.bind(false))
 	for stamp: StampKey in [hire_stamp, reject_stamp]:
-		stamp.size = Vector2(150, 190)
+		stamp.size = StampPaint.SIZE
 		add_child(stamp)
 	hire_stamp.position = STAND.position + Vector2(15, 16)
 	reject_stamp.position = STAND.position + Vector2(15, 226)
@@ -153,10 +153,10 @@ func _draw() -> void:
 		RefText.make(RefText.MONO_BOLD, 18, DeskPaint.INK_RED).draw(
 			self, FOLDER.position + Vector2(36, FOLDER.size.y - 36), _refusal_text(), "lm"
 		)
-	var stand: Rect2 = STAND
-	DeskPaint.shadow(self, stand)
-	DeskPaint.tiled(self, stand, DeskPaint.WOOD, Color(2.0, 1.9, 2.0))
-	draw_rect(stand, Color(0, 0, 0, 0.3), false, 3.0)
+	var pads: Array[Rect2] = []
+	for stamp: StampKey in [hire_stamp, reject_stamp]:
+		pads.append(Rect2(stamp.position + StampPaint.PAD.position, StampPaint.PAD.size))
+	StampPaint.tray(self, STAND, pads, [hire_stamp.ink, reject_stamp.ink])
 
 
 func _draw_tabs() -> void:

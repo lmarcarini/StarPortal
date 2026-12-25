@@ -54,11 +54,12 @@ func _rebuild() -> void:
 
 
 func _draw() -> void:
-	var tag: Rect2 = Rect2(size.x * 0.5 - 100, 0, 200, 36)
+	var words: String = tr(&"DESK_FIELD_REPORTS")
+	var style: RefText = RefText.make(RefText.LABEL, 22, DeskPaint.INK, 3.0)
+	var wide: float = maxf(200.0, style.width(words) + 36.0)
+	var tag: Rect2 = Rect2((size.x - wide) * 0.5, 0, wide, 36)
 	DeskPaint.sheet(self, tag)
-	RefText.make(RefText.LABEL, 22, DeskPaint.INK, 3.0).draw(
-		self, tag.get_center() + Vector2(0, 2), tr(&"DESK_FIELD_REPORTS"), "mm"
-	)
+	style.draw(self, tag.get_center() + Vector2(0, 2), words, "mm")
 	if not _shown.is_empty():
 		return
 	var outline: Rect2 = Rect2(0, TOP, size.x, FOLDER.y)

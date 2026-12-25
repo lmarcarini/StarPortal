@@ -2,14 +2,21 @@ class_name ReportFolder
 extends Button
 ## One world's folder among the Office desk's field reports (owner, 2026-12-16): a manila folder
 ## with a tab in its threat level's colour, the Drone's photo of the world clipped on (2026-12-17),
-## its name, address code and status, the six study subjects (M18-05: each in its colour once on
-## file, grey until then, with its hover), and a yellow slip with the money its findings
-## would bring if reported now. A click opens the world's record.
+## its name (two lines at most), address code and status, the six study subjects (M18-05: each in
+## its colour once on file, grey until then, with its hover), and a yellow slip with the money its
+## findings would bring if reported now. A click opens the world's record.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
-## Study icon size and pitch, in pixels.
-const ICON: float = 20.0
-const PITCH: float = 25.0
+## Study icon size, in pixels, and how many stand in a row.
+const ICON: float = 24.0
+const ICONS_A_ROW: int = 3
+## Space between the folder's edge and what lies on it.
+const MARGIN: float = 12.0
+## Pitch of the lines of text, and of the rows of icons.
+const LINE: float = 20.0
+const ICON_LINE: float = 32.0
+## Lines the name may take.
+const NAME_LINES: int = 2
 
 ## The world shown.
 var world_id: StringName = &""
@@ -18,6 +25,7 @@ var _thumb := WorldThumb.new()
 var _icons: Array[StudyIcon] = []
 var _on_file: Array[bool] = []
 var _title: String = ""
+var _code: String = ""
 var _status: String = ""
 var _tab: Color = FieldReportRules.UNCLASSIFIED
 var _slip_k: int = 0
@@ -49,10 +57,8 @@ func show_world(state: GameState, world: StringName) -> void:
 	world_id = world
 	name = "Report_" + String(world)
 	_title = RecordText.title(state, world).to_upper()
-	_status = (
-		"%s  ·  %s"
-		% [AddressCode.of_world(world, state), RecordText.status(state, world).to_upper()]
-	)
+	_code = AddressCode.of_world(world, state)
+	_status = RecordText.status(state, world).to_upper()
 	_tab = FieldReportRules.class_color(state, world)
 	_slip_k = FieldReportRules.unreported_k(state, world)
 	_on_file = FieldReportRules.on_file(state, world)
@@ -60,7 +66,9 @@ func show_world(state: GameState, world: StringName) -> void:
 	for subject: StudySubjects.Subject in StudySubjects.all():
 		var known: bool = _on_file[subject]
 		_icons[subject].show_subject(subject, known, false, StudyText.hover(subject, known))
-	text = _title
+	# Never as the button's text: that would widen the folder to fit the name.
+	accessibility_name = _title
+	tooltip_text = _title
 	queue_redraw()
 
 
@@ -80,11 +88,14 @@ func get_slip_k() -> int:
 
 
 func _layout() -> void:
-	_thumb.position = Vector2(12, 30)
-	_thumb.size = Vector2(size.x - 24, (size.x - 24) * 0.75)
-	var y: float = size.y - 74.0
+	var room: float = size.x - MARGIN * 2.0
+	_thumb.position = Vector2(MARGIN, 30)
+	_thumb.size = Vector2(room, room * 0.75)
+	var pitch: float = (room - ICON) / (ICONS_A_ROW - 1)
+	var top: float = size.y - 48.0 - ICON_LINE * ceilf(float(_icons.size()) / ICONS_A_ROW)
 	for i: int in _icons.size():
-		_icons[i].position = Vector2(12 + i * PITCH, y)
+		var row: int = i / ICONS_A_ROW
+		_icons[i].position = Vector2(MARGIN + (i % ICONS_A_ROW) * pitch, top + row * ICON_LINE)
 
 
 func _draw() -> void:
@@ -96,17 +107,24 @@ func _draw() -> void:
 	var photo: Rect2 = Rect2(_thumb.position, _thumb.size).grow(5.0)
 	draw_rect(photo, Color8(240, 238, 230))
 	draw_rect(Rect2(size.x * 0.5 - 5, 20, 10, 22), Color8(170, 172, 168), false, 2.0)
-	var name_y: float = _thumb.position.y + _thumb.size.y + 28.0
-	var title: RefText = RefText.make(RefText.LABEL, 24, DeskPaint.INK, 2.0)
-	while title.size > 14 and title.width(_title) + _title.length() * 2.0 > size.x - 24.0:
-		title.size -= 1
-	title.draw(self, Vector2(12, name_y), _title, "lm")
-	RefText.make(RefText.LABEL_MEDIUM, 14, DeskPaint.INK_DIM, 2.0).draw(
-		self, Vector2(12, name_y + 22), _status, "lm"
-	)
+	_draw_words(_thumb.position.y + _thumb.size.y + 22.0)
 	_draw_slip()
 	if has_focus(true) or is_hovered():
 		RefPaint.outline(self, body.grow(3.0), RefPaint.AMBER_HI, 2.0)
+
+
+## The name, then the code and the status, from [param y] down.
+func _draw_words(y: float) -> void:
+	var room: float = size.x - MARGIN * 2.0
+	var style: RefText = RefText.make(RefText.LABEL, 18, DeskPaint.INK, 1.0)
+	for line: String in RefFit.wrapped(style, _title, room, NAME_LINES):
+		style.draw(self, Vector2(MARGIN, y), line, "lm")
+		y += LINE
+	RefText.make(RefText.MONO_BOLD, 14, DeskPaint.INK_DIM).draw(
+		self, Vector2(MARGIN, y), _code, "lm"
+	)
+	var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 14, DeskPaint.INK_DIM, 1.0)
+	small.draw(self, Vector2(MARGIN, y + LINE - 2.0), RefFit.clipped(small, _status, room), "lm")
 
 
 func _draw_slip() -> void:
