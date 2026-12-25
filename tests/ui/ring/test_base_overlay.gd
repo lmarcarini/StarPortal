@@ -1,5 +1,5 @@
 ## The full-screen base's own parts: where the room card stands, its drawer, which rooms need a
-## tag, the names on the floors, the rock around the level and the room models of the tray.
+## tag, the rooms' own floors, the rock around the level and the room models of the tray.
 ## Bible: docs/content/interface-reference.md sections 8 and 11
 extends GdUnitTestSuite
 
@@ -59,26 +59,41 @@ func test_only_a_room_with_something_to_say_has_a_tag() -> void:
 		assert_bool(PlanTags.has_news(tile, false)).is_true()
 
 
-func test_floor_names_fit_their_floors_in_both_languages() -> void:
-	var before: String = TranslationServer.get_locale()
-	for locale: String in ["en", "pt_BR"]:
-		TranslationServer.set_locale(locale)
-		for def: DefBase in Registry.get_all_of(RoomDef):
-			_assert_name_fits(def as RoomDef)
-	TranslationServer.set_locale(before)
+func test_every_kind_of_room_has_its_own_floor_and_light() -> void:
+	var seen: Dictionary[String, StringName] = {}
+	for def: DefBase in Registry.get_all_of(RoomDef):
+		if BasePaths.HALLS.has(def.id):
+			continue
+		assert_bool(RoomFinish.LOOKS.has(def.id)).override_failure_message(def.id).is_true()
+		var finish: RoomFinish = RoomFinish.of(def.id)
+		for look: String in [
+			"floor %d %s %s" % [finish.pattern, finish.first, finish.second],
+			"light %s" % finish.light
+		]:
+			assert_bool(seen.has(look)).override_failure_message(def.id).is_false()
+			seen[look] = def.id
 
 
-func _assert_name_fits(def: RoomDef) -> void:
-	var floor_m: Vector2 = Vector2(def.size_cells) * BaseKit.CELL_M
-	var words: String = FloorNames3D.best_lines(FloorNames3D.floor_name(def), floor_m)
-	assert_str(words).is_not_empty()
-	var scale_m: float = FloorNames3D.scale_of(words, floor_m)
-	for line: String in words.split("\n"):
-		var font: Font = FloorNames3D.FONT
-		var width: float = font.get_string_size(line, 0, -1, FloorNames3D.FONT_PX).x
-		assert_float(width * scale_m).is_less(floor_m.x)
-		for index: int in line.length():
-			assert_bool(font.has_char(line.unicode_at(index))).is_true()
+func test_a_built_room_has_a_floor_and_a_dark_one_no_light() -> void:
+	var state: GameState = ConstructionFixture.state()
+	var floors: RoomFloors3D = auto_free(RoomFloors3D.new())
+	add_child(floors)
+	floors.setup(state.base, state.room_defs, 1)
+	var rooms: Array[RoomState] = RoomFloors3D.floored(state.base, state.room_defs, 1)
+	assert_int(floors.get_child_count()).is_equal(rooms.size())
+	for room: RoomState in rooms:
+		assert_bool(BasePaths.HALLS.has(room.def_id)).is_false()
+	var lab: RoomState = PowerFixture.lab(state)
+	lab.powered_on = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	rooms = RoomFloors3D.floored(state.base, state.room_defs, 1)
+	var ground: Node = floors.get_child(rooms.find(lab))
+	assert_int(ground.get_child_count()).is_equal(0)
+	lab.powered_on = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(floors.get_child(rooms.find(lab)).get_child_count()).is_equal(4)
 
 
 func test_the_rock_surrounds_the_level_without_covering_it() -> void:

@@ -2,7 +2,7 @@ class_name DialogueKeys
 extends RefCounted
 ## The answer keys of the dialogue screen in the reference's key material: a raised steel
 ## key on a dark base, lighter under the mouse, ringed in amber when focused, dim when off;
-## Barlow Condensed SemiBold in the text colour.
+## Gemunu Libre, bold, in the text colour.
 ## Bible: docs/content/interface-reference.md section 3 (Key)
 
 

@@ -25,6 +25,7 @@ var turn_blocked: Callable = Callable()
 
 var _crates: Array[Vector2i] = []
 var _surround: BaseSurround3D = BaseSurround3D.new()
+var _floors: RoomFloors3D = RoomFloors3D.new()
 
 @onready var shell: BaseShell3D = %Shell
 @onready var camera: BaseCamera = %Camera
@@ -39,6 +40,7 @@ var _surround: BaseSurround3D = BaseSurround3D.new()
 func _ready() -> void:
 	resized.connect(_on_resized)
 	_viewport.add_child(_surround)
+	_viewport.add_child(_floors)
 	people.bind(dressing, camera)
 	camera.turn_finished.connect(shell.set_quarter)
 	_on_resized()
@@ -84,6 +86,7 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	camera.zoom_by(START_ZOOM)
 	shell.setup(base, defs, level)
 	dressing.setup(base, defs, level)
+	_floors.setup(base, defs, level)
 	shell.set_quarter(0)
 	markers.setup(base, defs, level)
 	artefacts.show_level(level)
@@ -101,6 +104,7 @@ func set_drawn_hidden(on: bool) -> void:
 func show_level(level: int) -> void:
 	shell.show_level(level)
 	dressing.show_level(level)
+	_floors.show_level(level)
 	markers.show_level(level)
 	artefacts.show_level(level)
 	people.show_level(level)
@@ -111,11 +115,6 @@ func show_level(level: int) -> void:
 func add_overlays(world: Node3D, screen: Control) -> void:
 	_viewport.add_child(world)
 	add_child(screen)
-
-
-## Puts [param node] in the 3D world.
-func add_to_world(node: Node3D) -> void:
-	_viewport.add_child(node)
 
 
 ## The pan asked for now, x right and y up the screen, each -1..1: the arrow keys, the right

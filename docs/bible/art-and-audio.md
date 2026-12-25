@@ -47,7 +47,7 @@ The drone feed is the one place the game goes first-person, and its low fidelity
 The interface looks like government equipment, not paperwork: panels, dials and labels, with documents kept to the Archive for players who want them.
 
 - **Materials:** CRT panels, stencilled labels, label-maker tape, toggle switches and rubber-stamp confirmations for irreversible actions.
-- **Fonts:** IBM Plex Mono for terminals and data; Barlow Condensed for labels and headings; Saira Stencil One for the room names painted on the base's floors. All use the SIL Open Font License.
+- **Fonts:** IBM Plex Mono for terminals and data; Gemunu Libre for labels and headings (squared letters, owner 2026-12-25: a face other games do not use). All use the SIL Open Font License.
 - **Readability:** body text at least 16 px at 1080p. A UI scale setting runs from 80% to 150%.
 - **Status:** colour plus shape or icon for every status, so it reads without colour.
 - **Main menu:** large letters straight on a full-screen picture, over a dark shade on the left. The first picture is the Ring half buried in the salt. Once a team has come home, the menu shows a world the newest save has visited, live in 3D at dusk with the Ring open, and another one each time; its name stands in the bottom right corner. Nobody is seen in either picture. Words keep a contrast of at least 4.5 to 1 with what is behind them. Lists and settings open on a steel plate.

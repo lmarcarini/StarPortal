@@ -71,6 +71,20 @@ static func capsule(item: CanvasItem, rect: Rect2, corner: float = 999.0) -> voi
 	)
 
 
+## The name [param words] on a small dark plate standing on [param foot] (its bottom centre).
+static func name_over(item: CanvasItem, foot: Vector2, words: String) -> void:
+	var style: RefText = RefText.make(RefText.LABEL, 22, RefPaint.AMBER_HI, 1.0)
+	var plate: Vector2 = Vector2(style.width(words) + 24.0, 32.0)
+	var rect: Rect2 = Rect2(foot - Vector2(plate.x * 0.5, plate.y), plate)
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(FACE_LOW, 0.94)
+	box.border_color = BRONZE
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(6)
+	item.draw_style_box(box, rect)
+	style.draw(item, rect.get_center(), words, "mm")
+
+
 ## A vertical fade over [param rect] from [param top] to [param bottom] darkness (0 to 1).
 static func fade(item: CanvasItem, rect: Rect2, top: float, bottom: float) -> void:
 	var points: PackedVector2Array = [

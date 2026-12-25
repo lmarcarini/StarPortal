@@ -8,6 +8,9 @@ extends PanelContainer
 
 const _GAP: float = 6.0
 
+## True while the control shows its own name and wants no card.
+var is_quiet: bool = false
+
 var _label: Label = null
 var _owner_control: Control = null
 
@@ -59,7 +62,7 @@ func get_text() -> String:
 
 ## Shows the card beside its control: to the right, or to the left near the screen's edge.
 func show_card() -> void:
-	if _owner_control == null:
+	if _owner_control == null or is_quiet:
 		return
 	reset_size()
 	var r: Rect2 = _owner_control.get_global_rect()

@@ -11,26 +11,17 @@ const REGIONS: Dictionary[StringName, Rect2] = {
 	&"speed": Rect2(1610, 14, 294, 52),
 	&"call": Rect2(1600, 84, 304, 84),
 	&"alerts": Rect2(24, 96, 420, 480),
-	&"ring": Rect2(712, 816, 496, 264),
+	&"ring": Rect2(811, 920, 298, 160),
 }
-## The four clamps' lenses from the Ring's centre, in station order.
+## How large the Ring's picture is drawn (it is 496 px wide at 1).
+const SCALE: float = 0.6
+## The four stations' discs from the Ring's centre, in station order, and their radius.
 const LENSES: Array[Vector2] = [
-	Vector2(-205.5, -85.5), Vector2(-85, -205), Vector2(85, -205), Vector2(205.5, -85.5)
+	Vector2(-123, -51), Vector2(-51, -123), Vector2(51, -123), Vector2(123, -51)
 ]
-## Each clamp's label from the Ring's centre, and how it is anchored there.
-const LABELS: Array[Vector2] = [
-	Vector2(-262, -98), Vector2(-112, -264), Vector2(112, -264), Vector2(262, -98)
-]
-const LABEL_ANCHORS: Array[String] = ["rm", "mm", "mm", "lm"]
-## Each clamp's clickable box from the Ring's centre (its label included).
-const CLAMPS: Array[Rect2] = [
-	Rect2(-322, -140, 170, 104),
-	Rect2(-190, -286, 150, 130),
-	Rect2(40, -286, 150, 130),
-	Rect2(152, -140, 230, 104),
-]
+const LENS_R: float = 25.0
 ## The Ring's centre inside its region.
-const CENTRE: Vector2 = Vector2(248, 248)
+const CENTRE: Vector2 = Vector2(149, 149)
 
 
 ## Region [param id] in a window [param width] wide.
@@ -54,3 +45,8 @@ static func place(control: Control, id: StringName, width: float) -> void:
 ## The Ring's centre in a window [param width] wide.
 static func centre(width: float) -> Vector2:
 	return region(&"ring", width).position + CENTRE
+
+
+## The clickable box of station [param place], from the Ring's centre.
+static func clamp_box(place: int) -> Rect2:
+	return Rect2(LENSES[place], Vector2.ZERO).grow(LENS_R + 2.0)

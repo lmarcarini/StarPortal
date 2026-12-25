@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dpdmbijkiq32q"
-path="res://.godot/imported/SairaStencilOne-Regular.ttf-d04970a3c76624f33ee9bc508f81514c.fontdata"
+uid="uid://xyyk2ss5r1ek"
+path="res://.godot/imported/GemunuLibre.ttf-1e4ec23369a09de69535f1d823e8171b.fontdata"
 
 [deps]
 
-source_file="res://art/fonts/saira_stencil/SairaStencilOne-Regular.ttf"
-dest_files=["res://.godot/imported/SairaStencilOne-Regular.ttf-d04970a3c76624f33ee9bc508f81514c.fontdata"]
+source_file="res://art/fonts/gemunu_libre/GemunuLibre.ttf"
+dest_files=["res://.godot/imported/GemunuLibre.ttf-1e4ec23369a09de69535f1d823e8171b.fontdata"]
 
 [params]
 

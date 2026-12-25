@@ -79,8 +79,8 @@ func test_nothing_overlaps_and_wider_windows_only_add_space() -> void:
 		assert_bool(ring.intersects(BaseLayout.region(&"base_levels", width))).is_false()
 		assert_float(RingLayout.region(&"speed", width).end.x).is_equal_approx(width - 16.0, 0.5)
 		var boxes: Array[Rect2] = []
-		for clamp_box: Rect2 in RingLayout.CLAMPS:
-			var box: Rect2 = clamp_box
+		for place: int in RingLayout.LENSES.size():
+			var box: Rect2 = RingLayout.clamp_box(place)
 			box.position += RingLayout.centre(width)
 			assert_bool(box.intersects(tray)).is_false()
 			for other: Rect2 in boxes:

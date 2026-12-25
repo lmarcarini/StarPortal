@@ -668,6 +668,12 @@ Each entry has four fields:
 
 ## 2026-12-25 — The Ring overlay
 
-- **Decision:** The steel bars round the screen give way to an overlay built on the Ring: half of it at the bottom centre holds the time, the charge and the four stations; readings stand plain at the top left, pause and speed at the top right; alerts are discs; the base fills the screen, with room names painted on the floors and a paper card beside the selected room. It is built station by station, the Base first.
+- **Decision:** The steel bars round the screen give way to an overlay built on the Ring: half of it at the bottom centre holds the time, the charge and the four stations; readings stand plain at the top left, pause and speed at the top right; alerts are discs; the base fills the screen, with a paper card beside the selected room. It is built station by station, the Base first.
 - **Reason:** Owner, 2026-12-25: the old overlay was too plain and took too much space. The owner chose this among three mocked-up directions (the Ring, paper, stencil) and moved the speed keys to the top right.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 8 and 11
+
+## 2026-12-25 — Symbols on the Ring, floors instead of names, a new typeface
+
+- **Decision:** The Ring overlay shrinks to 298 × 160 px and its station keys become symbols, named only under the pointer. Rooms carry no name on their floor: each kind has its own flooring and light colour (`RoomFinish`), goes dark when it is off, and is named when pointed at. Demolish is a red key with a bulldozer, held as before. Gemunu Libre replaces Barlow Condensed for labels and headings.
+- **Reason:** Owner, 2026-12-25: the Ring took too much space, painted names were hidden by furniture, Demolish should stand out, and the typeface should set the game apart without looking odd. The typeface and the floors' looks are Claude's proposal.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 3, 8 and 11, [bible/art-and-audio.md](bible/art-and-audio.md)

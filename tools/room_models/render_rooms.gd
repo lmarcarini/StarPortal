@@ -14,6 +14,7 @@ var _defs: Dictionary = {}
 var _viewport: SubViewport = SubViewport.new()
 var _shell: BaseShell3D = BaseShell3D.new()
 var _dressing: BaseDressing3D = BaseDressing3D.new()
+var _floors: RoomFloors3D = RoomFloors3D.new()
 var _camera: Camera3D = Camera3D.new()
 
 
@@ -38,7 +39,7 @@ func _build_stage() -> void:
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.near = 1.0
 	_camera.far = 400.0
-	for node: Node in [environment, BaseLights.new(), _shell, _dressing, _camera]:
+	for node: Node in [environment, BaseLights.new(), _shell, _floors, _dressing, _camera]:
 		_viewport.add_child(node)
 
 
@@ -52,6 +53,7 @@ func _render(id: StringName) -> void:
 	for piece: StringName in [ShellPlan.ROCK, ShellPlan.BARE_FLOOR]:
 		_shell.node_of(piece).visible = false
 	_dressing.setup(base, _defs, 1)
+	_floors.setup(base, _defs, 1)
 	var def: RoomDef = _defs[id]
 	_aim(BaseRules.footprint(room, def))
 	for frame: int in 3:

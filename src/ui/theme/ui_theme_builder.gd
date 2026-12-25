@@ -8,9 +8,9 @@ extends RefCounted
 ## Bible: docs/content/interface-pass.md section 2, art-and-audio.md#ui-and-typography
 
 ## Labels and headings.
-const LABEL_FONT_PATH: String = "res://art/fonts/barlow_condensed/BarlowCondensed-Medium.ttf"
+const LABEL_FONT_PATH: String = "res://art/fonts/gemunu_libre/label_medium.tres"
 ## Headers and stencilled labels.
-const STENCIL_FONT_PATH: String = "res://art/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf"
+const STENCIL_FONT_PATH: String = "res://art/fonts/gemunu_libre/label.tres"
 ## Numbers and data.
 const DATA_FONT_PATH: String = "res://art/fonts/ibm_plex_mono/IBMPlexMono-Regular.ttf"
 ## Body text size at 100% UI scale, in pixels at 1080p.
@@ -38,12 +38,12 @@ static func build(scale: float) -> Theme:
 	return theme
 
 
-## The label font (Barlow Condensed Medium).
+## The label font (Gemunu Libre, medium).
 static func label_font() -> Font:
 	return load(LABEL_FONT_PATH) as Font
 
 
-## The stencil font (Barlow Condensed SemiBold).
+## The stencil font (Gemunu Libre, bold).
 static func stencil_font() -> Font:
 	return load(STENCIL_FONT_PATH) as Font
 

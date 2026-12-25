@@ -97,10 +97,9 @@ own content until its phase rebuilds it.
 
 | Use | Font | Size | Tracking |
 | --- | --- | --- | --- |
-| Titles on plates and cards | Barlow Condensed SemiBold, upper case | 22–28 | +2 |
-| Key labels | Barlow Condensed SemiBold, upper case | 18–26 (DIAL 50, CLOSE 46, GO 36) | +2 |
-| Secondary lines | Barlow Condensed Medium | 15–17 | +1 |
-| Room names on the Base's floors | Saira Stencil One, upper case | fitted to the floor | 0 |
+| Titles on plates and cards | Gemunu Libre, bold, upper case | 22–28 | +2 |
+| Key labels | Gemunu Libre, bold, upper case | 18–26 (DIAL 50, CLOSE 46, GO 36) | +2 |
+| Secondary lines | Gemunu Libre, medium | 15–17 | +1 |
 | Numbers | IBM Plex Mono Bold | 18–24 | 0 |
 | Deltas and units | IBM Plex Mono Regular | 16 | 0 |
 
@@ -228,17 +227,20 @@ and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it
 - `base_glass`: the 3D cut-away fills the whole screen, with dark rock on every side of the
   level (`BaseSurround3D`), so it never ends in black. A soft shade at the top and the bottom
   keeps the words over it readable.
-- **Rooms:** each room's name is painted on its floor in stencil letters (Saira Stencil One,
-  `FloorNames3D`): one short word, as large as the floor lets it be; furniture and people stand
-  on it, and it turns with the view. A room that simply runs has no tag. A tag shows only when
-  there is more to say: a site and its progress, a room that is off, NO WAY IN, the MW in Power,
-  the places taken in Staff.
+- **Rooms:** each kind of room has its own floor and light (`RoomFinish`, drawn by
+  `RoomFloors3D`): planks in Quarters, a green checker in the Infirmary, tread plate under
+  orange light in the Power Plant. The colours stay muted, so furniture and people stand out,
+  and a room that is off is dark. No name is written on a floor. A room that simply runs has no
+  tag until it is pointed at (or under the cell cursor); then its name shows. A tag also shows
+  when there is more to say: a site and its progress, a room that is off, NO WAY IN, the MW in
+  Power, the places taken in Staff.
 - **Room card:** a sheet of paper beside the selected room, joined to it by a thin line, and
   gone when nothing is selected. It never covers the tray, the Ring or the readings. The name,
   what the room is doing with a progress bar, staff faces (filled; dimmed while the person is
   not at work there, with a moon while they rest; a press on one unassigns the person), empty
   places (+) and the power switch with its MW. The key in its corner opens a drawer under it:
-  doors, installed items, what can be installed, and DEMOLISH.
+  doors, installed items, what can be installed, and Demolish: a red key with a bulldozer, held to
+  confirm, its refund and time on its hover.
 - `base_levels`: a bronze disc for each level, the current one lit, and under them **DIG**
   (a down arrow; the next level and its cost under it). Pressing it starts digging the next
   level.
@@ -381,13 +383,14 @@ have section 4's frame until their turn. Regions are `ring_*` in `layout.json` (
 **Rules.** Stone and bronze are controls; paper is for reading. Nothing keeps a place when it
 has nothing to say. Going from one room to another needs no closing.
 
-- `ring_hub` (`RingHub`): the top half of our own Ring, bottom centre. The time and the date
-  are in its middle. The blue arc inside it is the stored charge over the capacity; its hover
-  gives the numbers. Its four upper clamps are the stations, Gate, Base, Lab and Office: the
-  lens of the current one is lit amber and its name is larger. The top clamp is **DIAL**: it
-  lights blue when the charge is enough for the address chosen at the Gate, and opens the Gate.
-  While the Gate dials, is open or has someone coming, the Ring's inside turns blue and a line
-  under the date says so, with the time left; there is no gate monitor.
+- `ring_hub` (`RingHub`, 298 × 160): the top half of our own Ring, bottom centre. The time and
+  the date are in its middle. The blue arc inside it is the stored charge over the capacity; its
+  hover gives the numbers. On it stand four bronze discs with the stations' symbols, Gate, Base,
+  Lab and Office: the current one is lit amber, and a name shows over a disc only while it is
+  pointed at or has focus. The top clamp is **DIAL**: it lights blue when the charge is enough
+  for the address chosen at the Gate, and opens the Gate. While the Gate dials, is open or has
+  someone coming, the Ring's inside turns blue and the date gives way to what it does and the
+  time left; the hover says where to. There is no gate monitor.
 - `ring_readings`: funds with the day's change, beds and power as plain words over a soft
   shade. The power warning stands beside them.
 - `ring_speed`: pause, 1×, 3× and 10× on a bronze capsule, top right, and settings on a disc
@@ -396,4 +399,4 @@ has nothing to say. Going from one room to another needs no closing.
 - `ring_alerts` (`WireDisc`): each wire card is a bronze disc with its icon. The most pressing
   one is open, with its title, line and keys; the others open under the pointer or with focus.
   News and the +N key are as in section 4, with no plate.
-- In a blackout the Base's clamp glows red.
+- In a blackout the Base's disc glows red.

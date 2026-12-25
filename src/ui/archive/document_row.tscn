@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/archive/document_row.gd" id="1_row"]
 [ext_resource type="Script" path="res://src/ui/archive/kind_icon.gd" id="2_icon"]
-[ext_resource type="FontFile" path="res://art/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf" id="3_label"]
+[ext_resource type="FontVariation" path="res://art/fonts/gemunu_libre/label.tres" id="3_label"]
 
 [node name="DocumentRow" type="Button"]
 custom_minimum_size = Vector2(0, 58)

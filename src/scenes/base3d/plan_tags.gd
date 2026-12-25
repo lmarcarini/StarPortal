@@ -1,12 +1,12 @@
 class_name PlanTags
 extends Control
 ## The tags over the 3D rooms (M16-12), drawn in screen space from the projected room
-## positions so they keep one pixel size at every zoom. A room's name is painted on its floor
-## ([FloorNames3D]), so a room that simply runs has no tag. A tag shows when there is more to
-## say: a site's name and progress, a room that is off, NO WAY IN, the MW in POWER mode, the
-## places taken in STAFF mode. A small room gets a shorter tag: the name cut to fit,
-## then the lamp alone. Squads get their numbered square. Reads the plan's state only; the text
-## comes from [PlanTile], the same as the 2D plan.
+## positions so they keep one pixel size at every zoom. Rooms are told apart by their floor and
+## light ([RoomFinish]), so a room that simply runs has no tag until it is pointed at. A tag
+## shows when there is more to say: a site's name and progress, a room that is off, NO WAY IN,
+## the MW in POWER mode, the places taken in STAFF mode. A small room gets a shorter tag: the
+## name cut to fit, then the lamp alone. Squads get their numbered square. Reads the plan's
+## state only; the text comes from [PlanTile], the same as the 2D plan.
 ## Design: docs/content/base-3d.md section 2
 
 const TAG_HEIGHT: float = 26.0
@@ -22,6 +22,8 @@ const _FILL: Color = Color(0.1, 0.11, 0.1, 0.86)
 
 var _camera: BaseCamera = null
 var _plan: BasePlan = null
+## The room under the pointer or the cursor.
+var _pointed: StringName = &""
 
 
 func _init() -> void:
@@ -46,6 +48,7 @@ func _draw() -> void:
 	if _camera == null or _plan == null or simulation == null:
 		return
 	var state: GameState = simulation.state
+	_pointed = _plan.pointed_room()
 	for room: RoomState in _lit_last(BaseRules.rooms_on_level(state.base, _plan.level)):
 		var def: RoomDef = state.room_defs.get(room.def_id)
 		if def != null and room.def_id != StartingBase.CORRIDOR_DEF:
@@ -54,11 +57,11 @@ func _draw() -> void:
 	_draw_intruders(state)
 
 
-## [param rooms] with the lit room at the end, so no other tag covers its tag.
+## [param rooms] with the lit and the pointed-at room last, so no other tag covers theirs.
 func _lit_last(rooms: Array[RoomState]) -> Array[RoomState]:
 	var out: Array[RoomState] = rooms.duplicate()
 	for room: RoomState in rooms:
-		if room.id == _plan.lit_room:
+		if room.id == _plan.lit_room or room.id == _pointed:
 			out.erase(room)
 			out.append(room)
 	return out
@@ -90,7 +93,7 @@ func lines(tile: PlanTile, room_px: float) -> Array[String]:
 	return [head, tail]
 
 
-## Whether [param tile] has something to say beyond its name on the floor; [param staffing] is
+## Whether [param tile] has something to say beyond its name; [param staffing] is
 ## the STAFF mode.
 static func has_news(tile: PlanTile, staffing: bool) -> bool:
 	if tile.state != &"on" or tile.no_way_in:
@@ -123,13 +126,10 @@ func _draw_room(state: GameState, room: RoomState, def: RoomDef) -> void:
 	tile.power_view = _plan.power_view
 	var at: Vector2 = screen_of(cells, ShellRules.WALL_HEIGHT_M * 1.4)
 	var room_px: float = span_px(cells)
-	if not has_news(tile, _plan.staff_layer.tint) and room.id != _plan.lit_room:
+	var pointed: bool = room.id == _pointed or room.id == _plan.lit_room
+	if not has_news(tile, _plan.staff_layer.tint) and not pointed:
 		return
 	var parts: Array[String] = lines(tile, room_px)
-	if tile.state != &"site" and parts.size() == 2 and not parts[1].is_empty():
-		parts[0] = ""
-	elif tile.state == &"off" and not parts.is_empty():
-		parts = ["", TranslationServer.translate(&"BASE_POWER_OFF")]
 	var lit: Color = _lamp_colour(tile)
 	if parts.is_empty():
 		_lamp(at, tile, lit)

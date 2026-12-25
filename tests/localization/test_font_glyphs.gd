@@ -1,5 +1,5 @@
 ## Every en and pt_BR value in localization/*.csv can be drawn by each interface font
-## (Barlow Condensed for labels, IBM Plex Mono for data): no character a font lacks.
+## (Gemunu Libre for labels, IBM Plex Mono for data): no character a font lacks.
 ## Bible: technical-architecture.md#input-accessibility-and-localisation,
 ## docs/content/interface-pass.md section 2
 extends GdUnitTestSuite

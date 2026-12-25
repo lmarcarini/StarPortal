@@ -211,12 +211,3 @@ RING_DIAL_HINT,Dial from the Gate. Lit when the charge is enough.,Disque a parti
 RING_CHARGE,Charge,Carga
 RING_ANSWER,Answer,Atender
 BASE_CARD_DRAWER,"Equipment, doors and demolition","Equipamentos, portas e demolição"
-BASE_FLOOR_CONTROL,Control,Controle
-BASE_FLOOR_POWER,Power,Usina
-BASE_FLOOR_CHARGE,Charge,Carga
-BASE_FLOOR_LAB,Lab,Pesquisa
-BASE_FLOOR_PERSONNEL,Personnel,Pessoal
-BASE_FLOOR_XENOTECH,Xenotech,Xenotec
-BASE_FLOOR_BIO,Bio,Bio
-BASE_FLOOR_READY,Ready,Preparo
-BASE_FLOOR_VAULT,Vault,Cofre

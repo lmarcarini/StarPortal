@@ -55,7 +55,7 @@ func set_on_ring(on: bool) -> void:
 		key.on_ring = on
 		var box: Rect2 = Rect2(Vector2(key.place * (KEY.x + GAP), 0), KEY)
 		if on:
-			box = RingLayout.CLAMPS[key.place]
+			box = RingLayout.clamp_box(key.place)
 		key.position = box.position
 		key.size = box.size
 

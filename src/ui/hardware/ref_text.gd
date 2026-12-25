@@ -6,10 +6,10 @@ extends RefCounted
 ## "ms" centre / baseline, "ra" right / ascender top, "rm" right / middle).
 ## Bible: docs/content/interface-reference.md section 3
 
-## Barlow Condensed SemiBold: titles and key labels.
-const LABEL: Font = preload("res://art/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf")
-## Barlow Condensed Medium: secondary lines.
-const LABEL_MEDIUM: Font = preload("res://art/fonts/barlow_condensed/BarlowCondensed-Medium.ttf")
+## Gemunu Libre, bold: titles and key labels.
+const LABEL: Font = preload("res://art/fonts/gemunu_libre/label.tres")
+## Gemunu Libre, medium: secondary lines.
+const LABEL_MEDIUM: Font = preload("res://art/fonts/gemunu_libre/label_medium.tres")
 ## IBM Plex Mono Bold: numbers.
 const MONO_BOLD: Font = preload("res://art/fonts/ibm_plex_mono/IBMPlexMono-Bold.ttf")
 ## IBM Plex Mono Regular: deltas and units.
@@ -95,6 +95,8 @@ func _font() -> Font:
 	if not _variations.has(key):
 		var variation: FontVariation = FontVariation.new()
 		variation.base_font = face
+		if face is FontVariation:
+			variation = face.duplicate() as FontVariation
 		variation.spacing_glyph = roundi(tracking)
 		_variations[key] = variation
 	return _variations[key]

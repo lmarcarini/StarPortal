@@ -124,9 +124,6 @@ func _add_overlays() -> void:
 	var tags := PlanTags.new()
 	tags.bind(_view.camera, _plan)
 	_view.add_overlays(floor_shapes, tags)
-	var names := FloorNames3D.new()
-	names.bind(_plan, _view.camera)
-	_view.add_to_world(names)
 
 
 ## Lets the plan work through the 3D view: its zoom and pan drive the camera, its cells are
