@@ -14,4 +14,5 @@ answer_glyphs = PackedInt32Array(35, 22, 19, 3, 24, 29, 34)
 pair_id = &"doc_milestone_letter"
 arrival = 2
 arrival_world_id = &"world_lintel"
+alien_text = true
 id = &"doc_milestone_frame_1"

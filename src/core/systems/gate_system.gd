@@ -66,7 +66,8 @@ func tick(state: GameState) -> void:
 ## delivers the documents that wait for it.
 func _resolve(state: GameState, end_tick: int) -> void:
 	var gate: GateState = state.gate
-	var answer: Dictionary = DialResolver.resolve(gate.current_address, state.galaxy)
+	var breaching: bool = ResearchPerks.has(state, ResearchPerks.RING_BREACHING)
+	var answer: Dictionary = DialResolver.resolve(gate.current_address, state.galaxy, breaching)
 	var outcome: DialOutcome.Kind = answer["outcome"]
 	var cost: float = EnergyMath.dial_cost_mwh(gate.lock_energy_mwh, outcome, state.balance)
 	state.power.stored_mwh = maxf(state.power.stored_mwh - cost, 0.0)

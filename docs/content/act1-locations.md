@@ -119,7 +119,8 @@ rule). Developing it once makes it available to every team.
 | Radiation suits | High radiation | 3 | Dosimetry | A record shows high radiation |
 | Sealed suits | Toxic or missing air; severe biohazard | 3 | Rebreathers | A record shows it (mostly after Act 1) |
 
-- **Carrying:** a team takes up to **2 kits** (3 with a Ready Room upgrade); kits are never
+- **Carrying:** a team takes up to **2 kits** (3 with the Gear rack, E34, with which a kit for an Extreme condition leaves
+  no difficulty either); kits are never
   used up or lost.
 - **The team packs itself** (noise audit, 2026-12-12): once the record shows a condition, the
   right kit is obvious, so picking it was a chore, not a choice. The team takes the developed
@@ -293,8 +294,11 @@ Earth's Ring dialed before it was buried.
   buried Ring the dial is **Blocked**: no wormhole forms, and no Drone or team can go.
 - The first Blocked dial there files a note, "Echo of a closed Ring": the stone was cut to fit,
   ours was found closed in too, and the echo does not say from which side it was laid.
-- **What lies behind the stone is open on purpose** (owner, 2026-12-23), and so is how it is ever
-  cleared. Its facts in the data are placeholders. It has no depth, no lore line and no way in.
+- **What lies behind the stone is open on purpose** (owner, 2026-12-23), and is still
+  undecided. Its facts in the data are placeholders; it has no depth and no lore line.
+- **The way in** is the research **Ring breaching** (S23; owner, 2026-12-24). It is not bound to the
+  Spine: it shows with the first buried Ring found, whichever it is, and asks for 3 ruined worlds
+  explored first. After it, a dial opens any buried Ring, so a team can reach the placeholder.
 
 ### The old writing's address: a dead city
 
@@ -336,4 +340,4 @@ one prompt per plate, in the same form as `plate-prompts.md`, for the owner to g
 
 1. Who the caller is: decided with Act 2.
 2. SHEAF's details (how its Ushen relate to HEARTH's): decided with Act 2.
-3. What lies behind BARROW's stone, and how it is ever cleared (section 5): the owner decides later.
+3. What lies behind BARROW's stone (section 5): the owner decides later. S23 now opens it.

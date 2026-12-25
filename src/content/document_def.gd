@@ -45,6 +45,8 @@ const GLYPH_COUNT: int = 36
 @export var pair_id: StringName = &""
 ## When the document arrives in the Archive.
 @export var arrival: Arrival = Arrival.NEVER
+## True when it shows alien writing: Xenolinguistics (S09) asks for several of these.
+@export var alien_text: bool = false
 ## Id of the WorldDef whose first horizon record (ON_FIRST_LOCK) or first Blocked dial
 ## (ON_FIRST_BLOCKED) delivers the document; no other arrival uses it.
 @export var arrival_world_id: StringName = &""

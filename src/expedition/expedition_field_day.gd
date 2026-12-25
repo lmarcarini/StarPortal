@@ -42,7 +42,7 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var roller: PersonState = FieldCheck.roller(members, def.role)
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
 	var backups: int = FieldCheck.backups(members, def.role, roller)
-	var hardness: int = difficulty(plan, def, facts)
+	var hardness: int = difficulty(state, plan, def, facts)
 	var percent: int = FieldCheck.for_trip(plan, FieldCheck.chance(skill, hardness, backups))
 	var outcome: String = FINDING
 	if not FieldCheck.succeeds(rng.randi_range(0, 99), percent):
@@ -58,13 +58,16 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 
 
 ## The difficulty of [param def] on a world of [param facts] for [param plan]'s trip: the
-## section 4 difficulty, 1 easier for a soldier check on a Survey trip.
-static func difficulty(plan: ExpeditionState, def: FieldEventDef, facts: WorldFacts) -> int:
+## section 4 difficulty, 1 easier for a soldier check on a Survey trip, 1 harder in a Harsh
+## condition the kits leave uncovered.
+static func difficulty(
+	state: GameState, plan: ExpeditionState, def: FieldEventDef, facts: WorldFacts
+) -> int:
 	var result: int = FieldCheck.difficulty(def, facts)
 	var survey: bool = plan.purpose == ExpeditionState.Purpose.SURVEY
 	if survey and def.role == StartingStaff.SOLDIER:
 		result -= SURVEY_EASE
-	return result + LoadoutRules.harsh_penalty(facts, plan.loadout, def.category)
+	return result + LoadoutRules.harsh_penalty(state, facts, plan.loadout, def.category)
 
 
 ## Turns the team of [param state] back when its world has an Extreme condition its kits do not

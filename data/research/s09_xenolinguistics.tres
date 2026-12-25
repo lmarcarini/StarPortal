@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
 [ext_resource type="Script" path="res://src/content/story/conditions/count_at_least_condition.gd" id="3"]
+[ext_resource type="Script" path="res://src/content/story/conditions/field_task_condition.gd" id="9"]
 
 ; docs/content/research-and-progression.md section 10 (S09).
 
@@ -15,6 +16,11 @@ script = ExtResource("3")
 counter = &"count_alien_conversations"
 amount = 1
 
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("9")
+task = &"alien_papers"
+amount = 3
+
 [resource]
 script = ExtResource("1")
 order = 9
@@ -24,7 +30,7 @@ cost_k = 500
 hours = 36
 needs = Array[StringName]([])
 reveal_when = Array[Resource]([SubResource("c1")])
-requires = Array[Resource]([])
+requires = Array[Resource]([SubResource("t1")])
 story = false
 effects = Array[Resource]([SubResource("fx0")])
 name_key = &"RESEARCH_XENOLINGUISTICS_NAME"

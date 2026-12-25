@@ -20,6 +20,8 @@ const RING_RADIO: StringName = &"ring_radio"
 const INSTABILITY_GAUGE: StringName = &"instability_gauge"
 ## S21: the plasma device also reads the instability as a number.
 const GAUGE_SCALE: StringName = &"gauge_scale"
+## S23: a wormhole pushes the stone out of a buried Ring.
+const RING_BREACHING: StringName = &"ring_breaching"
 ## S06: incoming wormholes show their origin; warnings show their objective.
 const ORIGIN_TRACING: StringName = &"origin_tracing"
 ## S09: alien text in documents is partly translated.

@@ -181,7 +181,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E13 | Iris studies | 3 | Installation: the Shutter | | Ten locks made |
 | E14 | Shutter Mk II | 4 | A stopped wave costs no charge | E13 | |
 | ~~E15~~ | ~~Sample canister~~ | | Dropped 2026-12-13 (the Drone is a scout; specimens come with teams) | | |
-| E16 | Drone thermal camera | 3 | A thermal toggle on the Drone's feed: warm bodies show through cover (location-record.md section 4, Step 3) | E03 | |
+| E16 | Drone thermal camera | 3 | A thermal toggle on the Drone's feed: warm bodies show through cover (location-record.md section 4, Step 3). **First:** fly the Drone over 3 worlds with animals | E03 | |
 | ~~E17~~ | ~~Drone relay~~ | | Cut 2026-12-24 (dialing a team's world already reaches it) | | |
 | E18 | Ready Room | 2 | Plan: Ready Room | | First expedition sent |
 | E19 | *(removed 2026-12-18: Field camp, the long stay)* | | | | |
@@ -190,6 +190,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E22 | Contract work | 2 | Installation: Workshop earns money when idle | E02 | |
 | E23 | Capacitor lattice | 4 | Boost: bank capacity 2× | E04, X02 | |
 | E24 | Outpost kit | 4 | *story* | E18 | *story* |
+| E34 | Gear rack | 2 | Teams carry a third kit, and a kit for an Extreme condition leaves no extra difficulty ($500k, 36 hours). **First:** finish 3 trips in harsh conditions | | Ready Room built |
 
 ### Science (Research Lab, scientists)
 
@@ -203,7 +204,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S06 | Origin tracing | 3 | An incoming wormhole shows where it comes from; an incursion warning shows its objective | S01 | First incursion warning |
 | S07 | Xenoarchaeology | 2 | Plan: Xenotech Lab | | An artefact in holding |
 | S08 | Exobiology | 2 | Plan: Bio Lab | | A specimen in holding |
-| S09 | Xenolinguistics | 2 | Alien text in documents partly translated | | First alien conversation (a talk with one's own team does not count) |
+| S09 | Xenolinguistics | 2 | Alien text in documents partly translated. **First:** hold 3 papers with alien writing | | First alien conversation (a talk with one's own team does not count) |
 | S10 | Dialects (one per faction) | 3 | New answers in that faction's conversations | S09 | Faction at Friendly |
 | S11 | Cultural exchange (one per faction) | 3 | Envoy exchange: the faction's daily favour | S10 | Faction at Trusted |
 | S12 | Long-range dialing | 4 | *story* | S05 | *story* |
@@ -216,6 +217,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and an address that is Blocked for now | X01 (the Spine) | |
 | S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($50k, 4 hours). **First:** see 2 wormholes collapse | S19 | |
 | S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city DISTAFF ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
+| S23 | Ring breaching | 3 | A dial opens a buried Ring, so the Drone and teams can go through; shielded Rings stay closed ($1M, 72 hours). **First:** explore 3 ruined worlds | | The first buried Ring found, whichever it is |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
 four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for
@@ -225,8 +227,16 @@ were cut on 2026-12-24 (owner), which leaves three (S01, S18, S19).
 
 **Something to do first (owner, 2026-12-24):** a project may ask the player to do something in the
 field before it can start. It is shown from the moment it is revealed, with the task and how far
-it is ("See 2 wormholes collapse, 1/2"), and cannot be started or queued until then. S21 is the
-first. In the data it is a `requires` condition that counts something (`CountAtLeastCondition`).
+it is ("See 2 wormholes collapse, 1/2"), and cannot be started or queued until then. Such
+projects are S21, E16, E34, O10, S09 and S23. In the data it is a `requires` condition
+(`FieldTaskCondition`), counted by `FieldTasks`:
+
+- What was done before the project showed counts, and a project already paid for never stops.
+- A trip counts when the team came home with its work done. Harsh means at least one Harsh or
+  Extreme condition; a ruined world (structures: ruins) counts once.
+- Alien writing is a document with `alien_text`: the lintel rubbing, the milestone frames and the
+  Ushen marks. The old human writing is not alien.
+- The Drone gives no warning of anomalies (owner): it brings a picture, and the player judges it.
 
 ### Office (Personnel Office, analysts)
 
@@ -241,7 +251,7 @@ first. In the data it is a `requires` condition that counts something (`CountAtL
 | O07 | Committee liaison | 2 | A new call to the Committee: emergency funds, once a month | | The first report sent (noise audit, 2026-12-12: nothing in Act 1 depends on standing) |
 | O08 | Squad doctrine | 2 | Squads hold doorways and fall back by themselves when losing | | Security Post built |
 | O09 | Rapid response | 3 | Squads move twice as fast | O08 | |
-| O10 | Expedition training | 2 | Teams of five | | Ready Room built |
+| O10 | Expedition training | 2 | Teams of five. **First:** finish 5 trips with nobody hurt | | Ready Room built |
 | ~~O11~~ | ~~Survival training~~ | | Retired with the blind penalty (M12-02, location-record.md section 1) | | |
 | O12 | Shift system | 3 | Boost: research and building continue at night at full speed | | |
 | O13 | Halcyon contracts | 3 | *story*: contract income | E22 | *story* |
@@ -270,6 +280,6 @@ first. In the data it is a `requires` condition that counts something (`CountAtL
 | B06 | Toxin resistance | 3 | Hazardous worlds' risk lowered one step | B03 | |
 | B07 | Alien physiology | 4 | Alien recruits possible (a surprise) | B05 | The Ushen at Allied |
 
-That is 59 projects, about a quarter of them boosts, with Engineering and Science open
+That is 61 projects, about a quarter of them boosts, with Engineering and Science open
 at the start (six projects) and three disciplines opened by what the player builds or
 brings home.
