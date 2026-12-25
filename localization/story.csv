@@ -137,4 +137,5 @@ ARTEFACT_EARTH_RING_EXAMINE,"Thirty-six glyphs run around the band, each one dif
 ARTEFACT_SPINE,The Spine,A Espinha
 ARTEFACT_SPINE_TEXT,"A column of thirty-six dark discs, four metres tall. Nothing holds them up and none of them touch. Each one carries a mark from our Ring.","Uma coluna de trinta e seis discos escuros, com quatro metros de altura. Nada os sustenta e nenhum toca o outro. Cada um traz uma marca do nosso Anel."
 ARTEFACT_SPINE_EXAMINE,"The metal is the same as the Ring's, but the Ring is sealed and this is not. A thread of light runs through every disc. It gives off no heat, and a hand held in it casts no shadow. Left alone, seven of the discs drift out of line. They are always the same seven, and each one always goes as far.","O metal é o mesmo do Anel, mas o Anel é lacrado e isto não. Um fio de luz atravessa todos os discos. Ele não emite calor, e a mão que o toca não faz sombra. Em repouso, sete dos discos saem do alinhamento. São sempre os mesmos sete, e cada um vai sempre até o mesmo ponto."
+COND_COUNT_COLLAPSES,See {amount} wormholes collapse,Veja {amount} buracos de minhoca colapsarem
 FACTION_USHEN,The Ushen,Os Ushen

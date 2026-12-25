@@ -87,6 +87,17 @@ func test_the_plasma_follows_the_band() -> void:
 		assert_str(tr(key)).is_not_equal(key)
 
 
+func test_the_precise_scale_reads_the_instability_as_a_number() -> void:
+	_state().flags[ResearchPerks.INSTABILITY_GAUGE] = true
+	_state().gate.strain = 40
+	_refresh()
+	assert_int(_gauge().reading).is_equal(-1)
+	_state().flags[ResearchPerks.GAUGE_SCALE] = true
+	_refresh()
+	assert_int(_gauge().reading).is_equal(InstabilityRules.level(_state()))
+	assert_int(_gauge().reading).is_greater_equal(40)
+
+
 func test_the_drones_last_flight_is_seen_before_the_wormhole_closes() -> void:
 	var portal: PortalView = _view.portal
 	_state().gate.strain = 99

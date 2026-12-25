@@ -183,4 +183,3 @@ func test_dials_follow_each_other_in_the_log() -> void:
 	assert_bool(_state.gate.dial_log[0].address.equals(first)).is_true()
 	assert_bool(_state.gate.dial_log[1].address.equals(second)).is_true()
 	assert_int(_state.gate.dial_log[1].tick).is_equal(4)
-	assert_int(GateQueries.previous_attempts(_state, second).size()).is_equal(1)

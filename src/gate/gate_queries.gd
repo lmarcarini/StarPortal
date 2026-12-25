@@ -53,16 +53,6 @@ static func ticks_until_ready(state: GameState, address: GateAddress) -> int:
 	return PowerMath.ticks_until_mwh(stored, needed, net)
 
 
-## Returns the Dial Log entries whose address equals [param address] seal for seal, oldest
-## first.
-static func previous_attempts(state: GameState, address: GateAddress) -> Array[DialLogEntry]:
-	var found: Array[DialLogEntry] = []
-	for entry: DialLogEntry in state.gate.dial_log:
-		if entry.address != null and entry.address.equals(address):
-			found.append(entry)
-	return found
-
-
 ## Returns the ticks the open wormhole has left before it closes itself, counted from the
 ## clock's tick; 0 unless the Ring is LOCKED.
 static func open_ticks_left(state: GameState) -> int:

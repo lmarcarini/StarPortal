@@ -13,7 +13,7 @@ extends RefCounted
 ## GateSystem closes it on the next tick.
 ## Bible: docs/bible/game-design.md#time-real-time-with-pause
 
-## What the instability gauge can tell (S19): four bands, never the number.
+## What the instability gauge can tell (S19): four bands. The Precise scale (S21) adds the number.
 enum Band { CALM, RESTLESS, VIOLENT, CRITICAL }
 
 ## The instability at which the wormhole collapses.

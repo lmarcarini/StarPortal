@@ -642,6 +642,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-24, after a blind playtest: the Relay cost $3M and nobody knew what it did, while dialing a team's world already hails it. Lines such as "Plan: the Ready Room" did not say what the player gets. Dial records, Ring echo analysis, the Instability gauge and Xenolinguistics keep their lines until they are reworked. The wording is Claude's.
 - **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10
 
+## 2026-12-24 — Research can ask for something to be done first
+
+- **Decision:** A project can show a task to do in the field, with its progress, before it can start. The first is the Precise scale: after two collapsed wormholes, the plasma device also reads the instability in percent. Dial records and Ring echo analysis are cut. Talking to one's own team no longer counts as talking with aliens, so Xenolinguistics and the Security Post wait for real first contact.
+- **Reason:** Owner, 2026-12-24: prerequisites that give the player something to look forward to, rather than quests; the number is a cheap nice-to-have; nobody is expected to guess addresses, and closed Rings are rare; documents that stay untranslatable for a while are good. The early Xenolinguistics was a bug: any hail to a team revealed it. The Precise scale's task, price and name are Claude's proposal.
+- **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10
+
 ## 2026-12-24 — The Kindred trail starts with footprints, old writing and a dead city
 
 - **Decision:** The first level dug under the base uncovers human footprints going to the Ring. HARBOUR, VIGIL and MARKET hold an old human writing; any one copy starts the research "The old writing" (S22, $300k, 24 hours), whose address leads to DISTAFF, a human city burned about 200 years ago. The rubbing itself shows the seven glyphs, so a careful player can skip the research. After the player reports the city, the Committee calls it extinct and closes the file; the player may point out what does not fit, and the file closes anyway. All of it is optional and nothing is timed.

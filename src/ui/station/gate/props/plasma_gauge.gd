@@ -4,7 +4,8 @@ extends Control
 ## left of the Ring. A calm wormhole leaves a few slow threads curling round the electrode; the more
 ## unstable it is, the more of them there are, the faster and wilder they lash, and the hotter their
 ## colour, until a wormhole about to collapse fills the jar with a flickering pink-white storm. It
-## shows one of four bands (InstabilityRules.Band), never a number: the gauge is not precise. Under
+## shows one of four bands (InstabilityRules.Band). With the Precise scale (S21) its foot also reads
+## the instability in percent; 100% is the collapse. Under
 ## the pointer or with focus a callout names it and says how the plasma looks. Not drawn before the
 ## research. GateDeskLayer sets the band.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
@@ -32,6 +33,8 @@ const BRASS: Color = Color8(150, 118, 66)
 
 ## The band shown.
 var band: InstabilityRules.Band = InstabilityRules.Band.CALM
+## The instability its foot reads, in percent; -1 before the Precise scale, when it has none.
+var reading: int = -1
 
 var _wild: float = WILDNESS[0]
 var _time: float = 0.0
@@ -206,6 +209,16 @@ func _paint_base() -> void:
 	PanelPaint.screw(self, foot.end - Vector2(10, 12))
 	var light: Color = Color(_ink().lightened(0.2), 0.35 * _flicker())
 	draw_line(foot.position + Vector2(18, 1), Vector2(foot.end.x - 18, 209), light, 2.0)
+	if reading >= 0:
+		_paint_reading(foot)
+
+
+## The number, on a small dark display in the foot.
+func _paint_reading(foot: Rect2) -> void:
+	var glass: Rect2 = foot.grow_individual(-24.0, -2.0, -24.0, -2.0)
+	draw_colored_polygon(RefPaint.rounded(glass, 3.0), Color(0.05, 0.02, 0.1))
+	var ink: RefText = RefText.make(RefText.MONO_BOLD, 17, _ink().lightened(0.45), 1.0)
+	ink.draw(self, glass.get_center() + Vector2(0, 1), "%d%%" % reading, "mm")
 
 
 func _paint_callout() -> void:
