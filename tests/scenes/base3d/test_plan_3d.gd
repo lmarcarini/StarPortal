@@ -95,3 +95,27 @@ func test_floor_shapes_sit_over_their_cells() -> void:
 	assert_int(ring.get_child_count()).is_equal(4)
 	var edge: MeshInstance3D = auto_free(PlanFrames.edge(Vector2i(1, 1), 0, Color.GREEN))
 	assert_float(edge.position.x).is_equal_approx(4.5, 0.01)
+
+
+## The room whose breaker is pointed at gets the bright floor and outline; the others dim.
+func test_the_lit_room_stands_out_on_the_floor() -> void:
+	var state: GameState = ConstructionFixture.state()
+	var plan: BasePlan = auto_free(BasePlan.new())
+	var overlay: PlanOverlay3D = auto_free(PlanOverlay3D.new())
+	overlay.bind(plan, null)
+	plan.power_view = true
+	var gate: RoomState = PowerFixture.first_room(state, &"room_gate")
+	plan.level = gate.level
+	assert_int(_count(overlay.specs_now(state), PlanOverlay3D.LIT_TINT)).is_equal(0)
+	plan.lit_room = gate.id
+	var specs: Array[PlanOverlay3D.Spec] = overlay.specs_now(state)
+	assert_int(_count(specs, PlanOverlay3D.LIT_TINT)).is_equal(1)
+	assert_int(_count(specs, PlanOverlay3D.LIT)).is_equal(1)
+	assert_int(_count(specs, PlanOverlay3D.AMBER_TINT)).is_equal(0)
+	plan.level = gate.level + 1
+	assert_int(_count(overlay.specs_now(state), PlanOverlay3D.LIT)).is_equal(0)
+
+
+func _count(specs: Array[PlanOverlay3D.Spec], color: Color) -> int:
+	var matches: Callable = func(spec: PlanOverlay3D.Spec) -> bool: return spec.color == color
+	return specs.filter(matches).size()

@@ -44,6 +44,7 @@ func attach(
 	_attach_staff()
 	_palette.get_parent().add_child(power_tray)
 	power_tray.toggle_requested.connect(_power.room_switch.toggle_requested.emit)
+	power_tray.lit_room_changed.connect(_on_lit_room_changed)
 	_palette.message_shown.connect(power_tray.show_news)
 	_power.notice_changed.connect(_palette.show_message)
 	_palette.get_parent().add_child(security_tab)
@@ -64,6 +65,17 @@ func _attach_staff() -> void:
 	_plan.drag_moved.connect(_on_drag_moved)
 	_plan.staff_layer.token_selected.connect(_refresh_staff.unbind(1))
 	staff_tab.staff_changed.connect(_refresh_staff)
+
+
+## Lights the room of the breaker pointed at on the plan, and rings its level's key: the room may
+## be on a level that is not shown.
+func _on_lit_room_changed(room_id: StringName) -> void:
+	_plan.lit_room = room_id
+	var simulation: Simulation = SimClock.simulation
+	var room: RoomState = null
+	if simulation != null:
+		room = simulation.state.base.find_room(room_id)
+	_levels.light(0 if room == null else room.level)
 
 
 func _refresh_staff() -> void:

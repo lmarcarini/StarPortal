@@ -3,8 +3,9 @@ extends Node3D
 ## What the plan draws on the 3D floor (M16-12), made from the same objects the 2D plan reads:
 ## the selected room's amber outline, the cell cursor, the placing ghost (a translucent green
 ## or red slab over its footprint; it turns with the room), the DOOR tool's edge, the POWER
-## tint of each room (amber on, grey off), the STAFF assign tint (green rooms take the
-## person) and a marker where a security squad stands. Rebuilt only when what it shows changes.
+## tint of each room (amber on, grey off; bright while its breaker is pointed at), the
+## STAFF assign tint (green rooms take the person) and a marker where a security squad stands.
+## Rebuilt only when what it shows changes.
 ## Design: docs/content/base-3d.md section 2
 
 const SELECT: Color = Color(1.0, 0.72, 0.2)
@@ -13,6 +14,11 @@ const GOOD: Color = Color(0.5, 0.84, 0.54, 0.45)
 const BAD: Color = Color(0.9, 0.33, 0.24, 0.45)
 const AMBER_TINT: Color = Color(0.91, 0.64, 0.24, 0.4)
 const GREY_TINT: Color = Color(0.45, 0.47, 0.46, 0.45)
+## The room whose breaker is pointed at: its outline, and its floor.
+const LIT: Color = Color(1.0, 0.95, 0.72)
+const LIT_TINT: Color = Color(1.0, 0.93, 0.62, 0.75)
+## How much darker the other rooms' tints get while one room is lit.
+const LIT_DIM: float = 0.55
 const SQUAD: Color = Color(0.9, 0.9, 0.78)
 const DARK_TINT: Color = Color(0.03, 0.04, 0.03, 0.5)
 
@@ -69,6 +75,9 @@ func specs_now(state: GameState) -> Array[Spec]:
 	var room: RoomState = state.base.find_room(_plan.selected())
 	if room != null and room.level == _plan.level:
 		out.append(Spec.new(&"outline", _area(state, room), SELECT))
+	var lit: RoomState = state.base.find_room(_plan.lit_room)
+	if lit != null and lit.level == _plan.level:
+		out.append(Spec.new(&"outline", _area(state, lit), LIT))
 	if _plan.has_focus():
 		out.append(Spec.new(&"outline", Rect2i(_plan.cursor, Vector2i.ONE), CURSOR))
 	_ghost(out)
@@ -93,8 +102,12 @@ func _rooms(state: GameState, out: Array[Spec]) -> void:
 func _tint(state: GameState, room: RoomState, assigning: bool) -> Color:
 	if assigning:
 		return GOOD if _plan.staff_layer.assign.allows(room.id) else DARK_TINT
+	if room.id == _plan.lit_room:
+		return LIT_TINT
 	var def: RoomDef = state.room_defs[room.def_id]
-	return AMBER_TINT if BasePlanPainter.state_of(room, def) == BasePlanPainter.ON else GREY_TINT
+	var on: bool = BasePlanPainter.state_of(room, def) == BasePlanPainter.ON
+	var tint: Color = AMBER_TINT if on else GREY_TINT
+	return tint if _plan.lit_room.is_empty() else tint.darkened(LIT_DIM)
 
 
 func _ghost(out: Array[Spec]) -> void:

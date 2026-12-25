@@ -27,6 +27,8 @@ var next_tab: RefKey = RefKey.new()
 var _keys: Array[RefKey] = []
 var _levels: Array[LevelState] = []
 var _shown: int = 1
+## The level of the room lit from the POWER tray (ringed), or 0.
+var _lit: int = 0
 var _dig: SiteProgress = SiteProgress.new()
 var _next: int = 0
 var _cost: String = ""
@@ -90,6 +92,17 @@ func mark(number: int) -> void:
 	refresh()
 
 
+## Rings the key of level [param number], where the room lit from the POWER tray is; 0 clears it.
+func light(number: int) -> void:
+	_lit = number
+	queue_redraw()
+
+
+## The ringed level, or 0.
+func lit_level() -> int:
+	return _lit
+
+
 ## Keeps [param progress] (SiteProgress.of_dig) for the level being dug.
 func show_dig(progress: SiteProgress) -> void:
 	_dig = progress
@@ -138,6 +151,9 @@ func _on_pressed(number: int) -> void:
 
 
 func _draw() -> void:
+	if _lit > 0 and _lit <= SHOWN and _keys[_lit - 1].visible:
+		var ring: Rect2 = Rect2(_keys[_lit - 1].position, KEY).grow(3.0)
+		RefPaint.outline(self, ring, PlanOverlay3D.LIT, 3.0)
 	if _next <= 0 or not next_tab.visible:
 		return
 	var line: String = (
