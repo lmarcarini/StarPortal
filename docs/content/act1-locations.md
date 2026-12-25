@@ -59,7 +59,8 @@ side entry points, and answers how the location pictures get made. It builds on
   the lamps, the flowers and the pruned trees are theirs. Meeting them ends Act 1.
 - **The Kindred**, descendants of the humans taken from Earth, are an optional side story
   ([first-contact.md](first-contact.md) section 3). Act 1 holds its start: footprints
-  under the base, an old writing at HARBOUR, VIGIL and MARKET, and the dead city DISTAFF.
+  under the base, an old writing at HARBOUR, VIGIL and MARKET, and the dead city behind BARROW's
+  buried Ring, whose address the Spine spells.
 - **The Ossar** (TOLLGATE, depth 7) are the deeper, darker door: reachable, but the
   first thing a team meets there is armed guards.
 - **The Ring's builders** (the Anteri) are the third, quieter thread: the Rings are far
@@ -168,7 +169,7 @@ flowchart TB
   MARKS([Seven traveller's marks]) -.-> HEARTH
   CALL([The caller, day 25]) -.-> WAYSTATION
   SPINE([The Spine's seven discs]) -.-> BARROW
-  WRITING([The old writing]) -.-> DISTAFF
+  WRITING([The old writing]) -.-> BARROW
   WAYSTATION --> FORD & KILN
   FORD --> MARKET
   KILN --> MARKET
@@ -294,21 +295,22 @@ Earth's Ring dialed before it was buried.
   buried Ring the dial is **Blocked**: no wormhole forms, and no Drone or team can go.
 - The first Blocked dial there files a note, "Echo of a closed Ring": the stone was cut to fit,
   ours was found closed in too, and the echo does not say from which side it was laid.
-- **What lies behind the stone is open on purpose** (owner, 2026-12-23), and is still
-  undecided. Its facts in the data are placeholders; it has no depth and no lore line.
+- **Behind the stone is the dead city** of the Kindred story (owner, 2026-12-25): the people whose
+  footprints lie under our base went there through our Ring. See the table below.
 - **The way in** is the research **Ring breaching** (S23; owner, 2026-12-24). It is not bound to the
   Spine: it shows with the first buried Ring found, whichever it is, and asks for 3 ruined worlds
-  explored first. After it, a dial opens any buried Ring, so a team can reach the placeholder.
+  explored first. After it, a dial opens any buried Ring, so a team can reach the city.
 
-### The old writing's address: a dead city
+### The old writing: a second clue to the same Ring
 
-The start of the optional Kindred story ([first-contact.md](first-contact.md) section 3). An analyst
-or an Archaeological trip copies the old writing at HARBOUR, VIGIL or MARKET. Its last line holds
-seven glyphs, and the research **The old writing** (S22) reads them.
+An analyst or an Archaeological trip copies the old writing at HARBOUR, VIGIL or MARKET. Its last line
+holds the same seven glyphs the Spine spells, and the research **The old writing** (S22) reads them.
+Players who never studied the Spine still get the address this way ([first-contact.md](first-contact.md)
+section 3).
 
 | Codename | What the photo shows | Danger | Conditions | Out | Lore (found by) |
 | --- | --- | --- | --- | --- | --- |
-| **DISTAFF** | Streets of roofless, burned houses by a river | Technological Moderate | — | 0 | A human city, burned about 200 years ago (any). Names on the graves, no looms in the houses (analyst, Archaeological trip). Forty graves for five thousand people, nobody in the ash (medic). Seed stores empty before the fire (scientist). No carts, not even a wheel (engineer, soldier) |
+| **BARROW** | A half-buried Ring among streets of roofless, burned houses by a river | Technological Moderate | — | 0 | A human city, burned about 200 years ago (any). Names on the graves, no looms in the houses (analyst, Archaeological trip). Forty graves for five thousand people, nobody in the ash (medic). Seed stores empty before the fire (scientist). No carts, not even a wheel (engineer, soldier). The Ring was closed after the fire, by somebody else (engineer, analyst) |
 
 ## 6. Making the location pictures
 
@@ -340,4 +342,4 @@ one prompt per plate, in the same form as `plate-prompts.md`, for the owner to g
 
 1. Who the caller is: decided with Act 2.
 2. SHEAF's details (how its Ushen relate to HEARTH's): decided with Act 2.
-3. What lies behind BARROW's stone (section 5): the owner decides later. S23 now opens it.
+3. Decided: the dead city lies behind BARROW's stone, and Ring breaching clears it (section 5).

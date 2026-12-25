@@ -1,6 +1,7 @@
 class_name KindredTrail
 extends RefCounted
-## The start of the optional Kindred story, up to its red herring: the dead city. Once the player
+## The start of the optional Kindred story, up to its red herring: the dead city, behind the
+## buried Ring whose address the Spine spells. Once the player
 ## reports that a human city stands there, the Committee's liaison rings
 ## balance.people_call_minutes later and closes the file: the people are extinct. The finds that
 ## do not fit (CLUES), if the report held them, are answers the player may give. Nothing changes
@@ -9,7 +10,7 @@ extends RefCounted
 ## Bible: docs/content/first-contact.md section 3 (step 2, the dead city)
 
 ## The dead city.
-const CITY: StringName = &"world_distaff"
+const CITY: StringName = &"world_barrow"
 ## Its lore finding that says people from Earth lived there.
 const CITY_LORE: StringName = &"city"
 ## Its lore findings that say the people left before the fire.

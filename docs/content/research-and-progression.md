@@ -214,9 +214,9 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | X01 (the Spine) | |
 | S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($50k, 2 hours) | | Start |
 | S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($100k, 4 hours) | | Start |
-| S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and an address that is Blocked for now | X01 (the Spine) | |
+| S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and the address of the dead city BARROW, Blocked until S23 | X01 (the Spine) | |
 | S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($50k, 4 hours). **First:** see 2 wormholes collapse | S19 | |
-| S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city DISTAFF ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
+| S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city BARROW, the same the Spine spells ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
 | S23 | Ring breaching | 3 | A dial opens a buried Ring, so the Drone and teams can go through; shielded Rings stay closed ($1M, 72 hours). **First:** explore 3 ruined worlds | | The first buried Ring found, whichever it is |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with

@@ -659,3 +659,9 @@ Each entry has four fields:
 - **Decision:** The thermal camera asks for the Drone over 3 worlds with animals, teams of five for 5 trips with nobody hurt, and Xenolinguistics (after first contact) for 3 papers with alien writing. Two new projects: the Gear rack (E34, $500k, 36 hours, after 3 trips in harsh conditions) gives teams a third kit; Ring breaching (S23, $1M, 72 hours, after 3 ruined worlds) lets a dial open buried Rings and shows with the first buried Ring found, whichever it is. The Drone gets no anomaly warning.
 - **Reason:** Owner, 2026-12-24: prerequisites give the player something to look forward to; the Drone's job is a picture the player judges alone; Ring breaching must not be tied to the Spine. Names, prices and hours are Claude's proposal. No hand-made Act 1 world calls for three kits, so the Gear rack also removes the difficulty left under a kit for an Extreme condition (Claude's proposal).
 - **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10, [content/act1-locations.md](content/act1-locations.md) sections 3 and 5
+
+## 2026-12-25 — The Spine leads to the dead city
+
+- **Decision:** The ruined city of the Kindred story lies behind BARROW's buried Ring, at the address the Spine spells and "What the Ring remembers" reads. DISTAFF, its separate location, is gone. The old writing ends with the same seven glyphs, as a second clue. Ring breaching (S23) opens the way. One new find: the Ring was closed after the fire, by somebody else.
+- **Reason:** Owner, 2026-12-25: the story should be part of the Spine, and the ruined city the place it points to; the owner then chose to keep the Ring buried, so that Ring breaching has a destination. The second clue, the new find and the wording are Claude's proposal.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 5, [content/first-contact.md](content/first-contact.md) section 3

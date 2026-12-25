@@ -194,6 +194,6 @@ func test_authored_lore_has_finders_text_in_both_languages_and_names_no_other_lo
 						. override_failure_message("%s lore names %s" % [code, other])
 						. is_true()
 					)
-	assert_int(with_lore).is_equal(31)
+	assert_int(with_lore).is_equal(32)
 	assert_bool(defs["crown"].lore[0].by_drone and defs["threshold"].lore[0].by_drone).is_true()
 	assert_array(defs["sill"].lore[0].roles).contains_exactly([StartingStaff.ANALYST])

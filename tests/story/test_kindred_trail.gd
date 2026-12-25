@@ -1,6 +1,7 @@
 ## Tests for the start of the Kindred story: the footprints under the base arrive with the first
-## dig, the old writing with a team, the research turns it into the dead city's address (which the
-## rubbing also shows), and the Committee closes the file after the report, whatever does not fit.
+## dig, the old writing with a team, the research turns it into the dead city's address (the same
+## the Spine spells, behind a buried Ring), and the Committee closes the file after the report,
+## whatever does not fit.
 ## Bible: docs/content/first-contact.md section 3 (steps 1 and 2)
 extends GdUnitTestSuite
 
@@ -103,10 +104,13 @@ func test_the_research_files_the_report_and_the_address() -> void:
 	assert_object(_state.address_book.find(_address().key())).is_not_null()
 
 
-func test_the_rubbings_spell_an_address_that_locks() -> void:
+func test_the_rubbings_and_the_spine_spell_the_same_buried_ring() -> void:
+	assert_array(WritingArt.ROAD_HOME).is_equal(SpineDiscs.CALL)
 	assert_array(_address().coordinates).is_equal(WritingArt.ROAD_HOME)
-	var answer: Dictionary = DialResolver.resolve(_address(), _state.galaxy)
-	assert_int(answer["outcome"]).is_equal(DialOutcome.Kind.LOCK)
+	var closed: Dictionary = DialResolver.resolve(_address(), _state.galaxy)
+	assert_int(closed["outcome"]).is_equal(DialOutcome.Kind.BLOCKED)
+	var breached: Dictionary = DialResolver.resolve(_address(), _state.galaxy, true)
+	assert_int(breached["outcome"]).is_equal(DialOutcome.Kind.LOCK)
 
 
 ## The writing is read on its own world: it must be dialed there as it is dialed at home.
