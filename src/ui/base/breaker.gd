@@ -2,12 +2,17 @@ class_name Breaker
 extends Button
 ## One breaker of the POWER tray: a dark slot with a lever (up and amber when the room runs,
 ## down and steel when off; off and dim when it cannot be switched now) and the room's name;
-## the refusal or the room's draw on its hover card.
+## the refusal or the room's level and draw on its hover card. While pointed at (the mouse over it,
+## or keyboard or gamepad focus on it) the tray lights its room on the plan.
 ## Bible: docs/content/interface-reference.md section 8
+
+## The mouse came or went, or the focus did: the room to light may have changed.
+signal pointed_changed
 
 var room_id: StringName = &""
 var _title: String = ""
 var _on: bool = false
+var _hovered: bool = false
 var _card: HoverCard = null
 
 
@@ -15,6 +20,10 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = PowerTray.BREAKER
 	RefKeyLook.clear_boxes(self)
+	mouse_entered.connect(_set_hovered.bind(true))
+	mouse_exited.connect(_set_hovered.bind(false))
+	focus_entered.connect(pointed_changed.emit)
+	focus_exited.connect(pointed_changed.emit)
 
 
 ## Shows [param room] of [param state].
@@ -25,11 +34,7 @@ func show_room(state: GameState, room: RoomState) -> void:
 	_on = PowerRules.is_switched_on(state, room, def)
 	var locked: String = PowerText.lock_reason(state, room, def)
 	disabled = not locked.is_empty()
-	var help: String = (
-		locked
-		if not locked.is_empty()
-		else "%s · %s" % [tr(def.name_key), PowerText.mw(PowerRules.switch_mw(state, def))]
-	)
+	var help: String = locked if not locked.is_empty() else _help(state, room, def)
 	if _card == null:
 		_card = HoverCard.attach(self, help)
 	else:
@@ -40,6 +45,28 @@ func show_room(state: GameState, room: RoomState) -> void:
 ## True when the lever is up.
 func is_on() -> bool:
 	return _on
+
+
+## True while the mouse is over it (a locked one too).
+func is_hovered_now() -> bool:
+	return _hovered
+
+
+## True while it has keyboard or gamepad focus the player can see.
+func is_focus_shown() -> bool:
+	return has_focus(true)
+
+
+func _set_hovered(on: bool) -> void:
+	_hovered = on
+	pointed_changed.emit()
+
+
+## "Research Lab · L2 · 5 MW".
+func _help(state: GameState, room: RoomState, def: RoomDef) -> String:
+	var level: String = tr(&"BASE_LEVEL_SHORT").format({"n": room.level})
+	var mw: String = PowerText.mw(PowerRules.switch_mw(state, def))
+	return "%s · %s · %s" % [tr(def.name_key), level, mw]
 
 
 func _draw() -> void:

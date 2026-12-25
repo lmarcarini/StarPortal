@@ -31,6 +31,8 @@ const GRID_ORIGIN: Vector2 = Vector2(16, 40)
 
 ## POWER mode: rooms tinted amber or grey with their MW (M6-04).
 var power_view: bool = false
+## The room lit from the POWER tray (its breaker is pointed at), or &"".
+var lit_room: StringName = &""
 ## Level shown, 1 the top one.
 var level: int = 1
 ## Cell under the keyboard and gamepad cursor.

@@ -253,7 +253,9 @@ comes first, so the Base is a lit 2D plan table for now.
   - BUILD: room cards 106 wide (icon, name, price in amber, size). Pick one and a green
     ghost follows the cursor on the plan; click to place; right click or Esc cancels.
   - POWER: supply, use and charging on one line; one breaker per powered room (lever up
-    amber = on). Rooms on the plan turn amber or grey and show their MW.
+    amber = on). Rooms on the plan turn amber or grey and show their MW. Pointing at a breaker
+    (mouse, or keyboard or gamepad focus) lights its room on the plan and rings its level's key
+    (owner, 2026-12-25).
   - STAFF: everyone on base as face tiles (name, role letter, room); drag a tile onto a
     room's empty slot (a dashed amber line follows), or onto the tray to unassign.
   - SECURITY: squads and doors, same tile style (no reference image yet; follow BUILD's

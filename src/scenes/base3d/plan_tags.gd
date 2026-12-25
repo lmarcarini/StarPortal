@@ -45,12 +45,22 @@ func _draw() -> void:
 	if _camera == null or _plan == null or simulation == null:
 		return
 	var state: GameState = simulation.state
-	for room: RoomState in BaseRules.rooms_on_level(state.base, _plan.level):
+	for room: RoomState in _lit_last(BaseRules.rooms_on_level(state.base, _plan.level)):
 		var def: RoomDef = state.room_defs.get(room.def_id)
 		if def != null and room.def_id != StartingBase.CORRIDOR_DEF:
 			_draw_room(state, room, def)
 	_draw_squads(state)
 	_draw_intruders(state)
+
+
+## [param rooms] with the lit room at the end, so no other tag covers its tag.
+func _lit_last(rooms: Array[RoomState]) -> Array[RoomState]:
+	var out: Array[RoomState] = rooms.duplicate()
+	for room: RoomState in rooms:
+		if room.id == _plan.lit_room:
+			out.erase(room)
+			out.append(room)
+	return out
 
 
 ## The screen position of [param cells]' centre at height [param height] metres.
@@ -113,6 +123,8 @@ func _draw_room(state: GameState, room: RoomState, def: RoomDef) -> void:
 		width += 10.0 + style.width(parts[1])
 	var box := Rect2(at - Vector2(width * 0.5, TAG_HEIGHT), Vector2(width, TAG_HEIGHT))
 	_plate(box)
+	if room.id == _plan.lit_room:
+		draw_rect(box.grow(2.0), PlanOverlay3D.LIT, false, 3.0)
 	_lamp(box.position + Vector2(PAD + LAMP, TAG_HEIGHT * 0.5), tile, lit)
 	var x: float = box.position.x + PAD + LAMP * 2.0 + 6.0
 	var mid: float = box.position.y + TAG_HEIGHT * 0.5

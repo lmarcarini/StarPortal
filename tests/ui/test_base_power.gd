@@ -227,3 +227,46 @@ func test_a_refused_breaker_says_why_on_the_console() -> void:
 	tray.toggle_requested.emit(lab.id)
 	assert_bool(lab.powered_on).is_false()
 	assert_str(tray.get_news()).is_equal("Needs 5 MW; 0 MW spare.")
+
+
+## Owner, 2026-12-25: two rooms of one kind have the same breaker; pointing at one
+## lights its room.
+func test_pointing_at_a_breaker_lights_its_room() -> void:
+	SimClock.start(_simulation)
+	var first: RoomState = PowerFixture.add_bank(_simulation.state, 0)
+	var second: RoomState = PowerFixture.add_bank(_simulation.state, 0)
+	var tray: PowerTray = (_view._tabs as BaseViewTabs).power_tray
+	var levels: LevelTabs = _view.get_node("%LevelTabs") as LevelTabs
+	var plan: BasePlan = _view.get_plan()
+	tray.show_state(_simulation.state)
+	_breaker_of(tray, first.id).mouse_entered.emit()
+	assert_str(String(plan.lit_room)).is_equal(String(first.id))
+	_breaker_of(tray, first.id).mouse_exited.emit()
+	assert_str(String(plan.lit_room)).is_empty()
+	assert_int(levels.lit_level()).is_equal(0)
+	_breaker_of(tray, second.id).mouse_entered.emit()
+	assert_str(String(plan.lit_room)).is_equal(String(second.id))
+	assert_int(levels.lit_level()).is_equal(second.level)
+	assert_str(String(plan.selected())).is_empty()
+	_view.get_sub_tabs().show_tab(BaseSubTabs.BUILD)
+	assert_str(String(plan.lit_room)).is_empty()
+
+
+## A room on a level that is not shown rings that level's key; keyboard focus lights it too.
+func test_a_focused_breaker_rings_the_level_of_its_room() -> void:
+	SimClock.start(_simulation)
+	_simulation.state.base.levels.append(LevelState.new())
+	var below: RoomState = _simulation.state.base.add_room(&"room_research_lab", 2, Vector2i(4, 4))
+	var tray: PowerTray = (_view._tabs as BaseViewTabs).power_tray
+	tray.show_state(_simulation.state)
+	_breaker_of(tray, below.id).grab_focus()
+	assert_str(String(_view.get_plan().lit_room)).is_equal(String(below.id))
+	assert_int((_view.get_node("%LevelTabs") as LevelTabs).lit_level()).is_equal(2)
+	assert_int(_view.get_plan().level).is_equal(1)
+
+
+func _breaker_of(tray: PowerTray, room_id: StringName) -> Breaker:
+	for breaker: Breaker in tray.get_breakers():
+		if breaker.room_id == room_id:
+			return breaker
+	return null
