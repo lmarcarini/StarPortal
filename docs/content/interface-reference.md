@@ -282,6 +282,12 @@ comes first, so the Base is a lit 2D plan table for now.
   names the project it would set aside. A project set aside reads "62% · PAUSED" on its tile,
   one whose building was demolished "62% · STOPPED"; the panel shows how far it got in place of
   NEEDS, and CONTINUE in place of START.
+- **A running project that stands still says why** (owner, 2026-12-25): "62% · STAFF RESTING" on
+  its tile, the same words on its bench and on the building's card in the Base, and a sentence
+  above the panel's keys that also says when or how work goes on ("Paused: the staff are
+  resting. They work from 06:00 to 22:00."), with START reading PAUSED. The reasons: damaged, no
+  power, intruders, a requirement that no longer holds, nobody assigned, and staff on the way,
+  resting, called to the Gate Room, injured, away, or with no way in.
 - Console: one **bench** per research building (`lab_benches`), 268 wide, scrolling when
   there are more: the building and its staff of the right field, the current project with
   a progress bar, its queue as small icon chips; an idle bench says IDLE with a lit amber

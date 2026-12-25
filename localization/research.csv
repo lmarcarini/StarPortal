@@ -237,6 +237,26 @@ LAB_STOPPED,stopped,parada
 LAB_PAID,{pct}% DONE · ALREADY PAID,{pct}% FEITO · JÁ PAGO
 LAB_RUNNING,IN PROGRESS,EM ANDAMENTO
 LAB_PAUSED,paused,pausada
+LAB_PAUSED_KEY,PAUSED,PAUSADA
+LAB_PAUSE_INTRUDERS,intruder alert,invasores
+LAB_PAUSE_REQUIREMENT,needs unmet,falta requisito
+LAB_PAUSE_ON_THE_WAY,staff coming,equipe vindo
+LAB_PAUSE_RESTING,staff resting,equipe descansa
+LAB_PAUSE_CALLED,staff called,equipe chamada
+LAB_PAUSE_INJURED,staff injured,equipe ferida
+LAB_PAUSE_AWAY,staff away,equipe fora
+LAB_PAUSE_NO_WAY_IN,no way in,sem acesso
+LAB_WHY_DAMAGED,Paused: the building is damaged. Work goes on once it is repaired.,Pausada: o prédio está danificado. O trabalho continua depois do reparo.
+LAB_WHY_NO_POWER,Paused: the building is off. Switch it on in Base › Energy.,Pausada: o prédio está desligado. Ligue-o em Base › Energia.
+LAB_WHY_INTRUDERS,Paused: intruder alert. Work goes on when it is over.,Pausada: alerta de invasão. O trabalho continua quando ele acabar.
+LAB_WHY_REQUIREMENT,Paused. {need}.,Pausada. {need}.
+LAB_WHY_NO_STAFF,Paused: nobody is assigned to the building. It needs: {role}.,Pausada: ninguém está designado para o prédio. Precisa de: {role}.
+LAB_WHY_ON_THE_WAY,Paused: the staff are on their way to the building.,Pausada: a equipe está a caminho do prédio.
+LAB_WHY_RESTING,Paused: the staff are resting. They work from {from} to {to}.,"Pausada: a equipe está descansando. Ela trabalha das {from} às {to}."
+LAB_WHY_CALLED,Paused: the staff are called to the Gate Room for an expedition.,Pausada: a equipe foi chamada à Sala do Portal para uma expedição.
+LAB_WHY_INJURED,Paused: the staff are injured. Work goes on when they recover.,Pausada: a equipe está ferida. O trabalho continua quando ela se recuperar.
+LAB_WHY_AWAY,Paused: the staff are on an expedition.,Pausada: a equipe está em uma expedição.
+LAB_WHY_NO_WAY_IN,"Paused: the staff cannot reach the building. Look for a sealed door or a missing corridor.","Pausada: a equipe não consegue chegar ao prédio. Procure uma porta lacrada ou um corredor que falta."
 LAB_SETS_ASIDE,"Sets aside {name}, which keeps its progress.","Deixa de lado {name}, que mantém o progresso."
 LAB_ADD_TO_QUEUE,ADD TO QUEUE,ADICIONAR À FILA
 LAB_REMOVE_FROM_QUEUE,REMOVE FROM QUEUE,REMOVER DA FILA
