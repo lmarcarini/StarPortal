@@ -58,8 +58,8 @@ side entry points, and answers how the location pictures get made. It builds on
   caller's graph), who are not human (owner, 2026-12-24). They walk the Waste tending its dead:
   the lamps, the flowers and the pruned trees are theirs. Meeting them ends Act 1.
 - **The Kindred**, descendants of the humans taken from Earth, are an optional side story
-  ([first-contact.md](first-contact.md) section 3). Act 1 only holds its first clue, the worn
-  writing on HARBOUR's old wall.
+  ([first-contact.md](first-contact.md) section 3). Act 1 holds its start: footprints
+  under the base, an old writing at HARBOUR, VIGIL and MARKET, and the dead city DISTAFF.
 - **The Ossar** (TOLLGATE, depth 7) are the deeper, darker door: reachable, but the
   first thing a team meets there is armed guards.
 - **The Ring's builders** (the Anteri) are the third, quieter thread: the Rings are far
@@ -167,6 +167,7 @@ flowchart TB
   MARKS([Seven traveller's marks]) -.-> HEARTH
   CALL([The caller, day 25]) -.-> WAYSTATION
   SPINE([The Spine's seven discs]) -.-> BARROW
+  WRITING([The old writing]) -.-> DISTAFF
   WAYSTATION --> FORD & KILN
   FORD --> MARKET
   KILN --> MARKET
@@ -216,8 +217,8 @@ the record rules.
 | **CARAVAN** | 4 | Dunes under a white sun, a line of markers | Environmental High | **Extreme heat** | 1 | B | A caravan road runs out from the Ring, its markers all pointing back toward it. The people here were running to the gate, not away from it. (analyst) — *mark 7* |
 | **SPIRE** | 4 | The Ring on a cliff ledge, thin air | Environmental High | **Extreme terrain**, thin air | 2 | C | A stair of the Ring's own metal climbs the cliff to a sealed door that no tool has marked. (engineer) |
 | **ECHO** | 4 | Blue-black ice under a dim sun | Environmental High, Anomalous Moderate | **Extreme cold** | 2 | B | The wind here carries voices. The recordings hold only wind, yet every member of the team heard their own name. (scientist, medic) |
-| **HARBOUR** | 5 | Stone harbour on a grey sea, boats on the shingle | Hostile High | — | 2 | A | A boat was hauled up and caulked within the year. The harbour wall behind it is far older, and the worn signs cut into it look less like the Ring's glyphs than like early human writing. (analyst) |
-| **VIGIL** | 5 | Fortress walls around the Ring | Technological High, Hostile Moderate | — | 2 | B | The walls face inward. Every slit and gate is built to stop something coming out of the Ring. (soldier, engineer) |
+| **HARBOUR** | 5 | Stone harbour on a grey sea, boats on the shingle | Hostile High | — | 2 | A | A boat was hauled up and caulked within the year. The harbour wall behind it is far older, and the worn signs cut into it look less like the Ring's glyphs than like early human writing. (analyst) — *old writing* |
+| **VIGIL** | 5 | Fortress walls around the Ring | Technological High, Hostile Moderate | — | 2 | B | The walls face inward. Every slit and gate is built to stop something coming out of the Ring. (soldier, engineer) — *old writing* |
 | **BRINK** | 5 | The Ring on an ice shelf over a drop | Environmental High | **Extreme cold, high radiation** (2 kits) | 1 | C | The Ring's ramp ends in empty air above a fall no light reaches. The Ring was set here when the ice was not. (engineer, scientist) |
 | **CROWN** | 5 | A dome like still water over gardens | (unknown) | **Beyond** | 0 | A | The Drone passes through the dome and comes back warm and humming. Inside, the air is perfect and the gardens are tended. (Drone) |
 | **HEARTH** | 6 | Ushen longhouses (existing world) | (Act 2) | — | — | A | End of Act 1: the first living people, and they are not human. |
@@ -278,7 +279,7 @@ diplomacy and first contact. Continuity (the 1961 cover-up) remains one candidat
 | **WAYSTATION** | 0 | A camp of stone huts around the Ring, swept clean | — | — | 2 | A | Bedding, a hearth and a store of grain kept dry. A place for travellers, kept by someone. (any) |
 | **FORD** | 1 | River crossing with a rope ferry | Hostile Moderate | — | 1 | A | The ferry rope is new. On the far bank, a path is worn deep by feet and carts. (soldier) |
 | **KILN** | 1 | Clay hills, a row of beehive kilns | Environmental Low | Harsh heat | 1 | A | The ash in one kiln is cold but still loose. The pots beside it are glazed the colour of the sky, and none are broken. (engineer, analyst) |
-| **MARKET** | 2 | A paved square of empty stalls around the Ring | — | — | 1 | A | The stalls are swept and their awnings rolled. It looks less abandoned than closed for the season. (analyst) |
+| **MARKET** | 2 | A paved square of empty stalls around the Ring | — | — | 1 | A | The stalls are swept and their awnings rolled. It looks less abandoned than closed for the season. (analyst) — *old writing* |
 | **SHEAF** | 3 | Grain fields and stone barns around the Ring, smoke from chimneys | (Act 2) | — | — | A | An Ushen farming settlement. People in the fields stop work and stare at the Ring. |
 
 ### The Spine's address: a buried Ring
@@ -294,6 +295,16 @@ Earth's Ring dialed before it was buried.
   ours was found closed in too, and the echo does not say from which side it was laid.
 - **What lies behind the stone is open on purpose** (owner, 2026-12-23), and so is how it is ever
   cleared. Its facts in the data are placeholders. It has no depth, no lore line and no way in.
+
+### The old writing's address: a dead city
+
+The start of the optional Kindred story ([first-contact.md](first-contact.md) section 3). An analyst
+or an Archaeological trip copies the old writing at HARBOUR, VIGIL or MARKET. Its last line holds
+seven glyphs, and the research **The old writing** (S22) reads them.
+
+| Codename | What the photo shows | Danger | Conditions | Out | Lore (found by) |
+| --- | --- | --- | --- | --- | --- |
+| **DISTAFF** | Streets of roofless, burned houses by a river | Technological Moderate | — | 0 | A human city, burned about 200 years ago (any). Names on the graves, no looms in the houses (analyst, Archaeological trip). Forty graves for five thousand people, nobody in the ash (medic). Seed stores empty before the fire (scientist). No carts, not even a wheel (engineer, soldier) |
 
 ## 6. Making the location pictures
 

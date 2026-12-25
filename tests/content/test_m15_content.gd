@@ -31,6 +31,10 @@ const AT_START: Array[StringName] = []
 ## Documents only a story effect (or a scenario) delivers.
 const BY_STORY: Array[StringName] = [
 	&"doc_ring_memory",
+	&"doc_old_writing",
+	&"doc_writing_harbour",
+	&"doc_writing_vigil",
+	&"doc_writing_market",
 	&"doc_sill_order",
 	&"doc_sill_sketch",
 	&"doc_excavation_photo",
@@ -60,6 +64,10 @@ const IMAGE_DOCUMENTS: Array[StringName] = [
 	&"doc_mark_lantern",
 	&"doc_mark_shrine",
 	&"doc_mark_caravan",
+	&"doc_footprints",
+	&"doc_writing_harbour",
+	&"doc_writing_vigil",
+	&"doc_writing_market",
 ]
 
 var _locale: String = ""
@@ -97,7 +105,7 @@ func test_the_four_worlds_sit_at_their_positions_with_their_addresses() -> void:
 
 func test_every_document_loads_with_its_image_and_texts_in_both_locales() -> void:
 	var documents: Array[DocumentDef] = _defs().documents
-	assert_int(documents.size()).is_equal(21)
+	assert_int(documents.size()).is_equal(26)
 	for document: DocumentDef in documents:
 		assert_bool(document.image != null).is_equal(IMAGE_DOCUMENTS.has(document.id))
 		for locale: String in ["en", "pt_BR"]:
@@ -150,6 +158,9 @@ func test_each_document_arrives_as_the_chain_says() -> void:
 			continue
 		if String(document.id).begins_with("doc_mark_"):
 			assert_int(document.arrival).is_equal(DocumentDef.Arrival.NEVER)
+			continue
+		if document.id == &"doc_footprints":
+			assert_int(document.arrival).is_equal(DocumentDef.Arrival.ON_FIRST_DIG)
 			continue
 		if document.id == &"doc_buried_ring":
 			assert_int(document.arrival).is_equal(DocumentDef.Arrival.ON_FIRST_BLOCKED)

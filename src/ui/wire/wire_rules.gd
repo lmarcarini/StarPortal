@@ -174,10 +174,10 @@ static func new_research(state: GameState) -> WireCardData:
 
 
 ## The NEW PAPERS card while papers the game released by itself wait unread (owner, 2026-12-24:
-## four 1958 papers came unannounced): those a Drone's first photo or a Blocked dial delivers
-## (DocumentDelivery). A paper a team, a call or research hands over is told there. Its line is
-## the title, or how many there are; its key opens the Archive. Dismissed, it comes back only when
-## another arrives. Null when there are none.
+## four 1958 papers came unannounced): those a Drone's first photo, a Blocked dial or a first dig
+## delivers (DocumentDelivery). A paper a team, a call or research hands over is told there. Its
+## line is the title, or how many there are; its key opens the Archive. Dismissed, it comes back
+## only when another arrives. Null when there are none.
 static func new_papers(state: GameState) -> WireCardData:
 	var waiting: Array[DocumentDef] = []
 	for def: DocumentDef in state.document_defs:

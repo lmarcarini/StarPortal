@@ -1,4 +1,4 @@
-## Tests for the authored set pieces (M15-04): each of the nine authored worlds names its set
+## Tests for the authored set pieces (M15-04): each of the ten authored worlds names its set
 ## piece and its set holds the piece's props; a world without one gets none; the Drone's view of
 ## the Ring stays open; the Ring is lifted on LANTERN's platform; every piece builds nodes.
 ## Bible: docs/content/act1-locations.md section 6 (way 2, authored set pieces)
@@ -14,6 +14,7 @@ const _PIECES: Dictionary[StringName, StringName] = {
 	&"crown": &"garden_dome",
 	&"threshold": &"deep_light",
 	&"cenotaph": &"marker_ring",
+	&"distaff": &"burned_house",
 }
 
 

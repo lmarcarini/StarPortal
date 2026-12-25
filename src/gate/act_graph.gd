@@ -7,9 +7,11 @@ extends RefCounted
 ## Bible: docs/content/act1-locations.md sections 4 and 7
 
 ## The entry points of the authored graphs: SILL, where CAIRN's first dial leads, and the caller's
-## WAYSTATION and the Spine's buried BARROW (section 5). The seven traveller's marks (to HEARTH)
-## add no edge: they are a shortcut from a puzzle, not a log.
-const ENTRY_POINTS: Array[StringName] = [&"world_sill", &"world_waystation", &"world_barrow"]
+## WAYSTATION, the Spine's buried BARROW and the old writing's DISTAFF (section 5). The seven
+## traveller's marks (to HEARTH) add no edge: they are a shortcut from a puzzle, not a log.
+const ENTRY_POINTS: Array[StringName] = [
+	&"world_sill", &"world_waystation", &"world_barrow", &"world_distaff"
+]
 ## The world the lintel puzzle leads to, from papers that arrive with SILL's first lock: no log
 ## lists it (owner, 2026-12-24), and it counts as one step from SILL.
 const LINTEL_TARGET: StringName = &"world_lintel"
@@ -109,7 +111,7 @@ static func kits_of(def: WorldDef) -> Array[StringName]:
 
 
 ## The graph as a mermaid flowchart, like the one in the design document: one line per world with
-## out-links (worlds in depth order), then the four entry arrows. Deterministic.
+## out-links (worlds in depth order), then the five entry arrows. Deterministic.
 static func mermaid(worlds: Array[WorldDef]) -> String:
 	var lines: Array[String] = ["flowchart TB"]
 	for def: WorldDef in sorted_by_depth(worlds):
@@ -123,6 +125,7 @@ static func mermaid(worlds: Array[WorldDef]) -> String:
 	lines.append("  MARKS([Seven traveller's marks]) -.-> %s" % codename(MARKS_TARGET))
 	lines.append("  CALL([The caller, day 25]) -.-> %s" % codename(ENTRY_POINTS[1]))
 	lines.append("  SPINE([The Spine's seven discs]) -.-> %s" % codename(ENTRY_POINTS[2]))
+	lines.append("  WRITING([The old writing]) -.-> %s" % codename(ENTRY_POINTS[3]))
 	return "\n".join(lines) + "\n"
 
 

@@ -3,7 +3,8 @@ extends SceneTree
 ## in `data/gate/glyphs/`, so every carving is its palette picture: Pell's sill-stone sketch,
 ## the lintel rubbing (with the crack through the Flag and the Crown's broken middle point) and
 ## the two horizon-camera frames from LINTEL (the disc of seven recesses and the fallen
-## Candle, upside down). Real art replaces them later.
+## Candle, upside down), the traveller's marks and the papers of the Kindred trail. Real art
+## replaces them later.
 ##
 ## Run from the project root, then import:
 ## `godot --headless --path . --script tools/gen_document_art.gd`
@@ -16,6 +17,7 @@ const Canvas := preload("res://tools/document_art/art_canvas.gd")
 const FrameArt := preload("res://tools/document_art/frame_art.gd")
 const MarkArt := preload("res://tools/document_art/mark_art.gd")
 const PhotoArt := preload("res://tools/document_art/photo_art.gd")
+const WritingArt := preload("res://tools/document_art/writing_art.gd")
 
 const GLYPH_DIR: String = "res://data/gate/glyphs"
 const OUT_DIR: String = "res://art/documents"
@@ -46,7 +48,9 @@ func _init() -> void:
 		"lintel_frame_1.png": FrameArt.disc_frame(glyphs),
 		"lintel_frame_2.png": FrameArt.fragment_frame(glyphs),
 		"excavation_photo.png": PhotoArt.excavation_photo(glyphs),
+		"footprints.png": WritingArt.footprints(),
 	}
+	images.merge(WritingArt.rubbings(glyphs))
 	images.merge(mark_images(glyphs))
 	var failed: bool = glyphs.size() != GateAddress.GLYPH_COUNT
 	for file_name: String in images:

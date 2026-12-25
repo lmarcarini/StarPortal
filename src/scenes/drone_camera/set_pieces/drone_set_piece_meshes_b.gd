@@ -1,12 +1,13 @@
 class_name DroneSetPieceMeshesB
 extends RefCounted
-## The meshes of the set pieces of SHRINE, CROWN, THRESHOLD and CENOTAPH. Flat-coloured
+## The meshes of the set pieces of SHRINE, CROWN, THRESHOLD, CENOTAPH and DISTAFF. Flat-coloured
 ## primitives, sized by the prop's size and coloured by its colour; the markers of a ring are one
 ## MultiMesh each, so thousands cost a few draw calls. Static; touches no scene.
 ## Bible: docs/content/act1-locations.md section 6 (way 2, authored set pieces)
 
 const _EYE: Color = Color("#2c2a28")
 const _FRUIT: Color = Color("#e8a23a")
+const _SOOT: Color = Color("#1c1917")
 const _KELP: Color = Color("#1f4d3a")
 
 
@@ -35,6 +36,8 @@ static func build(prop: DronePropSpec) -> Node3D:
 			return _heap(prop)
 		&"marker_ring":
 			return _marker_ring(prop)
+		&"burned_house":
+			return _burned_house(prop)
 	return null
 
 
@@ -217,3 +220,34 @@ static func _multi(mesh: Mesh) -> MultiMeshInstance3D:
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multi
 	return node
+
+
+## A house without its roof: a front with a doorway, two gables, a low back wall, soot over the
+## door and on the floor, and one charred beam across the walls.
+static func _burned_house(prop: DronePropSpec) -> Node3D:
+	var root := Node3D.new()
+	var size: Vector3 = prop.size
+	var thick: float = 0.35
+	var door: float = 1.1
+	var side: float = (size.x - door) / 2.0
+	var front: float = size.z / 2.0
+	for turn: float in [-1.0, 1.0]:
+		var wall := Vector3(side, size.y * (0.85 + turn * 0.15), thick)
+		var at := Vector3(turn * (door + side) / 2.0, wall.y / 2.0, front)
+		root.add_child(DroneShapes.box(wall, at, prop.color))
+		var gable := Vector3(thick, size.y * (0.9 - turn * 0.2), size.z)
+		var gable_at := Vector3(turn * size.x / 2.0, gable.y / 2.0, 0)
+		root.add_child(DroneShapes.box(gable, gable_at, prop.color.darkened(0.12)))
+	var back := Vector3(size.x, size.y * 0.55, thick)
+	root.add_child(DroneShapes.box(back, Vector3(0, back.y / 2.0, -front), prop.color))
+	var lintel := Vector3(door + 0.5, 0.3, thick * 1.2)
+	root.add_child(DroneShapes.box(lintel, Vector3(0, size.y * 0.68, front), _SOOT))
+	root.add_child(
+		DroneShapes.box(Vector3(size.x, 0.12, size.z), Vector3(0, 0.05, 0), _SOOT.lightened(0.08))
+	)
+	var beam: MeshInstance3D = DroneShapes.box(
+		Vector3(size.x * 1.05, 0.22, 0.22), Vector3(0, size.y * 0.62, 0), _SOOT
+	)
+	beam.rotation.z = 0.28
+	root.add_child(beam)
+	return root
