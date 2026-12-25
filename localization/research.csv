@@ -108,7 +108,7 @@ RESEARCH_HARDENED_CORRIDORS_NAME,Hardened corridors,[EN] Hardened corridors
 RESEARCH_HARDENED_CORRIDORS_LINE,Sites and digs finish 10% faster.,[EN] Sites and digs finish 10% faster.
 RESEARCH_SENTRY_DRILLS_NAME,Sentry drills,[EN] Sentry drills
 RESEARCH_SENTRY_DRILLS_LINE,Field checks are a little easier.,[EN] Field checks are a little easier.
-RESEARCH_XENOLINGUISTICS_NAME,Xenolinguistics,[EN] Xenolinguistics
+RESEARCH_XENOLINGUISTICS_NAME,Xenolinguistics,Xenolinguística
 RESEARCH_XENOLINGUISTICS_LINE,"Alien text in documents partly translated.","Texto alienígena em documentos parcialmente traduzido."
 RESEARCH_KINDRED_DIALECTS_NAME,Kindred dialects,[EN] Kindred dialects
 RESEARCH_KINDRED_DIALECTS_LINE,The Committee adds $15k a day.,[EN] The Committee adds $15k a day.
@@ -141,7 +141,7 @@ RESEARCH_SHUTTER_MK2_LINE,"A stopped wave costs the Shutter no charge.","Uma ond
 RESEARCH_MOTH_MK2_NAME,"Thermal camera","Câmera térmica"
 RESEARCH_MOTH_MK2_LINE,"The Drone's feed can switch to thermal: warm bodies show through cover.","A transmissão do drone pode mudar para térmica: corpos quentes aparecem através da cobertura."
 RESEARCH_PLAN_READY_ROOM_NAME,"Ready Room","Sala de Preparação"
-RESEARCH_PLAN_READY_ROOM_LINE,"Lets you build the Ready Room. With it, you can research a gear rack and teams of five.","Permite construir a Sala de Preparação. Com ela, você pode pesquisar um suporte de equipamento e equipes de cinco."
+RESEARCH_PLAN_READY_ROOM_LINE,"Lets you build the Ready Room. With it, you can research a gear rack and teams of five.","Permite construir a Sala de Preparação. Com ela, você pode pesquisar um rack de equipamento e equipes de cinco."
 RESEARCH_ARTEFACT_VAULT_NAME,"Artefact Vault","Cofre de Artefatos"
 RESEARCH_ARTEFACT_VAULT_LINE,"Lets you build the Artefact Vault. It holds 2 safe artefacts and puts their effects to work.","Permite construir o Cofre de Artefatos. Ele guarda 2 artefatos seguros e põe seus efeitos para funcionar."
 RESEARCH_CONTRACT_WORK_NAME,"Contract work","Serviços contratados"
@@ -184,7 +184,7 @@ RESEARCH_SQUAD_DOCTRINE_NAME,"Squad doctrine","Doutrina de esquadrão"
 RESEARCH_SQUAD_DOCTRINE_LINE,"Squads fall back by themselves when losing.","Esquadrões recuam sozinhos quando estão perdendo."
 RESEARCH_RAPID_RESPONSE_NAME,"Rapid response","Resposta rápida"
 RESEARCH_RAPID_RESPONSE_LINE,"Squads move twice as fast.","Esquadrões se movem duas vezes mais rápido."
-RESEARCH_EXPEDITION_TRAINING_NAME,"Expedition training","Treinamento de expedição"
+RESEARCH_EXPEDITION_TRAINING_NAME,"Expedition training","Treino de expedição"
 RESEARCH_EXPEDITION_TRAINING_LINE,"Lets you send teams of five instead of four.","Permite enviar equipes de cinco em vez de quatro."
 RESEARCH_SHIFT_SYSTEM_NAME,"Shift system","Sistema de turnos"
 RESEARCH_SHIFT_SYSTEM_LINE,"Research and building 50% faster.","Pesquisa e construção 50% mais rápidas."
@@ -288,7 +288,7 @@ RESEARCH_GAUGE_SCALE_NAME,"Precise scale","Escala precisa"
 RESEARCH_GAUGE_SCALE_LINE,"The plasma device also shows the instability as a number. At 100% the wormhole collapses.","O aparelho de plasma também mostra a instabilidade em número. Em 100%, o buraco de minhoca colapsa."
 LAB_FIRST,FIRST,ANTES
 LAB_TO_DO,TO DO {count},A FAZER {count}
-RESEARCH_GEAR_RACK_NAME,"Gear rack","Suporte de equipamento"
+RESEARCH_GEAR_RACK_NAME,"Gear rack","Rack de equipamento"
 RESEARCH_GEAR_RACK_LINE,"Teams carry a third piece of gear. Gear for extreme conditions leaves no extra difficulty.","As equipes levam uma terceira peça de equipamento. O equipamento para condições extremas não deixa dificuldade extra."
 RESEARCH_RING_BREACHING_NAME,"Ring breaching","Abertura forçada"
 RESEARCH_RING_BREACHING_LINE,"Dialing a buried Ring blasts it open. Teams and the Drone can then go through.","Discar um Anel soterrado o abre à força. Equipes e o drone podem então atravessar."
