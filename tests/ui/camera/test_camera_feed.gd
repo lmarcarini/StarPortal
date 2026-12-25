@@ -29,6 +29,14 @@ func test_every_set_builds_with_a_fixed_camera_and_a_light() -> void:
 		assert_str(feed.label.text).is_equal("CAM 01")
 
 
+func test_the_gate_room_shows_the_halls_ring_under_its_ceiling() -> void:
+	var room_set: GateRoomSet = auto_free(GateRoomSet.new())
+	add_child(room_set)
+	assert_object(room_set.ring.mesh).is_same(Ring3DBuild.shared())
+	var box: AABB = room_set.ring.transform * room_set.ring.mesh.get_aabb()
+	assert_float(box.end.y).is_less(room_set.wall_height)
+
+
 func test_states_dark_and_scaffolding() -> void:
 	var feed: RoomCameraFeed = auto_free(RoomCameraFeed.new())
 	add_child(feed)

@@ -71,6 +71,25 @@ func test_the_view_of_the_ring_is_open() -> void:
 				assert_float(flat.distance_to(line)).is_greater(1.0)
 
 
+func test_crowns_dome_closes_over_the_whole_ring() -> void:
+	var spec: DroneSetSpec = _spec(&"crown")
+	var dome: DronePropSpec = null
+	for prop: DronePropSpec in spec.props:
+		if prop.kind == &"dome":
+			dome = prop
+	var root: Node3D = auto_free(DroneSetRenderer.build(spec))
+	var ring := root.get_node(^"Ring/Model") as MeshInstance3D
+	var ring_at: Transform3D = (root.get_node(^"Ring") as Node3D).transform * ring.transform
+	var furthest: float = 0.0
+	for surface: int in ring.mesh.get_surface_count():
+		var points: PackedVector3Array = ring.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in points:
+			var from_middle: Vector3 = (ring_at * point - dome.position) / (dome.size * 0.5)
+			furthest = maxf(furthest, from_middle.length())
+	# The glass has few, flat faces, which cut in to 0.87 of the round shape.
+	assert_float(furthest).is_less(0.87)
+
+
 func test_every_piece_builds_nodes() -> void:
 	for file: StringName in _PIECES:
 		var root: Node3D = DroneSetRenderer.build(_spec(file))
