@@ -11,7 +11,7 @@ const SIZE: Vector2i = Vector2i(1280, 720)
 ## Folder of saved photos.
 const FOLDER: String = "user://drone_photos"
 ## Changes when the set's look changes, so older saved photos are drawn again.
-const LOOK_VERSION: int = 12
+const LOOK_VERSION: int = 13
 
 ## Seed of the game being played, part of every file name: two games use the same world ids for
 ## different places. Set it through DronePhotoSaver.set_game().

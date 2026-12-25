@@ -34,6 +34,7 @@ static var lamp_on: StandardMaterial3D = _lamp(true)
 static var lamp_off: StandardMaterial3D = _lamp(false)
 
 static var _materials: Dictionary[String, Material] = {}
+static var _shared: ArrayMesh = null
 
 
 ## Adds the body, cradle, crown and the glyph track ("Track": the track and its "Glyphs") to
@@ -169,8 +170,14 @@ static func flash_on(ring: RingLayer) -> bool:
 	return ring.is_flashing_failure() and int(Time.get_ticks_msec() / 100) % 2 == 0
 
 
-## The whole Ring as one mesh (clamps locked, no cradle), one surface per material: the
-## small rings of the base and the lab.
+## The whole Ring as one mesh ([method merged]), built once and shared: the Rings on other worlds.
+static func shared() -> ArrayMesh:
+	if _shared == null:
+		_shared = merged()
+	return _shared
+
+
+## The whole Ring as one mesh (clamps locked, no cradle), one surface per material.
 static func merged() -> ArrayMesh:
 	var holder: Node3D = Node3D.new()
 	body(holder)
