@@ -40,7 +40,7 @@ const DAY_OK: String = "ok"
 const DAY_WASTED: String = "wasted"
 const DAY_MISSED: String = "missed"
 const DAY_RESULTS: Array[String] = [DAY_OK, DAY_WASTED, DAY_MISSED]
-## Most kits a team can carry: 2, 3 with a Ready Room upgrade (act1-locations.md section 3).
+## Most kits a team can carry: 2, 3 with the Gear rack (act1-locations.md section 3).
 const MAX_LOADOUT: int = 3
 ## Kinds of expedition document.
 const DOCUMENT_KINDS: Array[String] = ["survey_report", "object"]

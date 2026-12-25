@@ -105,10 +105,13 @@ func test_harsh_without_its_kit_adds_one_to_its_category_only() -> void:
 	_facts().temperature_coldest_c = -30
 	var none: Array[StringName] = []
 	var env := ThreatRules.Category.ENVIRONMENTAL
-	assert_int(LoadoutRules.harsh_penalty(_facts(), none, env)).is_equal(1)
-	assert_int(LoadoutRules.harsh_penalty(_facts(), none, ThreatRules.Category.HOSTILE)).is_equal(0)
+	assert_int(LoadoutRules.harsh_penalty(_state, _facts(), none, env)).is_equal(1)
+	(
+		assert_int(LoadoutRules.harsh_penalty(_state, _facts(), none, ThreatRules.Category.HOSTILE))
+		. is_equal(0)
+	)
 	var kit: Array[StringName] = [ConditionRules.COLD_WEATHER_GEAR]
-	assert_int(LoadoutRules.harsh_penalty(_facts(), kit, env)).is_equal(0)
+	assert_int(LoadoutRules.harsh_penalty(_state, _facts(), kit, env)).is_equal(0)
 	_state.expedition.loadout = none
 	var in_env: Array[FieldEventDef] = []
 	in_env.assign(
@@ -116,19 +119,35 @@ func test_harsh_without_its_kit_adds_one_to_its_category_only() -> void:
 	)
 	var def: FieldEventDef = in_env[0]
 	var plain: int = FieldCheck.difficulty(def, _facts())
-	assert_int(ExpeditionFieldDay.difficulty(_state.expedition, def, _facts())).is_equal(plain + 1)
+	assert_int(ExpeditionFieldDay.difficulty(_state, _state.expedition, def, _facts())).is_equal(
+		plain + 1
+	)
 	_state.expedition.loadout = kit
-	assert_int(ExpeditionFieldDay.difficulty(_state.expedition, def, _facts())).is_equal(plain)
+	assert_int(ExpeditionFieldDay.difficulty(_state, _state.expedition, def, _facts())).is_equal(
+		plain
+	)
 
 
 func test_an_extreme_kit_leaves_harsh_and_a_harsh_kit_none() -> void:
 	_facts().temperature_coldest_c = -80
 	var arctic: Array[StringName] = [ConditionRules.ARCTIC_HABITAT]
 	var env := ThreatRules.Category.ENVIRONMENTAL
-	assert_int(LoadoutRules.harsh_penalty(_facts(), arctic, env)).is_equal(1)
+	assert_int(LoadoutRules.harsh_penalty(_state, _facts(), arctic, env)).is_equal(1)
 	assert_array(LoadoutRules.turned_back_by(_facts(), arctic)).is_empty()
 	var cold: Array[StringName] = [ConditionRules.COLD_WEATHER_GEAR]
 	assert_array(LoadoutRules.turned_back_by(_facts(), cold)).is_equal([KitDef.Condition.COLD])
+
+
+func test_with_the_gear_rack_an_extreme_kit_leaves_no_difficulty() -> void:
+	_facts().temperature_coldest_c = -80
+	var rack: ResearchDef = Registry.get_def(&"gear_rack") as ResearchDef
+	StoryRules.apply_all(_state, rack.effects, rack.id)
+	assert_int(LoadoutRules.max_kits(_state)).is_equal(3)
+	var arctic: Array[StringName] = [ConditionRules.ARCTIC_HABITAT]
+	var env := ThreatRules.Category.ENVIRONMENTAL
+	assert_int(LoadoutRules.harsh_penalty(_state, _facts(), arctic, env)).is_equal(0)
+	_facts().temperature_coldest_c = -30
+	assert_int(LoadoutRules.harsh_penalty(_state, _facts(), [], env)).is_equal(1)
 
 
 func test_an_extreme_world_sends_the_team_home_at_once_and_confirms_it() -> void:

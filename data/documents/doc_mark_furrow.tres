@@ -11,4 +11,5 @@ body_key = &"DOC_MARK_FURROW_BODY"
 image = ExtResource("2_image")
 source_key = &"DOC_MARK_FURROW_SOURCE"
 world_id = &"world_furrow"
+alien_text = true
 id = &"doc_mark_furrow"

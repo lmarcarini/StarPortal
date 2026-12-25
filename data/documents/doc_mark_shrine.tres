@@ -11,4 +11,5 @@ body_key = &"DOC_MARK_SHRINE_BODY"
 image = ExtResource("2_image")
 source_key = &"DOC_MARK_SHRINE_SOURCE"
 world_id = &"world_shrine"
+alien_text = true
 id = &"doc_mark_shrine"

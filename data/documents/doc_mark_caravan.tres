@@ -11,4 +11,5 @@ body_key = &"DOC_MARK_CARAVAN_BODY"
 image = ExtResource("2_image")
 source_key = &"DOC_MARK_CARAVAN_SOURCE"
 world_id = &"world_caravan"
+alien_text = true
 id = &"doc_mark_caravan"

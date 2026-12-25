@@ -1,8 +1,8 @@
 class_name LoadoutRules
 extends RefCounted
 ## Pure rules of a team's loadout (M13-02, docs/content/act1-locations.md section 3): the kits it
-## takes through the Ring. A team takes up to BASE_KITS kits (MAX_KITS with the Ready Room's kit
-## rack, the EXTRA_KIT_FLAG flag; no research sets it yet, so for now every team has BASE_KITS),
+## takes through the Ring. A team takes up to BASE_KITS kits, one more with the Gear rack (E34, the
+## EXTRA_KIT_FLAG flag), with which a kit against an Extreme condition also leaves no difficulty,
 ## each one developed (ResearchState.kits). Against the real conditions of the world
 ## (ConditionRules) a team without the kit meets: a Harsh condition as +1 difficulty on the checks
 ## of its category (harsh_penalty); an Extreme one by turning back at once, unhurt, with the
@@ -19,7 +19,7 @@ const TOO_MANY_KITS: StringName = &"too_many_kits"
 const KIT_NOT_DEVELOPED: StringName = &"kit_not_developed"
 const DUPLICATE_KIT: StringName = &"duplicate_kit"
 const BEYOND_ANY_TEAM: StringName = &"beyond_any_team"
-## Kits every team can take, and with the kit rack (flag set by a Ready Room upgrade).
+## Kits every team can take, and the flag of the Gear rack (E34) for one more.
 const BASE_KITS: int = 2
 const EXTRA_KIT_FLAG: StringName = &"ready_room_kit_rack"
 ## Difficulty a Harsh condition without its kit adds to its category's checks.
@@ -94,7 +94,7 @@ static func lines(
 		line.band = ConditionRules.band(facts, condition)
 		if line.band == KitDef.Band.NORMAL:
 			continue
-		line.effective = ConditionRules.effective_band(facts, condition, loadout)
+		line.effective = effective_band(state, facts, condition, loadout)
 		line.known = ConditionRules.shown_band(facts, report, condition) >= 0
 		line.kit_id = ConditionRules.kit_for(condition, line.band)
 		if line.known or not known_only:
@@ -162,17 +162,29 @@ static func turned_back_by(
 	return found
 
 
+## ConditionRules.effective_band() in [param state]: with the Gear rack, a kit that covers an
+## Extreme condition brings it down to Normal, not only to Harsh.
+static func effective_band(
+	state: GameState, facts: WorldFacts, condition: KitDef.Condition, loadout: Array[StringName]
+) -> KitDef.Band:
+	var band: KitDef.Band = ConditionRules.effective_band(facts, condition, loadout)
+	var was_extreme: bool = ConditionRules.band(facts, condition) == KitDef.Band.EXTREME
+	if was_extreme and band == KitDef.Band.HARSH and ResearchPerks.has(state, EXTRA_KIT_FLAG):
+		return KitDef.Band.NORMAL
+	return band
+
+
 ## Difficulty added to the checks of [param category] on a world of [param facts] for a team with
 ## [param loadout]: HARSH_PENALTY once when a condition of the category is still Harsh with the
 ## kits (cold, heat, air, radiation and terrain are Environmental; biohazard is Biological).
 static func harsh_penalty(
-	facts: WorldFacts, loadout: Array[StringName], category: ThreatRules.Category
+	state: GameState, facts: WorldFacts, loadout: Array[StringName], category: ThreatRules.Category
 ) -> int:
 	for index: int in KitDef.Condition.size():
 		var condition: KitDef.Condition = index as KitDef.Condition
 		if category_of(condition) != category:
 			continue
-		if ConditionRules.effective_band(facts, condition, loadout) == KitDef.Band.HARSH:
+		if effective_band(state, facts, condition, loadout) == KitDef.Band.HARSH:
 			return HARSH_PENALTY
 	return 0
 

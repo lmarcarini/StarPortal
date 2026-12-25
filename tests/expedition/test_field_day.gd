@@ -101,10 +101,14 @@ func test_military_eases_soldier_checks_only() -> void:
 	var plan: ExpeditionState = game.expedition
 	var base_soldier: int = FieldCheck.difficulty(soldier_event, facts)
 	var base_other: int = FieldCheck.difficulty(other_event, facts)
-	assert_int(ExpeditionFieldDay.difficulty(plan, soldier_event, facts)).is_equal(base_soldier)
+	assert_int(ExpeditionFieldDay.difficulty(game, plan, soldier_event, facts)).is_equal(
+		base_soldier
+	)
 	plan.purpose = ExpeditionState.Purpose.SURVEY
-	assert_int(ExpeditionFieldDay.difficulty(plan, soldier_event, facts)).is_equal(base_soldier - 1)
-	assert_int(ExpeditionFieldDay.difficulty(plan, other_event, facts)).is_equal(base_other)
+	assert_int(ExpeditionFieldDay.difficulty(game, plan, soldier_event, facts)).is_equal(
+		base_soldier - 1
+	)
+	assert_int(ExpeditionFieldDay.difficulty(game, plan, other_event, facts)).is_equal(base_other)
 
 
 func test_medic_turns_serious_into_light() -> void:

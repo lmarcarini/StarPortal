@@ -32,6 +32,7 @@ static func _is_progress(condition: ConditionDef) -> bool:
 		or condition is FirstTripCondition
 		or condition is FieldTrainingCondition
 		or condition is DocumentHeldCondition
+		or condition is FieldTaskCondition
 	)
 
 
@@ -40,6 +41,9 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 	if condition is CountAtLeastCondition:
 		var count: CountAtLeastCondition = condition
 		return ProgressCounters.value(state, count.counter) >= count.amount
+	if condition is FieldTaskCondition:
+		var asked: FieldTaskCondition = condition
+		return FieldTasks.count(state, asked.task) >= asked.amount
 	if condition is HeldAtLeastCondition:
 		var held: HeldAtLeastCondition = condition
 		return held_count(state, held.what) >= held.amount

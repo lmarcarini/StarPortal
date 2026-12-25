@@ -214,10 +214,14 @@ static func pick_room(state: GameState, def: ResearchDef) -> StringName:
 	return &"" if rooms.is_empty() else rooms[0].id
 
 
-## The first of [param def]'s requires that does not hold in [param state], or null.
+## The first of [param def]'s requires that does not hold in [param state], or null. A task to do
+## first (FieldTaskCondition) is asked only before the project is paid for, so a project a save
+## already had running goes on.
 static func first_failing(state: GameState, def: ResearchDef) -> ConditionDef:
-	var failing: Array[ConditionDef] = StoryRules.failing(state, def.requires)
-	return null if failing.is_empty() else failing[0]
+	for failing: ConditionDef in StoryRules.failing(state, def.requires):
+		if not (failing is FieldTaskCondition and is_paid_for(state, def.id)):
+			return failing
+	return null
 
 
 ## Ticks of work [param def] needs: its hours in ticks, the time for a standard crew.

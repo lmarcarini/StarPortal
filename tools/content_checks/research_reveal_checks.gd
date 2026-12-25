@@ -36,6 +36,9 @@ static func _unmet(condition: ConditionDef, ids: Dictionary[StringName, bool]) -
 			[ProgressCounters.LOCKS, ProgressCounters.ALIEN_TALKS, ProgressCounters.COLLAPSES]
 		)
 		return "" if known.has(counter) else "counts unknown '%s'" % counter
+	if condition is FieldTaskCondition:
+		var task: StringName = (condition as FieldTaskCondition).task
+		return "" if FieldTasks.TASKS.has(task) else "asks for unknown task '%s'" % task
 	if condition is HeldAtLeastCondition:
 		var what: StringName = (condition as HeldAtLeastCondition).what
 		return "" if HeldAtLeastCondition.WHATS.has(what) else "holds unknown '%s'" % what

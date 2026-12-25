@@ -11,4 +11,5 @@ body_key = &"DOC_MARK_ORCHARD_BODY"
 image = ExtResource("2_image")
 source_key = &"DOC_MARK_ORCHARD_SOURCE"
 world_id = &"world_orchard"
+alien_text = true
 id = &"doc_mark_orchard"

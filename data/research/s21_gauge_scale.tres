@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
-[ext_resource type="Script" path="res://src/content/story/conditions/count_at_least_condition.gd" id="3"]
+[ext_resource type="Script" path="res://src/content/story/conditions/field_task_condition.gd" id="3"]
 
 ; docs/content/research-and-progression.md section 10 (S21): the first project that asks the
 ; player to do something in the field before it can start (owner request 2026-12-24).
@@ -13,7 +13,7 @@ flag = &"gauge_scale"
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("3")
-counter = &"count_collapses"
+task = &"collapses"
 amount = 2
 
 [resource]

@@ -2,9 +2,8 @@ class_name ProgressCounters
 extends RefCounted
 ## Whole-number progress counters kept in GameState.flags, counted from domain events as the
 ## simulation drains them (M7): locks made, Drone flights, expeditions sent,
-## incursion warnings, alien conversations and wormholes seen to collapse. Research conditions
-## read them (CountAtLeastCondition): what shows a project, and what it asks the player to do
-## first. Never touches a Node.
+## incursion warnings, alien conversations and wormholes seen to collapse. Research
+## "Shows when" conditions (CountAtLeastCondition) and FieldTasks read them. Never touches a Node.
 ## Bible: docs/content/research-and-progression.md sections 6 and 10
 
 ## Counter flag of each counted event.
