@@ -55,8 +55,8 @@ the data and cannot be reached in play.
 
 | Step | What the player finds | How it moves forward |
 | --- | --- | --- |
-| **1. People were taken** | The first level dug under the base uncovers hundreds of bare human footprints in old salt, all going toward our Ring. In the Waste, an old human writing is cut at HARBOUR, VIGIL and MARKET | An analyst or an Archaeological trip copies the writing. Any one copy starts the research **The old writing** (S22), which gives an address |
-| **2. The dead city** (red herring) | DISTAFF: a human city, burned about 200 years ago. The Committee closes the file | Careful players notice too few graves, empty seed stores and no carts |
+| **1. People were taken** | The **Spine** and the research "What the Ring remembers" give the last address our Ring dialed, about 5,000 years ago; its Ring is buried. The first level dug under the base uncovers hundreds of bare human footprints in old salt, all going toward our Ring. In the Waste, an old human writing is cut at HARBOUR, VIGIL and MARKET | An analyst or an Archaeological trip copies the writing. Any one copy starts the research **The old writing** (S22), which gives the same address as the Spine. **Ring breaching** (S23) opens the buried Ring |
+| **2. The dead city** (red herring) | BARROW: a human city, burned about 200 years ago. The Committee closes the file | Careful players notice too few graves, empty seed stores and no carts |
 | **3. Somebody saw them** | Once the Ushen trust us, they recognise the writing | They name three places where the travellers stopped |
 | **4. The trail** | Three abandoned camps, each with a post carved with part of an address | The age of the ashes gives the order. Slower research gives the same answer |
 | **5. The refugees** | A few hundred people in a poor camp, hunted by the Ossar as runaway workers | A first Contact trip learns that a patrol is coming, and when |
@@ -71,12 +71,14 @@ conclusion.
 - **The footprints** arrive as a photograph (`doc_footprints`) when the player finishes the first new
   level of the base, with the NEW PAPERS card on the Wire. They are not needed for anything.
 - **The writing** ends with the same line everywhere: a road, a house and seven small drawings. The
-  drawings are DISTAFF's seven glyphs in order, so a careful player can dial them at once. Every
+  drawings are the seven glyphs the Spine spells, in order, so a careful player sees that both clues
+  point to one place. Every
   route to the Ushen passes one of the three places, except the shortcut of the traveller's marks.
-- **DISTAFF** has five finds. Any team sees that the city was human and when it burned. An analyst or
+- **The city** (BARROW) has six finds. Any team sees that the city was human and when it burned. An analyst or
   an Archaeological trip reads the names on the graves and sees that the looms were taken away; a
   medic counts the graves; a scientist finds the seed stores empty; an engineer or a soldier misses
-  the carts.
+  the carts. An engineer or an analyst sees that the Ring was closed after the fire, by somebody
+  else. Who closed it is for step 3 (proposal: the Ushen, to hide the travellers from the Ossar).
 - **The Committee's call** comes two hours after the player reports the city. The liaison closes the
   file. The player can point out any of the three oddities that were in the report. The file closes
   anyway, and the flag `dead_city_doubted` remembers it for a later step.

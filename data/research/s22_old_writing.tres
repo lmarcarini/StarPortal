@@ -17,7 +17,7 @@ document = &"doc_old_writing"
 
 [sub_resource type="Resource" id="fx1"]
 script = ExtResource("3")
-world = &"world_distaff"
+world = &"world_barrow"
 
 [resource]
 script = ExtResource("1")

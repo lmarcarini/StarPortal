@@ -7,5 +7,5 @@ script = ExtResource("1_doc")
 title_key = &"DOC_OLD_WRITING_TITLE"
 body_key = &"DOC_OLD_WRITING_BODY"
 source_key = &"DOC_OLD_WRITING_SOURCE"
-world_id = &"world_distaff"
+world_id = &"world_barrow"
 id = &"doc_old_writing"

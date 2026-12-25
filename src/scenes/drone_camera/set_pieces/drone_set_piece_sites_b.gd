@@ -1,6 +1,6 @@
 class_name DroneSetPieceSitesB
 extends RefCounted
-## Where the hand-placed set pieces of SHRINE, CROWN, THRESHOLD, CENOTAPH and DISTAFF stand. Pure:
+## Where the hand-placed set pieces of SHRINE, CROWN, THRESHOLD, CENOTAPH and BARROW stand. Pure:
 ## each function adds props to a DroneSetSpec from the generator it is given. The meshes are built
 ## by DroneSetPieceMeshesB.
 ## Bible: docs/content/act1-locations.md section 6 (way 2, authored set pieces)
@@ -109,7 +109,7 @@ static func cenotaph_markers(rng: RandomNumberGenerator, spec: DroneSetSpec) -> 
 		radius += 1.7
 
 
-## DISTAFF: a street of roofless, burned houses on both sides of the Ring, and more streets of
+## BARROW: a street of roofless, burned houses on both sides of the Ring, and more streets of
 ## them behind it, up to the edge of the view.
 static func burned_city(rng: RandomNumberGenerator, spec: DroneSetSpec) -> void:
 	var facing: float = DroneScatter.toward_camera(spec)

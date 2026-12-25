@@ -18,6 +18,7 @@ const LIT: float = 5.0
 const WARM: Color = Color(1.0, 0.42, 0.1)
 const WARMTH: float = 0.55
 ## The address the quiet column spells, first seal first: world_barrow's, dialed from Earth.
+## The rubbings of the old writing end with the same seven (tools/document_art/writing_art.gd).
 const CALL: Array[int] = [35, 10, 19, 24, 29, 5, 15]
 ## How far the first seal's disc drifts, and how much less each later one does, in radians.
 const FURTHEST: float = 0.96

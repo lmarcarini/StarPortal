@@ -40,7 +40,6 @@ const DEPTHS: Dictionary[StringName, int] = {
 	&"market": 2,
 	&"sheaf": 3,
 	&"barrow": 0,
-	&"distaff": 0,
 }
 
 var _worlds: Array[WorldDef] = []
@@ -92,7 +91,8 @@ func test_mermaid_lists_the_doc_edges() -> void:
 	assert_str(text).contains("  MARKET --> SHEAF\n")
 	assert_str(text).contains("-.-> HEARTH")
 	assert_str(text).contains("-.-> WAYSTATION")
-	assert_str(text).contains("-.-> DISTAFF")
+	assert_str(text).contains("SPINE([The Spine's seven discs]) -.-> BARROW")
+	assert_str(text).contains("WRITING([The old writing]) -.-> BARROW")
 
 
 func test_conditions_and_kits() -> void:
@@ -113,8 +113,6 @@ func test_page_lists_every_world_with_the_players_name() -> void:
 	assert_int(page.world_row_count()).is_equal(DEPTHS.size())
 	var first: TreeItem = page.tree.get_root().get_first_child().get_first_child()
 	assert_str(first.get_text(0)).is_equal("BARROW")
-	first = first.get_next()
-	assert_str(first.get_text(0)).is_equal("DISTAFF")
 	first = first.get_next()
 	assert_str(first.get_text(0)).is_equal("SILL")
 	assert_str(first.get_text(1)).is_equal("Grey Plateau")

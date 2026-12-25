@@ -1,6 +1,6 @@
 class_name DroneSetPieceMeshesB
 extends RefCounted
-## The meshes of the set pieces of SHRINE, CROWN, THRESHOLD, CENOTAPH and DISTAFF. Flat-coloured
+## The meshes of the set pieces of SHRINE, CROWN, THRESHOLD, CENOTAPH and BARROW. Flat-coloured
 ## primitives, sized by the prop's size and coloured by its colour; the markers of a ring are one
 ## MultiMesh each, so thousands cost a few draw calls. Static; touches no scene.
 ## Bible: docs/content/act1-locations.md section 6 (way 2, authored set pieces)

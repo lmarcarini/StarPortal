@@ -14,7 +14,7 @@ const _PIECES: Dictionary[StringName, StringName] = {
 	&"crown": &"garden_dome",
 	&"threshold": &"deep_light",
 	&"cenotaph": &"marker_ring",
-	&"distaff": &"burned_house",
+	&"barrow": &"burned_house",
 }
 
 

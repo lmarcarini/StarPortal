@@ -64,7 +64,7 @@ func test_only_trips_with_their_work_done_count() -> void:
 func test_a_ruined_world_counts_once() -> void:
 	for world_id: StringName in [&"world_vigil", &"world_vigil", &"world_bellworks", &"world_ford"]:
 		_trip(world_id)
-	_trip(&"world_distaff", "failed")
+	_trip(&"world_barrow", "failed")
 	assert_int(FieldTasks.count(_state, FieldTasks.RUINED_WORLDS)).is_equal(2)
 
 

@@ -3,7 +3,7 @@ extends DroneSetLayer
 ## The hand-placed set piece of an authored world, named by the WorldDef's set piece id: SILL's
 ## carved slab, MILESTONE's bronze pegs, GLASSFIELD's glass ring, BELLWORKS' bells, LANTERN's
 ## platform, SHRINE's mouthless figures, CROWN's garden dome, THRESHOLD's lights in deep water
-## CENOTAPH's markers and DISTAFF's burned streets. Procedural worlds have none (an empty id places
+## CENOTAPH's markers and BARROW's burned streets. Procedural worlds have none (an empty id places
 ## nothing). Runs after the layers that place props and before the Ring's site, which may re-aim
 ## the camera.
 ## Bible: docs/content/act1-locations.md section 6 (way 2, authored set pieces)

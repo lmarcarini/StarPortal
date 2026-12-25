@@ -15,8 +15,8 @@ const CUT := Color(0.16, 0.15, 0.15)
 const SALT := Color(0.66, 0.63, 0.59)
 const PRINT := Color(0.33, 0.3, 0.28)
 const CAPTION := Color(0.95, 0.93, 0.88)
-## The dead city's seven glyphs, in entry order.
-const ROAD_HOME: Array[int] = [35, 19, 10, 5, 24, 15, 3]
+## The dead city's seven glyphs, in entry order: the same seven the Spine spells.
+const ROAD_HOME: Array[int] = SpineDiscs.CALL
 ## The signs of the old writing: strokes of points in a unit square.
 const SIGNS: Dictionary[StringName, Array] = {
 	&"road":
