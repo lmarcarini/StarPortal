@@ -5,6 +5,9 @@ extends Button
 ## its cell, OPEN or SEALED). The picked squad and a sealed door are outlined amber.
 ## Bible: docs/content/interface-reference.md section 8
 
+## Tile size, in pixels.
+const SIZE: Vector2 = Vector2(106, 128)
+
 var icon_id: StringName = &"threat"
 var title: String = ""
 var value: String = ""
@@ -14,7 +17,7 @@ var lit: bool = false
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
-	custom_minimum_size = RoomCardKey.SIZE
+	custom_minimum_size = SIZE
 	RefKeyLook.clear_boxes(self)
 	add_theme_color_override(&"font_color", Color(0, 0, 0, 0))
 	for event: Signal in [focus_entered, focus_exited, mouse_entered, mouse_exited]:

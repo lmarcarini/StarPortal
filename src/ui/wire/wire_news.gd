@@ -21,6 +21,7 @@ var _drain: float = 1.0
 var _label: Label = Label.new()
 var _go: RefKey = RefKey.new()
 var _close: RefKey = RefKey.new()
+var _on_ring: bool = false
 
 
 func _init() -> void:
@@ -47,6 +48,16 @@ func _init() -> void:
 func _ready() -> void:
 	_go.set_help("WIRE_KEY_GO_TO")
 	_close.set_help("WIRE_KEY_DISMISS")
+
+
+## Shows the line with no plate behind it ([param on]: the Ring overlay).
+func set_on_ring(on: bool) -> void:
+	_on_ring = on
+	for key: RefKey in get_keys():
+		key.skin = RefKey.Finish.DISC if on else RefKey.Finish.PLATE
+	_label.add_theme_constant_override(&"outline_size", 6 if on else 0)
+	_label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.55))
+	queue_redraw()
 
 
 ## Shows [param news], newest first; hidden when there is none.
@@ -103,7 +114,10 @@ func _on_key(action: WireAction) -> void:
 func _draw() -> void:
 	if _news.is_empty():
 		return
-	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, SIZE), true, false)
+	if _on_ring:
+		RingPaint.soft_dark(self, Rect2(Vector2.ZERO, SIZE), 0.65)
+	else:
+		RefPaint.steel_plate(self, Rect2(Vector2.ZERO, SIZE), true, false)
 	var full: float = SIZE.y - 4.0
 	draw_rect(Rect2(2, 2, 4, full), RefPaint.DIM.darkened(0.7))
 	draw_rect(Rect2(2, 2 + full * (1.0 - _drain), 4, full * _drain), RefPaint.DIM)

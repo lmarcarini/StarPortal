@@ -12,7 +12,12 @@ const SHORT: Dictionary[StringName, StringName] = {
 }
 
 
-## The card title of [param def].
+## The card title of [param def], upper case.
 static func title(def: RoomDef) -> String:
+	return short_name(def).to_upper()
+
+
+## The name of [param def], short where the full one does not fit a card.
+static func short_name(def: RoomDef) -> String:
 	var key: StringName = SHORT.get(def.id, def.name_key)
-	return TranslationServer.translate(key).to_upper()
+	return TranslationServer.translate(key)

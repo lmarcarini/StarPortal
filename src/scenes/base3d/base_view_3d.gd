@@ -24,6 +24,7 @@ const _DEAD: float = 0.2
 var turn_blocked: Callable = Callable()
 
 var _crates: Array[Vector2i] = []
+var _surround: BaseSurround3D = BaseSurround3D.new()
 
 @onready var shell: BaseShell3D = %Shell
 @onready var camera: BaseCamera = %Camera
@@ -37,6 +38,7 @@ var _crates: Array[Vector2i] = []
 
 func _ready() -> void:
 	resized.connect(_on_resized)
+	_viewport.add_child(_surround)
 	people.bind(dressing, camera)
 	camera.turn_finished.connect(shell.set_quarter)
 	_on_resized()
@@ -75,7 +77,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	var cells: Vector2 = Vector2(base.grid_size)
 	var edge: float = BaseKit.CELL_M
-	camera.frame(Rect2(-edge * 0.5, -edge * 0.5, cells.x * edge, cells.y * edge), _aspect())
+	var ground: Rect2 = Rect2(-edge * 0.5, -edge * 0.5, cells.x * edge, cells.y * edge)
+	camera.frame(ground, _aspect())
+	_surround.fit(ground.grow(edge))
 	camera.snap_to(0)
 	camera.zoom_by(START_ZOOM)
 	shell.setup(base, defs, level)
@@ -107,6 +111,11 @@ func show_level(level: int) -> void:
 func add_overlays(world: Node3D, screen: Control) -> void:
 	_viewport.add_child(world)
 	add_child(screen)
+
+
+## Puts [param node] in the 3D world.
+func add_to_world(node: Node3D) -> void:
+	_viewport.add_child(node)
 
 
 ## The pan asked for now, x right and y up the screen, each -1..1: the arrow keys, the right

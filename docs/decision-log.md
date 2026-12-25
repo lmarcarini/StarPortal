@@ -665,3 +665,9 @@ Each entry has four fields:
 - **Decision:** The ruined city of the Kindred story lies behind BARROW's buried Ring, at the address the Spine spells and "What the Ring remembers" reads. DISTAFF, its separate location, is gone. The old writing ends with the same seven glyphs, as a second clue. Ring breaching (S23) opens the way. One new find: the Ring was closed after the fire, by somebody else.
 - **Reason:** Owner, 2026-12-25: the story should be part of the Spine, and the ruined city the place it points to; the owner then chose to keep the Ring buried, so that Ring breaching has a destination. The second clue, the new find and the wording are Claude's proposal.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) section 5, [content/first-contact.md](content/first-contact.md) section 3
+
+## 2026-12-25 — The Ring overlay
+
+- **Decision:** The steel bars round the screen give way to an overlay built on the Ring: half of it at the bottom centre holds the time, the charge and the four stations; readings stand plain at the top left, pause and speed at the top right; alerts are discs; the base fills the screen, with room names painted on the floors and a paper card beside the selected room. It is built station by station, the Base first.
+- **Reason:** Owner, 2026-12-25: the old overlay was too plain and took too much space. The owner chose this among three mocked-up directions (the Ring, paper, stencil) and moved the speed keys to the top right.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 8 and 11

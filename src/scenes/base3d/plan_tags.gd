@@ -1,9 +1,10 @@
 class_name PlanTags
 extends Control
-## The steel tags over the 3D rooms (M16-12), drawn in screen space from the projected room
-## positions so they keep one pixel size at every zoom: a lamp (green on, amber site, dark
-## off), the room's NAME, present/slots (the POWER mode shows the MW instead, a site its
-## progress) and a red NO WAY IN lamp. A small room gets a shorter tag: the name cut to fit,
+## The tags over the 3D rooms (M16-12), drawn in screen space from the projected room
+## positions so they keep one pixel size at every zoom. A room's name is painted on its floor
+## ([FloorNames3D]), so a room that simply runs has no tag. A tag shows when there is more to
+## say: a site's name and progress, a room that is off, NO WAY IN, the MW in POWER mode, the
+## places taken in STAFF mode. A small room gets a shorter tag: the name cut to fit,
 ## then the lamp alone. Squads get their numbered square. Reads the plan's state only; the text
 ## comes from [PlanTile], the same as the 2D plan.
 ## Design: docs/content/base-3d.md section 2
@@ -89,6 +90,16 @@ func lines(tile: PlanTile, room_px: float) -> Array[String]:
 	return [head, tail]
 
 
+## Whether [param tile] has something to say beyond its name on the floor; [param staffing] is
+## the STAFF mode.
+static func has_news(tile: PlanTile, staffing: bool) -> bool:
+	if tile.state != &"on" or tile.no_way_in:
+		return true
+	if tile.power_view:
+		return not tile.mw.is_empty()
+	return staffing and tile.slots > 0
+
+
 func _tail(tile: PlanTile) -> String:
 	if tile.power_view:
 		return tile.mw
@@ -112,7 +123,13 @@ func _draw_room(state: GameState, room: RoomState, def: RoomDef) -> void:
 	tile.power_view = _plan.power_view
 	var at: Vector2 = screen_of(cells, ShellRules.WALL_HEIGHT_M * 1.4)
 	var room_px: float = span_px(cells)
+	if not has_news(tile, _plan.staff_layer.tint) and room.id != _plan.lit_room:
+		return
 	var parts: Array[String] = lines(tile, room_px)
+	if tile.state != &"site" and parts.size() == 2 and not parts[1].is_empty():
+		parts[0] = ""
+	elif tile.state == &"off" and not parts.is_empty():
+		parts = ["", TranslationServer.translate(&"BASE_POWER_OFF")]
 	var lit: Color = _lamp_colour(tile)
 	if parts.is_empty():
 		_lamp(at, tile, lit)

@@ -100,6 +100,7 @@ own content until its phase rebuilds it.
 | Titles on plates and cards | Barlow Condensed SemiBold, upper case | 22–28 | +2 |
 | Key labels | Barlow Condensed SemiBold, upper case | 18–26 (DIAL 50, CLOSE 46, GO 36) | +2 |
 | Secondary lines | Barlow Condensed Medium | 15–17 | +1 |
+| Room names on the Base's floors | Saira Stencil One, upper case | fitted to the floor | 0 |
 | Numbers | IBM Plex Mono Bold | 18–24 | 0 |
 | Deltas and units | IBM Plex Mono Regular | 16 | 0 |
 
@@ -109,7 +110,7 @@ documents and conversations.
 **Icons:** line icons, 3 px stroke, drawn at 24–56 px; the set in the reference is the
 minimum.
 
-## 4. The frame (every station)
+## 4. The frame (the Gate, the Lab and the Office; the Base has section 11)
 
 **Top bar** (`top_bar`): a dark band with four steel plates. (The site plate, SITE CAIRN
 and the programme line, went on 2026-12-16: it told the player nothing.)
@@ -219,48 +220,41 @@ The owner decided on 2026-11-16 that the stations are rendered as real-time 3D s
 frame above does not change; only what is behind it does. The plate stays as the stand-in
 until the 3D Gate hall exists, and the reference images keep using it.
 
-## 8. Base station (owner decision 2026-11-17: the lit plan table, option B)
+## 8. Base station (full screen under the Ring overlay, owner decision 2026-12-25)
 
-The owner preferred the 3D cut-away (option A) but put it in the backlog: the interface
-comes first, so the Base is a lit 2D plan table for now.
+**Images:** the pictures `ref_base_*.png` and `overlay_base.png` show the older lit plan table
+and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it is section 11.
 
-**Images:** `docs/reference/ref_base_build.png`, `ref_base_power.png`, `ref_base_staff.png`,
-`overlay_base.png`. Regions are in `layout.json` (`base_*`, `room_panel`,
-`base_plan_grid`). Drawn by `tools/reference/base_ref.py` with the shared kit
-`tools/reference/refkit.py`.
-
-- **Background:** the station area is a steel table surface; the frame is the same as on
-  every station.
-- `base_table`: a steel plate; inside it `base_glass`, dark glass with a faint grid.
-- `base_plan_grid`: the level's cells, 80 px each at 1080p (origin and size in
-  layout.json). The plan zooms and pans when a level is larger than the glass.
-- **Rooms:** tiles inset 4 px from their cells: fill by state (on: dark green with a soft
-  glow and a green rim; off: dark grey; site: dark ochre with a progress bar and what is
-  being built), a 24 px type icon and the name (18) top left, a green lamp top right when
-  on. Staff slots along the bottom: filled discs with the role letter, empty rings for
-  free slots. The selected room has a 4 px amber outline. The Gate Room shows the Ring.
-- **Corridors:** darker strips inset 8 px.
-- `base_levels`: keys L1 to L4, 56 × 52, 8 px apart; current amber, dug steel, undug off.
-- `base_dig`: **DIG** key right under the level keys (owner request), 56 × 88, a down
-  arrow; the next level and its cost on a dim line under it. Pressing it starts digging
-  the next level (the same command as today's Dig card).
-- `room_panel`: the selected room (replaces the Gate's destinations panel): title with
-  icon, what it is doing with a progress bar, a POWER key showing state and MW, staff
-  faces (filled; dimmed while the person is not at work there, with a moon while they rest; a
-  press on one unassigns the person) and empty slots (+), installed items and + INSTALL, DEMOLISH at the foot.
-- **Console** (`station_console`): four mode keys on the left (`base_console_modes`):
-  BUILD, POWER, STAFF, SECURITY; the current one lit. The tray (`base_console_tray`)
-  depends on the mode:
-  - BUILD: room cards 106 wide (icon, name, price in amber, size). Pick one and a green
-    ghost follows the cursor on the plan; click to place; right click or Esc cancels.
-  - POWER: supply, use and charging on one line; one breaker per powered room (lever up
+- `base_glass`: the 3D cut-away fills the whole screen, with dark rock on every side of the
+  level (`BaseSurround3D`), so it never ends in black. A soft shade at the top and the bottom
+  keeps the words over it readable.
+- **Rooms:** each room's name is painted on its floor in stencil letters (Saira Stencil One,
+  `FloorNames3D`): one short word, as large as the floor lets it be; furniture and people stand
+  on it, and it turns with the view. A room that simply runs has no tag. A tag shows only when
+  there is more to say: a site and its progress, a room that is off, NO WAY IN, the MW in Power,
+  the places taken in Staff.
+- **Room card:** a sheet of paper beside the selected room, joined to it by a thin line, and
+  gone when nothing is selected. It never covers the tray, the Ring or the readings. The name,
+  what the room is doing with a progress bar, staff faces (filled; dimmed while the person is
+  not at work there, with a moon while they rest; a press on one unassigns the person), empty
+  places (+) and the power switch with its MW. The key in its corner opens a drawer under it:
+  doors, installed items, what can be installed, and DEMOLISH.
+- `base_levels`: a bronze disc for each level, the current one lit, and under them **DIG**
+  (a down arrow; the next level and its cost under it). Pressing it starts digging the next
+  level.
+- `base_console_modes`: **Build, Power, Staff, Security** as words, the current one amber and
+  underlined. Security is there once a Security Post or a blast door exists. The tray
+  (`base_console_tray`) depends on the mode, with no plate behind it:
+  - Build: a small model of each room (`art/ui/rooms/`, made by `tools/room_models`), its name
+    and price. Pick one and a green ghost follows the cursor on the plan; click to place; right
+    click or Esc cancels.
+  - Power: supply, use and charging on one line; one breaker per powered room (lever up
     amber = on). Rooms on the plan turn amber or grey and show their MW. Pointing at a breaker
     (mouse, or keyboard or gamepad focus) lights its room on the plan and rings its level's key
     (owner, 2026-12-25).
-  - STAFF: everyone on base as face tiles (name, role letter, room); drag a tile onto a
-    room's empty slot (a dashed amber line follows), or onto the tray to unassign.
-  - SECURITY: squads and doors, same tile style (no reference image yet; follow BUILD's
-    layout).
+  - Staff: everyone on base as faces (name, role letter, room); drag one onto a room's empty
+    slot (a dashed amber line follows), or onto the tray to unassign.
+  - Security: squads and doors.
 
 ## 9. Lab station
 
@@ -377,3 +371,29 @@ object on the desk is a control; there are no props.
 
 Textures: `art/ui/desk/` (CC0, ambientCG), tinted in code; paper is Paper006 over a flat
 paper colour.
+
+## 11. The Ring overlay (owner decision 2026-12-25)
+
+The frame of section 4 was too plain and covered two thirds of the Base. The Ring overlay
+replaces it one station at a time; the **Base** has it, the Gate, the Lab and the Office still
+have section 4's frame until their turn. Regions are `ring_*` in `layout.json` (`RingLayout`).
+
+**Rules.** Stone and bronze are controls; paper is for reading. Nothing keeps a place when it
+has nothing to say. Going from one room to another needs no closing.
+
+- `ring_hub` (`RingHub`): the top half of our own Ring, bottom centre. The time and the date
+  are in its middle. The blue arc inside it is the stored charge over the capacity; its hover
+  gives the numbers. Its four upper clamps are the stations, Gate, Base, Lab and Office: the
+  lens of the current one is lit amber and its name is larger. The top clamp is **DIAL**: it
+  lights blue when the charge is enough for the address chosen at the Gate, and opens the Gate.
+  While the Gate dials, is open or has someone coming, the Ring's inside turns blue and a line
+  under the date says so, with the time left; there is no gate monitor.
+- `ring_readings`: funds with the day's change, beds and power as plain words over a soft
+  shade. The power warning stands beside them.
+- `ring_speed`: pause, 1×, 3× and 10× on a bronze capsule, top right, and settings on a disc
+  beside it (owner, 2026-12-25: speed belongs top right, not in the Ring).
+- `ring_call`: there only while the phone rings: the caller's face, their name and Answer.
+- `ring_alerts` (`WireDisc`): each wire card is a bronze disc with its icon. The most pressing
+  one is open, with its title, line and keys; the others open under the pointer or with focus.
+  News and the +N key are as in section 4, with no plate.
+- In a blackout the Base's clamp glows red.

@@ -73,10 +73,10 @@ var _picked: StringName = &""
 
 func _init() -> void:
 	add_theme_constant_override(&"separation", 4)
-	_rooms.add_theme_constant_override(&"separation", 8)
+	_rooms.add_theme_constant_override(&"separation", 6)
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_scroll.custom_minimum_size = Vector2(0, RoomCardKey.SIZE.y + 16)
+	_scroll.custom_minimum_size = Vector2(0, RoomCardKey.SIZE.y + 4)
 	_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.add_child(_rooms)
 	add_child(_scroll)
@@ -151,7 +151,7 @@ func _card(def_id: StringName, def: RoomDef) -> RoomCardKey:
 	card.name = String(def_id)
 	card.def_id = def_id
 	card.text = def.name_key
-	card.title = BuildCardText.title(def)
+	card.title = BuildCardText.short_name(def)
 	card.price = BaseTableSetup.short_money(def.build_cost_k)
 	card.cells = "%d×%d" % [def.size_cells.x, def.size_cells.y]
 	return card
@@ -162,7 +162,7 @@ func _add_door_button(
 ) -> void:
 	var button := RoomCardKey.new()
 	button.text = name_key
-	button.title = tr(name_key).to_upper()
+	button.title = tr(name_key)
 	button.def_id = id
 	button.cells = size
 	button.set_help(tr(summary))

@@ -30,7 +30,7 @@ var _scroll := ScrollContainer.new()
 func _init() -> void:
 	name = &"SecuritySubTab"
 	visible = false
-	custom_minimum_size = Vector2(0, RoomCardKey.SIZE.y + 16)
+	custom_minimum_size = Vector2(0, SecurityTile.SIZE.y + 16)
 	var keys: Dictionary[RefKey, StringName] = {
 		hold_button: &"SECURITY_HOLD_KEY", fall_back_button: &"SECURITY_FALL_BACK_KEY"
 	}

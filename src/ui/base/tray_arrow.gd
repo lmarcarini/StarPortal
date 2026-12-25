@@ -42,6 +42,7 @@ func _watch(scroll: ScrollContainer, back: bool) -> void:
 	icon_id = &"arrow_left" if back else &"arrow"
 	name = "TrayArrowBack" if back else "TrayArrow"
 	z_index = 2
+	skin = RefKey.Finish.DISC
 	pressed.connect(func() -> void: _scroll.scroll_horizontal += -STEP if _back else STEP)
 	scroll.get_parent().add_child(self)
 
@@ -56,6 +57,6 @@ func _process(_delta: float) -> void:
 		visible = scrolls and bar.value > 1.0
 	else:
 		visible = scrolls and bar.value < bar.max_value - bar.page - 1.0
-	size = Vector2(28, minf(_scroll.size.y - 16.0, 112.0))
+	size = Vector2(38, 38)
 	var x: float = 0.0 if _back else _scroll.size.x - size.x
-	global_position = _scroll.global_position + Vector2(x, 8)
+	global_position = _scroll.global_position + Vector2(x, (_scroll.size.y - size.y) * 0.5)

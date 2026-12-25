@@ -7,6 +7,14 @@ extends Button
 ## Hover lightens it, focus rings it in amber. Draws itself: the theme's boxes are cleared.
 ## Bible: docs/content/interface-reference.md sections 3 and 4
 
+## How the key is made: the steel plate, or one of the Ring overlay's looks ([RingKeyFace]).
+enum Finish { PLATE, DISC, WORD, BARE, SWITCH }
+
+## The material the key is drawn in.
+var skin: Finish = Finish.PLATE:
+	set(value):
+		skin = value
+		queue_redraw()
 ## The style shown while enabled.
 var style: RefPaint.KeyStyle = RefPaint.KeyStyle.STEEL:
 	set(value):
@@ -83,6 +91,9 @@ func shown_style() -> RefPaint.KeyStyle:
 
 
 func _draw() -> void:
+	if skin != Finish.PLATE:
+		RingKeyFace.draw(self)
+		return
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
 	var ink: Color = RefPaint.key(self, rect, shown_style())
 	if is_hovered() and not disabled:

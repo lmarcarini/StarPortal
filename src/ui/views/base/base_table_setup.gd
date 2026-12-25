@@ -1,20 +1,25 @@
 class_name BaseTableSetup
 extends RefCounted
-## Sets the Base view up as the lit plan table (M6-02): adds the table furniture behind the
-## controls and the console's mode keys, hides what the reference does not show (the room
-## camera, the old staff list, the power switch: the room card's POWER key drives it), and
-## lays every part on its region.
-## Bible: docs/content/interface-reference.md section 8
+## Sets the Base view up as the full-screen base under the Ring overlay: adds the shade over the
+## picture, the tray's tabs and the line from the room card to its room, hides what the overlay
+## does not show (the room camera, the old staff list, the power switch: the room card's POWER key
+## drives it), and lays every part on its region.
+## Bible: docs/content/interface-reference.md sections 8 and 11
 
 
 ## Sets [param view] up with [param card] and [param modes].
 static func ready(view: BaseView, card: RoomCard, modes: BaseModeKeys) -> void:
-	var table: BaseTable = BaseTable.new()
-	view.add_child(table)
-	view.move_child(table, 0)
+	var shade: BaseShade = BaseShade.new()
+	view.add_child(shade)
+	view.move_child(shade, view.get_node(^"%Glass").get_index() + 1)
 	view.add_child(modes)
 	view.add_child(StaffDragLine.new())
-	BaseView3DHost.attach(view)
+	var leader: RoomLeader = RoomLeader.new()
+	view.add_child(leader)
+	view.move_child(leader, shade.get_index() + 1)
+	leader.bind(card, view.get_plan(), BaseView3DHost.attach(view))
+	(view.get_node(^"%LevelTabs") as LevelTabs).move_to_front()
+	card.z_index = 1
 	modes.bind(view.get_sub_tabs())
 	view.room_camera.visible = false
 	view.get_staff_slots().visible = false
@@ -23,23 +28,20 @@ static func ready(view: BaseView, card: RoomCard, modes: BaseModeKeys) -> void:
 	view.get_plan().staff_layer.visible = false
 	card.power_pressed.connect(view.get_power().room_switch.toggle_requested.emit)
 	card.unassign_pressed.connect((view.get_node(^"Tabs") as BaseViewTabs).unassign)
-	view.resized.connect(place.bind(view, card, modes))
-	place(view, card, modes)
+	view.resized.connect(place.bind(view, modes))
+	place(view, modes)
 
 
 ## Puts every part of [param view] on its region.
-static func place(view: BaseView, card: RoomCard, modes: BaseModeKeys) -> void:
+static func place(view: BaseView, modes: BaseModeKeys) -> void:
 	var regions: Dictionary[Control, StringName] = {
 		view.get_node(^"%LevelTabs") as Control: &"base_levels",
 		view.get_node(^"%Glass") as Control: &"base_glass",
 		view.get_node(^"%Tray") as Control: &"base_console_tray",
 		modes: &"base_console_modes",
-		card: &"room_panel",
 	}
 	for control: Control in regions:
 		BaseLayout.place(control, regions[control], view.size.x)
-	var levels: Control = view.get_node(^"%LevelTabs") as Control
-	levels.size.y = LevelTabs.DIG_TOP + LevelTabs.DIG_SIZE.y + 30.0
 
 
 ## "$2.5M" or "$600k" for [param amount_k] thousand dollars.
