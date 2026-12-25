@@ -298,7 +298,8 @@ func _on_event(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> vo
 	refresh()
 
 
-## While shown, redraws when an hour of time left passes or the research moves.
+## While shown, redraws when an hour of time left passes, the research moves, or a project
+## stops, goes on or stands still for another reason.
 func _on_tick(_tick: int) -> void:
 	if _simulation == null:
 		return
@@ -308,7 +309,10 @@ func _on_tick(_tick: int) -> void:
 
 
 static func _research_signature(state: GameState) -> int:
-	return hash([state.research.to_dict(), state.clock.tick / 60])
+	var pauses: Array[int] = []
+	for room_id: StringName in state.research.benches:
+		pauses.append(ResearchPause.of_bench(state, room_id))
+	return hash([state.research.to_dict(), state.clock.tick / 60, pauses])
 
 
 ## Ticks are skipped while the station is hidden, so showing it rereads everything.

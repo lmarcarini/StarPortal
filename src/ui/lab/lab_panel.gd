@@ -9,7 +9,8 @@ extends Control
 ## far it got in place of NEEDS, and START reads CONTINUE once it has some progress. A project that
 ## asks the player to do something first says what and how far it is under FIRST, with both keys
 ## off until it is done. Above the
-## keys: a refusal, else which project START would set aside. Emits only; the view submits the
+## keys: a refusal, else why the running project stands still (START then reads PAUSED), else
+## which project START would set aside. Emits only; the view submits the
 ## commands.
 ## Bible: docs/content/interface-reference.md section 9
 
@@ -33,6 +34,7 @@ var _needs: Array[String] = []
 var _notice: String = ""
 var _paid: String = ""
 var _sets_aside: String = ""
+var _paused: String = ""
 var _task: String = ""
 var _task_count: String = ""
 
@@ -100,6 +102,11 @@ func set_aside_line() -> String:
 	return _sets_aside
 
 
+## "Paused: the staff are resting. ..." while the project runs but stands still, else "".
+func paused_line() -> String:
+	return _paused
+
+
 ## What the player must do before the project can start, or "".
 func task_line() -> String:
 	return _task
@@ -114,6 +121,7 @@ func _show_keys(state: GameState) -> void:
 	start_key.visible = _def != null
 	queue_key.visible = _def != null
 	_paid = ""
+	_paused = "" if _def == null else LabPauseText.why(state, _def)
 	_task = "" if _def == null else LabText.task(state, _def)
 	if _def == null:
 		return
@@ -123,7 +131,7 @@ func _show_keys(state: GameState) -> void:
 	var pct: int = LabText.percent_done(state, _def)
 	start_key.label = "LAB_START" if pct == 0 else "LAB_CONTINUE"
 	if running:
-		start_key.label = "LAB_RUNNING"
+		start_key.label = "LAB_RUNNING" if _paused.is_empty() else "LAB_PAUSED_KEY"
 	start_key.label_size = 22 if running else 26
 	start_key.style = RefPaint.KeyStyle.STEEL if running else RefPaint.KeyStyle.AMBER
 	start_key.disabled = done or running or not _task.is_empty()
@@ -165,10 +173,17 @@ func _draw() -> void:
 	_draw_message()
 
 
-## The refusal in red, else the project START would set aside, above the keys.
+## The refusal in red, else why the project stands still in amber, else the project START would
+## set aside, above the keys.
 func _draw_message() -> void:
-	var words: String = _sets_aside if _notice.is_empty() else _notice
-	var ink: Color = RefPaint.DIM if _notice.is_empty() else RefPaint.RED
+	var words: String = _sets_aside
+	var ink: Color = RefPaint.DIM
+	if not _notice.is_empty():
+		words = _notice
+		ink = RefPaint.RED
+	elif not _paused.is_empty():
+		words = _paused
+		ink = RefPaint.AMBER
 	var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, ink, 1.0)
 	var rows: Array[String] = LabPanel.wrap(style, words, size.x - 28)
 	for index: int in rows.size():

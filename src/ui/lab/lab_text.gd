@@ -78,8 +78,8 @@ static func percent_done(state: GameState, def: ResearchDef) -> int:
 	return clampi(ticks * 100 / maxi(1, ResearchRules.total_ticks(def)), 0, 100)
 
 
-## "62% · 4H LEFT" for the running [param def], or why it stands still: "62% · NO POWER",
-## "62% · DAMAGED", "62% · NO STAFF" or "62% · STOPPED" (its building was demolished).
+## "62% · 4H LEFT" for the running [param def], or why it stands still: "62% · STAFF RESTING"
+## (LabPauseText.short) or "62% · STOPPED" (its building was demolished).
 static func running_line(state: GameState, def: ResearchDef) -> String:
 	var room_id: StringName = state.research.room_running(def.id)
 	if room_id.is_empty():
@@ -88,12 +88,10 @@ static func running_line(state: GameState, def: ResearchDef) -> String:
 	if not ResearchRules.stranded_at(state, def.id).is_empty():
 		return "%d%% · %s" % [pct, _tr(&"LAB_STOPPED")]
 	var room: RoomState = state.base.find_room(room_id)
-	var stopped: String = off_reason(state, room)
-	if not stopped.is_empty():
-		return "%d%% · %s" % [pct, stopped]
+	var paused: String = LabPauseText.short(ResearchPause.of_bench(state, room_id))
+	if not paused.is_empty():
+		return "%d%% · %s" % [pct, paused]
 	var left: int = ResearchSpeed.ticks_left(state, room)
-	if left < 0:
-		return "%d%% · %s" % [pct, _tr(&"LAB_NO_STAFF")]
 	return "%d%% · %s" % [pct, _tr(&"LAB_LEFT").format({"time": ResearchText.duration(left)})]
 
 

@@ -71,15 +71,17 @@ static func present(state: GameState, room: RoomState) -> Array[PersonState]:
 
 
 ## The people of [param room] at work: present() less the injured, who are off work until
-## healed, and the team away, who keep the room until they return
-## (docs/content/m3-beyond-the-ring.md section 4). Every rule that counts a room's staff
+## healed, the team away, who keep the room until they return
+## (docs/content/m3-beyond-the-ring.md section 4), and those resting there for want of a free
+## bed (docs/content/base-3d.md section 7). Every rule that counts a room's staff
 ## (research, workshop, infirmary, confidence) goes through this.
 static func working(state: GameState, room: RoomState) -> Array[PersonState]:
 	var found: Array[PersonState] = []
 	var away: Array[StringName] = state.expeditions.away_ids()
 	for person: PersonState in present(state, room):
-		if not person.is_injured() and not person.id in away:
-			found.append(person)
+		if person.is_injured() or person.id in away or ShiftRules.is_at_rest(person):
+			continue
+		found.append(person)
 	return found
 
 

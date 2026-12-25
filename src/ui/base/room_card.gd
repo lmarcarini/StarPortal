@@ -132,7 +132,7 @@ func _sync_faces() -> void:
 	for k: int in _faces.size():
 		_faces[k].visible = k < people.size()
 		if k < people.size():
-			_faces[k].show_person(people[k], StaffRules.is_present(state, people[k], _room))
+			_faces[k].show_person(state, people[k], StaffRules.is_present(state, people[k], _room))
 
 
 func _slot_rect(index: int) -> Rect2:
