@@ -124,6 +124,15 @@ func test_the_set_builds_nodes_with_a_camera_and_a_ring() -> void:
 	root.free()
 
 
+func test_the_ring_on_a_world_is_the_bases_model() -> void:
+	var spec: DroneSetSpec = DroneSetBuilder.build(_facts())
+	var root: Node3D = auto_free(DroneSetRenderer.build(spec))
+	var ring := root.get_node(^"Ring/Model") as MeshInstance3D
+	assert_object(ring.mesh).is_same(Ring3DBuild.shared())
+	assert_int(ring.mesh.get_surface_count()).is_greater(1)
+	assert_float(ring.scale.x * RingMesh.R_OUT).is_equal_approx(spec.ring_radius, 0.001)
+
+
 func test_each_terrain_has_its_own_shape() -> void:
 	var shapes: Dictionary[int, Array] = {}
 	for terrain: int in WorldDef.Terrain.values():
@@ -221,7 +230,7 @@ func test_the_saved_photo_path_is_per_world() -> void:
 
 
 func test_the_saved_photo_cache_changes_with_the_look() -> void:
-	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v12.png")
+	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v13.png")
 
 
 func test_the_stamp_names_the_world_and_the_time() -> void:

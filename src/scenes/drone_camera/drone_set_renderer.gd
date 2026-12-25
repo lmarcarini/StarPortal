@@ -1,18 +1,17 @@
 class_name DroneSetRenderer
 extends RefCounted
 ## Turns a DroneSetSpec into nodes: the ground mesh, the Ring, the props, the sun, the sky and
-## fog, the weather (DroneWeatherRenderer) and the Drone's
-## camera. Flat-coloured primitives (SetKit) keep import time and memory small; the ground,
-## rocks and the Ring wear CC0 textures (DroneGroundSurfaces). Props are built by kind in
+## fog, the weather (DroneWeatherRenderer) and the Drone's camera. Flat-coloured primitives
+## (SetKit) keep import time and memory small; the ground and rocks wear CC0 textures
+## (DroneGroundSurfaces), and the Ring is the base's own model. Props are built by kind in
 ## [method _prop_mesh]; a kind it does not know shows as a box.
 ## Bible: docs/content/act1-locations.md section 6 (way 1)
 
-## The Ring's metal.
-const RING_COLOUR: Color = Color("#6d747a")
-## The Ring's glow (the event-horizon blue is kept for the open Gate, so this is dull).
-const RING_GLYPH: Color = Color("#9a5b2f")
-## The texture the Ring's metal wears (CC0, art/3d/textures/).
-const RING_SURFACE: StringName = &"MetalPlates006"
+## Height of the Ring's centre over its foot, in Ring radii: its lowest edge sinks into the ground.
+const RING_CENTRE: float = 0.95
+## The Ring's builder ([Ring3DBuild]), loaded when a Ring is built: it needs the autoloads, which
+## the photo tools (tools/horizon) do not have yet when this script loads.
+const _RING_BUILDER: String = "res://src/scenes/stations/ring/ring_3d_build.gd"
 
 ## Props that only mark the DroneWaterBody that DroneWaterMesh draws.
 const _WATER_MARKS: Array[StringName] = [&"sea", &"lake", &"river"]
@@ -95,28 +94,20 @@ static func _sky_of(spec: DroneSetSpec) -> ShaderMaterial:
 	return material
 
 
+## The base's own Ring model (Ring3DBuild.shared), its clamps shut on the Drone's incoming
+## wormhole and its lamps dark, with its glyph band as wide as the spec's Ring.
 static func _ring(spec: DroneSetSpec) -> Node3D:
 	var root := Node3D.new()
 	root.name = &"Ring"
 	root.position = spec.ring_position
 	root.rotation.y = spec.ring_yaw
-	var torus := TorusMesh.new()
-	torus.outer_radius = spec.ring_radius
-	torus.inner_radius = spec.ring_radius * 0.82
-	torus.rings = 32
-	torus.ring_segments = 8
-	torus.material = DroneGroundSurfaces.textured(RING_COLOUR, RING_SURFACE)
-	var band := MeshInstance3D.new()
-	band.mesh = torus
-	band.position = Vector3(0, spec.ring_radius * 0.95, 0)
-	band.rotation.x = PI / 2.0
-	root.add_child(band)
-	root.add_child(SetKit.box(Vector3(1.4, 0.5, 0.9), Vector3(0, 0.15, 0), RING_COLOUR))
-	for index: int in 9:
-		var angle: float = TAU * index / 9.0
-		var glyph_at := Vector3(sin(angle), cos(angle), 0) * spec.ring_radius * 0.91
-		glyph_at.y += spec.ring_radius * 0.95
-		root.add_child(SetKit.box(Vector3(0.22, 0.22, 0.2), glyph_at, RING_GLYPH, true))
+	var ring := MeshInstance3D.new()
+	ring.name = &"Model"
+	var model: ArrayMesh = (load(_RING_BUILDER) as GDScript).call(&"shared")
+	ring.mesh = model
+	ring.position = Vector3(0, spec.ring_radius * RING_CENTRE, 0)
+	ring.scale = Vector3.ONE * (spec.ring_radius / RingMesh.R_OUT)
+	root.add_child(ring)
 	return root
 
 
