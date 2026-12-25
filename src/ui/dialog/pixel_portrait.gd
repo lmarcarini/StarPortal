@@ -8,7 +8,8 @@ extends PortraitRenderer
 ## [constant FIT_SHARE] of the window, its edge pixels stretched into the thin margin left;
 ## otherwise the smallest that covers it, cropped from the sides and the bottom but never
 ## through the top of the head. A faint wash of the mood's tint lies over it. Idle: a
-## one-pixel breath. Other peoples (kind &"alien") are drawn and shown alike.
+## one-pixel breath. Other peoples (kind &"alien") are drawn and shown alike. A &"picture"
+## kind shows its file instead, a pixel-art square of the same size (PortraitPainter.SIZE).
 ## Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
 ## Bible: docs/content/dialogue-screen.md section 3; docs/content/portraits.md
 
@@ -29,7 +30,7 @@ const LIGHT: Dictionary[StringName, Color] = {
 	&"angry": Color(0.7, 0.25, 0.2),
 }
 
-var _texture: ImageTexture = null
+var _texture: Texture2D = null
 var _id: StringName = &""
 var _record: Dictionary = {}
 var _time: float = 0.0
@@ -60,6 +61,9 @@ static func record_of(portrait: PortraitDef) -> Dictionary:
 ## Paints the portrait of [param portrait].
 func setup(portrait: PortraitDef) -> void:
 	super.setup(portrait)
+	if portrait.kind == &"picture":
+		_texture = load(str(portrait.params[PortraitDef.PICTURE_PARAM])) as Texture2D
+		return
 	show_record(StringName("speaker_" + String(portrait.id)), record_of(portrait))
 
 
@@ -85,8 +89,11 @@ func get_texture() -> Texture2D:
 	return _texture
 
 
-## Takes the portrait on its own ground, or cut out when a place stands behind it.
+## Takes the portrait on its own ground, or cut out when a place stands behind it. A picture
+## keeps the ground it was painted on.
 func _paint() -> void:
+	if _record.is_empty():
+		return
 	if backdrop == null and not def.in_shadow:
 		_texture = PortraitCache.texture_for(_id, _record)
 	else:

@@ -5,7 +5,8 @@ extends RefCounted
 ## takes the world's horizon record (DroneFlightEffects, M11-04; the pole camera took it before).
 ## The record is taken once per world (WorldsState.horizon_records), and a document the Archive
 ## already holds is skipped, so nothing is ever delivered twice. ON_FIRST_BLOCKED arrives with the
-## first Blocked dial at its world (GateSystem). AT_START documents are
+## first Blocked dial at its world (GateSystem), and ON_FIRST_DIG with the first level the player
+## digs (ConstructionSystem). AT_START documents are
 ## delivered once by GameSetup.build_new(). Each delivery posts document_received (through
 ## DeliverDocumentCommand.deliver). Call only from Command.apply(), SimSystem.tick() or game
 ## setup.
@@ -40,6 +41,12 @@ static func deliver_blocked_documents(
 	state: GameState, world_id: StringName, documents: Array[DocumentDef]
 ) -> bool:
 	return _deliver_arrivals(state, world_id, documents, DocumentDef.Arrival.ON_FIRST_BLOCKED)
+
+
+## Like [method deliver_first_photo_documents], for the ON_FIRST_DIG documents (which name no
+## arrival world), after a new level of the base is dug.
+static func deliver_dig_documents(state: GameState, documents: Array[DocumentDef]) -> bool:
+	return _deliver_arrivals(state, &"", documents, DocumentDef.Arrival.ON_FIRST_DIG)
 
 
 static func _deliver_arrivals(

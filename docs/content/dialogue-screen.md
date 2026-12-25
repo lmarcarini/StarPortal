@@ -113,8 +113,10 @@ content job and not a code job, this milestone adds the data they will hang on:
 
 - `SpeakerDef`: id, name, title, faction, and a portrait id.
 - `PortraitDef`: how to draw the speaker. For now one kind, `placeholder`, with a few
-  parameters (skin, hair, clothing colours, build), and a `still` flag. Later kinds (layered 2D art, or a 3D
-  head through the camera kit) slot in behind the same window without touching the screen.
+  parameters (skin, hair, clothing colours, build), and a `still` flag. Later kinds slot in
+  behind the same window without touching the screen: `pixel` and `alien` (generated
+  portraits of the staff and of other peoples, [portraits.md](portraits.md)) and `picture` (a 96×96
+  pixel-art file, such as the knocking channel's scope).
 - Each line names its speaker by id and may name a mood.
 
 When a line is spoken by someone on the player's side (an adviser, say), the window shows

@@ -13,7 +13,8 @@ extends SimSystem
 ## power.
 ## Posts room_built(site id), room_demolished(id) and level_dug(level), each once:
 ## room_demolished carries the cell's room id for a corridor (each cell is its own demolition
-## order) and the site id for any other room.
+## order) and the site id for any other room. The first level dug also uncovers the papers that
+## wait for it (DocumentDelivery).
 ## Bible: docs/content/m2-base.md section 4, docs/content/m25-lean-start.md sections 2 to 4,
 ## docs/content/m26-staff-and-money.md section 3
 
@@ -197,3 +198,4 @@ func _tick_dig(state: GameState, step: int) -> void:
 		return
 	LiftShafts.extend(state, level)
 	state.events.post(&"level_dug", [level])
+	DocumentDelivery.deliver_dig_documents(state, state.document_defs)

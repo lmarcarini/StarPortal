@@ -39,6 +39,12 @@ func test_a_leader_calling_about_a_trip_is_home_in_the_hall() -> void:
 	assert_str(String(_place_of(TeamContactRules.LEADER_SPEAKER))).is_equal("hall")
 
 
+func test_a_leader_at_a_first_meeting_is_still_on_that_world() -> void:
+	ConversationRules.start(_state, &"conv_ushen_meeting", &"wormhole", WORLD)
+	_state.conversations.active.trip = 1
+	assert_str(String(_place_of(TeamContactRules.LEADER_SPEAKER))).is_equal(String(WORLD))
+
+
 func test_nobody_calling_is_nowhere() -> void:
 	assert_str(String(_place_of(TeamContactRules.LEADER_SPEAKER))).is_empty()
 

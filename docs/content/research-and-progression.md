@@ -215,6 +215,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($100k, 4 hours) | | Start |
 | S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and an address that is Blocked for now | X01 (the Spine) | |
 | S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($50k, 4 hours). **First:** see 2 wormholes collapse | S19 | |
+| S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city DISTAFF ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
 four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for
@@ -267,8 +268,8 @@ first. In the data it is a `requires` condition that counts something (`CountAtL
 | B04 | Isolation ward | 3 | Installation in the Infirmary: contagious cases contained | B01 | *story*: first contagion |
 | B05 | Regenerative compounds | 3 | Serious injuries heal twice as fast | B03 | |
 | B06 | Toxin resistance | 3 | Hazardous worlds' risk lowered one step | B03 | |
-| B07 | Alien physiology | 4 | Alien recruits possible (a surprise) | B05 | A faction at Allied |
+| B07 | Alien physiology | 4 | Alien recruits possible (a surprise) | B05 | The Ushen at Allied |
 
-That is 58 projects, about a quarter of them boosts, with Engineering and Science open
+That is 59 projects, about a quarter of them boosts, with Engineering and Science open
 at the start (six projects) and three disciplines opened by what the player builds or
 brings home.

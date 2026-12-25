@@ -1,8 +1,8 @@
 class_name ActCard
 extends Control
 ## The card that marks the end of an act (owner, 2026-12-21): full screen over the game, with
-## the act's title, a line on what it changed and one key. It shows on act_completed and holds
-## the clock (SimClock hold [constant HOLD]) until CONTINUE or Esc closes it.
+## a picture, the act's title, a line on what it changed and one key. It shows on act_completed
+## and holds the clock (SimClock hold [constant HOLD]) until CONTINUE or Esc closes it.
 ## Bible: docs/content/act1-locations.md section 1
 
 ## The SimClock hold reason while the card shows.
@@ -10,6 +10,14 @@ const HOLD: StringName = &"act_card"
 ## Width of the text column.
 const WIDTH: float = 620.0
 
+## The picture of each act that has one (tools/portraits/ushen_art.py), pixel art.
+const PICTURES: Dictionary[int, Texture2D] = {
+	1: preload("res://art/portraits/first_contact.png"),
+}
+## Whole-number scale the picture is shown at.
+const PICTURE_SCALE: int = 3
+
+var picture := TextureRect.new()
 var title := Label.new()
 var body := Label.new()
 var key := Button.new()
@@ -33,6 +41,10 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 28)
 	centre.add_child(column)
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(picture)
 	title.add_theme_font_size_override(&"font_size", 48)
 	title.add_theme_color_override(&"font_color", UiPalette.TEXT)
 	body.add_theme_font_size_override(&"font_size", 20)
@@ -40,6 +52,7 @@ func _init() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = WIDTH
+		label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		column.add_child(label)
 	key.text = "CONV_CONTINUE"
 	key.theme_type_variation = &"KeyButton"
@@ -70,6 +83,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Shows the card of [param act] and holds the clock.
 func open(act: int) -> void:
+	picture.texture = PICTURES.get(act)
+	picture.visible = picture.texture != null
+	if picture.visible:
+		picture.custom_minimum_size = picture.texture.get_size() * PICTURE_SCALE
 	title.text = "ACT_CARD_%d_TITLE" % act
 	body.text = "ACT_CARD_%d_BODY" % act
 	show()

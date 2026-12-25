@@ -11,7 +11,8 @@ and up), words and phrases with pauses between them, pitch that drifts, vibrates
 There is never one blip per letter.
 
 Species: human (new: warm and even, Earth rhythm, always heard over the Radio bus), kindred
-(softer, flowing, l/n/s/m), ossar (deep, clipped, growl), anteri (airy, slow, tonal).
+(softer, flowing, l/n/s/m), ossar (deep, clipped, growl), anteri (airy, slow, tonal). The
+voice "ushen_knock" is no speech but knocking (knocks()).
 
 Run:  python3 tools/audio/voices.py [voice ...]     (no arguments: all voices)
 """
@@ -244,6 +245,22 @@ def speak(species, ch, seed, target):
     return trim(y)
 
 
+def knocks(index):
+    """The Ushen's hail: three knocks of wood on stone, a pause, three more, heard down a stone
+    hall. Not speech: they never speak near a Ring (docs/content/first-contact.md)."""
+    rng = np.random.default_rng(7000 + index)
+    beat, pause = rng.uniform(0.36, 0.42), rng.uniform(0.75, 0.9)
+    times = [0.05 + beat * k for k in range(3)]
+    times += [times[-1] + pause + beat * k for k in range(3)]
+    y = np.zeros(int((times[-1] + 0.75) * SR))
+    modes = [(165, 22, 1.0), (330, 30, 0.6), (610, 45, 0.35), (1250, 80, 0.15)]
+    for at in times:
+        S.place(y, S.hit(0.6, modes, rng, sharp=0.7, jitter=0.03) * rng.uniform(0.85, 1.0), at)
+    hall = rng.standard_normal(int(0.5 * SR)) * np.exp(-np.arange(int(0.5 * SR)) / (0.11 * SR))
+    far = S.lp(signal.fftconvolve(y, hall)[: len(y)], 1800)
+    return y / np.max(np.abs(y)) + 0.35 * far / np.max(np.abs(far))
+
+
 def trim(y):
     """Cut the tail silence, keeping 120 ms of ring-out."""
     loud = np.nonzero(np.abs(y) > 0.02 * np.max(np.abs(y)))[0]
@@ -283,9 +300,9 @@ def save(name, index, y):
 
 
 if __name__ == "__main__":
-    for voice in (sys.argv[1:] or VOICES):
+    for voice in (sys.argv[1:] or [*VOICES, "ushen_knock"]):
         for k in range(PHRASES):
-            y = phrase(voice, k)
+            y = knocks(k) if voice == "ushen_knock" else phrase(voice, k)
             peak, rms, secs = S.report(y)
             assert np.isfinite(y).all()
             path = save(voice, k, y)

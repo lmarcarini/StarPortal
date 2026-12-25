@@ -1,5 +1,5 @@
-## Tests for the M4a test content (M4-18): three factions, HEARTH and TOLLGATE held by the
-## Kindred and the Ossar, four requests, and conversations whose every path reaches its End;
+## Tests for the M4a test content (M4-18): four factions, HEARTH and TOLLGATE held by the
+## Ushen and the Ossar, four requests, and conversations whose every path reaches its End;
 ## the Committee briefing calls on day 2 of a new game.
 ## Bible: docs/content/m4-core-systems.md section 8
 extends GdUnitTestSuite
@@ -18,13 +18,11 @@ func _new_game() -> GameState:
 
 
 func test_content_counts() -> void:
-	assert_int(_defs.factions.size()).is_equal(3)
+	assert_int(_defs.factions.size()).is_equal(4)
 	assert_int(_defs.requests.size()).is_equal(10)
-	assert_int(_defs.conversations.size()).is_equal(18)
+	assert_int(_defs.conversations.size()).is_equal(22)
 	var state: GameState = _new_game()
-	assert_str(String(state.galaxy.get_world(&"world_hearth").controller)).is_equal(
-		"faction_kindred"
-	)
+	assert_str(String(state.galaxy.get_world(&"world_hearth").controller)).is_equal("faction_ushen")
 	assert_str(String(state.galaxy.get_world(&"world_tollgate").controller)).is_equal(
 		"faction_ossar"
 	)

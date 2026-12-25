@@ -22,7 +22,7 @@ What came through in 1961 was an Ossar acolyte touched by the Murmur. Continuity
 
 ## Factions and their arcs
 
-Ten factions shape the campaign; each wants something specific, offers something specific, and has its own arc that runs beside the main one.
+Twelve factions shape the campaign; each wants something specific, offers something specific, and has its own arc that runs beside the main one.
 
 | Faction | Wants | Offers | Right about |
 | --- | --- | --- | --- |
@@ -32,6 +32,8 @@ Ten factions shape the campaign; each wants something specific, offers something
 | Halcyon Dynamics | Contracts, then the program itself | Money, materials, production | Hoarded technology helps nobody |
 | The Ossar | Obedience and tolls on the network | Truces, captured records | Reckless dialing feeds the Murmur |
 | The Halvane | An heir for their Archive | Gifts, sky charts, deep technology | Humanity is not ready yet |
+| The Ushen | The dead left in peace, and quiet Rings | The history of the dead worlds, safe routes, news of the Kindred | We take things from graves |
+| The Oru | A fair price, and new customers | Trade, addresses of living worlds | A Ring is worth what crosses it |
 | The Kindred | Freedom from the Ossar | Trade, volunteers, oral histories | Earth abandoned them once |
 | The Murmur | To come home | Visions, impossible clues | The Anteri left part of themselves behind |
 | The Dravian Federation | A Ring of its own, or yours | Back-channel deals, defectors, intelligence on Continuity | No single nation should hold the network |
@@ -61,7 +63,17 @@ The Hierarchate taxes travel and punishes unsanctioned dialing. Incursions escal
 
 Archivist Seren tests the player with gifts that carry conditions. The Halvane withhold the ninth seal until trust is earned. Their arc ends with a choice: inherit the Archive and its burden, or let the Halvane end on their own terms.
 
+### The Ushen: "The Lamps"
+
+Tall, stooped tenders of the dead worlds, with skin like bark. They walk from Ring to Ring lighting lamps for people who are not their own. They are the first aliens the player meets, at the end of Act 1. They want the ruins left alone and the Rings quiet, and the player has been doing neither.
+
+### The Oru: "Fair Price"
+
+River and sea traders who travel by Ring and sell to anyone. They are the second people of Act 2. They want to trade in what the ruins hold, which the Ushen cannot forgive.
+
 ### The Kindred: "Council of Hearths"
+
+An optional side story (design: [content/first-contact.md](content/first-contact.md) section 3). Their trail seems to end in a dead city, then leads to one hidden group of refugees hunted by the Ossar; the others are still under Ossar rule. Once saved, they become friends and the story below opens.
 
 Scattered worlds trade with the player and ask for help against the Ossar. The player's support decides whether they unite into a Council or fracture into rival worlds. A united Council fights beside the player in Arc 7.
 
@@ -84,7 +96,7 @@ Each arc asks one question, changes at least one rule, and most take something a
 | Arc | Question | Gameplay added or changed | Setback | Ends when |
 | --- | --- | --- | --- | --- |
 | Prologue: Cold Ring | Can the Ring be dialed safely? | Tutorial: the 1958 field note and carving rubbing, the dial console, power, dialing, the Drone | None | The first Threshold team returns |
-| 1: First Light | Who is out there? | Act 1: exploration of the Waste and research. Act 2: Kindred contact (diplomacy) and the first incursion | No Shutter yet: every incoming wormhole is dangerous | Act 1 ends at first contact with the Kindred; the arc ends when the Shutter is online and five worlds are surveyed |
+| 1: First Light | Who is out there? | Act 1: exploration of the Waste and research. Act 2: diplomacy with the Ushen and the Oru, the Kindred side story and the first incursion | No Shutter yet: every incoming wormhole is dangerous | Act 1 ends at first contact with the Ushen; the arc ends when the Shutter is online and five worlds are surveyed |
 | 2: The Gallow File | Who is lying? | Source grades, plants among staff, lie detection, Halcyon contracts | The Continuity audit freezes the official budget; the base runs on black funds and Halcyon money | Continuity is exposed, absorbed or bargained with |
 | 3: The Toll | What does the network cost? | Defence, request ripples, the Unbound | The Ossar seize a Kindred world that supplies anterite; the Shutter can now be breached | The Ossar push is broken, or a truce holds |
 | 4: Ninth Seal | Where did the Halvane go? | The domain glyph, 9-seal dialing, large power projects | The first 9-seal dial blacks out a region, and the secret starts to slip | A team reaches the Halvane Refuge |
@@ -97,8 +109,8 @@ Each arc asks one question, changes at least one rule, and most take something a
 Arc 1 is played in two acts (design: [content/act1-locations.md](content/act1-locations.md)).
 
 - **Act 1 is exploration of the Waste.** The Waste is a region the Ossar purged about 5,000 years ago, after a Murmur outbreak: they burned, sealed or abandoned its worlds. No living aliens are met there, and danger rises with depth from the start address. Lore lines on each world are evidence that a living civilisation exists elsewhere and hints of why this zone's was destroyed; none of it is ever stated outright, and no line names another location.
-- **Act 1 ends at first contact with the Kindred**, human descendants who still travel the edge of the Waste (HEARTH, or SHEAF at the end of the caller's graph). Their marks, tools and writing look strangely human, and that is the hook.
-- **Act 2 is diplomacy.** Kindred contact and the first incursion move there; first contact is made at the end of Act 1 and now has to be handled.
+- **Act 1 ends at first contact with the Ushen** (HEARTH, or SHEAF at the end of the caller's graph), when a Contact team meets them face to face. They are not human: the lamps, flowers and tended trees the player has been finding are theirs. An answered hail brings only knocking.
+- **Act 2 is diplomacy:** the Ushen, then the Oru, with the Kindred as an optional side story and the Ossar pressing on all of them (design: [content/first-contact.md](content/first-contact.md) sections 3 to 5). The first incursion moves there.
 - **The start address is thin air, not airless.** SILL and LINTEL are thin-air worlds. SILL's address comes from the liaison's excavation photo, not from the 1961 order and sketch.
 - **Two other entry points** reach the living: the traveller's marks puzzle, which leads straight to HEARTH, and a caller on day 25 if no inhabitants have been reported, whose small graph ends at a second inhabited world.
 

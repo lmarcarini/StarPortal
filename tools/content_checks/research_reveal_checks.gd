@@ -51,11 +51,15 @@ static func _unmet(condition: ConditionDef, ids: Dictionary[StringName, bool]) -
 		if shows.conditions.is_empty() or not is_kit_band:
 			return "shows no condition, or band %d, not Harsh or Extreme" % shows.band
 		return ""
+	if condition is DocumentHeldCondition and condition.get_references().is_empty():
+		return "waits for a document but names none"
 	for reference: StringName in condition.get_references():
 		if not ids.has(reference):
 			return "references unknown '%s'" % reference
 	if condition is StandingAtLeastCondition or condition is RoomBuiltCondition:
 		return ""
 	if condition is HasArtefactCondition or condition is ResearchDoneCondition:
+		return ""
+	if condition is DocumentHeldCondition:
 		return ""
 	return "uses a condition the reveal cannot meet"

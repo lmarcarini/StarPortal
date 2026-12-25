@@ -60,6 +60,7 @@ func apply(state: GameState) -> void:
 		paid.rate = line.rate
 		state.worlds.reported.record(world_id, line.finding.id, paid)
 	Act1Rules.on_report(state, lines)
+	KindredTrail.on_report(state, world_id, lines)
 	var total: int = ReportRules.total_k(lines)
 	state.budget.credit(total)
 	state.committee.add_report_payment(total)

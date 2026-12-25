@@ -11,6 +11,7 @@ const KINDS: Dictionary[StringName, String] = {
 	&"placeholder": "res://src/ui/dialog/placeholder_portrait.gd",
 	&"pixel": "res://src/ui/dialog/pixel_portrait.gd",
 	&"alien": "res://src/ui/dialog/pixel_portrait.gd",
+	&"picture": "res://src/ui/dialog/pixel_portrait.gd",
 }
 
 ## Side of a place's picture, in its own pixels.

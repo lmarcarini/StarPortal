@@ -3,8 +3,8 @@ extends RefCounted
 ## The M7 progress conditions, read only: counters (CountAtLeastCondition), what the player
 ## holds (HeldAtLeastCondition), the share of power drawn (PowerUsageAtLeastCondition) and a
 ## built room (RoomBuiltCondition) and the finished opening checklist
-## (OpeningCompleteCondition, M14-03), the first trip's steps (FirstTripCondition) and the
-## field training's (FieldTrainingCondition).
+## (OpeningCompleteCondition, M14-03), the first trip's steps (FirstTripCondition), the
+## field training's (FieldTrainingCondition) and a paper in the Archive (DocumentHeldCondition).
 ## StoryRules.check() hands them here.
 ## Bible: docs/content/research-and-progression.md sections 6 and 10
 
@@ -31,6 +31,7 @@ static func _is_progress(condition: ConditionDef) -> bool:
 		or condition is OpeningCompleteCondition
 		or condition is FirstTripCondition
 		or condition is FieldTrainingCondition
+		or condition is DocumentHeldCondition
 	)
 
 
@@ -55,6 +56,8 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		return ScriptedTrip.is_step_done(state, (condition as FirstTripCondition).line)
 	if condition is FieldTrainingCondition:
 		return FieldTraining.is_done(state, (condition as FieldTrainingCondition).line)
+	if condition is DocumentHeldCondition:
+		return (condition as DocumentHeldCondition).documents.any(state.archive.has_document)
 	if condition is RoomBuiltCondition:
 		var def_id: StringName = (condition as RoomBuiltCondition).room
 		for room: RoomState in state.base.rooms:

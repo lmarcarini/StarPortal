@@ -1,5 +1,5 @@
 ## The M4.8 flow end to end on the real content, through the dialogue screen: at 10× cruise,
-## dial HEARTH and hail the Kindred; the screen opens and holds the clock; read the lines, pick
+## dial HEARTH and hail the Ushen; the screen opens and holds the clock; read the lines, pick
 ## an answer, close at the end; the clock is back at 10× and running, the tick unchanged by the
 ## conversation. Then answer the Committee's call, save mid-conversation and load: the screen
 ## reopens at the same line and the call can be finished.

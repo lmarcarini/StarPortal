@@ -21,6 +21,7 @@ func before_test() -> void:
 	_state = StoryFixture.state()
 	_faction(KINDRED, A.NEUTRAL, [])
 	_faction(OSSAR, A.UNFRIENDLY, [])
+	_state.galaxy.get_world(HEARTH).controller = KINDRED
 
 
 func after_test() -> void:

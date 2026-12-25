@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="conv"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="node"]
+[ext_resource type="Script" path="res://src/content/conversation_choice_def.gd" id="choice"]
+[ext_resource type="Script" path="res://src/content/story/conditions/flag_is_condition.gd" id="flag_is"]
+[ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="set_flag"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("flag_is")
+flag = &"dead_city_call_due"
+value = true
+
+[sub_resource type="Resource" id="n_l1"]
+script = ExtResource("node")
+id = &"l1"
+speaker = &"speaker_liaison"
+text_key = &"CONV_DEAD_CITY_1"
+next = &"l2"
+
+[sub_resource type="Resource" id="n_l2"]
+script = ExtResource("node")
+id = &"l2"
+speaker = &"speaker_liaison"
+text_key = &"CONV_DEAD_CITY_2"
+next = &"l3"
+
+[sub_resource type="Resource" id="n_l3"]
+script = ExtResource("node")
+id = &"l3"
+speaker = &"speaker_liaison"
+text_key = &"CONV_DEAD_CITY_3"
+next = &"ask"
+
+[sub_resource type="Resource" id="q_graves"]
+script = ExtResource("flag_is")
+flag = &"dead_city_clue_graves"
+value = true
+
+[sub_resource type="Resource" id="c_graves"]
+script = ExtResource("choice")
+text_key = &"CONV_DEAD_CITY_GRAVES"
+conditions = Array[Resource]([SubResource("q_graves")])
+next = &"doubt"
+
+[sub_resource type="Resource" id="q_seeds"]
+script = ExtResource("flag_is")
+flag = &"dead_city_clue_seeds"
+value = true
+
+[sub_resource type="Resource" id="c_seeds"]
+script = ExtResource("choice")
+text_key = &"CONV_DEAD_CITY_SEEDS"
+conditions = Array[Resource]([SubResource("q_seeds")])
+next = &"doubt"
+
+[sub_resource type="Resource" id="q_carts"]
+script = ExtResource("flag_is")
+flag = &"dead_city_clue_carts"
+value = true
+
+[sub_resource type="Resource" id="c_carts"]
+script = ExtResource("choice")
+text_key = &"CONV_DEAD_CITY_CARTS"
+conditions = Array[Resource]([SubResource("q_carts")])
+next = &"doubt"
+
+[sub_resource type="Resource" id="c_close"]
+script = ExtResource("choice")
+text_key = &"CONV_DEAD_CITY_CLOSE"
+next = &"closed"
+
+[sub_resource type="Resource" id="n_ask"]
+script = ExtResource("node")
+id = &"ask"
+kind = 1
+choices = Array[Resource]([SubResource("c_graves"), SubResource("c_seeds"), SubResource("c_carts"), SubResource("c_close")])
+
+[sub_resource type="Resource" id="fx_doubt"]
+script = ExtResource("set_flag")
+flag = &"dead_city_doubted"
+
+[sub_resource type="Resource" id="n_doubt"]
+script = ExtResource("node")
+id = &"doubt"
+speaker = &"speaker_liaison"
+text_key = &"CONV_DEAD_CITY_DOUBT_ANSWER"
+effects = Array[Resource]([SubResource("fx_doubt")])
+next = &"end"
+
+[sub_resource type="Resource" id="n_closed"]
+script = ExtResource("node")
+id = &"closed"
+speaker = &"speaker_liaison"
+text_key = &"CONV_DEAD_CITY_CLOSE_ANSWER"
+next = &"end"
+
+[sub_resource type="Resource" id="n_end"]
+script = ExtResource("node")
+id = &"end"
+kind = 2
+
+[resource]
+script = ExtResource("conv")
+faction = &"faction_committee"
+channels = Array[StringName]([&"phone"])
+conditions = Array[Resource]([SubResource("r1")])
+priority = 19
+start = &"l1"
+nodes = Array[Resource]([SubResource("n_l1"), SubResource("n_l2"), SubResource("n_l3"), SubResource("n_ask"), SubResource("n_doubt"), SubResource("n_closed"), SubResource("n_end")])
+id = &"conv_dead_city"
+once = true

@@ -17,7 +17,8 @@ enum Kind { NOTE, IMAGE, DOSSIER, LOG, GIFT, ARTEFACT }
 ## [member arrival_world_id], taken by the Drone's first flight through a wormhole open to it
 ## (M11-04; the pole camera took it before; the name is kept so content is unchanged).
 ## ON_FIRST_BLOCKED: with the first Blocked dial at [member arrival_world_id].
-enum Arrival { NEVER, AT_START, ON_FIRST_LOCK, ON_FIRST_BLOCKED }
+## ON_FIRST_DIG: when the player finishes digging the first new level of the base.
+enum Arrival { NEVER, AT_START, ON_FIRST_LOCK, ON_FIRST_BLOCKED, ON_FIRST_DIG }
 
 ## Number of glyphs in an answer: the seven coordinate seals. Content depends on nothing, so
 ## this repeats GateAddress.COORDINATE_COUNT.

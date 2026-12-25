@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ConversationDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/conversation_def.gd" id="conv"]
+[ext_resource type="Script" path="res://src/content/conversation_node_def.gd" id="node"]
+
+[sub_resource type="Resource" id="n_l1"]
+script = ExtResource("node")
+id = &"l1"
+speaker = &"speaker_ushen_knock"
+text_key = &"CONV_USHEN_WAITING_1"
+next = &"end"
+
+[sub_resource type="Resource" id="n_end"]
+script = ExtResource("node")
+id = &"end"
+kind = 2
+
+[resource]
+script = ExtResource("conv")
+faction = &"faction_ushen"
+channels = Array[StringName]([&"wormhole"])
+priority = 1
+start = &"l1"
+nodes = Array[Resource]([SubResource("n_l1"), SubResource("n_end")])
+id = &"conv_ushen_waiting"

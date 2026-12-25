@@ -94,6 +94,7 @@ STORY_FX_DEVELOP_KIT,Kit developed: {name},Kit desenvolvido: {name}
 COND_RECORD_SHOWS,Requires a world record that shows the condition,Requer um registro de mundo que mostre a condição
 FACTION_CALLER_UNKNOWN,No number,Sem número
 COND_OPENING_COMPLETE,Requires the opening checklist to be done,Requer que a lista de abertura esteja concluída
+COND_DOCUMENT_HELD,Requires the document {name},Requer o documento {name}
 REQ_OPENING,Get the Ring running,Pôr o Anel para funcionar
 REQ_OPENING_TEXT,"Switch the Power Plant on, build a Capacitor Bank and post someone in the Control Room. The liaison will call with the next step when all three are done.","Ligue a Usina, construa um Banco de Capacitores e coloque alguém na Sala de Controle. O Comitê ligará com o próximo passo quando as três coisas estiverem prontas."
 REQ_FIRST_TRIP,First steps,Primeiros passos
@@ -137,3 +138,4 @@ ARTEFACT_SPINE,The Spine,A Espinha
 ARTEFACT_SPINE_TEXT,"A column of thirty-six dark discs, four metres tall. Nothing holds them up and none of them touch. Each one carries a mark from our Ring.","Uma coluna de trinta e seis discos escuros, com quatro metros de altura. Nada os sustenta e nenhum toca o outro. Cada um traz uma marca do nosso Anel."
 ARTEFACT_SPINE_EXAMINE,"The metal is the same as the Ring's, but the Ring is sealed and this is not. A thread of light runs through every disc. It gives off no heat, and a hand held in it casts no shadow. Left alone, seven of the discs drift out of line. They are always the same seven, and each one always goes as far.","O metal é o mesmo do Anel, mas o Anel é lacrado e isto não. Um fio de luz atravessa todos os discos. Ele não emite calor, e a mão que o toca não faz sombra. Em repouso, sete dos discos saem do alinhamento. São sempre os mesmos sete, e cada um vai sempre até o mesmo ponto."
 COND_COUNT_COLLAPSES,See {amount} wormholes collapse,Veja {amount} buracos de minhoca colapsarem
+FACTION_USHEN,The Ushen,Os Ushen

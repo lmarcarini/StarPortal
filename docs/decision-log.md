@@ -630,6 +630,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-24: the guidance is essential, and should come early but not at the very start, without disrupting play or feeling like a tutorial. The call and the manual are the owner's idea. The wording, one call for finds and advice together, and the key on the card are Claude's proposal.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4, [content/location-record.md](content/location-record.md) section 4
 
+## 2026-12-24 — The Ushen are first contact; the Kindred become a side story
+
+- **Decision:** Act 1 ends when a Contact team meets the Ushen, a new people who are not human, face to face at HEARTH or SHEAF. A hail there gets knocking and no longer meets anyone. The Kindred become an optional side story of Act 2: old human writing, a dead city that misleads, a trail of camps, refugees under threat, friendship. The Oru are the second people. Until that story is built, the Kindred's conversations, requests and gift cannot be reached in play. The clues at STILLWATER, MIRE and HARBOUR change to fit.
+- **Reason:** Owner, 2026-12-24: the Kindred should not be the first alien encounter and make a better side story; the owner chose the Ushen, then the Oru, from three proposals. The scene, its choices, ending Act 1 only at a face-to-face meeting, and how Act 2 plays and ends are Claude's proposal.
+- **Bible section:** [lore-and-arcs.md](bible/lore-and-arcs.md), [content/first-contact.md](content/first-contact.md), [content/act1-locations.md](content/act1-locations.md)
+
 ## 2026-12-24 — The Relay is cut, and projects say what they do
 
 - **Decision:** The Drone's Relay (E17) is gone, with its rule; a save that names it loads without it. A project's line now says what it lets the player do and what that is good for: a project that unlocks a room or an installation names it and says what it does, and a kit says whether it removes a difficulty or lets a team stay at all.
@@ -641,3 +647,9 @@ Each entry has four fields:
 - **Decision:** A project can show a task to do in the field, with its progress, before it can start. The first is the Precise scale: after two collapsed wormholes, the plasma device also reads the instability in percent. Dial records and Ring echo analysis are cut. Talking to one's own team no longer counts as talking with aliens, so Xenolinguistics and the Security Post wait for real first contact.
 - **Reason:** Owner, 2026-12-24: prerequisites that give the player something to look forward to, rather than quests; the number is a cheap nice-to-have; nobody is expected to guess addresses, and closed Rings are rare; documents that stay untranslatable for a while are good. The early Xenolinguistics was a bug: any hail to a team revealed it. The Precise scale's task, price and name are Claude's proposal.
 - **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) section 10
+
+## 2026-12-24 — The Kindred trail starts with footprints, old writing and a dead city
+
+- **Decision:** The first level dug under the base uncovers human footprints going to the Ring. HARBOUR, VIGIL and MARKET hold an old human writing; any one copy starts the research "The old writing" (S22, $300k, 24 hours), whose address leads to DISTAFF, a human city burned about 200 years ago. The rubbing itself shows the seven glyphs, so a careful player can skip the research. After the player reports the city, the Committee calls it extinct and closes the file; the player may point out what does not fit, and the file closes anyway. All of it is optional and nothing is timed.
+- **Reason:** Owner, 2026-12-24: the player finds out that humans were taken thousands of years ago, then finds the remains of their civilisation, dead, which is a clue and a red herring. The places, the finds, the numbers, the call and all wording are Claude's proposal and have not been playtested.
+- **Bible section:** [content/first-contact.md](content/first-contact.md) section 3, [content/act1-locations.md](content/act1-locations.md) section 5, [content/research-and-progression.md](content/research-and-progression.md) section 10

@@ -276,6 +276,8 @@ RESEARCH_DEVELOP_SEALED_SUITS_NAME,"Sealed suits","Trajes selados"
 RESEARCH_DEVELOP_SEALED_SUITS_LINE,"Lets teams work in toxic or missing air and severe biohazards. Without it they turn back at once.","Permite que equipes trabalhem em ar tóxico ou ausente e com risco biológico grave. Sem isso, elas voltam na hora."
 RESEARCH_RING_MEMORY_NAME,"What the Ring remembers","O que o Anel lembra"
 RESEARCH_RING_MEMORY_LINE,"Reads the last address our Ring dialed before it was buried.","Lê o último endereço que o nosso Anel discou antes de ser enterrado."
+RESEARCH_OLD_WRITING_NAME,The old writing,A escrita antiga
+RESEARCH_OLD_WRITING_LINE,Compares the signs we found with the oldest writing on Earth. The last line may be an address.,Compara os sinais que encontramos com a escrita mais antiga da Terra. A última linha pode ser um endereço.
 RESEARCH_POWER_PROFILING_NAME,"Power profiling","Perfil de potência"
 RESEARCH_POWER_PROFILING_LINE,"Dialing and holding a wormhole use 25% less charge.","Discar e manter um buraco de minhoca gastam 25% menos carga."
 RESEARCH_RING_RADIO_NAME,"Ring radio","Rádio do Anel"

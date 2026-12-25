@@ -24,8 +24,9 @@ side entry points, and answers how the location pictures get made. It builds on
 - **Other entry points:** scattered puzzle pieces, and a mysterious caller after some time.
 - **Act 2 is about diplomacy:** first contact is made, and now it has to be handled.
 - **How Act 1 ends (owner, 2026-12-21):** the act is over the moment the player first makes contact
-  with living people, by an answered hail or a Contact trip, and the "Act 1 complete" card shows
-  at once. Earth does not know yet. Contact puts "Living people" on that location's record, a
+  with living people, and the "Act 1 complete" card shows at once. Since 2026-12-24 that takes a
+  Contact team meeting the Ushen face to face; an answered hail is not enough
+  ([first-contact.md](first-contact.md) section 2). Earth does not know yet. Contact puts "Living people" on that location's record, a
   finding worth $500k (a placeholder; double the first time). **Two hours after the player first
   reports it** the Committee's liaison calls. If the player never reports it, the Committee never
   calls: Act 2 will build on hiding them.
@@ -43,7 +44,7 @@ side entry points, and answers how the location pictures get made. It builds on
 - **The puzzle leads straight to a civilised world** (section 5).
 - **The caller** comes on **day 25**, only if the player has **not yet reported any
   inhabitants**. Their address starts its own small graph, which ends at **a different
-  inhabited world**, likely a second Kindred settlement (section 5). Who the caller is
+  inhabited world**, a second Ushen home (section 5). Who the caller is
   stays open until Act 2 is designed.
 
 ## 2. How it fits the canon (docs/bible/lore-and-arcs.md)
@@ -53,10 +54,12 @@ side entry points, and answers how the location pictures get made. It builds on
   Silence"), the Ossar emptied the region: they burned, sealed or abandoned the worlds,
   just as they buried Earth's Ring and left it. None of this is ever stated in Act 1. The
   player only sees its traces.
-- **The living civilisation is the Kindred** (HEARTH, depth 6, and SHEAF at the end of the
-  caller's graph). They are human descendants who still travel the edge of the Waste.
-  Their marks, tools and writing look strangely human, and that is the hook that ends
-  Act 1.
+- **The living civilisation is the Ushen** (HEARTH, depth 6, and SHEAF at the end of the
+  caller's graph), who are not human (owner, 2026-12-24). They walk the Waste tending its dead:
+  the lamps, the flowers and the pruned trees are theirs. Meeting them ends Act 1.
+- **The Kindred**, descendants of the humans taken from Earth, are an optional side story
+  ([first-contact.md](first-contact.md) section 3). Act 1 holds its start: footprints
+  under the base, an old writing at HARBOUR, VIGIL and MARKET, and the dead city DISTAFF.
 - **The Ossar** (TOLLGATE, depth 7) are the deeper, darker door: reachable, but the
   first thing a team meets there is armed guards.
 - **The Ring's builders** (the Anteri) are the third, quieter thread: the Rings are far
@@ -74,9 +77,8 @@ side entry points, and answers how the location pictures get made. It builds on
 **Canon changes:**
 
 - SILL and LINTEL change from airless to thin air (accepted).
-- The bible's Arc 1 includes Kindred contact and the first incursion. Under this plan,
-  Act 1 ends *at* the Kindred, and Act 2 (diplomacy) handles first contact. The bible
-  needs this edit.
+- The bible's Arc 1 included Kindred contact and the first incursion. Act 1 now ends *at*
+  first contact with the Ushen, and Act 2 (diplomacy) handles what follows.
 - SILL's address puzzle is replaced by the liaison's excavation photo (agreed earlier).
 
 ## 3. The loadout
@@ -165,6 +167,7 @@ flowchart TB
   MARKS([Seven traveller's marks]) -.-> HEARTH
   CALL([The caller, day 25]) -.-> WAYSTATION
   SPINE([The Spine's seven discs]) -.-> BARROW
+  WRITING([The old writing]) -.-> DISTAFF
   WAYSTATION --> FORD & KILN
   FORD --> MARKET
   KILN --> MARKET
@@ -180,7 +183,7 @@ flowchart TB
 | 3 | 5 | Moderate, one location High in Biological | Harsh |
 | 4 | 5 | Moderate, some High | **First Extreme locations**: climbing, heat, cold |
 | 5 | 4 | Moderate to High | Extreme, one location with two kits, **one Beyond** |
-| 6 | 3 | High | Kindred (HEARTH); Extreme radiation; one Beyond |
+| 6 | 3 | High | Ushen (HEARTH); Extreme radiation; one Beyond |
 | 7 | 1 | High | Ossar (TOLLGATE) |
 
 The shortest route to HEARTH with no kits runs SILL → MILESTONE → CISTERN → STILLWATER →
@@ -205,8 +208,8 @@ the record rules.
 | **WEIR** | 2 | Flooded forest valley, a breached stone dam | Biological Low | — | 1 | B | A dam of fitted stone once held a lake. It was opened on purpose, and the town below went with the water. (engineer) |
 | **ASHFALL** | 2 | Black pumice plain under a red sky | Environmental Moderate | Harsh heat, raised radiation | 2 | C | A paved road leads from the Ring straight into a lava field, as if it was laid before the mountain woke. (soldier) |
 | **ORCHARD** | 3 | Forest of fruit trees still in rows, thick spores | Biological Moderate | — | 2 | A | Some trees were pruned this season, with a metal blade. A cut branch was carried away, not left to rot. (medic, scientist) — *mark 2* |
-| **STILLWATER** | 3 | Lake in a grassy valley, large animals at the shore | Hostile Moderate | — | 2 | A | Bare footprints at the water's edge, human-sized, days old at most. They come from the Ring and go back to it. (soldier) — *existing world, mark 3* |
-| **MIRE** | 3 | Swamp forest in green haze | Biological High | Swamp gas (Harsh) | 1 | A | A raft of lashed reeds is tied at the Ring's foot, still afloat. The knots are fresh, and tied the way sailors tie them at home. (soldier, medic) — *mark 4* |
+| **STILLWATER** | 3 | Lake in a grassy valley, large animals at the shore | Hostile Moderate | — | 2 | A | Footprints at the water's edge, long and narrow, with four toes, days old at most. They come from the Ring and go back to it. (soldier) — *existing world, mark 3* |
+| **MIRE** | 3 | Swamp forest in green haze | Biological High | Swamp gas (Harsh) | 1 | A | A raft of lashed reeds is tied at the Ring's foot, still afloat. The knots are fresh, and nobody on the team could work out how to tie them. (soldier, medic) — *mark 4* |
 | **GLASSFIELD** | 3 | A plain fused to glass, centred on the Ring | Environmental Moderate | Raised radiation | 2 | B | The ground is fused to glass in a circle a mile across, centred exactly on the Ring. Whatever burned here came through the gate, or was aimed at it. (scientist) |
 | **BELLWORKS** | 3 | Desert foundry ruins, broken bronze bells | Technological Moderate | Harsh heat | 2 | B | Hundreds of bells lie broken around the Ring, their clappers torn out. Every doorway in the town was bricked up from the outside. (engineer, analyst) |
 | **LANTERN** | 4 | The Ring on a platform high in giant trees | Hostile Moderate | **Extreme terrain** | 1 | A | Someone keeps a lamp in the platform's niche. The oil is animal fat, rendered this year. (soldier) — *mark 5* |
@@ -214,11 +217,11 @@ the record rules.
 | **CARAVAN** | 4 | Dunes under a white sun, a line of markers | Environmental High | **Extreme heat** | 1 | B | A caravan road runs out from the Ring, its markers all pointing back toward it. The people here were running to the gate, not away from it. (analyst) — *mark 7* |
 | **SPIRE** | 4 | The Ring on a cliff ledge, thin air | Environmental High | **Extreme terrain**, thin air | 2 | C | A stair of the Ring's own metal climbs the cliff to a sealed door that no tool has marked. (engineer) |
 | **ECHO** | 4 | Blue-black ice under a dim sun | Environmental High, Anomalous Moderate | **Extreme cold** | 2 | B | The wind here carries voices. The recordings hold only wind, yet every member of the team heard their own name. (scientist, medic) |
-| **HARBOUR** | 5 | Stone harbour on a grey sea, boats on the shingle | Hostile High | — | 2 | A | A boat was hauled up and caulked within the year. Scratched into its hull are marks that look less like the Ring's glyphs than like early human writing. (analyst) |
-| **VIGIL** | 5 | Fortress walls around the Ring | Technological High, Hostile Moderate | — | 2 | B | The walls face inward. Every slit and gate is built to stop something coming out of the Ring. (soldier, engineer) |
+| **HARBOUR** | 5 | Stone harbour on a grey sea, boats on the shingle | Hostile High | — | 2 | A | A boat was hauled up and caulked within the year. The harbour wall behind it is far older, and the worn signs cut into it look less like the Ring's glyphs than like early human writing. (analyst) — *old writing* |
+| **VIGIL** | 5 | Fortress walls around the Ring | Technological High, Hostile Moderate | — | 2 | B | The walls face inward. Every slit and gate is built to stop something coming out of the Ring. (soldier, engineer) — *old writing* |
 | **BRINK** | 5 | The Ring on an ice shelf over a drop | Environmental High | **Extreme cold, high radiation** (2 kits) | 1 | C | The Ring's ramp ends in empty air above a fall no light reaches. The Ring was set here when the ice was not. (engineer, scientist) |
 | **CROWN** | 5 | A dome like still water over gardens | (unknown) | **Beyond** | 0 | A | The Drone passes through the dome and comes back warm and humming. Inside, the air is perfect and the gardens are tended. (Drone) |
-| **HEARTH** | 6 | Kindred longhouses (existing world) | (Act 2) | — | — | A | End of Act 1: the first living people, and they are human. |
+| **HEARTH** | 6 | Ushen longhouses (existing world) | (Act 2) | — | — | A | End of Act 1: the first living people, and they are not human. |
 | **CENOTAPH** | 6 | Thousands of stone markers around a mound | Anomalous High | **High radiation** | 1 | B | Thousands of markers, each carved with a Ring and a closed eye. At the centre a Ring lies buried under a mound of stone, as ours was. (analyst) |
 | **THRESHOLD** | 6 | The Drone's lights under deep water | (unknown) | **Beyond** (seabed) | 0 | A? | Lights move in the dark water around the Ring, in patterns that repeat. (Drone) |
 | **TOLLGATE** | 7 | Watchpost and guards (existing world) | Hostile High | — | — | B | The Ossar. Their effigy matches the mouthless figures the player may have seen on a hilltop shrine. |
@@ -238,7 +241,7 @@ only through it; the way to HEARTH also runs through MILESTONE.
 Seven thread-A locations each hold a small carved mark: a single glyph inside a ring of
 notches. The number of notches gives the glyph's place in an address. An analyst (or an
 Archaeological trip) copies it as a document. Laid out on the alien panel in notch order,
-the seven glyphs dial **HEARTH directly** (owner decision): the marks are the Kindred's
+the seven glyphs dial **HEARTH directly** (owner decision): the marks are the Ushen's
 own way home, left for their travellers.
 
 - The marks sit in FURROW (depth 2), ORCHARD, STILLWATER, MIRE (3), and LANTERN, SHRINE
@@ -263,7 +266,7 @@ dials, calls and alarms.
 **What happens:** an incoming call comes on the base phone, from no number. A calm voice
 reads out seven glyphs, says "they are expecting no one", and hangs up. The address is
 **WAYSTATION**, the root of a small graph of its own. It ends 3 steps away at **SHEAF**, a
-different inhabited world: a second Kindred settlement (owner: likely Kindred), not HEARTH.
+different inhabited world: a second Ushen home, not HEARTH.
 So Act 2 can open in two places, depending on how the player got there.
 
 **Who calls:** open (owner, 2026-12-01). It is decided with Act 2, since that act is about
@@ -276,8 +279,8 @@ diplomacy and first contact. Continuity (the 1961 cover-up) remains one candidat
 | **WAYSTATION** | 0 | A camp of stone huts around the Ring, swept clean | — | — | 2 | A | Bedding, a hearth and a store of grain kept dry. A place for travellers, kept by someone. (any) |
 | **FORD** | 1 | River crossing with a rope ferry | Hostile Moderate | — | 1 | A | The ferry rope is new. On the far bank, a path is worn deep by feet and carts. (soldier) |
 | **KILN** | 1 | Clay hills, a row of beehive kilns | Environmental Low | Harsh heat | 1 | A | The ash in one kiln is cold but still loose. The pots beside it are glazed the colour of the sky, and none are broken. (engineer, analyst) |
-| **MARKET** | 2 | A paved square of empty stalls around the Ring | — | — | 1 | A | The stalls are swept and their awnings rolled. It looks less abandoned than closed for the season. (analyst) |
-| **SHEAF** | 3 | Grain fields and stone barns around the Ring, smoke from chimneys | (Act 2) | — | — | A | A Kindred farming settlement. People in the fields stop work and stare at the Ring. |
+| **MARKET** | 2 | A paved square of empty stalls around the Ring | — | — | 1 | A | The stalls are swept and their awnings rolled. It looks less abandoned than closed for the season. (analyst) — *old writing* |
+| **SHEAF** | 3 | Grain fields and stone barns around the Ring, smoke from chimneys | (Act 2) | — | — | A | An Ushen farming settlement. People in the fields stop work and stare at the Ring. |
 
 ### The Spine's address: a buried Ring
 While the Ring is quiet, seven of the Spine's discs drift out of line and back, the first seal's
@@ -292,6 +295,16 @@ Earth's Ring dialed before it was buried.
   ours was found closed in too, and the echo does not say from which side it was laid.
 - **What lies behind the stone is open on purpose** (owner, 2026-12-23), and so is how it is ever
   cleared. Its facts in the data are placeholders. It has no depth, no lore line and no way in.
+
+### The old writing's address: a dead city
+
+The start of the optional Kindred story ([first-contact.md](first-contact.md) section 3). An analyst
+or an Archaeological trip copies the old writing at HARBOUR, VIGIL or MARKET. Its last line holds
+seven glyphs, and the research **The old writing** (S22) reads them.
+
+| Codename | What the photo shows | Danger | Conditions | Out | Lore (found by) |
+| --- | --- | --- | --- | --- | --- |
+| **DISTAFF** | Streets of roofless, burned houses by a river | Technological Moderate | — | 0 | A human city, burned about 200 years ago (any). Names on the graves, no looms in the houses (analyst, Archaeological trip). Forty graves for five thousand people, nobody in the ash (medic). Seed stores empty before the fire (scientist). No carts, not even a wheel (engineer, soldier) |
 
 ## 6. Making the location pictures
 
@@ -322,5 +335,5 @@ one prompt per plate, in the same form as `plate-prompts.md`, for the owner to g
 ## 8. Open questions
 
 1. Who the caller is: decided with Act 2.
-2. SHEAF's details (which Kindred, how it relates to HEARTH): decided with Act 2.
+2. SHEAF's details (how its Ushen relate to HEARTH's): decided with Act 2.
 3. What lies behind BARROW's stone, and how it is ever cleared (section 5): the owner decides later.

@@ -27,5 +27,5 @@ water = 2
 plants = 1
 animals = 2
 targets = Array[ExtResource("2_target")]([SubResource("Target_0")])
-controller = &"faction_kindred"
+controller = &"faction_ushen"
 id = &"world_sheaf"
