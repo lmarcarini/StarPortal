@@ -8,6 +8,9 @@ extends DroneSetLayer
 
 ## How far a ledge lifts the Ring.
 const LEDGE_HEIGHT: float = 1.5
+## Full size of a sealed dome in Ring radii (its lower half is under the ground): it closes over
+## the whole Ring, clamps included.
+const DOME_SIZE: Vector3 = Vector3(3.5, 5.6, 3.5)
 const _WATER: Color = Color("#2e5a70")
 const _GUARD: Color = Color("#55654a")
 
@@ -53,9 +56,7 @@ func _site(site: WorldDef.RingSite, rng: RandomNumberGenerator, spec: DroneSetSp
 		WorldDef.RingSite.SEABED:
 			_seabed(spec, ground)
 		WorldDef.RingSite.SEALED_DOME:
-			var dome := Vector3(
-				spec.ring_radius * 1.9, spec.ring_radius * 2.4, spec.ring_radius * 1.9
-			)
+			var dome: Vector3 = DOME_SIZE * spec.ring_radius
 			spec.props.append(DronePropSpec.create(&"dome", ground, dome, Color(0.7, 0.78, 0.82)))
 	spec.camera_target = spec.ring_position + Vector3(0, spec.ring_radius * 0.9, 0)
 

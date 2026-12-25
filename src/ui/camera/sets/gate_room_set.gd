@@ -3,7 +3,10 @@ extends RoomSet
 ## The Gate Room: the Ring standing on its ramp against the back wall.
 ## Bible: docs/content/interface-pass.md section 5 (Camera inset)
 
-## The Ring.
+## Radius of the Ring's glyph band here, in metres: the whole Ring fits in the picture.
+const RING_RADIUS: float = 2.2
+
+## The Ring: the Gate hall's own model ([method Ring3DBuild.shared]).
 var ring: MeshInstance3D = null
 
 
@@ -14,16 +17,10 @@ func _init() -> void:
 
 
 func _build_props(props: Node3D) -> void:
-	var torus := TorusMesh.new()
-	torus.inner_radius = 2.0
-	torus.outer_radius = 2.5
-	torus.rings = 24
-	torus.ring_segments = 8
-	torus.material = SetKit.material(Color("#6b6f6a"))
 	ring = MeshInstance3D.new()
-	ring.mesh = torus
+	ring.mesh = Ring3DBuild.shared()
 	ring.name = &"Ring"
-	ring.position = Vector3(0, 2.8, -3.6)
-	ring.rotation_degrees = Vector3(90, 0, 0)
+	ring.position = Vector3(0, 2.45, -3.6)
+	ring.scale = Vector3.ONE * (RING_RADIUS / RingMesh.R_OUT)
 	props.add_child(ring)
 	props.add_child(SetKit.box(Vector3(2.4, 0.3, 3.0), Vector3(0, 0.15, -1.2), SetKit.METAL))
