@@ -109,6 +109,18 @@ func test_the_slip_shows_the_unreported_money_and_a_folder_opens_the_record() ->
 	assert_bool(_desk().location_desk.visible).is_true()
 
 
+## The name was the button's text, which widened the folder over the next one (owner, 2026-12-25).
+func test_a_long_name_leaves_the_folder_its_size() -> void:
+	var ids: Array[StringName] = _know_worlds(3, [WorldReport.Fact.TERRAIN])
+	_state().worlds.names[ids[1]] = "W".repeat(WorldNames.MAX_LENGTH)
+	_desk().refresh()
+	await _runner.simulate_frames(2)
+	for folder: ReportFolder in _desk().reports.get_folders():
+		assert_vector(folder.size).is_equal(FieldReports.FOLDER)
+		for icon: StudyIcon in folder.get_study_icons():
+			assert_bool(Rect2(Vector2.ZERO, folder.size).encloses(icon.get_rect())).is_true()
+
+
 func test_folder_picture_is_only_the_drones_photo() -> void:
 	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
 	var state: GameState = _state()

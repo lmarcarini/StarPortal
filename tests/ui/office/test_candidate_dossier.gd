@@ -81,3 +81,14 @@ func test_desk_closes_and_review_opens_the_dossier() -> void:
 	_shell.open_view(ViewSwitcher.OFFICE, &"candidates")
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("office")
 	assert_bool(_desk().dossier.visible).is_true()
+
+
+func test_the_stamps_words_fit_their_labels_in_every_language() -> void:
+	var real: String = TranslationServer.get_locale()
+	var room: float = StampPaint.LABEL.size.x - StampPaint.LABEL_PAD * 2.0
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		for stamp: StampKey in [_desk().dossier.hire_stamp, _desk().dossier.reject_stamp]:
+			var word: String = stamp.tr(stamp.word)
+			assert_float(StampPaint.word_style(word, stamp.ink).width(word)).is_less_equal(room)
+	TranslationServer.set_locale(real)

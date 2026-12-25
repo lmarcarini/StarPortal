@@ -1,11 +1,16 @@
 class_name StampKey
 extends Button
-## A rubber stamp on the dossier's stand (owner, 2026-12-16; after Papers, Please): a wooden
-## handle over a rubber face with the word in its ink, HIRE in green or REJECT in red. A
-## refused stamp is greyed and its hover says why.
+## A hand stamp on the dossier's tray (owner, 2026-12-16; redrawn 2026-12-25; after Papers,
+## Please): a lacquered handle over a wooden mount whose label shows the word in its ink, HIRE in
+## green or REJECT in red (StampPaint). It lifts under the pointer and goes down on its ink pad
+## when pressed. A refused stamp is greyed and its hover says why.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
-## The word on the rubber: a translation key.
+## How far the stamp stands off its pad, at rest and under the pointer, in pixels.
+const REST_LIFT: float = 3.0
+const HOVER_LIFT: float = 9.0
+
+## The word on the label: a translation key.
 var word: StringName = &""
 ## The ink colour.
 var ink: Color = DeskPaint.INK
@@ -19,21 +24,13 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	var lift: float = -6.0 if is_hovered() and not disabled else 0.0
-	var knob: Vector2 = Vector2(size.x * 0.5, 30 + lift)
-	draw_circle(knob + Vector2(3, 5), 26.0, Color(0, 0, 0, 0.25))
-	DeskPaint.tiled(
-		self, Rect2(knob - Vector2(26, 26), Vector2(52, 52)), DeskPaint.WOOD, Color(2.2, 2.0, 2.0)
-	)
-	draw_circle(knob, 26.0, Color(0.55, 0.32, 0.16, 0.55))
-	var neck: Rect2 = Rect2(size.x * 0.5 - 10, 52 + lift, 20, 40)
-	draw_rect(neck, Color8(92, 60, 34))
-	var face: Rect2 = Rect2(10, 92 + lift, size.x - 20, size.y - 104)
-	draw_rect(face.grow(2.0), Color8(40, 34, 28))
-	draw_rect(face, Color8(58, 52, 46))
-	var shown: Color = ink if not disabled else Color(ink, 0.35)
-	RefText.make(RefText.LABEL, 28, shown, 3.0).draw(
-		self, face.get_center() + Vector2(0, 2), tr(word), "mm"
-	)
+	StampPaint.stamp(self, tr(word), ink, _lift(), disabled)
 	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(2.0), RefPaint.AMBER_HI, 2.0)
+
+
+## How far the stamp is raised: picked up under the pointer, down on its pad when pressed.
+func _lift() -> float:
+	if disabled or is_pressed():
+		return 0.0
+	return HOVER_LIFT if is_hovered() else REST_LIFT
