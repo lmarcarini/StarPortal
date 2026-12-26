@@ -50,6 +50,8 @@ var _keys := VBoxContainer.new()
 var _plate := PausePlate.new()
 var _plate_title: StringName = &""
 var _newest: GameState = null
+## The splash over the menu at start-up; null, or freed, once the menu shows.
+var _splash: MenuSplash = null
 
 
 func _init() -> void:
@@ -142,7 +144,10 @@ func _ready() -> void:
 	_write_words()
 	first_button().grab_focus.call_deferred()
 	show_start_failure()
-	_show_world()
+	_splash = MenuSplash.open_over(self)
+	await _show_world()
+	if is_instance_valid(_splash):
+		_splash.let_go()
 
 
 ## Esc or (B) backs out of a list or the settings.
@@ -226,6 +231,8 @@ func _show_world() -> void:
 	if world.is_empty():
 		return
 	await backdrop.show_world(WorldFactRules.facts_for_id(_newest.galaxy, world))
+	if is_instance_valid(_splash) and not _splash.is_clearing():
+		backdrop.skip_fade()
 	Settings.set_value(&"menu", &"last_world", String(world))
 	_write_words()
 
