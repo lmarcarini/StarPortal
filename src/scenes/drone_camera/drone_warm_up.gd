@@ -40,10 +40,9 @@ static func spec_of(scene: WorldScene) -> DroneSetSpec:
 	return spec
 
 
-## The picture of [param spec], to be drawn once when it enters the tree. Its materials are kept.
+## The picture of [param spec], for StepDrawing to draw once. Its materials are kept.
 static func picture(spec: DroneSetSpec) -> SubViewport:
 	var made: SubViewport = DroneCamera.framed(spec, "")
-	DroneCamera.draw_once(made)
 	keep(made)
 	return made
 

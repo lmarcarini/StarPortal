@@ -45,34 +45,79 @@ func _ready() -> void:
 	_run()
 
 
-## Draws the views once the game has settled, then clears the cover and frees itself.
+## Draws the views once the game has settled, each in small steps ([StepDrawing]) so the loading
+## screen over them keeps moving, then clears the cover and frees itself.
 func _run() -> void:
+	var hall: StepDrawing = _hold_hall()
 	for _frame: int in SETTLE_FRAMES:
 		await get_tree().process_frame
-	var host: BaseView3DHost = _base_host()
-	if host != null:
-		host.warm_up()
+	if hall != null:
+		await _draw_hall(hall)
+	await _draw_base()
 	if not DroneWarmUp.is_done():
-		_add_drone_picture()
-	var ring: RingLayer = _closed_ring()
-	if ring != null:
-		ring.open_amount = 1.0
-	var console := PortalConsole.new()
-	_cover.get_parent().add_child(console)
-	_cover.get_parent().move_child(console, 0)
-	light_console(console)
-	await RenderingServer.frame_post_draw
-	console.queue_free()
-	if ring != null:
-		ring.open_amount = 0.0
-	if host != null:
-		host.end_warm_up()
+		await _draw_drone_picture()
+	await _draw_console()
+	if hall != null:
+		hall.release()
 	finished.emit()
 	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	await get_tree().process_frame
 	var fade: Tween = create_tween()
 	fade.tween_property(_cover, "color:a", 0.0, FADE_SECONDS)
 	fade.tween_callback(queue_free)
+
+
+## Stops the Gate hall before its first frame; null when the Gate has no 3D hall.
+func _hold_hall() -> StepDrawing:
+	var gate: GateStationView = _switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
+	var hall: Station3D = null if gate == null else gate.get_station().get_3d()
+	return null if hall == null else StepDrawing.hold(hall.get_viewport_3d())
+
+
+## The Gate hall as it stands, then again with the Ring's horizon open: its light on the hall
+## makes the graphics card prepare every material once more.
+func _draw_hall(hall: StepDrawing) -> void:
+	await hall.draw()
+	var ring: RingLayer = _closed_ring()
+	if ring == null:
+		return
+	await hall.draw(func() -> void: ring.open_amount = 1.0)
+	ring.open_amount = 0.0
+
+
+func _draw_base() -> void:
+	var host: BaseView3DHost = _base_host()
+	var level: SubViewport = null if host == null else host.warm_up()
+	if level != null:
+		await _draw_once(level)
+
+
+func _draw_drone_picture() -> void:
+	var home: StringName = _state.galaxy.home().id
+	var spec: DroneSetSpec = DroneWarmUp.spec_of(SceneNow.of(_state, home))
+	if spec == null:
+		return
+	await get_tree().process_frame
+	var picture: SubViewport = DroneWarmUp.picture(spec)
+	add_child(picture)
+	await _draw_once(DroneCamera.inner_of(picture))
+	picture.queue_free()
+
+
+## The portal console, its lamps and its gauge lit.
+func _draw_console() -> void:
+	await get_tree().process_frame
+	var console := PortalConsole.new()
+	_cover.get_parent().add_child(console)
+	_cover.get_parent().move_child(console, 0)
+	await _draw_once(light_console(console))
+	console.queue_free()
+
+
+func _draw_once(viewport: SubViewport) -> void:
+	var steps: StepDrawing = StepDrawing.hold(viewport)
+	await steps.draw()
+	steps.release()
 
 
 func _base_host() -> BaseView3DHost:
@@ -91,16 +136,18 @@ func _closed_ring() -> RingLayer:
 
 
 ## Lights all of [param console] (in the tree), as with a wormhole open and its gauge at its
-## wildest.
-static func light_console(console: PortalConsole) -> void:
+## wildest. Returns the small 3D picture its panel is drawn in.
+static func light_console(console: PortalConsole) -> SubViewport:
 	console.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	console.gauge.visible = true
 	console.gauge.band = InstabilityRules.Band.CRITICAL
 	console.gauge.snap()
 	console.comms.fitted = true
 	console.wormhole = true
-	console.hang_from(_small_stage(console))
+	var camera: Camera3D = _small_stage(console)
+	console.hang_from(camera)
 	console.get_model().snap()
+	return camera.get_parent() as SubViewport
 
 
 ## A camera in a small 3D world of its own under [param console], to draw its panel once.
@@ -114,10 +161,3 @@ static func _small_stage(console: PortalConsole) -> Camera3D:
 	camera.fov = 50.0
 	stage.add_child(camera)
 	return camera
-
-
-func _add_drone_picture() -> void:
-	var home: StringName = _state.galaxy.home().id
-	var spec: DroneSetSpec = DroneWarmUp.spec_of(SceneNow.of(_state, home))
-	if spec != null:
-		add_child(DroneWarmUp.picture(spec))

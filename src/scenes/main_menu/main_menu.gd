@@ -208,13 +208,16 @@ func _newest_state() -> GameState:
 
 
 ## Puts a world the newest save has visited behind the menu, once the menu itself has been
-## drawn: building one takes a moment.
+## drawn: building one takes a moment, and the keys must answer meanwhile.
 func _show_world() -> void:
 	if _newest == null or not Station3D.is_enabled():
 		return
 	for _frame: int in 2:
 		await get_tree().process_frame
-	if not GameSetup.build(_newest, GameDefs.from_registry(Registry)).is_ok:
+	var defs: GameDefs = GameDefs.from_registry(Registry)
+	var state: GameState = _newest
+	var galaxy: GalaxyCatalogue = await GalaxyAhead.make(state.worlds.galaxy_seed, defs, get_tree())
+	if not GameSetup.build(state, defs, galaxy).is_ok:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -222,7 +225,7 @@ func _show_world() -> void:
 	var world: StringName = MenuWorlds.pick(MenuWorlds.visited(_newest), last, rng)
 	if world.is_empty():
 		return
-	backdrop.show_world(WorldFactRules.facts_for_id(_newest.galaxy, world))
+	await backdrop.show_world(WorldFactRules.facts_for_id(_newest.galaxy, world))
 	Settings.set_value(&"menu", &"last_world", String(world))
 	_write_words()
 

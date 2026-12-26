@@ -18,6 +18,7 @@ var _still: Dictionary[SubViewport, SubViewport.UpdateMode] = {}
 ## start (the shell is on its way back to the menu, which shows why).
 func prepare() -> bool:
 	ResourceLoader.load_threaded_request(MainMenu.SHELL_SCENE)
+	await _make_ahead()
 	while _status() == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
 	var scene := ResourceLoader.load_threaded_get(MainMenu.SHELL_SCENE) as PackedScene
@@ -36,6 +37,30 @@ func prepare() -> bool:
 		await get_tree().process_frame
 	_hold()
 	return true
+
+
+## Makes, without stopping the picture, what the shell would stop for: the galaxy on another
+## thread, then the staff's portraits, one a frame.
+func _make_ahead() -> void:
+	var tree: SceneTree = get_tree()
+	if GameStart.is_new() and GameStart.seed < 0:
+		GameStart.seed = ShellBoot.choose_seed(-1)
+	var state: GameState = GameStart.loaded
+	var galaxy_seed: int = (
+		RandomState.derive_seed(GameStart.seed, &"galaxy")
+		if state == null
+		else state.worlds.galaxy_seed
+	)
+	var defs: GameDefs = GameDefs.from_registry(Registry)
+	var galaxy: GalaxyCatalogue = await GalaxyAhead.make(galaxy_seed, defs, tree)
+	GameStart.galaxy_seed = galaxy_seed
+	GameStart.galaxy = galaxy
+	if state == null:
+		return
+	for person: PersonState in state.staff.people:
+		if not person.appearance.is_empty():
+			PortraitCache.texture_for(person.id, person.appearance)
+			await tree.process_frame
 
 
 ## Lets the game go on, still covered; returns once it has drawn itself. It is now the scene in

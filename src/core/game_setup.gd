@@ -17,7 +17,9 @@ extends RefCounted
 ## &"missing_content" when [param defs] lacks the balance, 36 anchors or exactly one home
 ## world, and with &"galaxy_version_mismatch" when the state's generator version is not
 ## WorldGenerator.GENERATOR_VERSION (the same seed would give another galaxy).
-static func build(state: GameState, defs: GameDefs) -> Result:
+## [param galaxy], when given, is the one build_galaxy() already made for this state's seed and
+## [param defs] (GalaxyAhead); without it the galaxy is made here.
+static func build(state: GameState, defs: GameDefs, galaxy: GalaxyCatalogue = null) -> Result:
 	assert(state != null, "GameSetup.build() needs a state")
 	var missing: String = _missing_content(defs)
 	if not missing.is_empty():
@@ -76,7 +78,9 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 		state.research_defs[def.id] = def
 	_drop_unknown_research(state)
 	ResearchSystem.drop_dead_queues(state)
-	state.galaxy = build_galaxy(state.worlds.galaxy_seed, defs)
+	state.galaxy = galaxy
+	if galaxy == null:
+		state.galaxy = build_galaxy(state.worlds.galaxy_seed, defs)
 	var systems: Array[SimSystem] = [
 		PowerSystem.new(defs.balance),
 		GateSystem.new(),
@@ -105,8 +109,8 @@ static func build(state: GameState, defs: GameDefs) -> Result:
 ## tick's events). Only new games go through here, so a loaded game never re-delivers. Also
 ## sets the factions' starting standings and meets the Earth factions (FactionsState.starting),
 ## then rings the liaison's first call (FactionSystem.ring_first_call).
-static func build_new(state: GameState, defs: GameDefs) -> Result:
-	var built: Result = build(state, defs)
+static func build_new(state: GameState, defs: GameDefs, galaxy: GalaxyCatalogue = null) -> Result:
+	var built: Result = build(state, defs, galaxy)
 	if built.is_ok:
 		DocumentDelivery.deliver_start_documents(state, defs.documents)
 		state.factions = FactionsState.starting(defs.factions)

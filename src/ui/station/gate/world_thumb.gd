@@ -51,7 +51,8 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 	_waited = 0.0 if CoverShield.covered(get_tree()) else _waited + delta
-	if _waited < PATIENCE:
+	# Drawing a world stops the picture for a moment: one at a time, not all of them at once.
+	if _waited < PATIENCE or not _capturing.is_empty():
 		return
 	set_process(false)
 	if DroneCamera.can_render():

@@ -40,6 +40,23 @@ static func ground_view(facts: WorldFacts) -> DroneSetSpec:
 	return spec
 
 
+## Loads what [method build] would stop for the first time, our Ring and the models of
+## [param spec]'s props, one a frame of [param tree].
+static func load_ahead(spec: DroneSetSpec, tree: SceneTree) -> void:
+	Ring3DBuild.shared()
+	await tree.process_frame
+	var seen: Dictionary[StringName, bool] = {}
+	for prop: DronePropSpec in spec.props:
+		var model: StringName = DroneModels.model_of(prop)
+		if model.is_empty() or seen.has(model):
+			continue
+		seen[model] = true
+		var node: Node3D = DroneModels.instance(model)
+		if node != null:
+			node.free()
+		await tree.process_frame
+
+
 ## The nodes of [param spec]: the set with its Camera and, as "Ring3D", our Ring.
 static func build(spec: DroneSetSpec) -> Node3D:
 	var root: Node3D = DroneSetRenderer.build(spec)

@@ -260,6 +260,7 @@ func transition_to(next: RingState) -> void:
 - **Connect in code** with method references, not lambdas, so connections are easy to find and disconnect. Disconnect from autoload signals in `_exit_tree()`.
 - **Node references** use `%UniqueName` or `@export`, assigned to typed `@onready` variables. No long `get_node()` paths.
 - **No polling.** Views redraw on events, not in `_process()`. Only `SimClock` advances the simulation.
+- **Loading never stops the picture for long.** The main menu answers its keys and the loading screen's gate keeps turning while a 3D world is made ready. New 3D scenes are drawn a few materials a frame (`StepDrawing`), and a long calculation that touches no node runs on a worker thread (`GalaxyAhead`).
 
 ### Determinism and numbers
 
