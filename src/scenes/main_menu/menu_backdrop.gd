@@ -105,6 +105,11 @@ func show_world(facts: WorldFacts) -> void:
 	_corner.visible = true
 
 
+## Shows the world at full strength at once: the splash over it does the fading.
+func skip_fade() -> void:
+	_age = maxf(_age, FADE_SECONDS)
+
+
 func _process(delta: float) -> void:
 	# The first frame of a new world is long; it must not swallow the fade.
 	_age += minf(delta, 0.05)
