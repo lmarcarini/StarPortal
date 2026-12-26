@@ -145,7 +145,7 @@ the pause menu. There is no close button until the conversation has ended.
 Instrument register and palette as in `interface-pass.md`. The screen is darker and calmer
 than the management tabs so the portrait and the words carry it: a near-black ground, one
 framed window, large type. The transcript uses IBM Plex Mono at 20 px for the current line
-(16 px for earlier lines); names and labels use Barlow Condensed. The speaker's name takes
+(16 px for earlier lines); names and labels use Gemunu Libre. The speaker's name takes
 the faction's accent colour.
 
 A mock-up is in the interface canvas (artboard "Dialogue screen").

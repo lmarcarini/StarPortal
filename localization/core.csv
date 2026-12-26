@@ -206,3 +206,8 @@ PAUSE_BACK,Back,Voltar
 PAUSE_LANGUAGE,LANGUAGE,IDIOMA
 LANGUAGE_SYSTEM,System,Sistema
 NOTICE_DOCUMENT_RECEIVED,New document in the Archive.,Novo documento no Arquivo.
+RING_DIAL,DIAL,DISCAR
+RING_DIAL_HINT,Dial from the Gate. Lit when the charge is enough.,Disque a partir do Portal. Acende quando a carga basta.
+RING_CHARGE,Charge,Carga
+RING_ANSWER,Answer,Atender
+BASE_CARD_DRAWER,"Equipment, doors and demolition","Equipamentos, portas e demolição"

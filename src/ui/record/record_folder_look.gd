@@ -35,9 +35,7 @@ static func ink_theme() -> Theme:
 ## A label in [param base] at [param px] pixels, tracked by [param spacing], in [param ink].
 static func label(base: Font, px: int, ink: Color, spacing: int = 0) -> Label:
 	var made := Label.new()
-	var face := FontVariation.new()
-	face.base_font = base
-	face.spacing_glyph = spacing
+	var face: Font = RefText.make(base, px, ink, spacing).get_font()
 	made.add_theme_font_override(&"font", face)
 	made.add_theme_font_size_override(&"font_size", px)
 	made.add_theme_color_override(&"font_color", ink)

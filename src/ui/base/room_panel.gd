@@ -91,6 +91,9 @@ func show_action(command: Command, text: String, reason: String = "") -> void:
 	_command = command
 	_action.visible = command != null
 	_action.text = text
+	var demolishes: bool = command is DemolishRoomCommand
+	_action.danger_icon = &"bulldozer" if demolishes else &""
+	_action.custom_minimum_size = Vector2(60, 52) if demolishes else Vector2(160, 48)
 	_action.disabled = not reason.is_empty()
 	_reason.text = reason
 	_reason.visible = command != null and not reason.is_empty()

@@ -6,10 +6,10 @@ extends RefCounted
 ## "ms" centre / baseline, "ra" right / ascender top, "rm" right / middle).
 ## Bible: docs/content/interface-reference.md section 3
 
-## Barlow Condensed SemiBold: titles and key labels.
-const LABEL: Font = preload("res://art/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf")
-## Barlow Condensed Medium: secondary lines.
-const LABEL_MEDIUM: Font = preload("res://art/fonts/barlow_condensed/BarlowCondensed-Medium.ttf")
+## Gemunu Libre, bold: titles and key labels.
+const LABEL: Font = preload("res://art/fonts/gemunu_libre/label.tres")
+## Gemunu Libre, medium: secondary lines.
+const LABEL_MEDIUM: Font = preload("res://art/fonts/gemunu_libre/label_medium.tres")
 ## IBM Plex Mono Bold: numbers.
 const MONO_BOLD: Font = preload("res://art/fonts/ibm_plex_mono/IBMPlexMono-Bold.ttf")
 ## IBM Plex Mono Regular: deltas and units.
@@ -73,6 +73,16 @@ func draw(item: CanvasItem, pos: Vector2, text: String, anchor: String = "la") -
 	)
 
 
+## Draws like [method draw] over a soft shadow, so the words read over the scene with no plate
+## behind them (the Ring overlay).
+func draw_soft(item: CanvasItem, pos: Vector2, text: String, anchor: String = "la") -> void:
+	var under: RefText = tinted(Color(0, 0, 0, 0.4 * color.a))
+	for shift: Vector2 in [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(0, 3)]:
+		under.draw(item, pos + shift, text, anchor)
+	tinted(Color(0, 0, 0, 0.85 * color.a)).draw(item, pos + Vector2(0, 1.5), text, anchor)
+	draw(item, pos, text, anchor)
+
+
 ## The face with this style's tracking (for Labels and Buttons).
 func get_font() -> Font:
 	return _font()
@@ -85,6 +95,8 @@ func _font() -> Font:
 	if not _variations.has(key):
 		var variation: FontVariation = FontVariation.new()
 		variation.base_font = face
+		if face is FontVariation:
+			variation = face.duplicate() as FontVariation
 		variation.spacing_glyph = roundi(tracking)
 		_variations[key] = variation
 	return _variations[key]

@@ -65,6 +65,22 @@ func draw(item: CanvasItem, x: float, width: float) -> void:
 		RefPaint.lamp_off(item, at, 8.0, true)
 
 
+## Draws the cell with no plate, its left edge at [param x]: the Ring overlay's
+## reading. The money needs no icon beside its $.
+func draw_soft(item: CanvasItem, x: float) -> void:
+	if icon == &"funds":
+		x -= 36.0
+	else:
+		RefIcons.draw(item, icon, Rect2(x + 1, 24, 26, 26), Color(0, 0, 0, 0.7))
+		RefIcons.draw(item, icon, Rect2(x, 21, 26, 26), icon_ink)
+	var big: RefText = RefText.make(RefText.LABEL, 33, value_ink, 1.0)
+	big.draw_soft(item, Vector2(x + 36, 34), value, "lm")
+	var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 21, delta_ink, 1.0)
+	if delta_ink == RefPaint.RED:
+		small = small.tinted(Color8(255, 138, 118))
+	small.draw_soft(item, Vector2(x + 44 + big.width(value), 37), delta, "lm")
+
+
 static func _make(id: StringName, text: String, trend: int) -> ResourceCell:
 	var cell: ResourceCell = ResourceCell.new()
 	cell.icon = id

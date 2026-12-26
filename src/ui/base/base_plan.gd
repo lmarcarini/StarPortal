@@ -150,6 +150,14 @@ func item_at(cell: Vector2i) -> StringName:
 	return &""
 
 
+## The room under the mouse, or under the cell cursor while the plan has the keyboard or gamepad
+## focus; &"" for none, or while something else is under the mouse.
+func pointed_room() -> StringName:
+	if get_viewport().gui_get_hovered_control() == self:
+		return item_at(cell_at(get_local_mouse_position()))
+	return item_at(cursor) if has_focus(true) else &""
+
+
 ## Returns the cell at [param point] in this control's coordinates.
 func cell_at(point: Vector2) -> Vector2i:
 	return Vector2i(spot_at(point).floor())

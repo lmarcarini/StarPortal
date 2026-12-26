@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/archive/document_reader.gd" id="1_reader"]
 [ext_resource type="Script" path="res://src/ui/archive/scroll_pane.gd" id="2_scroll"]
-[ext_resource type="FontFile" path="res://art/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf" id="3_label"]
+[ext_resource type="FontVariation" path="res://art/fonts/gemunu_libre/label.tres" id="3_label"]
 
 [node name="DocumentReader" type="PanelContainer"]
 size_flags_horizontal = 3

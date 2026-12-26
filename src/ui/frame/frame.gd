@@ -53,9 +53,12 @@ var station_console := StationConsole.new()
 var gate_monitor := GateMonitor.new()
 ## The incursion strip and alarm look.
 var alarm_strip := AlarmStrip.new()
+## The half Ring at the bottom (the stations with the Ring overlay: [method show_ring]).
+var ring := RingHub.new()
 
 var _state: GameState = null
 var _extras: VBoxContainer = VBoxContainer.new()
+var _on_ring: bool = false
 
 
 func _init() -> void:
@@ -76,7 +79,8 @@ func _init() -> void:
 	add_child(alarm_strip)
 	alert_list.visible = false
 	add_child(alert_list)
-	for child: Control in [wire, _extras, station_keys, station_console, gate_monitor]:
+	ring.gate_requested.connect(open_view.emit.bind(ViewSwitcher.GATE_ROOM, &""))
+	for child: Control in [wire, _extras, ring, station_keys, station_console, gate_monitor]:
 		add_child(child)
 	gate_monitor.pressed.connect(open_view.emit.bind(ViewSwitcher.GATE_ROOM, &""))
 	wire.open_view.connect(open_view.emit)
@@ -134,6 +138,8 @@ func refresh() -> void:
 	if _state == null:
 		return
 	resources_plate.show_state(_state)
+	if time_bar.is_node_ready():
+		time_bar.refresh()
 	_refresh_live()
 
 
@@ -141,6 +147,30 @@ func refresh() -> void:
 func show_station_console(on: bool) -> void:
 	station_console.visible = on
 	gate_monitor.wanted = on
+
+
+## Shows the Ring overlay in place of the two bands and their plates ([param on]): for the
+## stations rebuilt for it.
+func show_ring(on: bool) -> void:
+	if on == _on_ring:
+		return
+	_on_ring = on
+	ring.visible = on
+	band.visible = not on
+	clock_plate.visible = not on
+	power_plate.on_ring = on
+	call_plate.on_ring = on
+	resources_plate.set_on_ring(on)
+	speed_plate.set_on_ring(on)
+	station_keys.set_on_ring(on)
+	wire.set_on_ring(on)
+	_layout()
+	refresh()
+
+
+## Whether the Ring overlay shows.
+func is_on_ring() -> bool:
+	return _on_ring
 
 
 ## Puts [param control] under the wire's +N key (the shell's rescue entries).
@@ -158,6 +188,8 @@ func get_focus_buttons(extra: Array[Button]) -> Array[Button]:
 	buttons.append_array(resources_plate.get_buttons())
 	buttons.append(power_plate)
 	buttons.append_array(wire.get_keys())
+	if _on_ring:
+		buttons.append_array(ring.get_buttons())
 	buttons.append_array(station_keys.get_buttons())
 	return buttons.filter(func(b: Button) -> bool: return b.visible)
 
@@ -168,6 +200,33 @@ func get_plates() -> Array[Control]:
 
 
 func _layout() -> void:
+	if _on_ring:
+		_layout_ring()
+	else:
+		_layout_bars()
+	_extras.position = (
+		wire.position + Vector2(Wire.STACK_SIZE.x + 10.0, wire.size.y - Wire.STACK_SIZE.y)
+	)
+	alarm_strip.reset_size()
+	alarm_strip.position = Vector2((size.x - alarm_strip.size.x) * 0.5, FrameBand.TOP + 8.0)
+
+
+func _layout_ring() -> void:
+	var regions: Dictionary[Control, StringName] = {
+		resources_plate: &"readings",
+		power_plate: &"power_alarm",
+		speed_plate: &"speed",
+		call_plate: &"call",
+		wire: &"alerts",
+		ring: &"ring",
+	}
+	for control: Control in regions:
+		RingLayout.place(control, regions[control], size.x)
+	station_keys.position = RingLayout.centre(size.x)
+	station_keys.size = Vector2.ZERO
+
+
+func _layout_bars() -> void:
 	var right: float = size.x - FrameLayout.WIDTH
 	var left_group: Dictionary[Control, StringName] = {
 		clock_plate: &"top_clock",
@@ -184,11 +243,6 @@ func _layout() -> void:
 	}
 	for control: Control in right_group:
 		FrameLayout.place(control, right_group[control], right)
-	_extras.position = (
-		wire.position + Vector2(Wire.STACK_SIZE.x + 10.0, wire.size.y - Wire.STACK_SIZE.y)
-	)
-	alarm_strip.reset_size()
-	alarm_strip.position = Vector2((size.x - alarm_strip.size.x) * 0.5, FrameBand.TOP + 8.0)
 
 
 func _on_alert_chosen(entry: AlertEntry) -> void:
@@ -207,6 +261,10 @@ func _refresh_live() -> void:
 	call_plate.refresh()
 	speed_plate.refresh()
 	clock_plate.queue_redraw()
+	if _on_ring:
+		ring.show_state(
+			_state, resources_plate.get_charge_lamp(), resources_plate.get_charge_hint()
+		)
 
 
 static func _redraw_signals() -> Array[StringName]:

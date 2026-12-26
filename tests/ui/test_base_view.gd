@@ -202,7 +202,7 @@ func test_wheel_zooms_and_drag_pans() -> void:
 	assert_float(plan.view.offset.x).is_equal_approx(before.x - 30.0, 0.01)
 
 
-## The lit plan table (M6-02): the level keys, glass, room panel and tray sit on their
+## The full-screen base: the level keys, the picture, the tray and its tabs sit on their
 ## layout.json regions, and the room panel names the selection in both languages.
 func test_parts_sit_on_their_regions() -> void:
 	_view.size = Vector2(1920, 1080)
@@ -210,7 +210,7 @@ func test_parts_sit_on_their_regions() -> void:
 	var regions: Dictionary[String, StringName] = {
 		"%LevelTabs": &"base_levels",
 		"%Glass": &"base_glass",
-		"%RoomCard": &"room_panel",
+		"ModeKeys": &"base_console_modes",
 		"%Tray": &"base_console_tray",
 	}
 	for path: String in regions:

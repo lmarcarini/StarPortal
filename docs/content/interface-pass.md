@@ -83,7 +83,7 @@ the richness comes from material and light instead of hue:
 | Alarm | Klaxon red `#E5533D`, with a filled square | Breach, failure |
 | Ring | Event-horizon blue `#3FA9F5` | Gate chip when open, Ring view, nothing else |
 
-Fonts as in the bible: Barlow Condensed for labels and headings, IBM Plex Mono for numbers
+Fonts as in the bible: Gemunu Libre for labels and headings, IBM Plex Mono for numbers
 and data. Every status has a shape as well as a colour.
 
 **Alarm state.** During a breach the ground darkens, panel rules turn red and the top bar

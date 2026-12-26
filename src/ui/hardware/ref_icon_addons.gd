@@ -27,6 +27,7 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"weather": weather,
 		&"drop": drop,
 		&"column": column,
+		&"bulldozer": bulldozer,
 	}
 
 
@@ -70,6 +71,28 @@ static func column(p: RefPen) -> void:
 	p.line([Vector2(-0.7, 0.8), Vector2(0.7, 0.8)])
 	for x: float in [-0.45, 0.0, 0.45]:
 		p.line([Vector2(x, -0.65), Vector2(x, 0.65)])
+
+
+## A bulldozer facing left: the blade and its arm, the cab, the engine and the tracks.
+static func bulldozer(p: RefPen) -> void:
+	p.fill(
+		[
+			Vector2(-1.0, -0.2),
+			Vector2(-0.82, -0.2),
+			Vector2(-0.74, 0.35),
+			Vector2(-0.6, 0.85),
+			Vector2(-1.0, 0.85),
+			Vector2(-0.9, 0.4)
+		]
+	)
+	p.solid(Vector2(-0.75, 0.3), Vector2(-0.3, 0.45))
+	p.solid(Vector2(-0.4, -0.15), Vector2(0.95, 0.25))
+	p.line([Vector2(0.1, -0.15), Vector2(0.18, -0.8), Vector2(0.85, -0.8), Vector2(0.85, -0.15)])
+	p.line([Vector2(-0.18, -0.15), Vector2(-0.18, -0.6)])
+	for x: float in [-0.15, 0.7]:
+		p.item.draw_circle(p.at(x, 0.62), p.r * 0.25, p.ink, true, -1.0, true)
+	p.line([Vector2(-0.15, 0.37), Vector2(0.7, 0.37)])
+	p.line([Vector2(-0.15, 0.87), Vector2(0.7, 0.87)])
 
 
 ## A bunk seen from the side: headboard, mattress with a pillow, two legs.

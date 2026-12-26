@@ -88,6 +88,21 @@ func get_view() -> BaseView3D:
 	return _view
 
 
+## The middle of room [param id] on the screen, or Vector2.INF when it is not on the shown level
+## or there is no 3D view.
+func room_point(id: StringName) -> Vector2:
+	if _view == null or _base == null:
+		return Vector2.INF
+	var room: RoomState = _base.find_room(id)
+	var def: RoomDef = null if room == null else _room_defs().get(room.def_id)
+	if def == null or room.level != _plan.level:
+		return Vector2.INF
+	var cells: Rect2i = BaseRules.footprint(room, def)
+	var middle: Vector2 = Vector2(cells.position) + Vector2(cells.size - Vector2i.ONE) * 0.5
+	var spot: Vector3 = Vector3(middle.x, 0.0, middle.y) * BaseKit.CELL_M
+	return _view.get_global_transform() * _view.camera.unproject_position(spot)
+
+
 ## Builds the level and draws it once while the Base is still hidden, so its first visit does not
 ## stop to prepare it (ViewWarmUp); [method end_warm_up] follows once the frame is drawn.
 func warm_up() -> void:

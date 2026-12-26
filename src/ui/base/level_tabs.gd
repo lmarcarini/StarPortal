@@ -1,9 +1,9 @@
 class_name LevelTabs
 extends Control
-## The Base's level keys (interface-reference.md section 8, base_levels and base_dig): L1 to L4
-## as 56 x 52 keys 8 px apart (the shown level amber, dug levels steel; a level being dug
+## The Base's level keys (interface-reference.md sections 8 and 11, base_levels): L1 to L4
+## as bronze discs, one under the other (the shown level amber, dug levels steel; a level being dug
 ## reads "L4 45%"; a level not yet dug has no key), and the DIG key right under the last key,
-## 56 x 88 with a down arrow, the next level and its cost on a dim line below. DIG stays
+## a disc with a down arrow, the next level and its cost on a dim line below. DIG stays
 ## hidden until research allows a dig (owner playtest 2026-12-10). Pressing DIG asks for the dig
 ## ([signal dig_chosen]; the view submits the same command as the Build palette's Dig).
 ## Bible: docs/content/interface-reference.md section 8
@@ -19,7 +19,7 @@ const SHOWN: int = 4
 const KEY: Vector2 = Vector2(56, 52)
 const PITCH: float = 60.0
 const DIG_TOP: float = 252.0
-const DIG_SIZE: Vector2 = Vector2(56, 88)
+const DIG_SIZE: Vector2 = Vector2(56, 80)
 
 ## The DIG key; hidden until research allows a dig, disabled while no dig is allowed.
 var next_tab: RefKey = RefKey.new()
@@ -41,7 +41,8 @@ func _init() -> void:
 		key.name = "Level%d" % (index + 1)
 		key.position = Vector2(4, index * PITCH)
 		key.size = KEY
-		key.label_size = 22
+		key.label_size = 24
+		key.skin = RefKey.Finish.DISC
 		key.focus_mode = Control.FOCUS_NONE
 		key.pressed.connect(_on_pressed.bind(index + 1))
 		add_child(key)
@@ -49,7 +50,8 @@ func _init() -> void:
 	next_tab.name = "Dig"
 	next_tab.icon_id = &"down"
 	next_tab.label = "BASE_DIG"
-	next_tab.label_size = 16
+	next_tab.label_size = 18
+	next_tab.skin = RefKey.Finish.DISC
 	next_tab.position = Vector2(4, DIG_TOP)
 	next_tab.size = DIG_SIZE
 	next_tab.visible = false
@@ -153,14 +155,14 @@ func _on_pressed(number: int) -> void:
 func _draw() -> void:
 	if _lit > 0 and _lit <= SHOWN and _keys[_lit - 1].visible:
 		var ring: Rect2 = Rect2(_keys[_lit - 1].position, KEY).grow(3.0)
-		RefPaint.outline(self, ring, PlanOverlay3D.LIT, 3.0)
+		draw_arc(ring.get_center(), 30.0, 0.0, TAU, 40, PlanOverlay3D.LIT, 3.0, true)
 	if _next <= 0 or not next_tab.visible:
 		return
 	var line: String = (
 		"%s · %s" % [TranslationServer.translate(&"BASE_LEVEL_SHORT").format({"n": _next}), _cost]
 	)
 	var at: Vector2 = Vector2(32, next_tab.position.y + DIG_SIZE.y + 14)
-	RefText.make(RefText.MONO, 15, RefPaint.DIM).draw(self, at, line, "mm")
+	RefText.make(RefText.LABEL_MEDIUM, 18, RefPaint.TEXT).draw_soft(self, at, line, "mm")
 
 
 func _notification(what: int) -> void:

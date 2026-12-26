@@ -24,6 +24,8 @@ const _DEAD: float = 0.2
 var turn_blocked: Callable = Callable()
 
 var _crates: Array[Vector2i] = []
+var _surround: BaseSurround3D = BaseSurround3D.new()
+var _floors: RoomFloors3D = RoomFloors3D.new()
 
 @onready var shell: BaseShell3D = %Shell
 @onready var camera: BaseCamera = %Camera
@@ -37,6 +39,8 @@ var _crates: Array[Vector2i] = []
 
 func _ready() -> void:
 	resized.connect(_on_resized)
+	_viewport.add_child(_surround)
+	_viewport.add_child(_floors)
 	people.bind(dressing, camera)
 	camera.turn_finished.connect(shell.set_quarter)
 	_on_resized()
@@ -75,11 +79,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	var cells: Vector2 = Vector2(base.grid_size)
 	var edge: float = BaseKit.CELL_M
-	camera.frame(Rect2(-edge * 0.5, -edge * 0.5, cells.x * edge, cells.y * edge), _aspect())
+	var ground: Rect2 = Rect2(-edge * 0.5, -edge * 0.5, cells.x * edge, cells.y * edge)
+	camera.frame(ground, _aspect())
+	_surround.fit(ground.grow(edge))
 	camera.snap_to(0)
 	camera.zoom_by(START_ZOOM)
 	shell.setup(base, defs, level)
 	dressing.setup(base, defs, level)
+	_floors.setup(base, defs, level)
 	shell.set_quarter(0)
 	markers.setup(base, defs, level)
 	artefacts.show_level(level)
@@ -97,6 +104,7 @@ func set_drawn_hidden(on: bool) -> void:
 func show_level(level: int) -> void:
 	shell.show_level(level)
 	dressing.show_level(level)
+	_floors.show_level(level)
 	markers.show_level(level)
 	artefacts.show_level(level)
 	people.show_level(level)

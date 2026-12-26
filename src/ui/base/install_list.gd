@@ -157,6 +157,7 @@ func _add_slots(state: GameState, room: RoomState) -> void:
 	row.add_theme_constant_override(&"separation", 6)
 	var label: Label = _line(slots_text(state, room), 16, RefPaint.DIM)
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(label)
 	var used: Array[InstallationState] = AddonSlots.used(state, room)
 	for index: int in maxi(total, used.size()):
@@ -240,6 +241,7 @@ func _add_offer(state: GameState, room: RoomState, def: InstallationDef) -> void
 static func _icon_key(icon: StringName, side: Vector2) -> RefKey:
 	var key := RefKey.new()
 	key.icon_id = icon
+	key.clip_text = true
 	key.custom_minimum_size = side
 	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return key

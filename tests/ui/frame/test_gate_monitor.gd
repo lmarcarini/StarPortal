@@ -1,6 +1,7 @@
-## The gate monitor (M4.10-04): not on the Gate, IDLE and not rendering while the Ring is
-## idle, live (rendering) while dialling, open or incoming, the same look as the Gate
-## station, the alarm tint in an incursion, a click goes to the Gate.
+## The gate monitor (M4.10-04): not on the Gate, nor on the Base (the Ring overlay shows the gate
+## there), IDLE and not rendering while the Ring is idle, live (rendering) while dialling, open
+## or incoming, the same look as the Gate station, the alarm tint in an incursion, a click goes
+## to the Gate.
 ## Bible: docs/content/interface-rethink.md section 3
 extends GdUnitTestSuite
 
@@ -32,13 +33,19 @@ func _monitor() -> GateMonitor:
 func test_hidden_on_the_gate_shown_elsewhere() -> void:
 	await _runner.simulate_frames(2)
 	assert_bool(_monitor().visible).is_false()
-	_shell.view_switcher.show_station(&"base")
+	_shell.view_switcher.show_station(&"office")
 	await _runner.simulate_frames(2)
 	assert_bool(_monitor().visible).is_true()
 
 
-func test_idle_costs_nothing_and_a_dial_lights_it() -> void:
+func test_hidden_under_the_ring_overlay() -> void:
 	_shell.view_switcher.show_station(&"base")
+	await _runner.simulate_frames(2)
+	assert_bool(_monitor().visible).is_false()
+
+
+func test_idle_costs_nothing_and_a_dial_lights_it() -> void:
+	_shell.view_switcher.show_station(&"office")
 	await _runner.simulate_frames(2)
 	assert_bool(_monitor().is_live()).is_false()
 	var state: GameState = SimClock.simulation.state

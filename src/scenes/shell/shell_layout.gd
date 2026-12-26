@@ -40,7 +40,9 @@ static func fit(switcher: ViewSwitcher, backdrop: Control, frame: Frame) -> void
 		)
 	)
 	backdrop.visible = not gate
-	frame.show_station_console(not gate)
+	var on_ring: bool = switcher.current_station() == &"base"
+	frame.show_ring(on_ring)
+	frame.show_station_console(not gate and not on_ring)
 	var folders: Array = ViewSwitcher.STATIONS.get(switcher.current_station(), [])
 	var office: bool = switcher.current_station() == &"office"
 	switcher.get_tab_bar().visible = folders.size() > 1 and not full and not office

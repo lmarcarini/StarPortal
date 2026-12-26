@@ -9,8 +9,8 @@ extends Button
 ## The key was pressed: unassign [param person_id].
 signal remove_pressed(person_id: StringName)
 
-const CROSS: float = 22.0
-const MOON: float = 30.0
+const CROSS: float = 18.0
+const MOON: float = 24.0
 
 var _person: PersonState = null
 var _arrived: bool = true

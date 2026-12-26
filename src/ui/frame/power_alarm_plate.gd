@@ -14,6 +14,12 @@ const LABELS: Dictionary[StringName, StringName] = {
 	PowerAlarm.OVERLOAD: &"FRAME_OVERLOAD",
 }
 
+## True on the Ring overlay: the warning stands with no plate.
+var on_ring: bool = false:
+	set(value):
+		on_ring = value
+		queue_redraw()
+
 var _alarm: StringName = PowerAlarm.NONE
 
 
@@ -47,9 +53,10 @@ func get_alarm() -> StringName:
 func _draw() -> void:
 	if _alarm == PowerAlarm.NONE:
 		return
-	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
+	if not on_ring:
+		RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
 	RefPaint.lamp_on(self, Vector2(28, size.y * 0.5), 9.0, RefPaint.RED)
 	var style: RefText = RefText.make(RefText.LABEL, 24, RefPaint.RED, 2.0)
-	style.draw(self, Vector2(48, size.y * 0.5 + 1), tr(LABELS[_alarm]), "lm")
+	style.draw_soft(self, Vector2(48, size.y * 0.5 + 1), tr(LABELS[_alarm]), "lm")
 	if has_focus(true):
 		RefPaint.outline(self, Rect2(Vector2.ZERO, size).grow(2.0), RefPaint.AMBER_HI, 2.0)

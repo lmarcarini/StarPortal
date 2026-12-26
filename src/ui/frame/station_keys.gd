@@ -18,7 +18,7 @@ const GAP: float = 10.0
 const UNLIT: Color = Color(0.62, 0.62, 0.6)
 
 var _switcher: ViewSwitcher = null
-var _keys: Dictionary[StringName, RefKey] = {}
+var _keys: Dictionary[StringName, StationClamp] = {}
 var _blackout: bool = false
 
 
@@ -27,7 +27,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var x: float = 0.0
 	for station: StringName in ViewSwitcher.STATION_ORDER:
-		var key: RefKey = RefKey.new()
+		var key: StationClamp = StationClamp.new()
+		key.place = _keys.size()
 		key.name = String(station).capitalize() + "Station"
 		key.icon_id = station
 		key.label = "STATION_" + String(station).to_upper()
@@ -44,6 +45,19 @@ func _init() -> void:
 func _ready() -> void:
 	for station: StringName in _keys:
 		_keys[station].set_help("STATION_KEY_" + String(station).to_upper())
+
+
+## Makes the keys the Ring's clamps, with the Ring's centre at this control's origin
+## ([param on]), or the bottom bar's row.
+func set_on_ring(on: bool) -> void:
+	for station: StringName in _keys:
+		var key: StationClamp = _keys[station]
+		key.on_ring = on
+		var box: Rect2 = Rect2(Vector2(key.place * (KEY.x + GAP), 0), KEY)
+		if on:
+			box = RingLayout.clamp_box(key.place)
+		key.position = box.position
+		key.size = box.size
 
 
 ## Follows [param switcher]'s stations.

@@ -14,6 +14,8 @@ signal open_view(view_id: StringName, sub_tab: StringName)
 
 ## Cell widths, in pixels.
 const WIDTHS: Array[float] = [240.0, 160.0, 200.0, 280.0]
+## Cell widths on the Ring overlay: funds, beds and power (the charge is in the Ring).
+const RING_WIDTHS: Array[float] = [250.0, 150.0, 200.0]
 
 var money_label := MoneyLabel.new()
 var beds_readout := Button.new()
@@ -25,6 +27,7 @@ var _state: GameState = null
 var _target: GateAddress = null
 var _need: float = ChargeLamp.NO_NEED
 var _charge_card: HoverCard = null
+var _on_ring: bool = false
 
 
 func _init() -> void:
@@ -38,19 +41,16 @@ func _init() -> void:
 		[ViewSwitcher.BASE, BaseSubTabs.ENERGY],
 		[ViewSwitcher.GATE_ROOM, &""],
 	]
-	var x: float = 0.0
 	for i: int in WIDTHS.size():
 		var cell: Button = get_buttons()[i]
 		cell.flat = true
 		cell.self_modulate = Color(1, 1, 1, 0)
-		cell.position = Vector2(x, 0)
-		cell.size = Vector2(WIDTHS[i], 60)
 		cell.custom_minimum_size = Vector2.ZERO
 		cell.pressed.connect(open_view.emit.bind(targets[i][0], targets[i][1]))
 		cell.focus_entered.connect(queue_redraw)
 		cell.focus_exited.connect(queue_redraw)
 		add_child(cell)
-		x += WIDTHS[i]
+	_place_cells()
 
 
 func _ready() -> void:
@@ -65,6 +65,14 @@ func _ready() -> void:
 func bind(state: GameState) -> void:
 	_state = state
 	show_state(state)
+
+
+## Shows funds, beds and power as plain readings ([param on]: the Ring overlay, whose Ring holds
+## the charge), or all four cells on the plate.
+func set_on_ring(on: bool) -> void:
+	_on_ring = on
+	_place_cells()
+	queue_redraw()
 
 
 ## Sets every cell from [param state].
@@ -119,18 +127,44 @@ func _show_charge_hint() -> void:
 	_charge_card.set_text(tr(key).format({"need": ceili(_need)}))
 
 
+func _place_cells() -> void:
+	var widths: Array[float] = _widths()
+	var x: float = 0.0
+	for i: int in WIDTHS.size():
+		var cell: Button = get_buttons()[i]
+		cell.visible = i < widths.size()
+		if not cell.visible:
+			continue
+		cell.position = Vector2(x, 0)
+		cell.size = Vector2(widths[i], 60)
+		x += widths[i]
+
+
+func _widths() -> Array[float]:
+	return RING_WIDTHS if _on_ring else WIDTHS
+
+
 func _draw() -> void:
-	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
+	if not _on_ring:
+		RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
 	if _state == null:
 		return
 	var cells: Array[ResourceCell] = ResourceCell.of(_state, _need)
 	var x: float = 0.0
-	for i: int in cells.size():
-		if i > 0:
-			draw_line(Vector2(x, 10), Vector2(x, size.y - 10), RefPaint.EDGE, 2.0)
-		cells[i].draw(self, x, WIDTHS[i])
+	var widths: Array[float] = _widths()
+	for i: int in widths.size():
+		if _on_ring:
+			cells[i].draw_soft(self, x + 14.0)
+		else:
+			_draw_cell(cells[i], x, i)
 		if get_buttons()[i].has_focus(true):
 			RefPaint.outline(
-				self, Rect2(x + 3, 3, WIDTHS[i] - 6, size.y - 6), RefPaint.AMBER_HI, 2.0
+				self, Rect2(x + 3, 3, widths[i] - 6, size.y - 6), RefPaint.AMBER_HI, 2.0
 			)
-		x += WIDTHS[i]
+		x += widths[i]
+
+
+func _draw_cell(cell: ResourceCell, x: float, index: int) -> void:
+	if index > 0:
+		draw_line(Vector2(x, 10), Vector2(x, size.y - 10), RefPaint.EDGE, 2.0)
+	cell.draw(self, x, WIDTHS[index])

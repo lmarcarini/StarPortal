@@ -38,15 +38,14 @@ func _get_drag_data(_at: Vector2) -> Variant:
 func _draw() -> void:
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
 	var chosen: bool = button_pressed
-	draw_rect(rect, Color8(40, 41, 36))
-	draw_rect(rect, RefPaint.AMBER if chosen else RefPaint.EDGE, false, 3.0 if chosen else 2.0)
+	if chosen or is_hovered():
+		RingPaint.soft_dark(self, rect, 0.8)
 	if person != null:
 		FaceTile.draw_face(self, Rect2(26, 8, 52, 52), person)
 		var name_text: String = person.name.get_slice(" ", person.name.get_slice_count(" ") - 1)
-		RefText.make(RefText.LABEL, 15, RefPaint.TEXT, 1.0).draw(
-			self, Vector2(52, 78), name_text.to_upper(), "mm"
-		)
+		var name_ink: Color = RefPaint.AMBER_HI if chosen else RefPaint.TEXT
+		RefText.make(RefText.LABEL, 20, name_ink).draw_soft(self, Vector2(52, 76), name_text, "mm")
 	var ink: Color = RefPaint.AMBER if chosen else RefPaint.DIM
-	RefText.make(RefText.MONO, 13, ink).draw(self, Vector2(52, 102), room_line, "mm")
+	RefText.make(RefText.LABEL_MEDIUM, 17, ink).draw_soft(self, Vector2(52, 99), room_line, "mm")
 	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER_HI, 2.0)

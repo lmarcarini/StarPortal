@@ -17,10 +17,15 @@ const SPEED_INDICES: Array[int] = [1, 2, 3]
 ## Hover help of each speed key, in SPEED_INDICES order.
 const _SPEED_HELP: Array[String] = ["FRAME_PLAY", "FRAME_FAST_3", "FRAME_FAST_10"]
 
+## Key size on the Ring overlay's capsule.
+const RING_KEY: Vector2 = Vector2(52, 40)
+
 var pause_key: RefKey = RefKey.new()
 ## One key per entry of SPEED_INDICES, in the same order.
 var speed_keys: Array[RefKey] = []
 var settings_key: RefKey = RefKey.new()
+
+var _on_ring: bool = false
 
 
 func _init() -> void:
@@ -42,12 +47,9 @@ func _init() -> void:
 	settings_key.name = &"GearKey"
 	settings_key.pressed.connect(settings_requested.emit)
 	keys.append(settings_key)
-	var x: float = 8.0
 	for key: RefKey in keys:
-		key.position = Vector2(x, 10)
-		key.size = Vector2(KEY, KEY)
 		add_child(key)
-		x += KEY + GAP
+	_place_keys()
 
 
 func _ready() -> void:
@@ -55,6 +57,14 @@ func _ready() -> void:
 	for i: int in speed_keys.size():
 		speed_keys[i].set_help(_SPEED_HELP[i])
 	settings_key.set_help("FRAME_SETTINGS")
+
+
+## Shows the keys on a bronze capsule with the settings on a disc beside it ([param on]), or on
+## the top bar's plate.
+func set_on_ring(on: bool) -> void:
+	_on_ring = on
+	_place_keys()
+	queue_redraw()
 
 
 ## The label of the key for SimClock.SPEEDS[[param index]]: "1×", "3×", "10×".
@@ -103,5 +113,21 @@ func get_buttons() -> Array[Button]:
 	return buttons
 
 
+func _place_keys() -> void:
+	var keys: Array[RefKey] = [pause_key]
+	keys.append_array(speed_keys)
+	var pitch: float = RING_KEY.x if _on_ring else KEY + GAP
+	for i: int in keys.size():
+		keys[i].skin = RefKey.Finish.BARE if _on_ring else RefKey.Finish.PLATE
+		keys[i].position = Vector2(8.0 + i * pitch, 6.0 if _on_ring else 10.0)
+		keys[i].size = RING_KEY if _on_ring else Vector2(KEY, KEY)
+	settings_key.skin = RefKey.Finish.DISC if _on_ring else RefKey.Finish.PLATE
+	settings_key.position = Vector2(242, 0) if _on_ring else Vector2(8.0 + 4 * pitch, 10)
+	settings_key.size = Vector2(52, 52) if _on_ring else Vector2(KEY, KEY)
+
+
 func _draw() -> void:
+	if _on_ring:
+		RingPaint.capsule(self, Rect2(0, 0, RING_KEY.x * 4 + 16.0, 52))
+		return
 	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
