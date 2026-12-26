@@ -307,7 +307,7 @@ RESEARCH_INSTABILITY_GAUGE_LINE,"A plasma device on the portal console. The wild
 RESEARCH_GAUGE_SCALE_NAME,"Precise scale","Escala precisa"
 RESEARCH_GAUGE_SCALE_LINE,"The plasma device also shows the instability as a number. At 100% the wormhole collapses.","O aparelho de plasma também mostra a instabilidade em número. Em 100%, o buraco de minhoca colapsa."
 LAB_FIRST,FIRST,ANTES
-LAB_TO_DO,TO DO {count},A FAZER {count}
+LAB_TO_DO,To do {count},A fazer {count}
 RESEARCH_GEAR_RACK_NAME,"Gear rack","Rack de equipamento"
 RESEARCH_GEAR_RACK_LINE,"Teams carry a third piece of gear. Gear for extreme conditions leaves no extra difficulty.","As equipes levam uma terceira peça de equipamento. O equipamento para condições extremas não deixa dificuldade extra."
 RESEARCH_RING_BREACHING_NAME,"Ring breaching","Abertura forçada"

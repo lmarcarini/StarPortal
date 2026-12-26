@@ -37,6 +37,11 @@ static func make(base: Font, px: int, ink: Color, spacing: float = 0.0) -> RefTe
 	return style
 
 
+## [param text], written in capitals, as a sentence: "ADD TO QUEUE" is "Add to queue".
+static func sentence(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1).to_lower()
+
+
 ## This style in [param ink].
 func tinted(ink: Color) -> RefText:
 	return make(face, size, ink, tracking)

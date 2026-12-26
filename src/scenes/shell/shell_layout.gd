@@ -40,7 +40,7 @@ static func fit(switcher: ViewSwitcher, backdrop: Control, frame: Frame) -> void
 		)
 	)
 	backdrop.visible = not gate
-	var on_ring: bool = gate or switcher.current_station() == &"base"
+	var on_ring: bool = switcher.current_station() in [&"gate", &"base", &"lab"]
 	frame.show_ring(on_ring)
 	frame.ring.show_dial_key(not gate)
 	frame.show_station_console(not on_ring)

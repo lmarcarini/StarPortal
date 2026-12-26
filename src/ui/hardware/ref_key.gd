@@ -8,7 +8,7 @@ extends Button
 ## Bible: docs/content/interface-reference.md sections 3 and 4
 
 ## How the key is made: the steel plate, or one of the Ring overlay's looks ([RingKeyFace]).
-enum Finish { PLATE, DISC, WORD, BARE, SWITCH }
+enum Finish { PLATE, DISC, WORD, BARE, SWITCH, PAPER }
 
 ## The material the key is drawn in.
 var skin: Finish = Finish.PLATE:

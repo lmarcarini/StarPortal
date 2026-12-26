@@ -1,8 +1,8 @@
 class_name LabBoard
 extends Control
-## The Lab's board (interface-reference.md section 9, lab_board): dark glass inside a steel
-## plate with the projects of one discipline as [LabTile]s, placed by LabLayout.cells(), and
-## 3 px edges from each project to what it opened. Only visible projects are drawn (ResearchRules
+## The Lab's board (interface-reference.md section 9, lab_board): the projects of one discipline
+## as cards ([LabTile]) pinned to the cork, placed by LabLayout.cells(), with a red thread from
+## each project to what it opened. Only visible projects are drawn (ResearchRules
 ## never returns another); nothing locked appears. Scrolls when the projects overflow.
 ## Bible: docs/content/interface-reference.md section 9,
 ## docs/content/research-and-progression.md section 7
@@ -11,8 +11,6 @@ extends Control
 signal project_chosen(project_id: StringName)
 ## (A) or Enter on a tile.
 signal project_activated(project_id: StringName)
-
-const EDGE_WIDTH: float = 3.0
 
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _canvas: LabBoardCanvas = LabBoardCanvas.new()
@@ -103,14 +101,4 @@ func _rebuild(defs: Array[ResearchDef]) -> void:
 
 
 func _layout() -> void:
-	var inset: float = LabLayout.GLASS_INSET
-	_scroll.position = Vector2(inset, inset)
-	_scroll.size = size - Vector2(inset, inset) * 2.0
-
-
-func _draw() -> void:
-	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
-	var inset: float = LabLayout.GLASS_INSET
-	var glass: Rect2 = Rect2(Vector2(inset, inset), size - Vector2(inset, inset) * 2.0)
-	RefPaint.gradient(self, glass, 2.0, [Color8(22, 34, 30), Color8(12, 18, 16)])
-	draw_rect(glass, RefPaint.EDGE, false, 2.0)
+	_scroll.size = size

@@ -1,8 +1,7 @@
 class_name LabBoardCanvas
 extends Control
-## What scrolls inside the Lab board's glass: the tiles and, under them, the 3 px edges from
-## each project to what it opened (amber into a project running or queued, green out of a
-## done one, else steel). Drawn by [LabBoard].
+## What scrolls on the Lab's board: the cards and, under them, the thread from each project to
+## what it opened (red out of a done one, else pale).
 ## Bible: docs/content/interface-reference.md section 9
 
 ## Edges as [from id, to id].
@@ -22,11 +21,7 @@ func _draw() -> void:
 		var to: LabTile = tiles.get(edge[1])
 		if from == null or to == null:
 			continue
-		var a: Vector2 = from.position + Vector2(from.size.x, from.size.y * 0.5)
-		var b: Vector2 = to.position + Vector2(0.0, to.size.y * 0.5)
-		var mid: float = a.x + (b.x - a.x) * 0.5
-		var ink: Color = Color8(70, 74, 64)
-		if from.get_status() == LabText.Status.DONE:
-			ink = Color8(64, 110, 72)
-		var points: PackedVector2Array = [a, Vector2(mid, a.y), Vector2(mid, b.y), b]
-		draw_polyline(points, ink, LabBoard.EDGE_WIDTH)
+		var a: Vector2 = from.position + LabTile.OUT
+		var b: Vector2 = to.position + LabTile.IN
+		var done: bool = from.get_status() == LabText.Status.DONE
+		LabCork.thread(self, a, b, Color8(190, 40, 30) if done else Color8(150, 128, 98))

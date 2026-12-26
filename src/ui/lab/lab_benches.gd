@@ -1,7 +1,7 @@
 class_name LabBenches
 extends Control
-## The Lab console (interface-reference.md section 9, lab_benches): one [LabBench] per
-## standing research building, 268 wide and 10 apart, scrolling sideways when there are more
+## The Lab's benches, bottom left (interface-reference.md section 9, lab_benches): one [LabBench]
+## per standing research building, 250 wide and 10 apart, scrolling sideways when there are more
 ## than fit. Remembers the target bench: the one pressed last, while it stands.
 ## Bible: docs/content/interface-reference.md section 9
 
@@ -18,7 +18,6 @@ var _target: StringName = &""
 
 func _init() -> void:
 	name = &"LabBenches"
-	z_index = 1
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true

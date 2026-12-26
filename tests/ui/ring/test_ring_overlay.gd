@@ -1,6 +1,6 @@
-## The Ring overlay on the Base and the Gate: the frame changes for it and back, its parts sit on
-## layout.json's regions and never overlap, the clamps reach the stations, the arc and DIAL
-## follow the charge, the phone shows only while it rings, and alerts are discs.
+## The Ring overlay on the Base, the Gate and the Lab: the frame changes for it and back, its
+## parts sit on layout.json's regions and never overlap, the clamps reach the stations, the arc
+## and DIAL follow the charge, the phone shows only while it rings, and alerts are discs.
 ## Bible: docs/content/interface-reference.md section 11
 extends GdUnitTestSuite
 
@@ -30,19 +30,22 @@ func _state() -> GameState:
 	return SimClock.simulation.state
 
 
-func test_the_base_and_the_gate_have_the_ring_and_leaving_restores_the_bars() -> void:
+func test_the_office_alone_still_has_the_bars() -> void:
 	var frame: Frame = _shell.frame
 	assert_bool(frame.is_on_ring()).is_true()
 	assert_bool(frame.ring.visible).is_true()
 	assert_bool(frame.band.visible).is_false()
 	assert_bool(frame.station_console.visible).is_false()
-	_shell.view_switcher.show_station(&"gate")
-	await _runner.simulate_frames(2)
-	assert_bool(frame.is_on_ring()).is_true()
-	assert_bool(frame.band.visible).is_false()
-	for station: StringName in [&"lab", &"office"]:
-		PowerFixture.lab(_state())
+	PowerFixture.lab(_state())
+	for station: StringName in [&"gate", &"lab"]:
 		_shell.view_switcher.show_station(station)
+		await _runner.simulate_frames(2)
+		assert_bool(frame.is_on_ring()).is_true()
+		assert_bool(frame.band.visible).is_false()
+	for station: StringName in [&"office", &"base", &"office"]:
+		_shell.view_switcher.show_station(station)
+		if station == &"base":
+			continue
 		await _runner.simulate_frames(2)
 		assert_bool(frame.is_on_ring()).is_false()
 		assert_bool(frame.ring.visible).is_false()

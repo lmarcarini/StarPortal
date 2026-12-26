@@ -6,19 +6,17 @@ extends RefCounted
 ## Bible: docs/content/interface-reference.md sections 1 and 9
 
 const REGIONS: Dictionary[StringName, Rect2] = {
-	&"lab_tabs": Rect2(408, 96, 1112, 56),
-	&"lab_board": Rect2(408, 160, 1112, 704),
-	&"lab_panel": Rect2(1536, 92, 368, 772),
-	&"lab_benches": Rect2(668, 908, 824, 144),
+	&"lab_tabs": Rect2(470, 88, 1070, 48),
+	&"lab_board": Rect2(456, 144, 1084, 752),
+	&"lab_panel": Rect2(1564, 184, 340, 880),
+	&"lab_benches": Rect2(24, 922, 772, 142),
 }
 ## A project tile's size.
-const TILE: Vector2 = Vector2(260, 68)
+const TILE: Vector2 = Vector2(270, 78)
 ## From one column of tiles to the next, and one row to the next.
-const PITCH: Vector2 = Vector2(320, 100)
-## The first tile's top left corner inside the board's glass.
-const FIRST: Vector2 = Vector2(42, 20)
-## The glass inside the board's steel plate.
-const GLASS_INSET: float = 20.0
+const PITCH: Vector2 = Vector2(352, 104)
+## The first tile's top left corner on the board.
+const FIRST: Vector2 = Vector2(14, 16)
 
 
 ## Region [param id] for a view [param width] wide.

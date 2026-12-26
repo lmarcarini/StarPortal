@@ -1,14 +1,14 @@
 class_name LabTabs
 extends Control
 ## The Lab's discipline tabs (interface-reference.md section 9, lab_tabs): one [LabTabKey]
-## per open discipline, 222 px apart, the shown one amber, an amber lamp on each with NEW
+## per open discipline, side by side, the shown one lit, an amber lamp on each with NEW
 ## projects. A tab appears only when its discipline opens (ResearchRules.open_disciplines).
 ## Bible: docs/content/interface-reference.md section 9
 
 ## A tab was pressed.
 signal discipline_chosen(discipline: StringName)
 
-const PITCH: float = 222.0
+const GAP: float = 34.0
 
 var _keys: Array[LabTabKey] = []
 var _shown: StringName = &""
@@ -72,10 +72,12 @@ func _rebuild(open: Array[StringName]) -> void:
 		remove_child(key)
 		key.queue_free()
 	_keys.clear()
+	var x: float = 0.0
 	for index: int in open.size():
 		var key: LabTabKey = LabTabKey.new()
 		key.show_discipline(open[index])
-		key.position = Vector2(index * PITCH, 4)
+		key.position = Vector2(x, 0)
 		key.pressed.connect(discipline_chosen.emit.bind(open[index]))
 		add_child(key)
 		_keys.append(key)
+		x += key.size.x + GAP
