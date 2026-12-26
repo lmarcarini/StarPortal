@@ -103,19 +103,14 @@ func room_point(id: StringName) -> Vector2:
 	return _view.get_global_transform() * _view.camera.unproject_position(spot)
 
 
-## Builds the level and draws it once while the Base is still hidden, so its first visit does not
-## stop to prepare it (ViewWarmUp); [method end_warm_up] follows once the frame is drawn.
-func warm_up() -> void:
+## Builds the level while the Base is still hidden and returns the viewport it renders into, to
+## be drawn once so its first visit does not stop to prepare it (ViewWarmUp); null while there is
+## no 3D view.
+func warm_up() -> SubViewport:
 	if _view == null:
-		return
+		return null
 	_sync()
-	_view.set_drawn_hidden(true)
-
-
-## Back to drawing only while the Base shows.
-func end_warm_up() -> void:
-	if _view != null:
-		_view.set_drawn_hidden(false)
+	return _view.get_viewport_3d()
 
 
 func _add_overlays() -> void:

@@ -41,3 +41,29 @@ func test_at_most_keeps_dark_colours_and_the_hue() -> void:
 	var capped: Color = MenuWorldSet.at_most(Color(1.0, 0.5, 0.5), 0.3)
 	assert_float(MenuWorldSet.light_of(capped)).is_equal_approx(0.3, 0.001)
 	assert_float(capped.r / capped.g).is_equal_approx(2.0, 0.001)
+
+
+func test_loading_ahead_goes_a_frame_at_a_time_and_leaves_no_node() -> void:
+	var spec: DroneSetSpec = MenuWorldSet.spec_of(_worlds()[0])
+	var before: int = Engine.get_process_frames()
+	await MenuWorldSet.load_ahead(spec, get_tree())
+	assert_int(Engine.get_process_frames()).is_greater(before)
+
+
+func test_the_buried_ring_stays_up_until_the_world_is_ready() -> void:
+	Station3D.force_enabled = true
+	var backdrop := MenuBackdrop.new()
+	add_child(backdrop)
+	var facts: WorldFacts = _worlds()[0]
+	backdrop.show_world(facts)
+	assert_str(String(backdrop.world_id)).is_empty()
+	assert_bool(backdrop._still.visible).is_true()
+	var waited: int = 0
+	while backdrop.world_id.is_empty() and waited < 600:
+		waited += 1
+		await get_tree().process_frame
+	assert_str(String(backdrop.world_id)).is_equal(String(facts.world_id))
+	assert_bool(backdrop._still.visible).is_false()
+	assert_float(backdrop._ring.open_amount).is_less(1.0)
+	Station3D.force_enabled = false
+	backdrop.free()

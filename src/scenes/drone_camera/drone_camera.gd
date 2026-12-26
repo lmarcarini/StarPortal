@@ -93,6 +93,11 @@ static func add_team(picture: SubViewport, team: DroneTeam) -> void:
 		picture.get_node(^"Inner/DroneSet").add_child(team)
 
 
+## The 3D part of a picture [method framed] built.
+static func inner_of(picture: SubViewport) -> SubViewport:
+	return picture.get_node(^"Inner") as SubViewport
+
+
 ## Turns the thermal camera (DroneThermal and the shader's thermal palette) of a picture
 ## [method framed] built on or off.
 static func set_thermal(picture: SubViewport, on: bool) -> void:

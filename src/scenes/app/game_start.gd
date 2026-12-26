@@ -19,6 +19,10 @@ static var slot: StringName = &""
 static var scenario_id: StringName = &""
 ## The state the menu already loaded for SLOT or SCENARIO; null for NEW.
 static var loaded: GameState = null
+## The galaxy GameBehind made ahead for this start, and the galaxy seed it belongs to; null
+## when the shell makes its own. Taken with [method take_galaxy].
+static var galaxy: GalaxyCatalogue = null
+static var galaxy_seed: int = 0
 ## Builds the state of a NEW start in place of GameState.new_game(), as a function of
 ## (seed, balance); unset by default. Tests set it to start from an older base (ClassicStart);
 ## [method reset] clears it.
@@ -74,6 +78,14 @@ static func take_state(fallback_seed: int, balance: BalanceConfig) -> GameState:
 		var made: GameState = factory.call(use_seed, balance)
 		return made
 	return GameState.new_game(use_seed, balance)
+
+
+## The galaxy made ahead for a state with [param of_seed], then forgotten; null when there is
+## none or it belongs to another seed.
+static func take_galaxy(of_seed: int) -> GalaxyCatalogue:
+	var made: GalaxyCatalogue = galaxy if galaxy_seed == of_seed else null
+	galaxy = null
+	return made
 
 
 ## Back to the default: NEW, seed -1, nothing loaded.

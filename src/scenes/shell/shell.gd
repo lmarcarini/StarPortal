@@ -258,8 +258,11 @@ func return_to_menu() -> void:
 ## galaxy generator version).
 func _start(state: GameState, is_new_game: bool = false) -> bool:
 	var defs: GameDefs = GameDefs.from_registry(Registry)
+	var galaxy: GalaxyCatalogue = GameStart.take_galaxy(state.worlds.galaxy_seed)
 	var built: Result = (
-		GameSetup.build_new(state, defs) if is_new_game else GameSetup.build(state, defs)
+		GameSetup.build_new(state, defs, galaxy)
+		if is_new_game
+		else GameSetup.build(state, defs, galaxy)
 	)
 	if not built.is_ok:
 		push_warning("Shell: cannot set up the game: %s %s" % [built.error_code, built.detail])

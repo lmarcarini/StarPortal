@@ -74,19 +74,30 @@ func _notification(what: int) -> void:
 		_ring.free()
 
 
-## Shows the world of [param facts] in place of the buried Ring, where 3D is on.
+## Shows the world of [param facts] in place of the buried Ring, where 3D is on. The world is
+## prepared out of sight in small steps ([StepDrawing]) while the Ring stays up; returns once it
+## shows.
 func show_world(facts: WorldFacts) -> void:
 	if facts == null or not Station3D.is_enabled():
 		return
-	world_id = facts.world_id
-	var world: Node3D = MenuWorldSet.build(MenuWorldSet.spec_of(facts))
+	var spec: DroneSetSpec = MenuWorldSet.spec_of(facts)
+	await MenuWorldSet.load_ahead(spec, get_tree())
+	var world: Node3D = MenuWorldSet.build(spec)
+	var steps: StepDrawing = StepDrawing.hold(_viewport)
 	_viewport.add_child(world)
 	_apply_quality()
-	_camera = world.get_node(^"Camera") as Camera3D
-	_camera.make_current()
-	_rest = _camera.transform
+	var camera := world.get_node(^"Camera") as Camera3D
+	camera.make_current()
 	_ring = RingLayer.new()
 	(world.find_children("*", "Ring3D", false, false)[0] as Ring3D).bind(_ring)
+	# The Ring opens later, and its light changes how everything near it is drawn: both now.
+	if not await steps.draw() or not await steps.draw(func() -> void: _ring.open_amount = 1.0):
+		return
+	steps.release()
+	_ring.open_amount = 0.0
+	world_id = facts.world_id
+	_camera = camera
+	_rest = camera.transform
 	_age = 0.0
 	_still.visible = false
 	_holder.visible = true
