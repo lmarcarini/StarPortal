@@ -1,6 +1,6 @@
 ## The full-screen base's own parts: where the room card stands, its drawer, which rooms need a
 ## tag, the rooms' own floors, the rock around the level and the room models of the tray.
-## Bible: docs/content/interface-reference.md sections 8 and 11
+## Bible: docs/content/interface-reference.md sections 4 and 8
 extends GdUnitTestSuite
 
 const VIEW: Vector2 = Vector2(1920, 1080)

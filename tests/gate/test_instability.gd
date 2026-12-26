@@ -133,7 +133,6 @@ func test_the_log_says_it_was_too_unstable() -> void:
 
 ## Time left is only the longest it can last once something has gone through.
 func test_the_time_left_reads_less_than_once_strained() -> void:
-	assert_str(GateMonitorText.time_left(_state)).not_contains("<")
+	assert_str(GateText.time_left(_state)).not_contains("<")
 	_state.gate.strain = 20
-	assert_str(GateMonitorText.time_left(_state)).starts_with("<")
-	assert_str(TopBarText.gate_text(_state)).contains("<")
+	assert_str(GateText.time_left(_state)).starts_with("<")

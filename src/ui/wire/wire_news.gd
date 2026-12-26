@@ -1,6 +1,6 @@
 class_name WireNews
 extends Control
-## The wire's news line: one slim plate under the cards for everything that only informs (a
+## The wire's news line: one slim line under the cards for everything that only informs (a
 ## room finished, a report paid, research done). It shows the newest item and how many more
 ## there are; the hover text lists them all. Its strip drains as its time runs out. One key
 ## goes to the newest item's place, the other dismisses the line. It makes no sound.
@@ -21,7 +21,6 @@ var _drain: float = 1.0
 var _label: Label = Label.new()
 var _go: RefKey = RefKey.new()
 var _close: RefKey = RefKey.new()
-var _on_ring: bool = false
 
 
 func _init() -> void:
@@ -38,6 +37,8 @@ func _init() -> void:
 	_label.add_theme_font_override(&"font", RefText.LABEL_MEDIUM)
 	_label.add_theme_font_size_override(&"font_size", 18)
 	_label.add_theme_color_override(&"font_color", RefPaint.TEXT)
+	_label.add_theme_constant_override(&"outline_size", 6)
+	_label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.55))
 	add_child(_label)
 	_set_up_key(_close, WireCard.dismiss_action(), SIZE.x - KEY.x - 6.0)
 	_set_up_key(_go, WireAction.go(&"go_to", &"go_to", &""), SIZE.x - KEY.x * 2.0 - 12.0)
@@ -48,16 +49,6 @@ func _init() -> void:
 func _ready() -> void:
 	_go.set_help("WIRE_KEY_GO_TO")
 	_close.set_help("WIRE_KEY_DISMISS")
-
-
-## Shows the line with no plate behind it ([param on]: the Ring overlay).
-func set_on_ring(on: bool) -> void:
-	_on_ring = on
-	for key: RefKey in get_keys():
-		key.skin = RefKey.Finish.DISC if on else RefKey.Finish.PLATE
-	_label.add_theme_constant_override(&"outline_size", 6 if on else 0)
-	_label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.55))
-	queue_redraw()
 
 
 ## Shows [param news], newest first; hidden when there is none.
@@ -97,6 +88,7 @@ func _set_up_key(key: RefKey, action: WireAction, x: float) -> void:
 	key.name = String(action.id)
 	key.icon_id = action.icon_id
 	key.size = KEY
+	key.skin = RefKey.Finish.DISC
 	key.position = Vector2(x, (SIZE.y - KEY.y) * 0.5 - 1.0)
 	key.pressed.connect(_on_key.bind(action))
 	add_child(key)
@@ -114,10 +106,7 @@ func _on_key(action: WireAction) -> void:
 func _draw() -> void:
 	if _news.is_empty():
 		return
-	if _on_ring:
-		RingPaint.soft_dark(self, Rect2(Vector2.ZERO, SIZE), 0.65)
-	else:
-		RefPaint.steel_plate(self, Rect2(Vector2.ZERO, SIZE), true, false)
+	RingPaint.soft_dark(self, Rect2(Vector2.ZERO, SIZE), 0.65)
 	var full: float = SIZE.y - 4.0
 	draw_rect(Rect2(2, 2, 4, full), RefPaint.DIM.darkened(0.7))
 	draw_rect(Rect2(2, 2 + full * (1.0 - _drain), 4, full * _drain), RefPaint.DIM)

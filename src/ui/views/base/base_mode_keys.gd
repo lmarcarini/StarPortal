@@ -1,6 +1,6 @@
 class_name BaseModeKeys
 extends Control
-## The Base tray's four tabs (interface-reference.md sections 8 and 11, base_console_modes): Build,
+## The Base tray's four tabs (interface-reference.md sections 4 and 8, base_console_modes): Build,
 ## Power, Staff and Security as words, the current one lit and underlined; Security is there once
 ## the base has a use for it. A press shows that sub-tab (the hidden [BaseSubTabs] still drives
 ## the modes).

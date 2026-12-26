@@ -1,7 +1,7 @@
 class_name CommandView
 extends GameView
 ## The Finances folder (docs/content/m27-daily-rhythm.md section 4), opened from the ledger on the
-## Office desk and the top bar's funds: a manila folder on the desk (DeskBackdrop,
+## Office desk and the readings' funds: a manila folder on the desk (DeskBackdrop,
 ## TwoSheetFolder) with the [CommandBoard] (funds, money lines, trend, warnings) on the left
 ## sheet and the [CommandPanel] (funding summary, or a money line's breakdown) on the right.
 ## Requests are on the desk's rail and board, and offers in the call and the wire.

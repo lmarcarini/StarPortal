@@ -78,10 +78,6 @@ LOG_LINE_ALIGNMENT,{name} are now {step}.,Novo alinhamento de {name}: {step}.
 LOG_LINE_CALL_MISSED,Missed a call from {name}. Committee Confidence -1.,Ligação perdida de {name}. Confiança do Comitê -1.
 UI_CALL_WAITING,Call waiting: {name},Ligação em espera: {name}
 TOPBAR_NET_PER_DAY,{net}/d,{net}/dia
-TOPBAR_GATE_IDLE,GATE: IDLE,ANEL: INATIVO
-TOPBAR_GATE_DIALLING,GATE: DIALLING,ANEL: DISCANDO
-TOPBAR_GATE_INCOMING,GATE: INCOMING,ANEL: CHEGANDO
-TOPBAR_GATE_OPEN,OPEN {world} {left},ABERTO {world} {left}
 TOPBAR_MINUTES,{m} min,{m} min
 TOPBAR_HOURS_MINUTES,{h} h {m} min,{h} h {m} min
 TOPBAR_ALERTS,Alerts,Alertas
@@ -158,7 +154,6 @@ SCENARIO_GATE_STATION_LINE,"Two worlds known, a team ready, the bank full.","Doi
 UI_FASTER_HINT,Faster,Mais rápido
 UNIT_RAIDER_NAME,Raider,Invasor
 UNIT_BREACHER_NAME,Breacher,Arrombador
-TOPBAR_GATE_SHUTTER,GATE: SHUTTER,ANEL: OBTURADOR
 COMMITTEE_WARN_WOULD_BANKRUPT,The site would be bankrupt.,O local estaria falido.
 ALERT_BANKRUPTCY_COUNTDOWN,In the red: the site would be bankrupt in {days} days,No vermelho: o local estaria falido em {days} dias
 GAME_OVER_OVERRUN,OVERRUN,INVADIDO

@@ -36,7 +36,7 @@ func test_opens_at_the_first_line_typing() -> void:
 	assert_bool(_screen.visible).is_true()
 	assert_int(_phase()).is_equal(ActiveConversation.Phase.LINE)
 	var strip: Array[String] = _screen.get_strip_texts()
-	assert_str(strip[0]).is_equal(ClockPlate.date_text(_screen.get_simulation().state.clock.tick))
+	assert_str(strip[0]).is_equal(ClockText.date_text(_screen.get_simulation().state.clock.tick))
 	assert_str(strip[1]).is_equal("BASE ON HOLD")
 	var lintel: String = LocationName.of(&"world_lintel", _screen.get_simulation().state)
 	assert_str(strip[2]).is_equal("TRANSMISSION · RING · " + lintel.to_upper())

@@ -2,7 +2,7 @@ class_name BaseSurround3D
 extends Node3D
 ## The mountain the base is cut into: dark rock on every side of the level, level with the tops
 ## of its walls, so the full-screen base never ends in empty black. One mesh, four slabs.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 ## How far the rock runs past the level's edge, metres.
 const REACH: float = 160.0

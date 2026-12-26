@@ -1,7 +1,7 @@
 ## The M4.10 frame end to end on the real content, from the "Gate station" scenario in the
 ## full shell: from the Base, a candidate on the wire and REVIEW; a lab idle card starts a
-## project; the phone call card ANSWERs and the liaison's briefing is read;
-## the gate monitor lights during a dial from another station; the station keys reach every
+## project; the ringing phone is answered and the liaison's briefing is read;
+## the Ring lights during a dial from another station; the station keys reach every
 ## old screen.
 ## Bible: docs/content/interface-rethink.md sections 3, 5 and 6
 extends GdUnitTestSuite
@@ -58,7 +58,7 @@ func test_the_frame_end_to_end() -> void:
 	await _hire_from_the_base()
 	await _start_research_from_the_wire()
 	await _answer_the_briefing()
-	await _monitor_lights_during_a_dial()
+	await _the_ring_lights_during_a_dial()
 	await _station_keys_reach_every_screen()
 
 
@@ -111,13 +111,14 @@ func _start_research_from_the_wire() -> void:
 	await _runner.simulate_frames(1)
 
 
-## The phone card's ANSWER starts the liaison's briefing, which has no offer any more
-## (M14-02); it is read to the end and the checklist card is on the wire. From the Office: on the
-## Ring overlay the call has its own plate, not a card.
+## Answering the ringing phone starts the liaison's briefing, which has no offer any more
+## (M14-02); it is read to the end and the checklist card is on the wire.
 func _answer_the_briefing() -> void:
 	_shell.frame.station_keys.get_key(&"office").pressed.emit()
 	await _runner.simulate_frames(1)
-	await _press(&"phone_call", &"answer")
+	assert_object(_wire().card_of(&"phone_call")).is_null()
+	assert_bool(_shell.frame.call_plate.visible).is_true()
+	_shell.frame.call_plate.pressed.emit()
 	var state: GameState = _sim().state
 	assert_object(state.conversations.active).is_not_null()
 	for guard: int in 20:
@@ -129,21 +130,20 @@ func _answer_the_briefing() -> void:
 	await _runner.simulate_frames(1)
 
 
-## From the Office, a dial: the gate monitor shows the Ring dialling.
-func _monitor_lights_during_a_dial() -> void:
+## From the Office, a dial: the Ring under the desk shows it.
+func _the_ring_lights_during_a_dial() -> void:
 	_shell.frame.station_keys.get_key(&"office").pressed.emit()
 	await _runner.simulate_frames(2)
-	var monitor: GateMonitor = _shell.frame.gate_monitor
-	assert_bool(monitor.visible).is_true()
-	assert_bool(monitor.is_live()).is_false()
+	assert_bool(_shell.frame.ring.visible).is_true()
 	var state: GameState = _sim().state
+	assert_bool(GateText.is_active(state)).is_false()
 	var world: StringName = state.address_book.entries[0].world_id
 	var address: GateAddress = state.galaxy.address_of(world, state.galaxy.home().origin_glyph)
 	state.power.stored_mwh = PowerRules.capacity_mwh(state)
 	assert_bool(_sim().submit(DialCommand.create(address)).is_ok).is_true()
 	await _runner.simulate_frames(2)
-	assert_bool(monitor.is_live()).is_true()
-	assert_int(monitor.current_look().phase).is_equal(RingLook.Phase.DIALING)
+	assert_bool(GateText.is_active(state)).is_true()
+	assert_str(GateText.line(state)).is_equal(tr(&"GATE_LINE_DIALLING"))
 
 
 ## Every old screen through a station key and its folders.

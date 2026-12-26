@@ -1,7 +1,7 @@
 class_name Wire
 extends Control
-## The wire (interface-reference.md section 4; interface-rethink.md section 6), top left, 368 px
-## wide. Cards (96 high, 10 px apart) are only for what needs the player, the most pressing
+## The wire (interface-reference.md section 4; interface-rethink.md section 6), down the left
+## edge. Cards ([WireCard], bronze discs) are only for what needs the player, the most pressing
 ## first ([WireDigest]); [constant VISIBLE] show and a +N key opens the others, up to
 ## [constant OPEN_VISIBLE]. With none waiting that key opens the full log.
 ## Everything that only informs shares one slim news line ([WireNews]) under them, which leaves
@@ -27,12 +27,10 @@ signal entry_chosen(entry: AlertEntry)
 ## Screens that cover the station whole (the alien panel, the MOTH screen, the team report)
 ## join this group; the wire hides while one is shown.
 const COVER_GROUP: StringName = &"covers_frame"
-## Width of the wire's column, in pixels.
-const WIDTH: float = 368.0
-## Gap between two cards, in pixels.
+## Gap between the +N key and the news line, in pixels.
 const GAP: float = 10.0
-## Size of the +N key.
-const STACK_SIZE: Vector2 = Vector2(120, 44)
+## Side of the +N key.
+const STACK_SIDE: float = 40.0
 ## Cards shown; the rest wait behind the +N key.
 const VISIBLE: int = 3
 ## Cards shown once the +N key is pressed.
@@ -55,18 +53,18 @@ var _is_open: bool = false
 var _news_line: WireNews = WireNews.new()
 var _stack: RefKey = RefKey.new()
 var _column: Control = Control.new()
-## True on the Ring overlay: the cards are bronze discs ([WireDisc]).
-var _on_ring: bool = false
 
 
 func _init() -> void:
 	name = &"Wire"
-	size = Vector2(WIDTH, (WireCard.SIZE.y + GAP) * OPEN_VISIBLE + STACK_SIZE.y)
+	size = RingLayout.REGIONS[&"alerts"].size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_column)
 	_stack.name = "WireStack"
-	_stack.size = STACK_SIZE
+	_stack.size = Vector2(STACK_SIDE, STACK_SIDE)
+	_stack.position.x = WireCard.DISC_R - STACK_SIDE * 0.5
+	_stack.skin = RefKey.Finish.DISC
 	_stack.label_size = 20
 	_stack.visible = false
 	_stack.pressed.connect(_on_stack_pressed)
@@ -140,9 +138,8 @@ func refresh() -> void:
 	var digest: WireDigest = WireDigest.of(all.filter(_is_undismissed))
 	for item: WireCardData in digest.read:
 		_dismissed[item.key()] = true
-	_cards = digest.cards
-	if _on_ring:
-		_cards = _cards.filter(func(c: WireCardData) -> bool: return c.kind != &"phone_call")
+	# A phone call has its own key ([CallPlate]).
+	_cards = digest.cards.filter(func(c: WireCardData) -> bool: return c.kind != &"phone_call")
 	_is_open = _is_open and _cards.size() > VISIBLE
 	_take_news(digest.news)
 	var signature: String = _signature_of(state)
@@ -150,16 +147,6 @@ func refresh() -> void:
 		return
 	_signature = signature
 	_rebuild(state)
-
-
-## Shows the cards as bronze discs ([param on]: the Ring overlay, where a phone call has its own
-## key) or as plates.
-func set_on_ring(on: bool) -> void:
-	_on_ring = on
-	_news_line.set_on_ring(on)
-	_stack.skin = RefKey.Finish.DISC if on else RefKey.Finish.PLATE
-	_signature = ""
-	refresh()
 
 
 ## The cards on the wire now, most pressing first (shown and waiting).
@@ -297,7 +284,7 @@ func _rebuild(state: GameState) -> void:
 		child.queue_free()
 	var y: float = 0.0
 	for data: WireCardData in _shown_cards():
-		var card: WireCard = WireDisc.new() if _on_ring else WireCard.new()
+		var card: WireCard = WireCard.new()
 		card.position = Vector2(0, y)
 		_column.add_child(card)
 		var fresh: bool = not _shown.has(data.key())
@@ -306,9 +293,8 @@ func _rebuild(state: GameState) -> void:
 			_shown[member.key()] = true
 		card.show_card(data, state, fresh)
 		card.action_pressed.connect(press)
-		if _on_ring:
-			(card as WireDisc).stays_open = y == 0.0
-		y += WireDisc.PITCH if _on_ring else WireCard.SIZE.y + GAP
+		card.stays_open = y == 0.0
+		y += WireCard.PITCH
 	_show_stack(y)
 	_news_line.position = Vector2(0, y + _stack.size.y + GAP)
 
@@ -321,8 +307,7 @@ func _shown_cards() -> Array[WireCardData]:
 func _show_stack(y: float) -> void:
 	var waiting: int = maxi(0, _cards.size() - VISIBLE)
 	_stack.visible = true
-	_stack.size = Vector2(40, 40) if _on_ring else STACK_SIZE
-	_stack.position = Vector2(WireDisc.DISC_R - 20.0 if _on_ring else 0.0, y)
+	_stack.position.y = y
 	if waiting == 0:
 		_stack.label = ""
 		_stack.icon_id = &"log"

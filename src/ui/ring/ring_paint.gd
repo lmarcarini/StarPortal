@@ -4,7 +4,7 @@ extends RefCounted
 ## bronze capsule, the lit lens and the dark fades at the screen's edges. Words over the scene
 ## have no plate: they use [method RefText.draw_soft]. Controls are stone and bronze; things to read
 ## are paper. Pure drawing: no state.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 const BRONZE: Color = Color8(150, 106, 52)
 const BRONZE_HI: Color = Color8(214, 168, 98)

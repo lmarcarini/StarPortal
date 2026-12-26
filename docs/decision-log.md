@@ -670,28 +670,34 @@ Each entry has four fields:
 
 - **Decision:** The steel bars round the screen give way to an overlay built on the Ring: half of it at the bottom centre holds the time, the charge and the four stations; readings stand plain at the top left, pause and speed at the top right; alerts are discs; the base fills the screen, with a paper card beside the selected room. It is built station by station, the Base first.
 - **Reason:** Owner, 2026-12-25: the old overlay was too plain and took too much space. The owner chose this among three mocked-up directions (the Ring, paper, stencil) and moved the speed keys to the top right.
-- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 8 and 11
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 4 and 8
 
 ## 2026-12-25 — Symbols on the Ring, floors instead of names, a new typeface
 
 - **Decision:** The Ring overlay shrinks to 298 × 160 px and its station keys become symbols, named only under the pointer. Rooms carry no name on their floor: each kind has its own flooring and light colour (`RoomFinish`), goes dark when it is off, and is named when pointed at. Demolish is a red key with a bulldozer, held as before. Gemunu Libre replaces Barlow Condensed for labels and headings.
 - **Reason:** Owner, 2026-12-25: the Ring took too much space, painted names were hidden by furniture, Demolish should stand out, and the typeface should set the game apart without looking odd. The typeface and the floors' looks are Claude's proposal.
-- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 3, 8 and 11, [bible/art-and-audio.md](bible/art-and-audio.md)
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 3, 4 and 8, [bible/art-and-audio.md](bible/art-and-audio.md)
 
 ## 2026-12-26 — The Gate on the Ring overlay
 
 - **Decision:** The Gate station takes the Ring overlay: its hall fills the screen; the main key stands on the overlay Ring's top clamp and says where it leads; the destinations are paper photo cards in a row at the bottom right, with the address in glyphs until the Drone has a photo; the team in the field is a paper card at the bottom left. The green CRT, the charge gauge, the seal lamp row and the steel panel go: the Ring's blue arc shows the charge and marks what the dial needs. The console of the open wormhole stays as it was.
 - **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The layout follows the mock-up shown to the owner; the glyph cards and the key's second line are Claude's proposal.
-- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 5 and 11
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 4 and 5
 
 ## 2026-12-26 — The Lab on the Ring overlay
 
 - **Decision:** The Lab station takes the Ring overlay: the whole screen is a cork board, projects are pinned paper cards joined by red thread to what they opened, the selected project is a pinned sheet only as tall as what it says, and the benches are paper cards beside the Ring. The steel plate, the dark glass and the tab keys go. A new project shows its time and cost beside its New tag.
 - **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The cork board and the thread are Claude's proposal.
-- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 9 and 11
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 4 and 9
 
 ## 2026-12-26 — The portal console is a 3D panel
 
 - **Decision:** The flat painted console of the portal view becomes a Blender model hung from the hall's camera: worn steel with bronze edges, wings that turn in, picture tubes, a guarded red button in the middle, a launch lever, a microphone key and a charge dial. The parts move and the hall and the wormhole light them. The panel has no printed words; a label floats above a control under the pointer. It stands lower than the old one and leaves the ramp in view.
 - **Reason:** Owner, 2026-12-26: the controls should be diegetic and need not be flat; after the first look, no printed labels, less green steel and no clipping at the joints and borders. The panel's layout and the charge dial are Claude's proposal.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal console)
+
+## 2026-12-26 — The Office on the Ring overlay, and the bars are gone
+
+- **Decision:** The Office takes the Ring overlay, the last station to do so. The wood fills the screen under one lamp, the ledger moves to the bottom left corner, the filing cabinet stands below the speed keys, and folders lie straight on the wood with no dark slab behind them. The steel bars, their clock plate, charge cell, gate chip and gate monitor are removed from the game.
+- **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The lamp light and the new places on the desk are Claude's proposal.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 2, 4 and 10

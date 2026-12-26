@@ -4,7 +4,7 @@ extends RefCounted
 ## picture, the tray's tabs and the line from the room card to its room, hides what the overlay
 ## does not show (the room camera, the old staff list, the power switch: the room card's POWER key
 ## drives it), and lays every part on its region.
-## Bible: docs/content/interface-reference.md sections 8 and 11
+## Bible: docs/content/interface-reference.md sections 4 and 8
 
 
 ## Sets [param view] up with [param card] and [param modes].

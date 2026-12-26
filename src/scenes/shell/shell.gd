@@ -19,6 +19,8 @@ const TOAST_SECONDS: float = 2.0
 ## Seconds a Committee message (a warning) stays on screen.
 const COMMITTEE_MESSAGE_SECONDS: float = 6.0
 
+## Top of the rescue alert, in pixels.
+const _RESCUE_Y: float = 140.0
 const _DEBUG_OVERLAY_SCENE: String = "res://src/ui/debug/debug_overlay.tscn"
 const _ACTION_QUICK_SAVE: StringName = &"quick_save"
 const _ACTION_QUICK_LOAD: StringName = &"quick_load"
@@ -387,9 +389,8 @@ func _on_setting_changed(section: StringName, key: StringName, _value: Variant) 
 		_apply_theme()
 
 
-## Puts the views full bleed (Gate) or in the station area, and the rescue alert in it.
+## Puts the views over the whole window under the overlay.
 func _fit_below_frame() -> void:
 	ShellLayout.fit(view_switcher, %Backdrop as Control, frame)
-	var area: Rect2 = FrameLayout.station_area(frame.size.x)
-	_rescue_alert.offset_top = area.position.y + 48.0
+	_rescue_alert.offset_top = _RESCUE_Y
 	_relink_frame()

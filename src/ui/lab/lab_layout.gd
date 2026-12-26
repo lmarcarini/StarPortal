@@ -22,7 +22,7 @@ const FIRST: Vector2 = Vector2(14, 16)
 ## Region [param id] for a view [param width] wide.
 static func region(id: StringName, width: float) -> Rect2:
 	var r: Rect2 = REGIONS[id]
-	var extra: float = maxf(0.0, width - FrameLayout.WIDTH)
+	var extra: float = maxf(0.0, width - RingLayout.WIDTH)
 	if id == &"lab_panel":
 		r.position.x += extra
 	elif id == &"lab_tabs" or id == &"lab_board":

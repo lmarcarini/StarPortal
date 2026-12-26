@@ -2,7 +2,7 @@ class_name BaseShade
 extends Control
 ## The soft dark at the top and the bottom of the full-screen base, under the readings, the tray
 ## and the Ring, so that words read there with no plate behind them. Never takes the mouse.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 const TOP: float = 120.0
 const BOTTOM: float = 330.0

@@ -1,6 +1,6 @@
 class_name AlarmStrip
 extends PanelContainer
-## The red strip in the top bar during an incursion (M4c-11), and the alarm look: a faint red
+## The red strip under the top edge during an incursion (M4c-11), and the alarm look: a faint red
 ## wash with red rules round the screen, over every tab, that never moves anything or takes a
 ## click. Hidden when there is no incursion.
 ## Bible: docs/content/m4c-incursions.md section 7

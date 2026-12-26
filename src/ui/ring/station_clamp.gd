@@ -1,31 +1,14 @@
 class_name StationClamp
 extends RefKey
-## One station's key. On the Ring overlay it is a bronze disc on the Ring with the station's
-## symbol, lit while the player is at that station; its name shows over it only while it is
-## pointed at or has focus. Elsewhere it is the bottom bar's key.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## One station's key: a bronze disc on the Ring with the station's symbol, lit while the player
+## is at that station; its name shows over it only while it is pointed at or has focus.
+## Bible: docs/content/interface-reference.md section 4 (ring_hub)
 
-## True while the key is a disc on the Ring.
-var on_ring: bool = false:
-	set(value):
-		on_ring = value
-		if _card != null:
-			_card.is_quiet = value
-		queue_redraw()
 ## Which station it is, left to right.
 var place: int = 0
 
 
-## Gives the key its help line, shown everywhere but on the Ring (there the name shows).
-func set_help(text_key: String) -> void:
-	super(text_key)
-	_card.is_quiet = on_ring
-
-
 func _draw() -> void:
-	if not on_ring:
-		super()
-		return
 	var centre: Vector2 = size * 0.5
 	var r: float = RingLayout.LENS_R
 	var lit: bool = style == RefPaint.KeyStyle.AMBER and not disabled

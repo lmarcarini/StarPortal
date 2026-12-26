@@ -1,7 +1,7 @@
-## The Ring overlay on the Base, the Gate and the Lab: the frame changes for it and back, its
-## parts sit on layout.json's regions and never overlap, the clamps reach the stations, the arc
-## and DIAL follow the charge, the phone shows only while it rings, and alerts are discs.
-## Bible: docs/content/interface-reference.md section 11
+## The Ring overlay on every station: its parts sit on layout.json's regions and never overlap,
+## the clamps reach the stations, the arc and DIAL follow the charge, the phone shows only while
+## it rings, and alerts are discs.
+## Bible: docs/content/interface-reference.md section 4
 extends GdUnitTestSuite
 
 const ShellScript := preload("res://src/scenes/shell/shell.gd")
@@ -30,30 +30,14 @@ func _state() -> GameState:
 	return SimClock.simulation.state
 
 
-func test_the_office_alone_still_has_the_bars() -> void:
-	var frame: Frame = _shell.frame
-	assert_bool(frame.is_on_ring()).is_true()
-	assert_bool(frame.ring.visible).is_true()
-	assert_bool(frame.band.visible).is_false()
-	assert_bool(frame.station_console.visible).is_false()
+func test_every_station_fills_the_window_under_the_ring() -> void:
 	PowerFixture.lab(_state())
-	for station: StringName in [&"gate", &"lab"]:
+	for station: StringName in ViewSwitcher.STATION_ORDER:
 		_shell.view_switcher.show_station(station)
 		await _runner.simulate_frames(2)
-		assert_bool(frame.is_on_ring()).is_true()
-		assert_bool(frame.band.visible).is_false()
-	for station: StringName in [&"office", &"base", &"office"]:
-		_shell.view_switcher.show_station(station)
-		if station == &"base":
-			continue
-		await _runner.simulate_frames(2)
-		assert_bool(frame.is_on_ring()).is_false()
-		assert_bool(frame.ring.visible).is_false()
-		assert_bool(frame.band.visible).is_true()
-		assert_bool(frame.charge_readout.visible).is_true()
-		var keys: Rect2 = FrameLayout.REGIONS[&"station_keys"]
-		assert_vector(frame.station_keys.position).is_equal(keys.position)
-		assert_vector(frame.station_keys.get_key(&"base").size).is_equal(StationKeys.KEY)
+		assert_bool(_shell.frame.ring.visible).is_true()
+		assert_vector(_shell.view_switcher.position).is_equal(Vector2.ZERO)
+		assert_vector(_shell.view_switcher.size).is_equal(_shell.frame.size)
 
 
 func test_regions_match_layout_json() -> void:
@@ -70,6 +54,9 @@ func test_regions_match_layout_json() -> void:
 	for id: StringName in BaseLayout.REGIONS:
 		var want: Dictionary = layout[String(id)]
 		_assert_region(want, BaseLayout.REGIONS[id])
+	for id: StringName in DeskLayout.REGIONS:
+		var want: Dictionary = layout["desk_" + String(id)]
+		_assert_region(want, DeskLayout.REGIONS[id])
 
 
 func _assert_region(want: Dictionary, got: Rect2) -> void:
@@ -115,6 +102,23 @@ func test_the_gate_leaves_the_ring_and_the_other_parts_clear() -> void:
 		assert_float(key.get_center().x).is_equal_approx(width * 0.5, 0.5)
 
 
+func test_the_desk_leaves_the_ring_and_the_other_parts_clear() -> void:
+	for width: float in [1920.0, 2560.0]:
+		var parts: Array[Rect2] = [
+			RingLayout.region(&"ring", width),
+			RingLayout.region(&"call", width),
+			RingLayout.region(&"speed", width),
+			RingLayout.region(&"readings", width)
+		]
+		for id: StringName in DeskLayout.REGIONS:
+			var box: Rect2 = DeskLayout.region(id, width)
+			assert_bool(Rect2(0, 0, width, 1080).encloses(box)).is_true()
+			for part: Rect2 in parts:
+				assert_bool(box.intersects(part)).override_failure_message(id).is_false()
+		var cabinet: Rect2 = DeskLayout.region(&"cabinet", width)
+		assert_bool(cabinet.intersects(DeskLayout.region(&"desk", width))).is_false()
+
+
 func test_the_gate_puts_its_own_key_on_the_top_clamp() -> void:
 	var ring: RingHub = _shell.frame.ring
 	assert_bool(ring.dial_key.visible).is_true()
@@ -152,11 +156,10 @@ func test_the_clamps_reach_the_stations_and_the_ring_opens_the_gate() -> void:
 	assert_str(String(_shell.view_switcher.current_station())).is_equal("gate")
 
 
-func test_the_ring_is_in_the_focus_order_and_hidden_cells_are_not() -> void:
+func test_the_ring_is_in_the_focus_order() -> void:
 	var buttons: Array[Button] = _shell.get_focus_order()
 	for key: Button in _shell.frame.ring.get_buttons():
 		assert_bool(buttons.has(key)).is_true()
-	assert_bool(buttons.has(_shell.frame.charge_readout)).is_false()
 	assert_bool(buttons.has(_shell.frame.speed_plate.pause_key)).is_true()
 
 
@@ -207,11 +210,25 @@ func test_alerts_are_discs_and_the_first_is_open() -> void:
 	var cards: Array[WireCard] = _shell.frame.wire.get_card_nodes()
 	assert_int(cards.size()).is_greater(0)
 	for i: int in cards.size():
-		assert_object(cards[i]).is_instanceof(WireDisc)
-		assert_bool((cards[i] as WireDisc).is_open()).is_equal(i == 0)
+		assert_bool(cards[i].is_open()).is_equal(i == 0)
 	for key: RefKey in cards[0].get_keys():
-		assert_bool(key.visible).is_true()
-		assert_float(key.position.x + key.size.x).is_less_equal(WireDisc.ROW.x)
+		assert_bool(WireCard.is_shown(key)).is_true()
+		assert_float(key.position.x + key.size.x).is_less_equal(WireCard.ROW.x)
+
+
+## A folded card's keys can still be reached with the keyboard: focus opens the card.
+func test_focus_opens_a_folded_card() -> void:
+	_state().budget.funds_k = -50
+	_shell.frame.alert_list.refresh()
+	await _runner.simulate_frames(2)
+	var cards: Array[WireCard] = _shell.frame.wire.get_card_nodes()
+	assert_int(cards.size()).is_greater(1)
+	var key: RefKey = cards[1].get_keys()[0]
+	assert_bool(WireCard.is_shown(key)).is_false()
+	assert_bool(_shell.get_focus_order().has(key)).is_true()
+	key.grab_focus()
+	assert_bool(cards[1].is_open()).is_true()
+	assert_bool(WireCard.is_shown(key)).is_true()
 
 
 func test_speed_and_settings_stand_top_right() -> void:

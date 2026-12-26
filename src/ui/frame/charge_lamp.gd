@@ -1,10 +1,11 @@
 class_name ChargeLamp
 extends RefCounted
-## The lamp on the top bar's charge cell (pure). It is there once Gate calibration (S01) is
+## Whether the stored charge is enough to dial (pure): the light of the Ring's DIAL clamp. It is
+## there once Gate calibration (S01) is
 ## done, and lit while the capacitors hold enough to dial the destination selected at the
 ## Gate; with none selected, the Address Book's cheapest address. Without S01 there is no lamp:
 ## the player is not told what a dial needs.
-## Bible: docs/content/interface-reference.md section 4 (top_resources)
+## Bible: docs/content/interface-reference.md section 4 (ring_hub)
 
 ## Lamp states: no lamp, dark, lit.
 enum Look { NONE, DARK, LIT }

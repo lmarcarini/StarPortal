@@ -3,7 +3,7 @@ extends Control
 ## Keeps the selected room's card beside its room on the full-screen base, and draws the line from
 ## one to the other. The card follows the room when the view moves; with nothing selected there is
 ## no card and no line.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 const INK: Color = Color8(255, 240, 200)
 

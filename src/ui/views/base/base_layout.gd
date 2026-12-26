@@ -1,11 +1,11 @@
 class_name BaseLayout
 extends RefCounted
 ## The Base station's regions at 1920 x 1080 with the Ring overlay (docs/reference/layout.json,
-## interface-reference.md sections 8 and 11): the base fills the screen; the tray's tabs and the
+## interface-reference.md sections 4 and 8): the base fills the screen; the tray's tabs and the
 ## tray stand bottom left, beside the Ring; the level keys bottom right. The room card has no
 ## region: it stands beside its room ([RoomLeader]). A wider window widens the base and moves the
 ## level keys right.
-## Bible: docs/content/interface-reference.md sections 1, 8 and 11
+## Bible: docs/content/interface-reference.md sections 1, 4 and 8
 
 const REGIONS: Dictionary[StringName, Rect2] = {
 	&"base_glass": Rect2(0, 0, 1920, 1080),
@@ -20,7 +20,7 @@ const CARD_AREA: Rect2 = Rect2(300, 92, 110, 290)
 ## Region [param id] for a view [param width] wide.
 static func region(id: StringName, width: float) -> Rect2:
 	var r: Rect2 = REGIONS[id]
-	var extra: float = maxf(0.0, width - FrameLayout.WIDTH)
+	var extra: float = maxf(0.0, width - RingLayout.WIDTH)
 	if id == &"base_levels":
 		r.position.x += extra
 	elif id == &"base_glass":

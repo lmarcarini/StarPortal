@@ -344,7 +344,7 @@ func _show_visual(state: GameState, world_id: StringName) -> void:
 	if scene == null:
 		return
 	var code: String = AddressCode.of_world(world_id, state)
-	var time: String = ClockPlate.time_text(_wide_photo_tick(state, world_id))
+	var time: String = ClockText.time_text(_wide_photo_tick(state, world_id))
 	if _drone_photo.show_photo(scene, DronePhotoRules.stamp(code, time)):
 		_frame.visible = false
 		return

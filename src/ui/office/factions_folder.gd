@@ -14,7 +14,7 @@ signal record_requested(world_id: StringName)
 signal closed
 
 ## The folder, relative to the desk area; the tabs sit above it.
-const FOLDER: Rect2 = Rect2(40, 66, 1000, 700)
+const FOLDER: Rect2 = Rect2(40, 66, 1000, 744)
 const TAB: Vector2 = Vector2(196, 50)
 ## Where the first location row starts on the left page, and the row pitch.
 const ROW_HEIGHT: float = 44.0
@@ -146,7 +146,6 @@ func _invisible_button() -> Button:
 func _draw() -> void:
 	if _state == null or _current.is_empty():
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.35))
 	for i: int in _tabs.size():
 		FactionPagePaint.tab(
 			self, Rect2(_tabs[i].position, _tabs[i].size), _state, _ids[i], _ids[i] == _current

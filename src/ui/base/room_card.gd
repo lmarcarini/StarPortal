@@ -1,11 +1,11 @@
 class_name RoomCard
 extends Control
 ## The selected room's card, a sheet of paper that stands beside its room (interface-reference.md
-## sections 8 and 11): the room's name, what it is doing with a progress bar, the people in it (a
+## sections 4 and 8): the room's name, what it is doing with a progress bar, the people in it (a
 ## [RoomFaceKey] each: a press takes the person out of the room) and its empty places, and the
 ## POWER switch with its MW. The key in the corner opens the drawer under it, with the
 ## [RoomPanel]: what is installed, the doors, and DEMOLISH. No room, no card. Reads the state only.
-## Bible: docs/content/interface-reference.md sections 8 and 11
+## Bible: docs/content/interface-reference.md sections 4 and 8
 
 ## Emitted when the POWER key is pressed for [param room_id].
 signal power_pressed(room_id: StringName)

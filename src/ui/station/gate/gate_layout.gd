@@ -1,11 +1,11 @@
 class_name GateLayout
 extends RefCounted
 ## The Gate station's regions at 1920 x 1080 (docs/reference/layout.json, interface-reference.md
-## sections 5 and 11): the hall fills the screen, the main key stands on the Ring with the
+## sections 4 and 5): the hall fills the screen, the main key stands on the Ring with the
 ## Shutter and Ignore discs beside it, the team is bottom left, the destinations bottom right
 ## and the mission sheet over them. A wider window keeps the key centred, the team left and the
 ## rest right.
-## Bible: docs/content/interface-reference.md sections 5 and 11
+## Bible: docs/content/interface-reference.md sections 4 and 5
 
 ## Design width, in pixels.
 const WIDTH: float = 1920.0

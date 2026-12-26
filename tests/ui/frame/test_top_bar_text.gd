@@ -38,7 +38,6 @@ func test_beds_text_is_taken_over_built() -> void:
 
 func test_gate_follows_all_four_states() -> void:
 	assert_str(String(TopBarText.gate_status(_state))).is_equal("idle")
-	assert_str(TopBarText.gate_text(_state)).is_equal("GATE: IDLE")
 	_state.gate.incoming_faction = &"kindred"
 	assert_str(String(TopBarText.gate_status(_state))).is_equal("incoming")
 	_state.gate.incoming_faction = &""
@@ -47,7 +46,6 @@ func test_gate_follows_all_four_states() -> void:
 	_state.gate.mode = GateState.RingMode.LOCKED
 	_state.gate.lock_started_tick = _state.clock.tick
 	assert_str(String(TopBarText.gate_status(_state))).is_equal("open")
-	assert_str(TopBarText.gate_text(_state)).starts_with("OPEN ")
 
 
 func test_time_left_in_minutes_and_hours() -> void:
