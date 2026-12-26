@@ -62,7 +62,6 @@ func _ready() -> void:
 	_device.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_device)
 	move_child(_device, _station.get_index() + 1)
-	_clue.document_changed.connect(_render)
 	for glyph: int in GateAddress.GLYPH_COUNT:
 		var key: GlyphKey = GlyphKey.new()
 		key.name = "Glyph%02d" % glyph
@@ -317,17 +316,9 @@ func key_area() -> Rect2:
 func _render() -> void:
 	if not is_node_ready() or _phase == Phase.LOCKING:
 		return
-	var seen: PackedInt32Array = PackedInt32Array()
-	if _simulation != null:
-		var clipped_id: StringName = _clue.get_document_id()
-		var clipped: DocumentDef = null
-		if not clipped_id.is_empty():
-			clipped = Registry.get_def(clipped_id) as DocumentDef
-		seen = GlyphFrequency.marked(_simulation.state, clipped)
 	for key: GlyphKey in _keys:
 		key.set_lit(_compose.has(key.get_glyph()))
 		key.set_guess(_compose.pencil.has(key.get_glyph()))
-		key.set_marked(seen.has(key.get_glyph()))
 	_lamps.show_draft(_compose, _origin())
 	_dial.set_charge(AddressDraft.SEALS - _compose.firm.count(-1), AddressDraft.SEALS)
 

@@ -701,3 +701,9 @@ Each entry has four fields:
 - **Decision:** The Office takes the Ring overlay, the last station to do so. The wood fills the screen under one lamp, the ledger moves to the bottom left corner, the filing cabinet stands below the speed keys, and folders lie straight on the wood with no dark slab behind them. The steel bars, their clock plate, charge cell, gate chip and gate monitor are removed from the game.
 - **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The lamp light and the new places on the desk are Claude's proposal.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 2, 4 and 10
+
+## 2026-12-26 — Address puzzles show their glyphs, and Glyph frequency is cut
+
+- **Decision:** A puzzle's papers always show its glyphs; the player only works out the order. The lintel's four pieces fit edge to edge, the stone disc is read clockwise from a notch in its rim, and the night watchman draws the seven glyphs on two nights instead of singing about them. No paper names a glyph by a picture. Glyph frequency (S04) is gone; a save that names it loads without it. The addresses are unchanged.
+- **Reason:** Owner, 2026-12-26, after the second blind playtest: the clues described the old picture glyphs, so the puzzles were outdated and too hard. Glyph frequency mostly made up for that. How each puzzle now gives its order is Claude's proposal, approved by the owner.
+- **Bible section:** [content/m15-puzzles.md](content/m15-puzzles.md), [content/research-and-progression.md](content/research-and-progression.md) section 10

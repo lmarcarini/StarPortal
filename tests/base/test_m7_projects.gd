@@ -154,12 +154,17 @@ func test_the_relay_is_gone_from_the_game_and_from_saves() -> void:
 	assert_array(loaded.bench_of(&"r2").queue).is_equal([&"lift_shaft"])
 
 
-func test_glyph_frequency_marks_the_clipped_glyphs() -> void:
-	var doc := DocumentDef.new()
-	doc.answer_glyphs = PackedInt32Array([9, 3, 5, 1, 7, 2, 4])
-	assert_array(Array(GlyphFrequency.marked(_state, doc))).is_empty()
-	_done(&"glyph_frequency")
-	assert_array(Array(GlyphFrequency.marked(_state, doc))).is_equal([1, 2, 3, 4, 5, 7, 9])
+## Glyph frequency is cut (owner 2026-12-26: every clue shows its glyphs): the game no longer has
+## it, and a save that finished it or was running it loads without it.
+func test_glyph_frequency_is_gone_from_the_game_and_from_saves() -> void:
+	const CUT: StringName = &"glyph_frequency"
+	assert_bool(_state.research_defs.has(CUT)).is_false()
+	var saved := ResearchState.new()
+	saved.done.assign([CUT, &"bank_array"])
+	saved.ensure_bench(&"r1").active = CUT
+	var loaded: ResearchState = ResearchState.from_dict(saved.to_dict())
+	assert_array(loaded.done).is_equal([&"bank_array"])
+	assert_bool(loaded.is_running()).is_false()
 
 
 func test_origin_tracing_names_the_caller_and_the_objective() -> void:

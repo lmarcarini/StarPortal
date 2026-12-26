@@ -15,20 +15,28 @@ the end.
 **To solve cold:** read only the "Document" and "Image" sections of a puzzle, try it, then read
 its "Solution". The answers appear nowhere above a puzzle's Solution section.
 
+## The rule since 2026-12-26
+
+The owner's decision: **the papers always show the glyphs, and the player only works out the
+order.** The first version of this file described each glyph by the picture it was then (a
+staircase, a ship, a key). The glyphs are abstract now, so no paper names one by a picture.
+The names left in this file (Stairs, Flag, Crown) are only labels for glyph numbers. The exact
+texts are in `localization/documents.csv`; the drawings come from `tools/gen_document_art.gd`.
+
 ## At a glance
 
 | # | Delivered | Holds | Trick |
 | --- | --- | --- | --- |
-| 1 | New game | Commission order, sketch | A tutorial: the order describes each carving plainly and gives the order; match each to the palette, enter seven, leave the eighth to the console, dial. It also orders the capacitor bank installed first |
-| 2 | First lock of world 1 | Field note, rubbing | The note gives the order but describes the carvings loosely or by marks only the rubbing shows; the rubbing shows the carvings but not their order |
-| 3 | First lock of world 2 | Letter, two horizon-camera frames, horizon record | A ring of carvings: find where it starts and which way it runs, and put back the piece that fell |
-| 4 | First lock of world 3 | Field note, song transcript | Seven sung actions name seven objects; two nights disagree on the order, so dial to settle |
+| 1 | New game | Commission order, sketch | A tutorial: the order says how to read the sketch; match each to the palette, enter seven, leave the eighth to the console, dial. It also orders the capacitor bank installed first |
+| 2 | First lock of world 1 | Field note, rubbing | The rubbing shows four broken pieces out of order; each broken edge fits only one other piece |
+| 3 | First lock of world 2 | Letter, two horizon-camera frames, horizon record | A ring of carvings: start at the notch, go clockwise, and put back the piece that fell |
+| 4 | First lock of world 3 | Field note, two rows of drawings | Two nights show the same seven glyphs with two changed over, so dial to settle |
 
 The four share one thread. In 1958 the survey found carved stones by the Ring, a sill at its foot
 and a lintel over the way into its chamber, and guessed that someone who came after the builders
 left them as signs. In 1961 a commission ordered the sill's address dialed first; the order was
 never carried out. Puzzle 1 carries it out. Puzzle 2 reads the lintel. Puzzle 3 finds the same
-hand's sign on the far side. Puzzle 4 comes from a man who never saw the lintel and sang its kind
+hand's sign on the far side. Puzzle 4 comes from a man who never saw the lintel and drew its kind
 of address in his sleep.
 
 **World dossiers removed (owner, 2026-12-22).** The four world dossiers below are no longer in
@@ -76,19 +84,12 @@ hands over the address, and the player performs each step once.
 > and holds its charge. Installation is six hours' work.
 >
 > 2. The first attempt shall be the proving address: the carvings cut on the sill stone at the
-> foot of the Ring, recorded by the 1958 survey and drawn by Mr. Pell (attached). Enter them in
-> this order and in no other:
+> foot of the Ring, recorded by the 1958 survey and drawn by Mr. Pell (attached). Read his sheet
+> by columns, from the left: in each column the upper carving first, then the lower. Enter them
+> in this order and in no other: seven carvings.
 >
-> First, the line that climbs in square steps.
-> Second, the two pairs of pointed wings either side of a short body, the upper pair the larger.
-> Third, the thin triangle lying flat, its square corner at the lower right.
-> Fourth, the tall pole with a triangle standing out from its upper part.
-> Fifth, the upright with two short arms, one each side, bent upward.
-> Sixth, the tall frame with a slab swung half open inside it and a dot near the slab's edge.
-> Seventh, the trunk that splits and splits again as it climbs.
->
-> 3. The eighth carving, the round-bellied pot with a spout, is this Ring's own mark. The
-> console sets it at every attempt. It is not to be entered.
+> 3. The eighth carving, the last on the sheet, is this Ring's own mark. The console sets it at
+> every attempt. It is not to be entered.
 >
 > 4. The result is to be reported to this office before any second attempt.
 >
@@ -120,15 +121,9 @@ Along the bottom edge, in Pell's hand: *Sill stone, Gallow, from above. T.P.*
 
 1. Install the capacitor bank from the Gate Room's gauge, as item 1 orders. The console cannot
    dial until it is in and charged.
-2. Match each line of item 2 to a carving on the sketch and on the palette, in the order's order:
-   - First, the line that climbs in square steps: the **Stairs**.
-   - Second, two pairs of pointed wings, the upper pair larger: the **Butterfly**.
-   - Third, the thin triangle lying flat with its square corner at lower right: the **Wedge**.
-   - Fourth, the tall pole with a triangle from its upper part: the **Flag**.
-   - Fifth, the upright with two short arms bent upward: the **Cactus**.
-   - Sixth, the frame with a slab half open and a dot: the **Doorway**.
-   - Seventh, the trunk that splits again and again: the **Tree**.
-3. The eighth carving, the pot with the spout, is already in seal 8 (CAIRN's mark, the Kettle).
+2. Read the sketch by columns, upper carving then lower: Stairs, Butterfly, Wedge, Flag, Cactus,
+   Doorway, Tree.
+3. The eighth carving, the last on the sheet, is already in seal 8 (CAIRN's mark, the Kettle).
    The player does not enter it.
 4. The player dials. The full bank is enough, and the Ring locks.
 
@@ -140,34 +135,13 @@ in its own order, "and in no other".
 Expected time for a first-time player: one to three minutes of reading and dragging, plus the
 six in-game hours of installation (which the player can speed through).
 
-### How the carvings were checked
-
-Each description in Order No. 1 was compared with all 36 picture descriptions in
-`localization/glyphs.csv`. For each, the table names the glyphs that come closest and the words
-in the description that rule them out. No description fits more than one glyph.
-
-| Order's words | Glyph | Closest others, and what rules them out |
-| --- | --- | --- |
-| A line that climbs in square steps | Stairs | Ladder (two rails and crossbars, no steps), Mountain (a jagged line to two peaks, not square), Arrow (one straight slanting line) |
-| Two pairs of pointed wings either side of a short body, the upper pair larger | Butterfly | Spider (four limbs bent like knees, not pairs of wings), Kite (one diamond), Heron (a bird, no paired wings) |
-| A thin triangle lying flat, square corner at the lower right | Wedge | Tent (a tall upright triangle with a line from its peak), Flag (a triangle on a pole), Hourglass (two triangles), Boomerang (two arms at a wide bend) |
-| A tall pole with a triangle standing out from its upper part | Flag | Sailboat (two triangles over a boat), Arrow (a V at the end of a slanting line), Anchor (a crossbar, no triangle), Kite (a diamond) |
-| An upright with two short arms, one each side, bent upward | Cactus | Anchor (a crossbar near the top and long arms sweeping from the foot), Hand (five lines and a stem), Fork (three prongs on a curved base), Tree (a trunk that splits again and again) |
-| A tall frame with a slab swung half open inside it and a dot near the slab's edge | Doorway | Chair (a back and seat on two supports, no frame), Bridge (two posts and a sagging line) |
-| A trunk that splits and splits again as it climbs | Tree | Fork (three prongs on one base, splitting once), Hand (five lines from one point), Cactus (two arms, no further splitting) |
-| A round-bellied pot with a spout | Kettle | Goblet (an open top on a stem), Bell (a dome with a dot inside), Candle (a narrow block) |
-
-The sketch shows each carving as its palette picture too, so a player who trusts the drawing over
-the words reaches the same glyphs.
-
 ### Where players get stuck, and the analyst's hints
 
 | Stuck on | Gentle hint | Direct hint |
 | --- | --- | --- |
 | Dial disabled: no capacitors | "Order No. 1, item 1: nothing before the capacitor bank is in." | "Install the capacitor bank from the gauge in the Gate Room. It takes six hours." |
-| Matching a line of the order to a carving | "Each line of item 2 describes one carving on Pell's sketch." | "Find the carving the line describes on the sketch, then the same picture on the palette." |
-| Copying the sketch row by row | "The order gives its own sequence: 'in this order and in no other'." | "Follow item 2 line by line: Stairs, then the Butterfly, then the Wedge." |
-| Trying to enter the pot with the spout | "Item 3 says what to do with the eighth carving." | "The pot is this Ring's own mark. It is already in seal 8; enter only seven." |
+| Copying the sketch row by row | "The order says how to read the sheet: by columns." | "Upper carving, then the one under it, then the next column." |
+| Trying to enter the eighth carving | "Item 3 says what to do with the eighth carving." | "The last carving is this Ring's own mark. It is already in seal 8; enter only seven." |
 
 ### Answer
 
@@ -213,102 +187,35 @@ notification on the wormhole screen. It holds documents 2A and 2B and a Records 
 until the second." This is the only source of LINTEL's address: SILL's far log does not list it
 (owner, 2026-12-24).
 
-**Teaches:** read two things together; a description can name a carving by a mark that only the
-other source shows.
+**Teaches:** read two things together; the note says how to read what the rubbing shows.
 
 ### Document 2A: Field Note 14
 
-- **Kind:** note
-- **Title:** Gallow Survey, Field Note 14
-- **Source:** Dr. A. Ellery, leader of the 1958 survey, typed for the file
-
-> GALLOW SURVEY. FIELD NOTE 14.
-> 9 June 1958. A. Ellery.
->
-> The lintel came up this morning from the passage north of the chamber, in four pieces. Seven
-> carvings run along its face. Mr. Pell took a rubbing in the shed from the pieces as they lay
-> on the bench, so his sheet does not follow the stone. My sketch from the passage was spoiled by
-> the damp. What survives is my list, which keeps the order of the stone.
->
-> The carvings were touched, always in one direction. The polish of hands is heaviest on the
-> first and runs on along the face. In that order:
->
-> First, the climbing mark.
->
-> Second, the one Mr. Pell calls the surrendering man. I take it for a plant of dry country.
->
-> Third, the one the crack runs through.
->
-> Fourth, what holds a ship in place. Mr. Pell served in the Navy and says nothing else would be
-> cut so.
->
-> Fifth, the one with a point broken off.
->
-> Sixth, the ship.
->
-> Seventh and last, what opens a locked door.
->
-> Each of the seven is also cut among the marks on the Ring itself. I do not think that is
-> chance. I would like to know what they say before anyone tries them.
+A typed note by Dr. A. Ellery, 9 June 1958. The lintel came up in four pieces, and Pell's rubbing
+shows them as they lay on the bench. Each broken edge fits only the piece that stood beside it,
+and the stone's two ends were cut straight. A notch in the edge marks the first carving, and the
+polish of hands runs from the left end to the right.
 
 ### Image 2B: The rubbing
 
-- **Kind:** image
-- **Title:** Lintel rubbing, as laid
-- **Source:** T. Pell, graphite on tracing paper, 9 June 1958
+T. Pell, graphite, 9 June 1958. Seven glyphs, whole and clear, on four pieces laid out of order:
 
-**What it shows.** A long, slightly creased sheet, about four times as wide as it is tall, grey
-graphite on off-white paper with the grain of the stone showing through. Four pale shapes with
-ragged edges mark the four pieces of the lintel as they lay on the bench, left to right, with
-gaps of bare paper between them. Seven carvings sit inside them, each drawn as its palette
-picture, clean and whole except for the two marks below:
-
-| Piece | Carvings, left to right | Marks |
-| --- | --- | --- |
-| A | Key, Crown | The tip of the Crown's **middle point is broken off**: a short flat stub with a rough edge. No other carving on the sheet is chipped. |
-| B | Sailboat | None |
-| C | Stairs, Flag | A thin dark **crack** starts at the top edge of piece C, runs down through the Flag (crossing its pole just below the triangle) and dies out before the bottom edge. The Stairs beside it are untouched. It is the only crack inside a piece. |
-| D | Anchor, Cactus | None |
-
-The two marks must be easy to see at the default zoom: the crack is darker than the grain, and
-the broken point is plainly shorter than its neighbours.
-
-Under each carving Pell has pencilled a small number, 1 to 7, left to right (Key is 1, Cactus
-is 7). In the lower right corner, in the same pencil: *Lintel, shed, as laid. T.P.*
+| On the bench | Glyphs | Left edge | Right edge |
+| --- | --- | --- | --- |
+| 1st | Anchor, Crown | Step | Two teeth |
+| 2nd | Stairs, Cactus | Straight, with the notch above the Stairs | One point |
+| 3rd | Sailboat, Key | Two teeth | Straight |
+| 4th | Flag | One point | Step |
 
 ### Solution
 
-1. The note keeps the order of the stone; the rubbing does not (Pell's numbers are the bench).
-2. The note alone cannot be dialed. "The climbing mark" could be the Stairs, the Ladder, the
-   Mountain or the Arrow on the palette; "the surrendering man" could be the Hand, the Cactus or
-   the Tree; "what opens a locked door" could be the Key or the Doorway; and the third and fifth
-   entries name no shape at all, only damage.
-3. The rubbing settles each one, because only seven carvings are on it:
-   - First, the climbing mark: the only carving on the sheet that climbs is the **Stairs**.
-   - Second, the surrendering man or dry-country plant: an upright with two arms raised, the
-     **Cactus**.
-   - Third, the one the crack runs through: the **Flag** in piece C.
-   - Fourth, what holds a ship in place: the **Anchor**.
-   - Fifth, the one with a point broken off: the **Crown** in piece A.
-   - Sixth, the ship: the **Sailboat**.
-   - Seventh, what opens a locked door: the **Key**.
-4. The player finds each on the palette and drags it to the next slot. Seal 8 is already
-   CAIRN's mark. The charge is 366.6 MWh, inside the 400 MWh bank. The player dials and locks.
+1. The piece with the notch and a straight left end comes first: Stairs, Cactus.
+2. Its pointed right edge fits the Flag's piece, whose stepped edge fits Anchor and Crown, whose
+   toothed edge fits Sailboat and Key. That piece ends straight.
+3. Left to right: Stairs, Cactus, Flag, Anchor, Crown, Sailboat, Key.
 
-Expected time for a first-time player: three to five minutes.
-
-### Where players get stuck, and the analyst's hints
-
-Hints go from gentle to direct; the difficulty setting decides how soon the next one is offered.
-
-| Stuck on | Gentle hint | Direct hint |
-| --- | --- | --- |
-| Trying the note alone | "Dr. Ellery's list gives the order, but some of it only makes sense with the stone in front of you. Pell's rubbing is the stone." | "Read each line of the note against the seven carvings on the rubbing. Only one carving on the sheet fits each line." |
-| Dialing in Pell's numbered order | "Pell numbered the pieces as they lay on the bench. Ellery says her list keeps the order of the stone." | "Use the note's order. Its first carving is the climbing mark." |
-| "The one the crack runs through" | "Look at the rubbing for damage, not shape." | "A crack runs down through piece C. The carving it crosses is the Flag." |
-| "The one with a point broken off" | "Which carving on the rubbing has points, and is one of them shorter than the others?" | "The Crown in piece A has lost the tip of its middle point." |
-| "The surrendering man" (reaching for the Anchor, whose arms also sweep up) | "Ellery and Pell disagree on what it is, but both see something standing upright with arms raised. The ship's fittings come later in the list." | "The Anchor is the fourth carving. The second is the Cactus." |
-| Not finding a carving on the console | "Every carving on the rubbing is also on the Ring, so it is on the palette." | "The palette shows each carving clean; match the shape and ignore the crack and the chip." |
+A player who ignores the edges but starts at the notch has one wrong order to try at most (the
+two middle pieces changed over). It is a decoy below. Expected time: two to four minutes.
 
 ### Answer
 
@@ -381,10 +288,10 @@ horizon record (3B, 3C, 3D).
 > A people who leave one milestone leave others. If the Ring is ever opened, I ask that someone
 > look near the far Ring for worked stone carrying seven marks.
 >
-> How to read such a stone, if it is found. On ours the polish began on the climbing mark, the
-> one that rises in square notches, and ran along the face in the direction the notches climb.
-> I believe that was their rule and not an accident of where the stone was set. Begin with the
-> climbing mark. Go the way it climbs.
+> How to read such a stone, if it is found. On ours a notch was cut in the edge above the first
+> carving, and the polish of hands ran on from there. I believe that was their rule and not an
+> accident of where the stone was set. Begin at the notch. If the stone is round, go round it the
+> way a clock's hands go.
 >
 > If the stone is broken I can only say what we learned in the shed: the pieces are never far.
 > Look on the ground beneath it.
@@ -409,15 +316,17 @@ centre. Seven recesses are cut evenly around the rim, about 51 degrees apart, ea
 carving cut **upright** (every carving stands the right way up for the viewer, whatever its
 place on the rim).
 
+A notch is cut in the rim right under the bottom recess. From there, clockwise:
+
 | Place on the rim | Carving |
 | --- | --- |
-| Bottom (6 o'clock) | Stairs |
-| Lower right (a little past 4 o'clock) | Doorway |
-| Right, above level (about half past 2) | Cactus |
-| Top, just right of centre (about 1 o'clock) | Ladder |
-| Top, just left of centre (about 11 o'clock) | Butterfly |
-| Left, above level (about half past 9) | Wedge |
-| Lower left (a little before 8 o'clock) | **Empty recess:** a clean-edged hollow with a rough floor, shaped like a tall rectangle |
+| Bottom, over the notch | Stairs |
+| Lower left | Doorway |
+| Left, above level | Cactus |
+| Top, left of centre | Ladder |
+| Top, right of centre | Butterfly |
+| Right, above level | Wedge |
+| Lower right | **Empty recess:** a clean-edged hollow with a rough floor, shaped like a tall rectangle |
 
 Below the empty recess, at the foot of the disc, a small pale shape lies on the grit, too small
 to read at this distance.
@@ -428,11 +337,10 @@ to read at this distance.
 - **Title:** LINTEL, first lock, horizon camera frame 2 (long lens)
 - **Source:** the same camera, long lens, aimed at the foot of the disc
 
-**What it shows.** The same grain and stamp. The bottom left of the disc fills the top of the
+**What it shows.** The same grain and stamp. The bottom right of the disc fills the top of the
 frame, the empty recess just visible. Below it on the grit lies a broken tablet of the same
 pale stone, roughly a tall rectangle with one corner snapped off, face up. It holds one carving,
-**upside down** as it lies: the Candle rotated 180 degrees, so its narrow block is at the top
-and the short line runs down from the block's middle to end in the dot.
+**upside down** as it lies: the Candle turned by 180 degrees.
 
 ### Document 3D: Horizon record
 
@@ -447,41 +355,24 @@ and the short line runs down from the block's middle to end in the dot.
 > 01:10 Worked stone ahead of the Ring, range about 30 m. Standing disc, about 1.5 m across,
 > set on edge to face the Ring. Seven recesses around the rim, each with a carving cut upright.
 > Frame 1.
-> [The carving at the bottom of the disc is the climbing mark, as on the Gallow lintel.]
-> 02:40 One recess empty: lower left. Loose fragment on the ground below it. Long lens. Frame 2.
-> [Fragment is upside down as it lies. Its outline matches the empty recess.]
+> [One notch in the rim, right under the carving at the bottom.]
+> 02:40 One recess empty: lower right. Loose fragment on the ground below it. Long lens. Frame 2.
+> [Fragment is upside down as it lies: turn it over to read it. Its outline matches the empty
+> recess.]
 > 04:00 No other worked stone in view.
 > 06:00 Sampling line withdrawn. Readings to the world dossier.
 > 06:30 Pole camera withdrawn.
 
 ### Solution
 
-1. Folder 2 says to look near the far Ring for a stone with seven marks and how to read it:
-   begin with the climbing mark, go the way it climbs, and look beneath it if it is broken.
-2. On frame 1 the climbing mark is at the bottom of the disc. Its notches climb toward the
-   right, so from the bottom the next carving is the one at lower right: the reading runs
-   anticlockwise.
-3. Going round anticlockwise: Stairs, Doorway, Cactus, Ladder, Butterfly, Wedge, then the empty
-   recess.
-4. The empty recess is the seventh seal. Frame 2 shows the fallen piece; turned the right way up
-   it is the Candle.
-5. The address is Stairs, Doorway, Cactus, Ladder, Butterfly, Wedge, Candle. The charge is
-   366.6 MWh. The player dials and locks.
+1. Folder 2 says to begin at the notch and go round clockwise, and to look beneath the stone if it
+   is broken.
+2. From the notch at the bottom, clockwise: Stairs, Doorway, Cactus, Ladder, Butterfly, Wedge, then
+   the empty recess.
+3. Frame 2 shows the fallen piece; turned the right way up it is the Candle, the seventh seal.
 
-Expected time: four to seven minutes.
-
-The likeliest wrong answer is the clockwise reading: Stairs, Candle, Wedge, Butterfly, Ladder,
-Cactus, Doorway. No world can have that address (see "Decoys for the validator"), so it always
-gives No gate and costs 36.7 MWh. The hint for that spot is offered as soon as it fails.
-
-### Where players get stuck, and the analyst's hints
-
-| Stuck on | Gentle hint | Direct hint |
-| --- | --- | --- |
-| Not connecting the letter and the frames | "Dr. Ellery asked for someone to look near the far Ring for worked stone. The horizon camera did." | "Frame 1 is the stone Ellery hoped for. Read it by her rule." |
-| Where to start on the disc | "Folder 2: begin with the climbing mark." | "Start at the bottom of the disc, with the Stairs." |
-| Reading clockwise (or after a No gate from it) | "Ellery: go the way it climbs. At the bottom of the disc, which neighbour does the climbing mark climb toward?" | "It climbs to the right, toward the lower right carving. Read the disc anticlockwise." |
-| The empty recess | "Ellery: if the stone is broken, look on the ground beneath it." | "Frame 2 is the missing carving, upside down. Turn it over: a narrow block with a short line rising from its top to a dot, the Candle." |
+The likeliest wrong answer is the anticlockwise reading, which no world can have (see "Decoys for
+the validator"). Expected time: two to five minutes.
 
 ### Answer
 
@@ -522,103 +413,34 @@ lock needs 366.6 MWh.
 
 ---
 
-## Puzzle 4: The Night Watchman's Song
+## Puzzle 4: The Night Watchman's Drawings
 
 **Delivered:** on MILESTONE's first lock, Folder 3 of the Object 58 file arrives in the Archive,
 as the Folder 2 release slip promised. It holds documents 4A and 4B.
 
-**Teaches:** a clue can be a text whose meaning is not on its surface; two sources can disagree,
-and the Ring can settle what reading cannot (puzzle rule 5).
+**Teaches:** two sources can disagree, and the Ring can settle what reading cannot (puzzle rule 5).
 
 ### Document 4A: Field Note 31
 
-- **Kind:** note
-- **Title:** Gallow Survey, Field Note 31
-- **Source:** Dr. A. Ellery, handwritten; the first page of Object 58, Folder 3
+A note by Dr. A. Ellery, 22 June 1958. Walter Haskett, the night watchman, has been drawing in his
+sleep since the lintel came up. On each of two nights he drew one row of seven marks, left to
+right, humming two lines: *Salt on the tongue and the bell won't ring, and the far side keeps the
+time.* On the second night two marks changed places. He says both rows are right, and "the water
+would say".
 
-> GALLOW SURVEY. FIELD NOTE 31.
-> 22 June 1958. A. Ellery.
->
-> Walter Haskett, who keeps the night watch at the works, has been singing in his sleep since
-> the lintel came up. His wife came to me rather than to the doctor. He does not know the song
-> awake and says he never learned it.
->
-> I sat up with him on two nights and wrote down what he sang. It is a counting song: seven
-> verses, each a thing to do. Between every verse come the same two lines, which he does not
-> count. He counts the verses on his fingers as he sings, and the first is always the climbing
-> mark.
->
-> On the second night two of the verses changed places. I asked him in the morning which order
-> was right. He said both were, and the water would say. I take that as nothing.
->
-> Some of his words are mine. I have not shown him my notes, and Haskett is not a man who
-> listens at doors.
->
-> I have set the two nights side by side. The verses are his; the spelling is mine. Let the
-> record show that I do not believe in dreams. Let it also show that Haskett has never seen the
-> lintel's face.
+### Image 4B: Haskett's drawings
 
-### Document 4B: The two nights
-
-- **Kind:** log
-- **Title:** Haskett transcript, 19 and 21 June 1958
-- **Source:** Dr. A. Ellery, handwritten in two columns on lined paper. "R" marks the two
-  lines he sang between verses; she wrote them out once at the top.
-
-> R: *Salt on the tongue and the bell won't ring,
-> and the far side keeps the time.*
->
-> | First night, 19 June | Second night, 21 June |
-> | --- | --- |
-> | Up the cut steps, one and one. (R) | Up the cut steps, one and one. (R) |
-> | Run the pennant up the pole. (R) | Run the pennant up the pole. (R) |
-> | Let the moth go from the lamp. (R) | Let the moth go from the lamp. (R) |
-> | Stand like the thorn in the dry, both arms high. (R) | Stand like the thorn in the dry, both arms high. (R) |
-> | Lie down in the shade of the branching wood. (R) | Knock the wedge in under the door. (R) |
-> | Knock the wedge in under the door. (R) | Lie down in the shade of the branching wood. (R) |
-> | Drop the hook where the water lies still, and stay. | Drop the hook where the water lies still, and stay. |
->
-> In the margin beside the fifth and sixth lines of each night, in pencil: *changed. Why?*
-
-**How it looks:** two columns of looping ink on lined paper, the first night's slightly
-untidier (written in the dark). The refrain at the top is underlined twice. The pencilled
-margin note is smaller and greyer than the ink.
+Ink on lined paper, 19 and 21 June 1958 (id `doc_stillwater_song`, kept for saves). Two rows of
+seven glyphs, one a night. The fifth and sixth are underlined in both, with *changed* in pencil.
 
 ### Solution
 
-1. Field Note 31 says the song has seven verses, each a thing to do, and that the two lines
-   between them are not counted. The refrain's bell is not a verse.
-2. Each verse names an action, and the thing acted on is a glyph:
-   - "Up the cut steps": the Stairs.
-   - "Run the pennant up the pole": the Flag.
-   - "Let the moth go from the lamp": the Butterfly; the lamp is only where the moth was.
-   - "Stand like the thorn in the dry, both arms high": the Cactus (Field Note 14's
-     "surrendering man" or "plant of dry country").
-   - "Knock the wedge in under the door": the Wedge; the door is only where it goes.
-   - "Lie down in the shade of the branching wood": the Tree.
-   - "Drop the hook where the water lies still, and stay": the Anchor (Field Note 14's "what
-     holds a ship in place").
-3. Both nights agree on verses 1 to 4 and 7. They disagree on 5 and 6, and Ellery could not say
-   which is right. Haskett's answer, "the water would say", tells the player to let the Ring
-   decide.
-4. Second night: Stairs, Flag, Butterfly, Cactus, Wedge, Tree, Anchor. This locks.
-5. First night: Stairs, Flag, Butterfly, Cactus, Tree, Wedge, Anchor. No world can have this
-   address (see "Decoys for the validator"), so it gives No gate and costs 36.7 MWh.
+1. Second night: Stairs, Flag, Butterfly, Cactus, Wedge, Tree, Anchor. This locks.
+2. First night: Stairs, Flag, Butterfly, Cactus, Tree, Wedge, Anchor. No world can have this
+   address (see "Decoys for the validator"), so it gives No gate.
 
 The player may dial the nights in either order, so settling it costs at most one No gate.
-Expected time: six to twelve minutes, including at most two charges.
-
-### Where players get stuck, and the analyst's hints
-
-| Stuck on | Gentle hint | Direct hint |
-| --- | --- | --- |
-| Counting the refrain (placing the Bell) | "Ellery: between every verse come two lines he does not count." | "The refrain is not part of the address. Seven verses, seven seals." |
-| "Let the moth go from the lamp" (placing the Candle) | "What does he let go?" | "The moth: the Butterfly. The lamp is only where it was." |
-| "Knock the wedge in under the door" (placing the Doorway) | "What does he knock in?" | "The Wedge. The door is only where it goes." |
-| "Both arms high" (placing the Hand) | "Field Note 14 had a carving Pell called the surrendering man, and Ellery a plant of dry country." | "A thorny plant of dry country, standing with both arms up: the Cactus." |
-| "The branching wood" (placing the Fork) | "Shade comes from something growing." | "A trunk that splits again and again: the Tree." |
-| "Drop the hook" (placing the Fish) | "Field Note 14: what holds a ship in place." | "A sailor's hook: the Anchor." |
-| Which night is right | "Ellery could not tell. Haskett said the water would say." | "Dial one order. If it gives No gate, dial the other; a No gate costs only a tenth of the charge." |
+Expected time: one to three minutes.
 
 ### Answer
 
@@ -648,8 +470,8 @@ where someone has walked recently. **Safe:** probably; recommended for the first
 > old. They lead along the water's edge and out of the frame.
 >
 > It is the first world where a team could stand unsuited, and the first sign that anyone is
-> out there now. Haskett's last verse ends "where the water lies still, and stay". He sang it in
-> 1958, in a salt town, in his sleep.
+> out there now. Haskett said the water would tell which of his drawings was right. He said it in
+> 1958, in a salt town, about marks he drew in his sleep.
 
 **Position:** (-918, 1286, 370) light years, 2,558 ly from CAIRN. Seal 1's anchor (35), so the
 lock needs 366.6 MWh.
@@ -660,11 +482,10 @@ lock needs 366.6 MWh.
 
 ### Neighbours look alike
 
-Every address reachable with the starting bank has the climbing mark (Stairs) first, and in
+Every address reachable with the starting bank has the Stairs first, and in
 every sizeable region sampled the Cactus is somewhere in seals 2 to 7. The four answers were
 chosen to share as little else as the region allows (see the table below), but they cannot share
-nothing. The documents lean into this: the sill stone and the lintel begin with the climbing
-mark, the letter says to begin with it, and the song begins with it. Seeing familiar carvings in
+nothing. The documents lean into this: all four begin with the same glyph. Seeing familiar carvings in
 a new order is the bible's first consequence of the address rule, and a clue the player will use
 later.
 
@@ -729,7 +550,8 @@ linear-programming test over the whole anchor slab (|x|, |y| at most 15,000 ly, 
 | 2 | Fork for Crown | 35, 19, 10, 15, 26, 6, 4 |
 | 2 | Doorway for Key | 35, 19, 10, 15, 5, 6, 22 |
 | 2 | Sailboat and Anchor swapped | 35, 19, 10, 6, 5, 15, 4 |
-| 3 | Read clockwise | 35, 34, 29, 24, 3, 19, 22 |
+| 2 | Middle pieces changed over | 35, 19, 15, 5, 10, 6, 4 |
+| 3 | Read anticlockwise | 35, 34, 29, 24, 3, 19, 22 |
 | 4 | First night | 35, 10, 24, 19, 8, 29, 15 |
 | 4 | Candle for Butterfly | 35, 10, 34, 19, 29, 8, 15 |
 | 4 | Hand for Cactus | 35, 10, 24, 23, 29, 8, 15 |
@@ -753,12 +575,11 @@ puzzle 1 and need the owner's approval.
 | --- | --- | --- | --- |
 | Dr. Agnes Ellery | Geologist, leader of the 1958 survey; writes as "A. Ellery" | 2A, 3A, 4A, 4B | Approved |
 | Thomas Pell | The survey's draughtsman, ex-Navy; takes the rubbing and draws the sill stone | 1A, 1B, 2A, 2B | Approved |
-| Walter Haskett | Night watchman at the Gallow salt works; sings the song | 3A, 4A, 4B | Approved |
+| Walter Haskett | Night watchman at the Gallow salt works; draws seven marks in his sleep | 3A, 4A, 4B | Approved |
 | Mr. C. Dunmore | Directorate liaison to the survey in 1959; secretary to the Gallow Commission in 1961 | 1A, 3A | Approved (the 1961 role is new) |
 | Gallow Survey | The 1958 survey team's name (Gallow is from the bible) | 2A, 4A | Approved |
 | Records Section | The Directorate office that releases the Object 58 folders | 1A, the Folder 1 slip (puzzle 2), 3A | Approved |
 | Standing Order 61/4 | The 1961 order that sets when each folder is released | 1A, the Folder 1 slip (puzzle 2), 3A | Approved |
-| The climbing mark | Ellery's name for the Stairs carving | 2A, 3A, 3D, 4A | Approved |
 | The horizon record | The Gate Room's permanent pole camera and sampling line, pushed through the horizon on every first lock | 3B, 3C, 3D, dossiers | Approved |
 | LINTEL | World 2 | Puzzle 2 | Approved |
 | MILESTONE | World 3 | Puzzle 3 | Approved |
@@ -779,8 +600,8 @@ the source of its address.
    meant as early traces of the Ossar (bronze is their palette) and of whoever they kept waiting.
    Nothing names them. The bare slab before SILL's Ring may be theirs, never carved. Confirm this
    fits the canon file.
-2. **Haskett's song.** A man near a buried, still-powered Ring dreams an address, uses Ellery's
-   words without having read them, and sings "the far side keeps the time" in 1958. This is
+2. **Haskett's drawings.** A man near a buried, still-powered Ring dreams an address, draws marks
+   he has never seen, and hums "the far side keeps the time" in 1958. This is
    meant as the Murmur's first, deniable trace, and as the source of the words the 1961 file
    later uses. Confirm, or replace the refrain's second line.
 3. **Standing Order 61/4.** Someone in 1961 decided which folder the Director gets after each
@@ -801,12 +622,5 @@ the source of its address.
    bible's Gallow Incident: in 1961 the team dialed an address copied from the Ring's own
    inscriptions instead, and 14 people died. Who overrode the order is left open for Arc 2.
    Confirm.
-9. **Translation (for the content card).** In pt_BR the Butterfly glyph is *Borboleta*, but a
-   moth is *mariposa*. Field Note 14 no longer mentions a moth, but puzzle 4's "Let the moth go
-   from the lamp" must still point at the Borboleta: translate it with *borboleta*, or with a
-   wording that plainly means the winged insect on the palette, never one that leads to another
-   glyph. Likewise "Drop the hook where the water lies still" must stay an anchoring phrase in
-   Portuguese (for example *lançar o ferro* or *largar a âncora*), so it points at the Âncora,
-   not the Fish. The other verses, Field Note 14's descriptions and Order No. 1's seven lines need
-   the same check: each must still fit only its own carving (for Order No. 1, among all 36; see
-   "How the carvings were checked").
+9. **Translation.** No paper names a glyph any more, so nothing in the Portuguese text has to
+   point at one carving and not another.

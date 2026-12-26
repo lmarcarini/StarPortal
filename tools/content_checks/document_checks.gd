@@ -46,6 +46,7 @@ static func decoys() -> Array[PackedInt32Array]:
 		PackedInt32Array([35, 19, 10, 15, 26, 6, 4]),
 		PackedInt32Array([35, 19, 10, 15, 5, 6, 22]),
 		PackedInt32Array([35, 19, 10, 6, 5, 15, 4]),
+		PackedInt32Array([35, 19, 15, 5, 10, 6, 4]),
 		PackedInt32Array([35, 34, 29, 24, 3, 19, 22]),
 		PackedInt32Array([35, 10, 24, 19, 8, 29, 15]),
 		PackedInt32Array([35, 10, 34, 19, 29, 8, 15]),
