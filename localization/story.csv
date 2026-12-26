@@ -96,7 +96,7 @@ FACTION_CALLER_UNKNOWN,No number,Sem número
 COND_OPENING_COMPLETE,Requires the opening checklist to be done,Requer que a lista de abertura esteja concluída
 COND_DOCUMENT_HELD,Requires the document {name},Requer o documento {name}
 REQ_OPENING,Get the Ring running,Pôr o Anel para funcionar
-REQ_OPENING_TEXT,"Switch the Power Plant on, build a Capacitor Bank and post someone in the Control Room. The liaison will call with the next step when all three are done.","Ligue a Usina, construa um Banco de Capacitores e coloque alguém na Sala de Controle. O Comitê ligará com o próximo passo quando as três coisas estiverem prontas."
+REQ_OPENING_TEXT,"Switch the Power Plant on, build a Capacitor Bank and put an analyst in the Control Room. The liaison will call with the next step when all three are done.","Ligue a Usina, construa um Banco de Capacitores e coloque um analista na Sala de Controle. O Comitê ligará com o próximo passo quando as três coisas estiverem prontas."
 REQ_FIRST_TRIP,First steps,Primeiros passos
 REQ_FIRST_TRIP_TEXT,"Dial the seven glyphs in the excavation photo, send a team through the Ring, then report on the place they found.","Disque os sete glifos da foto da escavação, envie uma equipe pelo Anel e depois mande um relatório sobre o lugar que ela encontrou."
 FIRST_TRIP_DIAL,Dial the address from the photo,Discar o endereço da foto

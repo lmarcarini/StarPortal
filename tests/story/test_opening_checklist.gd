@@ -85,7 +85,10 @@ func test_the_card_lists_the_lines_and_goes_when_complete() -> void:
 	var cards: Array[WireCardData] = WireRules.extra_cards(_state).filter(_is_checklist)
 	assert_int(cards.size()).is_equal(1)
 	assert_str(cards[0].detail).is_equal(
-		"[ ] Switch the Power Plant on\n[ ] Build a Capacitor Bank\n[ ] Staff the Control Room"
+		(
+			"[ ] Switch the Power Plant on\n[ ] Build a Capacitor Bank\n"
+			+ "[ ] Put an analyst in the Control Room"
+		)
 	)
 	assert_str(WireLine.of(cards[0], _state)).is_equal("Ring running · 0 of 3")
 	_room(StartingBase.PLANT_DEF).powered_on = true
