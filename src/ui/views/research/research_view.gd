@@ -1,14 +1,13 @@
 class_name ResearchView
 extends GameView
 ## The Lab station (interface-reference.md section 9; docs/content/research-and-progression.md
-## section 7): [LabTabs] (one per open discipline), the [LabBoard] of the shown discipline
-## (only visible projects), the [LabPanel] of the selected project with START and ADD TO
-## QUEUE, and one [LabBench] per research building in the console. Opening a NEW project
-## records it as opened (OpenResearchCommand), so its lamp goes out. A bench pressed in the
-## console is the target of START and ADD TO QUEUE for its discipline; otherwise the first
-## idle building of the project's discipline is used. The gamepad shoulders step through the
-## disciplines (past the ends, the main tabs). Every action is a command; a refusal shows on
-## the panel.
+## section 7): [LabTabs] (one per open discipline), the [LabBoard] of the shown discipline (only
+## visible projects), the [LabPanel] of the selected project with START and ADD TO QUEUE, and one
+## [LabBench] per research building, all on a cork board ([LabCork]) on the Ring overlay. Opening a
+## NEW project records it as opened (OpenResearchCommand), so its lamp goes out. A bench pressed is
+## the target of START and ADD TO QUEUE for its discipline; otherwise the first idle building of
+## the project's discipline is used. The gamepad shoulders step through the disciplines (past the
+## ends, the main tabs). Every action is a command; a refusal shows on the panel.
 ## Bible: docs/content/interface-reference.md section 9
 
 var _simulation: Simulation = null
@@ -25,6 +24,7 @@ var _benches: LabBenches = LabBenches.new()
 
 
 func _ready() -> void:
+	add_child(LabCork.new())
 	for part: Control in [_tabs, _board, _panel, _benches]:
 		add_child(part)
 	_tabs.discipline_chosen.connect(show_discipline)
@@ -223,6 +223,7 @@ func _place() -> void:
 	LabLayout.place(_tabs, &"lab_tabs", size.x)
 	LabLayout.place(_board, &"lab_board", size.x)
 	LabLayout.place(_panel, &"lab_panel", size.x)
+	_panel.fit()
 	LabLayout.place(_benches, &"lab_benches", size.x)
 
 

@@ -16,6 +16,8 @@ static func draw(key: RefKey) -> void:
 			_draw_bare(key)
 		RefKey.Finish.SWITCH:
 			_draw_switch(key)
+		RefKey.Finish.PAPER:
+			_draw_paper(key)
 	if key.has_focus(true):
 		RefPaint.outline(key, Rect2(Vector2.ZERO, key.size).grow(2.0), RefPaint.AMBER_HI, 2.0)
 
@@ -116,6 +118,29 @@ static func _draw_switch(key: RefKey) -> void:
 		Vector2(knob, slot.get_center().y), 9.0, Color8(240, 232, 208), true, -1.0, true
 	)
 	style.draw(key, Vector2(key.size.x * 0.5, 42), words, "mm")
+
+
+## A key on a sheet of paper: filled amber for the main one, else a drawn edge; pale when it
+## can't be pressed.
+static func _draw_paper(key: RefKey) -> void:
+	var rect: Rect2 = Rect2(Vector2.ZERO, key.size)
+	var lit: bool = _is_current(key)
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.set_corner_radius_all(8)
+	box.set_border_width_all(2)
+	box.bg_color = Color8(228, 146, 40) if lit else Color(1, 1, 1, 0.25)
+	box.border_color = Color8(150, 88, 18) if lit else Color8(120, 106, 74)
+	if key.disabled:
+		box.bg_color = Color(0, 0, 0, 0.05)
+		box.border_color = Color8(120, 106, 74, 90)
+	elif key.is_hovered():
+		box.bg_color = Color8(250, 178, 74) if lit else Color(1, 1, 1, 0.6)
+	key.draw_style_box(box, rect)
+	var words: String = RefText.sentence(key.tr(key.label))
+	var ink: Color = Color(RefPaint.INK, 0.45 if key.disabled else 1.0)
+	var style: RefText = RefText.make(RefText.LABEL, key.label_size, ink, 1.0)
+	style = RefFit.shrunk(style, words, key.size.x - 20.0, 14)
+	style.draw(key, rect.get_center() + Vector2(0, 1), words, "mm")
 
 
 static func _draw_bare(key: RefKey) -> void:

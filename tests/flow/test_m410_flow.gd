@@ -112,8 +112,11 @@ func _start_research_from_the_wire() -> void:
 
 
 ## The phone card's ANSWER starts the liaison's briefing, which has no offer any more
-## (M14-02); it is read to the end and the checklist card is on the wire.
+## (M14-02); it is read to the end and the checklist card is on the wire. From the Office: on the
+## Ring overlay the call has its own plate, not a card.
 func _answer_the_briefing() -> void:
+	_shell.frame.station_keys.get_key(&"office").pressed.emit()
+	await _runner.simulate_frames(1)
 	await _press(&"phone_call", &"answer")
 	var state: GameState = _sim().state
 	assert_object(state.conversations.active).is_not_null()

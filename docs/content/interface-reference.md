@@ -101,7 +101,7 @@ documents and conversations.
 **Icons:** line icons, 3 px stroke, drawn at 24–56 px; the set in the reference is the
 minimum.
 
-## 4. The frame (the Lab and the Office; the Gate and the Base have section 11)
+## 4. The frame (the Office; the Gate, the Base and the Lab have section 11)
 
 **Top bar** (`top_bar`): a dark band with four steel plates. (The site plate, SITE CAIRN
 and the programme line, went on 2026-12-16: it told the player nothing.)
@@ -257,37 +257,37 @@ and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it
 
 ## 9. Lab station
 
-**Images:** `docs/reference/ref_lab.png`, `overlay_lab.png`; regions `lab_*` in
-`layout.json`; drawn by `tools/reference/lab_ref.py`. Research rules:
-`docs/content/research-and-progression.md`.
+On the Ring overlay (section 11) since 2026-12-26. The whole screen is a cork board
+(`LabCork`); what is known hangs on it on paper. No steel and no glass. Regions `lab_*` in
+`layout.json` (`LabLayout`); `ref_lab.png` and `overlay_lab.png` show the look it replaced.
+Research rules: `docs/content/research-and-progression.md`.
 
-- `lab_tabs`: one steel tab key per discipline the player has opened (icon and name);
-  the current one amber; an amber lamp on a tab with NEW projects. A tab appears only
+- `lab_tabs`: one plain word with its symbol per discipline the player has opened; the
+  current one is amber and underlined, and a red dot marks NEW projects. A tab appears only
   when its discipline opens.
-- `lab_board`: dark glass inside a steel plate. Projects are tiles 260 × 68: a round icon
-  well with a progress ring (green when done, amber in progress), the name (17) and one
-  status line in mono (DONE in green, time and cost in dim, progress and time left in
-  amber, QUEUED n, NEW with a lamp). Edges are 3 px lines from a project to what it
-  opened. Only projects the player can see are drawn; nothing locked appears. The
-  selected tile has an amber outline.
-- `lab_panel` (right): the selected project: icon and name, discipline and tier, a GIVES
-  box with one icon line per effect, three tiles for time, cost and the staff needed (and
-  pieces or specimens when they apply), NEEDS as lit keys for done prerequisites, and
-  START (amber) and ADD TO QUEUE at the foot (REMOVE FROM QUEUE while the project waits in one).
-  START is off and reads IN PROGRESS while the project runs; on a busy bench a line above it
-  names the project it would set aside. A project set aside reads "62% · PAUSED" on its tile,
-  one whose building was demolished "62% · STOPPED"; the panel shows how far it got in place of
-  NEEDS, and CONTINUE in place of START.
-- **A running project that stands still says why** (owner, 2026-12-25): "62% · STAFF RESTING" on
-  its tile, the same words on its bench and on the building's card in the Base, and a sentence
-  above the panel's keys that also says when or how work goes on ("Paused: the staff are
-  resting. They work from 06:00 to 22:00."), with START reading PAUSED. The reasons: damaged, no
+- `lab_board`: projects are paper cards 270 × 78 held by a pin: a bronze disc with a progress
+  ring, the name and one status line (Done with a tick, time and cost, progress and time left
+  in amber, Queued n), with a red New tag until it is first opened. Red thread runs from a done project to what it
+  opened; from one still to do the thread is pale. Only projects the player can see are drawn;
+  nothing locked appears. The selected card has an amber edge.
+- `lab_panel` (right): the selected project on a pinned sheet, only as tall as what it says:
+  icon and name, discipline and tier, what it GIVES as a list, three tiles for time, cost and
+  the staff needed (and pieces or specimens when they apply), what it NEEDS as a ticked list,
+  and Start (amber) and Add to queue at the foot (Remove from queue while the project waits in
+  one). Start is off and reads In progress while the project runs; on a busy bench a line above
+  it names the project it would set aside. A project set aside reads "62% · paused" on its
+  card, one whose building was demolished "62% · stopped"; the sheet shows how far it got in
+  place of NEEDS, and Continue in place of Start.
+- **A running project that stands still says why** (owner, 2026-12-25): "62% · staff resting" on
+  its card, the same words on its bench and on the building's card in the Base, and a sentence
+  above the sheet's keys that also says when or how work goes on ("Paused: the staff are
+  resting. They work from 06:00 to 22:00."), with Start reading Paused. The reasons: damaged, no
   power, intruders, a requirement that no longer holds, nobody assigned, and staff on the way,
   resting, called to the Gate Room, injured, away, or with no way in.
-- Console: one **bench** per research building (`lab_benches`), 268 wide, scrolling when
-  there are more: the building and its staff of the right field, the current project with
-  a progress bar, its queue as small icon chips; an idle bench says IDLE with a lit amber
-  lamp.
+- `lab_benches` (bottom left, beside the Ring): one paper **bench** card per research building,
+  290 wide, scrolling when there are more: the building and its staff of the right field, the
+  current project with a progress bar, its queue as small icons; an idle bench says so with a
+  lit amber lamp.
 
 ## 10. Office station (owner decision 2026-12-16: the director's desk)
 
@@ -374,8 +374,8 @@ paper colour.
 ## 11. The Ring overlay (owner decision 2026-12-25)
 
 The frame of section 4 was too plain and covered two thirds of the Base. The Ring overlay
-replaces it one station at a time; the **Base** and the **Gate** have it, the Lab and the Office
-still have section 4's frame until their turn. Regions are `ring_*` in `layout.json` (`RingLayout`).
+replaces it one station at a time; the **Base**, the **Gate** and the **Lab** have it, the Office
+still has section 4's frame until its turn. Regions are `ring_*` in `layout.json` (`RingLayout`).
 
 **Rules.** Stone and bronze are controls; paper is for reading. Nothing keeps a place when it
 has nothing to say. Going from one room to another needs no closing.

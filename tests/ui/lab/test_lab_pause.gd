@@ -57,13 +57,13 @@ func test_resting_staff_are_named_everywhere() -> void:
 	assert_str(_view.get_benches().benches()[0].paused_line()).is_empty()
 	_send_to_bed()
 	EventBus.tick_advanced.emit(NIGHT)
-	assert_str(_tile_line()).is_equal("0% · STAFF RESTING")
+	assert_str(_tile_line()).is_equal("0% · staff resting")
 	var panel: LabPanel = _view.get_panel()
 	assert_str(panel.paused_line()).is_equal(
 		"Paused: the staff are resting. They work from 06:00 to 22:00."
 	)
 	assert_str(panel.start_key.label).is_equal("LAB_PAUSED_KEY")
-	assert_str(_view.get_benches().benches()[0].paused_line()).is_equal("PAUSED · STAFF RESTING")
+	assert_str(_view.get_benches().benches()[0].paused_line()).is_equal("Paused · staff resting")
 	var room_def: RoomDef = _simulation.state.room_defs[_lab.def_id]
 	assert_str(RoomCardText.staff(_simulation.state, _lab, room_def)).ends_with("STAFF RESTING")
 
@@ -72,10 +72,10 @@ func test_resting_staff_are_named_everywhere() -> void:
 func test_the_screen_follows_the_reason_within_the_hour() -> void:
 	_simulation.state.incursion.phase = IncursionState.Phase.WARNING
 	EventBus.tick_advanced.emit(0)
-	assert_str(_tile_line()).ends_with("INTRUDER ALERT")
+	assert_str(_tile_line()).ends_with("intruder alert")
 	_simulation.state.incursion.phase = IncursionState.Phase.NONE
 	EventBus.tick_advanced.emit(0)
-	assert_str(_tile_line()).ends_with("LEFT")
+	assert_str(_tile_line()).ends_with("left")
 	assert_str(_view.get_panel().start_key.label).is_equal("LAB_RUNNING")
 
 
@@ -89,7 +89,7 @@ func test_every_reason_has_words_that_fit_its_tile() -> void:
 				continue
 			var why: StringName = LabPauseText.WHY_KEYS[reason]
 			assert_str(String(TranslationServer.translate(why))).is_not_equal(String(why))
-			var line: String = "99%% · %s" % LabPauseText.short(reason).to_upper()
+			var line: String = "99%% · %s" % LabPauseText.short(reason)
 			(
 				assert_float(style.width(line))
 				. override_failure_message("%s: '%s' is too wide" % [locale, line])

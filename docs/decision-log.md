@@ -683,3 +683,9 @@ Each entry has four fields:
 - **Decision:** The Gate station takes the Ring overlay: its hall fills the screen; the main key stands on the overlay Ring's top clamp and says where it leads; the destinations are paper photo cards in a row at the bottom right, with the address in glyphs until the Drone has a photo; the team in the field is a paper card at the bottom left. The green CRT, the charge gauge, the seal lamp row and the steel panel go: the Ring's blue arc shows the charge and marks what the dial needs. The console of the open wormhole stays as it was.
 - **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The layout follows the mock-up shown to the owner; the glyph cards and the key's second line are Claude's proposal.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 5 and 11
+
+## 2026-12-26 — The Lab on the Ring overlay
+
+- **Decision:** The Lab station takes the Ring overlay: the whole screen is a cork board, projects are pinned paper cards joined by red thread to what they opened, the selected project is a pinned sheet only as tall as what it says, and the benches are paper cards beside the Ring. The steel plate, the dark glass and the tab keys go. A new project shows its time and cost beside its New tag.
+- **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The cork board and the thread are Claude's proposal.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 9 and 11

@@ -1,9 +1,9 @@
 class_name LabPanel
 extends Control
-## The Lab's right panel (interface-reference.md section 9, lab_panel): the selected
-## project's icon and name, discipline and tier, a GIVES box with one line per effect, tiles
-## for time, cost and staff (and pieces or specimens when it spends them), NEEDS as lit keys
-## for its done prerequisites, then START (amber) and ADD TO QUEUE at the foot. While the
+## The sheet of the selected project, on paper at the right (interface-reference.md section 9,
+## lab_panel): the icon and name, discipline and tier, one GIVES line per effect, tiles
+## for time, cost and staff (and pieces or specimens when it spends them), NEEDS as ticked
+## names of its done prerequisites, then START (amber) and ADD TO QUEUE at the foot. While the
 ## project runs, START is off and reads IN PROGRESS; while it waits in a queue, ADD TO QUEUE
 ## reads REMOVE FROM QUEUE. A project paid for before (set aside, queued or stranded) shows how
 ## far it got in place of NEEDS, and START reads CONTINUE once it has some progress. A project that
@@ -20,9 +20,13 @@ signal start_pressed(project_id: StringName)
 ## [param project_id].
 signal queue_pressed(project_id: StringName)
 
-const GIVES_TOP: float = 92.0
-const TILE_SIZE: Vector2 = Vector2(104, 68)
-const BUTTON_SIZE: Vector2 = Vector2(330, 58)
+const GIVES_TOP: float = 124.0
+const PAD: float = 22.0
+const TILE_SIZE: Vector2 = Vector2(94, 66)
+const BUTTON_SIZE: Vector2 = Vector2(296, 54)
+const _QUIET: Color = Color8(92, 82, 60)
+const _RED: Color = Color8(180, 36, 26)
+const _AMBER: Color = Color8(160, 82, 6)
 
 var start_key: RefKey = RefKey.new()
 var queue_key: RefKey = RefKey.new()
@@ -49,6 +53,7 @@ func _init() -> void:
 	queue_key.label = "LAB_ADD_TO_QUEUE"
 	queue_key.label_size = 20
 	for key: RefKey in [start_key, queue_key]:
+		key.skin = RefKey.Finish.PAPER
 		key.size = BUTTON_SIZE
 		add_child(key)
 	start_key.pressed.connect(func() -> void: start_pressed.emit(get_project()))
@@ -70,16 +75,16 @@ func show_project(state: GameState, def: ResearchDef, room_id: StringName) -> vo
 	_needs.clear()
 	if def != null:
 		for need: StringName in def.needs:
-			_needs.append(ResearchText.name_of(state, need).to_upper())
+			_needs.append(ResearchText.name_of(state, need))
 	_show_keys(state)
 	_sets_aside = _set_aside_line(state, room_id)
-	queue_redraw()
+	fit()
 
 
 ## Shows [param text] above the keys ("" clears it).
 func show_notice(text: String) -> void:
 	_notice = text
-	queue_redraw()
+	fit()
 
 
 ## The project shown, or &"".
@@ -156,61 +161,88 @@ func _layout() -> void:
 
 
 func _draw() -> void:
-	RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
 	if _def == null:
 		return
-	RefIcons.draw(self, LabText.icon_of(_def.discipline), Rect2(18, 18, 26, 26), RefPaint.AMBER)
-	var title: RefText = RefText.make(RefText.LABEL, 24, RefPaint.TEXT, 2.5)
-	title.draw(self, Vector2(52, 31), tr(_def.name_key).to_upper(), "lm")
-	var dim: RefText = RefText.make(RefText.LABEL_MEDIUM, 15, RefPaint.DIM, 2.5)
-	dim.draw(self, Vector2(18, 70), LabText.discipline_line(_def), "lm")
-	var bottom: float = _draw_gives()
-	bottom = _draw_tiles(bottom + 22.0)
+	RefPaint.paper(self, Rect2(Vector2.ZERO, size), Color.TRANSPARENT)
+	LabCork.pin(self, Vector2(size.x * 0.5, 6), Color8(190, 40, 30))
+	var disc: Vector2 = Vector2(PAD + 22.0, 54)
+	RingPaint.disc(self, disc, 23.0)
+	var side: Vector2 = Vector2(24, 24)
+	RefIcons.draw(
+		self, LabText.icon_of(_def.discipline), Rect2(disc - side * 0.5, side), RefPaint.TEXT
+	)
+	var left: float = PAD + 56.0
+	var title: RefText = RefText.make(RefText.LABEL, 27, RefPaint.INK)
+	var rows: PackedStringArray = RefFit.wrapped(title, tr(_def.name_key), size.x - left - 12.0, 2)
+	for k: int in rows.size():
+		var y: float = 46.0 + (k - (rows.size() - 1) * 0.5) * 27.0
+		title.draw(self, Vector2(left, y), rows[k], "lm")
+	var dim: RefText = RefText.make(RefText.LABEL_MEDIUM, 17, _QUIET)
+	var under: float = 74.0 if rows.size() == 1 else 88.0
+	dim.draw(self, Vector2(left, under), LabText.discipline_line(_def).capitalize(), "lm")
+	draw_line(Vector2(PAD, 108), Vector2(size.x - PAD, 108), Color(_QUIET, 0.5), 1.0)
+	var bottom: float = _draw_tiles(_draw_gives(dim) + 16.0)
 	if _paid.is_empty():
-		_draw_task(_draw_needs(bottom + 26.0, dim), dim)
+		_draw_task(_draw_needs(bottom + 20.0, dim), dim)
 	else:
-		dim.draw(self, Vector2(18, bottom + 10.0), _paid, "lm")
+		dim.draw(self, Vector2(PAD, bottom + 16.0), RefText.sentence(_paid), "lm")
 	_draw_message()
 
 
-## The refusal in red, else why the project stands still in amber, else the project START would
-## set aside, above the keys.
-func _draw_message() -> void:
-	var words: String = _sets_aside
-	var ink: Color = RefPaint.DIM
+## Makes the sheet as tall as what is on it needs, and no taller than its region.
+func fit() -> void:
+	if _def != null:
+		size.y = minf(content_height(), LabLayout.REGIONS[&"lab_panel"].size.y)
+	_layout()
+	queue_redraw()
+
+
+## How tall the sheet is for the project shown: what it says, the message and the keys.
+func content_height() -> float:
+	var text: RefText = RefText.make(RefText.LABEL_MEDIUM, 20, RefPaint.INK)
+	var y: float = GIVES_TOP + 32.0
+	for line: String in _gives:
+		y += 25.0 * LabPanel.wrap(text, line, size.x - PAD * 2.0 - 20.0).size() + 8.0
+	y += ceilf(_tiles.size() / 3.0) * (TILE_SIZE.y + 8.0) + 20.0
+	if not _needs.is_empty() and _paid.is_empty():
+		y += 42.0 + 27.0 * _needs.size()
+	if not _task.is_empty():
+		y += 40.0 + 25.0 * LabPanel.wrap(text, _task, size.x - PAD * 2.0 - 50.0).size()
+	var words: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, _QUIET)
+	y += 21.0 * LabPanel.wrap(words, _message(), size.x - PAD * 2.0).size()
+	return y + 40.0 + BUTTON_SIZE.y * 2.0 + 28.0
+
+
+## The refusal, else why the project stands still, else the project START would set aside.
+func _message() -> String:
 	if not _notice.is_empty():
-		words = _notice
-		ink = RefPaint.RED
-	elif not _paused.is_empty():
-		words = _paused
-		ink = RefPaint.AMBER
-	var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, ink, 1.0)
-	var rows: Array[String] = LabPanel.wrap(style, words, size.x - 28)
+		return _notice
+	return _sets_aside if _paused.is_empty() else _paused
+
+
+## The message above the keys: a refusal in red, a standstill in amber.
+func _draw_message() -> void:
+	var ink: Color = _QUIET if _paused.is_empty() else _AMBER
+	if not _notice.is_empty():
+		ink = _RED
+	var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, ink)
+	var rows: Array[String] = LabPanel.wrap(style, _message(), size.x - PAD * 2.0)
 	for index: int in rows.size():
-		var y: float = start_key.position.y - 20 - 20 * (rows.size() - 1 - index)
+		var y: float = start_key.position.y - 20 - 21 * (rows.size() - 1 - index)
 		style.draw(self, Vector2(size.x * 0.5, y), rows[index], "mm")
 
 
-func _draw_gives() -> float:
-	var text: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, RefPaint.TEXT, 1.0)
-	var rows: Array[String] = []
+func _draw_gives(dim: RefText) -> float:
+	dim.draw(self, Vector2(PAD, GIVES_TOP), tr(&"LAB_GIVES").capitalize(), "lm")
+	var text: RefText = RefText.make(RefText.LABEL_MEDIUM, 20, RefPaint.INK)
+	var y: float = GIVES_TOP + 30.0
 	for line: String in _gives:
-		rows.append_array(LabPanel.wrap(text, line, size.x - 28 - 64))
-	var height: float = 56 + 30 * maxi(1, rows.size()) + 14 * maxi(0, _gives.size() - 1)
-	var box: Rect2 = Rect2(14, GIVES_TOP, size.x - 28, height)
-	RefPaint.recess(self, box)
-	RefText.make(RefText.LABEL_MEDIUM, 14, RefPaint.DIM, 2.5).draw(
-		self, box.position + Vector2(14, 22), tr(&"LAB_GIVES"), "lm"
-	)
-	var y: float = box.position.y + 60
-	var icon: StringName = LabText.icon_of(_def.discipline)
-	for line: String in _gives:
-		RefIcons.draw(self, icon, Rect2(30, y - 11, 22, 22), RefPaint.AMBER)
-		for row: String in LabPanel.wrap(text, line, size.x - 28 - 64):
-			text.draw(self, Vector2(64, y), row, "lm")
-			y += 30
-		y += 14
-	return box.end.y
+		draw_circle(Vector2(PAD + 5.0, y), 4.0, Color8(190, 40, 30), true, -1.0, true)
+		for row: String in LabPanel.wrap(text, line, size.x - PAD * 2.0 - 20.0):
+			text.draw(self, Vector2(PAD + 20.0, y), row, "lm")
+			y += 25.0
+		y += 8.0
+	return y - 14.0
 
 
 ## [param line] broken at spaces into rows no wider than [param width] in [param style].
@@ -230,20 +262,23 @@ static func wrap(style: RefText, line: String, width: float) -> Array[String]:
 
 func _draw_tiles(top: float) -> float:
 	var per_row: int = 3
-	var gap: float = (size.x - 28 - per_row * TILE_SIZE.x) / (per_row - 1)
-	var ink: RefText = RefText.make(RefText.MONO_BOLD, 15, RefPaint.TEXT, 1.0)
+	var gap: float = (size.x - PAD * 2.0 - per_row * TILE_SIZE.x) / (per_row - 1)
+	var ink: RefText = RefText.make(RefText.LABEL, 20, RefPaint.INK)
 	for index: int in _tiles.size():
 		var at: Vector2 = Vector2(
-			14 + (index % per_row) * (TILE_SIZE.x + gap),
+			PAD + (index % per_row) * (TILE_SIZE.x + gap),
 			top + (index / per_row) * (TILE_SIZE.y + 8)
 		)
 		var rect: Rect2 = Rect2(at, TILE_SIZE)
-		RefPaint.recess(self, rect)
+		draw_rect(rect, Color8(120, 100, 62, 44))
 		var icon: StringName = _tiles[index][0]
 		RefIcons.draw(
-			self, icon, Rect2(rect.get_center() + Vector2(-11, -26), Vector2(22, 22)), RefPaint.TEXT
+			self, icon, Rect2(rect.get_center() + Vector2(-11, -26), Vector2(22, 22)), _QUIET
 		)
-		ink.draw(self, rect.get_center() + Vector2(0, 18), str(_tiles[index][1]), "mm")
+		var words: String = str(_tiles[index][1])
+		RefFit.shrunk(ink, words, TILE_SIZE.x - 8.0, 13).draw(
+			self, rect.get_center() + Vector2(0, 18), words, "mm"
+		)
 	var rows: int = ceili(_tiles.size() / float(per_row))
 	return top + rows * (TILE_SIZE.y + 8)
 
@@ -252,31 +287,27 @@ func _draw_tiles(top: float) -> float:
 func _draw_task(top: float, dim: RefText) -> void:
 	if _task.is_empty():
 		return
-	dim.draw(self, Vector2(18, top), tr(&"LAB_FIRST"), "lm")
-	var ink: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, RefPaint.AMBER, 1.0)
-	RefText.make(RefText.MONO_BOLD, 18, RefPaint.TEXT, 1.0).draw(
-		self, Vector2(size.x - 18, top + 32), _task_count, "rm"
+	dim.draw(self, Vector2(PAD, top), tr(&"LAB_FIRST").capitalize(), "lm")
+	var ink: RefText = RefText.make(RefText.LABEL_MEDIUM, 20, _AMBER)
+	RefText.make(RefText.LABEL, 22, RefPaint.INK).draw(
+		self, Vector2(size.x - PAD, top + 30), _task_count, "rm"
 	)
-	var y: float = top + 32.0
-	for row: String in LabPanel.wrap(ink, _task, size.x - 36 - 60):
-		ink.draw(self, Vector2(18, y), row, "lm")
-		y += 28.0
+	var y: float = top + 30.0
+	for row: String in LabPanel.wrap(ink, _task, size.x - PAD * 2.0 - 50.0):
+		ink.draw(self, Vector2(PAD, y), row, "lm")
+		y += 25.0
 
 
 func _draw_needs(top: float, dim: RefText) -> float:
 	if _needs.is_empty():
 		return top
-	dim.draw(self, Vector2(18, top), tr(&"LAB_NEEDS"), "lm")
-	var key: RefText = RefText.make(RefText.LABEL, 15, RefPaint.AMBER, 2.5)
-	var x: float = 18.0
-	var y: float = top + 20.0
+	dim.draw(self, Vector2(PAD, top), tr(&"LAB_NEEDS").capitalize(), "lm")
+	var ink: RefText = RefText.make(RefText.LABEL_MEDIUM, 20, RefPaint.INK)
+	var y: float = top + 28.0
 	for need: String in _needs:
-		var width: float = key.width(need) + 40.0
-		if x + width > size.x - 14 and x > 18.0:
-			x = 18.0
-			y += 48.0
-		var rect: Rect2 = Rect2(x, y, width, 38)
-		RefPaint.key(self, rect, RefPaint.KeyStyle.LIT)
-		key.draw(self, rect.get_center() + Vector2(0, 1), need, "mm")
-		x += width + 10.0
-	return y + 66.0
+		RefIcons.draw(self, &"check", Rect2(PAD, y - 9.0, 18, 18), Color8(52, 112, 56))
+		ink.draw(
+			self, Vector2(PAD + 26.0, y), RefFit.clipped(ink, need, size.x - PAD * 2.0 - 26.0), "lm"
+		)
+		y += 27.0
+	return y + 14.0

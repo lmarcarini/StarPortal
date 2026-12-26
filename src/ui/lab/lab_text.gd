@@ -47,7 +47,7 @@ static func status(state: GameState, def: ResearchDef) -> Status:
 	return Status.OPEN
 
 
-## The tile's status line: "DONE", "62% · 4H LEFT", "QUEUED 1", "NEW", "1D · $300K" or
+## The tile's status line: "DONE", "62% · 4H LEFT", "QUEUED 1", "1D · $300K" or
 ## "62% · STOPPED" when its building was demolished, or "62% · PAUSED" when it was set aside.
 static func status_line(state: GameState, def: ResearchDef) -> String:
 	match status(state, def):
@@ -61,8 +61,6 @@ static func status_line(state: GameState, def: ResearchDef) -> String:
 			return _tr(&"LAB_QUEUED").format({"n": place})
 		Status.PAUSED:
 			return "%d%% · %s" % [percent_done(state, def), _tr(&"LAB_PAUSED")]
-		Status.NEW:
-			return _tr(&"LAB_NEW")
 	var tasks: String = task_count(state, def)
 	if not tasks.is_empty():
 		return _tr(&"LAB_TO_DO").format({"count": tasks})
@@ -214,7 +212,7 @@ static func bench_name(state: GameState, room: RoomState) -> String:
 			number += 1
 		if other == room:
 			break
-	return name.to_upper() if number <= 1 else "%s %d" % [name.to_upper(), number]
+	return name if number <= 1 else "%s %d" % [name, number]
 
 
 ## Why START or ADD TO QUEUE refused, in plain words.

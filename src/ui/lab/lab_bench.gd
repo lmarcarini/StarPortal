@@ -1,17 +1,20 @@
 class_name LabBench
 extends Button
-## One research building on the Lab console (interface-reference.md section 9, lab_benches):
-## 268 x 144, the building and its staff of the right field ("2/4 SCI."), the current
-## project with a progress bar and its queue as small icon chips; a project that stands still
-## says why ("PAUSED · STAFF RESTING"); an idle bench says IDLE with a lit amber lamp. A press
-## makes it the target bench for START and ADD TO QUEUE (amber outline).
+## One research building at the bottom left (interface-reference.md section 9, lab_benches): a paper
+## card with the building and its staff of the right field ("2/4 SCI."), the current project with
+## a progress bar and its queue as small symbols; a project that stands still says why ("Paused ·
+## staff resting"); an idle bench asks for a project beside a lit amber lamp. A press makes it the
+## target bench for START and ADD TO QUEUE (amber edge).
 ## Bible: docs/content/interface-reference.md section 9
 
 ## The bench was pressed.
 signal picked(room_id: StringName)
 
-const WIDTH: float = 268.0
-const CHIP: float = 32.0
+const WIDTH: float = 290.0
+const HEIGHT: float = 132.0
+const CHIP: float = 20.0
+const _QUIET: Color = Color8(92, 82, 60)
+const _AMBER: Color = Color8(160, 82, 6)
 
 ## The room (research building) shown.
 var room_id: StringName = &""
@@ -32,7 +35,7 @@ var _chips: Array[StringName] = []
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(WIDTH, 144)
+	custom_minimum_size = Vector2(WIDTH, HEIGHT)
 	focus_mode = Control.FOCUS_ALL
 	flat = true
 	for box: StringName in [&"normal", &"hover", &"pressed", &"focus", &"hover_pressed"]:
@@ -55,9 +58,9 @@ func show_room(state: GameState, room: RoomState) -> void:
 	_icon = LabText.icon_of(&"" if def == null else def.research_discipline)
 	var bench: ResearchBench = state.research.bench_of(room.id)
 	var running: bool = bench != null and bench.is_running()
-	_project = ResearchText.name_of(state, bench.active).to_upper() if running else ""
+	_project = ResearchText.name_of(state, bench.active) if running else ""
 	var paused: String = LabPauseText.short(ResearchPause.of_bench(state, room.id))
-	_paused = "" if paused.is_empty() else ("%s · %s" % [tr(&"LAB_PAUSED"), paused]).to_upper()
+	_paused = "" if paused.is_empty() else "%s · %s" % [tr(&"LAB_PAUSED_KEY").capitalize(), paused]
 	_progress = ResearchSpeed.progress(state, room.id)
 	_chips.clear()
 	if bench != null:
@@ -77,7 +80,7 @@ func texts() -> Array[String]:
 	return [_name, _staff, _project]
 
 
-## "PAUSED · STAFF RESTING" while the project stands still, else "".
+## "Paused · staff resting" while the project stands still, else "".
 func paused_line() -> String:
 	return _paused
 
@@ -88,36 +91,47 @@ func chip_count() -> int:
 
 
 func _draw() -> void:
-	var rect: Rect2 = Rect2(Vector2.ZERO, size)
-	RefPaint.recess(self, rect)
+	var rect: Rect2 = Rect2(Vector2(3, 3), size - Vector2(10, 12))
+	RefPaint.paper(self, rect, Color.TRANSPARENT)
 	if target:
-		RefPaint.outline(self, rect.grow(-1.0), RefPaint.AMBER, 2.0)
+		draw_rect(rect.grow(1.0), RefPaint.AMBER, false, 4.0)
 	elif has_focus(true) or is_hovered():
-		RefPaint.outline(self, rect.grow(-1.0), RefPaint.AMBER_HI, 1.0)
-	RefIcons.draw(self, _icon, Rect2(14, 12, 22, 22), RefPaint.AMBER)
-	RefText.make(RefText.LABEL, 17, RefPaint.TEXT, 2.0).draw(self, Vector2(42, 24), _name, "lm")
-	RefText.make(RefText.MONO, 12, RefPaint.RED if _stopped else RefPaint.DIM, 1.0).draw(
-		self, Vector2(size.x - 12, 24), _staff, "rm"
+		draw_rect(rect.grow(1.0), RefPaint.AMBER_HI, false, 2.0)
+	var right: float = rect.end.x - 12.0
+	RefIcons.draw(self, _icon, Rect2(14, 14, 22, 22), _QUIET)
+	var staff: RefText = RefText.make(
+		RefText.LABEL_MEDIUM, 16, Color8(180, 36, 26) if _stopped else _QUIET
 	)
+	staff.draw(self, Vector2(right, 26), _staff, "rm")
+	var title: RefText = RefText.make(RefText.LABEL, 20, RefPaint.INK)
+	var words: String = _name
+	var room: float = right - 44.0 - staff.width(_staff) - 8.0
+	title = RefFit.shrunk(title, words, room, 15)
+	title.draw(self, Vector2(44, 26), RefFit.clipped(title, words, room), "lm")
 	if is_idle():
-		_draw_idle()
+		_draw_idle(right)
 		return
-	var name_y: float = 60.0 if _paused.is_empty() else 50.0
-	RefText.make(RefText.LABEL, 17, RefPaint.TEXT, 1.5).draw(
-		self, Vector2(16, name_y), _project, "lm"
-	)
-	RefText.make(RefText.MONO, 12, RefPaint.AMBER, 1.0).draw(self, Vector2(16, 69), _paused, "lm")
-	var bar: Rect2 = Rect2(16, 80, size.x - 32, 10)
-	draw_rect(bar, Color8(20, 21, 18))
+	_draw_project(right)
+
+
+func _draw_project(right: float) -> void:
+	var name_text: RefText = RefText.make(RefText.LABEL_MEDIUM, 20, RefPaint.INK)
+	name_text = RefFit.shrunk(name_text, _project, right - 14.0, 15)
+	name_text.draw(self, Vector2(14, 54), RefFit.clipped(name_text, _project, right - 14.0), "lm")
+	var bar: Rect2 = Rect2(14, 70, right - 14.0, 8)
+	draw_rect(bar, Color8(168, 156, 124))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _progress, bar.size.y)), RefPaint.AMBER)
+	var line: RefText = RefText.make(RefText.LABEL_MEDIUM, 17, _AMBER)
+	if not _paused.is_empty():
+		RefFit.shrunk(line, _paused, right - 14.0, 12).draw(self, Vector2(14, 97), _paused, "lm")
+		return
 	for index: int in _chips.size():
-		var chip: Rect2 = Rect2(16 + index * (CHIP + 8), 100, CHIP, CHIP)
-		RefPaint.key(self, chip, RefPaint.KeyStyle.STEEL)
-		RefIcons.draw(self, _chips[index], chip.grow(-8.0), RefPaint.TEXT)
+		var chip: Rect2 = Rect2(14 + index * (CHIP + 10), 87, CHIP, CHIP)
+		RefIcons.draw(self, _chips[index], chip, _QUIET)
 
 
-func _draw_idle() -> void:
-	RefText.make(RefText.LABEL, 17, RefPaint.AMBER, 2.5).draw(
-		self, Vector2(size.x * 0.5, 78), tr(&"LAB_IDLE_PICK"), "mm"
-	)
-	RefPaint.lamp_on(self, Vector2(size.x * 0.5, 114), 8.0, RefPaint.AMBER)
+func _draw_idle(right: float) -> void:
+	RefPaint.lamp_on(self, Vector2(25, 72), 8.0, RefPaint.AMBER)
+	var words: String = RefText.sentence(tr(&"LAB_IDLE_PICK"))
+	var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 19, _AMBER)
+	RefFit.shrunk(style, words, right - 44.0, 13).draw(self, Vector2(44, 72), words, "lm")

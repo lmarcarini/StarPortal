@@ -76,7 +76,10 @@ func _tile_ids() -> Array[StringName]:
 func test_regions_match_layout_json() -> void:
 	_near(_view.get_tabs(), &"lab_tabs")
 	_near(_view.get_board(), &"lab_board")
-	_near(_view.get_panel(), &"lab_panel")
+	# The sheet is only as tall as what is on it.
+	var sheet: Rect2 = LabLayout.REGIONS[&"lab_panel"]
+	assert_vector(_view.get_panel().position).is_equal(sheet.position)
+	assert_float(_view.get_panel().size.y).is_less_equal(sheet.size.y)
 	_near(_view.get_benches(), &"lab_benches")
 	var json: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://docs/reference/layout.json")
@@ -91,6 +94,30 @@ func test_regions_match_layout_json() -> void:
 		assert_that(r).is_equal(Rect2(x, y, w, h))
 
 
+func test_every_project_fits_on_its_sheet() -> void:
+	var most: float = LabLayout.REGIONS[&"lab_panel"].size.y
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		for def: ResearchDef in _state().research_defs.values():
+			_view.get_panel().show_project(_state(), def, &"")
+			assert_float(_view.get_panel().content_height()).is_less_equal(most)
+
+
+func test_the_parts_keep_clear_of_the_ring_and_the_frame() -> void:
+	for width: float in [1920.0, 2560.0]:
+		var boxes: Array[Rect2] = [
+			RingLayout.region(&"ring", width),
+			RingLayout.region(&"alerts", width),
+			RingLayout.region(&"call", width),
+			RingLayout.region(&"speed", width)
+		]
+		for id: StringName in LabLayout.REGIONS:
+			var box: Rect2 = LabLayout.region(id, width)
+			for other: Rect2 in boxes:
+				assert_bool(box.intersects(other)).is_false()
+			boxes.append(box)
+
+
 func test_tabs_only_for_open_disciplines() -> void:
 	var tabs: LabTabs = _view.get_tabs()
 	assert_array(tabs.disciplines()).is_equal(ResearchRules.open_disciplines(_state()))
@@ -98,7 +125,7 @@ func test_tabs_only_for_open_disciplines() -> void:
 	ResearchFixture.bench_for(_state(), &"xenotech")
 	_view.refresh()
 	assert_bool(tabs.disciplines().has(&"xenotech")).is_true()
-	assert_str(tabs.key_of(&"xenotech").get_name_text()).is_equal("XENOTECH")
+	assert_str(tabs.key_of(&"xenotech").get_name_text()).is_equal("Xenotech")
 
 
 func test_board_shows_only_visible_projects() -> void:
@@ -144,7 +171,7 @@ func test_start_and_add_to_queue_from_the_panel() -> void:
 	_view.select_project(other.id)
 	_view.get_panel().queue_pressed.emit(other.id)
 	assert_str(String(_state().research.room_queuing(other.id))).is_not_empty()
-	assert_str(_view.get_board().tile_of(other.id).texts()[1]).is_equal("QUEUED 1")
+	assert_str(_view.get_board().tile_of(other.id).texts()[1]).is_equal("Queued 1")
 
 
 ## A queued project's queue key takes it out again; it stays paid for, and goes back for free.
@@ -196,10 +223,10 @@ func test_starting_another_project_sets_the_first_aside() -> void:
 	assert_str(panel.set_aside_line()).contains(ResearchText.name_of(_state(), first))
 	panel.start_key.pressed.emit()
 	assert_str(String(bench.active)).is_equal(String(defs[1].id))
-	assert_str(_view.get_board().tile_of(first).texts()[1]).is_equal("QUEUED 1")
+	assert_str(_view.get_board().tile_of(first).texts()[1]).is_equal("Queued 1")
 	_state().research.bench_of(_state().research.room_queuing(first)).queue.clear()
 	_view.select_project(first)
-	assert_str(_view.get_board().tile_of(first).texts()[1]).is_equal("50% · PAUSED")
+	assert_str(_view.get_board().tile_of(first).texts()[1]).is_equal("50% · paused")
 	assert_str(panel.paid_line()).is_equal("50% DONE · ALREADY PAID")
 	assert_str(panel.start_key.label).is_equal("LAB_CONTINUE")
 
@@ -209,7 +236,7 @@ func test_benches_one_per_building_and_idle() -> void:
 	assert_int(_view.get_benches().benches().size()).is_equal(rooms.size())
 	var bench: LabBench = _view.get_benches().benches()[0]
 	assert_bool(bench.is_idle()).is_true()
-	assert_str(bench.texts()[0]).is_equal("RESEARCH LAB")
+	assert_str(bench.texts()[0]).is_equal("Research Lab")
 	assert_str(bench.texts()[1]).ends_with("SCI.")
 
 
@@ -219,7 +246,7 @@ func test_picked_bench_is_the_target() -> void:
 	_view.refresh()
 	var benches: Array[LabBench] = _view.get_benches().benches()
 	assert_int(benches.size()).is_equal(2)
-	assert_str(benches[1].texts()[0]).is_equal("RESEARCH LAB 2")
+	assert_str(benches[1].texts()[0]).is_equal("Research Lab 2")
 	benches[1].pressed.emit()
 	assert_str(String(_view.get_benches().get_target())).is_equal(String(second.id))
 	assert_bool(_view.get_benches().benches()[1].target).is_true()
@@ -291,7 +318,7 @@ func test_stranded_project_can_go_on() -> void:
 	_state().base.remove_room(_state().research.room_running(id))
 	_view.refresh()
 	var panel: LabPanel = _view.get_panel()
-	assert_str(_view.get_board().tile_of(id).texts()[1]).is_equal("0% · STOPPED")
+	assert_str(_view.get_board().tile_of(id).texts()[1]).is_equal("0% · stopped")
 	assert_str(panel.paid_line()).is_equal("0% DONE · ALREADY PAID")
 	panel.start_key.pressed.emit()
 	assert_str(panel.get_notice()).is_equal("No building of this discipline stands.")
