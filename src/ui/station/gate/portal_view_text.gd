@@ -56,7 +56,7 @@ static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void
 	var ink: Color = RefPaint.RED if alarm else RefPaint.BLUE
 	var line: String = plate_line(state)
 	var room: float = plate.size.x - TEXT_LEFT - TEXT_RIGHT
-	RefText.make(RefText.LABEL, line_size(line, room), ink, 3.0).draw(
+	RefText.make(RefText.LABEL, line_size(line, room), ink, 3.0).draw_soft(
 		item, o + Vector2(TEXT_LEFT, plate.size.y * 0.5), line, "lm"
 	)
 

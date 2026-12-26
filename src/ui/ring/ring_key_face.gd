@@ -20,6 +20,30 @@ static func draw(key: RefKey) -> void:
 		RefPaint.outline(key, Rect2(Vector2.ZERO, key.size).grow(2.0), RefPaint.AMBER_HI, 2.0)
 
 
+## Draws [param key] in [param state] as a bronze disc: lit while ACTIVE, dim when it can't be
+## pressed; its count stands on a paper disc at the top right.
+static func draw_icon_disc(key: IconKey, state: IconKey.KeyState) -> void:
+	var r: float = minf(key.size.x, key.size.y) * 0.5
+	var centre: Vector2 = key.size * 0.5
+	var lit: bool = state == IconKey.KeyState.ACTIVE
+	RingPaint.disc(key, centre, r, lit)
+	var ink: Color = RefPaint.AMBER_HI if key.is_hovered() else RefPaint.TEXT
+	if lit:
+		ink = Color8(38, 24, 6)
+	elif state != IconKey.KeyState.READY:
+		ink = Color(RefPaint.TEXT, 0.35)
+	var box: Vector2 = Vector2(r, r)
+	RefIcons.draw(key, key.icon_id, Rect2(centre - box * 0.5, box), ink)
+	if not key.badge_text.is_empty():
+		var small: RefText = RefText.make(RefText.LABEL, 15, RefPaint.INK)
+		var wide: float = maxf(22.0, small.width(key.badge_text) + 12.0)
+		var plate: Rect2 = Rect2(key.size.x - 12.0, -10.0, wide, 21.0)
+		key.draw_polygon(RefPaint.rounded(plate, 10.0), [RefPaint.PAPER])
+		small.draw(key, plate.get_center() + Vector2(0, 1), key.badge_text, "mm")
+	if key.has_focus(true):
+		key.draw_arc(centre, r + 3.0, 0.0, TAU, 40, RefPaint.AMBER_HI, 2.5, true)
+
+
 static func _is_current(key: RefKey) -> bool:
 	return key.style in [RefPaint.KeyStyle.AMBER, RefPaint.KeyStyle.LIT] and not key.disabled
 

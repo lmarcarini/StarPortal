@@ -42,7 +42,7 @@ func _lock() -> void:
 func _incoming() -> void:
 	_simulation.state.gate.incoming_faction = &"kindred"
 	_simulation.state.gate.incoming_until_tick = _simulation.state.clock.tick + 30
-	_view.get_console().refresh(RingLook.new())
+	_view.get_console().refresh()
 
 
 func test_ignore_shows_only_while_an_incoming_wormhole_waits() -> void:

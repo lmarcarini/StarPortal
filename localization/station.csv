@@ -26,7 +26,7 @@ HW_KEY_CLOSE,CLOSE,FECHAR
 HW_KEY_GO,GO,IR
 STATION_GATE_TITLE,Gate,Portal
 STATION_NEW_ADDRESS,NEW ADDRESS,NOVO ENDEREÇO
-STATION_HELP_MAIN_KEY,Dial the destination on the monitor; close an open wormhole.,Disca o destino do monitor; fecha um buraco de minhoca aberto.
+STATION_HELP_MAIN_KEY,Dial the chosen destination; close an open wormhole.,Disca o destino escolhido; fecha um buraco de minhoca aberto.
 STATION_HELP_CHARGE,"Charge stored, in MWh; while open, the drain in MW.","Carga armazenada, em MWh; com o portal aberto, o consumo em MW."
 STATION_HELP_SHUTTER,The Shutter over the Ring.,O Obturador sobre o Anel.
 STATION_REASON_NO_DESTINATION,Pick a destination.,Escolha um destino.
@@ -135,8 +135,10 @@ WIRE_LINE_CANDIDATES,{n} candidates available,{n} candidatos disponíveis
 WIRE_LINE_SITES,{n} rooms need power or staff,{n} salas sem energia ou equipe
 WIRE_LINE_INCOMING,Unscheduled wormhole,Buraco de minhoca imprevisto
 STATION_SHUTTER,SHUTTER,OBTURADOR
-STATION_DESTINATIONS,DESTINATIONS,DESTINOS
-STATION_NEW_ADDRESS_KEY,+  NEW ADDRESS,+  NOVO ENDEREÇO
+STATION_WHERE_TO,Where to?,Para onde?
+STATION_DEST_OPEN,Open now,Aberto agora
+STATION_DEST_UNREACHED,Never reached,Nunca alcançado
+STATION_NEW_ADDRESS_KEY,+ NEW ADDRESS,+ NOVO ENDEREÇO
 STATION_RAIL_CAMERA,CAMERA,CÂMERA
 STATION_RAIL_CANISTER,CANISTER,CÁPSULA
 STATION_RAIL_MOTH,MOTH,MOTH
@@ -158,12 +160,11 @@ STATION_DAYS,DAYS,DIAS
 STATION_DAYS_HELP,"{purpose}: {days} field day(s), set by the leader's role. The team checks in each day and comes home after the last.","{purpose}: {days} dia(s) em campo, definido(s) pela função do líder. A equipe faz contato a cada dia e volta depois do último."
 STATION_DAYS_HELP_NONE,"Pick a leader: their role sets the purpose and how many days the team stays.","Escolha um líder: a função dele define o objetivo e quantos dias a equipe fica."
 STATION_DAY,DAY,DIA
-STATION_TEAM_TITLE,{team} · {mission} · {world},{team} · {mission} · {world}
-STATION_TEAM_DUE,DUE {date},PRAZO {date}
-STATION_DEST_LAST,LAST {n}D AGO,HÁ {n}D
-STATION_DEST_TODAY,LAST TODAY,HOJE
-STATION_DEST_NEVER,NEVER DIALLED,NUNCA DISCADO
-STATION_TEAM_REPORT_WAITING,TEAM REPORT,RELATÓRIO DA EQUIPE
+STATION_TEAM_DUE,Due {date},Prazo: {date}
+STATION_DEST_LAST,{n} d ago,há {n} d
+STATION_DEST_TODAY,Today,Hoje
+STATION_DEST_NEVER,Never dialled,Nunca discado
+STATION_TEAM_REPORT_WAITING,Team report,Relatório da equipe
 GRAPHICS_TITLE,GRAPHICS,GRÁFICOS
 GRAPHICS_3D,3D STATIONS,ESTAÇÕES 3D
 GRAPHICS_GRAIN,SCREEN GRAIN,GRANULAÇÃO

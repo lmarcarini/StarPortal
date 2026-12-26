@@ -104,6 +104,11 @@ func get_charge_lamp() -> ChargeLamp.Look:
 	return ChargeLamp.Look.NONE if _state == null else ChargeLamp.look_of(_state, _need)
 
 
+## The MWh the lamp waits for; below 0 when nothing can be dialled.
+func get_charge_need() -> float:
+	return _need
+
+
 ## The charge cell's hover line now.
 func get_charge_hint() -> String:
 	return _charge_card.get_text()

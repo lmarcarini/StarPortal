@@ -1,41 +1,40 @@
 class_name GateLayout
 extends RefCounted
-## The Gate station's regions at 1920 x 1080 (docs/reference/layout.json,
-## interface-reference.md sections 2 and 5). The scene is centred, so a wider window moves
-## what stands on the floor (send rail, mission sheet) by half the extra width; the right
-## panel and the charge gauge and Shutter keep to the right edge; the team card, the CRT and
-## the dial block keep to the left.
-## Bible: docs/content/interface-reference.md sections 2 and 5
+## The Gate station's regions at 1920 x 1080 (docs/reference/layout.json, interface-reference.md
+## sections 5 and 11): the hall fills the screen, the main key stands on the Ring with the
+## Shutter and Ignore discs beside it, the team is bottom left, the destinations bottom right
+## and the mission sheet over them. A wider window keeps the key centred, the team left and the
+## rest right.
+## Bible: docs/content/interface-reference.md sections 5 and 11
 
 ## Design width, in pixels.
 const WIDTH: float = 1920.0
 ## The Gate station's regions as x, y, w, h.
 const REGIONS: Dictionary[StringName, Rect2] = {
-	&"team_card": Rect2(16, 716, 368, 148),
-	&"right_panel": Rect2(1536, 92, 368, 772),
-	&"send_rail": Rect2(1004, 764, 520, 100),
-	&"mission_sheet": Rect2(1184, 132, 336, 620),
-	&"console": Rect2(656, 896, 1248, 168),
+	&"ring_gate_dial": Rect2(835, 798, 250, 76),
+	&"ring_gate_shutter": Rect2(767, 808, 56, 56),
+	&"ring_gate_ignore": Rect2(1097, 808, 56, 56),
+	&"ring_gate_team": Rect2(24, 926, 392, 138),
+	&"ring_gate_where": Rect2(1236, 826, 668, 238),
+	&"ring_gate_sheet": Rect2(1568, 190, 336, 620),
 }
+const _CENTRED: Array[StringName] = [&"ring_gate_dial", &"ring_gate_shutter", &"ring_gate_ignore"]
 
 
-## How far the floor moves right in a window [param width] wide.
-static func centre_shift(width: float) -> float:
-	return maxf(0.0, width - WIDTH) * 0.5
+## Region [param id] in a window [param width] wide.
+static func region(id: StringName, width: float) -> Rect2:
+	var rect: Rect2 = REGIONS[id]
+	var extra: float = maxf(0.0, width - WIDTH)
+	if id in _CENTRED:
+		rect.position.x += extra * 0.5
+	elif id != &"ring_gate_team":
+		rect.position.x += extra
+	return rect
 
 
-## Puts [param control] on region [param id], moved right by [param shift].
-static func put(control: Control, id: StringName, shift: float) -> void:
-	var region: Rect2 = REGIONS[id]
-	control.position = region.position + Vector2(shift, 0)
-	control.size = region.size
-
-
-## Places the right panel [param rack] and the console [param console] in [param view].
-static func place(view: Control, rack: Control, console: Control) -> void:
-	var extra: float = maxf(0.0, view.size.x - WIDTH)
-	put(rack, &"right_panel", extra)
-	console.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	var region: Rect2 = REGIONS[&"console"]
-	console.position = region.position
-	console.size = region.size + Vector2(extra, 0)
+## Puts [param control] on region [param id] in a window [param width] wide.
+static func put(control: Control, id: StringName, width: float) -> void:
+	var rect: Rect2 = region(id, width)
+	control.custom_minimum_size = Vector2.ZERO
+	control.position = rect.position
+	control.size = rect.size

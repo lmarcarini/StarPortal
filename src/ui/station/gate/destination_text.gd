@@ -47,6 +47,25 @@ static func has_team(entry: AddressEntry, state: GameState) -> bool:
 	return not entry.world_id.is_empty() and state.expeditions.is_out_at(entry.world_id)
 
 
+## True while the wormhole is open to [param destination]'s world.
+static func is_open(destination: GateDestination, state: GameState) -> bool:
+	if state.gate.mode != GateState.RingMode.LOCKED or destination.world_id.is_empty():
+		return false
+	return state.gate.connected_world_id == destination.world_id
+
+
+## When [param entry] was last dialled: "Today", "2 days ago" or "Never dialled".
+static func last_line(entry: AddressEntry, state: GameState) -> String:
+	if entry.last_dialed_tick < 0:
+		return TranslationServer.translate(&"STATION_DEST_NEVER")
+	var days: int = (
+		TimeMath.day_index(state.clock.tick) - TimeMath.day_index(entry.last_dialed_tick)
+	)
+	if days <= 0:
+		return TranslationServer.translate(&"STATION_DEST_TODAY")
+	return TranslationServer.translate(&"STATION_DEST_LAST").format({"n": days})
+
+
 ## The entries to show under [param filter], in rack order.
 static func ordered(state: GameState, filter: Filter) -> Array[AddressEntry]:
 	var shown: Array[AddressEntry] = []

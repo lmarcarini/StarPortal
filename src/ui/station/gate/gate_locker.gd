@@ -1,6 +1,6 @@
 class_name GateLocker
 extends HBoxContainer
-## The locker high on the left of the Gate station: HOLDING (a crate, badged with the
+## The locker beside NEW ADDRESS at the Gate station: HOLDING (a crate, badged with the
 ## artefacts held; opens the [ArtefactScreen]) and the Drone rebuild key (badged
 ## with the Drones owned of one; submits OrderDroneCommand, M11-04). Each key hides while it
 ## means nothing (no artefact to show, no Drone bay); a refusal is the key's hover reason. The
@@ -19,12 +19,12 @@ func _ready() -> void:
 	_holding.icon_id = &"crate"
 	_holding.set_help("HW_ICON_CRATE")
 	_holding.pressed.connect(_screen.open)
-	_holding.look = IconKey.Look.STEEL
+	_holding.look = IconKey.Look.DISC
 	add_child(_holding)
 	_order.name = "DroneOrderKey"
 	_order.icon_id = &"drone"
 	_order.pressed.connect(order_drone)
-	_order.look = IconKey.Look.STEEL
+	_order.look = IconKey.Look.DISC
 	add_child(_order)
 	for key: IconKey in [_holding, _order]:
 		key.custom_minimum_size = Vector2(44, 44)

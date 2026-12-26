@@ -43,21 +43,13 @@ The images use the Gate hall plate as a stand-in for the 3D scene that will repl
 | `top_call` | 1580 | 8 | 92 | 60 |
 | `top_speed` | 1680 | 8 | 232 | 60 |
 | `wire` | 16 | 92 | 368 | 600 |
-| `team_card` | 16 | 716 | 368 | 148 |
-| `right_panel` | 1536 | 92 | 368 | 772 |
-| `send_rail` | 1004 | 764 | 520 | 100 |
-| `mission_sheet` | 1184 | 400 | 336 | 352 |
 | `bottom_bar` | 0 | 880 | 1920 | 200 |
 | `station_keys` | 16 | 896 | 624 | 168 |
-| `dest_crt` | 656 | 896 | 400 | 168 |
-| `dial_block` | 1072 | 896 | 432 | 168 |
-| `seal_lamps` | 1088 | 900 | 400 | 36 |
-| `main_key` | 1088 | 948 | 400 | 104 |
-| `charge_gauge` | 1520 | 896 | 240 | 168 |
-| `shutter` | 1776 | 896 | 128 | 168 |
 | `station_console` | 656 | 896 | 848 | 168 |
 | `gate_monitor` | 1520 | 896 | 384 | 168 |
 | `station_area` | 400 | 92 | 1120 | 772 |
+
+The Gate's regions are in section 5, the Ring overlay's in section 11.
 
 Tolerance: ±4 px on every edge. `station_area` is where a non-Gate station draws its
 own content until its phase rebuilds it.
@@ -109,7 +101,7 @@ documents and conversations.
 **Icons:** line icons, 3 px stroke, drawn at 24–56 px; the set in the reference is the
 minimum.
 
-## 4. The frame (the Gate, the Lab and the Office; the Base has section 11)
+## 4. The frame (the Lab and the Office; the Gate and the Base have section 11)
 
 **Top bar** (`top_bar`): a dark band with four steel plates. (The site plate, SITE CAIRN
 and the programme line, went on 2026-12-16: it told the player nothing.)
@@ -170,37 +162,42 @@ plant runs.
 **Bottom bar** (`bottom_bar`): full width, 200 px, steel with a hazard-patterned lip on top.
 - `station_keys`: four keys 148 × 168, 10 px apart: a 56 px icon over a 26 px label. The
   current station is amber. No lamp for news: the wire brings it (owner, 2026-12-24).
-- Gate station: `dest_crt`, `dial_block` (with `seal_lamps` and `main_key`),
-  `charge_gauge`, `shutter`.
-- Other stations: `station_console` (that station's own controls) and `gate_monitor`.
+- `station_console` (that station's own controls) and `gate_monitor`.
 
-## 5. Gate station
+## 5. Gate station (on the Ring overlay, 2026-12-26)
+
+The hall fills the screen; nothing stands behind the controls. The frame is section 11's. The
+regions are `ring_gate_*` in `layout.json` (`GateLayout`).
 
 - **Scene:** full bleed. The Ring is centred horizontally, its centre at about y 448, inner
-  radius about 168, outer about 213 (at the plate's scale). The eight seal lamps sit on the
-  eight clamps.
-- `right_panel` DESTINATIONS: header (Ring icon, title 24); the selected destination large
-  (picture 328 × 180 with an amber frame, or blue while that wormhole is open; name 34;
-  one dim line; status icons right); the rest as a two-column grid of cards 164 × 132
-  (picture, name 20, dots for status); `+ NEW ADDRESS` key at the foot, 64 high.
-- `team_card`: paper card: team, mission and world (24); member faces 52 × 52; a ring
-  clock for time left; the due date.
-- `dest_crt`: the destination's picture in green, its name (38), status icons, the seven
-  address glyphs.
-- `dial_block`: eight lamps in a row (lit with the seals), and the main key: DIAL (amber)
-  idle, CLOSE (hazard) open, ANSWER (amber) for an incoming wormhole.
-- `charge_gauge`: a cream analogue dial, red zone at the low end, the needle, MWh, the
-  value below in mono 20 and the drain in red while open.
-- `shutter`: a lever in a slot, label below.
-- `send_rail` (open only): keys 96 × 100, 10 px apart, on the floor right of the ramp:
-  DRONE, TEAM, HAIL (M11-05: one DRONE key replaced CAMERA, CANISTER and MOTH). Badges are
-  paper discs at the top right corner. Used keys are off; the key whose sheet is open is lit.
+  radius about 168, outer about 213. The eight seal lamps sit on the eight clamps.
+- `ring_gate_dial` (`DialKey`): the main key, a bronze plate on a post standing on the overlay
+  Ring's top clamp: DIAL (amber when it can dial, dark when it can't), CLOSE (red) while open,
+  ANSWER (amber) for an incoming wormhole. Under the word is where it leads. It has a hover card
+  only when it can't be used: the reason.
+- `ring_gate_ignore`: a cross on a disc beside it while an incoming wormhole waits.
+- `ring_gate_shutter`: the Shutter's disc on its other side, once installed; lit while it is
+  down.
+- `ring_gate_where` "Where to?" (`DestinationRack`): every address as a paper photo card, 158
+  wide, in one row; an arrow stands at an end that has more. A card has the Drone's photo, or the
+  address in glyphs until there is one; the name on up to two lines; when it was last dialled; and
+  up to three status symbols. The chosen card stands 10 px higher with an amber edge, and the one
+  the wormhole is open to has a blue edge and says "Open now". `+ New address`, the artefacts and
+  the Drone rebuild are above the cards.
+- `ring_gate_team` (`TeamCard`): paper: team and world, the purpose, the faces 52 × 52 and a ring
+  clock with the time left. The due date is on its hover card. Hidden while no team is out.
+- `ring_gate_sheet`: the mission sheet for a closed gate, paper, above the destinations: title,
+  mission stamp, member faces, and the GO hazard key 160 × 68.
+- The charge is the overlay Ring's blue arc, with a mark at what the chosen dial needs; its hover
+  gives the drain while a wormhole is open. The CRT, the charge gauge and the row of lamps are
+  gone: the key, the Ring and the hall say the same.
+- **With the wormhole open** (`PortalView`, clicking the Ring): the back arrow is a disc, with the
+  world's name beside it; the console below is unchanged. With the action-rail setting the keys
+  are DRONE, TEAM and HAIL.
 - `drone_screen` (a flight; `tools/reference/capture.gd` states `drone_flight` and
   `drone_report`): below the top bar, the Drone's still on the left with its view keys
   (Wide, Sky, a close look per target) and the outcome under it; READINGS on the right, 360
   wide, grouped by module, with Close.
-- `mission_sheet`: paper, above the rail and clear of the Ring: title, three mission keys
-  96 × 78, member faces 68 × 68, days, and the GO hazard key 160 × 68.
 
 ## 6. How a UI card is accepted
 
@@ -377,8 +374,8 @@ paper colour.
 ## 11. The Ring overlay (owner decision 2026-12-25)
 
 The frame of section 4 was too plain and covered two thirds of the Base. The Ring overlay
-replaces it one station at a time; the **Base** has it, the Gate, the Lab and the Office still
-have section 4's frame until their turn. Regions are `ring_*` in `layout.json` (`RingLayout`).
+replaces it one station at a time; the **Base** and the **Gate** have it, the Lab and the Office
+still have section 4's frame until their turn. Regions are `ring_*` in `layout.json` (`RingLayout`).
 
 **Rules.** Stone and bronze are controls; paper is for reading. Nothing keeps a place when it
 has nothing to say. Going from one room to another needs no closing.
@@ -388,7 +385,8 @@ has nothing to say. Going from one room to another needs no closing.
   hover gives the numbers. On it stand four bronze discs with the stations' symbols, Gate, Base,
   Lab and Office: the current one is lit amber, and a name shows over a disc only while it is
   pointed at or has focus. The top clamp is **DIAL**: it lights blue when the charge is enough
-  for the address chosen at the Gate, and opens the Gate. While the Gate dials, is open or has
+  for the address chosen at the Gate, and opens the Gate; at the Gate the main key stands on it
+  (section 5). While the Gate dials, is open or has
   someone coming, the Ring's inside turns blue and the date gives way to what it does and the
   time left; the hover says where to. There is no gate monitor.
 - `ring_readings`: funds with the day's change, beds and power as plain words over a soft

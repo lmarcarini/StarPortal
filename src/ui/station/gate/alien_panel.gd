@@ -73,8 +73,8 @@ func _ready() -> void:
 	_dial.pressed.connect(_on_dial)
 	HoverCard.attach(_dial, "STATION_PANEL_DIAL")
 	_back.icon_id = &"close"
-	_back.look = IconKey.Look.STEEL
-	_pencil.look = IconKey.Look.STEEL
+	_back.look = IconKey.Look.DISC
+	_pencil.look = IconKey.Look.DISC
 	_back.set_help("STATION_PANEL_BACK")
 	_back.pressed.connect(close)
 	_pencil.icon_id = &"pencil"

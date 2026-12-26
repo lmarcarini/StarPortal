@@ -263,7 +263,10 @@ func _refresh_live() -> void:
 	clock_plate.queue_redraw()
 	if _on_ring:
 		ring.show_state(
-			_state, resources_plate.get_charge_lamp(), resources_plate.get_charge_hint()
+			_state,
+			resources_plate.get_charge_lamp(),
+			resources_plate.get_charge_hint(),
+			resources_plate.get_charge_need()
 		)
 
 
