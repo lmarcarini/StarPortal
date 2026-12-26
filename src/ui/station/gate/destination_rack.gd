@@ -176,6 +176,7 @@ func _on_selected(card: DestinationCard) -> void:
 	for other: DestinationCard in get_cards():
 		other.set_pressed_no_signal(other == card)
 		other.queue_redraw()
+	_scroll.ensure_control_visible.call_deferred(card)
 	destination_selected.emit(card.get_destination())
 
 
@@ -201,7 +202,6 @@ func select_key(key: String) -> bool:
 		if card.get_key() == key:
 			card.set_pressed_no_signal(true)
 			_on_selected(card)
-			_scroll.ensure_control_visible.call_deferred(card)
 			return true
 	return false
 

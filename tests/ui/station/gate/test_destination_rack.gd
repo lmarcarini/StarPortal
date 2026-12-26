@@ -130,6 +130,18 @@ func test_an_arrow_shows_only_where_there_is_more() -> void:
 	assert_bool(back.visible).is_true()
 
 
+func test_the_glyphs_stay_inside_the_photo() -> void:
+	var card: DestinationCard = _view.get_rack().get_cards()[0]
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var icons: Array[Node] = card.find_children("*", "GlyphIcon", true, false)
+	assert_int(icons.size()).is_equal(card.get_destination().address.coordinates.size())
+	var photo: Rect2 = DestinationCard.PHOTO
+	photo.position += DestinationCard.PAPER.position + card.global_position
+	for icon: Control in icons:
+		assert_bool(photo.encloses(icon.get_global_rect())).is_true()
+
+
 func test_rack_clear_of_ring() -> void:
 	_view._layout()
 	var ring_right: float = _view.get_station().anchor(&"ring_outer").x

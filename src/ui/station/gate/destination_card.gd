@@ -29,7 +29,10 @@ const PAPER: Rect2 = Rect2(0, 14, 158, 172)
 const RISE: float = 10.0
 const PHOTO: Rect2 = Rect2(7, 7, 144, 92)
 ## Size of a glyph on a card with no photo yet.
-const GLYPH: Vector2 = Vector2(32, 32)
+const GLYPH: Vector2 = Vector2(30, 30)
+## Glyphs in a row on it: an address has seven.
+const GLYPH_COLUMNS: int = 4
+const GLYPH_GAP: int = 4
 ## Side of the keys on the photo.
 const KEY: Vector2 = Vector2(42, 42)
 const _PIN: Color = Color8(196, 46, 32)
@@ -70,10 +73,10 @@ func _ready() -> void:
 	_name.visible = false
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	add_child(_name)
-	_glyphs.columns = 3
+	_glyphs.columns = GLYPH_COLUMNS
 	_glyphs.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_glyphs.add_theme_constant_override(&"h_separation", 10)
-	_glyphs.add_theme_constant_override(&"v_separation", 6)
+	_glyphs.add_theme_constant_override(&"h_separation", GLYPH_GAP)
+	_glyphs.add_theme_constant_override(&"v_separation", GLYPH_GAP)
 	add_child(_glyphs)
 	_team_key.name = "TeamKey"
 	_team_key.icon_id = &"team"
@@ -168,7 +171,8 @@ func _process(_delta: float) -> void:
 func _place_parts() -> void:
 	var o: Vector2 = _paper().position
 	_thumb.position = o + PHOTO.position
-	var room: Vector2 = Vector2(GLYPH.x * 3.0 + 20.0, GLYPH.y * 2.0 + 6.0)
+	var step: Vector2 = GLYPH + Vector2(GLYPH_GAP, GLYPH_GAP)
+	var room: Vector2 = step * Vector2(GLYPH_COLUMNS, 2) - Vector2(GLYPH_GAP, GLYPH_GAP)
 	_glyphs.position = o + PHOTO.get_center() - room * 0.5
 	_team_key.position = o + Vector2(PAPER.size.x - KEY.x - 10.0, 10)
 	_record_key.position = o + Vector2(PAPER.size.x - KEY.x * 2.0 - 16.0, 10)
