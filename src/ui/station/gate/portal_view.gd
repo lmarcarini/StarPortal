@@ -261,7 +261,7 @@ func _refresh() -> void:
 	_close.visible = not desk
 	_desk.visible = desk
 	_desk.process_mode = PROCESS_MODE_DISABLED if waiting else PROCESS_MODE_INHERIT
-	_desk.modulate.a = 0.45 if _is_floor_busy() else 1.0
+	_desk.get_console().asleep = _is_floor_busy()
 	_desk.refresh_gauge()
 
 

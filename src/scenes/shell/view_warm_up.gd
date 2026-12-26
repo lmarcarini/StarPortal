@@ -98,8 +98,22 @@ static func light_console(console: PortalConsole) -> void:
 	console.gauge.band = InstabilityRules.Band.CRITICAL
 	console.gauge.snap()
 	console.comms.fitted = true
-	console.glow.target = 1.0
-	console.glow.light = 1.0
+	console.wormhole = true
+	console.hang_from(_small_stage(console))
+	console.get_model().snap()
+
+
+## A camera in a small 3D world of its own under [param console], to draw its panel once.
+static func _small_stage(console: PortalConsole) -> Camera3D:
+	var stage: SubViewport = SubViewport.new()
+	stage.own_world_3d = true
+	stage.size = Vector2i(320, 180)
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	console.add_child(stage)
+	var camera: Camera3D = Camera3D.new()
+	camera.fov = 50.0
+	stage.add_child(camera)
+	return camera
 
 
 func _add_drone_picture() -> void:

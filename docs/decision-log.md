@@ -689,3 +689,9 @@ Each entry has four fields:
 - **Decision:** The Lab station takes the Ring overlay: the whole screen is a cork board, projects are pinned paper cards joined by red thread to what they opened, the selected project is a pinned sheet only as tall as what it says, and the benches are paper cards beside the Ring. The steel plate, the dark glass and the tab keys go. A new project shows its time and cost beside its New tag.
 - **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The cork board and the thread are Claude's proposal.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 9 and 11
+
+## 2026-12-26 — The portal console is a 3D panel
+
+- **Decision:** The flat painted console of the portal view becomes a Blender model hung from the hall's camera: worn steel with bronze edges, wings that turn in, picture tubes, a guarded red button in the middle, a launch lever, a microphone key and a charge dial. The parts move and the hall and the wormhole light them. The panel has no printed words; a label floats above a control under the pointer. It stands lower than the old one and leaves the ramp in view.
+- **Reason:** Owner, 2026-12-26: the controls should be diegetic and need not be flat; after the first look, no printed labels, less green steel and no clipping at the joints and borders. The panel's layout and the charge dial are Claude's proposal.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Gate, The portal console)

@@ -3,7 +3,7 @@ extends Control
 ## The portal view's console (PortalConsole: communications, mission, horizon cut-off and the
 ## Drone's controls), kept in step with what the rail's keys would show (SendRailRules). Comms hails
 ## the world, or a team of ours while one is on the Ring's world (the TEAM channel), once the Lab
-## has made the Ring radio (S18; an empty slot before); the mission bay opens the mission sheet;
+## has made the Ring radio (S18; blank plates before); the mission bay opens the mission sheet;
 ## the Drone's controls launch it from its station in the hall; the cut-off shuts the
 ## wormhole, its guard lifted first while the Drone is out (MainKeyRules.close_needs_confirm).
 ## The instability gauge stands on the desk once researched (S19) and shows the wormhole's band.
@@ -44,6 +44,8 @@ func setup(simulation: Simulation, station: StationScene, rail: SendRail) -> voi
 	_simulation = simulation
 	_station = station
 	_rail = rail
+	if has_hall():
+		_console.hang_from(station.get_3d().get_camera())
 
 
 ## True when the hall is 3D (the console stands in for the keys only there).
@@ -67,7 +69,10 @@ func refresh() -> void:
 		return
 	var state: GameState = _simulation.state
 	var open: bool = state.gate.mode == GateState.RingMode.LOCKED
-	_console.glow.target = 1.0 if open else 0.0
+	_console.wormhole = open
+	_console.hostile = PortalViewText.is_guarded(state)
+	_console.charge.stored = state.power.stored_mwh
+	_console.charge.capacity = PowerRules.capacity_mwh(state)
 	refresh_gauge()
 	var looks: Dictionary[StringName, SendRailRules.KeyLook] = {}
 	for look: SendRailRules.KeyLook in SendRailRules.looks(state):
@@ -81,7 +86,7 @@ func refresh() -> void:
 	_apply(_console.mission, team, "PORTAL_HINT_TEAM", not team_hail)
 	if team_hail and _console.comms.fitted:
 		_console.mission.hint = "PORTAL_DESK_TEAM_OUT"
-	_mission_screen(state, team, team_hail)
+	_mission_screen(team, team_hail)
 	var drone: SendRailRules.KeyLook = looks[&"drone"]
 	_apply(_console.drone, drone, "PORTAL_HINT_DRONE", true)
 	var away: bool = drone_away.is_valid() and drone_away.call()
@@ -93,6 +98,7 @@ func refresh() -> void:
 		_console.drone.hint = "PORTAL_HINT_DRONE_REBUILDING"
 	_console.drone.docked = station == DroneStation3D.Status.DOCKED
 	_console.drone.out = station == DroneStation3D.Status.AWAY
+	_console.cutoff.guarded = MainKeyRules.close_needs_confirm(state)
 	_console.cutoff.armed = is_armed()
 	_console.cutoff.hint = "PORTAL_DESK_ARMED" if is_armed() else "PORTAL_HINT_CUTOFF"
 
@@ -112,11 +118,8 @@ func _apply(bay: ConsoleBay, look: SendRailRules.KeyLook, hint: String, own: boo
 	bay.hint = hint if own and bay.can_act() else String(look.reason)
 
 
-func _mission_screen(state: GameState, look: SendRailRules.KeyLook, team_hail: bool) -> void:
+func _mission_screen(look: SendRailRules.KeyLook, team_hail: bool) -> void:
 	var bay: MissionBay = _console.mission
-	var world: String = ""
-	if not state.gate.connected_world_id.is_empty():
-		world = AddressBookText.name_of_world(state.gate.connected_world_id, state).to_upper()
 	bay.status_ok = look.state == IconKey.KeyState.READY and not team_hail
 	if team_hail:
 		bay.status_line = tr("PORTAL_STATUS_THROUGH")
@@ -124,8 +127,7 @@ func _mission_screen(state: GameState, look: SendRailRules.KeyLook, team_hail: b
 		bay.status_line = tr("PORTAL_STATUS_READY")
 	else:
 		bay.status_line = tr("PORTAL_STATUS_NOT_READY")
-	var reason: String = tr(String(look.reason)) if not bay.status_ok else ""
-	bay.detail_lines = [tr("PORTAL_STATUS_DESTINATION").format({"world": world}), reason]
+	bay.reason = "" if bay.status_ok or team_hail else tr(String(look.reason))
 
 
 func _process(delta: float) -> void:
