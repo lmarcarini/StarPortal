@@ -29,7 +29,7 @@ static func world_line(state: GameState) -> String:
 	if is_guarded(state):
 		var world: String = AddressBookText.name_of_world(state.gate.connected_world_id, state)
 		return TranslationServer.translate(&"PORTAL_GUARDED").format({"world": world.to_upper()})
-	return GateMonitorText.line(state)
+	return GateText.line(state)
 
 
 ## True while the open wormhole leads to a guarded world.

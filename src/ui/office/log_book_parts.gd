@@ -31,7 +31,7 @@ static func build_find(book: Control, find: LineEdit, cover: Rect2) -> void:
 	box.border_color = DeskPaint.INK_DIM
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(3)
-	box.content_margin_left = 72.0
+	box.content_margin_left = 84.0
 	box.content_margin_right = 10.0
 	var focus: StyleBoxFlat = box.duplicate()
 	focus.border_color = LogBookPaint.AMBER

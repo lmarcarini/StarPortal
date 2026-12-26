@@ -3,7 +3,7 @@ extends RefCounted
 ## How each kind of room looks from above: its floor (a pattern in two colours) and the colour of
 ## its light, so rooms are told apart without a name on them. Muted, worn colours: the furniture
 ## stays the brightest thing in the room.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 ## The floor patterns, in the order room_floor.gdshader knows them.
 enum Pattern { SLABS, TILES, CHECKER, PLANKS, TREAD, STUDS, HEX, SOFT }

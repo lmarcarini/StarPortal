@@ -1,6 +1,6 @@
 class_name LevelTabs
 extends Control
-## The Base's level keys (interface-reference.md sections 8 and 11, base_levels): L1 to L4
+## The Base's level keys (interface-reference.md sections 4 and 8, base_levels): L1 to L4
 ## as bronze discs, one under the other (the shown level amber, dug levels steel; a level being dug
 ## reads "L4 45%"; a level not yet dug has no key), and the DIG key right under the last key,
 ## a disc with a down arrow, the next level and its cost on a dim line below. DIG stays

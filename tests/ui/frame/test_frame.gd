@@ -22,7 +22,6 @@ func before_test() -> void:
 	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
-	# The Office still has the bars; the Ring overlay has tests/ui/ring/.
 	_shell.view_switcher.show_station(&"office")
 	await _runner.simulate_frames(2)
 
@@ -42,7 +41,7 @@ func after_test() -> void:
 func test_every_item_is_focusable_and_in_the_ring() -> void:
 	var bar: Frame = _shell.frame
 	var buttons: Array[Button] = _shell.get_focus_order()
-	for item: Button in [bar.beds_readout, bar.money_label, bar.power_readout, bar.charge_readout]:
+	for item: Button in [bar.beds_readout, bar.money_label, bar.power_readout]:
 		assert_bool(buttons.has(item)).is_true()
 		assert_int(item.focus_mode).is_equal(Control.FOCUS_ALL)
 
@@ -53,30 +52,21 @@ func test_beds_open_the_base() -> void:
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("base")
 
 
-func test_power_opens_the_base_on_energy_and_charge_the_gate() -> void:
+func test_power_opens_the_base_on_energy() -> void:
 	_shell.frame.power_readout.pressed.emit()
 	await _runner.simulate_frames(2)
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("base")
 	var base: BaseView = _shell.view_switcher.get_view(ViewSwitcher.BASE) as BaseView
 	assert_str(String(base.get_sub_tabs().shown())).is_equal("energy")
-	_shell.frame.charge_readout.pressed.emit()
-	await _runner.simulate_frames(2)
-	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("gate_room")
 
 
-## Power and charge are back on the bar (owner, 2026-12-22); the site plate is not.
-func test_the_top_bar_has_funds_beds_power_and_charge() -> void:
-	var cells: Array[ResourceCell] = ResourceCell.of(SimClock.simulation.state)
+## Power is back with the readings (owner, 2026-12-22), the charge is the Ring's arc; no site plate.
+func test_the_readings_are_funds_beds_and_power() -> void:
 	var icons: Array[StringName] = []
-	for cell: ResourceCell in cells:
+	for cell: ResourceCell in ResourceCell.of(SimClock.simulation.state):
 		icons.append(cell.icon)
-	assert_array(icons).is_equal([&"funds", &"bed", &"power", &"charge"])
-	assert_int(_shell.frame.get_plates().size()).is_equal(4)
-	assert_float(_shell.frame.call_plate.size.x).is_equal_approx(92.0, 0.5)
-	var width: float = 0.0
-	for cell_width: float in ResourcesPlate.WIDTHS:
-		width += cell_width
-	assert_float(_shell.frame.resources_plate.size.x).is_equal_approx(width, 0.5)
+	assert_array(icons).is_equal([&"funds", &"bed", &"power"])
+	assert_int(_shell.frame.resources_plate.get_buttons().size()).is_equal(3)
 
 
 ## The charge follows the clock, and the lamp the address selected at the Gate.
@@ -101,14 +91,7 @@ func test_the_charge_lamp_follows_the_gate_selection_and_the_clock() -> void:
 	state.power.stored_mwh = 0.0
 	EventBus.tick_advanced.emit(state.clock.tick)
 	assert_int(plate.get_charge_lamp()).is_equal(ChargeLamp.Look.DARK)
-	assert_str(plate.charge_readout.text).starts_with("0/")
-
-
-func test_gate_chip_opens_the_gate_room() -> void:
-	_shell.view_switcher.show_view(ViewSwitcher.BASE)
-	_shell.frame.gate_chip.pressed.emit()
-	await _runner.simulate_frames(2)
-	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("gate_room")
+	assert_str(_shell.frame.ring.charge_text()).starts_with("0/")
 
 
 func test_readouts_show_state_while_paused_and_after_a_load() -> void:
@@ -117,40 +100,34 @@ func test_readouts_show_state_while_paused_and_after_a_load() -> void:
 	assert_str(bar.money_label.text).contains(TopBarText.net_text(TopBarText.net_per_day(state)))
 	assert_str(bar.beds_readout.text).is_equal(TopBarText.beds_text(state))
 	assert_str(bar.power_readout.text).is_equal(TopBarText.power_text(state))
-	assert_str(bar.charge_readout.text).is_equal(TopBarText.charge_text(state))
-	assert_str(bar.gate_chip.text).is_equal("GATE: IDLE")
+	assert_str(bar.ring.charge_text()).is_equal(TopBarText.charge_text(state))
 	_shell.quick_save()
 	SimClock.simulation.state.gate.incoming_faction = &"kindred"
 	EventBus.incoming_wormhole.emit(&"kindred")
-	assert_str(String(bar.gate_chip.get_status())).is_equal("incoming")
+	assert_int(bar.wire.get_cards().filter(_is_incoming).size()).is_equal(1)
 	_shell.quick_load()
-	assert_str(String(bar.gate_chip.get_status())).is_equal("idle")
+	assert_array(bar.wire.get_cards().filter(_is_incoming)).is_empty()
 
 
 ## The interface scales with the window height (canvas_items, expand): a wider window adds
-## space between the left and the right groups; the plates keep their size and never overlap.
+## space between the groups; the parts keep their size and never overlap.
 func test_wider_windows_add_space_and_nothing_stretches() -> void:
 	TranslationServer.set_locale("pt_BR")
+	var frame: Frame = _shell.frame
 	for width: float in [1920.0, 2560.0]:
 		_shell.size = Vector2(width, 1080)
 		await _runner.simulate_frames(2)
-		var plates: Array[Control] = _shell.frame.get_plates()
-		for i: int in plates.size() - 1:
-			var next: Rect2 = plates[i + 1].get_global_rect()
-			assert_bool(plates[i].get_global_rect().intersects(next)).is_false()
-		var speed: Rect2 = plates[3].get_global_rect()
-		assert_float(speed.end.x).is_equal_approx(width - 8.0, 0.5)
-		assert_float(speed.size.x).is_equal_approx(232.0, 0.5)
-		assert_float(plates[0].get_global_rect().position.x).is_equal_approx(8.0, 0.5)
+		var readings: Rect2 = frame.resources_plate.get_global_rect()
+		var speed: Rect2 = frame.speed_plate.get_global_rect()
+		assert_bool(readings.intersects(speed)).is_false()
+		assert_float(speed.end.x).is_equal_approx(width - 16.0, 0.5)
+		assert_float(speed.size.x).is_equal_approx(294.0, 0.5)
+		assert_float(readings.position.x).is_equal_approx(16.0, 0.5)
 
 
-func test_the_frame_is_thin_plates_and_save_load_and_debug_left_the_screen() -> void:
+func test_save_load_and_debug_left_the_screen() -> void:
 	var frame: Frame = _shell.frame
 	assert_int(frame.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
-	var covered: float = 0.0
-	for plate: Control in frame.get_plates():
-		covered += plate.size.x
-	assert_float(covered).is_less(_shell.size.x)
 	assert_object(frame.find_child("*Save*", true, false)).is_null()
 	for button: Button in _shell.get_focus_order():
 		assert_str(button.text).is_not_equal(button.tr(&"UI_SAVE"))
@@ -194,3 +171,7 @@ func test_a_speed_key_resumes_at_the_speed_kept_through_a_pause() -> void:
 	SimClock.resume()
 	assert_int(clock.speed_index).is_equal(3)
 	SimClock.pause()
+
+
+func _is_incoming(card: WireCardData) -> bool:
+	return card.kind == &"incoming_call"

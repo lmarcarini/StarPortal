@@ -52,7 +52,7 @@ func test_the_interface_pass_end_to_end() -> void:
 	var bar: Frame = _shell.frame
 	var state: GameState = SimClock.simulation.state
 	assert_str(bar.money_label.text).starts_with(MoneyLabel.format_k(state.budget.funds_k))
-	assert_str(bar.gate_chip.text).is_equal("GATE: IDLE")
+	assert_str(String(TopBarText.gate_status(state))).is_equal("idle")
 	assert_str(bar.beds_readout.text).contains("/")
 	# Follow an alert (its wire card's GO TO).
 	var entries: Array[AlertEntry] = bar.alert_list.entries()
@@ -127,12 +127,10 @@ func _wormhole(state: GameState) -> void:
 	state.gate.mode = GateState.RingMode.LOCKED
 	state.gate.lock_started_tick = state.clock.tick
 	_shell.frame.refresh()
-	assert_str(String(_shell.frame.gate_chip.get_status())).is_equal(String(TopBarText.GATE_OPEN))
+	assert_str(String(GateText.status_of(state))).is_equal(String(TopBarText.GATE_OPEN))
 	state.gate.mode = GateState.RingMode.IDLE
 	_shell.frame.refresh()
-	assert_str(String(_shell.frame.gate_chip.get_status())).is_not_equal(
-		String(TopBarText.GATE_OPEN)
-	)
+	assert_str(String(GateText.status_of(state))).is_not_equal(String(TopBarText.GATE_OPEN))
 
 
 func test_pseudo_localisation_fits_every_tab_at_1280() -> void:

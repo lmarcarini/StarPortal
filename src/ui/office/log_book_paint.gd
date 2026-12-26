@@ -21,7 +21,7 @@ const MARGIN_X: float = 120.0
 const ICON_X: float = 136.0
 const TEXT_X: float = 176.0
 ## The open key's size and its distance from the row's right end.
-const OPEN_KEY_SIZE: Vector2 = Vector2(84, 26)
+const OPEN_KEY_SIZE: Vector2 = Vector2(100, 26)
 const OPEN_KEY_INSET: float = 22.0
 
 const _OPEN_KEYS: Dictionary[StringName, StringName] = {

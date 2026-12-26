@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 
 // A room's floor finish: a pattern in metres over two colours, worn a little, with the room's
-// own light spilling in from its walls. Bible: docs/content/interface-reference.md section 11.
+// own light spilling in from its walls. Bible: docs/content/interface-reference.md section 4.
 
 uniform vec3 tint_a : source_color = vec3(0.5);
 uniform vec3 tint_b : source_color = vec3(0.4);

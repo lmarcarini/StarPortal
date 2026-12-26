@@ -40,7 +40,6 @@ func before_test() -> void:
 	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
-	# The Office still has the bars; the Ring overlay has tests/ui/ring/.
 	_shell.view_switcher.show_station(&"office")
 	await _runner.simulate_frames(2)
 
@@ -165,7 +164,7 @@ func test_every_card_has_a_corner_dismiss_key() -> void:
 	for card: WireCard in _wire().get_card_nodes():
 		var close: RefKey = card.get_keys().back()
 		assert_str(String(close.name)).is_equal("dismiss")
-		assert_vector(close.size).is_equal(WireCard.CLOSE)
+		assert_float(close.size.x).is_equal(WireCard.CLOSE)
 
 
 func test_a_dismissed_condition_stays_hidden_while_it_holds() -> void:

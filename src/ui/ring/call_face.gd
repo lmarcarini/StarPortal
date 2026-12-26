@@ -2,7 +2,7 @@ class_name CallFace
 extends Control
 ## The face of whoever is ringing, small and still, for the call key on the Ring overlay: the
 ## first speaker of the waiting call's conversation, drawn as the dialogue screen draws them.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 var _speaker: StringName = &""
 var _renderer: PortraitRenderer = null

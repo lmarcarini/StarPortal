@@ -1,8 +1,8 @@
 class_name DeskSurface
 extends Control
-## The Office desk top (owner, 2026-12-16): the wood, darker towards the edges, framed by the
-## station area. In a blackout the room is on emergency light: the desk sinks into the dark
-## under a red tint. Draws only; never takes the mouse.
+## The Office desk top (owner, 2026-12-16): the wood over the whole window, under one lamp: warm
+## in the middle, dark towards the corners. In a blackout the room is on emergency light: the
+## desk sinks into the dark under a red tint. Draws only; never takes the mouse.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
 ## Wood tint, full light (above 1: the texture is dark walnut, lifted to a warm oak).
@@ -11,7 +11,19 @@ const WOOD_TINT: Color = Color(1.9, 1.9, 2.1)
 const DARK: Color = Color(0, 0, 0, 0.42)
 const EMERGENCY: Color = Color(0.55, 0.04, 0.0, 0.16)
 
+## The lamp's light at the middle of the desk, and the dark in its corners.
+const LAMP: Color = Color(1.0, 0.86, 0.6, 0.07)
+const CORNER: Color = Color(0.03, 0.015, 0.0, 0.72)
+
+## Whether the request rail hangs across the desk (not while a folder lies on it).
+var has_rail: bool = true:
+	set(value):
+		if value != has_rail:
+			has_rail = value
+			queue_redraw()
+
 var _blackout: bool = false
+var _light: GradientTexture2D = _make_light()
 
 
 func _init() -> void:
@@ -32,18 +44,29 @@ func is_blackout() -> bool:
 
 
 func _draw() -> void:
-	var desk: Rect2 = DeskLayout.region(&"desk", size.x)
-	desk.position -= position
-	draw_rect(desk.grow(6.0), Color8(20, 14, 9))
+	var desk: Rect2 = Rect2(Vector2.ZERO, size)
 	DeskPaint.tiled(self, desk, DeskPaint.WOOD, WOOD_TINT)
-	for i: int in 6:
-		var edge: float = 22.0 + i * 16.0
-		var band: Rect2 = desk.grow(-edge)
-		draw_rect(band, Color(0, 0, 0, 0.035), false, 16.0)
-	_draw_rail()
+	draw_texture_rect(_light, desk, false)
+	if has_rail:
+		_draw_rail()
 	if _blackout:
 		draw_rect(desk, DARK)
 		draw_rect(desk, EMERGENCY)
+
+
+## The lamp's pool of light and the dark round it, stretched over the desk.
+static func _make_light() -> GradientTexture2D:
+	var ramp := Gradient.new()
+	ramp.offsets = [0.0, 0.45, 1.0]
+	ramp.colors = [LAMP, Color(CORNER, 0.04), CORNER]
+	var light := GradientTexture2D.new()
+	light.gradient = ramp
+	light.width = 256
+	light.height = 256
+	light.fill = GradientTexture2D.FILL_RADIAL
+	light.fill_from = Vector2(0.5, 0.45)
+	light.fill_to = Vector2(1.05, 1.05)
+	return light
 
 
 ## The request rail: a steel rod across the top of the desk.

@@ -104,7 +104,7 @@ func _capture(state: GameState) -> void:
 	if spec == null:
 		return
 	var stamp: String = DronePhotoRules.stamp(
-		AddressCode.of_world(_world_id, state), ClockPlate.time_text(_wide_tick(state))
+		AddressCode.of_world(_world_id, state), ClockText.time_text(_wide_tick(state))
 	)
 	var camera := DroneCamera.new()
 	add_child(camera)

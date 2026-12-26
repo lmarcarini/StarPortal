@@ -4,7 +4,7 @@ extends Node3D
 ## ([RoomFinish]), and that light on the walls behind. A room that is off is dark, so a glance
 ## tells what runs. Halls keep the kit's grating. Lies just over the shell's floor tiles and is
 ## rebuilt only when a room, its power or the level changes.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 const FLOOR: Shader = preload("res://src/scenes/base3d/room_floor.gdshader")
 const WASH: Shader = preload("res://src/scenes/base3d/wall_wash.gdshader")

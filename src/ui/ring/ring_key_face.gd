@@ -2,7 +2,7 @@ class_name RingKeyFace
 extends RefCounted
 ## Draws a [RefKey] in the Ring overlay's looks (its [member RefKey.skin]): a bronze disc, a word
 ## with a line under the current one, or a bare sign on its holder's bronze capsule.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 
 ## Draws [param key] in its skin.

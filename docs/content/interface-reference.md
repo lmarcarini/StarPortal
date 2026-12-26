@@ -17,8 +17,12 @@ gauge and Shutter), made exact.
 | `docs/reference/ref_gate_open.png` | Gate station, wormhole open, send rail, mission sheet open |
 | `docs/reference/ref_other_station.png` | The frame on any other station (Base shown); the station's own content is a placeholder |
 | `docs/reference/overlay_*.png` | The same layouts as labelled rectangles with coordinates |
-| `docs/reference/layout.json` | Every rectangle, machine-readable (the single source) |
-| `tools/reference/render_ref.py` | The script that draws all of the above (`python3 tools/reference/render_ref.py . docs/reference`) |
+| `docs/reference/layout.json` | Every rectangle now in the game, machine-readable (the single source; the tests read it) |
+| `tools/reference/render_ref.py` | The script that drew the images above |
+
+The images show the steel bars that the Ring overlay replaced on 2026-12-25 and 26 (section 4):
+they still hold for materials and lettering, not for layout. The script writes the old regions, so
+do not run it over `layout.json`.
 
 The images use the Gate hall plate as a stand-in for the 3D scene that will replace it
 (section 7). Everything over the scene is what must be matched.
@@ -34,25 +38,10 @@ The images use the Gate hall plate as a stand-in for the 3D scene that will repl
 
 ## 2. Regions
 
-| Region | x | y | w | h |
-| --- | --- | --- | --- | --- |
-| `top_bar` | 0 | 0 | 1920 | 76 |
-| `top_clock` | 8 | 8 | 304 | 60 |
-| `top_resources` | 320 | 8 | 880 | 60 |
-| `top_power` | 1208 | 8 | 196 | 60 |
-| `top_call` | 1580 | 8 | 92 | 60 |
-| `top_speed` | 1680 | 8 | 232 | 60 |
-| `wire` | 16 | 92 | 368 | 600 |
-| `bottom_bar` | 0 | 880 | 1920 | 200 |
-| `station_keys` | 16 | 896 | 624 | 168 |
-| `station_console` | 656 | 896 | 848 | 168 |
-| `gate_monitor` | 1520 | 896 | 384 | 168 |
-| `station_area` | 400 | 92 | 1120 | 772 |
-
-The Gate's regions are in section 5, the Ring overlay's in section 11.
-
-Tolerance: ±4 px on every edge. `station_area` is where a non-Gate station draws its
-own content until its phase rebuilds it.
+Every region is in `docs/reference/layout.json`, by prefix: `ring_*` (the overlay, section 4;
+`RingLayout`), `ring_gate_*` (section 5; `GateLayout`), `base_*` (section 8; `BaseLayout`),
+`lab_*` (section 9; `LabLayout`) and `desk_*` (section 10; `DeskLayout`). Tolerance: ±4 px on
+every edge. The steel bars this section used to list went on 2026-12-26.
 
 ## 3. Look
 
@@ -101,7 +90,7 @@ documents and conversations.
 **Icons:** line icons, 3 px stroke, drawn at 24–56 px; the set in the reference is the
 minimum.
 
-## 4. The frame (the Office; the Gate, the Base and the Lab have section 11)
+## 4. The frame (the Office; the Gate, the Base and the Lab have section 4)
 
 **Top bar** (`top_bar`): a dark band with four steel plates. (The site plate, SITE CAIRN
 and the programme line, went on 2026-12-16: it told the player nothing.)
@@ -166,7 +155,7 @@ plant runs.
 
 ## 5. Gate station (on the Ring overlay, 2026-12-26)
 
-The hall fills the screen; nothing stands behind the controls. The frame is section 11's. The
+The hall fills the screen; nothing stands behind the controls. The frame is section 4's. The
 regions are `ring_gate_*` in `layout.json` (`GateLayout`).
 
 - **Scene:** full bleed. The Ring is centred horizontally, its centre at about y 448, inner
@@ -195,7 +184,7 @@ regions are `ring_gate_*` in `layout.json` (`GateLayout`).
   world's name beside it; the console below is unchanged. With the action-rail setting the keys
   are DRONE, TEAM and HAIL.
 - `drone_screen` (a flight; `tools/reference/capture.gd` states `drone_flight` and
-  `drone_report`): below the top bar, the Drone's still on the left with its view keys
+  `drone_report`): under the overlay's readings, the Drone's still on the left with its view keys
   (Wide, Sky, a close look per target) and the outcome under it; READINGS on the right, 360
   wide, grouped by module, with Close.
 
@@ -219,7 +208,7 @@ until the 3D Gate hall exists, and the reference images keep using it.
 ## 8. Base station (full screen under the Ring overlay, owner decision 2026-12-25)
 
 **Images:** the pictures `ref_base_*.png` and `overlay_base.png` show the older lit plan table
-and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it is section 11.
+and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it is section 4.
 
 - `base_glass`: the 3D cut-away fills the whole screen, with dark rock on every side of the
   level (`BaseSurround3D`), so it never ends in black. A soft shade at the top and the bottom
@@ -257,7 +246,7 @@ and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it
 
 ## 9. Lab station
 
-On the Ring overlay (section 11) since 2026-12-26. The whole screen is a cork board
+On the Ring overlay (section 4) since 2026-12-26. The whole screen is a cork board
 (`LabCork`); what is known hangs on it on paper. No steel and no glass. Regions `lab_*` in
 `layout.json` (`LabLayout`); `ref_lab.png` and `overlay_lab.png` show the look it replaced.
 Research rules: `docs/content/research-and-progression.md`.
@@ -291,14 +280,18 @@ Research rules: `docs/content/research-and-progression.md`.
 
 ## 10. Office station (owner decision 2026-12-16: the director's desk)
 
-**Mock-ups:** `docs/playtest/ui-redesign/` (from the UI redesign thread). Regions at
-1920 × 1080 are in `DeskLayout`.
+**Mock-ups:** `docs/playtest/ui-redesign/` (from the UI redesign thread). Regions are `desk_*`
+in `layout.json` (`DeskLayout`).
 
-The Office opens on one top-down desk drawn in 2D, filling the station area; it replaces
+The Office opens on one top-down desk drawn in 2D, filling the window under the Ring overlay
+(section 4; 2026-12-26); it replaces
 the old Command, Archive and Personnel folder tabs (no tab strip on the Office). Every
 object on the desk is a control; there are no props.
 
-- **Desk** (`desk`): Wood027, darker towards the edges. In a blackout the room is on
+- **Desk**: Wood027 over the whole window, under one lamp: warm in the middle, dark towards the
+  corners. The drawers and the board open in `desk`, clear of the alerts and the Ring, the
+  dossier, the Factions folder and the Log book in `book`, which stays centred in a wider
+  window. What lies on the desk leaves it while one is open. In a blackout the room is on
   emergency light: darker, with a red tint.
 - **Request rail** (`rail`): a steel rod across the top. While the opening checklist is
   open, the Committee's orders hang there first: GET THE RING RUNNING with a tick box per
@@ -322,7 +315,7 @@ object on the desk is a control; there are no props.
 - **Ledger** (`ledger`): one sheet of paper: FUNDS, the balance, today's net change and a
   plot of the last 30 daily balances, with a folded corner. A click opens the full money
   breakdown (the Finances folder).
-- **Filing cabinet** (`cabinet`, the right panel's slot): five drawers, DOCUMENTS, WORLDS,
+- **Filing cabinet** (`cabinet`, down the right edge): five drawers, DOCUMENTS, WORLDS,
   PERSONNEL, ARTEFACTS and LOG, steel faces (Metal054A) on a steel body (Metal024), each
   with a paper label card and a pull. Unread documents stick up out of the Documents
   drawer, one sheet each, at most three, with no count. A drawer opens its folder.
@@ -338,7 +331,7 @@ object on the desk is a control; there are no props.
   sheet beside it. World dossiers are not documents: what is known of a world is in its
   folder in the Locations drawer.
 - **Finances folder** (owner, 2026-12-22; the old Command tab, still `CommandView` in code):
-  opened from the ledger and the top bar's funds. the money lines on the left sheet, the
+  opened from the ledger and the readings' funds: the money lines on the left sheet, the
   funding summary or the picked line's breakdown on the right. It has no requests: those are
   on the rail and the request board, and offers in the call and on the wire. In these three folders the cabinet stays beside the desk, so another drawer opens
   directly (`DeskBackdrop`).
@@ -362,39 +355,11 @@ object on the desk is a control; there are no props.
   along the top for every candidate (a click moves between them) and a steel tray with two
   hand stamps beside it (owner, 2026-12-25): a green handle for HIRE and a red one for
   REJECT, the word on a paper label on the mount. A stamp lifts under the pointer and goes
-  down on its ink pad when pressed. HIRE files the person onto the roster (the bed count is on the top
-  bar); REJECT takes the candidate off the list at no cost (`RejectCandidateCommand`). The
+  down on its ink pad when pressed. HIRE files the person onto the roster (the bed count is with the
+  readings); REJECT takes the candidate off the list at no cost (`RejectCandidateCommand`). The
   next file then opens; with none left, or on DESK, the dossier closes. A refused HIRE is
   greyed and says why in red (no free bed, not enough funds). The wire's REVIEW key opens
   the dossier. Current staff stay in the Personnel drawer and on the Base.
 
 Textures: `art/ui/desk/` (CC0, ambientCG), tinted in code; paper is Paper006 over a flat
 paper colour.
-
-## 11. The Ring overlay (owner decision 2026-12-25)
-
-The frame of section 4 was too plain and covered two thirds of the Base. The Ring overlay
-replaces it one station at a time; the **Base**, the **Gate** and the **Lab** have it, the Office
-still has section 4's frame until its turn. Regions are `ring_*` in `layout.json` (`RingLayout`).
-
-**Rules.** Stone and bronze are controls; paper is for reading. Nothing keeps a place when it
-has nothing to say. Going from one room to another needs no closing.
-
-- `ring_hub` (`RingHub`, 298 × 160): the top half of our own Ring, bottom centre. The time and
-  the date are in its middle. The blue arc inside it is the stored charge over the capacity; its
-  hover gives the numbers. On it stand four bronze discs with the stations' symbols, Gate, Base,
-  Lab and Office: the current one is lit amber, and a name shows over a disc only while it is
-  pointed at or has focus. The top clamp is **DIAL**: it lights blue when the charge is enough
-  for the address chosen at the Gate, and opens the Gate; at the Gate the main key stands on it
-  (section 5). While the Gate dials, is open or has
-  someone coming, the Ring's inside turns blue and the date gives way to what it does and the
-  time left; the hover says where to. There is no gate monitor.
-- `ring_readings`: funds with the day's change, beds and power as plain words over a soft
-  shade. The power warning stands beside them.
-- `ring_speed`: pause, 1×, 3× and 10× on a bronze capsule, top right, and settings on a disc
-  beside it (owner, 2026-12-25: speed belongs top right, not in the Ring).
-- `ring_call`: there only while the phone rings: the caller's face, their name and Answer.
-- `ring_alerts` (`WireDisc`): each wire card is a bronze disc with its icon. The most pressing
-  one is open, with its title, line and keys; the others open under the pointer or with focus.
-  News and the +N key are as in section 4, with no plate.
-- In a blackout the Base's disc glows red.

@@ -111,7 +111,6 @@ func _cork() -> Rect2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))
 	var outer: Rect2 = Rect2(Vector2(0, TOP), Vector2(size.x, size.y - TOP))
 	DeskPaint.shadow(self, outer)
 	DeskPaint.tiled(self, outer, DeskPaint.WOOD, Color(2.4, 2.1, 1.9))

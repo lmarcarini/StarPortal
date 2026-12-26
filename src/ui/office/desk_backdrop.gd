@@ -23,6 +23,7 @@ var _poll: float = 0.0
 func _init() -> void:
 	name = &"DeskBackdrop"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.has_rail = false
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for child: Control in [surface, cabinet, desk_key]:
 		add_child(child)

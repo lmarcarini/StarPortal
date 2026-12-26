@@ -1,9 +1,9 @@
 class_name RoomCardKey
 extends Button
-## One room of the Base's Build tray (interface-reference.md sections 8 and 11): a small model of
+## One room of the Base's Build tray (interface-reference.md sections 4 and 8): a small model of
 ## the room itself (tools/room_models), its name and its price, with no plate; the picked one
 ## glows amber; one that can't be built now is dim with the reason on its hover card.
-## Bible: docs/content/interface-reference.md sections 8 and 11
+## Bible: docs/content/interface-reference.md sections 4 and 8
 
 ## Card size, in pixels.
 const SIZE: Vector2 = Vector2(114, 158)

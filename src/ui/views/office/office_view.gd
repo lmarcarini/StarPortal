@@ -133,7 +133,7 @@ func refresh() -> void:
 		factions.show_state(state)
 	if log_book.visible:
 		log_book.show_state(state)
-	desk_key.visible = _has_folder_open()
+	_sync_desk_key()
 	if dossier.visible or board.visible or desk_key.visible or artefacts.visible:
 		for object: Control in [rail, orders, ledger, reports, files]:
 			object.visible = false
@@ -158,6 +158,7 @@ func open_locations() -> void:
 	_close_overlays()
 	_show_desk(false)
 	locations.open(_simulation.state)
+	_sync_desk_key()
 
 
 ## Opens the folder of [param world_id] on the desk.
@@ -167,6 +168,7 @@ func open_record(world_id: StringName) -> void:
 	_close_overlays()
 	_show_desk(false)
 	location_desk.open_world(world_id)
+	_sync_desk_key()
 
 
 ## Opens the Factions folder over the desk on [param faction_id] (the first when empty).
@@ -176,6 +178,7 @@ func open_factions(faction_id: StringName = &"") -> void:
 	_close_overlays()
 	_show_desk(false)
 	factions.open(_simulation.state, faction_id)
+	_sync_desk_key()
 
 
 ## Opens the Log book over the desk on divider [param group] (ALL when empty).
@@ -185,6 +188,7 @@ func open_log(group: StringName = &"all") -> void:
 	_close_overlays()
 	_show_desk(false)
 	log_book.open(_simulation.state, group)
+	_sync_desk_key()
 
 
 ## Opens the artefacts screen over the desk.
@@ -264,10 +268,18 @@ func _on_stamped(command: Command) -> void:
 
 
 func _show_desk(on: bool) -> void:
+	surface.has_rail = on
 	for object: Control in [rail, ledger, reports, files]:
 		object.visible = on
-	desk_key.visible = _has_folder_open()
+	_sync_desk_key()
 	orders.visible = on and _simulation != null and DeskRules.shows_orders(_simulation.state)
+
+
+## Shows the key back to the desk in the corner of what is open: a book, or the wide drawer.
+func _sync_desk_key() -> void:
+	desk_key.visible = _has_folder_open()
+	var id: StringName = DeskLayout.BOOK if factions.visible or log_book.visible else &"desk"
+	desk_key.position = DeskLayout.region(id, size.x).position + DeskLayout.KEY.position
 
 
 ## True while the Locations drawer, a location's folder, the Factions folder or the Log book
@@ -330,17 +342,16 @@ func _layout() -> void:
 	files.position = blotter.position
 	files.size = blotter.size
 	var desk: Rect2 = DeskLayout.region(&"desk", width)
-	dossier.position = desk.position
-	dossier.size = desk.size
 	board.position = desk.position
 	board.size = desk.size
-	for overlay: Control in [factions, log_book]:
-		overlay.position = desk.position
-		overlay.size = desk.size
+	var book: Rect2 = DeskLayout.region(DeskLayout.BOOK, width)
+	for overlay: Control in [dossier, factions, log_book]:
+		overlay.position = book.position
+		overlay.size = book.size
 	for overlay: Control in [locations, location_desk]:
 		overlay.position = desk.position + Vector2(0, DRAWER_DROP)
 		overlay.size = desk.size - Vector2(0, DRAWER_DROP)
-	desk_key.position = desk.position + DeskLayout.KEY.position
+	_sync_desk_key()
 	var field: Rect2 = DeskLayout.region(&"reports", width)
 	reports.position = field.position
 	reports.size = field.size

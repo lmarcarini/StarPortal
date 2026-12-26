@@ -1,11 +1,11 @@
 class_name TopBarText
 extends RefCounted
-## Text and states of the top bar's readouts, read from the simulation state with no side
+## Text and states of the readings, read from the simulation state with no side
 ## effects: today's net change of the funds (the Command ledger's rules), the beds, the
-## power, the charge, and the gate chip.
+## power, the charge, and the Gate's state.
 ## Bible: docs/content/interface-pass.md section 3
 
-## Gate chip states.
+## Gate states.
 const GATE_IDLE: StringName = &"idle"
 const GATE_DIALLING: StringName = &"dialling"
 const GATE_OPEN: StringName = &"open"
@@ -47,7 +47,7 @@ static func charge_text(state: GameState) -> String:
 	return "%d/%d" % [floori(state.power.stored_mwh), roundi(PowerRules.capacity_mwh(state))]
 
 
-## The gate chip state of [param state]: open (LOCKED), dialling, incoming (a wormhole waits
+## The Gate's state in [param state]: open (LOCKED), dialling, incoming (a wormhole waits
 ## to be answered) or idle.
 static func gate_status(state: GameState) -> StringName:
 	var gate: GateState = state.gate
@@ -64,28 +64,6 @@ static func gate_status(state: GameState) -> StringName:
 	if gate.shutter == GateState.Shutter.CLOSED:
 		return GATE_SHUTTER
 	return GATE_IDLE
-
-
-## The gate chip text, three words at most (M4.10-06): "GATE: IDLE", "GATE: DIALLING",
-## "GATE: INCOMING", "GATE: SHUTTER" or "OPEN ABYDOS 38m".
-static func gate_text(state: GameState) -> String:
-	var status: StringName = gate_status(state)
-	if status != GATE_OPEN:
-		return _tr(StringName("TOPBAR_GATE_" + String(status).to_upper()))
-	var world: String = AddressBookText.name_of_world(state.gate.connected_world_id, state)
-	var left: String = short_time(GateQueries.open_ticks_left(state))
-	# Strained, the wormhole closes before its open time runs out (InstabilityRules).
-	if state.gate.strain > 0:
-		left = "<" + left
-	return _tr(&"TOPBAR_GATE_OPEN").format({"world": world, "left": left})
-
-
-## "1h05" or "38m" for [param ticks] in-game minutes: one word, for chips and monitors.
-static func short_time(ticks: int) -> String:
-	var minutes: int = maxi(ticks, 0)
-	if minutes < 60:
-		return "%dm" % minutes
-	return "%dh%02d" % [minutes / 60, minutes % 60]
 
 
 ## "1 h 05 min" or "38 min" for [param ticks] in-game minutes.

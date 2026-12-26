@@ -15,7 +15,7 @@ signal stamped(command: Command)
 signal closed
 
 ## The folder, the tabs' row and the stamp tray, relative to the dossier.
-const FOLDER: Rect2 = Rect2(180, 150, 680, 600)
+const FOLDER: Rect2 = Rect2(180, 150, 680, 640)
 const TABS_Y: float = 84.0
 const STAND: Rect2 = Rect2(900, 220, 180, 440)
 
@@ -142,7 +142,6 @@ func _refusal_text() -> String:
 func _draw() -> void:
 	if _state == null or _current.is_empty():
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.35))
 	_draw_tabs()
 	var candidate: CandidateState = _state.recruitment.find_candidate(_current)
 	if candidate == null:

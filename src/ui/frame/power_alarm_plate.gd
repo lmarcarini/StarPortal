@@ -1,8 +1,8 @@
 class_name PowerAlarmPlate
 extends Button
-## The top bar's power warning plate (interface-reference.md section 4, top_power): shown only
-## while [PowerAlarm] has an alarm, a red lamp and NO POWER (blackout) or OVERLOAD in red.
-## Hidden otherwise. A click opens the Base on Energy.
+## The power warning beside the readings (interface-reference.md section 4, ring_power_alarm):
+## shown only while [PowerAlarm] has an alarm, a red lamp and NO POWER (blackout) or OVERLOAD in
+## red. Hidden otherwise. A click opens the Base on Energy.
 ## Bible: docs/content/interface-reference.md section 4
 
 ## Asks to show [param view_id] on [param sub_tab].
@@ -13,12 +13,6 @@ const LABELS: Dictionary[StringName, StringName] = {
 	PowerAlarm.BLACKOUT: &"FRAME_NO_POWER",
 	PowerAlarm.OVERLOAD: &"FRAME_OVERLOAD",
 }
-
-## True on the Ring overlay: the warning stands with no plate.
-var on_ring: bool = false:
-	set(value):
-		on_ring = value
-		queue_redraw()
 
 var _alarm: StringName = PowerAlarm.NONE
 
@@ -53,8 +47,6 @@ func get_alarm() -> StringName:
 func _draw() -> void:
 	if _alarm == PowerAlarm.NONE:
 		return
-	if not on_ring:
-		RefPaint.steel_plate(self, Rect2(Vector2.ZERO, size), false, true)
 	RefPaint.lamp_on(self, Vector2(28, size.y * 0.5), 9.0, RefPaint.RED)
 	var style: RefText = RefText.make(RefText.LABEL, 24, RefPaint.RED, 2.0)
 	style.draw_soft(self, Vector2(48, size.y * 0.5 + 1), tr(LABELS[_alarm]), "lm")

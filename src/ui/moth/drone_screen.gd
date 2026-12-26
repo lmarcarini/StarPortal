@@ -342,7 +342,7 @@ func _make_team(spec: DroneSetSpec) -> DroneTeam:
 
 func _stamp(state: GameState, world_id: StringName) -> String:
 	return DronePhotoRules.stamp(
-		AddressCode.of_world(world_id, state), ClockPlate.time_text(state.clock.tick)
+		AddressCode.of_world(world_id, state), ClockText.time_text(state.clock.tick)
 	)
 
 

@@ -116,7 +116,7 @@ func _fill(photo: TextureRect, page: TripPage, close_up: bool, stamp: String) ->
 func _stamp(state: GameState, page: TripPage) -> String:
 	var world_name: String = AddressBookText.name_of_world(page.world_id, state)
 	return DronePhotoRules.ground_stamp(
-		world_name, page.number, ClockPlate.time_text(page.ended_tick)
+		world_name, page.number, ClockText.time_text(page.ended_tick)
 	)
 
 

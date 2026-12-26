@@ -1,10 +1,12 @@
 class_name RingLayout
 extends RefCounted
-## Where the frame's parts sit while the Ring overlay shows, at 1920 x 1080: the Ring at the
+## Where the overlay's parts sit, at 1920 x 1080: the Ring at the
 ## bottom centre, readings top left, speed and settings top right, alerts down the left edge.
 ## A wider window keeps the left group left, the Ring centred and the right group right.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
+## Design width, in pixels.
+const WIDTH: float = 1920.0
 const REGIONS: Dictionary[StringName, Rect2] = {
 	&"readings": Rect2(16, 4, 720, 68),
 	&"power_alarm": Rect2(744, 8, 196, 60),
@@ -27,7 +29,7 @@ const CENTRE: Vector2 = Vector2(149, 149)
 ## Region [param id] in a window [param width] wide.
 static func region(id: StringName, width: float) -> Rect2:
 	var rect: Rect2 = REGIONS[id]
-	var extra: float = width - FrameLayout.WIDTH
+	var extra: float = width - WIDTH
 	if id == &"ring":
 		rect.position.x += extra * 0.5
 	elif id == &"speed" or id == &"call":

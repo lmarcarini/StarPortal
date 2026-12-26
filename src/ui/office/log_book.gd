@@ -18,10 +18,10 @@ signal document_requested(document_id: StringName)
 signal closed
 
 ## The book, relative to the desk area; the divider tabs sit above it.
-const BOOK: Rect2 = Rect2(20, 66, 1084, 700)
+const BOOK: Rect2 = Rect2(20, 66, 1084, 744)
 const TAB: Vector2 = Vector2(128, 44)
 ## The page inside the cover, relative to the book.
-const PAGE: Rect2 = Rect2(16, 16, 1052, 606)
+const PAGE: Rect2 = Rect2(16, 16, 1052, 650)
 ## Rows built beyond the page's edges, so focus can step onto them.
 const _SPARE: float = 3.0 * LogBookPaint.ROW
 const _WHEEL_STEP: float = 3.0 * LogBookPaint.ROW
@@ -337,7 +337,6 @@ func _on_row_input(event: InputEvent, entry: LogEntry) -> void:
 func _draw() -> void:
 	if _state == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.35))
 	for i: int in _tabs.size():
 		var group: StringName = LogBookRules.GROUPS[i]
 		var rect: Rect2 = Rect2(_tabs[i].position, _tabs[i].size)

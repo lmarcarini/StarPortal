@@ -1,7 +1,7 @@
-## The blackout on every station (owner, 2026-12-16): with no plant running the top bar shows
-## NO POWER, the Base key is flagged and the others lose their light, the gate monitor is dead
-## glass, and a pinned BLACKOUT card with no close key sits on the wire. All of it goes once
-## a plant runs (the pre-M14-01 base, whose plant is on).
+## The blackout on every station (owner, 2026-12-16): with no plant running NO POWER stands by
+## the readings, the Base key is flagged and the others lose their light, and a pinned BLACKOUT
+## card with no close key sits on the wire. All of it goes once a plant runs (the pre-M14-01
+## base, whose plant is on).
 ## Bible: docs/content/interface-reference.md section 4
 extends GdUnitTestSuite
 
@@ -69,7 +69,6 @@ func test_the_frame_shows_the_blackout() -> void:
 	assert_bool(frame.station_keys.get_key(&"base").alarm).is_true()
 	assert_bool(frame.station_keys.has_lamp(&"base")).is_true()
 	assert_bool(frame.station_keys.get_key(&"gate").alarm).is_false()
-	assert_bool(frame.gate_monitor.dead).is_true()
 	var card: WireCard = frame.wire.card_of(&"blackout")
 	assert_object(card).is_not_null()
 	assert_int(card.get_keys().size()).is_equal(1)
@@ -83,5 +82,4 @@ func test_a_running_plant_clears_it() -> void:
 	var frame: Frame = _shell.frame
 	assert_bool(frame.power_plate.visible).is_false()
 	assert_bool(frame.station_keys.is_blackout()).is_false()
-	assert_bool(frame.gate_monitor.dead).is_false()
 	assert_object(frame.wire.card_of(&"blackout")).is_null()

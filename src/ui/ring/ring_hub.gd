@@ -6,7 +6,7 @@ extends Control
 ## where to. The top clamp is DIAL: lit once the charge is enough for the address chosen at the
 ## Gate; it and the middle open the Gate. The four station discs are [StationKeys]. Reads the
 ## state only.
-## Bible: docs/content/interface-reference.md section 11 (the Ring overlay)
+## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
 ## The player pressed DIAL or the middle of the Ring.
 signal gate_requested
@@ -32,7 +32,6 @@ var _charge_card: HoverCard = null
 
 func _init() -> void:
 	name = &"RingHub"
-	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var centre: Vector2 = RingLayout.CENTRE
@@ -57,8 +56,8 @@ func show_state(state: GameState, lamp: ChargeLamp.Look, hint: String, need: flo
 		var lines: PackedStringArray = [
 			"%s: %s MWh" % [tr(&"RING_CHARGE"), charge_text()], tr(hint)
 		]
-		if state != null and GateMonitor.is_active(state):
-			lines.insert(0, GateMonitorText.line(state))
+		if state != null and GateText.is_active(state):
+			lines.insert(0, GateText.line(state))
 		var drain: String = drain_text()
 		if not drain.is_empty():
 			lines.append(drain)
@@ -124,7 +123,7 @@ func _set_up(key: Button, rect: Rect2) -> void:
 
 func _draw() -> void:
 	var centre: Vector2 = RingLayout.CENTRE
-	var working: bool = _state != null and GateMonitor.is_active(_state)
+	var working: bool = _state != null and GateText.is_active(_state)
 	draw_circle(centre, _INSIDE_R + 3.0, Color8(9, 12, 15) if not working else Color8(10, 32, 54))
 	if working and _state.gate.mode == GateState.RingMode.LOCKED:
 		_draw_horizon(centre)
@@ -178,14 +177,14 @@ func _draw_dial(centre: Vector2) -> void:
 func _draw_words(centre: Vector2, working: bool) -> void:
 	var tick: int = _state.clock.tick
 	var time: RefText = RefText.make(RefText.LABEL, 36, RefPaint.TEXT, 1.0)
-	time.draw_soft(self, centre + Vector2(0, -46), ClockPlate.time_text(tick), "mm")
+	time.draw_soft(self, centre + Vector2(0, -46), ClockText.time_text(tick), "mm")
 	var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 17, Color8(200, 192, 170))
-	var words: String = ClockPlate.date_text(tick)
+	var words: String = ClockText.date_text(tick)
 	if working:
-		var is_open: bool = GateMonitorText.status_of(_state) == TopBarText.GATE_OPEN
+		var is_open: bool = GateText.status_of(_state) == TopBarText.GATE_OPEN
 		small = small.tinted(RingPaint.CHARGE if is_open else RefPaint.AMBER_HI)
-		words = GateMonitorText.line(_state).get_slice(" · ", 0)
-		words = ("%s %s" % [words, GateMonitorText.time_left(_state)]).strip_edges()
+		words = GateText.line(_state).get_slice(" · ", 0)
+		words = ("%s %s" % [words, GateText.time_left(_state)]).strip_edges()
 	small.draw_soft(self, centre + Vector2(0, -18), RefFit.clipped(small, words, 150.0), "mm")
 	if charge_key.has_focus(true):
 		draw_arc(centre, 78.0, PI, TAU, 48, RefPaint.AMBER_HI, 2.0, true)
