@@ -189,17 +189,6 @@ func test_envoys_move_a_step_once() -> void:
 	)
 
 
-func test_gate_calibration_marks_the_need() -> void:
-	var gauge := ChargeGauge.new()
-	add_child(gauge)
-	gauge.show_state(_state, 50.0)
-	assert_float(gauge.get_need_share()).is_equal(-1.0)
-	_done(&"gate_calibration")
-	gauge.show_state(_state, 50.0)
-	assert_float(gauge.get_need_share()).is_greater_equal(0.0)
-	gauge.free()
-
-
 func test_xenolinguistics_glosses_alien_text() -> void:
 	var rubbing: DocumentDef = Registry.get_def(&"doc_lintel_rubbing") as DocumentDef
 	assert_str(DocumentText.gloss(rubbing, _state)).is_empty()

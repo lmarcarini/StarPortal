@@ -1,7 +1,8 @@
 class_name GateStationView
 extends GameView
-## The Gate tab's view: the Gate hall plate with the Ring's live layers, the console along the
-## bottom, the locker high on the left. Enter or (A) on the station presses the main key.
+## The Gate tab's view: the Gate hall over the whole screen with the Ring's live layers, the main
+## key on the Ring overlay, the team bottom left and the destinations bottom right. Enter or (A)
+## on the station presses the main key.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate)
 
 ## The team report opened by itself (show the Gate).
@@ -240,7 +241,7 @@ func _open_order_sheet(destination: GateDestination) -> void:
 	_place_sheet()
 
 
-## Puts the mission sheet on its region, above the rail and clear of the Ring; in the portal
+## Puts the mission sheet on its region, over the destinations; in the portal
 ## view it is larger, against the right edge (PortalView.sheet_place).
 func _place_sheet() -> void:
 	_sheet.reset_size()
@@ -250,8 +251,7 @@ func _place_sheet() -> void:
 		_sheet.position = rect.position
 		return
 	_sheet.scale = Vector2.ONE
-	var region: Rect2 = GateLayout.REGIONS[&"mission_sheet"]
-	_sheet.position = region.position + Vector2(GateLayout.centre_shift(size.x), 0)
+	_sheet.position = GateLayout.region(&"ring_gate_sheet", size.x).position
 
 
 ## The mission sheet.
@@ -375,13 +375,10 @@ func _on_report_input(event: InputEvent) -> void:
 
 
 func _layout() -> void:
-	GateLayout.place(self, _rack, _console)
-	GateLayout.put(_team, &"team_card", 0.0)
-	var centre: float = GateLayout.centre_shift(size.x)
-	_rail.reset_size()
-	_rail.position = GateLayout.REGIONS[&"send_rail"].position + Vector2(centre, 0)
+	GateLayout.put(_rack, &"ring_gate_where", size.x)
+	GateLayout.put(_team, &"ring_gate_team", size.x)
 	_locker.reset_size()
-	_locker.position = _rack.position + Vector2(_rack.size.x - _locker.size.x - 14.0, 8.0)
+	_locker.position = _rack.position + _rack.locker_place() - Vector2(_locker.size.x, 0)
 
 
 func _unhandled_input(event: InputEvent) -> void:

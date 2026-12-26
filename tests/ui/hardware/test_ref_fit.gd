@@ -23,16 +23,14 @@ func test_a_short_name_is_left_alone() -> void:
 	assert_str(RefFit.clipped(_style, "SILL", 200.0)).is_equal("SILL")
 
 
-func test_the_destination_screen_takes_the_longest_name() -> void:
+func test_two_lines_take_the_longest_name() -> void:
 	var small: RefText = RefText.make(RefText.LABEL, 20, Color.WHITE, 1.5)
-	var lines: PackedStringArray = DestinationMonitor.title_lines(LONG, 184.0)
+	var lines: PackedStringArray = RefFit.wrapped(small, LONG, 184.0, 2)
 	assert_int(lines.size()).is_equal(2)
+	lines.append_array(RefFit.wrapped(small, ONE_WORD, 184.0, 2))
 	for line: String in lines:
 		assert_float(small.width(line)).is_less_equal(184.0)
-	var word: String = DestinationMonitor.title_lines(ONE_WORD, 184.0)[0]
-	var style: RefText = DestinationMonitor.fitted_style(word, 184.0)
-	assert_float(style.width(word)).is_less_equal(184.0)
-	assert_int(DestinationMonitor.title_lines("SILL", 184.0).size()).is_equal(1)
+	assert_int(RefFit.wrapped(small, "SILL", 184.0, 2).size()).is_equal(1)
 
 
 func test_wrapped_keeps_every_word_that_fits() -> void:

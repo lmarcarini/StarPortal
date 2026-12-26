@@ -84,6 +84,64 @@ func test_hostile_icon() -> void:
 	assert_array(icons).contains([&"threat"])
 
 
+func test_the_chosen_card_rises_and_the_open_one_says_so() -> void:
+	var rack: DestinationRack = _view.get_rack()
+	var card: DestinationCard = rack.get_cards()[0]
+	card.pressed.emit()
+	assert_object(rack.get_selected()).is_same(card.get_destination())
+	assert_bool(card.is_open).is_false()
+	_simulation.state.gate.mode = GateState.RingMode.LOCKED
+	_simulation.state.gate.connected_world_id = card.get_destination().world_id
+	rack._process(0.0)
+	assert_bool(card.is_open).is_true()
+
+
+func test_a_card_says_when_it_was_dialled() -> void:
+	var state: GameState = _simulation.state
+	var entry := AddressEntry.new()
+	assert_str(DestinationText.last_line(entry, state)).is_equal(tr(&"STATION_DEST_NEVER"))
+	entry.last_dialed_tick = state.clock.tick
+	assert_str(DestinationText.last_line(entry, state)).is_equal(tr(&"STATION_DEST_TODAY"))
+	state.clock.tick += TimeMath.TICKS_PER_DAY * 2
+	assert_str(DestinationText.last_line(entry, state)).contains("2")
+
+
+func test_an_arrow_shows_only_where_there_is_more() -> void:
+	var rack: DestinationRack = _view.get_rack()
+	var back: RefKey = rack.find_child("Back", false, false) as RefKey
+	var on: RefKey = rack.find_child("On", false, false) as RefKey
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(on.visible).is_false()
+	for i: int in 6:
+		var glyphs: Array[int] = [1, 2, 3, 4, 5, 6 + i]
+		_simulation.state.address_book.entries.append(
+			AddressEntry.create(
+				GateAddress.create(glyphs, 0).key(), AddressEntry.Source.DOCUMENT, &"d"
+			)
+		)
+	rack.rebuild()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(on.visible).is_true()
+	assert_bool(back.visible).is_false()
+	rack.step(1)
+	await get_tree().process_frame
+	assert_bool(back.visible).is_true()
+
+
+func test_the_glyphs_stay_inside_the_photo() -> void:
+	var card: DestinationCard = _view.get_rack().get_cards()[0]
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var icons: Array[Node] = card.find_children("*", "GlyphIcon", true, false)
+	assert_int(icons.size()).is_equal(card.get_destination().address.coordinates.size())
+	var photo: Rect2 = DestinationCard.PHOTO
+	photo.position += DestinationCard.PAPER.position + card.global_position
+	for icon: Control in icons:
+		assert_bool(photo.encloses(icon.get_global_rect())).is_true()
+
+
 func test_rack_clear_of_ring() -> void:
 	_view._layout()
 	var ring_right: float = _view.get_station().anchor(&"ring_outer").x

@@ -1,11 +1,9 @@
 class_name GateConsole
 extends Control
-## The Gate station's console in the frame's bottom bar (interface-reference.md section 5):
-## the destination CRT (dest_crt), the dial block (eight seal lamps in a row over one
-## 400 x 104 key: DIAL amber when idle, CLOSE hazard while open, ANSWER amber with an IGNORE
-## key while an incoming wormhole waits), the charge gauge and the Shutter lever (shown only
-## once the Shutter is installed). Laid out
-## from its own top left at (656, 896); the gauge and the lever keep to the right edge.
+## The Gate station's controls on the Ring overlay (interface-reference.md section 5): the main
+## key on the Ring's top clamp (DIAL, CLOSE while open, ANSWER while an incoming wormhole waits)
+## with where it leads written on it, an IGNORE disc beside it while someone is coming, and the
+## Shutter's disc, there only once the Shutter is installed and lit while it is down.
 ## It submits DialCommand, CloseWormholeCommand, AnswerIncomingCommand,
 ## IgnoreIncomingCommand and SetShutterCommand; a refusal shows as the key's hover reason and
 ## a shake, never as text.
@@ -19,43 +17,31 @@ signal target_changed(address: GateAddress)
 ## The main key's text for each MainKeyRules.Mode.
 const _KEY_TEXT: Array[String] = ["HW_KEY_DIAL", "HW_KEY_CLOSE", "HW_KEY_ANSWER", "HW_KEY_DIAL"]
 
-## Regions inside the console (screen region minus (656, 896)); the right group by its
-## distance from the right edge.
-const DEST_CRT: Rect2 = Rect2(0, 0, 400, 168)
-const DIAL_BLOCK: Rect2 = Rect2(416, 0, 432, 168)
-const SEAL_LAMPS: Rect2 = Rect2(432, 4, 400, 36)
-const MAIN_KEY: Rect2 = Rect2(432, 52, 400, 104)
-const CHARGE_FROM_RIGHT: float = 384.0
-const SHUTTER_FROM_RIGHT: float = 128.0
-
 var _simulation: Simulation = null
 var _destination: GateDestination = null
 var _refusal: StringName = &""
 var _close_busy: Callable = Callable()
 var _shake: Tween = null
-var _ignore: IconKey = IconKey.new()
+var _composing: bool = false
 
-@onready var _monitor: DestinationMonitor = %DestinationMonitor
-@onready var _seals: SealLampRow = %SealLamps
-@onready var _key: BigKey = %MainKey
-@onready var _charge: ChargeGauge = %Charge
-@onready var _lever: Lever = %ShutterLever
+@onready var _key: DialKey = %MainKey
+@onready var _shutter: IconKey = %ShutterKey
+@onready var _ignore: IconKey = %IgnoreKey
 
 
 func _ready() -> void:
 	_key.activated.connect(press_main_key)
-	_lever.toggled.connect(_on_lever)
-	HoverCard.attach(_lever, "STATION_HELP_SHUTTER")
-	_ignore.name = "IgnoreKey"
-	_ignore.icon_id = &"close"
+	_key.set_meta(&"ui_sound", &"select")
+	_key.label_size = 38
+	_shutter.icon_id = &"shutter"
+	_shutter.look = IconKey.Look.DISC
+	_shutter.set_help("STATION_HELP_SHUTTER")
+	_shutter.pressed.connect(toggle_shutter)
+	_ignore.icon_id = &"cross"
+	_ignore.look = IconKey.Look.DISC
 	_ignore.visible = false
 	_ignore.set_help("GATE_INCOMING_IGNORE")
 	_ignore.pressed.connect(ignore_incoming)
-	_ignore.look = IconKey.Look.STEEL
-	add_child(_ignore)
-	_key.label_size = 50
-	_key.set_meta(&"ui_sound", &"select")
-	z_index = 1
 	resized.connect(_layout)
 	_layout()
 	set_process(false)
@@ -66,7 +52,7 @@ func setup(simulation: Simulation) -> void:
 	_simulation = simulation
 	_refusal = &""
 	set_process(true)
-	refresh(RingLook.new())
+	refresh()
 
 
 ## Extra check that makes CLOSE ask to be held (the floor actors' cue in progress).
@@ -74,19 +60,21 @@ func set_close_busy_check(check: Callable) -> void:
 	_close_busy = check
 
 
-## Puts [param destination] on the monitor and makes it the one DIAL dials (null clears).
+## Makes [param destination] the one DIAL dials (null clears).
 func select_destination(destination: GateDestination) -> void:
 	_destination = destination
+	_composing = false
 	_refusal = &""
-	_monitor.show_destination(destination)
+	refresh()
 	target_changed.emit(destination.address if destination != null else null)
 
 
-## Shows NEW ADDRESS on the monitor with [param address] (being composed) as the one to dial.
+## Makes [param address] (being composed) the one to dial; the key then says NEW ADDRESS.
 func select_composing(address: GateAddress) -> void:
 	_destination = GateDestination.of(address, "")
+	_composing = true
 	_refusal = &""
-	_monitor.show_composing(address)
+	refresh()
 	target_changed.emit(address)
 
 
@@ -124,7 +112,7 @@ func press_main_key() -> void:
 				dialled.emit(address)
 		MainKeyRules.Mode.OFF:
 			_refuse(MainKeyRules.reason_of(state, address))
-	refresh(RingLook.of(state.gate, state.clock.tick, _dial_ticks()))
+	refresh()
 
 
 ## Lets the incoming wormhole ring out (IgnoreIncomingCommand).
@@ -149,94 +137,79 @@ func get_main_key() -> BigKey:
 	return _key
 
 
-## The destination monitor.
-func get_monitor() -> DestinationMonitor:
-	return _monitor
-
-
-## The seal lamps.
-func get_seal_lamps() -> SealLampRow:
-	return _seals
-
-
-## The charge gauge.
-func get_charge() -> ChargeGauge:
-	return _charge
-
-
-## The Shutter lever.
-func get_lever() -> Lever:
-	return _lever
+## The Shutter's disc.
+func get_shutter_key() -> IconKey:
+	return _shutter
 
 
 func _process(_delta: float) -> void:
-	if _simulation == null:
-		return
-	var state: GameState = _simulation.state
-	refresh(RingLook.of(state.gate, state.clock.tick, _dial_ticks()))
+	refresh()
 
 
-## Redraws every part for the state and [param look].
-func refresh(look: RingLook) -> void:
-	if _simulation == null:
+## Redraws every key for the state now.
+func refresh() -> void:
+	if _simulation == null or not is_node_ready():
 		return
 	var state: GameState = _simulation.state
 	var address: GateAddress = _destination.address if _destination != null else null
 	var mode: MainKeyRules.Mode = MainKeyRules.mode_of(state, address)
-	_seals.show_look(look)
-	var need: float = GateQueries.lock_energy_mwh(state, address) if address != null else 0.0
-	_charge.show_state(state, need)
+	var closes: bool = mode == MainKeyRules.Mode.CLOSE
 	_key.text = _KEY_TEXT[mode]
-	_key.label_size = 46 if mode == MainKeyRules.Mode.CLOSE else 50
-	_key.key_style = (
-		BigKey.KeyStyle.HAZARD if mode == MainKeyRules.Mode.CLOSE else BigKey.KeyStyle.AMBER
-	)
-	if _ignore.visible != (mode == MainKeyRules.Mode.ANSWER):
-		_ignore.visible = mode == MainKeyRules.Mode.ANSWER
-		_layout()
+	_key.is_ready = mode != MainKeyRules.Mode.OFF
+	_key.key_style = BigKey.KeyStyle.HAZARD if closes else BigKey.KeyStyle.AMBER
+	var words: String = leads_to(mode)
+	if words != _key.caption:
+		_key.caption = words
+	_ignore.visible = mode == MainKeyRules.Mode.ANSWER
 	var busy: bool = MainKeyRules.close_needs_confirm(state)
 	if _close_busy.is_valid():
 		var extra: bool = _close_busy.call()
 		busy = busy or extra
-	_key.hold_to_confirm = mode == MainKeyRules.Mode.CLOSE and busy
+	_key.hold_to_confirm = closes and busy
 	var reason: StringName = MainKeyRules.reason_of(state, address)
-	if mode == MainKeyRules.Mode.CLOSE or mode == MainKeyRules.Mode.ANSWER:
+	if closes or mode == MainKeyRules.Mode.ANSWER:
 		reason = &""
 	_set_key_reason(_refusal if _refusal != &"" else reason)
-	_lever.visible = ShutterRules.is_installed(state)
-	_lever.set_pressed_no_signal(ShutterRules.is_closed(state))
+	_shutter.visible = ShutterRules.is_installed(state)
+	var down: bool = ShutterRules.is_closed(state)
+	_shutter.set_state(IconKey.KeyState.ACTIVE if down else IconKey.KeyState.READY)
+
+
+## Where the main key leads in [param mode]: the open wormhole's world, the destination's name,
+## NEW ADDRESS for one never reached, "" for none.
+func leads_to(mode: MainKeyRules.Mode) -> String:
+	var state: GameState = _simulation.state
+	if mode == MainKeyRules.Mode.CLOSE:
+		var world: StringName = state.gate.connected_world_id
+		return "" if world.is_empty() else LocationName.of(world, state)
+	if _destination == null or mode == MainKeyRules.Mode.ANSWER:
+		return ""
+	if _composing or _destination.title.is_empty():
+		return tr(&"STATION_NEW_ADDRESS").capitalize()
+	return _destination.title
+
+
+## Lowers or raises the Shutter.
+func toggle_shutter() -> void:
+	if _simulation == null:
+		return
+	_simulation.submit(SetShutterCommand.create(not ShutterRules.is_closed(_simulation.state)))
+	refresh()
 
 
 func _layout() -> void:
-	_place(_monitor, DEST_CRT)
-	_place(_seals, SEAL_LAMPS)
-	var key: Rect2 = MAIN_KEY
-	if _ignore.visible:
-		key.size.x -= 104.0
-		_place(_ignore, Rect2(key.end.x + 8.0, key.position.y, 96.0, key.size.y))
-	_place(_key, key)
-	_place(_charge, Rect2(size.x - CHARGE_FROM_RIGHT, 0, 240, 168))
-	_place(_lever, Rect2(size.x - SHUTTER_FROM_RIGHT, 0, 128, 168))
-	queue_redraw()
-
-
-static func _place(control: Control, rect: Rect2) -> void:
-	control.custom_minimum_size = Vector2.ZERO
-	control.position = rect.position
-	control.size = rect.size
-
-
-func _draw() -> void:
-	RefPaint.steel_plate(self, DIAL_BLOCK, false, true)
+	GateLayout.put(_key, &"ring_gate_dial", size.x)
+	GateLayout.put(_shutter, &"ring_gate_shutter", size.x)
+	GateLayout.put(_ignore, &"ring_gate_ignore", size.x)
 
 
 func _set_key_reason(key: StringName) -> void:
 	var card: HoverCard = _key.find_child("HoverCard", false, false) as HoverCard
 	var help: String = String(key) if key != &"" else "STATION_HELP_MAIN_KEY"
 	if card == null:
-		HoverCard.attach(_key, help)
-		return
+		card = HoverCard.attach(_key, help)
 	card.set_text(help)
+	card.is_quiet = key.is_empty()
 
 
 func _refuse(key: StringName) -> void:
@@ -244,20 +217,7 @@ func _refuse(key: StringName) -> void:
 	_set_key_reason(key)
 	if _shake != null:
 		_shake.kill()
-	var start: float = _key.position.x
+	var start: float = GateLayout.region(&"ring_gate_dial", size.x).position.x
 	_shake = create_tween()
 	for dx: float in [6.0, -6.0, 4.0, -4.0, 0.0]:
 		_shake.tween_property(_key, "position:x", start + dx, 0.04)
-
-
-func _on_lever(down: bool) -> void:
-	if _simulation == null:
-		return
-	var result: CommandResult = _simulation.submit(SetShutterCommand.create(down))
-	if not result.is_ok:
-		_lever.set_pressed_no_signal(not down)
-
-
-func _dial_ticks() -> int:
-	var balance: BalanceConfig = _simulation.state.balance
-	return balance.dial_duration_ticks if balance != null else 1

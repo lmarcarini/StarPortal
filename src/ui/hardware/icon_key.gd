@@ -7,9 +7,9 @@ extends Button
 
 ## Key states.
 enum KeyState { READY, ACTIVE, USED, UNAVAILABLE }
-## Looks: the old kit, the reference's steel key, or a key printed on paper (the mission
-## sheet).
-enum Look { CLASSIC, STEEL, PAPER }
+## Looks: the old kit, the reference's steel key, a key printed on paper (the mission sheet), or
+## the Ring overlay's bronze disc.
+enum Look { CLASSIC, STEEL, PAPER, DISC }
 
 const _ICON: Color = Color("#ece6d2")
 const _LIT: Color = Color("#e8a33d")
@@ -72,6 +72,9 @@ func get_state() -> KeyState:
 
 
 func _draw() -> void:
+	if look == Look.DISC:
+		RingKeyFace.draw_icon_disc(self, _state)
+		return
 	if look != Look.CLASSIC:
 		RefKeyLook.draw(self, look == Look.PAPER, _state)
 		return
