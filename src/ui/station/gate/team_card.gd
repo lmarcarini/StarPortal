@@ -1,16 +1,20 @@
 class_name TeamCard
 extends Button
-## The team in the field (interface-reference.md section 5, team_card): a paper card with a strip
-## in the purpose colour (amber with no team), the team, purpose and world (24), the member faces
-## (52 x 52, 44 for a team of five), the leader's first, framed in the purpose colour over a brass
-## chevron tab (M9-07), a ring clock of the time left and the due date; the hover card gives
-## what the base last heard. Hidden while no team is out, unless a team report waits: then the
-## card names the report and opens it. With several teams out (M10-04) it shows the team on the
-## Ring's world, else the one picked on the TeamStrip above it, else the first in the queue.
+## The team in the field (interface-reference.md section 5, ring_gate_team): a paper card with a
+## strip in the purpose colour (amber with no team), the team and world, the purpose under them,
+## the member faces (52 x 52, 44 for a team of five), the leader's first, framed in the purpose
+## colour over a brass chevron tab (M9-07), and a ring clock of the time left; the hover card gives
+## what the base last heard and the due date. Hidden while no team is out, unless a team report
+## waits: then the card names the report and opens it. With several teams out (M10-04) it shows the
+## team on the Ring's world, else the one picked on the TeamStrip above it, else the first in the
+## queue.
 ## Bible: docs/content/interface-reference.md section 5; m10-many-teams.md section 3
 
 ## Card size, in pixels.
-const SIZE: Vector2 = Vector2(368, 148)
+const SIZE: Vector2 = Vector2(392, 138)
+## Where the faces stand, and the quieter ink.
+const FACES: Vector2 = Vector2(22, 60)
+const _QUIET: Color = Color8(92, 82, 60)
 
 ## True while a team report waits to be read (the card then shows a report icon; pressing
 ## it opens the report).
@@ -83,16 +87,15 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 		return
 	var heard: String = GateRoomFormat.date_time(plan.heard_tick) if plan.heard_tick >= 0 else "—"
-	_card.set_text(
-		tr(&"STATION_TEAM_HEARD").format(
-			{
-				"world": AddressBookText.name_of_world(plan.world_id, _simulation.state),
-				"days": plan.heard_days,
-				"of": plan.days(),
-				"heard": heard
-			}
-		)
+	var last: String = tr(&"STATION_TEAM_HEARD").format(
+		{
+			"world": AddressBookText.name_of_world(plan.world_id, _simulation.state),
+			"days": plan.heard_days,
+			"of": plan.days(),
+			"heard": heard
+		}
 	)
+	_card.set_text("%s\n%s" % [last, TeamCardText.due(plan)])
 	queue_redraw()
 
 
@@ -105,29 +108,43 @@ func _draw() -> void:
 	RefPaint.paper(self, rect, strip)
 	if has_focus(true):
 		RefPaint.outline(self, rect.grow(3.0), RefPaint.AMBER, 2.0)
-	var title: RefText = RefText.make(RefText.LABEL, 24, RefPaint.INK, 2.0)
-	if not plan.is_out():
-		title.draw(self, Vector2(22, 14), tr(&"STATION_TEAM_REPORT_WAITING"))
-		RefIcons.draw(self, &"list", Rect2(size.x - 80, 44, 56, 56), RefPaint.INK)
+	if plan.is_out():
+		_draw_team(plan)
 		return
+	var title: RefText = RefText.make(RefText.LABEL, 25, RefPaint.INK)
+	title.draw(self, Vector2(22, size.y * 0.5), tr(&"STATION_TEAM_REPORT_WAITING"), "lm")
+	RefIcons.draw(self, &"list", Rect2(size.x - 84, size.y * 0.5 - 28, 56, 56), RefPaint.INK)
+
+
+func _draw_team(plan: ExpeditionState) -> void:
+	var missing: bool = plan.mode == ExpeditionState.Mode.MISSING
+	var room: float = size.x - (72.0 if missing else 40.0)
 	var words: String = TeamCardText.title(_simulation.state, plan)
-	title = MissionSheetPaint.fitted(RefText.LABEL, 24, RefPaint.INK, 2.0, words, size.x - 72)
-	title.draw(self, Vector2(22, 14), words)
+	var title: RefText = RefText.make(RefText.LABEL, 25, RefPaint.INK)
+	title = RefFit.shrunk(title, words, room, 18)
+	title.draw(self, Vector2(22, 20), RefFit.clipped(title, words, room), "lm")
+	var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 17, _QUIET)
+	small.draw(self, Vector2(22, 42), TeamCardText.mission(plan), "lm")
+	if missing:
+		RefIcons.draw(self, &"threat", Rect2(size.x - 38, 10, 24, 24), RefPaint.RED)
+	_draw_faces(plan)
+	var c: Vector2 = Vector2(size.x - 54, 86)
+	draw_arc(c, 35.0, 0, TAU, 48, Color8(160, 150, 125), 6.0, true)
+	draw_arc(c, 35.0, -PI / 2, -PI / 2 + TAU * time_left(), 48, Color8(150, 96, 22), 6.0, true)
+	var left: String = TeamCardText.time_left(_simulation.state, plan)
+	var clock: RefText = RefText.make(RefText.LABEL, 21, RefPaint.INK)
+	RefFit.shrunk(clock, left, 56.0, 13).draw(self, c, left, "mm")
+
+
+func _draw_faces(plan: ExpeditionState) -> void:
 	var ids: Array[StringName] = plan.member_ids()
 	var step: float = 62.0 if ids.size() <= 4 else 50.0
 	var side: float = 52.0 if ids.size() <= 4 else 44.0
 	for i: int in ids.size():
 		var person: PersonState = _simulation.state.staff.find_person(ids[i])
-		FaceTile.draw_face(self, Rect2(22 + i * step, 52, side, side), person)
-	if not ids.is_empty():
-		draw_rect(Rect2(22, 52, side, side).grow(2.0), PurposeLook.colour(plan.purpose), false, 2.0)
-		MissionSheetPaint.leader_tab(self, Rect2(22, 52 + side + 3, side, 10))
-	var c: Vector2 = Vector2(size.x - 54, 78)
-	draw_arc(c, 31.0, 0, TAU, 48, Color8(160, 150, 125), 6.0, true)
-	draw_arc(c, 31.0, -PI / 2, -PI / 2 + TAU * time_left(), 48, Color8(150, 96, 22), 6.0, true)
-	var left: RefText = RefText.make(RefText.MONO_BOLD, 15, RefPaint.INK)
-	left.draw(self, c, TeamCardText.time_left(_simulation.state, plan), "mm")
-	var due: RefText = RefText.make(RefText.LABEL_MEDIUM, 16, Color8(90, 84, 66), 1.0)
-	due.draw(self, Vector2(22, size.y - 14), TeamCardText.due(plan), "ls")
-	if plan.mode == ExpeditionState.Mode.MISSING:
-		RefIcons.draw(self, &"threat", Rect2(size.x - 40, 10, 24, 24), RefPaint.RED)
+		FaceTile.draw_face(self, Rect2(FACES + Vector2(i * step, 0), Vector2(side, side)), person)
+	if ids.is_empty():
+		return
+	var leader: Rect2 = Rect2(FACES, Vector2(side, side))
+	draw_rect(leader.grow(2.0), PurposeLook.colour(plan.purpose), false, 2.0)
+	MissionSheetPaint.leader_tab(self, Rect2(FACES.x, leader.end.y + 3, side, 10))

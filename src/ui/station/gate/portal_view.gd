@@ -50,7 +50,7 @@ const SHEET_LEAST: float = 0.85
 ## LEAVE OPEN in the top left corner when the console is up: its gap from the edges and its
 ## size (a back arrow only, no label).
 const CORNER: float = 32.0
-const BACK_SIZE: Vector2 = Vector2(92, 92)
+const BACK_SIZE: Vector2 = Vector2(64, 64)
 
 ## True while something sent through is still to be seen (the Drone's screen, a team on the ramp).
 ## Set by the Gate station.
@@ -87,7 +87,7 @@ func _ready() -> void:
 	add_child(_close)
 	_leave.name = "LeaveOpen"
 	_leave.icon_id = &"prev"
-	_leave.look = IconKey.Look.STEEL
+	_leave.look = IconKey.Look.DISC
 	_leave.label = "PORTAL_LEAVE_OPEN"
 	_leave.set_help("PORTAL_HELP_LEAVE")
 	_leave.pressed.connect(leave)
@@ -312,11 +312,10 @@ func _draw() -> void:
 	if _simulation == null:
 		return
 	var bar: Rect2 = Rect2(0, size.y - BAR_BOTTOM - BUTTON_SIZE.y - 28.0, size.x, 400.0)
-	draw_rect(Rect2(0, 0, size.x, 150.0), Color(0, 0, 0, 0.35))
+	RingPaint.fade(self, Rect2(0, 0, size.x, 170.0), 0.75, 0.0)
 	if not uses_desk():
 		draw_rect(bar, Color(0, 0, 0, 0.35))
-	var plate: Rect2 = Rect2((size.x - PLATE.x) * 0.5, 24.0, PLATE.x, PLATE.y)
-	RefPaint.steel_plate(self, plate, true, true)
+	var plate: Rect2 = Rect2(CORNER + BACK_SIZE.x + 8.0, 18.0, PLATE.x, PLATE.y)
 	PortalViewText.draw_plate(self, plate, _simulation.state)
 
 

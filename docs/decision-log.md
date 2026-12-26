@@ -677,3 +677,9 @@ Each entry has four fields:
 - **Decision:** The Ring overlay shrinks to 298 × 160 px and its station keys become symbols, named only under the pointer. Rooms carry no name on their floor: each kind has its own flooring and light colour (`RoomFinish`), goes dark when it is off, and is named when pointed at. Demolish is a red key with a bulldozer, held as before. Gemunu Libre replaces Barlow Condensed for labels and headings.
 - **Reason:** Owner, 2026-12-25: the Ring took too much space, painted names were hidden by furniture, Demolish should stand out, and the typeface should set the game apart without looking odd. The typeface and the floors' looks are Claude's proposal.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 3, 8 and 11, [bible/art-and-audio.md](bible/art-and-audio.md)
+
+## 2026-12-26 — The Gate on the Ring overlay
+
+- **Decision:** The Gate station takes the Ring overlay: its hall fills the screen; the main key stands on the overlay Ring's top clamp and says where it leads; the destinations are paper photo cards in a row at the bottom right, with the address in glyphs until the Drone has a photo; the team in the field is a paper card at the bottom left. The green CRT, the charge gauge, the seal lamp row and the steel panel go: the Ring's blue arc shows the charge and marks what the dial needs. The console of the open wormhole stays as it was.
+- **Reason:** Owner, 2026-12-25 and 26: the Ring direction was chosen for every station, and the owner asked to go on with the revamp. The layout follows the mock-up shown to the owner; the glyph cards and the key's second line are Claude's proposal.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 5 and 11

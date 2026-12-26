@@ -338,6 +338,9 @@ left, and one bottom bar holding the four station keys, the destination monitor,
 DIAL/CLOSE key with its seal lamps, the gauge and the Shutter lever. The names stay the
 game's own: the Ring, Site CAIRN.
 
+**Since 2026-12-25** the steel bars, the gauge, the CRT and the lamp row give way to the Ring
+overlay, station by station: [interface-reference.md](interface-reference.md) section 11.
+
 **Where the pictures come from.** The owner asked whether pre-rendered 3D is possible
 instead of painted backdrops, with no dedicated graphics card needed.
 

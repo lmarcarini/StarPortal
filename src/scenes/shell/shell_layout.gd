@@ -1,9 +1,9 @@
 class_name ShellLayout
 extends RefCounted
 ## Where the shell puts the views under the frame (interface-reference.md sections 1, 2 and 4):
-## the Gate station full bleed behind every bar and panel (its console drawn over the bottom
-## bar), the Base, the Lab, the Office desk and its Documents, Personnel and Finances folders
-## over the whole window (their regions are the reference's, console included); every other
+## the Gate station full bleed behind every bar and panel (its main key on the Ring), the Base,
+## the Lab, the Office desk and its Documents, Personnel and Finances folders over the whole
+## window (their regions are the reference's, console included); every other
 ## view in the station area, with its station's folder strip inside it when there is more than
 ## one folder (never on the Office, whose folders open from the desk), on the plain backdrop.
 ## Bible: docs/content/interface-reference.md sections 1, 2 and 4
@@ -40,9 +40,10 @@ static func fit(switcher: ViewSwitcher, backdrop: Control, frame: Frame) -> void
 		)
 	)
 	backdrop.visible = not gate
-	var on_ring: bool = switcher.current_station() == &"base"
+	var on_ring: bool = gate or switcher.current_station() == &"base"
 	frame.show_ring(on_ring)
-	frame.show_station_console(not gate and not on_ring)
+	frame.ring.show_dial_key(not gate)
+	frame.show_station_console(not on_ring)
 	var folders: Array = ViewSwitcher.STATIONS.get(switcher.current_station(), [])
 	var office: bool = switcher.current_station() == &"office"
 	switcher.get_tab_bar().visible = folders.size() > 1 and not full and not office

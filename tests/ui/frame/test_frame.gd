@@ -22,6 +22,9 @@ func before_test() -> void:
 	ClassicStart.use_in_shell()
 	_runner = scene_runner(_shell)
 	await _runner.await_input_processed()
+	# The Office still has the bars; the Ring overlay has tests/ui/ring/.
+	_shell.view_switcher.show_station(&"office")
+	await _runner.simulate_frames(2)
 
 
 func after_test() -> void:

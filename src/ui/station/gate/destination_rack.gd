@@ -1,12 +1,10 @@
 class_name DestinationRack
 extends Control
-## The right panel DESTINATIONS (interface-reference.md section 5, right_panel): a steel
-## plate with the header (Ring icon, title 24), the selected destination large (picture
-## 328 x 180 framed amber, or blue while its wormhole is open; name 34; one dim line; status
-## icons right), every Address Book entry as a 164 x 132 card in a two-column grid in rack
-## order (scrolling when there are more than fit) and + NEW ADDRESS at the foot, 64 high.
-## The filter (all, with team, unvisited) is kept as a method; the reference has no key for
-## it.
+## Where to go (interface-reference.md section 5, ring_gate_where): every Address Book entry as a
+## photo card on paper in one row in rack order, bottom right, the chosen one raised with an amber
+## edge; an arrow at an end that has more; NEW ADDRESS above them. The hall shows between the
+## cards: nothing stands behind them.
+## The filter (all, with team, unvisited) is kept as a method; there is no key for it.
 ## Bible: docs/content/interface-reference.md section 5
 
 ## A card was chosen: put [param destination] on the monitor.
@@ -26,16 +24,25 @@ const _FILTER_HELP: Array[String] = [
 	"STATION_FILTER_ALL", "STATION_FILTER_TEAM", "STATION_FILTER_UNVISITED"
 ]
 
+## Top of the row of cards and the gap between two.
+const CARDS_TOP: float = 42.0
+const GAP: int = 12
+## NEW ADDRESS, from the panel's right edge, and the arrows' side.
+const NEW_SIZE: Vector2 = Vector2(176, 40)
+const ARROW: float = 40.0
+## Room for each card's shadow and focus ring inside the scrolled row.
+const _EDGE: float = 6.0
+
 var _simulation: Simulation = null
 var _filter: DestinationText.Filter = DestinationText.Filter.ALL
 var _selected_key: String = ""
 var _filter_key: IconKey = IconKey.new()
 var _scroll: ScrollContainer = ScrollContainer.new()
-var _cards: GridContainer = GridContainer.new()
+var _cards: HBoxContainer = HBoxContainer.new()
 var _new: RefKey = RefKey.new()
-var _picture: WorldThumb = WorldThumb.new()
+var _back: RefKey = RefKey.new()
+var _on: RefKey = RefKey.new()
 var _selected: GateDestination = null
-var _open: bool = false
 
 
 func _ready() -> void:
@@ -44,23 +51,25 @@ func _ready() -> void:
 	_filter_key.visible = false
 	_filter_key.pressed.connect(cycle_filter)
 	add_child(_filter_key)
-	_picture.position = RackLook.PICTURE.position + Vector2(3, 3)
-	_picture.size = RackLook.PICTURE.size - Vector2(6, 6)
-	add_child(_picture)
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.position = RackLook.GRID.position
-	_scroll.size = RackLook.GRID.size
-	_cards.columns = 2
-	_cards.add_theme_constant_override(&"h_separation", 12)
-	_cards.add_theme_constant_override(&"v_separation", 12)
-	_scroll.add_child(_cards)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_cards.add_theme_constant_override(&"separation", GAP)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.add_theme_constant_override(&"margin_left", int(_EDGE))
+	margin.add_theme_constant_override(&"margin_right", int(_EDGE))
+	margin.add_child(_cards)
+	_scroll.add_child(margin)
 	add_child(_scroll)
 	_new.name = "NewAddress"
+	_new.skin = RefKey.Finish.WORD
 	_new.label = "STATION_NEW_ADDRESS_KEY"
-	_new.label_size = 24
+	_new.label_size = 25
 	_new.set_help("STATION_NEW_ADDRESS")
 	_new.pressed.connect(new_address_requested.emit)
 	add_child(_new)
+	_add_arrow(_back, "Back", &"arrow_left", -1)
+	_add_arrow(_on, "On", &"arrow", 1)
 	resized.connect(_layout)
 	_layout()
 	_show_filter()
@@ -74,6 +83,11 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	EventBus.address_book_changed.disconnect(rebuild)
 	EventBus.world_status_changed.disconnect(_on_world_changed)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		rebuild()
 
 
 ## Reads [param simulation]'s Address Book.
@@ -94,6 +108,7 @@ func rebuild() -> void:
 	for entry: AddressEntry in DestinationText.ordered(state, _filter):
 		var card: DestinationCard = DestinationCard.new()
 		card.show_destination(destination_of(entry, state), entry.address_key, entry.pinned)
+		card.line = DestinationText.last_line(entry, state)
 		card.button_pressed = entry.address_key == _selected_key
 		card.selected.connect(_on_selected)
 		card.flipped.connect(_on_flipped)
@@ -158,8 +173,6 @@ func _show_filter() -> void:
 func _on_selected(card: DestinationCard) -> void:
 	_selected_key = card.get_key()
 	_selected = card.get_destination()
-	_picture.show_world(_selected.world_id)
-	queue_redraw()
 	for other: DestinationCard in get_cards():
 		other.set_pressed_no_signal(other == card)
 		other.queue_redraw()
@@ -193,28 +206,57 @@ func select_key(key: String) -> bool:
 	return false
 
 
-## The destination shown large, or null.
+## The destination chosen, or null.
 func get_selected() -> GateDestination:
 	return _selected
 
 
+## The top right corner of the keys that stand left of NEW ADDRESS (the locker's).
+func locker_place() -> Vector2:
+	return Vector2(size.x - NEW_SIZE.x - 20.0, -8.0)
+
+
+## Scrolls the row a card on ([param way] 1) or back (-1).
+func step(way: int) -> void:
+	_scroll.scroll_horizontal += way * roundi(DestinationCard.CARD_SIZE.x + GAP)
+
+
+func _add_arrow(key: RefKey, title: String, icon: StringName, way: int) -> void:
+	key.name = title
+	key.skin = RefKey.Finish.DISC
+	key.icon_id = icon
+	key.focus_mode = Control.FOCUS_NONE
+	key.size = Vector2(ARROW, ARROW)
+	key.pressed.connect(step.bind(way))
+	add_child(key)
+
+
 func _layout() -> void:
-	_new.position = Vector2(14, size.y - 80)
-	_new.size = Vector2(size.x - 28, 64)
-	_scroll.size = Vector2(RackLook.GRID.size.x, size.y - 96 - RackLook.GRID.position.y)
+	_new.position = Vector2(size.x - NEW_SIZE.x, -4.0)
+	_new.size = NEW_SIZE
+	_scroll.position = Vector2(-_EDGE, CARDS_TOP)
+	_scroll.size = Vector2(size.x + _EDGE * 2.0, DestinationCard.CARD_SIZE.y)
+	var y: float = CARDS_TOP + (DestinationCard.CARD_SIZE.y - ARROW) * 0.5
+	_back.position = Vector2(-ARROW * 0.5, y)
+	_on.position = Vector2(size.x - ARROW * 0.6, y)
+	queue_redraw()
 
 
 func _process(_delta: float) -> void:
-	if _simulation != null and _selected != null:
-		var open: bool = RackLook.is_open(_simulation.state, _selected)
-		if open != _open:
-			_open = open
-			queue_redraw()
+	if _simulation == null:
+		return
+	for card: DestinationCard in get_cards():
+		card.is_open = DestinationText.is_open(card.get_destination(), _simulation.state)
+	var bar: HScrollBar = _scroll.get_h_scroll_bar()
+	_back.visible = bar.value > 1.0
+	_on.visible = bar.value + bar.page < bar.max_value - 1.0
 
 
 func _draw() -> void:
-	var state: GameState = null if _simulation == null else _simulation.state
-	RackLook.draw(self, _selected, _open, RackLook.line_of(state, _selected_key))
+	var title: RefText = RefText.make(RefText.LABEL, 27, RefPaint.TEXT, 1.0)
+	var words: String = tr(&"STATION_WHERE_TO")
+	RingPaint.soft_dark(self, Rect2(-12, -2, title.width(words) + 24.0, 34), 0.55)
+	title.draw_soft(self, Vector2(0, 14), words, "lm")
 
 
 func _on_flipped(card: DestinationCard) -> void:

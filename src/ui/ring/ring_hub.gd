@@ -25,6 +25,7 @@ var charge_key: Button = Button.new()
 
 var _state: GameState = null
 var _ready_to_dial: bool = false
+var _need_mwh: float = -1.0
 var _dial_card: HoverCard = null
 var _charge_card: HoverCard = null
 
@@ -46,10 +47,11 @@ func _ready() -> void:
 	_charge_card = HoverCard.attach(charge_key, "FRAME_CHARGE_HINT")
 
 
-## Shows [param state]; [param lamp] is the charge lamp (lit: enough to dial) and [param hint]
-## the hover line of the charge.
-func show_state(state: GameState, lamp: ChargeLamp.Look, hint: String) -> void:
+## Shows [param state]; [param lamp] is the charge lamp (lit: enough to dial), [param hint]
+## the hover line of the charge and [param need] the MWh a dial needs (below 0: not known yet).
+func show_state(state: GameState, lamp: ChargeLamp.Look, hint: String, need: float = -1.0) -> void:
 	_state = state
+	_need_mwh = need if lamp != ChargeLamp.Look.NONE else -1.0
 	_ready_to_dial = lamp == ChargeLamp.Look.LIT
 	if _charge_card != null:
 		var lines: PackedStringArray = [
@@ -57,6 +59,9 @@ func show_state(state: GameState, lamp: ChargeLamp.Look, hint: String) -> void:
 		]
 		if state != null and GateMonitor.is_active(state):
 			lines.insert(0, GateMonitorText.line(state))
+		var drain: String = drain_text()
+		if not drain.is_empty():
+			lines.append(drain)
 		_charge_card.set_text("\n".join(lines))
 	queue_redraw()
 
@@ -67,6 +72,28 @@ func charge_share() -> float:
 		return 0.0
 	var capacity: float = PowerRules.capacity_mwh(_state)
 	return 0.0 if capacity <= 0.0 else clampf(_state.power.stored_mwh / capacity, 0.0, 1.0)
+
+
+## Where on the arc the charge a dial needs is marked, 0 to 1; -1 when it is not known.
+func need_share() -> float:
+	if _state == null or _need_mwh < 0.0:
+		return -1.0
+	return clampf(_need_mwh / maxf(PowerRules.capacity_mwh(_state), 1.0), 0.0, 1.0)
+
+
+## What the open wormhole takes from the charge each hour; "" while it takes nothing.
+func drain_text() -> String:
+	if _state == null or _state.gate.mode != GateState.RingMode.LOCKED:
+		return ""
+	if _state.gate.is_incoming_lock():
+		return ""
+	return tr(&"RING_DRAIN").format({"n": roundi(PowerRules.drain_mw(_state))})
+
+
+## Shows the DIAL key on the top clamp ([param on]), or leaves the clamp to the Gate's own key.
+func show_dial_key(on: bool) -> void:
+	dial_key.visible = on
+	queue_redraw()
 
 
 ## "214/400".
@@ -116,6 +143,7 @@ func _draw_horizon(centre: Vector2) -> void:
 
 func _draw_charge(centre: Vector2) -> void:
 	draw_arc(centre, ARC_R, PI, TAU, 72, RingPaint.CHARGE_EMPTY, ARC_WIDTH + 1.5, true)
+	_draw_need(centre)
 	var share: float = charge_share()
 	if share <= 0.0:
 		return
@@ -125,6 +153,16 @@ func _draw_charge(centre: Vector2) -> void:
 			centre, ARC_R, PI, to, 72, Color(RingPaint.CHARGE_GLOW, 0.14), 18.0 - i * 3.0, true
 		)
 	draw_arc(centre, ARC_R, PI, to, 72, RingPaint.CHARGE, ARC_WIDTH, true)
+
+
+## A mark across the arc at the charge the chosen dial needs, drawn last of all.
+func _draw_need(centre: Vector2) -> void:
+	var share: float = need_share()
+	if share < 0.0:
+		return
+	var way: Vector2 = Vector2.from_angle(PI + PI * share)
+	var ink: Color = RingPaint.CHARGE if _ready_to_dial else RefPaint.AMBER_HI
+	draw_line(centre + way * (ARC_R - 14.0), centre + way * (ARC_R - 5.0), ink, 4.0, true)
 
 
 func _draw_dial(centre: Vector2) -> void:
