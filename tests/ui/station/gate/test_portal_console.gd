@@ -2,8 +2,8 @@
 ## give way to the console's bays (the rail stays as hidden logic): the drone controls launch the
 ## Drone from its station in the hall, the mission bay opens the mission sheet, comms follows the
 ## hail key and is an empty slot until the Ring radio is made, the cut-off shuts the wormhole (its
-## guard first while the Drone is out), the portal's light falls on the panel while the wormhole is
-## open, the sheet stops above the console, LEAVE OPEN is a bare back arrow in the corner, and
+## guard first while the Drone is out), the 3D panel rises, lights and moves with the state, the
+## sheet stops above the console, LEAVE OPEN is a bare back arrow in the corner, and
 ## gameplay/gate_action_rail brings the keys back.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 extends GdUnitTestSuite
@@ -190,26 +190,93 @@ func test_the_cut_off_shuts_the_wormhole() -> void:
 
 
 func test_the_portal_light_falls_on_the_panel_while_open() -> void:
-	assert_float(_console().glow.target).is_zero()
+	_console().refresh_model()
+	assert_bool(_console().get_model().wormhole).is_false()
 	_open()
-	assert_float(_console().glow.target).is_equal(1.0)
-	var glow: PortalGlow = _console().glow
-	var middle: Vector2 = Vector2(glow.size.x * 0.5, glow.top)
-	assert_float(glow.strength_at(middle)).is_greater(0.9)
-	assert_float(glow.strength_at(Vector2(0, glow.top))).is_less(glow.strength_at(middle))
-	var lower: Vector2 = middle + Vector2(0, glow.reach * 0.5)
-	assert_float(glow.strength_at(lower)).is_less(glow.strength_at(middle))
+	_console().refresh_model()
+	assert_bool(_console().get_model().wormhole).is_true()
+	assert_bool(_console().get_model().hostile).is_false()
+	_state().gate.is_hostile = true
+	_layer().refresh()
+	_console().refresh_model()
+	assert_bool(_console().get_model().hostile).is_true()
 
 
-func test_the_glow_eases_toward_its_target() -> void:
-	var glow := PortalGlow.new()
-	add_child(glow)
-	glow.target = 1.0
-	glow._process(0.2)
-	assert_float(glow.light).is_equal_approx(0.3, 0.001)
-	glow._process(2.0)
-	assert_float(glow.light).is_equal(1.0)
-	glow.free()
+## The 3D panel rises with the view and sinks when the player leaves it.
+func test_the_panel_rises_with_the_view_and_sinks_after() -> void:
+	var model: PortalConsole3D = _console().get_model()
+	assert_bool(model.visible).is_false()
+	_open()
+	assert_bool(model.raised).is_true()
+	model._process(PortalConsole3D.RISE_SECONDS)
+	assert_bool(model.visible).is_true()
+	assert_float(model.position.y).is_equal_approx(0.0, 0.001)
+	_view.portal.leave()
+	assert_bool(model.raised).is_false()
+	model._process(PortalConsole3D.RISE_SECONDS)
+	assert_bool(model.visible).is_false()
+
+
+## Every control has its own place inside the view, at the panel, at both screen shapes.
+func test_the_places_to_click_lie_on_the_panel_and_apart() -> void:
+	_open()
+	for width: float in [1920.0, 2560.0]:
+		_holder.size = Vector2(width, 1080)
+		_console()._layout()
+		var view: Rect2 = Rect2(Vector2.ZERO, _console().size)
+		var taken: Array[Rect2] = []
+		for bay: ConsoleBay in _console().get_bays():
+			var rect: Rect2 = bay.get_rect()
+			assert_float(rect.get_area()).is_greater(20000.0)
+			assert_bool(view.encloses(rect)).is_true()
+			assert_float(rect.position.y).is_greater(_console().top_y())
+			for other: Rect2 in taken:
+				assert_bool(other.grow(-8.0).intersects(rect)).is_false()
+			taken.append(rect)
+		assert_bool(_console().drone.get_rect().encloses(_console().charge.get_rect())).is_true()
+
+
+## The guard lifts for the player's hand, but waits for a first click while the Drone is out.
+func test_the_guard_lifts_unless_the_drone_is_out() -> void:
+	_open()
+	var cutoff: CutoffBay = _console().cutoff
+	assert_bool(cutoff.is_guard_up()).is_false()
+	cutoff._set_hot(true)
+	assert_bool(cutoff.is_guard_up()).is_true()
+	_console().refresh_model()
+	assert_float(_console().get_model().goal_of(&"CutGuard")).is_equal(1.0)
+	cutoff.guarded = true
+	assert_bool(cutoff.is_guard_up()).is_false()
+	cutoff.armed = true
+	assert_bool(cutoff.is_guard_up()).is_true()
+
+
+func test_the_parts_follow_the_state() -> void:
+	_open()
+	var model: PortalConsole3D = _console().get_model()
+	_console().refresh_model()
+	assert_float(model.goal_of(&"LaunchLever")).is_equal(0.0)
+	assert_float(model.goal_of(&"DialNeedle")).is_equal_approx(_console().charge.share(), 0.001)
+	_console().drone.out = true
+	_console().comms.team_channel = true
+	_console().comms.fitted = false
+	_console().refresh_model()
+	assert_float(model.goal_of(&"LaunchLever")).is_equal(1.0)
+	assert_float(model.goal_of(&"ToggleTeam")).is_equal(1.0)
+	assert_bool(model.part("CommsKit").visible).is_false()
+	assert_bool(model.part("CommsCover").visible).is_true()
+
+
+## The panel carries no words; each label floats inside the view and names its control.
+func test_the_labels_float_inside_the_view() -> void:
+	_open()
+	for bay: ConsoleBay in [_console().comms, _console().charge]:
+		var box: Rect2 = ConsoleCallout.place(bay, 500.0)
+		var left: float = bay.position.x + box.position.x
+		assert_float(left).is_greater_equal(0.0)
+		assert_float(left + box.size.x).is_less_equal(_console().size.x)
+		assert_float(box.end.y).is_less(0.0)
+		assert_str(tr(bay.bay_name())).is_not_equal(bay.bay_name())
 
 
 func test_a_bay_that_cannot_act_does_nothing() -> void:

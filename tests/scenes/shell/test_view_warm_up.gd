@@ -11,7 +11,8 @@ func test_the_console_has_everything_lit() -> void:
 	assert_bool(console.gauge.visible).is_true()
 	assert_float(console.gauge.get_wildness()).is_equal(1.0)
 	assert_bool(console.comms.fitted).is_true()
-	assert_float(console.glow.light).is_equal(1.0)
+	assert_bool(console.wormhole).is_true()
+	assert_bool(console.get_model().visible).is_true()
 	console.free()
 
 

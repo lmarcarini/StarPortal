@@ -161,31 +161,36 @@ closes. The station itself shows no send keys while the wormhole stays open (own
   the Gate and this view up as it goes through, from whatever screen the player is on; the keys
   wait, and once the last of the team is through the view closes and the order shuts the gate.
 
-**The portal console (2026-12, owner design, step 1 of 5).** In the 3D hall the portal view's
-keys give way to a console panel across the bottom of the screen, a steel desk seen from the
-operator's chair: its top leans away under the Ring, its face holds four bays, and brushed,
-scuffed metal keeps it from reading as flat paint. While the wormhole is open the horizon's
-blue falls on it, brightest on the desk top under the Ring and fading to the sides and down,
-flickering with the horizon. From left to right:
+**The portal console (2026-12, owner design, step 1 of 5; a 3D panel since 2026-12-26).** In the
+3D hall the portal view's keys give way to a control panel across the bottom of the screen, as
+if the player stood at it. It is a Blender model (`tools/gate/build_portal_console.py`,
+`PortalConsole3D`) hung from the hall's camera: worn steel with bronze edges, two wings that turn
+in, picture tubes on an upright board and controls on a desk below. The middle is open, so the
+ramp shows. It rises as the view opens and sinks as it closes. The open wormhole lights it blue,
+or red when the far side is guarded. **The panel carries no printed words** (owner, 2026-12-26).
+Under the pointer or with focus a control glows and a label floats above it: its name and what a
+click does, or why it is off. From left to right:
 
-- **Comms:** a scope (a live trace while there is a carrier), WORLD and TEAM channel toggles,
-  a speaker and a desk microphone with a push-to-talk key. It hails the world, or a team of
-  ours that is through (the TEAM channel). It is fitted once the Research Lab has made the
-  **Ring radio** (S18, a cheap start project); before that the slot is empty, a dark opening
-  with a loose cable, and nobody can be hailed.
-- **Mission:** a status screen (READY, NOT READY with the reason, or TEAM THROUGH, and the
-  destination). It opens the mission sheet.
-- **Horizon cut-off:** a big red button in a hazard frame under a clear guard. It shuts the
-  wormhole; while the Drone is out the first press lifts the guard and a second, within three
-  seconds, presses it.
-- **Drone control:** a small screen (READY, or IN FLIGHT with its radar sweeping) and a
-  LAUNCH key. It launches the Drone from its station in the hall; the Drone flies its sweep by
-  itself, so there are no flight sticks (owner, 2026-12-24). The slot is empty, like the
-  Comms, until the Survey Drone is researched (E03). Then the controls are there but warn in
-  amber: NEEDS DRONE BAY until the bay is built, NO DRONE when the Drone is lost and must be
-  rebuilt (REBUILDING once ordered) (owner, 2026-12-22).
+- **Comms:** a scope (a live trace while there is a carrier), two channel switches with lamps (the
+  world, or our team), a speaker and a microphone with a red talk key. It hails the world, or a
+  team of ours that is through. It is fitted once the Research Lab has made the **Ring radio**
+  (S18, a cheap start project); before that blank plates close its place, and nobody can be hailed.
+- **Mission:** a screen (READY, NOT READY with the reason, or TEAM THROUGH) over a big amber key,
+  lit while a team can go. It opens the mission sheet.
+- **Horizon cut-off:** a big red button in a hazard frame, in the middle, under a clear guard that
+  lifts when the player reaches for it. It shuts the wormhole. While the Drone is out the guard
+  stays down: the first press lifts it and a second, within three seconds, presses the button.
+- **Drone control:** a screen (READY with the Drone from above, or IN FLIGHT with its radar
+  sweeping), three lamps and a green lever. The lever launches the Drone from its station in the
+  hall and stays pushed while it is out; the Drone flies its sweep by itself, so there are no
+  flight sticks (owner, 2026-12-24). Blank plates close the place until the Survey Drone is
+  researched (E03). Then the controls are there but warn in amber: NEEDS DRONE BAY until the bay
+  is built, NO DRONE when the Drone is lost and must be rebuilt (REBUILDING once ordered) (owner,
+  2026-12-22).
+- **Charge:** a round dial at the right. Its needle is the stored charge over what the capacitors
+  hold; the label gives the numbers.
 
-**The instability gauge (owner, 2026-12-23).** A glass jar of purple plasma stands on the desk top,
+**The instability gauge (owner, 2026-12-23).** A glass jar of purple plasma stands on the panel,
 left of the Ring, once the Research Lab has made it (S19, a start project). It shows how unstable the
 open wormhole is, in four looks and never a number: calm (a few slow violet threads), restless,
 violent, and about to break out (a flickering pink-white storm). Its callout says the same in
@@ -195,12 +200,11 @@ closes, though time stands still. Without the gauge the rule is the same; the pl
 it coming. Once anything has gone through, the open time left reads "<0:42": it is only the longest
 the wormhole can last.
 
-Pointer and focus light a bay's rim and show a callout above it with its name and what it
-does, or why it is off. The mission sheet sits on the right above the console, never over a
+The mission sheet sits on the right above the console, never over a
 bay. LEAVE OPEN is a bare back arrow in the top left corner, and the plate no longer spells
 out that time stands still. Keys 1 to 3 still press drone, team and hail. The 2D station keeps
 the keys, and the gameplay setting "Portal keys instead of the portal console" brings them
-back. Later steps add the charge column and the Shutter lever (the lever stays interlocked
+back. Later steps add the Shutter lever (the lever stays interlocked
 while a wormhole is open), a recorder upgrade, a console view that opens at any time, and the rail's removal.
 
 **Without the Ring radio a rescue needs no hail** (owner, 2026-12-22): a missing team comes

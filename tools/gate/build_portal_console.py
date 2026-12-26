@@ -11,10 +11,13 @@ Conventions (match src/scenes/stations/portal_console/portal_console_3d.gd):
 - Metres, in the camera's own frame: the origin is the player's eye, +X right, +Y up and -Z
   toward the Ring. The console hangs from the camera, so it always sits at the foot of the view.
 - Materials are placeholders: the game swaps them by name (Console*).
-- CutButton, CutGuard, LaunchLever, ToggleWorld and ToggleTeam are separate objects whose origins
-  are their pivots. Screen* are the picture tubes, each with one picture over it (UV 0 to 1).
-- The Lamp* objects are recoloured by the game. Empties called Label* and GaugeSeat (the middle of the plasma jar) mark
-  places.
+- CutButton, CutGuard, LaunchLever, TalkKey, MissionKey, DialNeedle, ToggleWorld and ToggleTeam are
+  separate objects whose origins are their pivots. Screen* are the picture tubes, each with one
+  picture over it (UV 0 to 1). The Lamp* objects are recoloured by the game.
+- CommsKit, DroneKit and GaugeKit hold the equipment that research brings; CommsCover and
+  DroneCover are the blank plates that close their places until then. GaugeSeat is the middle of
+  the plasma jar, GaugeReading its small display.
+- The wings run on past the edges of a wide screen, so the console never shows an end.
 """
 
 import math
@@ -40,7 +43,10 @@ MIDDLE = 0.215
 INNER = 0.335
 WING = 0.325
 WING_YAW = 26
+# how far a wing runs on, past its controls
+RUN = 1.5
 BOARD_H = 0.265
+BOARD_OUT = 0.03
 
 # game frame (x right, y up, z to the player) to Blender's
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -224,59 +230,82 @@ def tube_screen(name, mats, frame, at, w, d, bulge=0.014, steps=14):
     return add(name, mesh, frame)
 
 
-def label(name, frame, at):
-    add("Label" + name, None, frame @ Matrix.Translation(at))
-
-
 # ---------------------------------------------------------------- the console's body
 
 
 class Section:
     """One stretch of the console: its desk, its board, and the frames things are put in."""
 
-    def __init__(self, name, mats, x, z, yaw, half):
+    def __init__(self, name, mats, x, z, yaw, half, run=0.0):
         self.name = name
         self.mats = mats
         self.half = half
+        # the length past the controls: to the left below zero, to the right above
+        self.run = run
         self.desk = place(x, FOLD_Y, z, yaw, DESK_PITCH)
         self.board = place(x, FOLD_Y, z, yaw, BOARD_PITCH)
         # the board's frame starts at its middle: its z runs from the top edge to the fold
-        self.board = self.board @ Matrix.Translation((0, 0.03, -BOARD_H / 2))
+        self.board = self.board @ Matrix.Translation((0, BOARD_OUT, -BOARD_H / 2))
 
     def body(self):
-        w = self.half * 2
-        d = Part(self.name + "Desk", self.mats, self.desk)
-        d.block((0, -0.06, 0.30), w, 0.06, 0.70, "body", 0.004)
-        d.block((0, 0.0, 0.158), w - 0.05, 0.007, 0.245, "plate", 0.014)
-        # bronze along the fold, and a rib at each joint
-        d.tube([(-w / 2, 0.006, 0.014), (w / 2, 0.006, 0.014)], 0.011, "bronze", 14)
+        left = -self.half + min(self.run, 0.0)
+        right = self.half + max(self.run, 0.0)
+        middle, length = (left + right) / 2, right - left
+        cells = [(0.0, self.half * 2)]
+        if self.run:
+            cells.append((math.copysign(self.half + abs(self.run) / 2, self.run), abs(self.run)))
+        d = Part(self.name + "DeskBody", self.mats, self.desk)
+        d.block((middle, -0.06, 0.30), length, 0.06, 0.70, "body", 0.004)
+        for x, w in cells:
+            d.block((x, 0.0, 0.158), w - 0.07, 0.007, 0.245, "plate", 0.014)
+        d.tube([(left, 0.006, 0.014), (right, 0.006, 0.014)], 0.011, "bronze", 14)
         d.finish()
-        b = Part(self.name + "Board", self.mats, self.board)
-        b.block((0, -0.13, 0), w, 0.13, BOARD_H, "body", 0.012)
-        b.block((0, 0.0, 0.002), w - 0.05, 0.006, BOARD_H - 0.045, "plate", 0.014)
+        b = Part(self.name + "BoardBody", self.mats, self.board)
+        b.block((middle, -0.13, 0), length, 0.13, BOARD_H, "body", 0.012)
+        for x, w in cells:
+            b.block((x, 0.0, 0.002), w - 0.07, 0.006, BOARD_H - 0.045, "plate", 0.014)
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    b.screw(x + sx * (w / 2 - 0.050), sz * 0.092 + 0.002, "steel", 0.006)
         # the hood over the board: a lip toward the player, bronze on its edge
-        b.block((0, -0.12, -BOARD_H / 2 - 0.004), w + 0.004, 0.165, 0.026, "body", 0.008)
-        b.tube(
-            [(-w / 2, 0.047, -BOARD_H / 2 - 0.004), (w / 2, 0.047, -BOARD_H / 2 - 0.004)],
-            0.0075, "bronze", 12,
-        )
-        for sx in (-1, 1):
-            for sz in (-1, 1):
-                b.screw(sx * (w / 2 - 0.042), sz * 0.092 + 0.002, "steel", 0.006)
+        top = -BOARD_H / 2 - 0.004
+        b.block((middle, -0.12, top), length, 0.165, 0.026, "body", 0.008)
+        b.tube([(left, 0.047, top), (right, 0.047, top)], 0.0075, "bronze", 12)
         b.finish()
 
 
-def rib(mats, x, z, yaw):
-    """The bronze-edged cheek that closes a joint or an end of the console."""
-    frame = place(x, FOLD_Y, z, yaw)
-    p = Part("Rib", mats, frame)
-    side = [(0.012, 0.29), (0.052, 0.27), (0.055, 0.02), (-0.30, -0.115), (-0.30, -0.30), (0.20, -0.30), (0.20, 0.25)]
-    # points are (distance toward the Ring, height)
-    rings = [[(sx * 0.017, h, -fwd) for fwd, h in side] for sx in (-1, 1)]
-    p.skin(rings, "body")
-    edge = [(0.0, 0.275), (0.030, 0.03), (-0.30, -0.10)]
-    p.tube([(0, 0.300, -0.16)] + [(0, h, -fwd + 0.012) for fwd, h in edge], 0.012, "bronze", 12)
-    p.finish()
+def cheek_line():
+    """The console's outline from the side, a little proud of it: (z, y) from the fold."""
+    down = Vector((math.cos(math.radians(DESK_PITCH)), -math.sin(math.radians(DESK_PITCH))))
+    desk_out = Vector((math.sin(math.radians(DESK_PITCH)), math.cos(math.radians(DESK_PITCH))))
+    up = Vector((-math.cos(math.radians(BOARD_PITCH)), math.sin(math.radians(BOARD_PITCH))))
+    out = Vector((math.sin(math.radians(BOARD_PITCH)), math.cos(math.radians(BOARD_PITCH))))
+    proud, nose, crown = 0.020, BOARD_OUT + 0.066, BOARD_H + 0.030
+    return [
+        down * 0.66 + desk_out * proud,
+        down * 0.110 + desk_out * proud,
+        down * 0.080 + desk_out * (proud + 0.004),
+        up * 0.030 + out * (BOARD_OUT + proud + 0.010),
+        up * 0.055 + out * (BOARD_OUT + proud),
+        up * (BOARD_H - 0.075) + out * (BOARD_OUT + proud),
+        up * (BOARD_H - 0.045) + out * (BOARD_OUT + proud + 0.008),
+        up * (BOARD_H - 0.018) + out * (nose - 0.004),
+        up * (crown - 0.018) + out * nose,
+        up * (crown - 0.004) + out * (nose - 0.008),
+        up * crown + out * (nose - 0.026),
+        up * crown - out * 0.125,
+    ]
+
+
+def cheek(mats, x, z, yaw):
+    """The wall that closes a joint: it follows the console's outline, with a bronze edge."""
+    p = Part("Cheek", mats, place(x, FOLD_Y, z, yaw))
+    line = cheek_line()
+    back = line[-1].x
+    closed = [tuple(v) for v in line] + [(back, -0.45), (line[0].x, -0.45)]
+    p.skin([[(sx * 0.016, y, z2) for z2, y in closed] for sx in (-1, 1)], "body")
+    p.tube([(0, v.y, v.x) for v in line], 0.0135, "bronze", 16)
+    p.finish(0.0)
 
 
 # ---------------------------------------------------------------- what stands on it
@@ -334,33 +363,32 @@ def comms(s):
     b.finish(0.002)
     tube_screen("ScreenComms", m, s.board, (-0.090, 0.005, 0.002), 0.312, 0.200)
     d = Part("CommsDesk", m, s.desk)
-    knob(d, (-0.255, 0.007, 0.110))
-    knob(d, (-0.190, 0.007, 0.110))
+    knob(d, (-0.180, 0.007, 0.095))
     # the microphone: a base with a red talk key and a goose neck
-    d.block((0.165, 0.007, 0.150), 0.21, 0.034, 0.115, "black", 0.022, 0.016)
-    d.block((0.222, 0.041, 0.150), 0.056, 0.012, 0.045, "red", 0.008, 0.008)
-    d.turned((0.092, 0.041, 0.140), [(0.020, 0.0), (0.015, 0.014)], "bronze", 24)
+    d.block((0.165, 0.007, 0.140), 0.21, 0.034, 0.115, "black", 0.022, 0.016)
+    d.block((0.118, 0.038, 0.140), 0.080, 0.006, 0.066, "steel", 0.010)
+    d.turned((0.225, 0.041, 0.140), [(0.020, 0.0), (0.015, 0.014)], "bronze", 24)
     neck = []
     for k in range(13):
         t = k / 12
-        neck.append((0.092 - 0.03 * math.sin(t * 2.4), 0.05 + 0.175 * t, 0.140 + 0.075 * t * t))
+        neck.append((0.225 - 0.012 * math.sin(t * 2.4), 0.05 + 0.085 * t, 0.140 + 0.050 * t * t))
     d.tube(neck, 0.0065, "steel", 12)
     end = Vector(neck[-1])
     way = (end - Vector(neck[-2])).normalized()
     d.tube([tuple(end + way * k) for k in (0.0, 0.004, 0.02, 0.055, 0.066)], 0.019, "black", 20)
     d.tube([tuple(end + way * k) for k in (0.014, 0.022)], 0.0205, "bronze", 20)
     d.finish(0.002)
-    toggle(m, "ToggleWorld", s.desk, (-0.110, 0.007, 0.130), True)
-    toggle(m, "ToggleTeam", s.desk, (-0.035, 0.007, 0.130), False)
-    lamp(m, "World", s.desk, (-0.110, 0.007, 0.070), 0.008)
-    lamp(m, "Team", s.desk, (-0.035, 0.007, 0.070), 0.008)
-    label("World", s.desk, (-0.110, 0.009, 0.170))
-    label("Team", s.desk, (-0.035, 0.009, 0.170))
-    label("Comms", s.desk, (-0.222, 0.009, 0.170))
+    talk = Part("TalkKey", m, s.desk @ Matrix.Translation((0.118, 0.044, 0.140)))
+    talk.block((0, 0, 0), 0.066, 0.016, 0.052, "red", 0.009, 0.008)
+    talk.finish(0.002)
+    toggle(m, "ToggleWorld", s.desk, (-0.110, 0.007, 0.095), True)
+    toggle(m, "ToggleTeam", s.desk, (-0.035, 0.007, 0.095), False)
+    lamp(m, "World", s.desk, (-0.110, 0.007, 0.150), 0.008)
+    lamp(m, "Team", s.desk, (-0.035, 0.007, 0.150), 0.008)
 
 
 def mission(s):
-    """The inner left: the expedition's wide screen over two banks of keys."""
+    """The inner left: the expedition's wide screen over two banks of keys and the mission key."""
     m = s.mats
     b = Part("MissionBoard", m, s.board)
     b.bezel((0, 0.006, 0.002), 0.52, 0.188, 0.018, 0.022, "bronze", 0.03)
@@ -370,10 +398,10 @@ def mission(s):
     keys(d, -0.165, 0.105, 6, 2)
     keys(d, 0.022, 0.105, 2, 2, "red")
     d.block((0.190, 0.007, 0.105), 0.19, 0.016, 0.088, "bronze", 0.012, 0.004)
-    d.block((0.190, 0.023, 0.105), 0.166, 0.016, 0.064, "amber", 0.010, 0.010)
     d.finish(0.002)
-    label("Keys", s.desk, (-0.165, 0.009, 0.170))
-    label("Mission", s.desk, (0.190, 0.0395, 0.105))
+    key = Part("MissionKey", m, s.desk @ Matrix.Translation((0.190, 0.019, 0.105)))
+    key.block((0, 0, 0), 0.166, 0.020, 0.064, "amber", 0.010, 0.010)
+    key.finish(0.002)
 
 
 def drone(s):
@@ -393,33 +421,37 @@ def drone(s):
     d.turned((0.022, 0.007, 0.115), ball, "black", 32)
     keys(d, 0.190, 0.105, 4, 2)
     d.finish(0.002)
-    label("Drone", s.desk, (0.190, 0.009, 0.170))
 
 
 def launch(s):
-    """The right wing: three lamps, a dial and the launch lever in its hazard plate."""
+    """The right wing: three lamps, the charge dial and the launch lever in its hazard plate."""
     m = s.mats
     b = Part("LaunchBoard", m, s.board)
     # a round dial
-    b.turned((0.185, 0.006, 0.002), [(0.084, 0.0), (0.084, 0.014), (0.075, 0.018), (0.071, 0.006)], "bronze", 40)
-    b.turned((0.185, 0.0125, 0.002), [(0.071, 0.0), (0.071, 0.0005)], "bone", 40)
+    f = Part("DialFace", m, s.board)
+    f.turned((0.185, 0.006, 0.002), [(0.084, 0.0), (0.084, 0.014), (0.075, 0.018), (0.071, 0.006)], "bronze", 40)
+    f.turned((0.185, 0.0125, 0.002), [(0.071, 0.0), (0.071, 0.0005)], "bone", 40)
     for k in range(9):
         t = math.radians(-210 + 30 * k)
         x, z = 0.185 + 0.058 * math.cos(t), 0.002 + 0.060 * math.sin(t)
-        b.turned((x, 0.013, z), [(0.004, 0.0), (0.004, 0.001)], "black", 10)
-    b.tube([(0.185, 0.016, 0.002), (0.150, 0.016, -0.034)], 0.003, "red", 8)
-    b.turned((0.185, 0.013, 0.002), [(0.009, 0.0), (0.008, 0.006)], "black", 16)
+        f.turned((x, 0.013, z), [(0.004, 0.0), (0.004, 0.001)], "black", 10)
+    f.turned((0.185, 0.013, 0.002), [(0.009, 0.0), (0.008, 0.006)], "black", 16)
+    f.finish(0.002)
     # vents
     for k in range(7):
         b.block((-0.115, 0.006, 0.024 + 0.013 * k - 0.004), 0.27, 0.005, 0.006, "black", 0.002)
     b.finish(0.002)
+    # the needle points straight up at rest; the game turns it
+    needle = Part("DialNeedle", m, s.board @ Matrix.Translation((0.185, 0.016, 0.002)))
+    needle.tube([(0, 0, 0.014), (0, 0, -0.052)], 0.003, "red", 8)
+    needle.finish(0.0)
     for k in range(3):
         lamp(m, "Drone%d" % (k + 1), s.board, (-0.215 + 0.10 * k, 0.006, -0.050), 0.019)
     d = Part("LaunchDesk", m, s.desk)
     d.block((-0.150, 0.006, 0.135), 0.23, 0.010, 0.165, "hazard", 0.014)
     d.block((-0.150, 0.016, 0.135), 0.185, 0.008, 0.125, "steel", 0.010)
     d.block((-0.150, 0.024, 0.135), 0.030, 0.002, 0.105, "black", 0.008)
-    keys(d, 0.165, 0.105, 5, 2)
+    keys(d, 0.105, 0.105, 3, 2)
     d.finish(0.002)
     lever = Part("LaunchLever", m, s.desk @ Matrix.Translation((-0.150, 0.012, 0.150)) @ Matrix.Rotation(math.radians(14), 4, "X"))
     lever.tube([(0, 0, 0), (0, 0.115, 0)], 0.0085, "steel", 16)
@@ -427,20 +459,43 @@ def launch(s):
     for x in (-0.070, 0.070):
         lever.tube([(x - 0.005, 0.125, 0), (x + 0.005, 0.125, 0)], 0.021, "bronze", 22)
     lever.finish(0.002)
-    label("Launch", s.desk, (0.05, 0.009, 0.170))
+
+
+def cover(s):
+    """The blank plates over a stretch whose equipment is not made yet."""
+    b = Part(s.name + "BoardBlank", s.mats, s.board)
+    b.block((0, 0.006, 0.002), s.half * 2 - 0.13, 0.008, 0.190, "steel", 0.016)
+    d = Part(s.name + "DeskBlank", s.mats, s.desk)
+    d.block((0, 0.007, 0.150), s.half * 2 - 0.13, 0.008, 0.190, "steel", 0.016)
+    for p, z in ((b, 0.002), (d, 0.150)):
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                p.screw(sx * (s.half - 0.090), z + sz * 0.074, "bronze", 0.014)
+        # a handle to lift it by
+        p.tube([(-0.05, 0.012, z), (-0.05, 0.034, z), (0.05, 0.034, z), (0.05, 0.012, z)], 0.005, "bronze", 10)
+        p.finish(0.002)
+
+
+def gather(name, build):
+    """Runs build and hangs what it makes from an empty called name."""
+    before = set(bpy.data.objects)
+    build()
+    made = set(bpy.data.objects) - before
+    kit = bpy.data.objects.get(name) or add(name, None, Matrix.Identity(4))
+    for obj in made - {kit}:
+        obj.parent = kit
 
 
 def cutoff(mats):
     """The middle: a raised box with the red button in a hazard ring, under a clear guard."""
     base = Part("CutBase", mats, place(0, FOLD_Y, FOLD_Z, 0, DESK_PITCH))
     base.block((0, -0.06, 0.24), MIDDLE * 2, 0.06, 0.82, "body", 0.004)
-    base.block((0, 0.0, 0.262), MIDDLE * 2 - 0.09, 0.007, 0.036, "plate", 0.010)
     base.finish()
     frame = place(0, FOLD_Y + 0.085, FOLD_Z + 0.11, 0, BOX_PITCH)
     p = Part("CutBox", mats, frame)
-    p.block((0, -0.22, 0.0), 0.40, 0.22, 0.30, "body", 0.030)
-    p.block((0, 0.0, 0.0), 0.37, 0.008, 0.27, "hazard", 0.022)
-    p.block((0, 0.008, 0.0), 0.30, 0.008, 0.215, "steel", 0.018)
+    p.block((0, -0.22, 0.0), 0.372, 0.22, 0.30, "body", 0.030)
+    p.block((0, 0.0, 0.0), 0.342, 0.008, 0.27, "hazard", 0.022)
+    p.block((0, 0.008, 0.0), 0.290, 0.008, 0.215, "steel", 0.018)
     p.turned((0, 0.016, 0.004), [(0.092, 0.0), (0.092, 0.012), (0.084, 0.018), (0.076, 0.018), (0.074, 0.004)], "bronze", 48)
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -463,9 +518,23 @@ def cutoff(mats):
     guard.tube([(-0.112, 0, 0), (0.112, 0, 0)], 0.007, "steel", 14)
     guard.block((0, 0.050, 0.184), 0.07, 0.010, 0.022, "red", 0.004)
     guard.finish(0.0)
-    label("Cutoff", place(0, FOLD_Y, FOLD_Z, 0, DESK_PITCH), (0, 0.009, 0.262))
     lamp(mats, "Cut", frame, (-0.128, 0.016, 0.0), 0.010)
     lamp(mats, "Cut2", frame, (0.128, 0.016, 0.0), 0.010)
+
+
+def gauge(mats, x):
+    """The plasma jar on the board: its stand with a small display, its cap and its glass."""
+    seat = Part("GaugeStand", mats, place(x, FOLD_Y + 0.288, FOLD_Z - 0.09))
+    seat.turned((0, 0, 0), [(0.078, 0.0), (0.078, 0.062), (0.066, 0.070), (0.058, 0.080)], "bronze", 36)
+    seat.block((0.010, 0.014, 0.070), 0.100, 0.042, 0.026, "black", 0.004)
+    seat.turned((0, 0.250, 0), [(0.050, 0.0), (0.054, 0.010), (0.046, 0.026), (0.014, 0.030), (0.012, 0.044)], "bronze", 36)
+    seat.finish()
+    jar = Part("GaugeJar", mats, place(x, FOLD_Y + 0.366, FOLD_Z - 0.09))
+    wall = [(0.044, 0.0), (0.058, 0.020), (0.062, 0.060), (0.062, 0.115), (0.056, 0.150), (0.044, 0.174)]
+    jar.skin([circle(r, y, 36) for r, y in wall], "glass", bottom=False, top=False)
+    jar.finish(0.0)
+    add("GaugeSeat", None, place(x, FOLD_Y + 0.453, FOLD_Z - 0.09))
+    add("GaugeReading", None, place(x + 0.010, FOLD_Y + 0.323, FOLD_Z - 0.0065))
 
 
 def main():
@@ -491,32 +560,26 @@ def main():
     turn = math.radians(WING_YAW)
     wing_x = joint + WING * math.cos(turn)
     wing_z = FOLD_Z + WING * math.sin(turn)
-    end_x = joint + WING * 2 * math.cos(turn)
-    end_z = FOLD_Z + WING * 2 * math.sin(turn)
-    parts = {
-        "Comms": (-wing_x, wing_z, WING_YAW, WING, comms),
-        "Mission": (-inner, FOLD_Z, 0, INNER, mission),
-        "Drone": (inner, FOLD_Z, 0, INNER, drone),
-        "Launch": (wing_x, wing_z, -WING_YAW, WING, launch),
+    sections = {
+        "Comms": Section("Comms", mats, -wing_x, wing_z, WING_YAW, WING, -RUN),
+        "Mission": Section("Mission", mats, -inner, FOLD_Z, 0, INNER),
+        "Drone": Section("Drone", mats, inner, FOLD_Z, 0, INNER),
+        "Launch": Section("Launch", mats, wing_x, wing_z, -WING_YAW, WING, RUN),
     }
-    for name, (x, z, yaw, half, dress) in parts.items():
-        section = Section(name, mats, x, z, yaw, half)
+    for section in sections.values():
         section.body()
-        dress(section)
+    mission(sections["Mission"])
+    gather("CommsKit", lambda: comms(sections["Comms"]))
+    gather("CommsCover", lambda: cover(sections["Comms"]))
+    gather("DroneKit", lambda: drone(sections["Drone"]))
+    gather("DroneKit", lambda: launch(sections["Launch"]))
+    gather("DroneCover", lambda: cover(sections["Drone"]))
+    gather("DroneCover", lambda: cover(sections["Launch"]))
     for side in (-1, 1):
-        rib(mats, side * MIDDLE, FOLD_Z, 0)
-        rib(mats, side * joint, FOLD_Z, -side * WING_YAW / 2)
-        rib(mats, side * end_x, end_z, -side * WING_YAW)
+        cheek(mats, side * MIDDLE, FOLD_Z, 0)
+        cheek(mats, side * joint, FOLD_Z, -side * WING_YAW / 2)
     cutoff(mats)
-    seat = Part("GaugeStand", mats, place(-joint, FOLD_Y + 0.275, FOLD_Z - 0.09))
-    seat.turned((0, 0, 0), [(0.075, 0.0), (0.075, 0.018), (0.062, 0.024), (0.058, 0.045)], "bronze", 36)
-    seat.turned((0, 0.215, 0), [(0.050, 0.0), (0.054, 0.010), (0.046, 0.026), (0.014, 0.030), (0.012, 0.044)], "bronze", 36)
-    seat.finish()
-    jar = Part("GaugeJar", mats, place(-joint, FOLD_Y + 0.318, FOLD_Z - 0.09))
-    wall = [(0.044, 0.0), (0.058, 0.020), (0.062, 0.060), (0.062, 0.115), (0.056, 0.150), (0.044, 0.174)]
-    jar.skin([circle(r, y, 36) for r, y in wall], "glass", bottom=False, top=False)
-    jar.finish(0.0)
-    add("GaugeSeat", None, place(-joint, FOLD_Y + 0.405, FOLD_Z - 0.09))
+    gather("GaugeKit", lambda: gauge(mats, -joint))
     os.makedirs(os.path.dirname(OUT_BLEND), exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)

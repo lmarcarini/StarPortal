@@ -1,129 +1,194 @@
 class_name PortalConsole
 extends Control
-## The portal console: a heavy control panel across the bottom of the portal view, as if the player
-## stood at it looking out at the Ring. Its face holds four bays, left to right: communications
-## (CommsBay), the mission (MissionBay), the horizon cut-off (CutoffBay) and the Drone's controls
-## (DroneControlBay), with a vented apron below and a hazard lip at the foot. Painted in 2D over
-## the 3D hall. The instability gauge (PlasmaGauge) stands on the desk top, left of the Ring.
-## GateDeskLayer reads the state into the bays and acts on their presses.
+## The portal console: the control panel at the foot of the portal view, as if the player stood at
+## it looking out at the Ring. The panel is a 3D model hung from the hall's camera
+## (PortalConsole3D); this control lays the places to click over it and tells it what to show. Left
+## to right: communications (CommsBay), the instability gauge in its jar (PlasmaGauge), the mission
+## (MissionBay), the horizon cut-off in the middle (CutoffBay), the Drone's controls
+## (DroneControlBay) and the charge (ChargeDial). GateDeskLayer reads the state into the bays and
+## acts on their presses.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
-## Heights, in pixels: the face (where the bays sit), the desk top over it (seen from above, in
-## perspective) and the apron below.
-const FACE: float = 236.0
-const RAIL: float = 40.0
-const APRON: float = 90.0
-## Gaps around and between the bays.
-const MARGIN: float = 40.0
-const GAP: float = 18.0
-## Where the instability gauge stands: its middle, as a share of the width.
-const GAUGE_AT: float = 0.235
+## Where the panel's top edge stands, as a share of the view's height.
+const TOP: float = 0.708
+## The parts each bay covers, and the one that warms under the pointer.
+const COMMS: Array[String] = ["CommsBoard", "CommsDesk"]
+const MISSION: Array[String] = ["MissionBoard", "MissionDesk"]
+const CUTOFF: Array[String] = ["CutBox"]
+const DRONE: Array[String] = ["DroneBoard", "DroneDesk", "LaunchBoard", "LaunchDesk", "DialFace"]
+const DIAL: Array[String] = ["DialFace"]
+const GAUGE: Array[String] = ["GaugeStand", "GaugeJar"]
+const DRONE_LAMPS: Array[StringName] = [&"LampDrone1", &"LampDrone2", &"LampDrone3"]
 
 var comms: CommsBay = CommsBay.new()
 var mission: MissionBay = MissionBay.new()
 var cutoff: CutoffBay = CutoffBay.new()
 var drone: DroneControlBay = DroneControlBay.new()
-## The plasma device on the desk (hidden before its research).
+var charge: ChargeDial = ChargeDial.new()
+## The plasma device on the panel (hidden before its research).
 var gauge: PlasmaGauge = PlasmaGauge.new()
-## The open wormhole's blue light on the panel.
-var glow: PortalGlow = PortalGlow.new()
+## True while a wormhole is open: its light falls on the panel.
+var wormhole: bool = false
+## True while the open wormhole leads to a guarded world: that light is red.
+var hostile: bool = false
+## True while the controls wait for people on the ramp.
+var asleep: bool = false:
+	set(value):
+		asleep = value
+		if _model != null:
+			_model.asleep = value
+
+var _model: PortalConsole3D = null
+var _camera: Camera3D = null
+var _reading: Label3D = null
+var _time: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	comms.name = "Comms"
-	mission.name = "Mission"
-	cutoff.name = "Cutoff"
-	drone.name = "Drone"
-	for bay: ConsoleBay in get_bays():
-		add_child(bay)
-	gauge.name = "PlasmaGauge"
+	var names: Dictionary[String, Control] = {
+		"Comms": comms, "PlasmaGauge": gauge, "Mission": mission, "Cutoff": cutoff, "Drone": drone
+	}
+	names["Charge"] = charge
+	for id: String in names:
+		names[id].name = id
+		add_child(names[id])
 	gauge.visible = false
-	add_child(gauge)
-	glow.name = "PortalGlow"
-	add_child(glow)
+	comms.pressed.connect(_tap.bind(&"TalkKey"))
+	mission.pressed.connect(_tap.bind(&"MissionKey"))
+	cutoff.pressed.connect(_tap_cutoff)
 	resized.connect(_layout)
+	visibility_changed.connect(_raise)
 	_layout()
 
 
-## The bays, left to right.
+func _process(delta: float) -> void:
+	_time += delta
+	refresh_model()
+
+
+## Hangs the 3D panel from [param camera], in place of any it had.
+func hang_from(camera: Camera3D) -> void:
+	if camera == _camera and is_instance_valid(_model):
+		return
+	if is_instance_valid(_model):
+		_model.queue_free()
+	_camera = camera
+	_model = PortalConsole3D.new()
+	camera.add_child(_model)
+	_model.show_picture("ScreenComms", CommsScreen.new(comms))
+	_model.show_picture("ScreenMission", MissionScreen.new(mission))
+	_model.show_picture("ScreenDrone", DroneScopeScreen.new(drone))
+	_model.show_pane("GaugeSeat", PlasmaPicture.new(gauge), 0.103)
+	_reading = Label3D.new()
+	_reading.font = RefText.MONO_BOLD
+	_reading.font_size = 48
+	_reading.pixel_size = 0.0007
+	_reading.outline_size = 0
+	_reading.layers = PortalConsole3D.LAYER
+	_model.part("GaugeReading").add_child(_reading)
+	_layout()
+	_raise()
+	refresh_model()
+
+
+## The 3D panel, or null before hang_from.
+func get_model() -> PortalConsole3D:
+	return _model
+
+
+## The bays that act, left to right.
 func get_bays() -> Array[ConsoleBay]:
 	return [comms, mission, cutoff, drone]
 
 
-## The y of the console's top edge.
+## The y of the panel's top edge.
 func top_y() -> float:
-	return size.y - APRON - FACE - RAIL
+	return size.y * TOP
+
+
+## Shows the bays on the 3D panel: what is fitted, its lamps, and where its parts stand.
+func refresh_model() -> void:
+	if not is_instance_valid(_model):
+		return
+	_model.wormhole = wormhole
+	_model.hostile = hostile
+	_model.fit_kit("Comms", comms.fitted)
+	_model.fit_kit("Drone", drone.fitted)
+	_model.part("GaugeKit").visible = gauge.visible
+	_reading.text = gauge.reading_text()
+	_reading.modulate = gauge.ink().lightened(0.45)
+	var team: bool = comms.team_channel
+	_model.move(&"ToggleWorld", 0.0 if team else 1.0)
+	_model.move(&"ToggleTeam", 1.0 if team else 0.0)
+	_model.light_lamp(&"LampWorld", ConsoleScreen.PHOSPHOR, comms.can_act() and not team)
+	_model.light_lamp(&"LampTeam", ConsoleScreen.PHOSPHOR, comms.can_act() and team)
+	_model.light_mission_key(mission.can_act())
+	_model.move(&"DialNeedle", charge.share())
+	_refresh_cutoff()
+	_refresh_drone()
+	var warm: Dictionary[StringName, ConsoleBay] = {
+		&"TalkKey": comms, &"MissionKey": mission, &"CutButton": cutoff, &"LaunchLever": drone
+	}
+	for id: StringName in warm:
+		_model.warm(id, warm[id].get_glow() if warm[id].can_act() else 0.0)
+
+
+func _refresh_cutoff() -> void:
+	var on: bool = cutoff.can_act() and (not cutoff.armed or _blinks(2.0))
+	_model.move(&"CutGuard", 1.0 if cutoff.is_guard_up() else 0.0)
+	_model.light_lamp(&"LampCut", RefPaint.RED, on)
+	_model.light_lamp(&"LampCut2", RefPaint.RED, on)
+
+
+func _refresh_drone() -> void:
+	var alarm: bool = drone.out or drone.is_warning()
+	var ready_now: bool = drone.docked and drone.can_act()
+	var ink: Color = ConsoleScreen.AMBER if alarm else ConsoleScreen.PHOSPHOR
+	for id: StringName in DRONE_LAMPS:
+		_model.light_lamp(id, ink, ready_now or (alarm and _blinks(1.6)))
+	_model.move(&"LaunchLever", 1.0 if drone.out else 0.0)
+
+
+func _blinks(hertz: float) -> bool:
+	return fmod(_time * hertz, 1.0) < 0.6
+
+
+func _tap(part: StringName) -> void:
+	if is_instance_valid(_model):
+		_model.tap(part)
+
+
+## The button goes down only when the guard is out of its way.
+func _tap_cutoff() -> void:
+	if cutoff.armed or not cutoff.guarded:
+		_tap(&"CutButton")
+
+
+func _raise() -> void:
+	if is_instance_valid(_model):
+		_model.raised = is_visible_in_tree()
 
 
 func _layout() -> void:
-	glow.position = Vector2.ZERO
-	glow.size = size
-	glow.top = top_y()
-	glow.reach = FACE + RAIL
-	gauge.position = Vector2(
-		size.x * GAUGE_AT - gauge.size.x * 0.5, top_y() + RAIL - 12.0 - gauge.size.y
-	)
-	var total: float = GAP * 3.0
-	for bay: ConsoleBay in get_bays():
-		total += bay.size.x
-	var x: float = (size.x - total) * 0.5
-	var y: float = top_y() + RAIL + 18.0
-	for bay: ConsoleBay in get_bays():
-		bay.position = Vector2(x, y)
-		x += bay.size.x + GAP
+	if not is_instance_valid(_model) or size.y <= 0.0:
+		return
+	var places: Dictionary[Control, Array] = {
+		comms: COMMS, mission: MISSION, cutoff: CUTOFF, drone: DRONE, charge: DIAL, gauge: GAUGE
+	}
+	for control: Control in places:
+		var parts: Array[String] = []
+		parts.assign(places[control])
+		var rect: Rect2 = _model.place_of(parts, size, _camera.fov)
+		control.position = rect.position
+		control.size = rect.size
+	for k: int in get_bays().size() - 1:
+		_divide(get_bays()[k], get_bays()[k + 1])
 
 
-func _draw() -> void:
-	var w: float = size.x
-	var top: float = top_y()
-	var fade: PackedColorArray = [
-		Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.6)
-	]
-	draw_polygon(
-		[Vector2(0, top - 90), Vector2(w, top - 90), Vector2(w, top), Vector2(0, top)], fade
-	)
-	_paint_desk_top(top, w)
-	var face: Rect2 = Rect2(0, top + RAIL, w, FACE)
-	RefPaint.gradient(self, face, 0.0, [Color8(34, 36, 38), Color8(20, 21, 22)])
-	PanelPaint.metal(self, face, 0.8)
-	draw_rect(Rect2(0, face.position.y, w, 14), Color(0, 0, 0, 0.45))
-	var apron: Rect2 = Rect2(0, face.end.y, w, APRON)
-	RefPaint.gradient(self, apron, 0.0, [Color8(24, 25, 27), Color8(10, 10, 11)])
-	PanelPaint.metal(self, apron, 0.5)
-	draw_line(Vector2(0, apron.position.y), Vector2(w, apron.position.y), Color(0, 0, 0, 0.8), 3.0)
-	for bay: ConsoleBay in get_bays():
-		var vent: Rect2 = Rect2(bay.position.x + 40, apron.position.y + 22, bay.size.x - 80, 40)
-		PanelPaint.vent(self, vent)
-	_paint_lip(Rect2(0, size.y - 10.0, w, 10.0))
-
-
-## The desk top: a surface seen from above that narrows towards the Ring, its far edge dark and
-## its near lip catching the light.
-func _paint_desk_top(top: float, w: float) -> void:
-	var far: float = 26.0
-	var surface: PackedVector2Array = [
-		Vector2(far, top), Vector2(w - far, top), Vector2(w, top + RAIL), Vector2(0, top + RAIL)
-	]
-	var colours: PackedColorArray = [
-		Color8(40, 42, 45), Color8(40, 42, 45), Color8(72, 76, 80), Color8(72, 76, 80)
-	]
-	draw_polygon(surface, colours)
-	PanelPaint.metal(self, Rect2(0, top, w, RAIL), 0.7)
-	draw_line(Vector2(far, top), Vector2(w - far, top), Color(0, 0, 0, 0.7), 2.0)
-	draw_line(Vector2(0, top + RAIL - 2), Vector2(w, top + RAIL - 2), Color(1, 1, 1, 0.28), 2.0)
-	draw_line(Vector2(0, top + RAIL), Vector2(w, top + RAIL), Color(0, 0, 0, 0.8), 2.0)
-
-
-func _paint_lip(rect: Rect2) -> void:
-	draw_rect(rect, Color8(30, 28, 22))
-	var x: float = -rect.size.y
-	while x < rect.size.x:
-		var stripe: PackedVector2Array = [
-			Vector2(x, rect.end.y),
-			Vector2(x + 10.0, rect.end.y),
-			Vector2(x + 10.0 + rect.size.y, rect.position.y),
-			Vector2(x + rect.size.y, rect.position.y)
-		]
-		draw_colored_polygon(stripe, RefPaint.HAZARD_YELLOW.darkened(0.2))
-		x += 24.0
+## Ends [param left] where [param right] begins, halfway through what they share.
+func _divide(left: Control, right: Control) -> void:
+	var middle: float = (left.position.x + left.size.x + right.position.x) * 0.5
+	left.size.x = middle - left.position.x
+	right.size.x += right.position.x - middle
+	right.position.x = middle

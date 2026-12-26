@@ -71,7 +71,9 @@ func test_the_device_stands_on_the_desk_once_researched() -> void:
 	assert_bool(_gauge().is_visible_in_tree()).is_true()
 	var console: PortalConsole = _view.portal.get_desk_layer().get_console()
 	var foot: float = _gauge().position.y + _gauge().size.y
-	assert_float(foot).is_between(console.top_y(), console.top_y() + PortalConsole.RAIL)
+	assert_float(foot).is_between(console.top_y() - 20.0, console.top_y() + 60.0)
+	console.refresh_model()
+	assert_bool(console.get_model().part("GaugeKit").visible).is_true()
 
 
 func test_the_plasma_follows_the_band() -> void:
@@ -96,6 +98,7 @@ func test_the_precise_scale_reads_the_instability_as_a_number() -> void:
 	_refresh()
 	assert_int(_gauge().reading).is_equal(InstabilityRules.level(_state()))
 	assert_int(_gauge().reading).is_greater_equal(40)
+	assert_str(_gauge().reading_text()).ends_with("%")
 
 
 func test_the_drones_last_flight_is_seen_before_the_wormhole_closes() -> void:
