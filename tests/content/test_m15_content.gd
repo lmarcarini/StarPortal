@@ -57,6 +57,7 @@ const IMAGE_DOCUMENTS: Array[StringName] = [
 	&"doc_lintel_rubbing",
 	&"doc_milestone_frame_1",
 	&"doc_milestone_frame_2",
+	&"doc_stillwater_song",
 	&"doc_mark_furrow",
 	&"doc_mark_orchard",
 	&"doc_mark_stillwater",
@@ -124,9 +125,49 @@ func test_the_opening_order_tells_the_player_to_install_the_capacitor_bank() -> 
 	TranslationServer.set_locale("en")
 	var body: String = DocumentText.body_bbcode(tr(&"DOC_SILL_ORDER_BODY"))
 	assert_str(body).contains("until the capacitor bank is installed in the Gate Room")
-	assert_str(body).contains("Enter them in this order and in no other:")
+	assert_str(body).contains("Enter them in this order and in no other: seven carvings.")
 	TranslationServer.set_locale("pt_BR")
 	assert_str(tr(&"DOC_SILL_ORDER_BODY")).contains("banco de capacitores esteja instalado")
+
+
+## The papers never name a glyph by an old picture (owner 2026-12-26): each puzzle's drawing shows
+## the glyphs, and what it draws, read the way its papers say, is the answer.
+func test_each_puzzle_drawing_reads_as_its_answer() -> void:
+	const LintelArt := preload("res://tools/document_art/lintel_art.gd")
+	const FrameArt := preload("res://tools/document_art/frame_art.gd")
+	const WatchmanArt := preload("res://tools/document_art/watchman_art.gd")
+	var stone: Array[int] = []
+	for piece: Array in LintelArt.PIECES:
+		for glyph: int in piece:
+			stone.append(glyph)
+	assert_array(stone).is_equal(ANSWERS[1])
+	assert_array(LintelArt.LAID).is_not_equal([0, 1, 2, 3])
+	assert_int(LintelArt.BREAKS.size()).is_equal(LintelArt.PIECES.size() - 1)
+	var rim: Array[int] = []
+	rim.assign(FrameArt.RIM)
+	rim[rim.find(-1)] = FrameArt.FALLEN
+	assert_array(rim).is_equal(ANSWERS[2])
+	assert_array(WatchmanArt.SECOND_NIGHT).is_equal(ANSWERS[3])
+	var swapped: Array[int] = []
+	swapped.assign(WatchmanArt.SECOND_NIGHT)
+	swapped[4] = WatchmanArt.SECOND_NIGHT[5]
+	swapped[5] = WatchmanArt.SECOND_NIGHT[4]
+	assert_array(WatchmanArt.FIRST_NIGHT).is_equal(swapped)
+
+
+func test_no_puzzle_paper_names_a_glyph_by_its_old_picture() -> void:
+	const OLD_NAMES: Dictionary[String, Array] = {
+		"en": ["climbing mark", "surrendering", "the ship", "pennant", "moth", "wedge"],
+		"pt_BR": ["marca que sobe", "se rende", "o navio", "flâmula", "borboleta", "cunha"],
+	}
+	for locale: String in OLD_NAMES:
+		TranslationServer.set_locale(locale)
+		for document: DocumentDef in _defs().documents:
+			if document.answer_glyphs.is_empty() or document.body_key.is_empty():
+				continue
+			var body: String = String(TranslationServer.translate(document.body_key))
+			for old_name: String in OLD_NAMES[locale]:
+				assert_str(body).not_contains(old_name)
 
 
 func test_the_validator_passes_and_reports_a_broken_answer() -> void:

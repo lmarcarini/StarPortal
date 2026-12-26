@@ -28,7 +28,6 @@ const HALO: Color = Color8(196, 255, 244)
 var _glyph: int = -1
 var _lit: bool = false
 var _guess: bool = false
-var _marked: bool = false
 var _flash: float = 0.0
 var _dimmed: bool = false
 var _engaged: bool = false
@@ -87,12 +86,6 @@ func set_guess(on: bool) -> void:
 	_tint()
 
 
-## Marks the key as a glyph seen in the clipped document (Glyph frequency, S04).
-func set_marked(on: bool) -> void:
-	_marked = on
-	queue_redraw()
-
-
 ## Dims the glyph (the face while the Ring dials) or brings it back.
 func set_dimmed(on: bool) -> void:
 	_dimmed = on
@@ -112,11 +105,6 @@ func engage() -> void:
 ## True while the glyph is engaged.
 func is_engaged() -> bool:
 	return _engaged
-
-
-## True when marked.
-func is_marked() -> bool:
-	return _marked
 
 
 ## True while a press flash is fading.
@@ -182,7 +170,5 @@ func _draw() -> void:
 		for step: int in 4:
 			var share: float = 1.0 - step * 0.2
 			draw_circle(c, r * share, Color(INK_REST, 0.05 * light))
-	if _marked:
-		draw_circle(c + Vector2(r * 0.7, -r * 0.7), 4.0, RefPaint.AMBER)
 	if has_focus(true):
 		draw_arc(c, r - 2.0, 0, TAU, 40, Color(INK_HOVER, 0.6), 2.0, true)

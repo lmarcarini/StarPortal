@@ -12,8 +12,6 @@ const DOOR_ID: StringName = &"blast_door"
 const SHUTTER_MK2: StringName = &"shutter_mk2"
 ## S01: the charge gauge marks what a dial needs.
 const GATE_CALIBRATION: StringName = &"gate_calibration"
-## S04: the alien panel marks glyphs seen in the clipped document.
-const GLYPH_FREQUENCY: StringName = &"glyph_frequency"
 ## S18: the portal console's Comms: hail a world, or a team out on it, through the open Ring.
 const RING_RADIO: StringName = &"ring_radio"
 ## S19: the plasma device on the portal console shows how unstable the wormhole is.

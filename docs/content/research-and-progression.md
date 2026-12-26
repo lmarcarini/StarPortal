@@ -199,7 +199,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S01 | Gate calibration | 1 | The charge gauge shows what a dial needs, and DIAL lights on the Ring when there is enough | | Start |
 | ~~S02~~ | ~~Horizon photography~~ | | Removed 2026-12-22 (the Drone's photo goes on a location's cards and reports as soon as it is taken) | | |
 | ~~S03~~ | ~~Atmospheric sampling~~ | | Dropped 2026-12-13 (the Drone measures nothing; exact levels come from teams) | | |
-| S04 | Glyph frequency | 2 | The alien panel marks glyphs seen in the clipped document | | Three addresses deduced |
+| ~~S04~~ | ~~Glyph frequency~~ | | Cut 2026-12-26 (every clue shows its glyphs, so there is nothing left to mark) | | |
 | S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S01, X01 (the Spine) | |
 | S06 | Origin tracing | 3 | An incoming wormhole shows where it comes from; an incursion warning shows its objective | S01 | First incursion warning |
 | S07 | Xenoarchaeology | 2 | Plan: Xenotech Lab | | An artefact in holding |
