@@ -254,8 +254,8 @@ wormhole is open. An incoming wormhole sends a wave through the column and shows
 While the Ring is quiet, here and on the artefacts screen, seven discs drift out of line and back:
 an address, the first seal furthest out ([act1-locations.md](act1-locations.md) section 5).
 
-The first artefact, the Spine, stands on HOLLOW and comes home with a Salvage team. Two gate
-projects, Wormhole stabiliser and Power profiling, wait for its study. Its model is built by `tools/artefacts/build_spine.py`: 36 discs,
+The first artefact, the Spine, stands on HOLLOW and comes home with a Salvage team. One gate
+project, What the Ring remembers, waits for its study (owner, 2026-12-27). Its model is built by `tools/artefacts/build_spine.py`: 36 discs,
 one for each glyph, each a node of its own so the game can turn it.
 
 **States.** Recovered (just arrived) → Housed → Studied. Studying is research: a project that

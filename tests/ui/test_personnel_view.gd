@@ -149,7 +149,7 @@ func test_assign_lists_rooms_with_effect_then_unassign() -> void:
 	assert_bool(panel.is_picking()).is_true()
 	var picks: Array[Button] = panel.room_buttons()
 	assert_int(picks.size()).is_equal(2)
-	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · speed 100% to 133%")
+	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · research 60 to 80 pts/h")
 	assert_str(picks[1].text).is_equal("Back")
 	picks[0].pressed.emit()
 	assert_str(person.room_id).is_equal(lab.id)

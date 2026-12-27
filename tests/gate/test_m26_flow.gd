@@ -191,7 +191,7 @@ func _assign_to_the_lab(player: M15Player, person_id: StringName) -> void:
 	assert_str(assign.text).is_equal("Assign…")
 	await UiInput.click(assign)
 	var picks: Array[Button] = view.get_panel().room_buttons()
-	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · speed 100% to 183%")
+	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · research 60 to 110 pts/h")
 	await UiInput.click(picks[0])
 	_free_ui()
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)

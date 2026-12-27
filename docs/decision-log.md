@@ -731,3 +731,9 @@ Each entry has four fields:
 - **Decision:** A level of a new game is 20 × 13 cells instead of 36 × 20, and digging Levels 2, 3 and 4 costs $600k, $1,000k and $1,400k instead of $1,500k, $2,500k and $3,500k. The first Act 1 rooms fill the corridor of Level 1; a second Power Plant then needs Level 2 or a side corridor planned early. Digging takes as long as before. A game already started keeps its level size and pays the new price.
 - **Reason:** Owner, 2026-12-27, after the upgrade playtest: the base was too big, so nothing drove the player to dig, and the dig cost too much. The sizes and prices are Claude's proposal.
 - **Bible section:** [content/m25-lean-start.md](content/m25-lean-start.md) sections 1, 2 and 5
+
+## 2026-12-27 — Research points, and the Spine opens one project
+
+- **Decision:** Research work is shown in points instead of hours, and each research building shows the points an hour it puts out now, down to 0 while its staff rest. One hour of a standard crew is 60 points, so nothing takes longer or shorter than before. Permits still show hours, since they go by the clock. The study of the Spine opens only What the Ring remembers. Wormhole stabiliser follows Precise scale; Power profiling follows Gate calibration and becomes tier 2 ($500k, 2,160 points).
+- **Reason:** Owner, 2026-12-27: the listed hours did not match the time research took, mainly because of the night, and one artefact should open one project. Which project stays with the Spine, where the other two go, the scale of 60 and the new price of Power profiling are Claude's proposals; the price went up because the project no longer waits for a trip to HOLLOW.
+- **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) sections 3 and 10, [content/interface-reference.md](content/interface-reference.md) section 9

@@ -366,7 +366,7 @@ EXPEDITION_TEAM,Team,Equipe
 EXPEDITION_SLOT_LEADER,Leader,Líder
 EXPEDITION_SLOT_EMPTY,(empty),(vazio)
 EXPEDITION_INJURED,injured,ferido
-EXPEDITION_LOSS_RESEARCH,Research {before}% to {after}%,Pesquisa {before}% to {after}%
+EXPEDITION_LOSS_RESEARCH,Research {before} to {after} pts/h,Pesquisa de {before} para {after} pts/h
 EXPEDITION_LOSS_BUILD,Building +{before}% to +{after}%,Obras +{before}% to +{after}%
 EXPEDITION_RISK,Risk {risk}   {days} days,Risco {risk}   {days} dias
 EXPEDITION_READY,Ready team,Preparar equipe

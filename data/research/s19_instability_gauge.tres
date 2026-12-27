@@ -12,7 +12,7 @@ flag = &"instability_gauge"
 
 [resource]
 script = ExtResource("1")
-order = 19
+order = 2
 discipline = &"science"
 tier = 1
 cost_k = 200

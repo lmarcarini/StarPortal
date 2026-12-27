@@ -2,9 +2,9 @@ class_name LabBench
 extends Button
 ## One research building at the bottom left (interface-reference.md section 9, lab_benches): a paper
 ## card with the building and its staff of the right field ("2/4 SCI."), the current project with
-## a progress bar and its queue as small symbols; a project that stands still says why ("Paused ·
-## staff resting"); an idle bench asks for a project beside a lit amber lamp. A press makes it the
-## target bench for START and ADD TO QUEUE (amber edge).
+## a progress bar, its queue as small symbols and its research points an hour now; a project
+## that stands still says why ("Paused · staff resting"); an idle bench asks for a project beside
+## a lit amber lamp. A press makes it the target bench for START and ADD TO QUEUE (amber edge).
 ## Bible: docs/content/interface-reference.md section 9
 
 ## The bench was pressed.
@@ -26,6 +26,7 @@ var target: bool = false:
 
 var _name: String = ""
 var _staff: String = ""
+var _rate: String = ""
 var _stopped: bool = false
 var _project: String = ""
 var _paused: String = ""
@@ -55,6 +56,7 @@ func show_room(state: GameState, room: RoomState) -> void:
 	_name = LabText.bench_name(state, room)
 	_staff = LabText.staff_line(state, room)
 	_stopped = not LabText.off_reason(state, room).is_empty()
+	_rate = LabText.rate_short(ResearchSpeed.points_per_hour(state, room))
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	_icon = LabText.icon_of(&"" if def == null else def.research_discipline)
 	_show_bench(state)
@@ -102,6 +104,11 @@ func paused_line() -> String:
 	return _paused
 
 
+## "30 pts/h", the research points the building puts out now; "" at the permit desk.
+func rate_line() -> String:
+	return _rate
+
+
 ## How many queue chips are drawn.
 func chip_count() -> int:
 	return _chips.size()
@@ -125,6 +132,8 @@ func _draw() -> void:
 	var room: float = right - 44.0 - staff.width(_staff) - 8.0
 	title = RefFit.shrunk(title, words, room, 15)
 	title.draw(self, Vector2(44, 26), RefFit.clipped(title, words, room), "lm")
+	var rate: RefText = RefText.make(RefText.LABEL, 18, RefPaint.INK)
+	rate.draw(self, Vector2(right, 97), _rate, "rm")
 	if is_idle():
 		_draw_idle(right)
 		return
@@ -140,7 +149,8 @@ func _draw_project(right: float) -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _progress, bar.size.y)), RefPaint.AMBER)
 	var line: RefText = RefText.make(RefText.LABEL_MEDIUM, 17, _AMBER)
 	if not _paused.is_empty():
-		RefFit.shrunk(line, _paused, right - 14.0, 12).draw(self, Vector2(14, 97), _paused, "lm")
+		var room: float = right - 24.0 - RefText.make(RefText.LABEL, 18, RefPaint.INK).width(_rate)
+		RefFit.shrunk(line, _paused, room, 12).draw(self, Vector2(14, 97), _paused, "lm")
 		return
 	for index: int in _chips.size():
 		var chip: Rect2 = Rect2(14 + index * (CHIP + 10), 87, CHIP, CHIP)

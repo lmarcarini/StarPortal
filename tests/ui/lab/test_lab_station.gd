@@ -311,7 +311,7 @@ func test_an_unpowered_lab_says_no_power() -> void:
 	var lab: RoomState = PowerFixture.first_room(_state(), ResearchRules.LAB_DEF)
 	var def: ResearchDef = _state().research_defs[&"gate_calibration"]
 	_simulation.submit(StartResearchCommand.create(def.id))
-	assert_str(LabText.running_line(_state(), def)).contains("left")
+	assert_str(LabText.running_line(_state(), def)).is_equal("0% · 60 pts/h")
 	lab.powered_on = false
 	assert_str(LabText.running_line(_state(), def)).ends_with("no power")
 	assert_str(LabText.staff_line(_state(), lab)).is_equal("NO POWER")

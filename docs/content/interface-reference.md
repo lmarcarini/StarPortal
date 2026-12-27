@@ -263,12 +263,12 @@ Research rules: `docs/content/research-and-progression.md`.
   current one is amber and underlined, and a red dot marks NEW projects. A tab appears only
   when its discipline opens.
 - `lab_board`: projects are paper cards 270 × 78 held by a pin: a bronze disc with a progress
-  ring, the name and one status line (Done with a tick, time and cost, progress and time left
-  in amber, Queued n), with a red New tag until it is first opened. Red thread runs from a done project to what it
+  ring, the name and one status line (Done with a tick, research points and cost, progress and
+  points an hour in amber, Queued n), with a red New tag until it is first opened. Red thread runs from a done project to what it
   opened; from one still to do the thread is pale. Only projects the player can see are drawn;
   nothing locked appears. The selected card has an amber edge.
 - `lab_panel` (right): the selected project on a pinned sheet, only as tall as what it says:
-  icon and name, discipline and tier, what it GIVES as a list, three tiles for time, cost and
+  icon and name, discipline and tier, what it GIVES as a list, three tiles for research points, cost and
   the staff needed (and pieces or specimens when they apply), what it NEEDS as a ticked list,
   and Start (amber) and Add to queue at the foot (Remove from queue while the project waits in
   one). The sheet stands on the region's foot and grows upwards, so the keys keep their place from
@@ -284,10 +284,11 @@ Research rules: `docs/content/research-and-progression.md`.
   resting, called to the Gate Room, injured, away, or with no way in.
 - `lab_benches` (bottom left, beside the Ring): one paper **bench** card per research building,
   290 wide, scrolling when there are more: the building and its staff of the right field, the
-  current project with a progress bar, its queue as small icons; an idle bench says so with a
+  current project with a progress bar, its queue as small icons, and the research points an hour
+  it puts out now ("30 pts/h"; 0 while its staff rest); an idle bench says so with a
   lit amber lamp.
 - **The Permits tab** (owner, 2026-12-27) lists what only lets the player build or install
-  something: its cards and sheet say the time and "Free", with no tier and no staff tile, and one
+  something: its cards and sheet say the time (they go by the clock, not by points) and "Free", with no tier and no staff tile, and one
   "Permits · no staff needed" bench stands in place of the buildings' benches.
 
 ## 10. Office station (owner decision 2026-12-16: the director's desk)

@@ -4,7 +4,9 @@ extends RefCounted
 ## section 3): a building works while it is built and on and has staff of its own field
 ## present; its speed is max(25%, their total skill ÷ 6), at most 200%, with the
 ## research_speed_pct modifier. No staff, no progress. The listed hours are the time for a
-## standard crew (total skill 6, 100%).
+## standard crew (total skill 6, 100%). The player reads work in research points (owner,
+## 2026-12-27): one point is one tick of a standard crew's work, so a building's output is 10
+## points an hour for each point of skill, and it falls to nothing when its staff rest.
 ## Bible: docs/content/research-and-progression.md section 3,
 ## docs/content/m26-staff-and-money.md section 3
 
@@ -52,6 +54,16 @@ static func speed(state: GameState, room: RoomState) -> int:
 ## Speed of [param room] as a whole percentage (0 to 200).
 static func percent(state: GameState, room: RoomState) -> int:
 	return speed(state, room) * 100 / SPEED_DENOMINATOR
+
+
+## Research points an hour at [param rate], a speed in twelfths (60 for the standard crew).
+static func points_at(rate: int) -> int:
+	return rate * ResearchRules.TICKS_PER_HOUR / SPEED_DENOMINATOR
+
+
+## Research points an hour [param room] puts out now: 0 while nobody works there.
+static func points_per_hour(state: GameState, room: RoomState) -> int:
+	return points_at(speed(state, room))
 
 
 ## Ticks of work [param room]'s project gets on the current tick (RateSteps: exact across saves).

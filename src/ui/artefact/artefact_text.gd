@@ -79,7 +79,7 @@ static func hazard_note(def: ArtefactDef, record: ArtefactRecord) -> String:
 	return _tr(&"ARTEFACT_HAZARD").format({"chance": def.hazard_chance_pct})
 
 
-## The line under STUDY: done, its progress, or its time and price with what still stands in
+## The line under STUDY: done, its progress, or its work and price with what still stands in
 ## the way.
 static func study_line(state: GameState, record: ArtefactRecord, project: ResearchDef) -> String:
 	if record.state == ArtefactRecord.ArtefactState.STUDIED:
@@ -88,7 +88,7 @@ static func study_line(state: GameState, record: ArtefactRecord, project: Resear
 		var progress: String = LabText.running_line(state, project)
 		return _tr(&"ARTEFACT_STUDY_RUNNING").format({"progress": progress})
 	var price: String = (
-		"%s · %s" % [LabText.hours_short(project.hours), LabText.money_short(project.cost_k)]
+		"%s · %s" % [LabText.work_short(project), LabText.money_short(project.cost_k)]
 	)
 	if ResearchRules.buildings(state, project.discipline).is_empty():
 		return "%s. %s" % [price, _tr(&"ARTEFACT_STUDY_NEEDS_LAB")]

@@ -1,7 +1,7 @@
 class_name StaffEffect
 extends RefCounted
 ## What assigning a person changes, for the Assign… list of the Personnel tab
-## (docs/content/m26-staff-and-money.md section 6): "speed 100% to 150%" for a Research Lab,
+## (docs/content/m26-staff-and-money.md section 6): "research 60 to 90 pts/h" for a Research Lab,
 ## "building +22% to +27%" for a Workshop, "" for any other room or a person already there. Read
 ## from ResearchRules and BuildSpeed; pure, never changes the state.
 ## Bible: docs/content/m26-staff-and-money.md sections 3 and 6
@@ -20,7 +20,9 @@ static func of_assign(state: GameState, room: RoomState, person: PersonState) ->
 		if leaving == room:
 			return ""
 		return _line(
-			&"STAFF_EFFECT_SPEED", _speed(skill), _speed(skill + LeanRules.room_skill(person))
+			&"STAFF_EFFECT_SPEED",
+			_points(state, skill),
+			_points(state, skill + LeanRules.room_skill(person))
 		)
 	match room.def_id:
 		BuildSpeed.WORKSHOP_DEF:
@@ -29,13 +31,9 @@ static func of_assign(state: GameState, room: RoomState, person: PersonState) ->
 	return ""
 
 
-static func _speed(skill: int) -> int:
-	if skill <= 0:
-		return 0
-	var rate: int = clampi(
-		ResearchSpeed.SPEED_PER_SKILL * skill, ResearchSpeed.MIN_SPEED, ResearchSpeed.MAX_SPEED
-	)
-	return rate * 100 / ResearchSpeed.SPEED_DENOMINATOR
+## Research points an hour of a Research Lab of [param state] with [param skill] in it.
+static func _points(state: GameState, skill: int) -> int:
+	return ResearchSpeed.points_at(ResearchSpeed.from_skill(state, skill))
 
 
 static func _bonus(skill: int) -> int:

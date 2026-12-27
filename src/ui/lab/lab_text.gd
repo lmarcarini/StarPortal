@@ -48,7 +48,7 @@ static func status(state: GameState, def: ResearchDef) -> Status:
 	return Status.OPEN
 
 
-## The tile's status line: "DONE", "62% · 4H LEFT", "QUEUED 1", "1D · $300K" or
+## The tile's status line: "DONE", "62% · 30 PTS/H", "QUEUED 1", "360 PTS · $300K" or
 ## "62% · STOPPED" when its building was demolished, or "62% · PAUSED" when it was set aside.
 static func status_line(state: GameState, def: ResearchDef) -> String:
 	match status(state, def):
@@ -65,7 +65,7 @@ static func status_line(state: GameState, def: ResearchDef) -> String:
 	var tasks: String = task_count(state, def)
 	if not tasks.is_empty():
 		return _tr(&"LAB_TO_DO").format({"count": tasks})
-	return "%s · %s" % [hours_short(def.hours), cost_short(def)]
+	return "%s · %s" % [work_short(def), cost_short(def)]
 
 
 ## How much of [param def] is done, in whole percent: on its bench, or as it was set aside.
@@ -77,7 +77,8 @@ static func percent_done(state: GameState, def: ResearchDef) -> int:
 	return clampi(ticks * 100 / maxi(1, ResearchRules.total_ticks(def)), 0, 100)
 
 
-## "62% · 4H LEFT" for the running [param def], or why it stands still: "62% · STAFF RESTING"
+## "62% · 30 PTS/H" for the running [param def] (a permit goes by the clock:
+## "62% · 4H LEFT"), or why it stands still: "62% · STAFF RESTING"
 ## (LabPauseText.short) or "62% · STOPPED" (its building was demolished).
 static func running_line(state: GameState, def: ResearchDef) -> String:
 	var room_id: StringName = state.research.room_running(def.id)
@@ -92,7 +93,7 @@ static func running_line(state: GameState, def: ResearchDef) -> String:
 	var paused: String = LabPauseText.short(ResearchPause.of_bench(state, room_id))
 	if not paused.is_empty():
 		return "%d%% · %s" % [pct, paused]
-	return "%d%% · %s" % [pct, _time_left(ResearchSpeed.ticks_left(state, room))]
+	return "%d%% · %s" % [pct, rate_short(ResearchSpeed.points_per_hour(state, room))]
 
 
 static func _time_left(ticks: int) -> String:
@@ -106,6 +107,18 @@ static func off_reason(state: GameState, room: RoomState) -> String:
 		return _tr(&"LAB_DAMAGED")
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	return "" if PowerRules.is_running(room, def) else _tr(&"LAB_NO_POWER")
+
+
+## The work [param def] takes: "360 pts", or "6H" for a permit, which goes by the clock.
+static func work_short(def: ResearchDef) -> String:
+	if def.is_permit():
+		return hours_short(def.hours)
+	return _tr(&"RESEARCH_POINTS").format({"n": ResearchRules.total_ticks(def)})
+
+
+## "30 pts/h" for [param points] research points an hour.
+static func rate_short(points: int) -> String:
+	return _tr(&"RESEARCH_RATE").format({"n": points})
 
 
 ## "4H", "1D" or "2D 6H" for [param hours] (the listed time).
@@ -178,11 +191,11 @@ static func _open_task(state: GameState, def: ResearchDef) -> FieldTaskCondition
 	return ResearchRules.first_failing(state, def) as FieldTaskCondition
 
 
-## The panel's tiles of [param def]: [icon, text] for time, cost, staff, and pieces or
-## specimens when it spends them; a permit needs no staff.
+## The panel's tiles of [param def]: [icon, text] for work, cost, staff, and pieces or
+## specimens when it spends them; a permit takes time instead of work, and needs no staff.
 static func needs_tiles(def: ResearchDef) -> Array[Array]:
 	var tiles: Array[Array] = [
-		[&"clock", hours_short(def.hours)],
+		[&"clock" if def.is_permit() else &"lab", work_short(def)],
 		[&"funds", cost_short(def)],
 	]
 	if not def.is_permit():
