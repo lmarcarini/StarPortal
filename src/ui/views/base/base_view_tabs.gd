@@ -103,6 +103,19 @@ func unassign(person_id: StringName) -> void:
 	_refresh_staff()
 
 
+## Puts [param person_id] in [param room_id] (picked for an empty place on the room card); a
+## refusal shows on the message line.
+func assign(person_id: StringName, room_id: StringName) -> void:
+	var simulation: Simulation = SimClock.simulation
+	if simulation == null:
+		return
+	_plan.staff_layer.assign.start(simulation.state, person_id)
+	if not _plan.staff_layer.assign.place(simulation, room_id):
+		_palette.show_message(_plan.staff_layer.assign.last_reason)
+	_plan.staff_layer.assign.cancel()
+	_refresh_staff()
+
+
 func _on_staff_person(person_id: StringName) -> void:
 	_plan.staff_layer.focus_person(person_id)
 	_plan.start_placing(person_id)

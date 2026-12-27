@@ -35,6 +35,7 @@ STAFF_HIRED,Hired. On base now.,Contratado. Já está na base.
 STAFF_DISMISSED,Dismissed.,Dispensado.
 STAFF_NO_ROOM,No room has a free slot for this role.,Nenhuma sala tem vaga para esta função.
 STAFF_SLOTS,Staff {used}/{slots},Equipe {used}/{slots}
+STAFF_SLOT_ASSIGN,Assign someone,Designar alguém
 STAFF_SLOT_EMPTY,+ Empty slot,+ Vaga livre
 STAFF_SLOT_REMOVE,{name}  ×,{name}  ×
 STAFF_FACE_REMOVE,{name} · {doing} · click to unassign,{name} · {doing} · clique para tirar do posto

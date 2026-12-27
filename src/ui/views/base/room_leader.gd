@@ -30,7 +30,9 @@ func _process(_delta: float) -> void:
 		return
 	queue_redraw()
 	if _card.visible:
-		_card.position = BaseLayout.card_position(_anchor(), _card.size, size)
+		var anchor: Vector2 = _anchor()
+		_card.position = BaseLayout.card_position(anchor, _card.size, size)
+		_card.stands_left = _card.position.x < anchor.x
 
 
 ## The middle of the selected room on screen; with no 3D view, a spot at the right.

@@ -1,7 +1,8 @@
 class_name PickerRow
 extends Button
 ## One person in the person picker (M18-06): the face, the name, the profession and the skill as
-## dots, and FREE, ON TEAM or the room they work in (dimmed and disabled). Draws itself on paper.
+## dots, and FREE, ON TEAM or the room they work in. Dimmed and disabled when they cannot be
+## picked: for a team, those who work in a room; for a room, those on a team. Draws itself on paper.
 ## Bible: docs/content/m18-simple-record.md section 6
 
 const _FACE: float = 44.0
@@ -36,8 +37,31 @@ func show_person(state: GameState, person: PersonState, on_team: bool) -> void:
 		_short_status = _room_only(state, room)
 	else:
 		_status = tr(&"PICKER_ON_TEAM" if on_team else &"PICKER_FREE")
+		_short_status = _status
+	_finish()
+
+
+## Shows [param person] of [param state] as someone to put in a room (RoomStaffPicker): their
+## skill at base work; someone in another room can be picked, someone on a team cannot.
+func show_for_room(state: GameState, person: PersonState) -> void:
+	_person = person
+	_skill = LeanRules.room_skill(person)
+	disabled = StaffRules.is_on_team(state, person.id)
+	var room: RoomState = state.base.find_room(person.room_id)
+	if disabled or room == null:
+		_status = tr(&"PICKER_ON_TEAM" if disabled else &"PICKER_FREE")
+		_short_status = _status
+	else:
+		_status = PersonnelText.room_name(state, room).to_upper()
+		_short_status = _room_only(state, room)
+	_finish()
+
+
+## The hover text and a redraw, once the person and the status are set.
+func _finish() -> void:
+	var person: PersonState = _person
 	tooltip_text = "%s · %s" % [person.name, PersonnelText.role_name(person.role)]
-	if disabled:
+	if _status != tr(&"PICKER_FREE"):
 		tooltip_text += " · " + _status
 	queue_redraw()
 
@@ -50,10 +74,7 @@ func get_status() -> String:
 ## The status as drawn in the space the person's name leaves on their line: without the level
 ## when that is short, and cut if it must be. The full room is in the hover text.
 func get_status_line() -> String:
-	if (
-		not disabled
-		or RefText.make(RefText.LABEL, 13, RefPaint.INK, 1.0).width(_status) <= _status_room()
-	):
+	if RefText.make(RefText.LABEL, 13, RefPaint.INK, 1.0).width(_status) <= _status_room():
 		return _status
 	return RefFit.clipped(_status_style(RefPaint.INK, _short_status), _short_status, _status_room())
 
