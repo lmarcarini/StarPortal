@@ -13,6 +13,7 @@ enum Status { DONE, RUNNING, QUEUED, NEW, OPEN, STRANDED, PAUSED }
 const ICONS: Dictionary[StringName, StringName] = {
 	&"engineering": &"base",
 	&"science": &"lab",
+	ResearchDef.PERMITS: &"report",
 	&"xenotech": &"gear",
 	&"office": &"office",
 	&"xenobiology": &"specimen",
@@ -40,7 +41,7 @@ static func status(state: GameState, def: ResearchDef) -> Status:
 		return Status.QUEUED
 	if not research.room_running(def.id).is_empty():
 		return Status.STRANDED
-	if research.is_paid(def.id):
+	if research.is_paid(def.id) and not (def.is_permit() and research.paid[def.id] == 0):
 		return Status.PAUSED
 	if research.is_new(def.id):
 		return Status.NEW
@@ -64,7 +65,7 @@ static func status_line(state: GameState, def: ResearchDef) -> String:
 	var tasks: String = task_count(state, def)
 	if not tasks.is_empty():
 		return _tr(&"LAB_TO_DO").format({"count": tasks})
-	return "%s · %s" % [hours_short(def.hours), money_short(def.cost_k)]
+	return "%s · %s" % [hours_short(def.hours), cost_short(def)]
 
 
 ## How much of [param def] is done, in whole percent: on its bench, or as it was set aside.
@@ -85,12 +86,17 @@ static func running_line(state: GameState, def: ResearchDef) -> String:
 	var pct: int = floori(ResearchSpeed.progress(state, room_id) * 100.0)
 	if not ResearchRules.stranded_at(state, def.id).is_empty():
 		return "%d%% · %s" % [pct, _tr(&"LAB_STOPPED")]
+	if room_id == ResearchRules.PERMIT_DESK:
+		return "%d%% · %s" % [pct, _time_left(ResearchSpeed.permit_ticks_left(state))]
 	var room: RoomState = state.base.find_room(room_id)
 	var paused: String = LabPauseText.short(ResearchPause.of_bench(state, room_id))
 	if not paused.is_empty():
 		return "%d%% · %s" % [pct, paused]
-	var left: int = ResearchSpeed.ticks_left(state, room)
-	return "%d%% · %s" % [pct, _tr(&"LAB_LEFT").format({"time": ResearchText.duration(left)})]
+	return "%d%% · %s" % [pct, _time_left(ResearchSpeed.ticks_left(state, room))]
+
+
+static func _time_left(ticks: int) -> String:
+	return _tr(&"LAB_LEFT").format({"time": ResearchText.duration(ticks)})
 
 
 ## Why nobody can work in the standing [param room]: "no power" while it is off, "damaged"
@@ -118,8 +124,15 @@ static func money_short(amount_k: int) -> String:
 	return BaseTableSetup.short_money(amount_k).to_upper()
 
 
-## "SCIENCE · TIER 3".
+## What [param def] costs: "$300K", or "Free" for a permit.
+static func cost_short(def: ResearchDef) -> String:
+	return _tr(&"LAB_FREE") if def.is_permit() else money_short(def.cost_k)
+
+
+## "SCIENCE · TIER 3"; a permit has no tier.
 static func discipline_line(def: ResearchDef) -> String:
+	if def.is_permit():
+		return discipline_name(def.discipline).to_upper()
 	var tier: String = _tr(&"LAB_TIER").format({"n": def.tier})
 	return "%s · %s" % [discipline_name(def.discipline).to_upper(), tier]
 
@@ -166,13 +179,14 @@ static func _open_task(state: GameState, def: ResearchDef) -> FieldTaskCondition
 
 
 ## The panel's tiles of [param def]: [icon, text] for time, cost, staff, and pieces or
-## specimens when it spends them.
+## specimens when it spends them; a permit needs no staff.
 static func needs_tiles(def: ResearchDef) -> Array[Array]:
 	var tiles: Array[Array] = [
 		[&"clock", hours_short(def.hours)],
-		[&"funds", money_short(def.cost_k)],
-		[&"people", "1 " + field(def.discipline)],
+		[&"funds", cost_short(def)],
 	]
+	if not def.is_permit():
+		tiles.append([&"people", "1 " + field(def.discipline)])
 	if def.piece_count > 0:
 		tiles.append([&"crate", _tr(&"LAB_PIECES").format({"n": def.piece_count})])
 	if def.specimen_count > 0:

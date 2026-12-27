@@ -12,9 +12,9 @@ levels = 4
 [resource]
 script = ExtResource("1")
 order = 7
-discipline = &"engineering"
+discipline = &"permits"
 tier = 3
-cost_k = 1500
+cost_k = 0
 hours = 108
 needs = Array[StringName]([&"lift_shaft"])
 reveal_when = Array[Resource]([])

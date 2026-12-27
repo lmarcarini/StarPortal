@@ -719,3 +719,9 @@ Each entry has four fields:
 - **Decision:** An address that needs more than a full bank holds says "Not enough capacity", and the Ring's arc turns red for it once Gate calibration is done. HOLDING is now FINDS. Failed guesses leave "Where to?" for a list of their own. The dial console has a key that clears the address. Digging, and stopping a dig, ask first. The Lab sheet grows upwards so its keys stay in place. A Harsh average temperature shows the cold or the heat in the loadout before a team has measured the extremes.
 - **Reason:** Owner, 2026-12-27: the findings of the playtest were fair and should be fixed. The word FINDS, the list of failed dials, the question before stopping a dig and the rule for the average temperature are Claude's proposals.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 5, 8 and 9, [content/act1-locations.md](content/act1-locations.md) section 3
+
+## 2026-12-27 — Permits cost only time, and three gate projects cost double
+
+- **Decision:** Projects that only let the player build or install something are permits, in a tab of their own in the Lab. They cost no money and need no building or staff; one runs at a time with a queue, beside normal research, at the hours they had before. Ring radio, Instability gauge and Precise scale cost twice as much and take twice as long.
+- **Reason:** Owner, 2026-12-27, after the upgrade playtest: research that only gave permission to build felt bad, and the three gate projects were too cheap. Counting add-ons (the Drone bay, sentry guns, the Shutter) as permits, one at a time with a queue, and keeping the hours are Claude's proposals.
+- **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) sections 3 and 10, [content/interface-reference.md](content/interface-reference.md) section 9

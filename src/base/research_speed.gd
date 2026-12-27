@@ -73,6 +73,15 @@ static func progress(state: GameState, room_id: StringName) -> float:
 	return clampf(float(bench.ticks_done) / float(ResearchRules.total_ticks(def)), 0.0, 1.0)
 
 
+## Clock ticks until the permit desk's project is done; 0 when none runs.
+static func permit_ticks_left(state: GameState) -> int:
+	var desk: ResearchBench = state.research.bench_of(ResearchRules.PERMIT_DESK)
+	if desk == null or not desk.is_running():
+		return 0
+	var def: ResearchDef = state.research_defs.get(desk.active)
+	return 0 if def == null else maxi(0, ResearchRules.total_ticks(def) - desk.ticks_done)
+
+
 ## Clock ticks until [param room]'s project finishes at its current speed (or, while it is
 ## off, at the speed its staff would give); -1 when it would never finish (no staff), 0
 ## when none runs.

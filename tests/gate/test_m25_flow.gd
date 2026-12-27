@@ -133,10 +133,10 @@ func _start_survey_from_research_tab(player: M15Player) -> void:
 	var funds: int = player.state().budget.funds_k
 	assert_bool(ResearchFixture.start_survey(player.state()).is_ok).is_true()
 	assert_array(player.state().research.running()).is_equal([&"excavation_survey"])
-	assert_int(player.state().budget.funds_k).is_equal(funds - 200)
+	assert_int(player.state().budget.funds_k).is_equal(funds)
 	var done: Callable = func() -> bool:
 		return player.state().research.is_done(&"excavation_survey")
-	assert_int(_wait(player, done)).is_greater(0)
+	assert_int(_wait(player, done)).is_equal(6 * 60)
 
 
 ## Level 2 is dug in 3 days; Stairs placed from Level 1 reach it.

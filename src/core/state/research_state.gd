@@ -29,7 +29,8 @@ var revealed: Array[StringName] = []
 var opened: Array[StringName] = []
 ## Kits developed (KitDef ids), in the order they were; no duplicates. Every team can take them.
 var kits: Array[StringName] = []
-## Bench of each research building that has run or queued something, by room id.
+## Bench of each research building that has run or queued something, by room id; the permit
+## desk's is under ResearchRules.PERMIT_DESK.
 var benches: Dictionary[StringName, ResearchBench] = {}
 ## Ticks done on each project paid for that no bench runs: queued, or set aside for another.
 ## Saved as the optional key "paid", written only when there is one.

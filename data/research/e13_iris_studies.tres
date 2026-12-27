@@ -18,9 +18,9 @@ amount = 10
 [resource]
 script = ExtResource("1")
 order = 13
-discipline = &"engineering"
+discipline = &"permits"
 tier = 3
-cost_k = 1500
+cost_k = 0
 hours = 108
 needs = Array[StringName]([])
 reveal_when = Array[Resource]([SubResource("c1")])

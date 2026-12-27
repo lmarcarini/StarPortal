@@ -58,15 +58,22 @@ projects is available at the start.
 
 **Military is spread out:** defence machines are Engineering (blast doors, sentries, the
 Shutter); squad doctrine, training and equipment are Office; the Security Post is a plan
-from Engineering. **Building plans** mostly come from Engineering (it is construction);
-a discipline's own specialist rooms come from that discipline (the Bio Lab's isolation
-ward from Xenobiology, say).
+from Engineering. **Building plans** are permits (below).
 
 The Infirmary stays as the room that treats people; what it can do improves through
 Xenobiology research.
 
 Later the story adds more disciplines and buildings (signals, anterite, the Keystone);
 which ones and when is left for the story discussion.
+
+**Permits** (owner, 2026-12-27). A project that only lets the player build or install something,
+which they then pay for, is a permit. Permits have their own Lab tab, open from the start, and
+cost time alone: no money, no building, no staff, and no specimens. They go on day and night and
+through an incursion. One permit runs at a time, with a queue, beside whatever the buildings
+research; what must be done before one shows has not changed. Their hours are those they had as
+research. A project that also gives something by itself stays research (E04 charges the banks
+faster). The permits are E01, E02, E03, E06 to E13, E18, E20 to E22, S07, S08 and B02. A save with
+one on a building's bench moves it to the permit desk with its progress.
 
 **Slots, staff and queues.** Each research building runs one project at a time with its
 own queue, and needs staff of its field: no staff, no research. A second building of the
@@ -158,6 +165,10 @@ Office's income research has something to act on.
 
 ## 10. The project list (first draft)
 
+The tables keep each project under the discipline it was drafted in; the permits (section 3) are
+in the Permits tab and cost no money. S18, S19 and S21 cost twice as much and take twice as long
+since 2026-12-27 (owner).
+
 Times and costs follow the pace table. "Needs" lists prerequisites; "Shows when" is the
 extra thing the player must have done. Projects marked *story* are placeholders for the
 story discussion. Existing projects are folded in where they fit; the rest are retired.
@@ -212,10 +223,10 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | ~~S15~~ | ~~Dial records~~ | | Cut 2026-12-24 (nobody guesses addresses) | | |
 | ~~S16~~ | ~~Ring echo analysis~~ | | Cut 2026-12-24 (closed Rings are rare; a later project may open them) | | |
 | S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | X01 (the Spine) | |
-| S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($50k, 2 hours) | | Start |
-| S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($100k, 4 hours) | | Start |
+| S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($100k, 4 hours) | | Start |
+| S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($200k, 8 hours) | | Start |
 | S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and the address of the dead city BARROW, Blocked until S23 | X01 (the Spine) | |
-| S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($50k, 4 hours). **First:** see 2 wormholes collapse | S19 | |
+| S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($100k, 8 hours). **First:** see 2 wormholes collapse | S19 | |
 | S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city BARROW, the same the Spine spells ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
 | S23 | Ring breaching | 3 | A dial opens a buried Ring, so the Drone and teams can go through; shielded Rings stay closed ($1M, 72 hours). **First:** explore 3 ruined worlds | | The first buried Ring found, whichever it is |
 

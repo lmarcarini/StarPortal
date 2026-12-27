@@ -286,6 +286,9 @@ Research rules: `docs/content/research-and-progression.md`.
   290 wide, scrolling when there are more: the building and its staff of the right field, the
   current project with a progress bar, its queue as small icons; an idle bench says so with a
   lit amber lamp.
+- **The Permits tab** (owner, 2026-12-27) lists what only lets the player build or install
+  something: its cards and sheet say the time and "Free", with no tier and no staff tile, and one
+  "Permits · no staff needed" bench stands in place of the buildings' benches.
 
 ## 10. Office station (owner decision 2026-12-16: the director's desk)
 

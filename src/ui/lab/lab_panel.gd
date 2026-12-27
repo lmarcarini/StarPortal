@@ -143,8 +143,12 @@ func _show_keys(state: GameState) -> void:
 	var queued: bool = not state.research.room_queuing(_def.id).is_empty()
 	queue_key.label = "LAB_REMOVE_FROM_QUEUE" if queued else "LAB_ADD_TO_QUEUE"
 	queue_key.disabled = done or running or (not queued and not _task.is_empty())
-	if not running and not done and ResearchRules.is_paid_for(state, _def.id):
+	if running or done or not ResearchRules.is_paid_for(state, _def.id):
+		return
+	if not _def.is_permit():
 		_paid = tr("LAB_PAID").format({"pct": pct})
+	elif pct > 0:
+		_paid = tr("LAB_PERMIT_PART").format({"pct": pct})
 
 
 func _set_aside_line(state: GameState, room_id: StringName) -> String:

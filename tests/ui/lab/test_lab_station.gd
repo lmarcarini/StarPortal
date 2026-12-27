@@ -212,6 +212,8 @@ func test_remove_from_queue_from_the_panel() -> void:
 
 func _second_available(discipline: StringName) -> ResearchDef:
 	ResearchFixture.workshop(_state())
+	# At the start Engineering has one project; rebreathers show once a team met thin air.
+	_state().research.revealed.append(&"develop_rebreathers")
 	_view.refresh()
 	var defs: Array[ResearchDef] = ResearchRules.visible_projects(_state(), discipline)
 	if defs.size() < 2:

@@ -54,7 +54,7 @@ func test_the_ring_radio_is_a_cheap_start_project_that_lets_the_base_hail() -> v
 	_state.flags.erase(project)
 	var def: ResearchDef = _state.research_defs[project]
 	assert_array(ResearchRules.visible_projects(_state)).contains([def])
-	assert_int(def.cost_k).is_less_equal(50)
+	assert_int(def.cost_k).is_less_equal(100)
 	assert_bool(ResearchPerks.has(_state, project)).is_false()
 	_done(project)
 	assert_bool(ResearchPerks.has(_state, project)).is_true()

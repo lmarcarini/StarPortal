@@ -3,11 +3,12 @@ extends GameView
 ## The Lab station (interface-reference.md section 9; docs/content/research-and-progression.md
 ## section 7): [LabTabs] (one per open discipline), the [LabBoard] of the shown discipline (only
 ## visible projects), the [LabPanel] of the selected project with START and ADD TO QUEUE, and one
-## [LabBench] per research building, all on a cork board ([LabCork]) on the Ring overlay. Opening a
-## NEW project records it as opened (OpenResearchCommand), so its lamp goes out. A bench pressed is
-## the target of START and ADD TO QUEUE for its discipline; otherwise the first idle building of
-## the project's discipline is used. The gamepad shoulders step through the disciplines (past the
-## ends, the main tabs). Every action is a command; a refusal shows on the panel.
+## [LabBench] per research building (the permit desk on the Permits tab), all on a cork board
+## ([LabCork]) on the Ring overlay. Opening a NEW project records it as opened
+## (OpenResearchCommand), so its lamp goes out. A bench pressed is the target of START
+## and ADD TO QUEUE for its discipline; otherwise the first idle building of the project's
+## discipline is used. The gamepad shoulders step through the disciplines (past the ends, the
+## main tabs). Every action is a command; a refusal shows on the panel.
 ## Bible: docs/content/interface-reference.md section 9
 
 var _simulation: Simulation = null
@@ -186,7 +187,7 @@ func refresh() -> void:
 	_board.select(_selected)
 	var shown: ResearchDef = state.research_defs.get(_selected)
 	_panel.show_project(state, shown, _room_for(_selected))
-	_benches.show_state(state)
+	_benches.show_state(state, _discipline == ResearchDef.PERMITS)
 	_signature = _research_signature(state)
 
 

@@ -7,9 +7,13 @@ extends DefBase
 ## runtime.
 ## Bible: docs/content/research-and-progression.md sections 2-5
 
-## The disciplines; each is researched in its own building (RoomDef.research_discipline).
+## Permits: projects that only let the player build or install something they then pay for. They
+## cost time alone: no money, no building and no staff (owner, 2026-12-27).
+const PERMITS: StringName = &"permits"
+## The disciplines; each is researched in its own building (RoomDef.research_discipline), but
+## [constant PERMITS] in none.
 const DISCIPLINES: Array[StringName] = [
-	&"engineering", &"science", &"office", &"xenotech", &"xenobiology"
+	&"engineering", &"science", PERMITS, &"office", &"xenotech", &"xenobiology"
 ]
 
 ## Position in its discipline's list, lowest first; unique among projects.
@@ -20,7 +24,7 @@ const DISCIPLINES: Array[StringName] = [
 @export var tier: int = 1
 ## Money paid in full at start, in thousands of dollars; at least 0.
 @export var cost_k: int = 0
-## In-game hours the project takes for a standard crew; at least 1.
+## In-game hours the project takes for a standard crew (a permit: by the clock); at least 1.
 @export var hours: int = 1
 ## Ids of the projects that must be done before this one shows or starts.
 @export var needs: Array[StringName] = []
@@ -44,6 +48,11 @@ const DISCIPLINES: Array[StringName] = [
 @export var name_key: StringName = &""
 ## Translation key of the one-line effect ("Up to 3 Capacitor Banks.").
 @export var line_key: StringName = &""
+
+
+## True for a permit, which waits at the permit desk and needs no building, staff or money.
+func is_permit() -> bool:
+	return discipline == PERMITS
 
 
 ## The projects this one needs, and its category.
@@ -75,6 +84,8 @@ func get_content_errors(defs: Dictionary[StringName, DefBase]) -> Array[String]:
 		errors.append("needs cost_k >= 0, hours >= 1 and tier 1 to 5")
 	if piece_count < 0 or specimen_count < 0 or (piece_count > 0) == piece_artefact.is_empty():
 		errors.append("needs counts >= 0 and an artefact exactly when pieces are spent")
+	if is_permit() and (cost_k > 0 or piece_count > 0 or specimen_count > 0):
+		errors.append("is a permit, which costs only time")
 	if effects.is_empty():
 		errors.append("has no effects")
 	return errors

@@ -2,7 +2,8 @@ class_name LabBenches
 extends Control
 ## The Lab's benches, bottom left (interface-reference.md section 9, lab_benches): one [LabBench]
 ## per standing research building, 250 wide and 10 apart, scrolling sideways when there are more
-## than fit. Remembers the target bench: the one pressed last, while it stands.
+## than fit; on the Permits tab the permit desk's card alone, since no building works on permits.
+## Remembers the target bench: the one pressed last, while it stands.
 ## Bible: docs/content/interface-reference.md section 9
 
 ## The target bench changed (&"" for none).
@@ -27,8 +28,15 @@ func _init() -> void:
 	resized.connect(func() -> void: _scroll.size = size)
 
 
-## Shows a bench for each standing research building of [param state], in base order.
-func show_state(state: GameState) -> void:
+## Shows a bench for each standing research building of [param state], in base order; with
+## [param permits], the permit desk instead.
+func show_state(state: GameState, permits: bool = false) -> void:
+	if permits:
+		if not _benches.has(ResearchRules.PERMIT_DESK):
+			_rebuild([ResearchRules.PERMIT_DESK])
+			pick(&"")
+		_benches[ResearchRules.PERMIT_DESK].show_permits(state)
+		return
 	var rooms: Array[RoomState] = LabBenches.buildings(state)
 	var ids: Array[StringName] = []
 	for room: RoomState in rooms:

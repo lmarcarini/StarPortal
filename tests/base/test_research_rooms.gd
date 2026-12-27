@@ -32,13 +32,14 @@ func test_research_buildings_name_discipline_and_field() -> void:
 	assert_str(String(ready.research_discipline)).is_empty()
 
 
-func test_each_discipline_has_a_building() -> void:
+func test_each_discipline_but_permits_has_a_building() -> void:
 	var state: GameState = _state()
 	for discipline: StringName in ResearchDef.DISCIPLINES:
 		var found: bool = false
 		for def: RoomDef in state.room_defs.values():
 			found = found or def.research_discipline == discipline
-		assert_bool(found).override_failure_message(String(discipline)).is_true()
+		var wanted: bool = discipline != ResearchDef.PERMITS
+		assert_bool(found).override_failure_message(String(discipline)).is_equal(wanted)
 
 
 func test_workshop_keeps_its_build_bonus_and_researches() -> void:

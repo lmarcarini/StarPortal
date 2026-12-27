@@ -18,9 +18,9 @@ document = &"doc_drone_manual"
 [resource]
 script = ExtResource("1")
 order = 3
-discipline = &"engineering"
+discipline = &"permits"
 tier = 1
-cost_k = 200
+cost_k = 0
 hours = 6
 needs = Array[StringName]([])
 reveal_when = Array[Resource]([])

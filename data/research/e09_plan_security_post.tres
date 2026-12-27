@@ -20,9 +20,9 @@ room = &"room_security_post"
 [resource]
 script = ExtResource("1")
 order = 9
-discipline = &"engineering"
+discipline = &"permits"
 tier = 2
-cost_k = 500
+cost_k = 0
 hours = 36
 needs = Array[StringName]([&"plan_personnel_office"])
 reveal_when = Array[Resource]([SubResource("c1")])

@@ -8,13 +8,17 @@ extends RefCounted
 ## (from the start, or by a building) and its needs and reveal conditions hold. Story
 ## projects never show until the story reveals them. Never touches a Node or an autoload,
 ## and never changes the state.
+## Permits (ResearchDef.PERMITS) wait at the permit desk, a bench without a building, one at a
+## time beside everything the buildings research.
 ## Bible: docs/content/research-and-progression.md sections 2-3
 
 ## The Research Lab's def id.
 const LAB_DEF: StringName = &"room_research_lab"
 ## Disciplines open from the start (section 3): their projects show before their building
 ## stands (they cannot start until it does).
-const START_DISCIPLINES: Array[StringName] = [&"engineering", &"science"]
+const START_DISCIPLINES: Array[StringName] = [&"engineering", &"science", ResearchDef.PERMITS]
+## The id of the permit desk's bench in ResearchState.benches; no room has it.
+const PERMIT_DESK: StringName = &"permits"
 ## Ticks in an hour.
 const TICKS_PER_HOUR: int = TimeMath.TICKS_PER_DAY / 24
 
@@ -115,7 +119,7 @@ static func running_at(state: GameState, project_id: StringName) -> StringName:
 ## progress, or &"". Another building of its discipline can go on with it, already paid for.
 static func stranded_at(state: GameState, project_id: StringName) -> StringName:
 	var room_id: StringName = state.research.room_running(project_id)
-	if room_id.is_empty() or has_standing_room(state, room_id):
+	if room_id.is_empty() or has_place(state, room_id):
 		return &""
 	return room_id
 
@@ -136,6 +140,11 @@ static func queue_max(state: GameState) -> int:
 static func has_standing_room(state: GameState, room_id: StringName) -> bool:
 	var room: RoomState = state.base.find_room(room_id)
 	return room != null and PowerRules.is_standing(room)
+
+
+## True when the bench of [param room_id] can work: its room stands, or it is the permit desk.
+static func has_place(state: GameState, room_id: StringName) -> bool:
+	return room_id == PERMIT_DESK or has_standing_room(state, room_id)
 
 
 ## The visible projects of [param state], in list order; with [param discipline], of that
@@ -206,6 +215,8 @@ static func _price_check(state: GameState, def: ResearchDef) -> CommandResult:
 ## The room [param def] would start in when the player names none: the first idle building
 ## of its discipline, else the first; &"" when there is none.
 static func pick_room(state: GameState, def: ResearchDef) -> StringName:
+	if def.is_permit():
+		return PERMIT_DESK
 	var rooms: Array[RoomState] = buildings(state, def.discipline)
 	for room: RoomState in rooms:
 		var bench: ResearchBench = state.research.bench_of(room.id)
@@ -291,7 +302,7 @@ static func _queue_place_error(
 
 
 static func _bench_check(state: GameState, def: ResearchDef, room_id: StringName) -> CommandResult:
-	if buildings(state, def.discipline).is_empty():
+	if not def.is_permit() and buildings(state, def.discipline).is_empty():
 		return CommandResult.fail(&"needs_building", String(def.discipline))
 	var room: StringName = room_id if not room_id.is_empty() else pick_room(state, def)
 	if not _is_building_of(state, room, def.discipline):
@@ -303,6 +314,8 @@ static func _bench_check(state: GameState, def: ResearchDef, room_id: StringName
 
 
 static func _is_building_of(state: GameState, room_id: StringName, discipline: StringName) -> bool:
+	if discipline == ResearchDef.PERMITS:
+		return room_id == PERMIT_DESK
 	for room: RoomState in buildings(state, discipline):
 		if room.id == room_id:
 			return true

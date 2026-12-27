@@ -12,9 +12,9 @@ flag = &"plan_blast_door"
 [resource]
 script = ExtResource("1")
 order = 10
-discipline = &"engineering"
+discipline = &"permits"
 tier = 2
-cost_k = 500
+cost_k = 0
 hours = 36
 needs = Array[StringName]([&"plan_security_post"])
 reveal_when = Array[Resource]([])

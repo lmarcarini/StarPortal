@@ -23,12 +23,12 @@ static func for_alert(state: GameState, entry: AlertEntry) -> Array[WireAction]:
 	return [WireAction.go(&"go_to", &"go_to", entry.view_id, entry.sub_tab)]
 
 
-## Up to WireRules.PROJECTS projects that may start now, cheapest first, each naming its cost in
-## the hover help, then TREE.
+## Up to WireRules.PROJECTS projects a lab may start now (no permits), cheapest first, each naming
+## its cost in the hover help, then TREE.
 static func research(state: GameState) -> Array[WireAction]:
 	var ready: Array[ResearchDef] = []
 	for def: ResearchDef in state.research_defs.values():
-		if ResearchRules.can_start(state, def.id).is_ok:
+		if not def.is_permit() and ResearchRules.can_start(state, def.id).is_ok:
 			ready.append(def)
 	ready.sort_custom(func(a: ResearchDef, b: ResearchDef) -> bool: return a.cost_k < b.cost_k)
 	var keys: Array[WireAction] = []

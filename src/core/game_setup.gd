@@ -77,6 +77,7 @@ static func build(state: GameState, defs: GameDefs, galaxy: GalaxyCatalogue = nu
 	for def: ResearchDef in defs.research:
 		state.research_defs[def.id] = def
 	_drop_unknown_research(state)
+	ResearchSystem.move_permits(state)
 	ResearchSystem.drop_dead_queues(state)
 	state.galaxy = galaxy
 	if galaxy == null:

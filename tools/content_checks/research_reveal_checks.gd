@@ -1,7 +1,8 @@
 class_name ContentCheckResearchReveal
 extends RefCounted
 ## M7 checks of the research list (docs/content/research-and-progression.md sections 3 and
-## 10): every project's discipline has a research building, and every reveal condition can be
+## 10): every project's discipline has a research building
+## (permits need none), and every reveal condition can be
 ## met: a known condition type whose counter, held thing, faction, room, project or first trip
 ## step exists.
 ## Pure; one line per problem.
@@ -19,7 +20,7 @@ static func check(
 		if not room.research_discipline.is_empty():
 			housed[room.research_discipline] = true
 	for def: ResearchDef in research:
-		if not housed.has(def.discipline):
+		if not def.is_permit() and not housed.has(def.discipline):
 			errors.append("research %s: no building researches '%s'" % [def.id, def.discipline])
 		for condition: ConditionDef in def.reveal_when + def.requires:
 			var problem: String = _unmet(condition, ids)

@@ -18,9 +18,9 @@ amount = 1
 [resource]
 script = ExtResource("1")
 order = 21
-discipline = &"engineering"
+discipline = &"permits"
 tier = 3
-cost_k = 1500
+cost_k = 0
 hours = 108
 needs = Array[StringName]([&"artefact_vault"])
 reveal_when = Array[Resource]([SubResource("c1")])
