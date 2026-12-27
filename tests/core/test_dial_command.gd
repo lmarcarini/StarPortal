@@ -87,6 +87,17 @@ func test_insufficient_charge_is_rejected() -> void:
 	assert_bool(DialCommand.create(_address).validate(_state).is_ok).is_true()
 
 
+## An address that needs more than the capacitors hold when full says so, not "charging".
+func test_a_bank_too_small_says_capacity() -> void:
+	_state.power.stored_mwh = 0.0
+	_assert_rejected(DialCommand.create(_address), &"insufficient_charge")
+	_rejections.clear()
+	_state.balance = _state.balance.duplicate() as BalanceConfig
+	_state.balance.capacitor_bank_capacity_mwh = 0.5
+	assert_bool(GateQueries.is_over_capacity(_state, _address)).is_true()
+	_assert_rejected(DialCommand.create(_address), &"insufficient_capacity")
+
+
 ## A failed outcome's address still needs the full lock energy: the bet is the same.
 func test_failed_outcomes_need_the_full_charge_too() -> void:
 	var wrong := GateAddress.create(_address.coordinates, (_address.origin + 1) % 36)

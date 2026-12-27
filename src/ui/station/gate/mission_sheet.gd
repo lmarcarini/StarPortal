@@ -12,11 +12,11 @@ extends PaperCard
 ## one (card #587: SavedTeamTabs, SavedTeamKey; a load fills the draft, never sends). Then the
 ## Salvage targets by name (SalvageTargetRow) or Search, the Hazards (TeamStarsPanel: the team's
 ## stars, no lamps), Will study (WillStudyRow), the loadout slip on the left edge (LoadoutPanel,
-## M13-02; GO warns once before an Extreme condition would turn the team back), and the GO hazard
-## key, which submits SendTeamCommand (or OrderMissionCommand from a closed gate). A refusal shows
-## beside GO. M16-07: adding someone submits MUSTER (they walk to the Gate Room), taking them off
-## or closing without GO submits RELEASE (SheetMuster), and the GO key's caption shows who is on
-## the way.
+## M13-02; GO warns once before an Extreme condition would turn the team back, or before people
+## leave their posts: LeavePostsSlip), and the GO hazard key, which submits SendTeamCommand (or
+## OrderMissionCommand from a closed gate). A refusal shows beside GO. M16-07: adding someone
+## submits MUSTER (they walk to the Gate Room), taking them off or closing without GO submits
+## RELEASE (SheetMuster), and the GO key's caption shows who is on the way.
 ## Bible: docs/content/m9-expeditions-first.md sections 2, 3, 5 and 10; m10-many-teams.md
 ## section 4; m18-simple-record.md section 6
 
@@ -50,6 +50,7 @@ var _swap_from: int = -1
 var _warning: IconKey = IconKey.new()
 var _go: BigKey = BigKey.new()
 var _loadout: LoadoutPanel = LoadoutPanel.new()
+var _posts: LeavePostsSlip = LeavePostsSlip.new()
 var _tabs: SavedTeamTabs = SavedTeamTabs.new()
 var _save_key: SavedTeamKey = SavedTeamKey.new()
 var _warned: bool = false
@@ -86,6 +87,7 @@ func _ready() -> void:
 	_loadout.position = Vector2(-LoadoutPanel.WIDTH - 6.0, 40.0)
 	_loadout.kit_toggled.connect(toggle_kit)
 	_body.add_child(_loadout)
+	_body.add_child(_posts)
 	_tabs.name = "SavedTeams"
 	_tabs.position = TABS_POS
 	_tabs.load_requested.connect(_load_saved_team)
@@ -341,18 +343,17 @@ func reason() -> StringName:
 func go() -> void:
 	if _simulation == null or _draft == null:
 		return
-	if not _warned and reason().is_empty() and _loadout.has_extreme_warning():
-		_render()
-		_warned = true
-		_loadout.show_loadout(_simulation.state, _draft, true)
-		return
-	var result: CommandResult = null
+	if not _warned and reason().is_empty():
+		var leaves: bool = _posts.warn(_simulation.state, _draft.people)
+		if leaves or _loadout.has_extreme_warning():
+			_warned = true
+			_picker.close()
+			_loadout.show_loadout(_simulation.state, _draft, true)
+			return
+	var command: Command = SendTeamCommand.create(_draft.to_pick())
 	if _order_address != null:
-		result = _simulation.submit(
-			OrderMissionCommand.create(_order_address, _draft.world_id, _draft.to_pick())
-		)
-	else:
-		result = _simulation.submit(SendTeamCommand.create(_draft.to_pick()))
+		command = OrderMissionCommand.create(_order_address, _draft.world_id, _draft.to_pick())
+	var result: CommandResult = _simulation.submit(command)
 	if not result.is_ok:
 		_show_reason(result.error_code)
 		return
@@ -369,6 +370,7 @@ func _render() -> void:
 	_tabs.show_teams(_simulation.state, _draft.to_pick())
 	_save_key.show_pick(_simulation.state, _draft.to_pick())
 	_warned = false
+	_posts.hide()
 	_loadout.show_loadout(_simulation.state, _draft, false)
 	_show_reason(reason())
 	_go.caption = SheetMuster.caption(_simulation.state, _draft.people)

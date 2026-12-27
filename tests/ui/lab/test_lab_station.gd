@@ -76,9 +76,10 @@ func _tile_ids() -> Array[StringName]:
 func test_regions_match_layout_json() -> void:
 	_near(_view.get_tabs(), &"lab_tabs")
 	_near(_view.get_board(), &"lab_board")
-	# The sheet is only as tall as what is on it.
+	# The sheet is only as tall as what is on it, and stands on the region's foot.
 	var sheet: Rect2 = LabLayout.REGIONS[&"lab_panel"]
-	assert_vector(_view.get_panel().position).is_equal(sheet.position)
+	assert_float(_view.get_panel().position.x).is_equal(sheet.position.x)
+	assert_float(_view.get_panel().get_rect().end.y).is_equal_approx(sheet.end.y, 0.01)
 	assert_float(_view.get_panel().size.y).is_less_equal(sheet.size.y)
 	_near(_view.get_benches(), &"lab_benches")
 	var json: Dictionary = JSON.parse_string(
@@ -92,6 +93,18 @@ func test_regions_match_layout_json() -> void:
 		var w: float = entry["w"]
 		var h: float = entry["h"]
 		assert_that(r).is_equal(Rect2(x, y, w, h))
+
+
+## Owner playtest 2026-12-27: START and ADD TO QUEUE moved between projects, so a click hit the
+## wrong one.
+func test_the_keys_stay_in_place_from_project_to_project() -> void:
+	var panel: LabPanel = _view.get_panel()
+	var seen: Dictionary[float, bool] = {}
+	for def: ResearchDef in _state().research_defs.values():
+		panel.show_project(_state(), def, &"")
+		panel.fit()
+		seen[snappedf(panel.position.y + panel.size.y, 0.1)] = true
+	assert_int(seen.size()).is_equal(1)
 
 
 func test_every_project_fits_on_its_sheet() -> void:

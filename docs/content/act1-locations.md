@@ -91,7 +91,9 @@ Room is where the team picks its loadout.
 ### Conditions
 
 Each location condition falls into one of four bands. The band is a real fact of the
-world, shown in the record once it is known.
+world, shown in the record once it is known. The cold and the heat are known from the coldest and
+hottest readings, which a team brings; an average that is Harsh by itself (the Drone reads it)
+shows them at once (owner playtest, 2026-12-27).
 
 | Band | Without the kit | With the kit |
 | --- | --- | --- |

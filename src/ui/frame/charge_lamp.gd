@@ -32,6 +32,15 @@ static func need_mwh(state: GameState, selected: GateAddress) -> float:
 	return least
 
 
+## True when a dial needing [param need] MWh needs more than the capacitors of [param state] hold
+## when full, and the player knows it (Gate calibration): waiting will not help, a bank will.
+static func is_over_capacity(state: GameState, need: float) -> bool:
+	if not ResearchPerks.has(state, ResearchPerks.GATE_CALIBRATION):
+		return false
+	var capacity: float = PowerRules.capacity_mwh(state)
+	return capacity > 0.0 and need > capacity
+
+
 ## The lamp of [param state] for a dial needing [param need] MWh (need_mwh()).
 static func look_of(state: GameState, need: float) -> Look:
 	if not ResearchPerks.has(state, ResearchPerks.GATE_CALIBRATION):

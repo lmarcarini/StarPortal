@@ -60,7 +60,15 @@ func test_research_then_dig_shows_a_selectable_level_tab() -> void:
 	assert_bool(tabs.next_tab.visible).is_true()
 	assert_bool(tabs.get_key(2).visible).is_false()
 	assert_bool(tabs.has_next()).is_true()
+	# Owner playtest 2026-12-27: the price and the time first, never dug on one click.
+	var card: DigConfirm = base.find_child("DigConfirm", true, false) as DigConfirm
 	tabs.next_tab.pressed.emit()
+	assert_bool(card.is_visible_in_tree()).is_true()
+	assert_int(SimClock.simulation.state.base.digging_level()).is_equal(0)
+	card.no_key.pressed.emit()
+	assert_bool(card.visible).is_false()
+	tabs.next_tab.pressed.emit()
+	card.yes_key.pressed.emit()
 	await _runner.await_input_processed()
 	assert_int(tabs.level_count()).is_equal(2)
 	assert_str(tabs.get_key(2).label).is_equal("L2 0%")
@@ -157,7 +165,11 @@ func test_cancelling_a_dig_rebuilds_the_level_column() -> void:
 	dig.confirmed.emit()
 	await _runner.await_input_processed()
 	assert_int(tabs.level_count()).is_equal(2)
-	dig.confirmed.emit()
+	var card: DigConfirm = base.find_child("DigConfirm", true, false) as DigConfirm
+	tabs.next_tab.pressed.emit()
+	assert_str(card.yes_key.label).is_equal("Stop digging")
+	assert_int(SimClock.simulation.state.base.digging_level()).is_equal(2)
+	card.yes_key.pressed.emit()
 	await _runner.await_input_processed()
 	assert_int(SimClock.simulation.state.base.digging_level()).is_equal(0)
 	assert_int(tabs.level_count()).is_equal(1)

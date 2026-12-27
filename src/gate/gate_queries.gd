@@ -29,6 +29,13 @@ static func lock_energy_mwh(state: GameState, address: GateAddress) -> float:
 	return energy
 
 
+## True when the capacitors of [param state], even full, hold less than a dial to
+## [param address] needs. False with no capacitors at all (that has its own reason).
+static func is_over_capacity(state: GameState, address: GateAddress) -> bool:
+	var capacity: float = PowerRules.capacity_mwh(state)
+	return capacity > 0.0 and lock_energy_mwh(state, address) > capacity
+
+
 ## True when [param address] leads to the first world (ScriptedTrip.WORLD_ID).
 static func is_first_world(state: GameState, address: GateAddress) -> bool:
 	if address == null or state.galaxy == null:

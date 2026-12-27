@@ -94,13 +94,16 @@ func get_buttons() -> Array[Button]:
 	return [money_label, beds_readout, power_readout]
 
 
-## The hover line of the Ring's charge: once Gate calibration is done, also the MWh it waits for.
+## The hover line of the Ring's charge: once Gate calibration is done, also the MWh it waits for,
+## or that the capacitors can never hold that much.
 func get_charge_hint() -> String:
 	if get_charge_lamp() == ChargeLamp.Look.NONE or _need < 0.0:
 		return "FRAME_CHARGE_HINT"
 	var key: StringName = (
 		&"FRAME_CHARGE_HINT_ANY" if _target == null else &"FRAME_CHARGE_HINT_SELECTED"
 	)
+	if ChargeLamp.is_over_capacity(_state, _need):
+		key = &"FRAME_CHARGE_HINT_OVER"
 	return tr(key).format({"need": ceili(_need)})
 
 

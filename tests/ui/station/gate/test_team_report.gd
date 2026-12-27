@@ -107,3 +107,16 @@ func test_leader_first_with_the_tab_and_the_stamp() -> void:
 	# The days moved from the stamp to their own line (owner request 2026-12-10).
 	assert_str(stamp.days).is_empty()
 	assert_str(report.get_sheet().get_text_of("Time")).contains("2 days in the field")
+
+
+## Owner playtest 2026-12-27: FINDS opened under the report. The report closes first.
+func test_finds_closes_the_report_then_asks() -> void:
+	Settings.set_value(&"gameplay", SETTING, true)
+	StoryRulesItems.give_artefact(_simulation.state, &"artefact_plain")
+	_return()
+	var report: TeamReportScreen = _view.get_team_report()
+	var asked: Array[bool] = []
+	report.holding_requested.connect(func() -> void: asked.append(report.visible))
+	report.call(&"_ask_for_finds")
+	assert_array(asked).is_equal([false])
+	assert_bool(_view.get_locker().get_screen().visible).is_true()

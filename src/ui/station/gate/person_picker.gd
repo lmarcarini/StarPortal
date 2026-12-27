@@ -3,9 +3,9 @@ extends Control
 ## The mission sheet's person picker (M18-06, docs/content/m18-simple-record.md section 6): a
 ## paper card beside the sheet, opened by pressing a place. Profession filter keys (All, Sol, Eng,
 ## Sci, Med, Ana) over one row per person who could go: face, name, profession, skill dots, and
-## FREE, ON TEAM, or the room they work in (dimmed, not pickable). Pressing a row emits
-## [signal person_chosen]; TAKE OFF empties a filled place; CLOSE or Esc closes it. Reads state
-## only.
+## FREE, ON TEAM, or the room they work in (they can go: the sheet warns before GO). Pressing a
+## row emits [signal person_chosen]; TAKE OFF empties a filled place; CLOSE or Esc closes it.
+## Reads state only.
 ## Bible: docs/content/m18-simple-record.md section 6
 
 ## A person was chosen for the open place.
@@ -154,7 +154,7 @@ static func candidates(state: GameState, role: StringName) -> Array[PersonState]
 	for person: PersonState in ExpeditionRules.free_people(state):
 		if role.is_empty() or person.role == role:
 			found.append(person)
-	for person: PersonState in MissionSheetPlaces.room_bound(state):
+	for person: PersonState in ExpeditionRules.people_at_posts(state):
 		if role.is_empty() or person.role == role:
 			found.append(person)
 	return found

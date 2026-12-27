@@ -707,3 +707,15 @@ Each entry has four fields:
 - **Decision:** A puzzle's papers always show its glyphs; the player only works out the order. The lintel's four pieces fit edge to edge, the stone disc is read clockwise from a notch in its rim, and the night watchman draws the seven glyphs on two nights instead of singing about them. No paper names a glyph by a picture. Glyph frequency (S04) is gone; a save that names it loads without it. The addresses are unchanged.
 - **Reason:** Owner, 2026-12-26, after the second blind playtest: the clues described the old picture glyphs, so the puzzles were outdated and too hard. Glyph frequency mostly made up for that. How each puzzle now gives its order is Claude's proposal, approved by the owner.
 - **Bible section:** [content/m15-puzzles.md](content/m15-puzzles.md), [content/research-and-progression.md](content/research-and-progression.md) section 10
+
+## 2026-12-27 — Room workers can join a team, and lose their post
+
+- **Decision:** Someone who works in a room can be picked for a team. The first GO shows who leaves which room, and a second GO sends them. As the team departs they are unassigned, so the room can be staffed again, and they come home without a post. They do not go back to it by themselves yet. This replaces "Room workers stay home" (2026-12-18).
+- **Reason:** Owner, 2026-12-27, after the upgrade playtest. The old rule existed because a room stood idle with no way to restaff it; leaving the post for good solves that.
+- **Bible section:** [content/m9-expeditions-first.md](content/m9-expeditions-first.md) section 2
+
+## 2026-12-27 — Fixes from the upgrade playtest
+
+- **Decision:** An address that needs more than a full bank holds says "Not enough capacity", and the Ring's arc turns red for it once Gate calibration is done. HOLDING is now FINDS. Failed guesses leave "Where to?" for a list of their own. The dial console has a key that clears the address. Digging, and stopping a dig, ask first. The Lab sheet grows upwards so its keys stay in place. A Harsh average temperature shows the cold or the heat in the loadout before a team has measured the extremes.
+- **Reason:** Owner, 2026-12-27: the findings of the playtest were fair and should be fixed. The word FINDS, the list of failed dials, the question before stopping a dig and the rule for the average temperature are Claude's proposals.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 5, 8 and 9, [content/act1-locations.md](content/act1-locations.md) section 3

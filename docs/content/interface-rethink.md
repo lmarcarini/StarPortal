@@ -118,7 +118,7 @@ glyphs as large stone keys in rings around a centre key.
 - Glyphs are big, always in the same place, and grouped in sectors, so the hand learns
   where each one is.
 - Pressing a key lights it and fills the next of the seven seal lamps across the top;
-  pressing a lit key or a lamp clears it. The centre key dials.
+  pressing a lit key or a lamp clears it, and an eraser key clears them all. The centre key dials.
 - A **clue clip** at the side holds one document from the filing cabinet, so the clue and
   the keys are seen together. Pencilled guesses stay, drawn on the lamps.
 - Typing a glyph's name still finds it (the key pulses).
@@ -243,7 +243,8 @@ follows: what they found, who is hurt, what they carried back.
 thing the return added: an address, a paper, an object, something seen that can still be fetched,
 a piece of the world's story, specimens. Each row says what it is and where it is now, and
 pressing it goes there (an address is chosen on the Destinations rack). A Salvage trip that only
-searched says so, and what to do next. HOLDING shows only when something is in Holding.
+searched says so, and what to do next. FINDS shows only when a find is in the Gate Room; it closes
+the report and opens the finds' screen.
 
 **The leader calls about what matters (owner, 2026-12-24).** When a team brings an object, a paper
 or a new address, its leader calls over the open Ring before the report and names them. Nothing

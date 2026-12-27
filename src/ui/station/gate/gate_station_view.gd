@@ -377,8 +377,7 @@ func _on_report_input(event: InputEvent) -> void:
 func _layout() -> void:
 	GateLayout.put(_rack, &"ring_gate_where", size.x)
 	GateLayout.put(_team, &"ring_gate_team", size.x)
-	_locker.reset_size()
-	_locker.position = _rack.position + _rack.locker_place() - Vector2(_locker.size.x, 0)
+	_locker.stand_by(_rack)
 
 
 func _unhandled_input(event: InputEvent) -> void:

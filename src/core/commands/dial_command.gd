@@ -51,7 +51,8 @@ func get_type() -> StringName:
 
 
 ## Rejects a missing or malformed address (&"bad_address"), a Ring that is not IDLE
-## (&"ring_busy") and a bank holding less than the address's lock energy
+## (&"ring_busy"), an address that needs more than the capacitors hold when full
+## (&"insufficient_capacity") and a bank holding less than its lock energy
 ## (&"insufficient_charge").
 func validate(state: GameState) -> CommandResult:
 	if address == null or not address.is_well_formed():
@@ -64,8 +65,10 @@ func validate(state: GameState) -> CommandResult:
 		return CommandResult.fail(&"shutter_closed")
 	var needed_mwh: float = GateQueries.lock_energy_mwh(state, address)
 	if state.power.stored_mwh < needed_mwh:
+		var is_over: bool = GateQueries.is_over_capacity(state, address)
 		return CommandResult.fail(
-			&"insufficient_charge", "%f of %f MWh" % [state.power.stored_mwh, needed_mwh]
+			&"insufficient_capacity" if is_over else &"insufficient_charge",
+			"%f of %f MWh" % [state.power.stored_mwh, needed_mwh]
 		)
 	return CommandResult.ok()
 

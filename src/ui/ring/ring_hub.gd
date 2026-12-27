@@ -4,7 +4,8 @@ extends Control
 ## middle and the stored charge as a blue arc inside it. While the Gate works (dialling, open,
 ## incoming) the Ring's inside turns blue and the date gives way to what it does; the hover says
 ## where to. The top clamp is DIAL: lit once the charge is enough for the address chosen at the
-## Gate; it and the middle open the Gate. The four station discs are [StationKeys]. Reads the
+## Gate; it and the middle open the Gate. The arc turns red when that address needs more than the
+## capacitors hold even full. The four station discs are [StationKeys]. Reads the
 ## state only.
 ## Bible: docs/content/interface-reference.md section 4 (the Ring overlay)
 
@@ -80,6 +81,11 @@ func need_share() -> float:
 	return clampf(_need_mwh / maxf(PowerRules.capacity_mwh(_state), 1.0), 0.0, 1.0)
 
 
+## Whether the dial needs more than the capacitors hold when full (the arc is red then).
+func is_over_capacity() -> bool:
+	return _state != null and ChargeLamp.is_over_capacity(_state, _need_mwh)
+
+
 ## What the open wormhole takes from the charge each hour; "" while it takes nothing.
 func drain_text() -> String:
 	if _state == null or _state.gate.mode != GateState.RingMode.LOCKED:
@@ -147,11 +153,12 @@ func _draw_charge(centre: Vector2) -> void:
 	if share <= 0.0:
 		return
 	var to: float = PI + PI * share
+	var is_over: bool = is_over_capacity()
+	var glow: Color = Color(RefPaint.RED if is_over else RingPaint.CHARGE_GLOW, 0.14)
 	for i: int in 4:
-		draw_arc(
-			centre, ARC_R, PI, to, 72, Color(RingPaint.CHARGE_GLOW, 0.14), 18.0 - i * 3.0, true
-		)
-	draw_arc(centre, ARC_R, PI, to, 72, RingPaint.CHARGE, ARC_WIDTH, true)
+		draw_arc(centre, ARC_R, PI, to, 72, glow, 18.0 - i * 3.0, true)
+	var ink: Color = RingPaint.CHARGE_SHORT if is_over else RingPaint.CHARGE
+	draw_arc(centre, ARC_R, PI, to, 72, ink, ARC_WIDTH, true)
 
 
 ## A mark across the arc at the charge the chosen dial needs, drawn last of all.
@@ -161,6 +168,8 @@ func _draw_need(centre: Vector2) -> void:
 		return
 	var way: Vector2 = Vector2.from_angle(PI + PI * share)
 	var ink: Color = RingPaint.CHARGE if _ready_to_dial else RefPaint.AMBER_HI
+	if is_over_capacity():
+		ink = RefPaint.RED
 	draw_line(centre + way * (ARC_R - 14.0), centre + way * (ARC_R - 5.0), ink, 4.0, true)
 
 

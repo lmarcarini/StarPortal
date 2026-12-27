@@ -4,7 +4,7 @@ extends Control
 ## own staff portrait on the video link, back in the Gate hall, and the name plate
 ## (the leader, the team); on the right the DebriefSheet (outcome, what it means,
 ## the trip, the field days, what came back, the team and how each came home), then
-## labelled keys: WORLD REPORT, HOLDING when an object came back,
+## labelled keys: WORLD REPORT, FINDS when an object came back,
 ## and CLOSE. A row of what came back closes it and goes to that thing. While the team leader is on
 ## a call about a find (FindCall) the report waits for the call to end. While it shows the clock
 ## is held (SimClock hold [constant HOLD]); CLOSE, Esc or (B) closes it and releases the hold.
@@ -14,7 +14,7 @@ extends Control
 ## WORLD REPORT was pressed: the location record of [param world_id] was asked for. The screen
 ## closes first, so the record is not hidden under it and the clock is released.
 signal world_requested(world_id: StringName)
-## HOLDING was pressed.
+## FINDS was pressed: the finds' screen was asked for. The screen closes first.
 signal holding_requested
 ## A row of what came back was pressed: show [param find] (TripFinds), from [param world_id].
 signal find_requested(find: Dictionary, world_id: StringName)
@@ -115,6 +115,12 @@ func _ask_for_world() -> void:
 	world_requested.emit(_debrief.world_id)
 
 
+## FINDS: closes the screen, then asks for the finds (they open under this screen otherwise).
+func _ask_for_finds() -> void:
+	close()
+	holding_requested.emit()
+
+
 ## A row of what came back: closes the screen, then asks for the thing.
 func _ask_for_find(find: Dictionary) -> void:
 	close()
@@ -201,7 +207,7 @@ func _fill_actions() -> void:
 		var holding: IconKey = _key(&"crate", &"DEBRIEF_KEY_HOLDING")
 		holding.name = "Action_Holding"
 		holding.set_help("HW_ICON_CRATE")
-		holding.pressed.connect(holding_requested.emit)
+		holding.pressed.connect(_ask_for_finds)
 		_actions.add_child(holding)
 	_actions.add_child(_close)
 

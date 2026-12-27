@@ -2,12 +2,12 @@ class_name DestinationText
 extends RefCounted
 ## Pure rules for the destination rack: a card's address, name and status icons from an
 ## Address Book entry, the rack's order (pinned, then a world with a team on it, then the most
-## recently dialled, then addresses never dialled, and last the player's own guesses that reached
-## nothing) and its filters.
+## recently dialled, then addresses never dialled) and its filters. The player's own guesses that
+## reached nothing are apart from the leads.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Destinations)
 
-## Rack filters, cycled by the filter key.
-enum Filter { ALL, TEAM, UNVISITED }
+## What the rack shows: ALL leaves out the failed guesses, which have a list of their own (GUESSES).
+enum Filter { ALL, TEAM, UNVISITED, GUESSES }
 
 
 ## The address [param entry] holds.
@@ -90,15 +90,28 @@ static func _passes(entry: AddressEntry, state: GameState, filter: Filter) -> bo
 			return has_team(entry, state)
 		Filter.UNVISITED:
 			return entry.last_dialed_tick < 0 or entry.world_id.is_empty()
-	return true
+		Filter.GUESSES:
+			return is_failed_guess(entry)
+	return not is_failed_guess(entry)
 
 
-## Sort key: pinned, then team there, then last dialled tick, then never dialled; a guess of the
-## player's that reached nothing comes under everything, so it never hides a new address.
+## True for an address the player made up that has no Ring behind it. One they pinned is theirs to
+## keep among the leads, and one that was Blocked has a Ring.
+static func is_failed_guess(entry: AddressEntry) -> bool:
+	if entry.source != AddressEntry.Source.DIALED or not entry.world_id.is_empty():
+		return false
+	var outcomes: Array[int] = [DialOutcome.Kind.NO_GATE, DialOutcome.Kind.ORIGIN_REJECTED]
+	return not entry.pinned and entry.last_outcome in outcomes
+
+
+## How many failed guesses [param state] has.
+static func failed_count(state: GameState) -> int:
+	return state.address_book.entries.filter(is_failed_guess).size()
+
+
+## Sort key: pinned, then team there, then last dialled tick, then never dialled.
 static func _rank(entry: AddressEntry, state: GameState) -> float:
 	var rank: float = float(entry.last_dialed_tick + 1)
-	if entry.source == AddressEntry.Source.DIALED and entry.world_id.is_empty():
-		rank -= 1.0e12
 	if has_team(entry, state):
 		rank += 1.0e12
 	if entry.pinned:

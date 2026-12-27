@@ -141,7 +141,7 @@ Drone line ("Temperate forest · 14 °C · Breathable") and the threat stamp.
   slot swaps.
 - **Person picker:** a paper card beside the sheet. Profession filter tabs (All, Sol, Eng, Sci,
   Med, Ana); one row per person: face, name, profession, skill dots, and FREE or the room they
-  work in (dimmed, not pickable, as today). Hovering a row previews the change on the sheet
+  work in (pickable since 2026-12-27; GO warns that they leave the post). Hovering a row previews the change on the sheet
   (amber stars under Hazards, and the study icons it would add). Clicking places the person in
   the slot and closes the picker; Esc or the cross closes it.
 - **Hazards:** one row per threat category the player sees (Environmental, Biological, Hostile,

@@ -57,7 +57,7 @@ STATION_DEBRIEF_FAILED,Mission failed,Missão falhou
 STATION_DEBRIEF_EARLY,Came home early,Voltou antes
 STATION_DEBRIEF_LOST,Team lost,Equipe perdida
 STATION_DEBRIEF_RESCUED,Team rescued,Equipe resgatada
-HW_ICON_CRATE,Holding,Depósito
+HW_ICON_CRATE,Finds: what the teams brought home,Achados: o que as equipes trouxeram
 HW_KEY_ANSWER,ANSWER,ATENDER
 STATION_ORDER_DRONE,Rebuild the Drone ($150k; back in a day),Reconstruir o drone (US$ 150 mil; volta em um dia)
 FRAME_PAUSE,"Pause the clock (Space).","Pausa o relógio (Espaço)."
@@ -111,7 +111,6 @@ WIRE_STACK,Opens the full log.,Abre o registro completo.
 WIRE_STACK_MORE,Show the other cards.,Mostrar os outros cartões.
 WIRE_STACK_LESS,Show only the most pressing cards.,Mostrar só os cartões mais urgentes.
 WIRE_LESS,−,−
-WIRE_REFUSED,Not now ({code}),Agora não ({code})
 STATION_GATE,GATE,PORTAL
 STATION_BASE,BASE,BASE
 STATION_LAB,LAB,LAB
@@ -147,7 +146,6 @@ STATION_MISSION_KEY_SALVAGE,SALVAGE,SALVAMENTO
 STATION_MISSION_KEY_ARCHAEOLOGICAL,ARCHAEOLOGICAL,ARQUEOLÓGICA
 STATION_MISSION_KEY_CONTACT,CONTACT,CONTATO
 STATION_LEADER,LEADER,LÍDER
-STATION_WORKS_IN_ROOM,"Works in {room}: unassign them to send them.","Trabalha em {room}: retire-o da sala para enviá-lo."
 STATION_WEAK_ROLE,"No {role}: those checks roll at skill 0.","Sem {role}: esses testes rolam com perícia 0."
 STATION_DAYS,DAYS,DIAS
 STATION_DAYS_HELP,"{purpose}: {days} field day(s), set by the leader's role. The team checks in each day and comes home after the last.","{purpose}: {days} dia(s) em campo, definido(s) pela função do líder. A equipe faz contato a cada dia e volta depois do último."
@@ -215,7 +213,7 @@ LOADOUT_BAND_BEYOND,Beyond,Além
 LOADOUT_NEEDS,Needs {kit},Precisa de {kit}
 LOADOUT_PACKED,Packed: {kit},Levando: {kit}
 LOADOUT_BEYOND,Only the Drone can go,Só o Drone pode ir
-LOADOUT_WARN,{needs}. Without it the team steps through and comes straight home. Press GO again to send anyway.,{needs}. Sem isso a equipe atravessa e volta direto. Aperte GO de novo para enviar mesmo assim.
+LOADOUT_WARN,{needs}. Without it the team steps through and comes straight home. Press GO again to send anyway.,{needs}. Sem isso a equipe atravessa e volta direto. Aperte IR de novo para enviar mesmo assim.
 SAVED_TEAM_SAVE,SAVE TEAM,SALVAR EQUIPE
 SAVED_TEAM_SAVED,SAVED,SALVA
 SAVED_TEAM_UPDATE,UPDATE TEAM,ATUALIZAR EQUIPE
@@ -260,7 +258,7 @@ DEBRIEF_FOUND_LEADS,New leads,Novas pistas
 DEBRIEF_FOUND_ADDRESS,New address,Novo endereço
 DEBRIEF_FOUND_CONTACT,Contact made,Contato feito
 DEBRIEF_FOUND_REPORT,Survey report filed,Relatório de exploração
-DEBRIEF_FOUND_OBJECT,Object in Holding,Objeto no Depósito
+DEBRIEF_FOUND_OBJECT,Object in the Gate Room,Objeto na Sala do Portal
 DEBRIEF_SPECIMEN,{n} specimen of alien life,{n} espécime de vida alienígena
 DEBRIEF_SPECIMENS,{n} specimens of alien life,{n} espécimes de vida alienígena
 DEBRIEF_LEADER,Leader · {role},Líder · {role}
@@ -270,7 +268,7 @@ DEBRIEF_INJURY_LIGHT,Light injury,Ferimento leve
 DEBRIEF_INJURY_SERIOUS,Serious injury,Ferimento grave
 DEBRIEF_INJURY_DECEASED,Did not survive,Não sobreviveu
 DEBRIEF_KEY_WORLD,WORLD REPORT,RELATÓRIO
-DEBRIEF_KEY_HOLDING,HOLDING,DEPÓSITO
+DEBRIEF_KEY_HOLDING,FINDS,ACHADOS
 PORTAL_LEAVE_OPEN,LEAVE OPEN,DEIXAR ABERTO
 PORTAL_HELP_LEAVE,"Back to the Gate hall. The wormhole stays open and time runs again.","Voltar ao salão do Portal. O buraco de minhoca fica aberto e o tempo volta a correr."
 PORTAL_HELP_CLOSE,Close the wormhole.,Fechar o buraco de minhoca.
@@ -446,7 +444,7 @@ DEBRIEF_FIND_ADDRESS,New address {code},Novo endereço {code}
 DEBRIEF_PLACE_ADDRESS_NEW,"In Destinations, at the Gate. Never dialed.","Em Destinos, no Portal. Nunca discado."
 DEBRIEF_PLACE_ADDRESS,"In Destinations, at the Gate.","Em Destinos, no Portal."
 DEBRIEF_PLACE_PAPER,"In Documents, in the Office.","Em Documentos, no Escritório."
-DEBRIEF_PLACE_HOLDING,"In Holding, at the Gate.","No Depósito, no Portal."
+DEBRIEF_PLACE_HOLDING,"With the finds, in the Gate Room.","Com os achados, na Sala do Portal."
 DEBRIEF_PLACE_OBJECT_FOLDER,Brought home. Written up in the location's folder.,Trazido para casa. Registrado na pasta do local.
 DEBRIEF_PLACE_FOLDER,In the location's folder.,Na pasta do local.
 DEBRIEF_PLACE_LEAD,"Still out there. Send an engineer to lead, and pick it as the target.",Ainda está lá. Envie um engenheiro como líder e escolha-o como alvo.
@@ -462,3 +460,11 @@ WIRE_LINE_BENCH,"{room} · {n} staff","{room} · {n} na equipe"
 PORTAL_GUARDED,GUARDED · {world},VIGIADO · {world}
 WIRE_NO_WAY_IN,NO DOORWAY,SEM PORTA
 WIRE_TEAM_WAITING,TEAM WAITING,EQUIPE ESPERANDO
+FRAME_CHARGE_HINT_OVER,"DIAL needs {need} MWh, more than your capacitors can hold. Build another Capacitor Bank.","DISCAR precisa de {need} MWh, mais do que os seus capacitores comportam. Construa outro Banco de Capacitores."
+STATION_PANEL_CLEAR,Clear the whole address,Limpar o endereço inteiro
+STATION_FAILED_KEY,FAILED ({n}),FALHAS ({n})
+STATION_FAILED_BACK,BACK,VOLTAR
+STATION_FAILED_TITLE,Failed dials,Discagens sem resposta
+STATION_FAILED_HELP,Addresses you tried that reached nothing,Endereços que você tentou e que não levaram a nada
+LEAVE_POSTS_HEAD,They will leave their posts:,Vão deixar seus postos:
+LEAVE_POSTS_FOOT,They will not go back on their own. Press GO again to send them.,Eles não voltam sozinhos aos postos. Aperte IR de novo para enviar.

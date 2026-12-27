@@ -4,9 +4,13 @@ extends Control
 ## photo card on paper in one row in rack order, bottom right, the chosen one raised with an amber
 ## edge; an arrow at an end that has more; NEW ADDRESS above them. The hall shows between the
 ## cards: nothing stands behind them.
+## Addresses the player tried that reached nothing are not among them: a "Failed (n)" key beside the
+## title shows them instead of the leads, and Back returns (owner playtest 2026-12-27).
 ## The filter (all, with team, unvisited) is kept as a method; there is no key for it.
 ## Bible: docs/content/interface-reference.md section 5
 
+## The title or the keys over the cards took other places.
+signal head_moved
 ## A card was chosen: put [param destination] on the monitor.
 signal destination_selected(destination: GateDestination)
 ## + NEW ADDRESS was pressed: open the alien panel.
@@ -27,8 +31,12 @@ const _FILTER_HELP: Array[String] = [
 ## Top of the row of cards and the gap between two.
 const CARDS_TOP: float = 42.0
 const GAP: int = 12
-## NEW ADDRESS, from the panel's right edge, and the arrows' side.
-const NEW_SIZE: Vector2 = Vector2(176, 40)
+## Height of the word keys over the cards, the size of their words, the gaps between what stands
+## there, and the arrows' side.
+const KEY_HEIGHT: float = 40.0
+const NEW_LABEL: int = 25
+const FAILED_LABEL: int = 20
+const HEAD_GAP: float = 24.0
 const ARROW: float = 40.0
 ## Room for each card's shadow and focus ring inside the scrolled row.
 const _EDGE: float = 6.0
@@ -40,6 +48,7 @@ var _filter_key: IconKey = IconKey.new()
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _cards: HBoxContainer = HBoxContainer.new()
 var _new: RefKey = RefKey.new()
+var _failed: RefKey = RefKey.new()
 var _back: RefKey = RefKey.new()
 var _on: RefKey = RefKey.new()
 var _selected: GateDestination = null
@@ -64,10 +73,16 @@ func _ready() -> void:
 	_new.name = "NewAddress"
 	_new.skin = RefKey.Finish.WORD
 	_new.label = "STATION_NEW_ADDRESS_KEY"
-	_new.label_size = 25
+	_new.label_size = NEW_LABEL
 	_new.set_help("STATION_NEW_ADDRESS")
 	_new.pressed.connect(new_address_requested.emit)
 	add_child(_new)
+	_failed.name = "FailedKey"
+	_failed.skin = RefKey.Finish.WORD
+	_failed.label_size = FAILED_LABEL
+	_failed.set_help("STATION_FAILED_HELP")
+	_failed.pressed.connect(toggle_failed)
+	add_child(_failed)
 	_add_arrow(_back, "Back", &"arrow_left", -1)
 	_add_arrow(_on, "On", &"arrow", 1)
 	resized.connect(_layout)
@@ -105,6 +120,14 @@ func rebuild() -> void:
 		_cards.remove_child(child)
 		child.queue_free()
 	var state: GameState = _simulation.state
+	var failed: int = DestinationText.failed_count(state)
+	if failed == 0 and is_showing_failed():
+		_filter = DestinationText.Filter.ALL
+	_failed.visible = failed > 0
+	_failed.label = tr(&"STATION_FAILED_KEY").format({"n": failed})
+	if is_showing_failed():
+		_failed.label = "STATION_FAILED_BACK"
+	_layout()
 	for entry: AddressEntry in DestinationText.ordered(state, _filter):
 		var card: DestinationCard = DestinationCard.new()
 		card.show_destination(destination_of(entry, state), entry.address_key, entry.pinned)
@@ -138,6 +161,19 @@ func cycle_filter() -> void:
 	rebuild()
 
 
+## Shows the failed guesses instead of the leads, or the leads again.
+func toggle_failed() -> void:
+	var back: bool = is_showing_failed()
+	_filter = DestinationText.Filter.ALL if back else DestinationText.Filter.GUESSES
+	_scroll.scroll_horizontal = 0
+	rebuild()
+
+
+## True while the failed guesses show.
+func is_showing_failed() -> bool:
+	return _filter == DestinationText.Filter.GUESSES
+
+
 ## The filter in use.
 func get_filter() -> DestinationText.Filter:
 	return _filter
@@ -166,6 +202,8 @@ static func destination_of(entry: AddressEntry, state: GameState) -> GateDestina
 
 
 func _show_filter() -> void:
+	if is_showing_failed():
+		return
 	_filter_key.icon_id = _FILTER_ICONS[_filter]
 	_filter_key.set_help(_FILTER_HELP[_filter])
 
@@ -194,9 +232,11 @@ func select_world(world_id: StringName) -> bool:
 ## Selects the card of address [param key] as if it were clicked, showing every destination when
 ## the filter hides it, and scrolls to it; false when the Address Book has no such address.
 func select_key(key: String) -> bool:
-	if _filter != DestinationText.Filter.ALL:
-		_filter = DestinationText.Filter.ALL
-		_show_filter()
+	var entry: AddressEntry = _simulation.state.address_book.find(key)
+	_filter = DestinationText.Filter.ALL
+	if entry != null and DestinationText.is_failed_guess(entry):
+		_filter = DestinationText.Filter.GUESSES
+	_show_filter()
 	rebuild()
 	for card: DestinationCard in get_cards():
 		if card.get_key() == key:
@@ -213,7 +253,7 @@ func get_selected() -> GateDestination:
 
 ## The top right corner of the keys that stand left of NEW ADDRESS (the locker's).
 func locker_place() -> Vector2:
-	return Vector2(size.x - NEW_SIZE.x - 20.0, -8.0)
+	return Vector2(_new.position.x - HEAD_GAP, -8.0)
 
 
 ## Scrolls the row a card on ([param way] 1) or back (-1).
@@ -232,14 +272,30 @@ func _add_arrow(key: RefKey, title: String, icon: StringName, way: int) -> void:
 
 
 func _layout() -> void:
-	_new.position = Vector2(size.x - NEW_SIZE.x, -4.0)
-	_new.size = NEW_SIZE
+	if not is_node_ready():
+		return
+	_new.size = Vector2(_word_width(_new), KEY_HEIGHT)
+	_new.position = Vector2(size.x - _new.size.x, -4.0)
+	var title: RefText = RefText.make(RefText.LABEL, 27, RefPaint.TEXT, 1.0)
+	_failed.size = Vector2(_word_width(_failed), KEY_HEIGHT)
+	_failed.position = Vector2(title.width(_title()) + HEAD_GAP, -4.0)
 	_scroll.position = Vector2(-_EDGE, CARDS_TOP)
 	_scroll.size = Vector2(size.x + _EDGE * 2.0, DestinationCard.CARD_SIZE.y)
 	var y: float = CARDS_TOP + (DestinationCard.CARD_SIZE.y - ARROW) * 0.5
 	_back.position = Vector2(-ARROW * 0.5, y)
 	_on.position = Vector2(size.x - ARROW * 0.6, y)
 	queue_redraw()
+	head_moved.emit()
+
+
+## How wide the words of [param key] are drawn (RingKeyFace, WORD).
+func _word_width(key: RefKey) -> float:
+	var style: RefText = RefText.make(RefText.LABEL, key.label_size, RefPaint.TEXT, 1.0)
+	return ceilf(style.width(key.tr(key.label).capitalize()))
+
+
+func _title() -> String:
+	return tr(&"STATION_FAILED_TITLE" if is_showing_failed() else &"STATION_WHERE_TO")
 
 
 func _process(_delta: float) -> void:
@@ -254,9 +310,11 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var title: RefText = RefText.make(RefText.LABEL, 27, RefPaint.TEXT, 1.0)
-	var words: String = tr(&"STATION_WHERE_TO")
+	var words: String = _title()
 	RingPaint.soft_dark(self, Rect2(-12, -2, title.width(words) + 24.0, 34), 0.55)
 	title.draw_soft(self, Vector2(0, 14), words, "lm")
+	if _failed.visible:
+		RingPaint.soft_dark(self, _failed.get_rect().grow_individual(10, -4, 10, -4), 0.55)
 
 
 func _on_flipped(card: DestinationCard) -> void:

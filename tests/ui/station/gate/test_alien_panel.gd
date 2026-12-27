@@ -154,3 +154,19 @@ func test_keys_fit_without_overlap_at_every_size() -> void:
 			for other: int in range(index + 1, rects.size()):
 				var gap: float = rects[index].get_center().distance_to(rects[other].get_center())
 				assert_float(gap).is_greater_equal(rects[index].size.x)
+
+
+## Owner playtest 2026-12-27: one key puts out every lamp, guesses too.
+func test_clear_key_empties_the_address() -> void:
+	var wipe: IconKey = _panel().find_child("ClearKey", true, false) as IconKey
+	assert_int(wipe.get_state()).is_equal(IconKey.KeyState.UNAVAILABLE)
+	_panel().press_glyph(3)
+	_panel().get_draft().press(7, true)
+	_panel().press_glyph(5)
+	assert_int(wipe.get_state()).is_equal(IconKey.KeyState.READY)
+	wipe.pressed.emit()
+	assert_bool(_panel().get_draft().is_empty()).is_true()
+	assert_bool(_panel().get_key(3).is_lit()).is_false()
+	_panel().close()
+	_view.open_alien_panel()
+	assert_bool(_panel().get_draft().is_empty()).is_true()

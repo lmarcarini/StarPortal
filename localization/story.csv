@@ -59,7 +59,7 @@ DEBUG_CAUSE,(debug),(debug)
 COMMAND_LINE_MODIFIERS,Modifiers,[EN] Modifiers
 COMMAND_LINE_CONTRACTS,Contract work,Serviços contratados
 LOG_LINE_ARTEFACT_HAZARD,Hazard: {name} acted up outside Containment.,[EN] Hazard: {name} acted up outside Containment.
-ARTEFACT_HEADER,Holding {held}/{capacity}  At the gate: {gate},No depósito {held}/{capacity}  No portal: {gate}
+ARTEFACT_HEADER,In the Gate Room {held}/{capacity}  At the gate: {gate},Na Sala do Portal {held}/{capacity}  No portal: {gate}
 ARTEFACT_WHILE_ON,While stored: {effects},Enquanto guardado: {effects}
 ARTEFACT_HAZARD,Hazard: {chance}% a day outside Containment,Perigo: {chance}% por dia fora da Contenção
 ARTEFACT_AT_GATE,waiting at the gate,esperando no portal
@@ -75,8 +75,8 @@ SPECIMEN_FROM,{kind} from {world},{kind} de {world}
 SPECIMEN_SPOILS,spoils in {days} d,estraga em {days} d
 SPECIMEN_COLD,kept cold,em câmara fria
 ARTEFACT_HOUSE,House in {room},Guardar em {room}
-ARTEFACT_REMOVE,Remove to holding,Levar à Sala do Portal
-ARTEFACT_REFUSED_HOLDING_FULL,Holding is full.,A Sala do Portal está cheia.
+ARTEFACT_REMOVE,Move to the Gate Room,Levar à Sala do Portal
+ARTEFACT_REFUSED_HOLDING_FULL,The Gate Room is full.,A Sala do Portal está cheia.
 ARTEFACT_REFUSED_ROOM_FULL,That room is full.,Essa sala está cheia.
 ARTEFACT_REFUSED_WRONG_CLASS,It needs Containment.,Precisa de Contenção.
 ARTEFACT_REFUSED_NOT_BUILT,The room is not built yet.,A sala ainda não está pronta.

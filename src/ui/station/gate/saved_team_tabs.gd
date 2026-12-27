@@ -182,7 +182,7 @@ static func surname(person: PersonState) -> String:
 ## ([param code] is ExpeditionRules.person_error()).
 static func reason_text(state: GameState, person_id: StringName, code: StringName) -> String:
 	match code:
-		&"":
+		&"" when ExpeditionRules.is_free(state, state.staff.find_person(person_id)):
 			return TranslationServer.translate(&"SAVED_TEAM_FREE")
 		StaffRules.ON_EXPEDITION:
 			var number: int = SavedTeamRules.team_number_of(state, person_id)
@@ -190,7 +190,7 @@ static func reason_text(state: GameState, person_id: StringName, code: StringNam
 			return text.format({"n": number})
 		ExpeditionRules.MEMBER_INJURED:
 			return TranslationServer.translate(&"SAVED_TEAM_INJURED")
-		ExpeditionRules.WORKS_IN_ROOM:
+		&"":
 			return TranslationServer.translate(&"SAVED_TEAM_IN_ROOM")
 	return TranslationServer.translate(&"SAVED_TEAM_OFF_BASE")
 

@@ -179,11 +179,11 @@ static func is_on_team(state: GameState, person_id: StringName) -> bool:
 	return person_id in state.expeditions.away_ids()
 
 
-## The Unassigned people on base with role [param role], in roster order.
+## The Unassigned people on base with role [param role], in roster order; nobody out with a team.
 static func unassigned_of_role(state: GameState, role: StringName) -> Array[PersonState]:
 	var found: Array[PersonState] = []
 	for person: PersonState in state.staff.people:
 		if person.role == role and not person.is_assigned():
-			if person.is_on_base(state.clock.tick):
+			if person.is_on_base(state.clock.tick) and not is_on_team(state, person.id):
 				found.append(person)
 	return found

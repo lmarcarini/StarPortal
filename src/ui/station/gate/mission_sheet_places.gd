@@ -77,13 +77,3 @@ static func face(
 	if not person_id.is_empty():
 		tile.set_meta(&"person_id", String(person_id))
 	return tile
-
-
-## The people on base who could go but work in a room (ExpeditionRules.WORKS_IN_ROOM), in
-## roster order.
-static func room_bound(state: GameState) -> Array[PersonState]:
-	var found: Array[PersonState] = []
-	for person: PersonState in state.staff.people:
-		if ExpeditionRules.person_error(state, person.id) == ExpeditionRules.WORKS_IN_ROOM:
-			found.append(person)
-	return found
