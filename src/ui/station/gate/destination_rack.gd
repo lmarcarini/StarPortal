@@ -33,7 +33,7 @@ const CARDS_TOP: float = 42.0
 const GAP: int = 12
 ## Height of the word keys over the cards, the size of their words, the gaps between what stands
 ## there, and the arrows' side.
-const KEY_HEIGHT: float = 40.0
+const WORD_HEIGHT: float = 40.0
 const NEW_LABEL: int = 25
 const FAILED_LABEL: int = 20
 const HEAD_GAP: float = 24.0
@@ -274,10 +274,10 @@ func _add_arrow(key: RefKey, title: String, icon: StringName, way: int) -> void:
 func _layout() -> void:
 	if not is_node_ready():
 		return
-	_new.size = Vector2(_word_width(_new), KEY_HEIGHT)
+	_new.size = Vector2(_word_width(_new), WORD_HEIGHT)
 	_new.position = Vector2(size.x - _new.size.x, -4.0)
 	var title: RefText = RefText.make(RefText.LABEL, 27, RefPaint.TEXT, 1.0)
-	_failed.size = Vector2(_word_width(_failed), KEY_HEIGHT)
+	_failed.size = Vector2(_word_width(_failed), WORD_HEIGHT)
 	_failed.position = Vector2(title.width(_title()) + HEAD_GAP, -4.0)
 	_scroll.position = Vector2(-_EDGE, CARDS_TOP)
 	_scroll.size = Vector2(size.x + _EDGE * 2.0, DestinationCard.CARD_SIZE.y)
