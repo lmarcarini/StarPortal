@@ -72,7 +72,7 @@ cost time alone: no money, no building, no staff, and no specimens. They go on d
 through an incursion. One permit runs at a time, with a queue, beside whatever the buildings
 research; what must be done before one shows has not changed. Their hours are those they had as
 research. A project that also gives something by itself stays research (E04 charges the banks
-faster). The permits are E01, E02, E03, E06 to E13, E18, E20 to E22, S07, S08 and B02. A save with
+faster). The permits are E01, E02, E06 to E13, E18, E20 to E22, S07, S08 and B02. A save with
 one on a building's bench moves it to the permit desk with its progress.
 
 **Slots, staff and queues.** Each research building runs one project at a time with its
@@ -179,7 +179,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | --- | --- | --- | --- | --- | --- |
 | E01 | Excavation survey | 1 | Dig level 2 | | Start |
 | E02 | Personnel Office | 1 | Plan: Personnel Office | | Start |
-| E03 | Survey drones | 1 | Machine: MOTH rack | | Start |
+| E03 | Survey drones | 1 | Machine: the Survey Drone, in its bay in the Gate Room and ready to fly ($200k, 6 hours; nothing to install, owner 2026-12-27). A lost Drone is still rebuilt for $150k in 1 day | | Start |
 | E04 | Capacitor bank array | 1 | Plan: second capacitor bank; charging 2× faster | | Start |
 | E05 | Prefab modules | 2 | Boost: building time halved | E01 | |
 | E06 | Lift shaft | 2 | Plan: lift; levels connect | E01 | |

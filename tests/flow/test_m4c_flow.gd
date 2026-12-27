@@ -136,7 +136,7 @@ func _squad(count: int) -> SquadState:
 	var post: RoomState = null
 	for x: int in range(2, _state.base.grid_size.x - 2):
 		var command := PlaceRoomCommand.create(
-			SquadRules.POST_DEF, 1, Vector2i(x, StartingBase.SPINE_ROW + 1)
+			SquadRules.POST_DEF, 1, Vector2i(x, ClassicStart.SPINE_ROW + 1)
 		)
 		if command.validate(_state).is_ok:
 			_submit(command)

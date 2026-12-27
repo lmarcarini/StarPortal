@@ -155,3 +155,38 @@ func test_the_manual_uses_the_names_on_screen() -> void:
 			&"ROOM_WORKSHOP_NAME"
 		]:
 			assert_str(body).contains(tr(key))
+
+
+## Owner, 2026-12-27: the Drone comes built, with nothing to install; only a lost one is rebuilt.
+func test_the_research_brings_the_bay_with_the_drone_in_it() -> void:
+	var gate: RoomState = BaseSpots.gate_room(_state.base)
+	gate.installations.clear()
+	assert_bool(DroneRules.has_bay(_state)).is_false()
+	ResearchSystem.finish(_state, _state.research_defs[RESEARCH], &"any_room")
+	assert_bool(DroneRules.has_bay(_state)).is_true()
+	assert_int(DroneRules.owned(_state)).is_equal(1)
+	assert_int(gate.installations.size()).is_equal(1)
+	(
+		assert_array(
+			InstallList.fitting(_state, gate).map(
+				func(d: InstallationDef) -> StringName: return d.id
+			)
+		)
+		. not_contains([DroneRules.BAY_DEF])
+	)
+	var remove := RemoveInstallationCommand.create(gate.id, DroneRules.BAY_DEF)
+	assert_str(String(remove.validate(_state).error_code)).is_equal("fixed_installation")
+	assert_str(String(OrderDroneCommand.new().validate(_state).error_code)).is_equal("bay_full")
+
+
+## An older save with the research done, its bay missing or half built, has it built.
+func test_an_older_game_gets_the_bay_it_had_not_built() -> void:
+	var gate: RoomState = BaseSpots.gate_room(_state.base)
+	gate.installations.clear()
+	assert_bool(InstallationRules.fit_built(_state, DroneRules.BAY_DEF)).is_true()
+	gate.installations[0].build_ticks_left = 300
+	assert_bool(DroneRules.has_bay(_state)).is_false()
+	assert_bool(InstallationRules.fit_built(_state, DroneRules.BAY_DEF)).is_true()
+	assert_bool(DroneRules.has_bay(_state)).is_true()
+	assert_int(gate.installations.size()).is_equal(1)
+	assert_bool(InstallationRules.fit_built(_state, DroneRules.BAY_DEF)).is_false()

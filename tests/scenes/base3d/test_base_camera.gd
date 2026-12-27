@@ -32,6 +32,17 @@ func test_pan_stays_inside_the_bounds() -> void:
 	assert_bool(BOUNDS.has_point(Vector2(camera.target.x, camera.target.z))).is_true()
 
 
+## A level smaller than the height asked for is shown whole; a larger one is zoomed to it.
+func test_zoom_to_height_shows_small_levels_whole() -> void:
+	var camera: BaseCamera = auto_free(BaseCamera.new())
+	camera.frame(Rect2(0.0, 0.0, 60.0, 39.0), 16.0 / 9.0)
+	camera.zoom_to_height(BaseView3D.START_HEIGHT_M)
+	assert_float(camera.zoom()).is_equal(0.0)
+	camera.frame(Rect2(0.0, 0.0, 108.0, 60.0), 16.0 / 9.0)
+	camera.zoom_to_height(BaseView3D.START_HEIGHT_M)
+	assert_float(camera.size).is_equal_approx(BaseView3D.START_HEIGHT_M, 0.01)
+
+
 func test_whole_zoom_does_not_pan_away() -> void:
 	var camera: BaseCamera = _camera()
 	var before: Vector3 = camera.target

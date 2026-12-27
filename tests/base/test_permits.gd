@@ -6,10 +6,8 @@
 extends GdUnitTestSuite
 
 const OFFICE: StringName = &"plan_personnel_office"
-const DRONES: StringName = &"survey_drones"
+const DIG: StringName = &"excavation_survey"
 const DESK: StringName = ResearchRules.PERMIT_DESK
-## Effects that only let the player build, dig or install; a flag counts when it is a plan's.
-const PLAN_FLAGS: Array[StringName] = [&"survey_drones_researched"]
 
 var _state: GameState
 var _system: ResearchSystem
@@ -32,18 +30,15 @@ func _only_lets_build(def: ResearchDef) -> bool:
 	for effect: EffectDef in def.effects:
 		if effect is SetFlagEffect:
 			var flag: StringName = (effect as SetFlagEffect).flag
-			if not String(flag).begins_with("plan_") and not flag in PLAN_FLAGS:
+			if not String(flag).begins_with("plan_"):
 				return false
-		elif not (
-			effect is UnlockRoomEffect or effect is DigDepthEffect or effect is AddDocumentEffect
-		):
+		elif not (effect is UnlockRoomEffect or effect is DigDepthEffect):
 			return false
 	return true
 
 
 func test_every_project_that_only_lets_you_build_is_a_permit() -> void:
 	for def: ResearchDef in _state.research_defs.values():
-		# "What the Ring remembers" and "The old writing" give a paper and an address.
 		assert_bool(def.is_permit()).override_failure_message(String(def.id)).is_equal(
 			_only_lets_build(def)
 		)
@@ -72,13 +67,13 @@ func test_permits_run_one_at_a_time_beside_the_labs() -> void:
 	for command: Command in [
 		StartResearchCommand.create(&"bank_array"),
 		StartResearchCommand.create(OFFICE),
-		QueueResearchCommand.new(DRONES, DESK),
+		QueueResearchCommand.new(DIG, DESK),
 	]:
 		assert_bool(ConstructionFixture.run(_state, command).is_ok).is_true()
 	assert_array(_state.research.running()).contains([&"bank_array", OFFICE])
-	assert_str(String(_state.research.room_queuing(DRONES))).is_equal(String(DESK))
+	assert_str(String(_state.research.room_queuing(DIG))).is_equal(String(DESK))
 	_ticks(ResearchRules.total_ticks(_state.research_defs[OFFICE]))
-	assert_str(String(_state.research.bench_of(DESK).active)).is_equal(String(DRONES))
+	assert_str(String(_state.research.bench_of(DESK).active)).is_equal(String(DIG))
 
 
 func test_a_permit_goes_on_through_an_incursion() -> void:
@@ -105,17 +100,17 @@ func test_an_older_saves_permits_move_to_the_desk() -> void:
 	var bench: ResearchBench = _state.research.ensure_bench(shop.id)
 	bench.active = OFFICE
 	bench.ticks_done = 100
-	bench.queue = [&"bank_array", DRONES]
-	_state.research.paid = {&"bank_array": 0, DRONES: 30}
+	bench.queue = [&"bank_array", DIG]
+	_state.research.paid = {&"bank_array": 0, DIG: 30}
 	ResearchSystem.move_permits(_state)
 	ResearchSystem.drop_dead_queues(_state)
 	var desk: ResearchBench = _state.research.bench_of(DESK)
 	assert_str(String(desk.active)).is_equal(String(OFFICE))
 	assert_int(desk.ticks_done).is_equal(100)
-	assert_array(desk.queue).is_equal([DRONES])
+	assert_array(desk.queue).is_equal([DIG])
 	assert_bool(bench.is_running()).is_false()
 	assert_array(bench.queue).is_equal([&"bank_array"])
-	assert_dict(_state.research.paid).is_equal({&"bank_array": 0, DRONES: 30})
+	assert_dict(_state.research.paid).is_equal({&"bank_array": 0, DIG: 30})
 	var saved: Dictionary = _state.research.to_dict()
 	assert_array(ResearchState.validate_dict(saved)).is_empty()
 	assert_dict(ResearchState.from_dict(saved).to_dict()).is_equal(saved)

@@ -18,6 +18,9 @@ const DOOR_HOST: StringName = &"door"
 @export var hosts: Array[StringName] = []
 ## The research project that unlocks it; &"" when none is needed.
 @export var requires_research: StringName = &""
+## True when its research fits it, built and free (FitInstallationEffect): the player neither
+## installs nor removes it.
+@export var comes_built: bool = false
 ## Price in $k and build time in ticks.
 @export var cost_k: int = 0
 @export var build_ticks: int = 60

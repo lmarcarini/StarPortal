@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://src/content/installation_def.gd" id="1"]
 
-; docs/content/m4c-incursions.md section 6: MOTH rack (M4c-20): Gate Room, $150k, 12 hours; holds 2 MOTHs built to order.
+; docs/content/m4c-incursions.md section 6: MOTH rack (M4c-20): Gate Room. Since 2026-12-27 the
+; Survey Drone research (E03) fits it, built, with the Drone in it.
 [resource]
 script = ExtResource("1")
 name_key = &"INSTALLATION_MOTH_RACK_NAME"
@@ -10,8 +11,9 @@ effect_key = &"INSTALLATION_MOTH_RACK_EFFECT"
 icon = &"drone"
 hosts = Array[StringName]([&"room_gate"])
 requires_research = &"survey_drones"
-cost_k = 150
-build_ticks = 720
+comes_built = true
+cost_k = 0
+build_ticks = 1
 uses_slot = false
 max_per_host = 1
 health = 0

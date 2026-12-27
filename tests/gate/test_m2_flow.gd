@@ -166,7 +166,7 @@ func _corridor_built_at(state: GameState, cell: Vector2i) -> bool:
 	return false
 
 
-## Digging is refused until Excavation survey; granted directly, Level 2 ($1,500k, 3 days)
+## Digging is refused until Excavation survey; granted directly, Level 2 ($600k, 3 days)
 ## is dug.
 func _dig_level_2(player: M15Player) -> void:
 	var refused: CommandResult = DigLevelCommand.new().validate(player.state())
@@ -174,7 +174,7 @@ func _dig_level_2(player: M15Player) -> void:
 	assert_bool(UnlockFixture.apply_project(player.state().unlocks, &"excavation_survey")).is_true()
 	var funds: int = player.state().budget.funds_k
 	assert_bool(player.simulation.submit(DigLevelCommand.new()).is_ok).is_true()
-	assert_int(player.state().budget.funds_k).is_equal(funds - 1500)
+	assert_int(player.state().budget.funds_k).is_equal(funds - 600)
 	assert_int(player.state().base.digging_level()).is_equal(2)
 	var started: int = player.state().clock.tick
 	while player.state().base.digging_level() != 0:

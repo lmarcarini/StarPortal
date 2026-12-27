@@ -89,6 +89,35 @@ static func create(def: InstallationDef) -> InstallationState:
 	return item
 
 
+## Fits [param def_id], built and free, to every built room of [param state] it belongs in that
+## lacks it, and finishes one still being built. False when nothing changed.
+static func fit_built(state: GameState, def_id: StringName) -> bool:
+	var def: InstallationDef = state.installation_defs.get(def_id)
+	if def == null:
+		return false
+	var changed: bool = false
+	for room: RoomState in state.base.rooms:
+		if not room.is_built() or not def.fits_room(room.def_id):
+			continue
+		var item: InstallationState = find(room.installations, def_id)
+		if item != null and item.is_built():
+			continue
+		if item == null:
+			item = create(def)
+			item.paid_k = 0
+			room.installations.append(item)
+		item.build_ticks_left = 0
+		changed = true
+		state.events.post(&"installation_changed", [room.id])
+	return changed
+
+
+## True when [param def_id] came with its research and stays where it is.
+static func is_fixed(state: GameState, def_id: StringName) -> bool:
+	var def: InstallationDef = state.installation_defs.get(def_id)
+	return def != null and def.comes_built
+
+
 ## What removing [param item] refunds.
 static func refund_k(item: InstallationState) -> int:
 	var percent: int = REMOVE_REFUND_PERCENT if item.is_built() else CANCEL_REFUND_PERCENT

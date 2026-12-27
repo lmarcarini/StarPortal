@@ -722,6 +722,12 @@ Each entry has four fields:
 
 ## 2026-12-27 — Permits cost only time, and three gate projects cost double
 
-- **Decision:** Projects that only let the player build or install something are permits, in a tab of their own in the Lab. They cost no money and need no building or staff; one runs at a time with a queue, beside normal research, at the hours they had before. Ring radio, Instability gauge and Precise scale cost twice as much and take twice as long.
-- **Reason:** Owner, 2026-12-27, after the upgrade playtest: research that only gave permission to build felt bad, and the three gate projects were too cheap. Counting add-ons (the Drone bay, sentry guns, the Shutter) as permits, one at a time with a queue, and keeping the hours are Claude's proposals.
+- **Decision:** Projects that only let the player build or install something are permits, in a tab of their own in the Lab. They cost no money and need no building or staff; one runs at a time with a queue, beside normal research, at the hours they had before. Ring radio, Instability gauge and Precise scale cost twice as much and take twice as long. The Survey Drone stays Engineering research and comes built: finishing it puts the Drone and its bay in the Gate Room, with nothing to install or remove; a lost Drone is still rebuilt.
+- **Reason:** Owner, 2026-12-27, after the upgrade playtest: research that only gave permission to build felt bad, and the three gate projects were too cheap. The Drone was the only thing the player had to open a room to build. Counting add-ons (sentry guns, the Shutter) as permits, one at a time with a queue, and keeping the hours are Claude's proposals.
 - **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) sections 3 and 10, [content/interface-reference.md](content/interface-reference.md) section 9
+
+## 2026-12-27 — A smaller base and cheaper digs
+
+- **Decision:** A level of a new game is 20 × 13 cells instead of 36 × 20, and digging Levels 2, 3 and 4 costs $600k, $1,000k and $1,400k instead of $1,500k, $2,500k and $3,500k. The first Act 1 rooms fill the corridor of Level 1; a second Power Plant then needs Level 2 or a side corridor planned early. Digging takes as long as before. A game already started keeps its level size and pays the new price.
+- **Reason:** Owner, 2026-12-27, after the upgrade playtest: the base was too big, so nothing drove the player to dig, and the dig cost too much. The sizes and prices are Claude's proposal.
+- **Bible section:** [content/m25-lean-start.md](content/m25-lean-start.md) sections 1, 2 and 5

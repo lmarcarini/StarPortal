@@ -184,8 +184,8 @@ click does, or why it is off. From left to right:
   sweeping), three lamps and a green lever. The lever launches the Drone from its station in the
   hall and stays pushed while it is out; the Drone flies its sweep by itself, so there are no
   flight sticks (owner, 2026-12-24). Blank plates close the place until the Survey Drone is
-  researched (E03). Then the controls are there but warn in amber: NEEDS DRONE BAY until the bay
-  is built, NO DRONE when the Drone is lost and must be rebuilt (REBUILDING once ordered) (owner,
+  researched (E03). The research brings the bay with the Drone in it (owner, 2026-12-27). The
+  controls warn in amber: NO DRONE when the Drone is lost and must be rebuilt (REBUILDING once ordered) (owner,
   2026-12-22).
 - **Charge:** a round dial at the right. Its needle is the stored charge over what the capacitors
   hold; the label gives the numbers.

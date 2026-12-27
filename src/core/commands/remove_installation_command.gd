@@ -43,13 +43,16 @@ func get_type() -> StringName:
 	return TYPE
 
 
-## Rejects when the host has no such installation (&"not_installed").
+## Rejects when the host has no such installation (&"not_installed") or it came with its
+## research (&"fixed_installation").
 func validate(state: GameState) -> CommandResult:
 	var items: Array[InstallationState] = InstallationHost.list_of(
 		state, room_id, door_level, door_cell
 	)
 	if InstallationRules.find(items, def_id) == null:
 		return CommandResult.fail(&"not_installed")
+	if InstallationRules.is_fixed(state, def_id):
+		return CommandResult.fail(&"fixed_installation")
 	return CommandResult.ok()
 
 

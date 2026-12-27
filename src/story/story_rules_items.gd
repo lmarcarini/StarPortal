@@ -1,7 +1,8 @@
 class_name StoryRulesItems
 extends RefCounted
 ## The story effects that create or change saved items: request offers, artefacts arriving,
-## handed over and studied, research revealed or completed, and kits developed. Called only by
+## handed over and studied, research revealed or completed, kits developed and
+## installations that come built. Called only by
 ## StoryRules.apply(). Housing and the request lifecycle come in later cards; here the items are
 ## only recorded.
 ## Bible: docs/content/m4-core-systems.md sections 1, 4 and 5
@@ -25,6 +26,8 @@ static func apply(state: GameState, effect: EffectDef) -> bool:
 		return _complete(state, (effect as CompleteResearchEffect).project)
 	if effect is DevelopKitEffect:
 		return _develop_kit(state, (effect as DevelopKitEffect).kit)
+	if effect is FitInstallationEffect:
+		return InstallationRules.fit_built(state, (effect as FitInstallationEffect).installation)
 	return false
 
 

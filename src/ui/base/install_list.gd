@@ -2,7 +2,8 @@ class_name InstallList
 extends VBoxContainer
 ## The INSTALLATIONS section of the room panel (M4c-19): the room's addon slots as tiles
 ## (AddonSlots: filled ones show their icon), then each installation on the room (built,
-## or its progress while it is a site) with its icon, Remove and the refund; then, under
+## or its progress while it is a site) with its icon, Remove and the refund (none on one
+## that came with its research); then, under
 ## AVAILABLE, one row per researched installation that fits this room: its icon key, name,
 ## price and time, greyed with the reason when not affordable. Installations whose research is
 ## not done are hidden (owner playtest 2026-12-10). Submits InstallCommand /
@@ -197,6 +198,9 @@ func _add_installed(state: GameState, item: InstallationState) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(40, 0)
 	row.add_child(label)
+	add_child(row)
+	if InstallationRules.is_fixed(state, item.def):
+		return
 	var remove := RefKey.new()
 	remove.label = &"INSTALL_REMOVE_KEY"
 	remove.label_size = 16
@@ -208,7 +212,6 @@ func _add_installed(state: GameState, item: InstallationState) -> void:
 	remove.set_help(remove.text)
 	remove.pressed.connect(_submit.bind(RemoveInstallationCommand.create(_room_id, item.def)))
 	row.add_child(remove)
-	add_child(row)
 
 
 func _add_offer(state: GameState, room: RoomState, def: InstallationDef) -> void:

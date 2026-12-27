@@ -37,7 +37,7 @@ func _add_squad() -> void:
 	var state: GameState = _simulation.state
 	for x: int in range(2, state.base.grid_size.x - 2):
 		var command := PlaceRoomCommand.create(
-			SquadRules.POST_DEF, 1, Vector2i(x, StartingBase.SPINE_ROW + 1)
+			SquadRules.POST_DEF, 1, Vector2i(x, ClassicStart.SPINE_ROW + 1)
 		)
 		if command.validate(state).is_ok:
 			command.apply(state)
@@ -62,7 +62,7 @@ func test_hidden_until_a_post_exists_then_orders_by_keyboard() -> void:
 	assert_bool(strip.visible).is_true()
 	strip.pick(_post.id)
 	var plan: BasePlan = _view.get_plan()
-	plan.cursor = Vector2i(3, StartingBase.SPINE_ROW)
+	plan.cursor = Vector2i(3, ClassicStart.SPINE_ROW)
 	plan.select_at_cursor()
 	var squad: SquadState = _simulation.state.security.squad_of(_post.id)
 	assert_int(squad.order).is_equal(SquadState.Order.MOVE)
@@ -77,7 +77,7 @@ func test_hidden_until_a_post_exists_then_orders_by_keyboard() -> void:
 func test_door_rows_toggle() -> void:
 	var state: GameState = _simulation.state
 	var door := DoorState.new()
-	door.cell = Vector2i(3, StartingBase.SPINE_ROW)
+	door.cell = Vector2i(3, ClassicStart.SPINE_ROW)
 	state.base.doors.append(door)
 	_view.get_sub_tabs().show_tab(BaseSubTabs.SECURITY)
 	var strip: SecuritySubTab = _root.find_child("SecuritySubTab", true, false) as SecuritySubTab
