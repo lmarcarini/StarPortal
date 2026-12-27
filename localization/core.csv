@@ -84,6 +84,7 @@ TOPBAR_ALERTS,Alerts,Alertas
 ALERT_NONE,Nothing needs you.,Nada precisa de você.
 ALERT_DISMISS,Dismiss,Dispensar
 ALERT_LAB_IDLE,A lab is idle: choose research,Um laboratório está parado: escolha uma pesquisa
+ALERT_PERMIT_GRANTED,Permit granted: {name},Licença concedida: {name}
 ALERT_RESEARCH_DONE,Research finished: {name},Pesquisa concluída: {name}
 ALERT_STAFF_UNASSIGNED,{count} staff unassigned,{count} pessoas sem posto
 ALERT_CANDIDATE_WAITING,{count} candidates waiting,{count} candidatos esperando

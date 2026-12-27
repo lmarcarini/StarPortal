@@ -7,9 +7,17 @@ extends RefCounted
 ## The line of [param entry], with names read from the content.
 static func line(entry: AlertEntry) -> String:
 	var values: Dictionary = entry.args.duplicate()
+	var key: StringName = key_of(entry.kind)
 	match entry.kind:
 		&"research_done":
 			values["name"] = _def_name(entry.target, &"name_key")
+			var done: ResearchDef = (
+				Registry.get_def(entry.target) as ResearchDef
+				if Registry.has_def(entry.target)
+				else null
+			)
+			if done != null and done.is_permit():
+				key = &"ALERT_PERMIT_GRANTED"
 		&"request_due":
 			values["name"] = _def_name(
 				StringName(str(entry.args.get("request_id", ""))), &"title_key"
@@ -23,7 +31,7 @@ static func line(entry: AlertEntry) -> String:
 		&"funds_red":
 			var funds: int = type_convert(entry.args.get("funds", 0), TYPE_INT)
 			values["funds"] = MoneyLabel.format_k(funds)
-	return TranslationServer.translate(key_of(entry.kind)).format(values)
+	return TranslationServer.translate(key).format(values)
 
 
 ## The translation key of [param kind].

@@ -142,7 +142,7 @@ room is demolished. A damaged room's installations stop until it is repaired.
 | Installation | Fitted to | Research | Install | What it does |
 | --- | --- | --- | --- | --- |
 | The Shutter | Gate Room | The Shutter, $600k, 4 days | $400k, 1 day | Closes the Ring (below) |
-| MOTH rack | Gate Room | Survey drones, $200k, 2 days | $150k, 12 hours | Holds 2 MOTHs; each MOTH is built at the rack for $150k and 1 day |
+| MOTH rack (since 2026-12-27 the Drone bay comes built with its research) | Gate Room | Survey drones, $200k, 2 days | $150k, 12 hours | Holds 2 MOTHs; each MOTH is built at the rack for $150k and 1 day |
 | Sentry gun | Any room except corridors, one per room | Automated defence, $500k, 4 days | $250k, 1 day | Attacks intruders in its room: 3 a tick, health 15; destroyed at 0 and must be reinstalled |
 | Door plating | A blast door | Automated defence | $100k, 6 hours | The door takes twice as long to breach |
 

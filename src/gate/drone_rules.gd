@@ -14,7 +14,7 @@ enum Outcome { OK, LOST }
 ## Saved names of the outcomes, indexed by Outcome value.
 const OUTCOME_NAMES: Array[String] = ["ok", "lost"]
 ## The Drone bay: the Gate Room installation that holds the Drone (its saved id is the old MOTH
-## rack's; it needs E03 Survey Drone).
+## rack's). E03 Survey Drone fits it, with the Drone in it.
 const BAY_DEF: StringName = &"installation_moth_rack"
 ## The research that makes the Drone (E03): the bay and the Drone's controls come after it.
 const SURVEY_RESEARCH: StringName = &"survey_drones"

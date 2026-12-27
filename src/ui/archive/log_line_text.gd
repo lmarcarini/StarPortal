@@ -70,7 +70,10 @@ static func line_for(entry: LogEntry, state: GameState) -> String:
 			)
 			if project == null:
 				return ""
-			var line: String = _tr(&"LOG_LINE_RESEARCH").format(
+			var said: StringName = (
+				&"LOG_LINE_PERMIT" if project.is_permit() else &"LOG_LINE_RESEARCH"
+			)
+			var line: String = _tr(said).format(
 				{"name": _tr(project.name_key), "line": _tr(project.line_key)}
 			)
 			var level: int = first_dug_level(project.id)

@@ -9,7 +9,7 @@ static func projects() -> Dictionary:
 	var defs: Array[ResearchDef] = []
 	for def: DefBase in Registry.get_all_of(ResearchDef):
 		var research: ResearchDef = def
-		if research.discipline == &"engineering" and research.order <= 7:
+		if research.discipline in [&"engineering", ResearchDef.PERMITS] and research.order <= 7:
 			defs.append(research)
 	defs.sort_custom(func(a: ResearchDef, b: ResearchDef) -> bool: return a.order < b.order)
 	var found: Dictionary = {}

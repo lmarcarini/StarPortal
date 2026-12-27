@@ -11,16 +11,16 @@ flag = &"plan_cold_store"
 
 [resource]
 script = ExtResource("1")
-order = 2
-discipline = &"xenobiology"
+order = 25
+discipline = &"permits"
 tier = 2
-cost_k = 500
+cost_k = 0
 hours = 36
 needs = Array[StringName]([&"specimen_analysis"])
 reveal_when = Array[Resource]([])
 requires = Array[Resource]([])
 story = false
-specimen_count = 1
+specimen_count = 0
 effects = Array[Resource]([SubResource("fx0")])
 name_key = &"RESEARCH_COLD_STORE_NAME"
 line_key = &"RESEARCH_COLD_STORE_LINE"

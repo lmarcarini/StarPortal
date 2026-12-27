@@ -12,9 +12,9 @@ room = &"room_lift"
 [resource]
 script = ExtResource("1")
 order = 6
-discipline = &"engineering"
+discipline = &"permits"
 tier = 2
-cost_k = 500
+cost_k = 0
 hours = 36
 needs = Array[StringName]([&"excavation_survey"])
 reveal_when = Array[Resource]([])

@@ -57,9 +57,9 @@ func test_bad_effects() -> void:
 ## A need later in the list, a duplicate order and a missing key are reported.
 func test_order_and_keys() -> void:
 	var def: ResearchDef = _copy(&"excavation_survey")
-	def.needs.assign([&"bank_array"])
+	def.needs.assign([&"lift_shaft"])
 	var keys: Dictionary[String, bool] = {"RESEARCH_EXCAVATION_SURVEY_NAME": true}
-	var errors: Array[String] = ContentCheckResearch.check([def, _copy(&"bank_array")], keys)
+	var errors: Array[String] = ContentCheckResearch.check([def, _copy(&"lift_shaft")], keys)
 	var text: String = "\n".join(errors)
 	assert_str(text).contains("comes later").contains("is in no table")
 	var twin: ResearchDef = _copy(&"lift_shaft")

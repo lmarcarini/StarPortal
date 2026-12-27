@@ -30,6 +30,7 @@ var _stopped: bool = false
 var _project: String = ""
 var _paused: String = ""
 var _progress: float = 0.0
+var _idle_key: StringName = &"LAB_IDLE_PICK"
 var _icon: StringName = &"lab"
 var _chips: Array[StringName] = []
 
@@ -56,12 +57,28 @@ func show_room(state: GameState, room: RoomState) -> void:
 	_stopped = not LabText.off_reason(state, room).is_empty()
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	_icon = LabText.icon_of(&"" if def == null else def.research_discipline)
-	var bench: ResearchBench = state.research.bench_of(room.id)
-	var running: bool = bench != null and bench.is_running()
-	_project = ResearchText.name_of(state, bench.active) if running else ""
+	_show_bench(state)
 	var paused: String = LabPauseText.short(ResearchPause.of_bench(state, room.id))
 	_paused = "" if paused.is_empty() else "%s · %s" % [tr(&"LAB_PAUSED_KEY").capitalize(), paused]
-	_progress = ResearchSpeed.progress(state, room.id)
+
+
+## Shows the permit desk of [param state]: no building and no staff, so it never stands still.
+func show_permits(state: GameState) -> void:
+	room_id = ResearchRules.PERMIT_DESK
+	name = String(room_id)
+	_name = LabText.discipline_name(ResearchDef.PERMITS)
+	_staff = tr(&"LAB_PERMITS_NO_STAFF")
+	_idle_key = &"LAB_PERMITS_IDLE"
+	_icon = LabText.icon_of(ResearchDef.PERMITS)
+	_show_bench(state)
+
+
+# The project, progress and queue of this card's bench.
+func _show_bench(state: GameState) -> void:
+	var bench: ResearchBench = state.research.bench_of(room_id)
+	var running: bool = bench != null and bench.is_running()
+	_project = ResearchText.name_of(state, bench.active) if running else ""
+	_progress = ResearchSpeed.progress(state, room_id)
 	_chips.clear()
 	if bench != null:
 		for queued: StringName in bench.queue:
@@ -132,6 +149,6 @@ func _draw_project(right: float) -> void:
 
 func _draw_idle(right: float) -> void:
 	RefPaint.lamp_on(self, Vector2(25, 72), 8.0, RefPaint.AMBER)
-	var words: String = RefText.sentence(tr(&"LAB_IDLE_PICK"))
+	var words: String = RefText.sentence(tr(_idle_key))
 	var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 19, _AMBER)
 	RefFit.shrunk(style, words, right - 44.0, 13).draw(self, Vector2(44, 72), words, "lm")
