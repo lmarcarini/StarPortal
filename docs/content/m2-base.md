@@ -13,7 +13,7 @@ Design for the M2 base cards. It follows the owner decisions of 2026-10-31:
   charged, while the power is managed in a more simplified manner, like FTL: a fixed output you
   share between rooms. Digging costs only money and time and does not draw energy."
 
-- Still valid: levels are dug whole; a level is 36 × 20 cells of 3 m (starting values, tuned by
+- Still valid: levels are dug whole; a level is a grid of 3 m cells (36 × 20; 20 × 13 for new games since 2026-12-27), starting values tuned by
   playtesting); five tabs, F1 to F5, with Research inside the Base.
 
 This document wins over the bible and `presentation-and-systems.md` on the base until the bible

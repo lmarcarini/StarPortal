@@ -161,7 +161,7 @@ func _dig_n2_from_the_build_sub_tab(player: M15Player) -> void:
 	assert_str(String(base.get_sub_tabs().shown())).is_equal("build")
 	var dig: DigButton = base.get_palette().get_dig_button()
 	assert_bool(dig.disabled).is_false()
-	assert_str(dig.text).is_equal("Dig Level 2: $1,500k, 3 d")
+	assert_str(dig.text).is_equal("Dig Level 2: $600k, 3 d")
 	dig.confirmed.emit()
 	await _runner.await_input_processed()
 	assert_int(player.state().base.digging_level()).is_equal(2)

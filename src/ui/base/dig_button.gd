@@ -1,6 +1,6 @@
 class_name DigButton
 extends HoldButton
-## The palette's Dig button (docs/content/m2-base.md section 4): "Dig Level 2 · $1,500k ·
+## The palette's Dig button (docs/content/m2-base.md section 4): "Dig Level 2 · $600k ·
 ## 3 d", held to dig. While a level is being dug it offers to cancel the dig with its 50%
 ## refund instead, its tooltip showing the dig's progress ("Digging Level 4: 45%, 2 d left");
 ## past the last level allowed it is disabled. A refused dig shows why in its tooltip and in

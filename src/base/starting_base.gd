@@ -1,7 +1,7 @@
 class_name StartingBase
 extends RefCounted
 ## Builds the base a new game starts with (docs/content/m25-lean-start.md section 1): one
-## level, Level 1, with a corridor spine one row across it, the Gate Room just above the spine
+## small level, Level 1, with a corridor spine one row across it, the Gate Room just above the spine
 ## and the Control Room, the diesel Power Plant and one Quarters just below it, all built. The
 ## Power Plant is switched off (M14-01: the player starts it) and there is no Drone bay, no
 ## Capacitor Bank and no one hired. Nothing else; no cell is reserved. Pure: depends only
@@ -21,13 +21,13 @@ const LIFT_DEF: StringName = &"room_lift"
 ## The level everything starts on.
 const START_LEVEL: int = 1
 ## Row of the corridor spine; it runs across the whole level.
-const SPINE_ROW: int = 10
+const SPINE_ROW: int = 8
 ## The pre-built rooms on Level 1, as [def id, origin]; each touches the spine.
 const ROOMS: Array = [
-	[&"room_gate", Vector2i(14, 2)],
-	[&"room_control", Vector2i(15, 11)],
-	[&"room_power_plant", Vector2i(6, 11)],
-	[&"room_quarters", Vector2i(24, 11)],
+	[&"room_gate", Vector2i(6, 0)],
+	[&"room_control", Vector2i(8, 9)],
+	[&"room_power_plant", Vector2i(0, 9)],
+	[&"room_quarters", Vector2i(13, 9)],
 ]
 ## The room that starts switched off.
 const PLANT_DEF: StringName = &"room_power_plant"

@@ -719,3 +719,9 @@ Each entry has four fields:
 - **Decision:** An address that needs more than a full bank holds says "Not enough capacity", and the Ring's arc turns red for it once Gate calibration is done. HOLDING is now FINDS. Failed guesses leave "Where to?" for a list of their own. The dial console has a key that clears the address. Digging, and stopping a dig, ask first. The Lab sheet grows upwards so its keys stay in place. A Harsh average temperature shows the cold or the heat in the loadout before a team has measured the extremes.
 - **Reason:** Owner, 2026-12-27: the findings of the playtest were fair and should be fixed. The word FINDS, the list of failed dials, the question before stopping a dig and the rule for the average temperature are Claude's proposals.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) sections 5, 8 and 9, [content/act1-locations.md](content/act1-locations.md) section 3
+
+## 2026-12-27 — A smaller base and cheaper digs
+
+- **Decision:** A level of a new game is 20 × 13 cells instead of 36 × 20, and digging Levels 2, 3 and 4 costs $600k, $1,000k and $1,400k instead of $1,500k, $2,500k and $3,500k. The first Act 1 rooms fill the corridor of Level 1; a second Power Plant then needs Level 2 or a side corridor planned early. Digging takes as long as before. A game already started keeps its level size and pays the new price.
+- **Reason:** Owner, 2026-12-27, after the upgrade playtest: the base was too big, so nothing drove the player to dig, and the dig cost too much. The sizes and prices are Claude's proposal.
+- **Bible section:** [content/m25-lean-start.md](content/m25-lean-start.md) sections 1, 2 and 5

@@ -191,7 +191,7 @@ func test_refunds_never_exceed_cost_on_one_run() -> void:
 ## One tile of the spine joins the Power Plant to the Gate Room: the tile stays until another way
 ## round is built.
 func test_a_corridor_that_would_cut_the_base_in_two_stays() -> void:
-	var game: GameState = GameState.new_game(1, ConstructionFixture.state().balance)
+	var game: GameState = ClassicStart.new_game(1, ConstructionFixture.state().balance)
 	game.room_defs = ConstructionFixture.state().room_defs
 	RoomDoors.settle_loaded(game.base, game.room_defs)
 	var tile: RoomState = _corridor_at(game, Vector2i(10, 10))

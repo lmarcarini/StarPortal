@@ -87,7 +87,7 @@ func test_a_squad_in_the_room_stops_the_work() -> void:
 
 func _post() -> RoomState:
 	for x: int in range(2, _state.base.grid_size.x - 2):
-		var at := Vector2i(x, StartingBase.SPINE_ROW + 1)
+		var at := Vector2i(x, ClassicStart.SPINE_ROW + 1)
 		var command := PlaceRoomCommand.create(SquadRules.POST_DEF, 1, at)
 		if command.validate(_state).is_ok:
 			command.apply(_state)

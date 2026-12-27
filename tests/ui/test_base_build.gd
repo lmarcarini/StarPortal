@@ -224,7 +224,7 @@ func test_demolish_refused_for_the_gate_room_and_allowed_for_a_lab() -> void:
 
 func test_dig_button_digs_and_cancels() -> void:
 	var dig: DigButton = _view.get_palette().get_dig_button()
-	assert_str(dig.text).is_equal("Dig Level 2: $1,500k, 3 d")
+	assert_str(dig.text).is_equal("Dig Level 2: $600k, 3 d")
 	assert_bool(dig.disabled).is_true()
 	assert_str(dig.get_reason()).is_equal("Unlock: Excavation survey")
 	UnlockFixture.apply_project(_simulation.state.unlocks, &"excavation_survey")
@@ -234,7 +234,7 @@ func test_dig_button_digs_and_cancels() -> void:
 	dig.advance(1.0)
 	assert_int(_simulation.state.base.digging_level()).is_equal(2)
 	assert_int(_view.get_plan().get_parent().get_parent().get_child_count()).is_greater(0)
-	assert_str(dig.text).contains("$750k")
+	assert_str(dig.text).contains("$300k")
 	assert_str(dig.tooltip_text).is_equal("Digging Level 2: 0%, 3 d left")
 	dig.begin_hold()
 	dig.advance(1.0)

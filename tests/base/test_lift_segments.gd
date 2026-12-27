@@ -39,7 +39,7 @@ func test_dug_level_starts_a_paid_segment() -> void:
 	var funds: int = _game.budget.funds_k
 	var events: Array[StringName] = _dig_level_4()
 	assert_array(events).is_equal([&"room_build_started", &"budget_changed", &"level_dug"])
-	assert_int(_game.budget.funds_k).is_equal(funds - 3500 - 100)
+	assert_int(_game.budget.funds_k).is_equal(funds - 1400 - 100)
 	var segment: RoomState = _lifts_on(4)[0]
 	assert_that(segment.origin).is_equal(ConstructionFixture.GROWN_LIFT)
 	assert_int(segment.build_ticks_left).is_equal(60)
@@ -73,7 +73,7 @@ func test_segment_cancels_with_three_quarters_of_its_price() -> void:
 
 
 func test_short_of_funds_is_refused_then_built_from_the_palette() -> void:
-	_game.budget.funds_k = 3500 + 50
+	_game.budget.funds_k = 1400 + 50
 	var events: Array[StringName] = _dig_level_4()
 	assert_array(events).is_equal([&"lift_segment_refused", &"level_dug"])
 	assert_array(_lifts_on(4)).is_empty()
@@ -97,7 +97,7 @@ func test_building_shaft_joins_the_new_level_free() -> void:
 		lift.site = _lifts_on(1)[0].id
 	var funds: int = _game.budget.funds_k
 	_dig_level_4()
-	assert_int(_game.budget.funds_k).is_equal(funds - 3500)
+	assert_int(_game.budget.funds_k).is_equal(funds - 1400)
 	var copy: RoomState = _lifts_on(4)[0]
 	assert_str(String(copy.site)).is_equal(String(_lifts_on(1)[0].id))
 	assert_bool(LiftShafts.is_segment(_game.base, copy)).is_false()
@@ -211,7 +211,7 @@ func test_demolish_rebuild_loop_cannot_gain_money() -> void:
 
 ## Cancelling a palette-built extension refunds 75% of what was paid and leaves the shaft.
 func test_cancel_palette_extension_leaves_the_shaft() -> void:
-	_game.budget.funds_k = 3500 + 50
+	_game.budget.funds_k = 1400 + 50
 	_dig_level_4()
 	_game.budget.funds_k = 1000
 	var place := PlaceRoomCommand.create(&"room_lift", 4, ConstructionFixture.GROWN_LIFT)

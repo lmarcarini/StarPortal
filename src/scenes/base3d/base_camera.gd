@@ -107,6 +107,14 @@ func zoom_by(amount: float) -> void:
 	_apply()
 
 
+## Zooms so the view shows [param metres] of height, or the whole level when that is less.
+func zoom_to_height(metres: float) -> void:
+	var whole: float = whole_size()
+	var close: float = size_at(1.0)
+	_zoom = 0.0 if whole <= close else clampf((whole - metres) / (whole - close), 0.0, 1.0)
+	_apply()
+
+
 ## Pans by [param screen] (x right, y up the screen), metres; kept inside the bounds.
 func pan(screen: Vector2) -> void:
 	target += _right() * screen.x + _forward() * screen.y
