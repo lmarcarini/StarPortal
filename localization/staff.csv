@@ -23,7 +23,7 @@ STAFF_LEAN_FIELD,Field,Campo
 STAFF_LEAN_BASE_HINT,Base: +1 skill in their room,Base: +1 de nível na sala
 STAFF_LEAN_FIELD_HINT,Field: +1 skill on expeditions,Campo: +1 de nível em expedições
 STAFF_ROOM_SLOTS,{room}: {used}/{slots},{room}: {used}/{slots}
-STAFF_EFFECT_SPEED,speed {before}% to {after}%,velocidade de {before}% para {after}%
+STAFF_EFFECT_SPEED,research {before} to {after} pts/h,pesquisa de {before} para {after} pts/h
 STAFF_EFFECT_BUILD,building +{before}% to +{after}%,obras de +{before}% para +{after}%
 STAFF_ASSIGN,Assign…,Designar…
 STAFF_UNASSIGN,Unassign,Tirar do posto

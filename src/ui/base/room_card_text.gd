@@ -2,7 +2,7 @@ class_name RoomCardText
 extends RefCounted
 ## The room panel's words and numbers (pure): what the room is doing and how far
 ## ("STUDY THE LOOM", 0.62), its power ("ON · 5 MW", "OFF", "+30 MW"), the staff line
-## ("STAFF 2/4 · SPEED 67%") and the people in it.
+## ("STAFF 2/4 · 40 PTS/H") and the people in it.
 ## Bible: docs/content/interface-reference.md section 8 (room_panel)
 
 
@@ -41,7 +41,8 @@ static func people(state: GameState, room: RoomState) -> Array[PersonState]:
 	return out
 
 
-## "STAFF 2/4 · SPEED 67%" (the people at work there; the speed only for a research building; in
+## "STAFF 2/4 · 40 PTS/H" (the people at work there; the research points an hour
+## only for a research building; in
 ## its place, why nothing moves there: "NO POWER", "STAFF RESTING"), or "" without slots.
 static func staff(state: GameState, room: RoomState, def: RoomDef) -> String:
 	if def.staff_slots <= 0:
@@ -53,7 +54,7 @@ static func staff(state: GameState, room: RoomState, def: RoomDef) -> String:
 		return line
 	var stopped: String = LabPauseText.short(ResearchPause.reason(state, room)).to_upper()
 	if stopped.is_empty():
-		stopped = _tr(&"BASE_SPEED").format({"pct": ResearchSpeed.percent(state, room)})
+		stopped = LabText.rate_short(ResearchSpeed.points_per_hour(state, room)).to_upper()
 	return "%s · %s" % [line, stopped]
 
 

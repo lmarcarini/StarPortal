@@ -87,7 +87,7 @@ static func member_option(state: GameState, person: PersonState) -> String:
 	return text if loss.is_empty() else "%s · %s" % [text, loss]
 
 
-## What the base loses while [param person] is away: "Research 150% to 100%" for a scientist in
+## What the base loses while [param person] is away: "Research 90 to 60 pts/h" for a scientist in
 ## a Research Lab, "Building +27% to +22%" for an engineer in a Workshop, else "".
 static func base_loss(state: GameState, person: PersonState) -> String:
 	var room: RoomState = state.base.find_room(person.room_id)
@@ -95,7 +95,9 @@ static func base_loss(state: GameState, person: PersonState) -> String:
 		return ""
 	if room.def_id == ResearchRules.LAB_DEF:
 		var skill: int = ResearchSpeed.skill(state, room)
-		return _line(&"EXPEDITION_LOSS_RESEARCH", _speed(skill), _speed(skill - person.skill))
+		return _line(
+			&"EXPEDITION_LOSS_RESEARCH", _points(state, skill), _points(state, skill - person.skill)
+		)
 	match room.def_id:
 		BuildSpeed.WORKSHOP_DEF:
 			var crew: int = _engineer_skill(state)
@@ -103,13 +105,9 @@ static func base_loss(state: GameState, person: PersonState) -> String:
 	return ""
 
 
-static func _speed(skill: int) -> int:
-	if skill <= 0:
-		return 0
-	var rate: int = clampi(
-		ResearchSpeed.SPEED_PER_SKILL * skill, ResearchSpeed.MIN_SPEED, ResearchSpeed.MAX_SPEED
-	)
-	return rate * 100 / ResearchSpeed.SPEED_DENOMINATOR
+## Research points an hour of a Research Lab of [param state] with [param skill] in it.
+static func _points(state: GameState, skill: int) -> int:
+	return ResearchSpeed.points_at(ResearchSpeed.from_skill(state, skill))
 
 
 static func _bonus(skill: int) -> int:

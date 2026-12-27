@@ -68,6 +68,22 @@ func test_resting_staff_are_named_everywhere() -> void:
 	assert_str(RoomCardText.staff(_simulation.state, _lab, room_def)).ends_with("STAFF RESTING")
 
 
+## Work is counted in research points, and each building shows what it puts out now (owner,
+## 2026-12-27): 60 an hour for the standard crew, nothing while its staff rest.
+func test_a_building_shows_the_points_it_puts_out_now() -> void:
+	var bench: LabBench = _view.get_benches().benches()[0]
+	var room_def: RoomDef = _simulation.state.room_defs[_lab.def_id]
+	var def: ResearchDef = _simulation.state.research_defs[&"instability_gauge"]
+	assert_str(bench.rate_line()).is_equal("60 pts/h")
+	assert_str(_tile_line()).is_equal("0% · 60 pts/h")
+	assert_str(RoomCardText.staff(_simulation.state, _lab, room_def)).ends_with("60 PTS/H")
+	assert_str(_view.get_board().tile_of(def.id).texts()[1]).is_equal("480 pts · $200K")
+	assert_array(LabText.needs_tiles(def)[0]).is_equal([&"lab", "480 pts"])
+	_send_to_bed()
+	EventBus.tick_advanced.emit(NIGHT)
+	assert_str(bench.rate_line()).is_equal("0 pts/h")
+
+
 ## The hour does not change here: the reason alone must redraw the screen.
 func test_the_screen_follows_the_reason_within_the_hour() -> void:
 	_simulation.state.incursion.phase = IncursionState.Phase.WARNING
@@ -75,7 +91,7 @@ func test_the_screen_follows_the_reason_within_the_hour() -> void:
 	assert_str(_tile_line()).ends_with("intruder alert")
 	_simulation.state.incursion.phase = IncursionState.Phase.NONE
 	EventBus.tick_advanced.emit(0)
-	assert_str(_tile_line()).ends_with("left")
+	assert_str(_tile_line()).ends_with("pts/h")
 	assert_str(_view.get_panel().start_key.label).is_equal("LAB_RUNNING")
 
 

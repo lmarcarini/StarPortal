@@ -1,6 +1,7 @@
 ## The Research Lab's gate projects: the Instability gauge and the Ring radio show at the start,
-## Power profiling and the Wormhole stabiliser wait for the study of the Spine, and the Precise
-## scale asks the player to see wormholes collapse first; and what each changes once done.
+## Power profiling follows Gate calibration, the Precise scale asks the player to see wormholes
+## collapse first and leads to the Wormhole stabiliser, and the study of the Spine opens one
+## project only; and what each changes once done.
 ## Bible: docs/content/research-and-progression.md section 10 (S17-S21)
 extends GdUnitTestSuite
 
@@ -20,17 +21,35 @@ func _done(project: StringName) -> void:
 	ResearchSystem.finish(_state, _state.research_defs[project], &"")
 
 
-func test_two_gate_projects_wait_for_the_study_of_the_spine() -> void:
-	_done(&"gate_calibration")
+func _shown() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for def: ResearchDef in ResearchRules.visible_projects(_state):
+		found.append(def.id)
+	return found
+
+
+## Owner, 2026-12-27: the Spine opens one project, not three.
+func test_the_study_of_the_spine_opens_one_project() -> void:
 	ResearchFixture.bench_for(_state, &"xenotech")
 	StoryRulesItems.give_artefact(_state, &"spine")
-	for project: StringName in [&"wormhole_stabiliser", &"power_profiling"]:
-		assert_bool(ResearchRules.visible(_state, _state.research_defs[project])).is_false()
-	assert_bool(ResearchRules.visible(_state, _state.research_defs[&"study_spine"])).is_true()
+	var before: Array[StringName] = _shown()
+	assert_array(before).contains([&"study_spine"])
 	_done(&"study_spine")
 	assert_int(_state.artefacts.items[0].state).is_equal(ArtefactRecord.ArtefactState.STUDIED)
-	for project: StringName in [&"wormhole_stabiliser", &"power_profiling"]:
-		assert_bool(ResearchRules.visible(_state, _state.research_defs[project])).is_true()
+	var opened: Array[StringName] = _shown().filter(
+		func(id: StringName) -> bool: return not before.has(id)
+	)
+	assert_array(opened).is_equal([&"ring_memory"])
+
+
+func test_the_gate_projects_follow_their_own_line() -> void:
+	assert_array(_shown()).not_contains([&"power_profiling", &"wormhole_stabiliser"])
+	_done(&"gate_calibration")
+	assert_array(_shown()).contains([&"power_profiling"])
+	_done(&"instability_gauge")
+	assert_array(_shown()).not_contains([&"wormhole_stabiliser"])
+	_done(&"gauge_scale")
+	assert_array(_shown()).contains([&"wormhole_stabiliser"])
 
 
 func test_power_profiling_cuts_the_dial_charge_by_a_quarter() -> void:

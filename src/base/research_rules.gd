@@ -236,6 +236,7 @@ static func first_failing(state: GameState, def: ResearchDef) -> ConditionDef:
 
 
 ## Ticks of work [param def] needs: its hours in ticks, the time for a standard crew.
+## The same number is its cost in research points (ResearchSpeed).
 static func total_ticks(def: ResearchDef) -> int:
 	return def.hours * TICKS_PER_HOUR
 

@@ -18,7 +18,7 @@ amount = 2
 
 [resource]
 script = ExtResource("1")
-order = 21
+order = 3
 discipline = &"science"
 tier = 1
 cost_k = 100

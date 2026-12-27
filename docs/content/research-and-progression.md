@@ -79,6 +79,13 @@ one on a building's bench moves it to the permit desk with its progress.
 own queue, and needs staff of its field: no staff, no research. A second building of the
 same kind is a second slot.
 
+**Research points** (owner, 2026-12-27). The Lab counts work in points, not hours, because staff
+rest at night and the listed hours never matched the clock. A building puts out 10 points an hour
+for each point of its staff's skill (60 for the standard crew of total skill 6; at least 15 with
+anybody there, at most 120, before the Shift system), and it shows what it puts out now. A
+project costs 60 points for each hour in the tables below, so nothing takes longer or shorter
+than before. Permits go by the clock and still show hours.
+
 **Demolishing a research building** (owner, 2026-12-24). Its running project stops and keeps
 its progress. Any other building of the same discipline can go on with it from there, now or
 from its queue, with nothing more to pay. Projects waiting in the demolished building's queue
@@ -211,7 +218,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | ~~S02~~ | ~~Horizon photography~~ | | Removed 2026-12-22 (the Drone's photo goes on a location's cards and reports as soon as it is taken) | | |
 | ~~S03~~ | ~~Atmospheric sampling~~ | | Dropped 2026-12-13 (the Drone measures nothing; exact levels come from teams) | | |
 | ~~S04~~ | ~~Glyph frequency~~ | | Cut 2026-12-26 (every clue shows its glyphs, so there is nothing left to mark) | | |
-| S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S01, X01 (the Spine) | |
+| S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S21 | |
 | S06 | Origin tracing | 3 | An incoming wormhole shows where it comes from; an incursion warning shows its objective | S01 | First incursion warning |
 | S07 | Xenoarchaeology | 2 | Plan: Xenotech Lab | | An artefact in holding |
 | S08 | Exobiology | 2 | Plan: Bio Lab | | A specimen in holding |
@@ -222,7 +229,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S13 | Domain glyphs | 4 | *story* (ninth seal) | S12 | *story* |
 | ~~S15~~ | ~~Dial records~~ | | Cut 2026-12-24 (nobody guesses addresses) | | |
 | ~~S16~~ | ~~Ring echo analysis~~ | | Cut 2026-12-24 (closed Rings are rare; a later project may open them) | | |
-| S17 | Power profiling | 1 | Boost: dialing and holding a wormhole use 25% less charge | X01 (the Spine) | |
+| S17 | Power profiling | 2 | Boost: dialing and holding a wormhole use 25% less charge ($500k, 36 hours) | S01 | |
 | S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($100k, 4 hours) | | Start |
 | S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($200k, 8 hours) | | Start |
 | S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and the address of the dead city BARROW, Blocked until S23 | X01 (the Spine) | |
@@ -235,6 +242,9 @@ four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, a
 the study of the Spine (owner). S18 joined the start projects the same day (owner), so the lab
 starts with four (S01, S15, S16, S18). S19 made it five on 2026-12-23 (owner). S15 and S16
 were cut on 2026-12-24 (owner), which leaves three (S01, S18, S19).
+
+Since 2026-12-27 the study of the Spine opens one project, S20 (owner). S05 follows the Precise
+scale and S17 follows Gate calibration, at tier 2 because it can now come in the first days.
 
 **Something to do first (owner, 2026-12-24):** a project may ask the player to do something in the
 field before it can start. It is shown from the moment it is revealed, with the task and how far

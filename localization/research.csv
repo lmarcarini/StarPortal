@@ -86,7 +86,7 @@ RESEARCH_STUDY_RESONANT_LATTICE_LINE,"Its danger is brought under control. Shows
 RESEARCH_LATTICE_HARMONICS_NAME,"Lattice harmonics","Harmônicos da Treliça"
 RESEARCH_LATTICE_HARMONICS_LINE,"The Resonant Lattice recharges the capacitors.","A Treliça Ressonante recarrega os capacitores."
 RESEARCH_STUDY_SPINE_NAME,Study the Spine,Estudar a Espinha
-RESEARCH_STUDY_SPINE_LINE,"How the Ring holds a wormhole open; two gate projects follow.","Como o Anel mantém um buraco de minhoca aberto; dois projetos do portal vêm em seguida."
+RESEARCH_STUDY_SPINE_LINE,"How the Ring keeps a trace of every call; one Science project follows.","Como o Anel guarda um traço de cada chamada; um projeto de Ciência vem em seguida."
 RESEARCH_STUDY_KINDRED_LOOM_NAME,Study the Loom,[EN] Study the Loom
 RESEARCH_STUDY_KINDRED_LOOM_LINE,"Its danger is brought under control. Shows what else can be researched from it.","Seu perigo fica sob controle. Mostra o que mais pode ser pesquisado a partir dele."
 RESEARCH_LOOM_PEDAGOGY_NAME,Loom pedagogy,[EN] Loom pedagogy
@@ -316,3 +316,5 @@ RESEARCH_GEAR_RACK_NAME,"Gear rack","Rack de equipamento"
 RESEARCH_GEAR_RACK_LINE,"Teams carry a third piece of gear. Gear for extreme conditions leaves no extra difficulty.","As equipes levam uma terceira peça de equipamento. O equipamento para condições extremas não deixa dificuldade extra."
 RESEARCH_RING_BREACHING_NAME,"Ring breaching","Abertura forçada"
 RESEARCH_RING_BREACHING_LINE,"Dialing a buried Ring blasts it open. Teams and the Drone can then go through.","Discar um Anel soterrado o abre à força. Equipes e o drone podem então atravessar."
+RESEARCH_POINTS,{n} pts,{n} pts
+RESEARCH_RATE,{n} pts/h,{n} pts/h
