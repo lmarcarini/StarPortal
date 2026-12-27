@@ -13,6 +13,8 @@ const FACE: Color = Color8(36, 32, 27)
 const FACE_LOW: Color = Color8(20, 18, 16)
 const CHARGE: Color = Color8(143, 214, 255)
 const CHARGE_GLOW: Color = Color8(62, 166, 255)
+## The charge when the capacitors are too few for the chosen dial.
+const CHARGE_SHORT: Color = Color8(242, 116, 88)
 const CHARGE_EMPTY: Color = Color8(28, 42, 51)
 ## Pixels of the disc picture (drawn once, scaled down).
 const _DISC_PX: int = 128

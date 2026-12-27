@@ -171,14 +171,18 @@ regions are `ring_gate_*` in `layout.json` (`GateLayout`).
   wide, in one row; an arrow stands at an end that has more. A card has the Drone's photo, or the
   address in glyphs until there is one; the name on up to two lines; when it was last dialled; and
   up to three status symbols. The chosen card stands 10 px higher with an amber edge, and the one
-  the wormhole is open to has a blue edge and says "Open now". `+ New address`, the artefacts and
-  the Drone rebuild are above the cards.
+  the wormhole is open to has a blue edge and says "Open now". `+ New address`, the finds and
+  the Drone rebuild are above the cards. Addresses the player tried that reached nothing are not
+  among them: **Failed (n)** beside the title shows those instead, and Back returns (owner,
+  2026-12-27). A pinned one stays with the leads.
 - `ring_gate_team` (`TeamCard`): paper: team and world, the purpose, the faces 52 × 52 and a ring
   clock with the time left. The due date is on its hover card. Hidden while no team is out.
 - `ring_gate_sheet`: the mission sheet for a closed gate, paper, above the destinations: title,
   mission stamp, member faces, and the GO hazard key 160 × 68.
 - The charge is the overlay Ring's blue arc, with a mark at what the chosen dial needs; its hover
-  gives the drain while a wormhole is open. The CRT, the charge gauge and the row of lamps are
+  gives the drain while a wormhole is open. Once Gate calibration is done, the arc is red while
+  the chosen address needs more than the capacitors hold when full. DIAL then says "Not enough
+  capacity", with or without the research (owner, 2026-12-27). The CRT, the charge gauge and the row of lamps are
   gone: the key, the Ring and the hall say the same.
 - **With the wormhole open** (`PortalView`, clicking the Ring): the back arrow is a disc, with the
   world's name beside it; the console below is unchanged. With the action-rail setting the keys
@@ -231,8 +235,9 @@ and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it
   doors, installed items, what can be installed, and Demolish: a red key with a bulldozer, held to
   confirm, its refund and time on its hover.
 - `base_levels`: a bronze disc for each level, the current one lit, and under them **DIG**
-  (a down arrow; the next level and its cost under it). Pressing it starts digging the next
-  level.
+  (a down arrow; the next level and its cost under it). Pressing it opens a paper
+  card beside it (`DigConfirm`) with the cost and the time, and its Dig key starts the dig. While
+  a level is being dug the card asks to stop it and gives the refund (owner, 2026-12-27).
 - `base_console_modes`: **Build, Power, Staff, Security** as words, the current one amber and
   underlined. Security is there once a Security Post or a blast door exists. The tray
   (`base_console_tray`) depends on the mode, with no plate behind it:
@@ -266,7 +271,8 @@ Research rules: `docs/content/research-and-progression.md`.
   icon and name, discipline and tier, what it GIVES as a list, three tiles for time, cost and
   the staff needed (and pieces or specimens when they apply), what it NEEDS as a ticked list,
   and Start (amber) and Add to queue at the foot (Remove from queue while the project waits in
-  one). Start is off and reads In progress while the project runs; on a busy bench a line above
+  one). The sheet stands on the region's foot and grows upwards, so the keys keep their place from
+  project to project (owner, 2026-12-27). Start is off and reads In progress while the project runs; on a busy bench a line above
   it names the project it would set aside. A project set aside reads "62% · paused" on its
   card, one whose building was demolished "62% · stopped"; the sheet shows how far it got in
   place of NEEDS, and Continue in place of Start.

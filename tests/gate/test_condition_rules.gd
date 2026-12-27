@@ -159,3 +159,22 @@ func test_kit_defs_match_the_rules() -> void:
 	var sealed: KitDef = load(dir + "kit_sealed_suits.tres")
 	assert_array(sealed.covers).is_equal([C.AIR, C.BIOHAZARD])
 	assert_str(sealed.needs_kit).is_equal("kit_rebreathers")
+
+
+## A Harsh average (the Drone reads it) shows the cold or the heat before the extremes are known,
+## with the true band; a mild average shows nothing (owner playtest 2026-12-27).
+func test_a_harsh_average_shows_the_band() -> void:
+	var facts := _mild()
+	facts.temperature_c = -38
+	facts.temperature_coldest_c = -75
+	var report := WorldReport.new()
+	var entry := WorldReport.Entry.new()
+	entry.confidence = WorldReport.Confidence.POOR
+	report.entries[WorldReport.Fact.TEMPERATURE] = entry
+	assert_int(ConditionRules.shown_band(facts, report, C.COLD)).is_equal(B.EXTREME)
+	assert_int(ConditionRules.shown_band(facts, report, C.HEAT)).is_equal(-1)
+	facts.temperature_c = -10
+	assert_int(ConditionRules.shown_band(facts, report, C.COLD)).is_equal(-1)
+	facts.temperature_c = 50
+	facts.temperature_hottest_c = 60
+	assert_int(ConditionRules.shown_band(facts, report, C.HEAT)).is_equal(B.HARSH)

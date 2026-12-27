@@ -1,6 +1,6 @@
 class_name GateLocker
 extends HBoxContainer
-## The locker beside NEW ADDRESS at the Gate station: HOLDING (a crate, badged with the
+## The locker beside NEW ADDRESS at the Gate station: FINDS (a crate, badged with the
 ## artefacts held; opens the [ArtefactScreen]) and the Drone rebuild key (badged
 ## with the Drones owned of one; submits OrderDroneCommand, M11-04). Each key hides while it
 ## means nothing (no artefact to show, no Drone bay); a refusal is the key's hover reason. The
@@ -53,6 +53,15 @@ func refresh() -> void:
 	_order.set_help("STATION_ORDER_DRONE" if check.is_ok else reason)
 
 
+## Stands left of NEW ADDRESS on [param rack], and stays there as its words change.
+func stand_by(rack: DestinationRack) -> void:
+	if not rack.head_moved.is_connected(stand_by):
+		rack.head_moved.connect(stand_by.bind(rack))
+		minimum_size_changed.connect(stand_by.bind(rack))
+	reset_size()
+	position = rack.position + rack.locker_place() - Vector2(size.x, 0)
+
+
 ## Rebuilds the lost Drone.
 func order_drone() -> void:
 	if _simulation != null:
@@ -60,7 +69,7 @@ func order_drone() -> void:
 	refresh()
 
 
-## The HOLDING key.
+## The FINDS key.
 func get_holding_key() -> IconKey:
 	return _holding
 

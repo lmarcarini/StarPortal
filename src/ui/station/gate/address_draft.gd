@@ -43,6 +43,11 @@ func clear(seal: int) -> void:
 	pencil[seal] = -1
 
 
+## True when no seal has a glyph or a guess.
+func is_empty() -> bool:
+	return firm.count(-1) == SEALS and pencil.count(-1) == SEALS
+
+
 ## True when [param glyph] is a firm glyph.
 func has(glyph: int) -> bool:
 	return firm.has(glyph)

@@ -85,7 +85,7 @@ func test_full_place_says_why() -> void:
 	_screen.choose(_state.artefacts.items[2].uid)
 	var gate_room: Button = _screen.get_info().get_place_buttons()[0]
 	assert_bool(gate_room.disabled).is_true()
-	assert_str(gate_room.text).contains("2/2").contains("Holding is full")
+	assert_str(gate_room.text).contains("2/2").contains("Gate Room is full")
 	assert_str(_screen.get_info().get_place_buttons()[1].text).contains("Gate Room first")
 
 

@@ -166,11 +166,18 @@ func test_the_report_waits_for_the_call() -> void:
 	assert_bool(_report().visible).is_true()
 
 
-func test_wrong_guesses_come_under_new_addresses() -> void:
+## Owner playtest 2026-12-27: a wrong guess is not among the leads at all; it has its own list.
+func test_wrong_guesses_stay_out_of_the_leads() -> void:
 	var guess := AddressEntry.create("1-2-3-4-5-6-7-2", AddressEntry.Source.DIALED, &"")
 	guess.last_dialed_tick = 500
+	guess.last_outcome = DialOutcome.Kind.NO_GATE
 	_simulation.state.address_book.entries.push_front(guess)
 	_station().get_rack().rebuild()
 	var cards: Array[DestinationCard] = _station().get_rack().get_cards()
 	assert_str(cards[0].get_key()).is_equal(_key)
-	assert_str(cards[-1].get_key()).is_equal(guess.address_key)
+	for card: DestinationCard in cards:
+		assert_str(card.get_key()).is_not_equal(guess.address_key)
+	_station().get_rack().toggle_failed()
+	cards = _station().get_rack().get_cards()
+	assert_int(cards.size()).is_equal(1)
+	assert_str(cards[0].get_key()).is_equal(guess.address_key)

@@ -189,10 +189,13 @@ func _draw() -> void:
 	_draw_message()
 
 
-## Makes the sheet as tall as what is on it needs, and no taller than its region.
+## Makes the sheet as tall as what is on it needs, and no taller than its region. Its foot stays on
+## the region's, so the keys never move under the pointer (owner playtest 2026-12-27).
 func fit() -> void:
+	var region: Rect2 = LabLayout.REGIONS[&"lab_panel"]
 	if _def != null:
-		size.y = minf(content_height(), LabLayout.REGIONS[&"lab_panel"].size.y)
+		size.y = minf(content_height(), region.size.y)
+		position.y = region.end.y - size.y
 	_layout()
 	queue_redraw()
 

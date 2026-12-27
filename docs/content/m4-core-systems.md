@@ -221,7 +221,7 @@ each day it rolls `hazard_chance`; on a hit its hazard effects apply (for exampl
 Confidence −2, an injury) with a Log line and an alert. Containment makes it safe.
 
 **The artefacts screen** (owner, 2026-12-22) is the one place for artefacts: full screen,
-opened by the HOLDING key, an artefact's wire card and the team report over the Gate station, and
+opened by the FINDS key (HOLDING until 2026-12-27), an artefact's wire card and the team report over the Gate station, and
 by the Office's artefacts drawer over the desk, where closing it returns. It replaces the Archive's Artefacts section and the Gate's paper list;
 a storage room's own panel in the Base keeps its short list.
 

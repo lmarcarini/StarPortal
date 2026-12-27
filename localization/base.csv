@@ -251,3 +251,11 @@ ROOM_DOOR_SEAL_KEY,SEAL,FECHAR
 ROOM_DOOR_OPEN_KEY,OPEN,ABRIR
 ROOM_DOOR_PLATING,"Fit plating ({cost}, {time})","Instalar blindagem ({cost}, {time})"
 ROOM_DOOR_PLATING_KEY,PLATING,BLINDAGEM
+BASE_DIG_ASK,Dig Level {n}?,Escavar o Nível {n}?
+BASE_DIG_ASK_LINE,It costs {cost} and takes {time}.,Custa {cost} e leva {time}.
+BASE_DIG_ASK_YES,Dig,Escavar
+BASE_DIG_ASK_NO,Not now,Agora não
+BASE_DIG_STOP,Stop digging Level {n}?,Parar a escavação do Nível {n}?
+BASE_DIG_STOP_LINE,You get {refund} of the {cost} back.,Você recebe {refund} dos {cost} de volta.
+BASE_DIG_STOP_YES,Stop digging,Parar
+BASE_DIG_STOP_NO,Keep digging,Continuar

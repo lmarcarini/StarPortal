@@ -72,6 +72,24 @@ func press_now() -> bool:
 	return true
 
 
+## The question DIG asks before it acts (DigConfirm): [title, line, yes key, no key], translated.
+func question(state: GameState) -> PackedStringArray:
+	var digging: int = state.base.digging_level()
+	var level: int = digging if digging != 0 else state.base.level_count + 1
+	var cost_k: int = DigLevelCommand.cost_k(state, level)
+	var kind: String = "BASE_DIG_ASK" if digging == 0 else "BASE_DIG_STOP"
+	var values: Dictionary = {
+		"n": level,
+		"cost": MoneyLabel.format_k(cost_k),
+		"time": BuildText.duration(_dig_ticks(state, level)),
+		"refund": MoneyLabel.format_k(cost_k * CancelBuildCommand.DIG_REFUND_PERCENT / 100),
+	}
+	var words: PackedStringArray = []
+	for part: String in ["", "_LINE", "_YES", "_NO"]:
+		words.append(tr(kind + part).format(values))
+	return words
+
+
 ## Why the button is disabled, or "".
 func get_reason() -> String:
 	return _reason

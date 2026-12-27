@@ -184,3 +184,9 @@ func _world_report_card(state: GameState) -> WireCardData:
 		LogEntry.create(state.clock.tick, &"committee", &"sill", details)
 	)
 	return WireRules.world_reports(state)[0]
+
+
+## Owner playtest 2026-12-27: "Not now (on_expedition)" is the code, not words.
+func test_a_refusal_never_shows_its_code() -> void:
+	assert_str(WireText.refusal(StaffRules.ON_EXPEDITION)).is_equal("Out with a team.")
+	assert_str(WireText.refusal(&"some_new_code")).is_equal("Not now.")

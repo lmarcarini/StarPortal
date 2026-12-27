@@ -28,6 +28,7 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"drop": drop,
 		&"column": column,
 		&"bulldozer": bulldozer,
+		&"eraser": eraser,
 	}
 
 
@@ -71,6 +72,13 @@ static func column(p: RefPen) -> void:
 	p.line([Vector2(-0.7, 0.8), Vector2(0.7, 0.8)])
 	for x: float in [-0.45, 0.0, 0.45]:
 		p.line([Vector2(x, -0.65), Vector2(x, 0.65)])
+
+
+## A slanted eraser with its sleeve, on the line it has rubbed out.
+static func eraser(p: RefPen) -> void:
+	p.shape([Vector2(-0.85, 0.2), Vector2(0.15, -0.8), Vector2(0.75, -0.2), Vector2(-0.25, 0.8)])
+	p.line([Vector2(-0.4, -0.25), Vector2(0.2, 0.35)])
+	p.line([Vector2(-0.25, 0.8), Vector2(0.95, 0.8)])
 
 
 ## A bulldozer facing left: the blade and its arm, the cab, the engine and the tracks.

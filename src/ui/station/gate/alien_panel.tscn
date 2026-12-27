@@ -72,6 +72,15 @@ offset_right = 80.0
 offset_bottom = 80.0
 script = ExtResource("6")
 
+[node name="ClearKey" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 176.0
+offset_right = 80.0
+offset_bottom = 240.0
+script = ExtResource("6")
+
 [node name="PencilKey" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 0

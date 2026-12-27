@@ -2,7 +2,8 @@ class_name SavedTeamRules
 extends RefCounted
 ## Pure rules of saved teams (card #587, docs/content/m9-expeditions-first.md section 10): the
 ## teams the player keeps as favourites on the mission sheet's tabs. One per leader, at most
-## MAX_SAVED. Loading is UI state only: it gives the people who are free now and the kits, and
+## MAX_SAVED. Loading is UI state only: it gives the people who can go now (those at work in a
+## room too) and the kits, and
 ## says who it left out and why. No side effects.
 ## Bible: docs/content/m9-expeditions-first.md section 10
 
@@ -16,13 +17,13 @@ const MAX_SAVED: int = 5
 ## What loading a saved team gives.
 class Loaded:
 	extends RefCounted
-	## The people picked: those free now, in saved order, the first leads.
+	## The people picked: those who can go now, in saved order, the first leads.
 	var people: Array[StringName] = []
 	## The saved kits, cut to the kits a team takes.
 	var loadout: Array[StringName] = []
-	## Saved people who were not free, in saved order.
+	## Saved people who cannot go, in saved order.
 	var left_out: Array[StringName] = []
-	## Why each of them is not free (ExpeditionRules.person_error()), by person id.
+	## Why each of them cannot go (ExpeditionRules.person_error()), by person id.
 	var reasons: Dictionary[StringName, StringName] = {}
 
 
@@ -51,8 +52,8 @@ static func find(state: GameState, leader_id: StringName) -> SavedTeam:
 	return null
 
 
-## What loading [param saved] gives in [param state]: the free people in saved order (cut to the
-## team size), the kits (cut to LoadoutRules.max_kits()) and who was left out.
+## What loading [param saved] gives in [param state]: the people who can go in saved order
+## (cut to the team size), the kits (cut to LoadoutRules.max_kits()) and who was left out.
 static func load_team(state: GameState, saved: SavedTeam) -> Loaded:
 	var loaded: Loaded = Loaded.new()
 	var limit: int = OfficePerks.team_size(state)
@@ -68,7 +69,7 @@ static func load_team(state: GameState, saved: SavedTeam) -> Loaded:
 	return loaded
 
 
-## How many of [param saved]'s people are free in [param state].
+## How many of [param saved]'s people can go in [param state].
 static func free_count(state: GameState, saved: SavedTeam) -> int:
 	var count: int = 0
 	for person_id: StringName in saved.ids():

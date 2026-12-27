@@ -280,3 +280,27 @@ func test_go_does_not_warn_of_a_condition_the_record_does_not_show() -> void:
 	sheet.pick(Fixture.person_of(_simulation.state, StartingStaff.SCIENTIST).id)
 	sheet.go()
 	assert_int(_simulation.state.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
+
+
+## Owner playtest 2026-12-27: someone at work can be picked; the first GO says who leaves which
+## room, the second sends them and frees the post.
+func test_go_warns_that_people_leave_their_posts() -> void:
+	var state: GameState = _simulation.state
+	var worker: PersonState = Fixture.person_of(state, StartingStaff.SCIENTIST)
+	var room: RoomState = WalkRules.first_room(state, &"room_control")
+	worker.room_id = room.id
+	_view.get_rail().press(&"team")
+	var sheet: MissionSheet = _view.get_mission_sheet()
+	sheet.open_picker(0)
+	var row: Button = sheet.find_child("Pick_" + String(worker.id), true, false) as Button
+	assert_bool(row.disabled).is_false()
+	sheet.pick(worker.id)
+	var slip: LeavePostsSlip = sheet.find_child("LeavePosts", true, false) as LeavePostsSlip
+	assert_bool(slip.visible).is_false()
+	sheet.go()
+	assert_bool(slip.visible).is_true()
+	assert_str(slip.get_text()).contains(worker.name).contains(PersonnelText.room_name(state, room))
+	assert_str(String(worker.room_id)).is_equal(String(room.id))
+	sheet.go()
+	assert_int(state.expedition.mode).is_equal(ExpeditionState.Mode.AWAY)
+	assert_bool(worker.is_assigned()).is_false()

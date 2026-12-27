@@ -13,6 +13,7 @@ enum Mode { DIAL, CLOSE, ANSWER, OFF }
 const REFUSALS: Dictionary[StringName, StringName] = {
 	&"ring_busy": &"GATE_REASON_BUSY",
 	&"insufficient_charge": &"GATE_DIAL_REJECT_CHARGE",
+	&"insufficient_capacity": &"GATE_DIAL_REJECT_CAPACITY",
 	&"bad_address": &"STATION_REASON_NO_DESTINATION",
 	&"incursion": &"STATION_REASON_INCURSION",
 	&"shutter_closed": &"GATE_ERR_SHUTTER_CLOSED",

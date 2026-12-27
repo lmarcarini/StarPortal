@@ -121,11 +121,28 @@ static func effective_band(
 
 
 ## The band of [param condition] as [param report] shows it for [param facts]: the true band
-## once the fact behind it (FACTS) is known, at least Estimated; -1 while it is unknown.
+## once the fact behind it (FACTS) is known, at least Estimated; -1 while it is unknown. An
+## average temperature that is Harsh by itself (the Drone reads it) shows the cold or the heat too:
+## the extremes can only be worse (owner playtest 2026-12-27).
 static func shown_band(facts: WorldFacts, report: WorldReport, condition: KitDef.Condition) -> int:
-	if report == null or report.confidence_of(FACTS[condition]) < WorldReport.Confidence.POOR:
+	if report == null:
 		return -1
-	return band(facts, condition)
+	if report.confidence_of(FACTS[condition]) >= WorldReport.Confidence.POOR:
+		return band(facts, condition)
+	return band(facts, condition) if _average_shows(facts, report, condition) else -1
+
+
+static func _average_shows(
+	facts: WorldFacts, report: WorldReport, condition: KitDef.Condition
+) -> bool:
+	if report.confidence_of(WorldReport.Fact.TEMPERATURE) < WorldReport.Confidence.POOR:
+		return false
+	match condition:
+		_C.COLD:
+			return facts.temperature_c <= COLD_HARSH_AT_C
+		_C.HEAT:
+			return facts.temperature_c >= HEAT_HARSH_AT_C
+	return false
 
 
 ## True when some world record of [param state] shows [param condition] at [param at_band] or
@@ -135,8 +152,6 @@ static func record_shows(
 ) -> bool:
 	for world_id: StringName in state.worlds.reports:
 		var report: WorldReport = state.worlds.reports[world_id]
-		if report == null or report.confidence_of(FACTS[condition]) < WorldReport.Confidence.POOR:
-			continue
 		var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
 		if facts == null:
 			continue

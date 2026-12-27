@@ -26,5 +26,6 @@ static func refusal(state: GameState, address: GateAddress, when_charged: bool) 
 	if address == null or not address.is_well_formed():
 		return &"bad_address"
 	if not when_charged and state.power.stored_mwh < charge_needed(state, address):
-		return &"insufficient_charge"
+		var is_over: bool = GateQueries.is_over_capacity(state, address)
+		return &"insufficient_capacity" if is_over else &"insufficient_charge"
 	return &""

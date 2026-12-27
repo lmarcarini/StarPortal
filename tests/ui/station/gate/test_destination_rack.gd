@@ -147,3 +147,58 @@ func test_rack_clear_of_ring() -> void:
 	var ring_right: float = _view.get_station().anchor(&"ring_outer").x
 	ring_right += _view.get_station().radius(&"ring_outer")
 	assert_float(_view.get_rack().position.x).is_greater(ring_right)
+
+
+func _fail_a_guess() -> AddressEntry:
+	var guess: GateAddress = Fixture.address_for(_simulation.state, DialOutcome.Kind.NO_GATE)
+	var entry: AddressEntry = AddressEntry.create(guess.key(), AddressEntry.Source.DIALED, &"")
+	entry.last_outcome = DialOutcome.Kind.NO_GATE
+	entry.last_dialed_tick = 1
+	_simulation.state.address_book.entries.append(entry)
+	_view.get_rack().rebuild()
+	return entry
+
+
+## Owner playtest 2026-12-27: a guess that reached nothing is not among the leads; its own list
+## has it, and pinning brings it back.
+func test_failed_guesses_have_their_own_list() -> void:
+	var rack: DestinationRack = _view.get_rack()
+	var key: RefKey = rack.find_child("FailedKey", true, false) as RefKey
+	assert_bool(key.visible).is_false()
+	var leads: int = rack.get_cards().size()
+	var entry: AddressEntry = _fail_a_guess()
+	assert_int(rack.get_cards().size()).is_equal(leads)
+	assert_bool(key.visible).is_true()
+	key.pressed.emit()
+	assert_int(rack.get_cards().size()).is_equal(1)
+	assert_str(rack.get_cards()[0].get_key()).is_equal(entry.address_key)
+	key.pressed.emit()
+	assert_int(rack.get_cards().size()).is_equal(leads)
+	assert_bool(rack.select_key(entry.address_key)).is_true()
+	assert_bool(rack.is_showing_failed()).is_true()
+	entry.pinned = true
+	rack.rebuild()
+	assert_bool(rack.is_showing_failed()).is_false()
+	assert_int(rack.get_cards().size()).is_equal(leads + 1)
+
+
+## The title, the failed key, the locker and NEW ADDRESS never cover each other, in any language.
+func test_the_keys_over_the_cards_keep_clear() -> void:
+	var real: String = TranslationServer.get_locale()
+	StoryRulesItems.give_artefact(_simulation.state, &"artefact_plain")
+	_fail_a_guess()
+	var rack: DestinationRack = _view.get_rack()
+	var locker: GateLocker = _view.get_locker()
+	locker.get_order_key().visible = true
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		for _list: int in 2:
+			rack.toggle_failed()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var failed: Rect2 = (rack.find_child("FailedKey", true, false) as Control).get_rect()
+			var fresh: Rect2 = (rack.find_child("NewAddress", true, false) as Control).get_rect()
+			var left: float = locker.position.x - rack.position.x
+			assert_float(left).is_greater_equal(failed.end.x)
+			assert_float(left + locker.size.x + 8.0).is_less_equal(fresh.position.x)
+	TranslationServer.set_locale(real)

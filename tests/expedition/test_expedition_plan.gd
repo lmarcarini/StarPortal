@@ -176,16 +176,19 @@ func test_send_refused_on_low_charge() -> void:
 	assert_str(_error(Fixture.survey(_state))).is_equal("not_enough_open_time")
 
 
-func test_someone_who_works_in_a_room_cannot_go() -> void:
+## Owner, 2026-12-27: they can go, and they leave their post for good.
+func test_someone_who_works_in_a_room_leaves_the_post_to_go() -> void:
 	ProbeFixture.open(_simulation)
 	var pick: TeamPick = _pick_of(StartingStaff.SCIENTIST, 1)
 	var room: RoomState = WalkRules.first_room(_state, &"room_control")
 	var worker: PersonState = _state.staff.find_person(pick.member_ids[0])
 	worker.room_id = room.id
-	assert_str(_error(SendTeamCommand.create(pick))).is_equal("works_in_room")
 	assert_bool(ExpeditionRules.free_people(_state).has(worker)).is_false()
-	assert_str(String(MusterCommand.create(worker.id).validate(_state).error_code)).is_equal(
-		"works_in_room"
-	)
-	worker.room_id = &""
+	assert_bool(ExpeditionRules.people_at_posts(_state).has(worker)).is_true()
+	assert_array(ExpeditionRules.people_at_posts(_state, [pick.leader_id])).is_empty()
+	assert_bool(MusterCommand.create(worker.id).validate(_state).is_ok).is_true()
+	assert_str(String(worker.room_id)).is_equal(String(room.id))
 	assert_bool(_simulation.submit(SendTeamCommand.create(pick)).is_ok).is_true()
+	assert_bool(worker.is_assigned()).is_false()
+	assert_bool(ExpeditionRules.people_at_posts(_state).has(worker)).is_false()
+	assert_bool(StaffRules.unassigned_of_role(_state, worker.role).has(worker)).is_false()

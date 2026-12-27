@@ -19,8 +19,6 @@ const NO_WORMHOLE: StringName = &"no_wormhole"
 const INCOMING_LOCK: StringName = &"incoming_lock"
 const NOT_ENOUGH_TIME: StringName = &"not_enough_open_time"
 const NO_ONE_FREE: StringName = &"no_one_free"
-## Someone who works in a room stays at their post (owner playtest 2026-12-17): unassign first.
-const WORKS_IN_ROOM: StringName = &"works_in_room"
 ## Translation key of the reason shown when the wormhole has too little open time left:
 ## "Not enough open time to send a team (10 minutes needed)."
 const NOT_ENOUGH_TIME_TEXT: String = "EXPEDITION_NOT_ENOUGH_TIME"
@@ -30,7 +28,7 @@ const MARGIN_TICKS: int = 10
 
 ## Why no team can go through the gate of [param state] now, whoever is picked, or &"": Expeditions
 ## unlocked, no team out on the connected world, an outgoing wormhole (not an answered incoming one)
-## that is not collapsing, MARGIN_TICKS of open time left, and someone free to go.
+## that is not collapsing, MARGIN_TICKS of open time left, and someone who can go.
 static func gate_error(state: GameState) -> StringName:
 	if not ExpeditionUnlock.is_unlocked(state):
 		return LOCKED
@@ -44,7 +42,7 @@ static func gate_error(state: GameState) -> StringName:
 		return InstabilityRules.COLLAPSING
 	if open_ticks_left(state) < MARGIN_TICKS:
 		return NOT_ENOUGH_TIME
-	if free_people(state).is_empty():
+	if free_people(state).is_empty() and people_at_posts(state).is_empty():
 		return NO_ONE_FREE
 	return &""
 
@@ -71,8 +69,8 @@ static func team_error(state: GameState, pick: TeamPick) -> StringName:
 
 
 ## Why [param person_id] cannot go in [param state], or &"": known, on base, not out with
-## another team (StaffRules.ON_EXPEDITION), not injured, and not working in a room
-## (WORKS_IN_ROOM: the room would stand idle while they are away).
+## another team (StaffRules.ON_EXPEDITION) and not injured. Someone who works in a room can go: they
+## leave their post for good as the team departs (SendTeamCommand; owner, 2026-12-27).
 static func person_error(state: GameState, person_id: StringName) -> StringName:
 	var person: PersonState = state.staff.find_person(person_id)
 	if person == null:
@@ -83,17 +81,30 @@ static func person_error(state: GameState, person_id: StringName) -> StringName:
 		return StaffRules.ON_EXPEDITION
 	if person.is_injured():
 		return MEMBER_INJURED
-	if person.is_assigned():
-		return WORKS_IN_ROOM
 	return &""
 
 
-## True when [param person] could join a team in [param state] (person_error() is &"").
+## True when [param person] could join a team in [param state] (person_error() is &"") and has no
+## post in a room to leave.
 static func is_free(state: GameState, person: PersonState) -> bool:
-	return person != null and person_error(state, person.id).is_empty()
+	if person == null or person.is_assigned():
+		return false
+	return person_error(state, person.id).is_empty()
 
 
-## The people who could join a team in [param state], in roster order.
+## The people who could join a team in [param state] but would leave their post in a room, in
+## roster order; only those of [param among] when it is not empty.
+static func people_at_posts(state: GameState, among: Array[StringName] = []) -> Array[PersonState]:
+	var found: Array[PersonState] = []
+	for person: PersonState in state.staff.people:
+		if not person.is_assigned() or not (among.is_empty() or person.id in among):
+			continue
+		if person_error(state, person.id).is_empty():
+			found.append(person)
+	return found
+
+
+## The free people (is_free()) of [param state], in roster order.
 static func free_people(state: GameState) -> Array[PersonState]:
 	var found: Array[PersonState] = []
 	for person: PersonState in state.staff.people:

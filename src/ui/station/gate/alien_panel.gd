@@ -4,10 +4,11 @@ extends Control
 ## physical object on a stone wall. Its face carries the 36 glyphs in neon, three rings of
 ## twelve round the centre sphere, each glyph turned to follow its ring and named nowhere; the
 ## curved panel above holds the seven address lenses (the eighth, CAIRN's mark, fixed). A
-## pencil for guesses and the clue clip sit at the sides. A glyph flashes and fills the next
-## lens; a lit glyph or a lens clears it. The sphere dials: the face dims and each glyph of the
-## address flares in turn as its lens locks (DialLock), light floods the room and the panel
-## gives way to the gate hall; Esc, Enter or (A) skips it. The left stick points at a glyph.
+## pencil for guesses, a key that clears the whole address and the clue clip sit at the
+## sides. A glyph flashes and fills the next lens; a lit glyph or a lens clears it. The sphere
+## dials: the face dims and each glyph of the address flares in turn as its lens locks
+## (DialLock), light floods the room and the panel gives way to the gate hall; Esc, Enter or (A)
+## skips it. The left stick points at a glyph.
 ## Esc or (B) goes back, keeping what was entered.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing)
 
@@ -51,6 +52,7 @@ var _from_card: bool = false
 @onready var _clue: ClueClip = %ClueClip
 @onready var _back: IconKey = %BackKey
 @onready var _pencil: IconKey = %PencilKey
+@onready var _wipe: IconKey = %ClearKey
 
 
 func _ready() -> void:
@@ -79,6 +81,10 @@ func _ready() -> void:
 	_pencil.icon_id = &"pencil"
 	_pencil.toggle_mode = true
 	_pencil.set_help("STATION_PANEL_PENCIL")
+	_wipe.icon_id = &"eraser"
+	_wipe.look = IconKey.Look.DISC
+	_wipe.set_help("STATION_PANEL_CLEAR")
+	_wipe.pressed.connect(clear_all)
 	_lamps.seal_pressed.connect(clear_seal)
 	_flood.name = "Flood"
 	_flood.color = Color(FLOOD, 0.0)
@@ -141,8 +147,18 @@ func clear_seal(seal: int) -> void:
 	_render()
 
 
+## Puts every lamp out: the glyphs and the pencilled guesses.
+func clear_all() -> void:
+	if _phase != Phase.COMPOSE:
+		return
+	_compose = AddressDraft.new()
+	_keep()
+	_render()
+
+
 ## Keeps the draft in the state (SetAddressDraftCommand), so it survives a save.
 func _keep() -> void:
+	_reset_help()
 	if _simulation != null:
 		_simulation.submit(SetAddressDraftCommand.create(_compose.firm, _compose.pencil))
 
@@ -160,6 +176,13 @@ func get_address() -> GateAddress:
 ## The key of glyph [param glyph].
 func get_key(glyph: int) -> GlyphKey:
 	return _keys[glyph]
+
+
+## The key's own help again: a refusal was about the address as it was.
+func _reset_help() -> void:
+	var card: HoverCard = _dial.find_child("HoverCard", false, false) as HoverCard
+	if card != null:
+		card.set_text("STATION_PANEL_DIAL")
 
 
 ## Shows a refusal from the dial on the centre key: hover reason and a shake.
@@ -215,6 +238,7 @@ func play_dial(address: GateAddress) -> void:
 	if not visible:
 		open()
 	_phase = Phase.LOCKING
+	_reset_help()
 	_lock.start(address)
 
 
@@ -320,6 +344,7 @@ func _render() -> void:
 		key.set_lit(_compose.has(key.get_glyph()))
 		key.set_guess(_compose.pencil.has(key.get_glyph()))
 	_lamps.show_draft(_compose, _origin())
+	_wipe.set_state(IconKey.KeyState.UNAVAILABLE if _compose.is_empty() else IconKey.KeyState.READY)
 	_dial.set_charge(AddressDraft.SEALS - _compose.firm.count(-1), AddressDraft.SEALS)
 
 

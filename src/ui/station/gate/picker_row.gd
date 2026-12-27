@@ -2,7 +2,7 @@ class_name PickerRow
 extends Button
 ## One person in the person picker (M18-06): the face, the name, the profession and the skill as
 ## dots, and FREE, ON TEAM or the room they work in. Dimmed and disabled when they cannot be
-## picked: for a team, those who work in a room; for a room, those on a team. Draws itself on paper.
+## picked: for a room, those on a team. Draws itself on paper.
 ## Bible: docs/content/m18-simple-record.md section 6
 
 const _FACE: float = 44.0
@@ -29,10 +29,9 @@ func _init() -> void:
 func show_person(state: GameState, person: PersonState, on_team: bool) -> void:
 	_person = person
 	_skill = FieldCheck.skill_of(person)
-	var error: StringName = ExpeditionRules.person_error(state, person.id)
-	disabled = error == ExpeditionRules.WORKS_IN_ROOM
-	if disabled:
-		var room: RoomState = state.base.find_room(person.room_id)
+	disabled = false
+	var room: RoomState = state.base.find_room(person.room_id)
+	if room != null and not on_team:
 		_status = PersonnelText.room_name(state, room).to_upper()
 		_short_status = _room_only(state, room)
 	else:

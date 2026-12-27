@@ -237,3 +237,23 @@ func test_speed_and_settings_stand_top_right() -> void:
 	assert_float(plate.position.y).is_less(40.0)
 	for key: Button in plate.get_buttons():
 		assert_bool(Rect2(Vector2.ZERO, plate.size).encloses(key.get_rect())).is_true()
+
+
+## Owner playtest 2026-12-27: with Gate calibration, an address the bank can never hold turns the
+## arc red and the hover says so; without it nothing gives the cost away.
+func test_the_arc_turns_red_when_the_bank_is_too_small() -> void:
+	var state: GameState = _state()
+	PowerFixture.add_bank(state, 0)
+	state.balance = state.balance.duplicate() as BalanceConfig
+	state.balance.capacitor_bank_capacity_mwh = 0.5
+	state.power.stored_mwh = PowerRules.capacity_mwh(state)
+	var address: GateAddress = state.galaxy.address_of(
+		ScriptedTrip.WORLD_ID, state.galaxy.home().origin_glyph
+	)
+	_shell.frame.resources_plate.set_dial_target(address)
+	_shell.frame.refresh()
+	assert_bool(_shell.frame.ring.is_over_capacity()).is_false()
+	ResearchSystem.finish(state, state.research_defs[&"gate_calibration"], &"")
+	_shell.frame.refresh()
+	assert_bool(_shell.frame.ring.is_over_capacity()).is_true()
+	assert_str(_shell.frame.resources_plate.get_charge_hint()).contains("Capacitor")

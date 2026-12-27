@@ -14,6 +14,8 @@ extends Node
 var staff_tab := StaffSubTab.new()
 ## The Security strip (M4c-12), shown in place of the palette.
 var security_tab := SecuritySubTab.new()
+## The card DIG opens before it digs or stops a dig.
+var dig_confirm: DigConfirm = DigConfirm.new()
 ## The POWER tray (M6-04).
 var power_tray: PowerTray = PowerTray.new()
 
@@ -38,6 +40,8 @@ func attach(
 	_palette = build.get_palette()
 	_sub_tabs.sub_tab_changed.connect(_on_sub_tab_changed)
 	_levels.dig_chosen.connect(_on_dig_chosen)
+	_levels.get_parent().add_child(dig_confirm)
+	dig_confirm.confirmed.connect(_on_dig_confirmed)
 	_palette.room_picked.connect(_close_energy_layer.unbind(1))
 	_power.layer.visibility_changed.connect(_on_energy_layer_toggled)
 	_move_message_line()
@@ -239,11 +243,27 @@ func _on_sub_tab_changed(tab: StringName) -> void:
 		show_sub_tab()
 
 
-## DIG under the level keys: digs the next level at once (the palette's Dig command); when
-## refused, the message line says why.
+## DIG under the level keys: asks first (DigConfirm), as it spends a great deal; pressed again
+## with the card open, it closes it. When it is refused, the message line says why at once.
 func _on_dig_chosen() -> void:
+	if dig_confirm.visible:
+		dig_confirm.close()
+		return
 	var dig: DigButton = _palette.get_dig_button()
-	if dig.press_now():
+	if dig.disabled:
+		_palette.show_message(dig.text if dig.get_reason().is_empty() else dig.get_reason())
+		return
+	var corner: Vector2 = _levels.position + Vector2(-DigConfirm.GAP, _levels.next_tab.position.y)
+	var state: GameState = SimClock.simulation.state
+	dig_confirm.ask(dig.question(state), corner)
+
+
+## Yes on the card: the palette's Dig command. A dig that ended while the card was open makes it
+## another question, so that one is not answered.
+func _on_dig_confirmed(asked: String) -> void:
+	var dig: DigButton = _palette.get_dig_button()
+	dig.refresh(SimClock.simulation.state)
+	if dig.question(SimClock.simulation.state)[0] == asked and dig.press_now():
 		return
 	_palette.show_message(dig.text if dig.get_reason().is_empty() else dig.get_reason())
 
