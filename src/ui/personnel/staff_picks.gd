@@ -22,3 +22,25 @@ static func people_for(state: GameState, room: RoomState) -> Array[PersonState]:
 	if StaffRules.free_slots(state, room) <= 0 or not PowerRules.is_standing(room):
 		return []
 	return StaffRules.unassigned_of_role(state, StaffRules.slot_role(state, room))
+
+
+## Everyone on base of the role of [param room]'s places who is not already in it: Unassigned
+## people first, then those working in another room, then those on a team (who cannot be picked),
+## each in roster order.
+static func candidates_for(state: GameState, room: RoomState) -> Array[PersonState]:
+	var role: StringName = StaffRules.slot_role(state, room)
+	var free: Array[PersonState] = []
+	var busy: Array[PersonState] = []
+	var away: Array[PersonState] = []
+	for person: PersonState in state.staff.people:
+		if person.role != role or person.room_id == room.id:
+			continue
+		if not person.is_on_base(state.clock.tick):
+			continue
+		if StaffRules.is_on_team(state, person.id):
+			away.append(person)
+		elif person.is_assigned():
+			busy.append(person)
+		else:
+			free.append(person)
+	return free + busy + away

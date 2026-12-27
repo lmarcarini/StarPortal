@@ -224,7 +224,10 @@ and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it
   gone when nothing is selected. It never covers the tray, the Ring or the readings. The name,
   what the room is doing with a progress bar, staff faces (filled; dimmed while the person is
   not at work there, with a moon while they rest; a press on one unassigns the person), empty
-  places (+) and the power switch with its MW. The key in its corner opens a drawer under it:
+  places (+) and the power switch with its MW. Pressing an empty place opens a picker beside the
+  card (owner, 2026-12-26), like the mission sheet's: everyone on base of the room's role, free
+  people first, then those in another room (picking one moves them), then those on a team
+  (dimmed). An unfinished room's places have no + and cannot be pressed. The key in its corner opens a drawer under it:
   doors, installed items, what can be installed, and Demolish: a red key with a bulldozer, held to
   confirm, its refund and time on its hover.
 - `base_levels`: a bronze disc for each level, the current one lit, and under them **DIG**

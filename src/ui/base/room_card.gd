@@ -2,8 +2,9 @@ class_name RoomCard
 extends Control
 ## The selected room's card, a sheet of paper that stands beside its room (interface-reference.md
 ## sections 4 and 8): the room's name, what it is doing with a progress bar, the people in it (a
-## [RoomFaceKey] each: a press takes the person out of the room) and its empty places, and the
-## POWER switch with its MW. The key in the corner opens the drawer under it, with the
+## [RoomFaceKey] each: a press takes the person out of the room) and its empty places (a
+## [RoomSlotKey] each: a press opens the [RoomStaffPicker] beside the card), and the POWER switch
+## with its MW. The key in the corner opens the drawer under it, with the
 ## [RoomPanel]: what is installed, the doors, and DEMOLISH. No room, no card. Reads the state only.
 ## Bible: docs/content/interface-reference.md sections 4 and 8
 
@@ -11,6 +12,8 @@ extends Control
 signal power_pressed(room_id: StringName)
 ## Emitted when a face is pressed: unassign [param person_id].
 signal unassign_pressed(person_id: StringName)
+## Emitted when [param person_id] is picked for an empty place: assign them to [param room_id].
+signal assign_pressed(person_id: StringName, room_id: StringName)
 
 const WIDTH: float = 336.0
 const PAD: float = 20.0
@@ -28,10 +31,15 @@ const BAR_EMPTY: Color = Color8(190, 172, 130)
 var power_key: RefKey = RefKey.new()
 ## Opens and closes the drawer.
 var drawer_key: RefKey = RefKey.new()
+## The people who can fill an empty place.
+var picker: RoomStaffPicker = RoomStaffPicker.new()
+## True when the card stands to the left of its room (RoomLeader): the picker opens on that side.
+var stands_left: bool = false
 
 var _room: RoomState = null
 var _def: RoomDef = null
 var _faces: Array[RoomFaceKey] = []
+var _slots: Array[RoomSlotKey] = []
 var _is_open: bool = false
 ## Where the staff row starts and the paper ends, in pixels.
 var _staff_y: float = 0.0
@@ -55,6 +63,8 @@ func _init() -> void:
 	drawer_key.size = Vector2(36, 36)
 	drawer_key.pressed.connect(toggle_drawer)
 	add_child(drawer_key)
+	picker.person_chosen.connect(_on_person_chosen)
+	add_child(picker)
 
 
 func _ready() -> void:
@@ -64,6 +74,8 @@ func _ready() -> void:
 
 ## Shows [param room] built from [param def] (null: nothing selected, no card).
 func show_room(room: RoomState, def: RoomDef) -> void:
+	if room != _room:
+		picker.close()
 	_room = room
 	_def = def
 	visible = room != null and def != null
@@ -82,6 +94,11 @@ func _process(_delta: float) -> void:
 ## The faces shown, first slot first.
 func get_faces() -> Array[RoomFaceKey]:
 	return _faces.filter(func(face: RoomFaceKey) -> bool: return face.visible)
+
+
+## The empty places shown, in order.
+func get_slots() -> Array[RoomSlotKey]:
+	return _slots.filter(func(slot: RoomSlotKey) -> bool: return slot.visible)
 
 
 ## Opens or closes the drawer.
@@ -110,7 +127,13 @@ func _layout() -> void:
 	drawer_key.position = Vector2(WIDTH - 36.0 - 14.0, 14)
 	for k: int in _faces.size():
 		_faces[k].position = _slot_rect(k).position
+	for k: int in _slots.size():
+		_slots[k].position = _slot_rect(k).position
 	size = Vector2(WIDTH, _paper_end + _layout_drawer())
+	if picker.is_open():
+		var card := Rect2(position, size)
+		var view: Vector2 = get_parent_area_size()
+		picker.position = RoomStaffPicker.stand(card, picker.size, view, stands_left) - position
 
 
 func _layout_power(state: GameState) -> void:
@@ -156,7 +179,6 @@ func _draw() -> void:
 	var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, INK_SOFT)
 	var staff: String = RoomCardText.staff(state, _room, _def).capitalize()
 	small.draw(self, Vector2(PAD, _staff_y + 8.0), staff, "lm")
-	_draw_empty_slots(RoomCardText.people(state, _room).size())
 
 
 ## The sheet, with its cut corner and its soft shadow.
@@ -233,23 +255,41 @@ func _sync_faces() -> void:
 		_faces[k].visible = k < people.size()
 		if k < people.size():
 			_faces[k].show_person(state, people[k], StaffRules.is_present(state, people[k], _room))
+	picker.refresh()
+	_sync_slots(people.size())
+
+
+## Puts a key on each empty place after the first [param filled]. A place keeps its key, so the
+## focus stays on it.
+func _sync_slots(filled: int) -> void:
+	var places: int = 0 if _def == null else _def.staff_slots
+	while _slots.size() < places:
+		var slot := RoomSlotKey.new()
+		slot.size = Vector2(FACE, FACE)
+		slot.pressed.connect(_on_slot_pressed.bind(slot))
+		add_child(slot)
+		move_child(picker, -1)
+		_slots.append(slot)
+	for k: int in _slots.size():
+		_slots[k].visible = k >= filled and k < places
+		if _slots[k].visible:
+			_slots[k].show_place(PowerRules.is_standing(_room), picker.is_open())
+
+
+## Opens the picker, or closes it when it is open.
+func _on_slot_pressed(slot: RoomSlotKey) -> void:
+	if picker.is_open():
+		picker.close()
+		return
+	picker.open_for(_state(), _room, slot.has_focus(true))
+	_sync_faces()
+	_layout()
+
+
+func _on_person_chosen(person_id: StringName) -> void:
+	picker.close()
+	assign_pressed.emit(person_id, _room.id)
 
 
 func _slot_rect(index: int) -> Rect2:
 	return Rect2(PAD + index * FACE_PITCH, _staff_y + 24.0, FACE, FACE)
-
-
-func _draw_empty_slots(filled: int) -> void:
-	for k: int in range(filled, _def.staff_slots):
-		var at: Rect2 = _slot_rect(k)
-		var corners: PackedVector2Array = [
-			at.position,
-			Vector2(at.end.x, at.position.y),
-			at.end,
-			Vector2(at.position.x, at.end.y),
-			at.position
-		]
-		for side: int in 4:
-			draw_dashed_line(corners[side], corners[side + 1], INK_SOFT, 2.0, 6.0)
-		var plus := Rect2(at.get_center() - Vector2(10, 10), Vector2(20, 20))
-		RefIcons.draw(self, &"plus", plus, INK_SOFT)
