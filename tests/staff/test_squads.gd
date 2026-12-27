@@ -20,7 +20,7 @@ func before_test() -> void:
 
 ## A built Security Post on the spine row's level, touching the corridor.
 func _place_post() -> RoomState:
-	var spine: int = StartingBase.SPINE_ROW
+	var spine: int = ClassicStart.SPINE_ROW
 	for x: int in range(2, _state.base.grid_size.x - 2):
 		var command := PlaceRoomCommand.create(SquadRules.POST_DEF, 1, Vector2i(x, spine + 1))
 		if command.validate(_state).is_ok:

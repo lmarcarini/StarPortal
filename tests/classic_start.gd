@@ -3,8 +3,20 @@ extends RefCounted
 ## The new game as it was before M14-01, for the many tests that predate the fresh base: the
 ## Drone bay built, the Power Plant on, no Quarters (the Control Room's beds are gone, so the
 ## fresh Quarters is dropped and tests that need beds add their own), the five-person crew and
-## the Ring radio fitted (it was no project then).
+## the Ring radio fitted (it was no project then). It also keeps the 36 × 20 level and the room
+## places from before the starting base shrank (2026-12-27), which many tests build on.
 ## Bible: docs/content/location-record.md section 1
+
+## Cells of a level before the starting base shrank.
+const GRID_SIZE: Vector2i = Vector2i(36, 20)
+## Row of the corridor spine on that level.
+const SPINE_ROW: int = 10
+## The pre-built rooms on Level 1, as StartingBase.ROOMS entries, without the Quarters.
+const ROOMS: Array = [
+	[&"room_gate", Vector2i(14, 2)],
+	[&"room_control", Vector2i(15, 11)],
+	[&"room_power_plant", Vector2i(6, 11)],
+]
 
 ## The crew the game started with before M14-01, as StartingStaff.CREW entries.
 const CREW: Array = [
@@ -18,16 +30,32 @@ const CREW: Array = [
 
 ## The pre-M14-01 base for [param balance].
 static func base(balance: BalanceConfig) -> BaseState:
-	var result: BaseState = StartingBase.build(balance)
-	for index: int in range(result.rooms.size() - 1, -1, -1):
-		if result.rooms[index].def_id == StartingBase.QUARTERS_DEF:
-			result.rooms.remove_at(index)
+	var result: BaseState = roomy_base(balance)
 	for room: RoomState in result.rooms:
-		room.powered_on = true
 		if room.def_id == StartingBase.GATE_ROOM_DEF:
 			var bay := InstallationState.new()
 			bay.def = DroneRules.BAY_DEF
 			room.installations.append(bay)
+	return result
+
+
+## The three pre-built rooms and the spine on the old 36 × 20 level, all switched on.
+static func roomy_base(balance: BalanceConfig) -> BaseState:
+	var result := BaseState.new()
+	result.grid_size = GRID_SIZE
+	for index: int in maxi(1, balance.starting_levels):
+		result.levels.append(LevelState.new())
+	for entry: Array in ROOMS:
+		var def_id: StringName = entry[0]
+		var origin: Vector2i = entry[1]
+		result.add_room(def_id, StartingBase.START_LEVEL, origin)
+	result.next_room_number += 1  # The old base's Quarters took a number.
+	for column: int in GRID_SIZE.x:
+		result.add_room(
+			StartingBase.CORRIDOR_DEF, StartingBase.START_LEVEL, Vector2i(column, SPINE_ROW)
+		)
+	for room: RoomState in result.rooms:
+		room.doors_pending = true
 	return result
 
 

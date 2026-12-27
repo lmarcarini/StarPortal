@@ -26,9 +26,9 @@ func test_real_rooms_pass() -> void:
 func test_bad_size() -> void:
 	var rooms: Array[RoomDef] = [
 		_def(&"zero", Vector2i(0, 2)),
-		_def(&"huge", Vector2i(37, 1)),
-		_def(&"tall_turned", Vector2i(25, 2)),
-		_def(&"ok", Vector2i(20, 2)),
+		_def(&"huge", Vector2i(21, 1)),
+		_def(&"tall_turned", Vector2i(14, 2)),
+		_def(&"ok", Vector2i(13, 2)),
 	]
 	var errors := ContentCheckRooms.check(rooms)
 	assert_int(errors.size()).is_equal(3)

@@ -40,14 +40,15 @@ const BALANCE_ID: StringName = &"balance"
 @export var max_capacitor_banks: int = 1
 
 @export_group("Base")
-## Cells of every level (width × height), 3 m each (m2-base.md section 2).
-@export var base_grid_size: Vector2i = Vector2i(36, 20)
+## Cells of every level a new game has (width × height), 3 m each: small, so the player soon
+## wants to dig (m25-lean-start.md section 2). A save keeps the size it started with.
+@export var base_grid_size: Vector2i = Vector2i(20, 13)
 ## Underground levels a new game starts with, all dug; the Ring is on Level 1
 ## (m25-lean-start.md section 1).
 @export var starting_levels: int = 1
 ## Cost of digging each extra level, in $k, in order (Level 2, 3, 4); its size is the most
 ## extra levels M2.5 allows (m25-lean-start.md section 2).
-@export var dig_level_costs_k: Array[int] = [1500, 2500, 3500]
+@export var dig_level_costs_k: Array[int] = [600, 1000, 1400]
 ## Ticks of digging each extra level, in order: 3, 4 and 5 in-game days.
 @export var dig_level_ticks: Array[int] = [4320, 5760, 7200]
 ## Cost of one lift segment, in $k: a lift extended into a newly dug level

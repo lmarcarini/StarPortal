@@ -46,15 +46,15 @@
 		"base": {
 			"doors": [],
 			"grid_size": [
-				36,
-				20
+				20,
+				13
 			],
 			"levels": [
 				{
 					"dig_ticks_left": 0
 				}
 			],
-			"next_room_number": 41,
+			"next_room_number": 25,
 			"rooms": [
 				{
 					"build_ticks_left": 0,
@@ -65,8 +65,8 @@
 					"installations": [],
 					"level": 1,
 					"origin": [
-						14,
-						2
+						6,
+						0
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -83,8 +83,8 @@
 					"installations": [],
 					"level": 1,
 					"origin": [
-						15,
-						11
+						8,
+						9
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -101,8 +101,8 @@
 					"installations": [],
 					"level": 1,
 					"origin": [
-						6,
-						11
+						0,
+						9
 					],
 					"paid_k": 0,
 					"powered_on": false,
@@ -119,8 +119,8 @@
 					"installations": [],
 					"level": 1,
 					"origin": [
-						24,
-						11
+						13,
+						9
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -138,7 +138,7 @@
 					"level": 1,
 					"origin": [
 						0,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -156,7 +156,7 @@
 					"level": 1,
 					"origin": [
 						1,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -174,7 +174,7 @@
 					"level": 1,
 					"origin": [
 						2,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -192,7 +192,7 @@
 					"level": 1,
 					"origin": [
 						3,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -210,7 +210,7 @@
 					"level": 1,
 					"origin": [
 						4,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -228,7 +228,7 @@
 					"level": 1,
 					"origin": [
 						5,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -246,7 +246,7 @@
 					"level": 1,
 					"origin": [
 						6,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -264,7 +264,7 @@
 					"level": 1,
 					"origin": [
 						7,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -282,7 +282,7 @@
 					"level": 1,
 					"origin": [
 						8,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -300,7 +300,7 @@
 					"level": 1,
 					"origin": [
 						9,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -318,7 +318,7 @@
 					"level": 1,
 					"origin": [
 						10,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -336,7 +336,7 @@
 					"level": 1,
 					"origin": [
 						11,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -354,7 +354,7 @@
 					"level": 1,
 					"origin": [
 						12,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -372,7 +372,7 @@
 					"level": 1,
 					"origin": [
 						13,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -390,7 +390,7 @@
 					"level": 1,
 					"origin": [
 						14,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -408,7 +408,7 @@
 					"level": 1,
 					"origin": [
 						15,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -426,7 +426,7 @@
 					"level": 1,
 					"origin": [
 						16,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -444,7 +444,7 @@
 					"level": 1,
 					"origin": [
 						17,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -462,7 +462,7 @@
 					"level": 1,
 					"origin": [
 						18,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,
@@ -480,295 +480,7 @@
 					"level": 1,
 					"origin": [
 						19,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_25",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						20,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_26",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						21,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_27",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						22,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_28",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						23,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_29",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						24,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_30",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						25,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_31",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						26,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_32",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						27,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_33",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						28,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_34",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						29,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_35",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						30,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_36",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						31,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_37",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						32,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_38",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						33,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_39",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						34,
-						10
-					],
-					"paid_k": 0,
-					"powered_on": true,
-					"repair_ticks_left": 0,
-					"rotated": false,
-					"site": ""
-				},
-				{
-					"build_ticks_left": 0,
-					"damaged": false,
-					"def_id": "room_corridor",
-					"demolish_ticks_left": 0,
-					"id": "room_40",
-					"installations": [],
-					"level": 1,
-					"origin": [
-						35,
-						10
+						8
 					],
 					"paid_k": 0,
 					"powered_on": true,

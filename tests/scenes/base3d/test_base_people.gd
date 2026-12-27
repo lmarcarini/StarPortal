@@ -19,7 +19,7 @@ var _camera: BaseCamera
 func before_test() -> void:
 	_state = ConstructionFixture.grown()
 	var lift: Vector2i = ConstructionFixture.GROWN_LIFT
-	for y: int in range(StartingBase.SPINE_ROW + 1, lift.y):
+	for y: int in range(ClassicStart.SPINE_ROW + 1, lift.y):
 		_state.base.add_room(StartingBase.CORRIDOR_DEF, 1, Vector2i(lift.x, y))
 	RoomDoors.assign_placed(_state.base, _state.room_defs, _state.base.rooms)
 	_system = WalkSystem.new()

@@ -16,8 +16,9 @@ const EDGE_PX: float = 14.0
 ## Pan speed, view heights per second, and zoom speed of the triggers, ranges per second.
 const PAN_SPEED: float = 0.7
 const TRIGGER_ZOOM_SPEED: float = 0.9
-## Zoom a freshly shown level starts at (0 whole level, 1 about two rooms).
-const START_ZOOM: float = 0.3
+## Metres of height a freshly shown level starts with: all of a 20 × 13 level (new games), the
+## middle of a 36 × 20 one (older saves).
+const START_HEIGHT_M: float = 71.0
 const _DEAD: float = 0.2
 
 ## Returns true while turning must be left alone (a room is being placed); empty: never.
@@ -83,7 +84,7 @@ func setup(base: BaseState, defs: Dictionary, level: int) -> void:
 	camera.frame(ground, _aspect())
 	_surround.fit(ground.grow(edge))
 	camera.snap_to(0)
-	camera.zoom_by(START_ZOOM)
+	camera.zoom_to_height(START_HEIGHT_M)
 	shell.setup(base, defs, level)
 	dressing.setup(base, defs, level)
 	_floors.setup(base, defs, level)

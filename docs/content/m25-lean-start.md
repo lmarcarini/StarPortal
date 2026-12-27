@@ -19,18 +19,22 @@ at 10×.
 
 ## 1. Starting base
 
-A new game has **one level, Level 1**, holding the Ring. It is 36 × 20 cells, as before.
+A new game has **one level, Level 1**, holding the Ring. It is **20 × 13
+cells** (36 × 20 until 2026-12-27): small on purpose, so that the player soon wants to dig.
 
 | Pre-built on Level 1 | Cells | Draw | Upkeep ($k/month) |
 | --- | --- | --- | --- |
 | Gate Room (the Ring) | 8 × 8 | 5 MW | 0 |
 | Control Room | 5 × 3 | 0 MW | 40 |
 | Power Plant (diesel, on) | 5 × 4 | +30 MW | 150 |
-| Corridor spine, one row across the level | 36 × 1 | 0 | 0 |
+| Quarters (since M14-01) | 3 × 2 | 0 MW | see its card |
+| Corridor spine, one row across the level | 20 × 1 | 0 | 0 |
 
-Nothing else is pre-built: no Quarters, no Archive, no lift (there is only one level to
-serve). Free space: 720 − 64 − 15 − 20 − 36 = **585 cells**, room for the first bank (3 × 2)
-and a Research Lab (4 × 3) many times over, without any reserved site.
+Nothing else is pre-built: no Archive, no lift (there is only one level to
+serve). Free space: 260 − 64 − 15 − 20 − 6 − 20 = **135 cells**. Along the corridor that holds
+the first Act 1 rooms (Workshop, Research Lab, Capacitor Bank, Personnel Office, one more
+Quarters) and then no second Power Plant: the player digs, or plans a side corridor to the back
+of the level, which holds a little more. No site is reserved.
 
 - **Starting funds: $6,000k** (was $12,000k). **Monthly allocation: $3,000k** (unchanged).
   **Starting upkeep: $190k a month.**
@@ -67,15 +71,15 @@ $1,200k left before the first month-end.
 ## 2. Levels
 
 Only Level 1 exists at the start. Digging needs research: **Excavation survey** unlocks
-Level 2, **Deep excavation** unlocks Levels 3 and 4 (section 3). The grid stays 36 × 20: it
-fits the plan at 24 px per cell and gives enough room; nothing in the feedback asks to change
-it.
+Level 2, **Deep excavation** unlocks Levels 3 and 4 (section 3). Every
+level of a new game is 20 × 13 (owner, 2026-12-27: the base was too big to need a dig; an
+older save keeps the 36 × 20 it began with). The digs cost less too, in step with the area.
 
 | New level | Unlocked by | Cost ($k) | Time | 1× | 10× |
 | --- | --- | --- | --- | --- | --- |
-| Level 2 | Excavation survey | 1,500 | 3 days | 72 min | 7.2 min |
-| Level 3 | Deep excavation | 2,500 | 4 days | 96 min | 9.6 min |
-| Level 4 | Deep excavation | 3,500 | 5 days | 120 min | 12 min |
+| Level 2 | Excavation survey | 600 | 3 days | 72 min | 7.2 min |
+| Level 3 | Deep excavation | 1,000 | 4 days | 96 min | 9.6 min |
+| Level 4 | Deep excavation | 1,400 | 5 days | 120 min | 12 min |
 
 M2.5 stops at Level 4. As in M2: one dig at a time, it takes no construction slot, it costs
 only money and time, and cancelling refunds 50%. New levels go **below** the deepest one, so
@@ -272,7 +276,7 @@ player can't feel with one fixed-speed project. It returns in M4 as the artefact
 | Workshop | 5 × 4 | 700 | 6 h | 6 min | 36 s | 5 | 50 |
 | Research Lab | 4 × 3 | 800 | 8 h | 8 min | 48 s | 5 | 60 |
 | Power Plant | 5 × 4 | 2,000 | 1 day | 24 min | 2.4 min | +30 | 150 (100 after R5) |
-| Dig Level 2 / 3 / 4 | 36 × 20 | 1,500 / 2,500 / 3,500 | 3 / 4 / 5 days | 72 / 96 / 120 min | 7.2 / 9.6 / 12 min | 0 | 0 |
+| Dig Level 2 / 3 / 4 | 20 × 13 | 600 / 1,000 / 1,400 | 3 / 4 / 5 days | 72 / 96 / 120 min | 7.2 / 9.6 / 12 min | 0 | 0 |
 
 In M2 a plant took 10 days and a dig 20: the new times are 6 to 24 times shorter (bank and corridor 6×, digs about 7×, plant 10×, lab 15×, workshop 20×, lift and stairs 24×). Demolishing
 still takes a quarter of the build time. Up to three sites at once, as before. The Workshop

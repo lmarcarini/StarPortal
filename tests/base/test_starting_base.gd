@@ -31,20 +31,20 @@ func _area(room: RoomState) -> Rect2i:
 
 
 ## One level on the balance's grid, with exactly the rooms of location-record.md section 1:
-## Gate Room, Control Room, Quarters, Power Plant (switched off) and a 36-cell corridor spine,
-## all built, no Drone bay, and 579 free cells.
+## Gate Room, Control Room, Quarters, Power Plant (switched off) and a 20-cell corridor spine,
+## all built, no Drone bay, and 135 free cells.
 func test_layout() -> void:
 	var base := StartingBase.build(_balance)
 	assert_int(base.level_count).is_equal(1)
-	assert_that(base.grid_size).is_equal(Vector2i(36, 20))
+	assert_that(base.grid_size).is_equal(Vector2i(20, 13))
 	var wanted: Dictionary = {
 		&"room_gate": 1,
 		&"room_control": 1,
 		&"room_power_plant": 1,
 		&"room_quarters": 1,
-		&"room_corridor": 36,
+		&"room_corridor": 20,
 	}
-	assert_int(base.rooms.size()).is_equal(40)
+	assert_int(base.rooms.size()).is_equal(24)
 	for def_id: StringName in wanted:
 		assert_int(_count(base, 1, def_id)).is_equal(wanted[def_id])
 	var used: int = 0
@@ -53,7 +53,7 @@ func test_layout() -> void:
 		assert_bool(room.powered_on).is_equal(room.def_id != &"room_power_plant")
 		assert_bool(room.installations.is_empty()).is_true()
 		used += _area(room).get_area()
-	assert_int(36 * 20 - used).is_equal(579)
+	assert_int(20 * 13 - used).is_equal(135)
 
 
 ## The Control Room has no beds and the first candidate list fills the Quarters' beds.
@@ -106,6 +106,42 @@ func test_first_bank_spot_beside_the_gate_room() -> void:
 	for other: RoomState in BaseRules.neighbours(base, _defs, probe):
 		next_to.append(other.def_id)
 	assert_array(next_to).contains([&"room_gate", &"room_corridor"])
+
+
+## Level 1 holds the first rooms of Act 1 along its corridor, and then a second Power Plant has
+## no place beside it: the level is small so the player digs (m25-lean-start.md section 2).
+func test_first_rooms_fit_and_the_second_plant_does_not() -> void:
+	var base := StartingBase.build(_balance)
+	var first_rooms: Array = [
+		[&"room_workshop", Vector2i(14, 4)],
+		[&"room_research_lab", Vector2i(16, 9)],
+		[&"room_capacitor_bank", Vector2i(3, 6)],
+		[&"room_personnel_office", Vector2i(0, 5)],
+		[&"room_quarters", Vector2i(5, 9)],
+	]
+	for entry: Array in first_rooms:
+		var def_id: StringName = entry[0]
+		var origin: Vector2i = entry[1]
+		var room: RoomState = base.add_room(def_id, 1, origin)
+		assert_bool(BaseRules.fits(base, _defs, room)).is_true()
+		assert_bool(BaseRules.touches_connector(base, _defs, room)).is_true()
+	assert_int(_spots(base, &"room_power_plant")).is_equal(0)
+	assert_int(_spots(base, &"room_stairs")).is_greater(0)
+
+
+## The places, turned ones included, where a [param def_id] fits on Level 1 beside a corridor.
+func _spots(base: BaseState, def_id: StringName) -> int:
+	var found: int = 0
+	for turned: bool in [false, true]:
+		for y: int in base.grid_size.y:
+			for x: int in base.grid_size.x:
+				var probe := RoomState.create(&"probe", def_id, 1, Vector2i(x, y))
+				probe.rotated = turned
+				if not BaseRules.fits(base, _defs, probe):
+					continue
+				if BaseRules.touches_connector(base, _defs, probe):
+					found += 1
+	return found
 
 
 ## A new game's state holds the starting base, and without a balance it uses the defaults.

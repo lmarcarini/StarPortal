@@ -16,7 +16,7 @@ func _setup(seed_value: int) -> void:
 	_post = null
 	for x: int in range(2, _state.base.grid_size.x - 2):
 		var command := PlaceRoomCommand.create(
-			SquadRules.POST_DEF, 1, Vector2i(x, StartingBase.SPINE_ROW + 1)
+			SquadRules.POST_DEF, 1, Vector2i(x, ClassicStart.SPINE_ROW + 1)
 		)
 		if command.validate(_state).is_ok:
 			command.apply(_state)
@@ -62,9 +62,9 @@ func test_spread_and_reach() -> void:
 		)
 		. is_true()
 	)
-	var far := Vector3i(0, StartingBase.SPINE_ROW, 1)
+	var far := Vector3i(0, ClassicStart.SPINE_ROW, 1)
 	assert_bool(CombatRules.in_reach(home, far, _state.base, _state.room_defs)).is_false()
-	var spine_a := Vector3i(2, StartingBase.SPINE_ROW, 1)
+	var spine_a := Vector3i(2, ClassicStart.SPINE_ROW, 1)
 	(
 		assert_bool(
 			CombatRules.in_reach(

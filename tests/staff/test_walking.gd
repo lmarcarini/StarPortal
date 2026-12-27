@@ -26,7 +26,7 @@ func before_test() -> void:
 # The grown base's lift stands off Level 1's spine: three corridor cells join them.
 func _join_lift() -> void:
 	var lift: Vector2i = ConstructionFixture.GROWN_LIFT
-	for y: int in range(StartingBase.SPINE_ROW + 1, lift.y):
+	for y: int in range(ClassicStart.SPINE_ROW + 1, lift.y):
 		_state.base.add_room(StartingBase.CORRIDOR_DEF, 1, Vector2i(lift.x, y))
 	RoomDoors.assign_placed(_state.base, _state.room_defs, _state.base.rooms)
 
@@ -172,7 +172,7 @@ func test_a_sealed_bulkhead_makes_a_person_wait_and_retry() -> void:
 	var person: PersonState = _person(_control)
 	_run(1)
 	var door := DoorState.new()
-	door.cell = Vector2i(ConstructionFixture.GROWN_LIFT.x - 1, StartingBase.SPINE_ROW)
+	door.cell = Vector2i(ConstructionFixture.GROWN_LIFT.x - 1, ClassicStart.SPINE_ROW)
 	door.level = 1
 	door.mode = DoorState.Mode.SEALED
 	_state.base.doors.append(door)
