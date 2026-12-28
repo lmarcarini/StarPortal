@@ -202,3 +202,13 @@ func test_unknown_document_is_ignored() -> void:
 	_view.open_document(Fixture.DOSSIER)
 	assert_str(String(_view.get_reader().get_document_id())).is_empty()
 	assert_bool(_simulation.state.archive.read.is_empty()).is_true()
+
+
+## A long title takes a second line and the row grows for it; a short one keeps one line.
+func test_a_long_title_wraps_and_the_row_grows() -> void:
+	var row: DocumentRow = _row(Fixture.NOTE)
+	assert_float(row.custom_minimum_size.y).is_equal(DocumentRow.HEIGHT)
+	row.setup_transcript(&"transcript_1", "Team leader, by our wormhole ".repeat(3), "16 Jan", true)
+	await get_tree().process_frame
+	assert_float(row.custom_minimum_size.y).is_equal(DocumentRow.HEIGHT + DocumentRow.TITLE_LINE)
+	assert_str(row.get_source_text()).is_equal("16 Jan")

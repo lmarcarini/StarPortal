@@ -56,8 +56,12 @@ static func tab(
 	if def == null:
 		return
 	item.draw_rect(Rect2(shown.position + Vector2(12, 18), Vector2(14, 14)), def.accent)
-	RefText.make(RefText.LABEL, 18, DeskPaint.INK, 2.0).draw(
-		item, shown.position + Vector2(34, 25), _tr(def.name_key).to_upper(), "lm"
+	RefFit.draw_name(
+		item,
+		shown.position + Vector2(34, 25),
+		RefText.make(RefText.LABEL, 18, DeskPaint.INK, 2.0),
+		_tr(def.name_key).to_upper(),
+		shown.size.x - 44.0
 	)
 
 
@@ -190,11 +194,9 @@ static func _scale(item: CanvasItem, bar: Rect2, step: int) -> void:
 			colour if i == step else DeskPaint.INK_DIM,
 			1.0
 		)
-		style.draw(
-			item,
-			rect.get_center() + Vector2(0, 26),
-			_tr(FactionRules.ATTITUDE_KEYS[i]).to_upper(),
-			"mm"
+		var word: String = _tr(FactionRules.ATTITUDE_KEYS[i]).to_upper()
+		RefFit.shrunk(style, word, segment - 10.0, 11).draw(
+			item, rect.get_center() + Vector2(0, 26), word, "mm"
 		)
 	var center: Vector2 = bar.position + Vector2(step * segment + segment * 0.5, 18)
 	_ring(item, center, Vector2(segment * 0.5 + 2, 30), Color8(60, 60, 70))

@@ -51,11 +51,16 @@ func _draw() -> void:
 			draw_rect(rect, fill)
 			draw_rect(rect, Color8(20, 20, 18), false, 1.0)
 			var ink: Color = DeskPaint.INK if active else DeskPaint.SHEET.darkened(0.15)
-			RefText.make(RefText.LABEL, 14, ink, 1.0).draw(self, rect.get_center(), words, "mm")
+			_draw_centred(RefText.make(RefText.LABEL, 14, ink, 1.0), words)
 		Look.SORT:
 			if active:
 				draw_rect(rect, Color8(30, 28, 24))
 			var ink: Color = DeskPaint.SHEET if active else DeskPaint.INK
-			RefText.make(RefText.LABEL, 15, ink, 1.0).draw(self, rect.get_center(), words, "mm")
+			_draw_centred(RefText.make(RefText.LABEL, 15, ink, 1.0), words)
 	if has_focus(true) or (is_hovered() and not active):
 		RefPaint.outline(self, rect.grow(2.0), RefPaint.AMBER_HI, 2.0)
+
+
+## Draws [param words] in the middle, a little smaller when the tab is too narrow for them.
+func _draw_centred(style: RefText, words: String) -> void:
+	RefFit.shrunk(style, words, size.x - 12.0, 11).draw(self, size * 0.5, words, "mm")

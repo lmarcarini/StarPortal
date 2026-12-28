@@ -29,7 +29,7 @@ var _simulation: Simulation = null
 var _world_id: StringName = &""
 ## The world whose name the Name field holds (it is not reloaded while it has focus).
 var _name_world: StringName = &""
-var _title: Label = RecordFolderLook.label(RefText.LABEL, 40, DeskPaint.INK, 2)
+var _title: Label = RecordFolderLook.label(RefText.LABEL, 38, DeskPaint.INK, 2)
 var _subtitle: Label = RecordFolderLook.caption(&"")
 var _code: Label = RecordFolderLook.label(RefText.MONO_BOLD, 18, DeskPaint.INK, 1)
 var _pencil: Button = Button.new()
