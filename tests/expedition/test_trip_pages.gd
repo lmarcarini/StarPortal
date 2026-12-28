@@ -162,6 +162,11 @@ func test_a_day_names_what_its_check_tested() -> void:
 	assert_str(TripPageText.day(ice)).ends_with(
 		"(Engineer check: failed with nobody of that profession)"
 	)
+	ice["roller"] = "Dr Ana Reis"
+	ice["untrained"] = true
+	assert_str(TripPageText.day(ice)).ends_with(
+		"(Engineer check: Dr Ana Reis stepped in untrained and failed)"
+	)
 	assert_str(TripPageText.day({"event_id": "", "outcome": "quiet"})).is_equal("A quiet day.")
 
 

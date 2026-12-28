@@ -99,7 +99,7 @@ stars = check_skill(best member of the profession)   # rank 1-5; seriously injur
 ```
 
 No one of the profession on the team means 0 stars, drawn as five empty outlines with a
-red "none" tag, because the check rolls at skill 0 then.
+red "none" tag, because someone untrained rolls at skill 0 then.
 
 - The row for the **purpose's own check** (the leader's profession) is highlighted in the
   purpose colour, so a Military team shows its Military row lit.

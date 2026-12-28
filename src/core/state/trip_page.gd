@@ -8,7 +8,8 @@ extends RefCounted
 ## is home, rescued or lost.
 ## Saved shape: {"number", "world_id", "purpose": PURPOSE_NAMES, "departed_tick", "ended_tick"
 ## (-1 while away), "outcome": OUTCOMES, "people": [{"id", "name", "role"}], "days":
-## [{"event_id" ("" for a quiet day), "roller", "outcome"}], "added": {person id: [fact name]},
+## [{"event_id" ("" for a quiet day), "roller", "outcome", "untrained" (optional): true}],
+## "added": {person id: [fact name]},
 ## "injuries": {person id: "light" | "serious" | "critical" | "deceased"}, "photo_pose" (optional,
 ## written when >= 0), "brought" (optional, written when not empty): [{"kind", "id", "n" for
 ## specimens}]}.
@@ -35,7 +36,8 @@ var ended_tick: int = -1
 var outcome: String = "away"
 ## Who went, leader first: {"id", "name", "role"}.
 var people: Array[Dictionary] = []
-## One entry per field day: {"event_id", "roller", "outcome"}.
+## One entry per field day: {"event_id", "roller", "outcome"}, and "untrained" when who rolled had
+## not the check's profession.
 var days: Array[Dictionary] = []
 ## Saved fact names each member added, by person id.
 var added: Dictionary = {}
@@ -67,6 +69,14 @@ func name_of(person_id: String) -> String:
 		if str(person.get("id", "")) == person_id:
 			return str(person.get("name", ""))
 	return ""
+
+
+## The profession of the person called [param person_name] on this page; &"" when not on it.
+func role_of(person_name: String) -> StringName:
+	for person: Dictionary in people:
+		if str(person.get("name", "")) == person_name:
+			return StringName(str(person.get("role", "")))
+	return &""
 
 
 ## Returns JSON-safe data.

@@ -51,13 +51,20 @@ static func numbered(state: GameState, number: int) -> TripPage:
 
 
 ## Adds a field day to [param plan]'s page: [param event_id] (&"" for a quiet day), the
-## [param outcome] ("finding", a setback name, or QUIET) and who rolled.
+## [param outcome] ("finding", a setback name, or QUIET) and who rolled. A day whose roller was not
+## trained for the check is marked "untrained".
 static func add_day(
 	state: GameState, plan: ExpeditionState, event_id: StringName, outcome: String, roller: String
 ) -> void:
 	var page: TripPage = open_page(state, plan.number)
-	if page != null:
-		page.days.append({"event_id": String(event_id), "roller": roller, "outcome": outcome})
+	if page == null:
+		return
+	var day: Dictionary = {"event_id": String(event_id), "roller": roller, "outcome": outcome}
+	var def: FieldEventDef = FieldEvents.find(event_id)
+	var role: StringName = page.role_of(roller)
+	if def != null and not role.is_empty() and role != def.role:
+		day["untrained"] = true
+	page.days.append(day)
 
 
 ## Closes [param plan]'s page (call before the plan clears) with [param outcome]

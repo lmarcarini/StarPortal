@@ -253,6 +253,10 @@ Each names a role; the team's best person in that role rolls:
 Backups (M10-07, `m10-many-teams.md` section 4) are the other team members of the same role,
 except the seriously injured.
 
+**Nobody of the role (owner, 2026-12-28).** One of the least hurt members, drawn at random, steps in
+untrained: they roll at skill 0, whatever their skill in their own profession, with a floor of 5%
+instead of 10%, and a failure hurts them. So a weak specialist is always better than none.
+
 Difficulty is the event's own (1 to 4), +1 on MED worlds, +2 on HIGH, +1 if airless or below
 −20 °C. Success gives a finding or nothing bad; failure gives the event's setback: a wasted day
 (no finding), a light injury, a serious one (difficulty 4 only) or, on the worst events, a **missed

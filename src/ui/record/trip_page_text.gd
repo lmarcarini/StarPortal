@@ -74,7 +74,8 @@ static func day(entry: Dictionary) -> String:
 
 
 ## What the check of field day [param entry] tested and how it went: "Engineer check: Dr Ana Reis
-## failed", or "Engineer check failed: no engineer on the team" when nobody had the profession.
+## failed", "Engineer check: Dr Ana Reis stepped in untrained and failed" when nobody had the
+## profession, or no name on older pages, where nobody rolled then.
 static func check(entry: Dictionary) -> String:
 	var def: FieldEventDef = FieldEvents.find(StringName(str(entry.get("event_id", ""))))
 	if def == null:
@@ -85,6 +86,8 @@ static func check(entry: Dictionary) -> String:
 		key = "RECORD_TRIP_CHECK_FAILED"
 	if roller.is_empty():
 		key += "_NOBODY"
+	elif entry.get("untrained", false) == true:
+		key += "_UNTRAINED"
 	return _tr(StringName(key)).format({"role": PersonnelText.role_name(def.role), "name": roller})
 
 

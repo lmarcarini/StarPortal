@@ -5,9 +5,10 @@ extends RefCounted
 ## profession rolls Success = 50% + 15% x (skill - difficulty), between 10% and 95%, where
 ## difficulty is the event's base plus the location's one threat level (the highest of its
 ## categories, None 0 to High 3; M18).
-## A seriously injured person counts as skill 1; with no one of the role on the team, the
-## check is rolled at skill 0. Each other member of the role (a backup, not seriously injured)
-## adds BACKUP_PERCENT before the bounds (M10-07).
+## A seriously injured person counts as skill 1; with no one of the role on the team, someone else
+## steps in (stand_in()) at skill 0 and carries the risk, never below UNTRAINED_MIN_PERCENT (owner,
+## 2026-12-28: a weak specialist beats none). Each other member of the role (a backup, not
+## seriously injured) adds BACKUP_PERCENT before the bounds (M10-07).
 ## Bible: docs/content/m3-beyond-the-ring.md section 4; m10-many-teams.md section 4;
 ## location-record.md section 3
 
@@ -19,16 +20,18 @@ const BACKUP_PERCENT: int = 5
 ## Bounds of the chance, in percent.
 const MIN_PERCENT: int = 10
 const MAX_PERCENT: int = 95
+## Lowest chance of someone untrained, below a specialist's.
+const UNTRAINED_MIN_PERCENT: int = 5
 ## Chance of every check on the scripted first trip (M14-04): the roll (0 to 99) always passes.
 const SCRIPTED_PERCENT: int = 100
 
 
 ## The success chance in percent at [param skill] against [param difficulty], with
-## [param backups] other members of the role helping.
-static func chance(skill: int, difficulty: int, backups: int = 0) -> int:
+## [param backups] other members of the role helping and at least [param lowest].
+static func chance(skill: int, difficulty: int, backups: int = 0, lowest: int = MIN_PERCENT) -> int:
 	var percent: int = BASE_PERCENT + STEP_PERCENT * (skill - difficulty)
 	percent += BACKUP_PERCENT * maxi(0, backups)
-	return clampi(percent, MIN_PERCENT, MAX_PERCENT)
+	return clampi(percent, lowest, MAX_PERCENT)
 
 
 ## [param percent] as it stands on [param plan]'s trip: forced to 100 on the scripted first
@@ -54,6 +57,19 @@ static func roller(members: Array[PersonState], role: StringName) -> PersonState
 		if best == null or InjuryRules.check_skill(person) > InjuryRules.check_skill(best):
 			best = person
 	return best
+
+
+## Who of [param members] steps in when nobody has the check's role: one of the least hurt, drawn
+## with [param rng]; null only with nobody there.
+static func stand_in(members: Array[PersonState], rng: RandomNumberGenerator) -> PersonState:
+	var fittest: Array[PersonState] = []
+	for person: PersonState in members:
+		if not fittest.is_empty() and person.injury > fittest[0].injury:
+			continue
+		if not fittest.is_empty() and person.injury < fittest[0].injury:
+			fittest.clear()
+		fittest.append(person)
+	return null if fittest.is_empty() else fittest[rng.randi_range(0, fittest.size() - 1)]
 
 
 ## The members of [param members] of [param role] other than [param roller] who back the roll

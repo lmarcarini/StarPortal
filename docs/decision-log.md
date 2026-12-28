@@ -761,3 +761,9 @@ Each entry has four fields:
 - **Decision:** A serious injury away from the base turns critical on a High threat world, or when the person was seriously hurt already. A critical person dies after 24 hours unless they are home by then; home in time, they heal as from a serious injury. A medic on the team prevents it, and so does Field medicine. Without the Ring radio, a team with a critical member comes home by itself when the base opens a portal to its world. The Health tracker shows who is critical and the time left, and raises an alarm. The dead leave the roster when the trip ends.
 - **Reason:** Owner, 2026-12-28, choosing among four options: people could only be lost when a whole team was cut off, and the player should get a chance to save the person. Coming home by itself without the radio, healing as from a serious injury and telling the base of a death only through the tracker or at the trip's end are Claude's proposals.
 - **Bible section:** [content/m3-beyond-the-ring.md](content/m3-beyond-the-ring.md) section 4
+
+## 2026-12-28 — Someone untrained steps in for a missing profession
+
+- **Decision:** When nobody on the team has the profession of a field check, one of the least hurt members steps in: they roll at skill 0, at least 5%, and a failure hurts them. A specialist keeps at least 10%. The trip's page says who stepped in untrained.
+- **Reason:** Owner, 2026-12-28: bringing someone weak should be better than bringing nobody, and even someone of no matching profession should have a low chance. Before, a check with no specialist rolled at skill 0 but hurt nobody, so leaving a profession at home was safer. Who steps in and the 5% are Claude's proposals.
+- **Bible section:** [content/m3-beyond-the-ring.md](content/m3-beyond-the-ring.md) section 4

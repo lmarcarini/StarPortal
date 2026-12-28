@@ -1,19 +1,19 @@
 class_name ExpeditionFieldDay
 extends RefCounted
-## One field day of the team away (docs/content/m3-beyond-the-ring.md section 4, Risk model):
-## one field event, drawn from FieldEvents by the world's real threat categories, resolves
-## during the day (FieldTrouble says when); its result counts at the day's end. The team's best
-## person of the category's lead profession rolls (FieldCheck), the others of it backing up (+5%
-## each, M10-07); on a Survey trip soldier checks are 1 easier (M9). Success gives the event's
-## finding or nothing bad; failure its setback: a wasted day, a light or serious injury to the
-## roller (a medic on the team turns a serious one into a light one; on a Contact mission every
-## injury is one step lighter again, a light one becoming a lost day; CriticalRules says when a
-## serious one is critical), or a missed check-in. A
-## setback FieldTrouble.is_held() waits (HeldTrouble) until land(). Posts
-## field_event_resolved(world id, event id, outcome, roller name) with outcome "finding" or a
-## setback name (FieldEventDef.SETBACK_NAMES). Passed or failed, the event confirms its category
-## in the world's report with the event's reason (WorldProgress.confirm_category), and the day
-## goes on the trip's page (TripPages). Call only from SimSystem.tick().
+## One field day of the team away (docs/content/m3-beyond-the-ring.md section 4, Risk model): one
+## field event, drawn from FieldEvents by the world's real threat categories, resolves during the
+## day (FieldTrouble says when); its result counts at the day's end. The team's best person of the
+## category's lead profession rolls, or anyone at skill 0 without one (FieldCheck), the others of
+## it backing up (+5% each, M10-07); on a Survey trip soldier checks are 1 easier (M9). Success
+## gives the event's finding or nothing bad; failure its setback: a wasted day, a light or serious
+## injury to the roller (a medic on the team turns a serious one into a light one; on a Contact
+## mission every injury is one step lighter again, a light one becoming a lost day; CriticalRules
+## says when a serious one is critical), or a missed check-in. A setback FieldTrouble.is_held()
+## waits (HeldTrouble) until land(). Posts field_event_resolved(world id, event id, outcome, roller
+## name) with outcome "finding" or a setback name (FieldEventDef.SETBACK_NAMES). Passed or failed,
+## the event confirms its category in the world's report with the event's reason
+## (WorldProgress.confirm_category), and the day goes on the trip's page (TripPages). Call only
+## from SimSystem.tick().
 ## The conditions of the world (M13-02, LoadoutRules): a Harsh one the team's kits do not cover
 ## makes the checks of its category 1 harder; turn_back() sends a team home at once, unhurt, from a
 ## world with an Extreme one it is not covered for, confirming the condition in the record.
@@ -44,8 +44,14 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var roller: PersonState = FieldCheck.roller(members, def.role)
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
 	var backups: int = FieldCheck.backups(members, def.role, roller)
+	var lowest: int = FieldCheck.MIN_PERCENT
+	if roller == null:
+		roller = FieldCheck.stand_in(members, rng)
+		lowest = FieldCheck.UNTRAINED_MIN_PERCENT
 	var hardness: int = difficulty(state, plan, def, facts)
-	var percent: int = FieldCheck.for_trip(plan, FieldCheck.chance(skill, hardness, backups))
+	var percent: int = FieldCheck.for_trip(
+		plan, FieldCheck.chance(skill, hardness, backups, lowest)
+	)
 	if FieldCheck.succeeds(rng.randi_range(0, 99), percent):
 		return _finish(state, def, roller, FINDING)
 	var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)

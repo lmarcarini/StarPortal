@@ -9,7 +9,8 @@ extends RefCounted
 var event_id: StringName = &""
 ## The setback of the failed check, before the team softens it (ExpeditionFieldDay.softened).
 var setback: FieldEventDef.Setback = FieldEventDef.Setback.WASTED
-## Person id of who rolled; &"" when nobody of the profession was there.
+## Person id of who rolled; &"" when nobody was there (or, in older saves, nobody of the
+## profession).
 var roller_id: StringName = &""
 ## True once the leader has called the base about it.
 var called: bool = false
