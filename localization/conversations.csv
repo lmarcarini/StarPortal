@@ -49,6 +49,9 @@ CONV_SPEAKER_TEAM_LEADER,Team leader,Líder da equipe
 SPEAKER_TITLE_TEAM,Threshold team,Equipe Threshold
 CONV_TEAM_HAIL_1,"Base, we read you. The work goes on.","Base, na escuta. O trabalho continua."
 CONV_TEAM_CALL_1,"Base, we're in trouble. Need your call.","Base, estamos em apuros. Precisamos de ordens."
+CONV_TEAM_TROUBLE_1,"Base, we have a problem.","Base, temos um problema."
+CONV_TEAM_ACK_WAIT_OUT,"Understood. We'll sit tight until it passes.","Entendido. Ficamos quietos até passar."
+CONV_TEAM_ACK_LEAVE_IT,"Understood. We're backing off.","Entendido. Estamos recuando."
 CONV_TEAM_ACK_CARRY_ON,Understood. Carrying on.,Entendido. Seguimos.
 CONV_TEAM_ACK_COME_HOME,Copy. Packing up and coming through.,Copiado. Recolhendo e atravessando.
 CONV_TEAM_ACK_STAY_LONGER,One more day. We'll make it count.,Mais um dia. Vamos aproveitar.
@@ -59,6 +62,8 @@ CONV_TEAM_ORDER_COME_HOME,Come home,Voltem já
 CONV_TEAM_ORDER_STAY_LONGER,Stay longer,Fiquem mais
 CONV_TEAM_ORDER_COME_THROUGH,Come through,Atravessem
 CONV_TEAM_ORDER_HOLD_ON,Hold on,Aguentem
+CONV_TEAM_ORDER_WAIT_OUT,"Wait it out. Take an extra day.","Esperem passar. Levem um dia a mais."
+CONV_TEAM_ORDER_LEAVE_IT,"Leave it. Write off today.","Larguem isso. O dia de hoje fica perdido."
 CONV_OFFER_ACCEPT,Accept.,Aceito.
 CONV_OFFER_DECLINE,Decline.,Recuso.
 CONV_OFFER_THINK,I will think about it.,Vou pensar.
@@ -172,6 +177,21 @@ CONV_TEAM_ACK_HOLD_ON_CHEERFUL,We'll hold. We've got each other.,Vamos aguentar.
 CONV_TEAM_ACK_HOLD_ON_DRY,We'll hold. We have nowhere else to be.,Vamos aguentar. Não temos outro compromisso.
 CONV_TEAM_ACK_HOLD_ON_WARY,We'll hold. Please hurry.,"Vamos aguentar. Depressa, por favor."
 CONV_TEAM_ACK_HOLD_ON_CURIOUS,We'll hold. Get that Ring back to us.,Vamos aguentar. Tragam esse Anel de volta.
+CONV_TEAM_TROUBLE_1_STEADY,"Base, glad you're still on the line. We have a problem.","Base, que bom que ainda estão na linha. Temos um problema."
+CONV_TEAM_TROUBLE_1_CHEERFUL,"Base! Good thing you kept the Ring open. We have a small problem. Medium, maybe.","Base! Ainda bem que deixaram o Anel aberto. Temos um probleminha. Médio, talvez."
+CONV_TEAM_TROUBLE_1_DRY,"Base, you'll want to hear this one.","Base, essa vocês vão querer ouvir."
+CONV_TEAM_TROUBLE_1_WARY,"Base, don't close that Ring. I don't like this.","Base, não fechem esse Anel. Não estou gostando disso."
+CONV_TEAM_TROUBLE_1_CURIOUS,"Base, this is fascinating, and it may be about to hurt us.","Base, isto é fascinante, e talvez esteja prestes a nos machucar."
+CONV_TEAM_ACK_WAIT_OUT_STEADY,"Understood. We'll sit tight and start again tomorrow.","Entendido. Ficamos quietos e recomeçamos amanhã."
+CONV_TEAM_ACK_WAIT_OUT_CHEERFUL,"A day off! Somebody brought cards.","Um dia de folga! Alguém trouxe um baralho."
+CONV_TEAM_ACK_WAIT_OUT_DRY,"Sitting still. We can manage that.","Ficar parados. Isso a gente consegue."
+CONV_TEAM_ACK_WAIT_OUT_WARY,"Good. Nobody moves until it's over.","Ótimo. Ninguém se mexe até isso acabar."
+CONV_TEAM_ACK_WAIT_OUT_CURIOUS,"Good. I'll watch it from a safe distance.","Ótimo. Vou observar de uma distância segura."
+CONV_TEAM_ACK_LEAVE_IT_STEADY,"Copy. We're backing off. Today is lost, but nobody is hurt.","Copiado. Estamos recuando. O dia se perdeu, mas ninguém se machucou."
+CONV_TEAM_ACK_LEAVE_IT_CHEERFUL,"Backing off! We'll find something nicer to look at.","Recuando! A gente acha coisa melhor para ver."
+CONV_TEAM_ACK_LEAVE_IT_DRY,"Leaving it. It didn't want company.","Deixando para lá. Não queria visitas."
+CONV_TEAM_ACK_LEAVE_IT_WARY,"Gladly. We're already walking.","Com prazer. Já estamos andando."
+CONV_TEAM_ACK_LEAVE_IT_CURIOUS,"A pity. Copy, we're leaving it.","Que pena. Copiado, vamos deixar isso."
 CONV_SPEAKER_USHEN_TENDER,The figure,A figura
 SPEAKER_TITLE_USHEN_TENDER,Standing by the far Ring,De pé junto ao outro Anel
 CONV_SPEAKER_USHEN_KNOCK,Open channel,Canal aberto

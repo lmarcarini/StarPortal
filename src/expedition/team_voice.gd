@@ -4,7 +4,8 @@ extends RefCounted
 ## of the leader's temper (PersonTemper) and a line about what matters most where the team is
 ## (someone hurt, people, danger, ruins, life, or nothing); a call for help and the answers to
 ## orders follow the temper too. The voice is chosen when the talk starts and kept with it and
-## its transcript as "temper/situation/greeting", so the words read the same later.
+## its transcript as "temper/situation/greeting" (and "/event" on a call about trouble), so the
+## words read the same later.
 ## Pure rules; the texts are TEAM_VOICE_* and CONV_TEAM_*_<TEMPER>.
 ## Bible: docs/content/interface-rethink.md section 4 (How teams talk)
 
@@ -14,6 +15,8 @@ const SITUATIONS: Array[String] = ["hurt", "people", "danger", "ruins", "life", 
 const GREETINGS: int = 2
 ## The hail's answer: a greeting and the situation.
 const HAIL_KEY: StringName = &"CONV_TEAM_HAIL_1"
+## The opening of a call about trouble: a temper line and what is happening.
+const TROUBLE_KEY: StringName = &"CONV_TEAM_TROUBLE_1"
 ## Lines with one version for each temper.
 const TEMPER_KEYS: Array[StringName] = [
 	&"CONV_TEAM_CALL_1",
@@ -22,6 +25,8 @@ const TEMPER_KEYS: Array[StringName] = [
 	&"CONV_TEAM_ACK_STAY_LONGER",
 	&"CONV_TEAM_ACK_COME_THROUGH",
 	&"CONV_TEAM_ACK_HOLD_ON",
+	&"CONV_TEAM_ACK_WAIT_OUT",
+	&"CONV_TEAM_ACK_LEAVE_IT",
 ]
 
 
@@ -34,6 +39,11 @@ static func of(state: GameState, plan: ExpeditionState) -> String:
 	var greeting: int = (state.clock.tick / 60) % GREETINGS + 1
 	var temper: String = PersonTemper.NAMES[PersonTemper.of(leader)]
 	return "%s/%s/%d" % [temper, situation(state, plan), greeting]
+
+
+## [param voice] in a call about the field event [param event_id].
+static func about(voice: String, event_id: StringName) -> String:
+	return "" if voice.is_empty() else "%s/%s" % [voice, event_id]
 
 
 ## What matters most where [param plan]'s team is (one of SITUATIONS).
@@ -66,12 +76,23 @@ static func keys(key: StringName, voice: String) -> Array[StringName]:
 			StringName("TEAM_VOICE_OPEN_%s_%s" % [parts[2], temper]),
 			StringName("TEAM_VOICE_%s_%s" % [parts[1].to_upper(), temper]),
 		]
+	if key == TROUBLE_KEY:
+		var opening := StringName("%s_%s" % [key, temper])
+		if parts.size() < 4:
+			return [opening]
+		return [opening, StringName("FIELD_EVENT_%s_RADIO" % parts[3].to_upper())]
 	return [StringName("%s_%s" % [key, temper])] if key in TEMPER_KEYS else [key]
 
 
 ## True when [param voice] is one of() can give.
 static func is_voice(voice: String) -> bool:
 	var parts: PackedStringArray = voice.split("/")
-	if parts.size() != 3 or not parts[0] in PersonTemper.NAMES or not parts[1] in SITUATIONS:
+	if parts.size() == 4 and FieldEvents.find(StringName(parts[3])) == null:
+		return false
+	if (
+		not parts.size() in [3, 4]
+		or not parts[0] in PersonTemper.NAMES
+		or not parts[1] in SITUATIONS
+	):
 		return false
 	return parts[2].is_valid_int() and parts[2].to_int() in range(1, GREETINGS + 1)

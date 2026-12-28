@@ -84,7 +84,9 @@ rest at night and the listed hours never matched the clock. A building puts out 
 for each point of its staff's skill (60 for the standard crew of total skill 6; at least 15 with
 anybody there, at most 120, before the Shift system), and it shows what it puts out now. A
 project costs 60 points for each hour in the tables below, so nothing takes longer or shorter
-than before. Permits go by the clock and still show hours.
+than before. Permits go by the clock and still show hours. At night a building puts out nothing
+until Automated instruments (E36, owner 2026-12-28) let it keep a weak 10 points an hour, whatever
+the staff's skill; that is about 80 points a night, only while someone whose post is there rests.
 
 **Demolishing a research building** (owner, 2026-12-24). Its running project stops and keeps
 its progress. Any other building of the same discipline can go on with it from there, now or
@@ -187,7 +189,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E01 | Excavation survey | 1 | Dig level 2 | | Start |
 | E02 | Personnel Office | 1 | Plan: Personnel Office | | Start |
 | E03 | Survey drones | 1 | Machine: the Survey Drone, in its bay in the Gate Room and ready to fly ($200k, 6 hours; nothing to install, owner 2026-12-27). A lost Drone is still rebuilt for $150k in 1 day | | Start |
-| E04 | Capacitor bank array | 1 | Plan: second capacitor bank; charging 2× faster | | Start |
+| E04 | Bank array | 1 | A second capacitor bank may be built; banks charge 25% faster, 75% with E35 ($300k, 12 hours) | E35 | |
 | E05 | Prefab modules | 2 | Boost: building time halved | E01 | |
 | E06 | Lift shaft | 2 | Plan: lift; levels connect | E01 | |
 | E07 | Deep excavation | 3 | Dig levels 3 and 4 | E06 | |
@@ -209,6 +211,8 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | E23 | Capacitor lattice | 4 | Boost: bank capacity 2× | E04, X02 | |
 | E24 | Outpost kit | 4 | *story* | E18 | *story* |
 | E34 | Gear rack | 2 | Teams carry a third kit, and a kit for an Extreme condition leaves no extra difficulty ($500k, 36 hours). **First:** finish 3 trips in harsh conditions | | Ready Room built |
+| E35 | Faster charging | 1 | Capacitor banks charge 50% faster ($200k, 6 hours). Split from E04 on 2026-12-28 (owner: together they were too strong); a save that has E04 has it too | | Start |
+| E36 | Automated instruments | 2 | Research buildings put out 10 points an hour while their staff rest ($500k, 36 hours) | | Start |
 
 ### Science (Research Lab, scientists)
 
@@ -230,12 +234,13 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | ~~S15~~ | ~~Dial records~~ | | Cut 2026-12-24 (nobody guesses addresses) | | |
 | ~~S16~~ | ~~Ring echo analysis~~ | | Cut 2026-12-24 (closed Rings are rare; a later project may open them) | | |
 | S17 | Power profiling | 2 | Boost: dialing and holding a wormhole use 25% less charge ($500k, 36 hours) | S01 | |
-| S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($100k, 4 hours) | | Start |
+| S18 | Ring radio | 1 | Hailing through an open wormhole, the world or a team: the portal console's Comms bay ($100k, 4 hours). While the portal is open to a team, its leader calls before trouble hurts anyone (m3-beyond-the-ring.md section 4) | | Start |
 | S19 | Instability gauge | 1 | A plasma device on the portal console's desk shows roughly how unstable the open wormhole is ($200k, 8 hours) | | Start |
 | S20 | What the Ring remembers | 2 | The last address our Ring dialed before it was buried: a report and the address of the dead city BARROW, Blocked until S23 | X01 (the Spine) | |
 | S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($100k, 8 hours). **First:** see 2 wormholes collapse | S19 | |
 | S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city BARROW, the same the Spine spells ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
 | S23 | Ring breaching | 3 | A dial opens a buried Ring, so the Drone and teams can go through; shielded Rings stay closed ($1M, 72 hours). **First:** explore 3 ruined worlds | | The first buried Ring found, whichever it is |
+| S24 | Health tracker | 2 | The condition of each member of a team away, live, with the portal closed too, and a warning when the team is cut off ($300k, 24 hours) | S18 | |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
 four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for

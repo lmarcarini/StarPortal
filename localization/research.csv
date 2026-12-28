@@ -4,7 +4,7 @@ RESEARCH_LIFT_SHAFT_LINE,"Lets you build Lifts. A Lift joins every level, where 
 RESEARCH_DEEP_EXCAVATION_LINE,"Lets you dig Levels 3 and 4, for more space to build.","Permite escavar os Níveis 3 e 4, para ter mais espaço para construir."
 RESEARCH_SECOND_PLANT_LINE,"Lets you build a second Power Plant, for another 35 MW.","Permite construir uma segunda Usina, com mais 35 MW."
 RESEARCH_FUEL_CONTRACTS_LINE,Diesel plant upkeep from $150k to $100k per 30 days.,Manutenção da usina a diesel de $150k para $100k a cada 30 dias.
-RESEARCH_BANK_ARRAY_LINE,"Lets you build a second Capacitor Bank. All banks charge twice as fast.","Permite construir um segundo Banco de Capacitores. Todos os bancos carregam duas vezes mais rápido."
+RESEARCH_BANK_ARRAY_LINE,"Lets you build a second Capacitor Bank. All banks charge a further 25% faster.","Permite construir um segundo Banco de Capacitores. Todos os bancos carregam mais 25% mais rápido."
 RESEARCH_FIELD_ENGINEERING_LINE,Workshop (sites build faster).,Oficina (obras ficam prontas mais rápido).
 RESEARCH_UNKNOWN_NAME,Unknown,Desconhecido
 RESEARCH_LOCK_ALIEN_FIND,Requires an alien find,Requer achado alienígena
@@ -305,7 +305,7 @@ RESEARCH_OLD_WRITING_LINE,Compares the signs we found with the oldest writing on
 RESEARCH_POWER_PROFILING_NAME,"Power profiling","Perfil de potência"
 RESEARCH_POWER_PROFILING_LINE,"Dialing and holding a wormhole use 25% less charge.","Discar e manter um buraco de minhoca gastam 25% menos carga."
 RESEARCH_RING_RADIO_NAME,"Ring radio","Rádio do Anel"
-RESEARCH_RING_RADIO_LINE,"Fits the communications bay in the portal console: hail a team, or a world, through the open Ring.","Instala a baia de comunicações no console do Portal: chame uma equipe, ou um mundo, pelo Anel aberto."
+RESEARCH_RING_RADIO_LINE,"Fits the communications bay in the portal console: hail a team, or a world, through the open Ring. While the Ring stays open, a team in trouble calls you before anyone gets hurt.","Instala a baia de comunicações no console do Portal: chame uma equipe, ou um mundo, pelo Anel aberto. Enquanto o Anel fica aberto, uma equipe em apuros chama você antes que alguém se machuque."
 RESEARCH_INSTABILITY_GAUGE_NAME,"Instability gauge","Medidor de instabilidade"
 RESEARCH_INSTABILITY_GAUGE_LINE,"A plasma device on the portal console. The wilder it gets, the closer the open wormhole is to collapsing.","Um aparelho de plasma no console do Portal. Quanto mais agitado, mais perto o buraco de minhoca aberto está de colapsar."
 RESEARCH_GAUGE_SCALE_NAME,"Precise scale","Escala precisa"
@@ -318,3 +318,9 @@ RESEARCH_RING_BREACHING_NAME,"Ring breaching","Abertura forçada"
 RESEARCH_RING_BREACHING_LINE,"Dialing a buried Ring blasts it open. Teams and the Drone can then go through.","Discar um Anel soterrado o abre à força. Equipes e o drone podem então atravessar."
 RESEARCH_POINTS,{n} pts,{n} pts
 RESEARCH_RATE,{n} pts/h,{n} pts/h
+RESEARCH_FAST_CHARGING_NAME,"Faster charging","Carga mais rápida"
+RESEARCH_FAST_CHARGING_LINE,"Capacitor Banks charge 50% faster.","Os Bancos de Capacitores carregam 50% mais rápido."
+RESEARCH_AUTOMATED_INSTRUMENTS_NAME,"Automated instruments","Instrumentos automáticos"
+RESEARCH_AUTOMATED_INSTRUMENTS_LINE,"Research buildings still put out 10 pts/h while their staff rest.","Os prédios de pesquisa ainda produzem 10 pts/h enquanto a equipe descansa."
+RESEARCH_HEALTH_TRACKER_NAME,"Health tracker","Monitor de saúde"
+RESEARCH_HEALTH_TRACKER_LINE,"Shows how each member of a team away is doing, even with the Ring closed, and warns you when the team is in trouble.","Mostra como está cada membro de uma equipe fora da base, mesmo com o Anel fechado, e avisa quando a equipe está em apuros."

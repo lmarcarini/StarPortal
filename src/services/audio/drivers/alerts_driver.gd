@@ -23,6 +23,7 @@ const HEARD_ALREADY: Array[StringName] = [
 const _ALERT_SIGNALS: Dictionary[StringName, StringName] = {
 	&"team_distress": &"_on_distress",
 	&"team_overdue": &"_on_distress",
+	&"team_in_trouble": &"_on_distress",
 	&"check_in_missed": &"_on_distress",
 	&"research_done": &"_on_good",
 	&"team_rescued": &"_on_good",

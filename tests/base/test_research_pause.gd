@@ -49,6 +49,26 @@ func _reason() -> ResearchPause.Reason:
 	return ResearchPause.of_bench(_state, _lab.id)
 
 
+func test_instruments_keep_a_weak_output_while_the_staff_rest() -> void:
+	var scientist: PersonState = _scientist()
+	_put(scientist, _quarters())
+	_state.clock.tick = 23 * HOUR
+	assert_int(ResearchSpeed.points_per_hour(_state, _lab)).is_equal(0)
+	assert_int(_reason()).is_equal(ResearchPause.Reason.RESTING)
+	_state.flags[ResearchPerks.AUTOMATED_INSTRUMENTS] = true
+	assert_int(ResearchSpeed.points_per_hour(_state, _lab)).is_equal(10)
+	assert_int(_reason()).is_equal(ResearchPause.Reason.NONE)
+	assert_int(ResearchSpeed.ticks_left(_state, _lab)).is_greater(0)
+	_lab.powered_on = false
+	assert_int(ResearchSpeed.points_per_hour(_state, _lab)).is_equal(0)
+	_lab.powered_on = true
+	_put(scientist, _lab)
+	_state.clock.tick = 12 * HOUR
+	assert_int(ResearchSpeed.points_per_hour(_state, _lab)).is_equal(30)
+	scientist.injury = PersonState.Injury.LIGHT
+	assert_int(ResearchSpeed.points_per_hour(_state, _lab)).is_equal(0)
+
+
 func test_no_reason_while_work_goes_on_or_nothing_runs() -> void:
 	_scientist()
 	assert_int(_reason()).is_equal(ResearchPause.Reason.NONE)

@@ -69,10 +69,13 @@ func test_bank_array() -> void:
 	assert_that(BaseRules.can_build_room(game, &"room_capacitor_bank").error_code).is_equal(
 		&"bank_cap"
 	)
+	ResearchFixture.finish(game, &"fast_charging")
+	assert_int(ModifierRules.total(game, &"charge_rate_pct")).is_equal(50)
+	assert_bool(_can_build(game, &"room_capacitor_bank")).is_false()
 	ResearchFixture.finish(game, &"bank_array")
 	assert_bool(_can_build(game, &"room_capacitor_bank")).is_true()
 	assert_int(game.unlocks.bank_cap).is_equal(2)
-	assert_int(ModifierRules.total(game, &"charge_rate_pct")).is_equal(100)
+	assert_int(ModifierRules.total(game, &"charge_rate_pct")).is_equal(75)
 
 
 ## The Workshop is known from the start (M7-02: Engineering opens at the start).

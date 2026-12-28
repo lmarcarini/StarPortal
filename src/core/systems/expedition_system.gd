@@ -4,7 +4,8 @@ extends SimSystem
 ## queue order (ExpeditionsState.queue: teams in trouble first, then the earliest due; M10-02), each
 ## as ExpeditionsState.acting so the rules it calls read that team
 ## (docs/content/m3-beyond-the-ring.md section 4; m10-many-teams.md section 2): every 24 hours from
-## departure a field day ends (ExpeditionFieldDay), silently: a team talks to the base only through
+## departure a field day ends, silently, with the result of the event that happened during it
+## (FieldTrouble, ExpeditionFieldDay): a team talks to the base only through
 ## an open gate (TeamContactRules, interface-rethink.md section 4). The last day is the return, at
 ## departure plus the purpose's days; Recall team or Come home now makes the return come at once. A
 ## day due while CAIRN's wormhole is open (to any world) or a call waits on it comes when it is
@@ -63,17 +64,29 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 		return
 	if state.clock.tick - plan.departed_tick >= FirstMeeting.WALK_TICKS:
 		FirstMeeting.ring(state, plan.world_id, plan.purpose, plan.number)
+	_tick_day(state, plan)
 	if plan.mode != ExpeditionState.Mode.AWAY or state.clock.tick < plan.next_day_end_tick():
 		return
 	if state.gate.mode == GateState.RingMode.LOCKED or state.gate.has_incoming():
 		return
-	var rng: RandomNumberGenerator = state.random.stream(ID)
-	var result: String = resolve_day.call(state, plan.day_results.size(), rng)
+	if plan.trouble != null:
+		FieldTrouble.land(state, plan)
+	var result: String = plan.today
+	plan.today = ""
 	plan.day_results.append(result)
 	if result == ExpeditionState.DAY_MISSED:
 		ExpeditionRescue.miss(state)
 	elif plan.day_results.size() >= plan.days() or plan.recalled:
-		_return(state, rng)
+		_return(state, state.random.stream(ID))
+
+
+## The event of the day [param plan]'s team is in happens when it is due, and a setback that waits
+## goes on (FieldTrouble).
+func _tick_day(state: GameState, plan: ExpeditionState) -> void:
+	if FieldTrouble.is_due(state, plan):
+		var rng: RandomNumberGenerator = state.random.stream(ID)
+		plan.today = resolve_day.call(state, plan.day_results.size(), rng)
+	FieldTrouble.tick(state, plan)
 
 
 ## True when the team just through the Ring met an Extreme condition its kits do not cover and

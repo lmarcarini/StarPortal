@@ -45,9 +45,16 @@ STATION_PANEL_BACK,Back to the Gate,Voltar ao Portal
 STATION_STAND_BY,"Stand by: keep the wormhole open, stop slowing time.","Em espera: mantém o buraco de minhoca aberto, sem desacelerar o tempo."
 STATION_REASON_UNAVAILABLE,Not now.,Agora não.
 ALERT_TEAM_OVERDUE,Team T-{number} is overdue: dial their world,A equipe T-{number} está atrasada: disque o mundo dela
+ALERT_TEAM_IN_TROUBLE,"Team T-{number} is cut off: open the portal to them before the day ends","A equipe T-{number} está isolada: abra o portal para ela antes que o dia acabe"
+ALERT_TEAM_HURT,"Someone on team T-{number} is hurt","Alguém da equipe T-{number} se feriu"
 STATION_MISSION_SEARCH,Search for a target,Procurar um alvo
 STATION_EMPTY_SLOT,Empty slot,Vaga vazia
 STATION_TEAM_HEARD,"{world}: day {days} of {of}, last heard {heard}","{world}: dia {days} de {of}, último contato {heard}"
+STATION_TEAM_HEALTH,"Health tracker: {health}","Monitor de saúde: {health}"
+STATION_TEAM_HEALTH_FINE,"everyone is well","todos bem"
+STATION_TEAM_HEALTH_LIGHT,"{name} has a light injury","{name} tem um ferimento leve"
+STATION_TEAM_HEALTH_SERIOUS,"{name} has a serious injury","{name} tem um ferimento grave"
+STATION_TEAM_HEALTH_TROUBLE,"the team is cut off","a equipe está isolada"
 STATION_ORDER_MISSION,"Order a mission: dial, send the team, close.","Ordenar missão: discar, enviar a equipe, fechar."
 STATION_OPEN_RECORD,Open record: the location record in the Archive.,Abrir registro: o registro do local no Arquivo.
 ALERT_TEAM_WAITING,Team T-{number} is waiting for the Ring: close it to let them through,A equipe T-{number} aguarda o Anel: feche-o para deixá-la passar
@@ -79,6 +86,8 @@ WIRE_CANDIDATE_WAITING,CANDIDATE,CANDIDATO
 WIRE_REQUEST_DUE,REQUEST DUE,PEDIDO VENCE
 WIRE_MISSION_ORDER_FAILED,ORDER FAILED,ORDEM FALHOU
 WIRE_TEAM_OVERDUE,TEAM OVERDUE,EQUIPE ATRASADA
+WIRE_TEAM_IN_TROUBLE,TEAM TROUBLE,EQUIPE ISOLADA
+WIRE_TEAM_HURT,TEAM HURT,MEMBRO FERIDO
 WIRE_INCURSION,INCURSION,INCURSÃO
 WIRE_BANKRUPTCY_COUNTDOWN,BANKRUPTCY,FALÊNCIA
 WIRE_ARTEFACT_AT_GATE,ARTEFACT,ARTEFATO

@@ -174,6 +174,7 @@ func _research_and_build_workshop(player: M15Player) -> void:
 ## 2: 22.5%, m26-staff-and-money.md section 3) its 1-hour site takes 49 minutes (or one less,
 ## by phase). Money runs short first: the player waits for the month-end.
 func _research_and_build_second_bank(player: M15Player) -> void:
+	_research(player, &"fast_charging")
 	_research(player, &"bank_array")
 	var cost: int = player.state().room_defs[BANK_DEF].build_cost_k
 	_wait(player, func() -> bool: return player.state().budget.funds_k >= cost)

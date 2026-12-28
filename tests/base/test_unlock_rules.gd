@@ -111,7 +111,7 @@ func test_projects() -> void:
 				&"excavation_survey",
 				&"plan_personnel_office",
 				&"survey_drones",
-				&"bank_array",
+				&"fast_charging",
 				&"prefab_modules",
 				&"lift_shaft",
 				&"deep_excavation",

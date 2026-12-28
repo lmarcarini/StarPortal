@@ -48,6 +48,16 @@ static func of_bench(state: GameState, room_id: StringName) -> Reason:
 	return reason(state, state.base.find_room(room_id))
 
 
+## True when someone whose post is in [param room], of its own field, is off work to rest.
+static func is_crew_resting(state: GameState, room: RoomState) -> bool:
+	for person: PersonState in StaffRules.assigned(state, room):
+		if person.role != StaffRules.slot_role(state, room):
+			continue
+		if _person_reason(state, person, room) == Reason.RESTING:
+			return true
+	return false
+
+
 static func _project_reason(state: GameState, room: RoomState) -> Reason:
 	var bench: ResearchBench = state.research.bench_of(room.id)
 	if bench == null or not bench.is_running():

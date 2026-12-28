@@ -52,8 +52,11 @@ func show_room_work(line: String) -> void:
 
 
 ## Draws the face of [param person] (null: an empty slot) in [param rect] on [param item]:
-## a coloured tile with an ink edge, the head and the shoulders.
-static func draw_face(item: CanvasItem, rect: Rect2, person: PersonState) -> void:
+## a coloured tile with an ink edge, the head and the shoulders, and a red mark on someone injured
+## unless [param shows_injury] is false (the base does not know: TeamHealth).
+static func draw_face(
+	item: CanvasItem, rect: Rect2, person: PersonState, shows_injury: bool = true
+) -> void:
 	if person == null:
 		item.draw_rect(rect, Color(RefPaint.INK, 0.4), false, 2.0)
 		return
@@ -66,7 +69,7 @@ static func draw_face(item: CanvasItem, rect: Rect2, person: PersonState) -> voi
 	else:
 		_draw_stand_in(item, rect)
 	item.draw_rect(rect, RefPaint.INK, false, 2.0)
-	if person.injury != PersonState.Injury.NONE:
+	if shows_injury and person.is_injured():
 		HardwareIcons.draw(
 			item, &"injured", Rect2(rect.end.x - 20, rect.position.y + 2, 18, 18), RefPaint.RED
 		)

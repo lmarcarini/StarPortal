@@ -31,6 +31,9 @@ func test_each_day_posts_one_event_matching_its_result() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed
 		var result: String = ExpeditionFieldDay.resolve(game, 0, rng)
+		if result.is_empty():
+			assert_int(game.expedition.trouble.setback).is_equal(FieldEventDef.Setback.MISSED)
+			result = ExpeditionFieldDay.land(game, game.expedition.trouble)
 		var events: Array[SimEvent] = game.events.drain().filter(
 			func(e: SimEvent) -> bool: return e.name == ExpeditionFieldDay.EVENT
 		)
