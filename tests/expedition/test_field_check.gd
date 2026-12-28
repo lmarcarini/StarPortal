@@ -121,6 +121,31 @@ func test_backups_are_the_others_of_the_role_but_the_seriously_hurt() -> void:
 	assert_int(FieldCheck.backups(members, StartingStaff.MEDIC, members[3])).is_equal(0)
 
 
+## Owner, 2026-12-28: someone weak beats nobody, and even the untrained have a chance.
+func test_the_weakest_specialist_beats_someone_untrained_at_every_difficulty() -> void:
+	var lowest: int = FieldCheck.UNTRAINED_MIN_PERCENT
+	for difficulty: int in range(0, 8):
+		var untrained: int = FieldCheck.chance(0, difficulty, 0, lowest)
+		assert_int(untrained).is_greater(0)
+		assert_int(FieldCheck.chance(1, difficulty)).is_greater(untrained)
+
+
+func test_one_of_the_least_hurt_steps_in() -> void:
+	var rng := RandomNumberGenerator.new()
+	var hurt: PersonState = _person(StartingStaff.SOLDIER, 5)
+	InjuryRules.injure(hurt, PersonState.Injury.LIGHT)
+	var members: Array[PersonState] = [
+		hurt, _person(StartingStaff.MEDIC, 1), _person(StartingStaff.ANALYST, 1)
+	]
+	var seen: Dictionary[PersonState, bool] = {}
+	for index: int in 50:
+		seen[FieldCheck.stand_in(members, rng)] = true
+	assert_int(seen.size()).is_equal(2)
+	assert_bool(seen.has(hurt)).is_false()
+	assert_object(FieldCheck.stand_in([hurt], rng)).is_same(hurt)
+	assert_object(FieldCheck.stand_in([], rng)).is_null()
+
+
 func test_pool_of_events_with_valid_rules() -> void:
 	var events: Array[FieldEventDef] = FieldEvents.all()
 	assert_int(events.size()).is_equal(19)

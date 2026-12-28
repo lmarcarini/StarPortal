@@ -76,7 +76,7 @@ static func _purpose_id(args: Dictionary) -> String:
 
 ## The line of a field event: its title, then its success text (the finding) or its failure
 ## text naming who rolled: "Thin ice: The ice broke under Dr Ana Reis: a light injury." With
-## nobody of the check's profession on the team, nobody rolled and nobody was hurt: "Thin ice:
+## no name (older saves, nobody of the check's profession) nobody was hurt: "Thin ice:
 ## The ice broke under the team: nobody was hurt."
 static func field_event_line(args: Dictionary) -> String:
 	var def: FieldEventDef = FieldEvents.find(StringName(str(args.get("event_id", ""))))

@@ -52,10 +52,9 @@ func test_each_day_posts_one_event_matching_its_result() -> void:
 		var hurt: int = (
 			game.staff.people.filter(func(p: PersonState) -> bool: return p.is_injured()).size()
 		)
-		# With nobody of the lead profession on the team the check rolls at skill 0 and its
-		# injury lands on no one.
-		var rolled: bool = not str(events[0].args[3]).is_empty()
-		assert_int(hurt).is_equal(1 if rolled and outcome in ["light", "serious"] else 0)
+		# With nobody of the lead profession someone steps in, so an injury always lands on someone.
+		assert_str(str(events[0].args[3])).is_not_empty()
+		assert_int(hurt).is_equal(1 if outcome in ["light", "serious", "critical"] else 0)
 	assert_bool(seen.has(ExpeditionFieldDay.FINDING)).is_true()
 	assert_bool(seen.has("light")).is_true()
 	assert_bool(seen.has("wasted")).is_true()
