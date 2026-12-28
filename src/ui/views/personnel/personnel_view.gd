@@ -1,20 +1,23 @@
 class_name PersonnelView
 extends GameView
-## The Personnel folder (docs/content/m26-staff-and-money.md section 6), open on the Office desk
+## The Personnel folder (docs/content/interface-reference.md section 10), open on the Office desk
 ## (DeskBackdrop) in a manila folder (TwoSheetFolder): the [PersonnelBoard] (header, Roster and
-## Candidates divider tabs, the list) on the left and the SELECTED [PersonnelPanel] on the
-## right. Hire, dismiss (hold), assign and unassign are commands; a refusal shows on the panel.
-## The D-pad moves along the rows; (A) or Enter on a person opens Assign… (on a candidate,
-## focuses Hire); (B) or Esc backs out of Assign…; (Y) toggles the sub-tabs, and the gamepad
-## shoulders switch them too (past the first or last they switch the main tabs). The view
-## rereads the state on every staff, money and room event, on showing, and on ticks that change
-## an arrival's hours left, so it stays right while paused.
+## Candidates divider tabs, filter keys, the list) on the left and the chosen person's page
+## ([PersonnelPanel]) on the right. Hire, dismiss (hold), assign and unassign are commands; a
+## refusal shows on the page. The D-pad moves along the rows; (A) or Enter on one goes to the
+## page's main key ("Send to <room>", Hire); (B) or Esc there comes back to the row; (Y) toggles
+## the sub-tabs, and the gamepad shoulders switch them too (past the first or last they switch
+## the main tabs). The view rereads the state on every staff, money and room event, on showing,
+## and on ticks that change an arrival's hours left, so it stays right while paused.
 ## Bible: docs/content/m26-staff-and-money.md section 6
 
 ## "Show on plan" was pressed for [param person_id]: the switcher opens the Base on them.
 signal show_on_plan(person_id: StringName)
 ## Another section was opened, or &"" to go back to the desk (the DESK key, Esc).
 signal drawer_requested(drawer: StringName)
+
+## How wide the chosen person's sheet is.
+const FILE_WIDTH: float = 490.0
 
 var backdrop := DeskBackdrop.new()
 
@@ -39,6 +42,7 @@ func _ready() -> void:
 	backdrop.tabs.current = &"personnel"
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
+	_paper.file_width = FILE_WIDTH
 	add_child(_paper)
 	move_child(_columns, -1)
 	backdrop.drawer_requested.connect(_on_drawer)
@@ -47,6 +51,7 @@ func _ready() -> void:
 	_board.row_chosen.connect(_on_chosen)
 	_board.row_activated.connect(_on_activated)
 	_board.page_changed.connect(_on_page_changed)
+	_board.filter_changed.connect(refresh)
 	_panel.assign_pressed.connect(assign)
 	_panel.unassign_pressed.connect(unassign)
 	_panel.dismiss_held.connect(dismiss)
@@ -119,8 +124,7 @@ func refresh() -> void:
 	if _board.row_of(shown) == null:
 		var rows: Array[PersonnelRow] = _board.rows()
 		shown = rows[0].id if not rows.is_empty() else &""
-	if not _panel.is_picking() or shown != _panel.get_id():
-		_panel.show_id(state, shown)
+	_panel.show_id(state, shown)
 	_board.mark(shown)
 	_signature = _staff_signature(state)
 
@@ -183,8 +187,7 @@ func _submit(command: Command) -> CommandResult:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
-	if _panel.is_picking() and event.is_action_pressed(&"ui_cancel"):
-		_panel.show_id(_simulation.state, _panel.get_id())
+	if _is_on_page() and event.is_action_pressed(&"ui_cancel"):
 		_focus_row()
 		get_viewport().set_input_as_handled()
 		return
@@ -223,6 +226,12 @@ func _layout() -> void:
 	DeskLayout.place(_columns, TwoSheetFolder.content(size.x))
 
 
+## True while the keyboard or the gamepad is on the chosen person's page.
+func _is_on_page() -> bool:
+	var owner_now: Control = get_viewport().gui_get_focus_owner()
+	return owner_now != null and owner_now.has_focus(true) and _panel.is_ancestor_of(owner_now)
+
+
 func _focus_row() -> void:
 	var row: PersonnelRow = _board.row_of(_panel.get_id())
 	(row if row != null else get_default_focus()).grab_focus()
@@ -238,12 +247,9 @@ func _on_activated(id: StringName) -> void:
 	if _simulation == null:
 		return
 	_on_chosen(id)
-	if _simulation.state.staff.find_person(id) != null:
-		_panel.open_rooms()
-		return
-	var hire_button: Button = _panel.get_hire_button()
-	if hire_button.visible and not hire_button.disabled:
-		hire_button.grab_focus()
+	var key: Button = _panel.main_key()
+	if key != null:
+		key.grab_focus()
 
 
 func _on_page_changed(_page: PersonnelBoard.Page) -> void:

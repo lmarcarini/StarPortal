@@ -1,10 +1,9 @@
 class_name PersonnelText
 extends RefCounted
-## Text of the Personnel tab (docs/content/m26-staff-and-money.md section 6): the header
-## ("Staff 5 · Beds 5/6 · Salaries $5k a day"), a person's role, skill stars, salary and
-## room ("Research Lab", "Unassigned", "Arriving in 3 d 4 h"), a candidate's pipeline, fee and
-## arrival time, a room on the Assign… list with its slots and effect, and a refused hire,
-## dismiss or assign in plain words. Pure: reads the state, never changes it.
+## Text of the Personnel folder (docs/content/m26-staff-and-money.md section 6): the header
+## ("Staff 5 · Beds 5/6 · Salaries $5k a day"), a person's role, skill, salary and room ("Research
+## Lab", "No post", "Arriving in 3 d 4 h"), a candidate's pipeline and fee, a room's posts,
+## and a refused hire, dismiss or assign in plain words. Pure: reads the state, never changes it.
 ## Bible: docs/content/m26-staff-and-money.md section 6
 
 ## A skill star. ASCII, because the default font has no ★ (the layout sketch uses "***").
@@ -54,7 +53,7 @@ static func salary(salary_k: int) -> String:
 	return _tr(&"STAFF_SALARY").format({"money": MoneyLabel.format_k(salary_k)})
 
 
-## Where [param person] is in [param state]: the room's name, "Unassigned", or
+## Where [param person] is in [param state]: the room's name, "No post", or
 ## "Arriving in 3 d 4 h"; an injury the base knows of first ("Light injury: 1 d 4 h to recover ·
 ## Workshop", at 1x).
 static func where(state: GameState, person: PersonState) -> String:
@@ -90,22 +89,44 @@ static func _place(state: GameState, person: PersonState) -> String:
 	return room_name(state, state.base.find_room(person.room_id))
 
 
+## Where [param person] is, in a word or two for the list: "Arriving in 3 d", "Injured, 1 d 4 h",
+## "Away with a team", "No post" or the room.
+static func place_short(state: GameState, person: PersonState) -> String:
+	if not person.is_on_base(state.clock.tick):
+		return _place(state, person)
+	if TeamHealth.shows_injury(state, person):
+		if person.injury < PersonState.Injury.CRITICAL:
+			var left: String = ResearchText.duration(person.recovery_left)
+			return _tr(&"STAFF_SHORT_INJURED").format({"time": left})
+		var is_dead: bool = _critical_key(state, person) == &"STAFF_INJURED_DEAD"
+		return _tr(&"STAFF_SHORT_DEAD" if is_dead else &"STAFF_SHORT_CRITICAL")
+	if StaffRules.is_on_team(state, person.id):
+		return _tr(&"STAFF_SHORT_AWAY")
+	if not person.is_assigned():
+		return _tr(&"STAFF_UNASSIGNED")
+	return room_word(state, state.base.find_room(person.room_id))
+
+
+## True when [param person] is on the base with nowhere to work.
+static func has_no_post(state: GameState, person: PersonState) -> bool:
+	if person.is_assigned() or not person.is_on_base(state.clock.tick):
+		return false
+	return not StaffRules.is_on_team(state, person.id)
+
+
+## "Research Lab" for [param room], or "" for null.
+static func room_word(state: GameState, room: RoomState) -> String:
+	if room == null:
+		return ""
+	var def: RoomDef = state.room_defs.get(room.def_id)
+	return _tr(def.name_key) if def != null else String(room.def_id)
+
+
 ## "Research Lab (Level 1)" for [param room], or "" for null.
 static func room_name(state: GameState, room: RoomState) -> String:
 	if room == null:
 		return ""
-	var def: RoomDef = state.room_defs.get(room.def_id)
-	var name: String = _tr(def.name_key) if def != null else String(room.def_id)
-	return _tr(&"STAFF_ROOM").format({"room": name, "level": room.level})
-
-
-## "Base: +1 skill in their room · Leaves in 5 d · Academia · Fee: 30 days' pay ($30k)" for
-## [param candidate] in [param state] (docs/content/m27-daily-rhythm.md section 3); no lean
-## part for a candidate without one.
-static func candidate_line(state: GameState, candidate: CandidateState) -> String:
-	var line: String = "%s · %s" % [leaves(state, candidate), offer(candidate)]
-	var hint: String = lean_hint(candidate.lean)
-	return line if hint.is_empty() else "%s · %s" % [hint, line]
+	return _tr(&"STAFF_ROOM").format({"room": room_word(state, room), "level": room.level})
 
 
 ## "Base" or "Field" for [param lean] (LeanRules), or "" for none.
@@ -147,15 +168,10 @@ static func offer(candidate: CandidateState) -> String:
 	)
 
 
-## "Research Lab (Level 1): 2/4 · speed 100% to 150%" for [param room] in the Assign… list of
-## [param person].
-static func room_option(state: GameState, room: RoomState, person: PersonState) -> String:
+## "2 of 4 posts taken" for [param room]: the taken ones of all.
+static func posts(state: GameState, room: RoomState) -> String:
 	var used: int = StaffRules.assigned(state, room).size()
-	var text: String = _tr(&"STAFF_ROOM_SLOTS").format(
-		{"room": room_name(state, room), "used": used, "slots": StaffRules.slots(state, room)}
-	)
-	var effect: String = StaffEffect.of_assign(state, room, person)
-	return text if effect.is_empty() else "%s · %s" % [text, effect]
+	return _tr(&"STAFF_POSTS").format({"used": used, "slots": StaffRules.slots(state, room)})
 
 
 ## The plain words for refusal [param code] of a hire, dismiss or assign command.

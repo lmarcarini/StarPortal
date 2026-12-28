@@ -51,14 +51,16 @@ static func tab(
 	item: CanvasItem, rect: Rect2, state: GameState, faction_id: StringName, open: bool
 ) -> void:
 	var def: FactionDef = state.faction_defs.get(faction_id)
-	var shown: Rect2 = rect if open else Rect2(rect.position + Vector2(0, 10), rect.size)
+	var shown: Rect2 = (
+		rect if open else Rect2(rect.position + Vector2(0, 8), rect.size - Vector2(0, 8))
+	)
 	DeskPaint.sheet(item, shown, DeskPaint.MANILA if open else Color8(176, 148, 98))
 	if def == null:
 		return
-	item.draw_rect(Rect2(shown.position + Vector2(12, 18), Vector2(14, 14)), def.accent)
+	item.draw_rect(Rect2(shown.position + Vector2(14, 15), Vector2(14, 14)), def.accent)
 	RefFit.draw_name(
 		item,
-		shown.position + Vector2(34, 25),
+		shown.position + Vector2(38, 23),
 		RefText.make(RefText.LABEL, 18, DeskPaint.INK, 2.0),
 		_tr(def.name_key).to_upper(),
 		shown.size.x - 44.0
@@ -74,10 +76,10 @@ static func left(item: CanvasItem, folder: Rect2, state: GameState, faction_id: 
 		return
 	var x: float = sheet.position.x + _PAD
 	_seal(item, sheet.position + Vector2(70, 76), def)
-	RefText.make(RefText.MONO_BOLD, 28, DeskPaint.INK).draw(
+	RefText.make(RefText.MONO_BOLD, 32, DeskPaint.INK).draw(
 		item, sheet.position + Vector2(140, 60), _tr(def.name_key).to_upper(), "lm"
 	)
-	RefText.make(RefText.LABEL_MEDIUM, 15, DeskPaint.INK_DIM, 2.0).draw(
+	RefText.make(RefText.LABEL_MEDIUM, 18, DeskPaint.INK_DIM, 2.0).draw(
 		item, sheet.position + Vector2(140, 96), _tr(FactionFolderRules.kind_key(def)), "lm"
 	)
 	item.draw_line(
@@ -101,7 +103,7 @@ static func left(item: CanvasItem, folder: Rect2, state: GameState, faction_id: 
 	_heading(item, Vector2(x, rows_top - 22), &"FACTION_HEADING_LOCATIONS")
 	var ids: Array[StringName] = FactionFolderRules.locations(state, faction_id)
 	if ids.is_empty():
-		RefText.make(RefText.MONO, 16, DeskPaint.INK_DIM).draw(
+		RefText.make(RefText.MONO, 18, DeskPaint.INK_DIM).draw(
 			item, Vector2(x, rows_top + 16), _tr(&"FACTION_NO_LOCATIONS"), "lm"
 		)
 	for i: int in ids.size():
@@ -129,7 +131,7 @@ static func right(
 	y += 30.0
 	var requests: Array[RequestRecord] = FactionFolderRules.open_requests(state, faction_id)
 	if requests.is_empty():
-		RefText.make(RefText.MONO, 16, DeskPaint.INK_DIM).draw(
+		RefText.make(RefText.MONO, 18, DeskPaint.INK_DIM).draw(
 			item, Vector2(x, y + 12), _tr(&"FACTION_NO_REQUESTS"), "lm"
 		)
 		y += 30.0
@@ -145,7 +147,7 @@ static func right(
 	y += 36.0
 	var dealings: Array[FactionFolderRules.Dealing] = FactionFolderRules.dealings(state, faction_id)
 	if dealings.is_empty():
-		RefText.make(RefText.MONO, 16, DeskPaint.INK_DIM).draw(
+		RefText.make(RefText.MONO, 18, DeskPaint.INK_DIM).draw(
 			item, Vector2(x, y), _tr(&"FACTION_NO_DEALINGS"), "lm"
 		)
 	for dealing: FactionFolderRules.Dealing in dealings:
@@ -166,7 +168,7 @@ static func _means_height(state: GameState, faction_id: StringName) -> float:
 
 
 static func _heading(item: CanvasItem, pos: Vector2, key: StringName) -> void:
-	RefText.make(RefText.LABEL_MEDIUM, 16, DeskPaint.INK_DIM, 3.0).draw(item, pos, _tr(key), "lm")
+	RefText.make(RefText.LABEL_MEDIUM, 17, DeskPaint.INK_DIM, 3.0).draw(item, pos, _tr(key), "lm")
 
 
 static func _seal(item: CanvasItem, center: Vector2, def: FactionDef) -> void:
@@ -190,7 +192,7 @@ static func _scale(item: CanvasItem, bar: Rect2, step: int) -> void:
 		item.draw_rect(rect, colour if i == step else Color(colour, 0.3))
 		var style: RefText = RefText.make(
 			RefText.LABEL if i == step else RefText.LABEL_MEDIUM,
-			15,
+			17,
 			colour if i == step else DeskPaint.INK_DIM,
 			1.0
 		)
@@ -212,7 +214,7 @@ static func _ring(item: CanvasItem, center: Vector2, radii: Vector2, colour: Col
 
 static func _temperament(item: CanvasItem, pos: Vector2, def: FactionDef) -> void:
 	if def.traits.is_empty():
-		RefText.make(RefText.MONO, 16, DeskPaint.INK_DIM).draw(
+		RefText.make(RefText.MONO, 18, DeskPaint.INK_DIM).draw(
 			item, pos, _tr(&"FACTION_TRAIT_NONE"), "lm"
 		)
 		return
@@ -224,14 +226,14 @@ static func _temperament(item: CanvasItem, pos: Vector2, def: FactionDef) -> voi
 		RefText.make(RefText.LABEL, 16, DeskPaint.INK, 2.0).draw(
 			item, tag.get_center() + Vector2(0, 1), _tr(key), "mm"
 		)
-		RefText.make(RefText.MONO, 15, DeskPaint.INK).draw(
+		RefText.make(RefText.MONO, 17, DeskPaint.INK).draw(
 			item, Vector2(pos.x + 150, y), _tr(StringName(String(key) + "_LINE")), "lm"
 		)
 
 
 static func _lines(item: CanvasItem, pos: Vector2, lines: Array[FactionFolderRules.Line]) -> void:
 	if lines.is_empty():
-		RefText.make(RefText.MONO, 16, DeskPaint.INK_DIM).draw(
+		RefText.make(RefText.MONO, 18, DeskPaint.INK_DIM).draw(
 			item, pos, _tr(&"FACTION_MEANS_NOTHING"), "lm"
 		)
 	for i: int in lines.size():
@@ -240,7 +242,7 @@ static func _lines(item: CanvasItem, pos: Vector2, lines: Array[FactionFolderRul
 		_mark(item, Vector2(pos.x + 8, y), lines[i].ticked, ink)
 		(
 			RefText
-			. make(RefText.MONO, 16, DeskPaint.INK if lines[i].ticked else DeskPaint.INK_DIM)
+			. make(RefText.MONO, 18, DeskPaint.INK if lines[i].ticked else DeskPaint.INK_DIM)
 			. draw(item, Vector2(pos.x + 28, y), lines[i].text, "lm")
 		)
 
@@ -284,10 +286,10 @@ static func _request_card(
 		Rect2(rect.position, Vector2(6, rect.size.y)),
 		faction.accent if faction != null else DeskPaint.INK
 	)
-	RefText.make(RefText.MONO, 16, DeskPaint.INK).draw(
+	RefText.make(RefText.MONO, 18, DeskPaint.INK).draw(
 		item, rect.position + Vector2(18, 22), RequestText.title(def, record), "lm"
 	)
-	RefText.make(RefText.LABEL_MEDIUM, 14, DeskPaint.INK_DIM, 1.0).draw(
+	RefText.make(RefText.LABEL_MEDIUM, 16, DeskPaint.INK_DIM, 1.0).draw(
 		item,
 		Vector2(rect.end.x - 10, rect.position.y + 22),
 		RequestText.status(state, def, record).to_upper(),
@@ -300,16 +302,16 @@ static func _dealing(
 ) -> void:
 	var date: Dictionary = TimeMath.date_of(dealing.tick)
 	var month: String = _tr(StringName("COMMAND_MONTH_%d" % date["month"])).to_upper()
-	RefText.make(RefText.MONO_BOLD, 14, DeskPaint.INK_DIM).draw(
+	RefText.make(RefText.MONO_BOLD, 16, DeskPaint.INK_DIM).draw(
 		item, pos, "%02d %s" % [date["day"], month], "lm"
 	)
-	RefText.make(RefText.MONO, 16, DeskPaint.INK).draw(
+	RefText.make(RefText.MONO, 18, DeskPaint.INK).draw(
 		item, pos + Vector2(0, 24), dealing.reason, "lm"
 	)
 	if dealing.delta == 0:
 		return
 	var ink: Color = DeskPaint.INK_GREEN if dealing.delta > 0 else DeskPaint.INK_RED
-	var arrow: Vector2 = pos + Vector2(84, 0)
+	var arrow: Vector2 = pos + Vector2(92, 0)
 	var tip: float = -7.0 if dealing.delta > 0 else 7.0
 	item.draw_colored_polygon(
 		[arrow + Vector2(-6, -tip), arrow + Vector2(6, -tip), arrow + Vector2(0, tip)], ink

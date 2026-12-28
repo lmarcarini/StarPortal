@@ -24,6 +24,8 @@ const TAB: Vector2 = Vector2(168, TABS_HEIGHT)
 ## The translation key written on the folder's one tab; &"" when a [method tab_strip] stands
 ## there instead.
 var title_key: StringName = &""
+## How wide the right sheet is.
+var file_width: float = FILE_WIDTH
 
 
 func _init() -> void:
@@ -68,19 +70,17 @@ static func tab_strip(tabs: TabBar) -> MarginContainer:
 	return strip
 
 
-## The list's sheet in [param folder].
-static func list_sheet(folder: Rect2) -> Rect2:
+## The list's sheet in [param folder], whose right sheet is [param wide].
+static func list_sheet(folder: Rect2, wide: float = FILE_WIDTH) -> Rect2:
 	var inner: Rect2 = folder.grow(-MARGIN)
-	inner.size.x -= FILE_WIDTH + GAP
+	inner.size.x -= wide + GAP
 	return inner
 
 
-## The chosen item's sheet in [param folder].
-static func file_sheet(folder: Rect2) -> Rect2:
+## The chosen item's sheet in [param folder], [param wide] pixels wide.
+static func file_sheet(folder: Rect2, wide: float = FILE_WIDTH) -> Rect2:
 	var inner: Rect2 = folder.grow(-MARGIN)
-	return Rect2(
-		Vector2(inner.end.x - FILE_WIDTH, inner.position.y), Vector2(FILE_WIDTH, inner.size.y)
-	)
+	return Rect2(Vector2(inner.end.x - wide, inner.position.y), Vector2(wide, inner.size.y))
 
 
 func _notification(what: int) -> void:
@@ -93,5 +93,5 @@ func _draw() -> void:
 	if not title_key.is_empty():
 		draw_tab(self, title_key)
 	DeskPaint.sheet(self, folder, DeskPaint.MANILA)
-	DeskPaint.sheet(self, list_sheet(folder))
-	DeskPaint.sheet(self, file_sheet(folder))
+	DeskPaint.sheet(self, list_sheet(folder, file_width))
+	DeskPaint.sheet(self, file_sheet(folder, file_width))

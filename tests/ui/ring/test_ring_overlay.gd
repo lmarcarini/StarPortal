@@ -113,8 +113,11 @@ func test_the_desk_leaves_the_ring_and_the_other_parts_clear() -> void:
 		for id: StringName in DeskLayout.REGIONS:
 			var box: Rect2 = DeskLayout.region(id, width)
 			assert_bool(Rect2(0, 0, width, 1080).encloses(box)).is_true()
-			if id == &"desk":
+			if id != &"tabs":
 				# A folder leaves the strip at its top to the key and its dividers, on the left.
+				var strip: Rect2 = Rect2(box.position, Vector2(DeskLayout.TABS_END, 66.0))
+				for part: Rect2 in parts:
+					assert_bool(strip.intersects(part)).override_failure_message(id).is_false()
 				box = box.grow_side(SIDE_TOP, -DeskLayout.FOLDER_INSET.y)
 			for part: Rect2 in parts:
 				assert_bool(box.intersects(part)).override_failure_message(id).is_false()

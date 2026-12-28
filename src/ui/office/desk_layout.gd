@@ -10,7 +10,7 @@ extends RefCounted
 ## Regions at the design width, as x, y, w, h (docs/reference/layout.json desk_*).
 const REGIONS: Dictionary[StringName, Rect2] = {
 	&"desk": Rect2(360, 104, 1424, 804),
-	&"book": Rect2(466, 104, 1124, 804),
+	&"book": Rect2(360, 104, 1424, 804),
 	&"tabs": Rect2(1764, 170, 156, 716),
 }
 ## The highest a name over a thing of the desk may stand, clear of the readings.
@@ -19,6 +19,8 @@ const NAMES_TOP: float = 78.0
 const KEY: Rect2 = Rect2(36, 8, 110, 46)
 ## Where the tabs beside that key start, relative to the desk.
 const TABS_X: float = 156.0
+## Where they end at the latest, clear of the call plate.
+const TABS_END: float = 1228.0
 ## How far a folder that fills the desk sits from the desk's edges (left and right, top).
 const FOLDER_INSET: Vector2 = Vector2(20, 66)
 ## Regions that move right with the extra width.

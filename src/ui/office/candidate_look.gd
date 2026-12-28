@@ -23,4 +23,4 @@ static func color_of(role: StringName) -> Color:
 
 ## The ink of the words that name [param role] on paper: its tab colour, dark enough to read.
 static func ink_of(role: StringName) -> Color:
-	return color_of(role).darkened(0.4)
+	return color_of(role).darkened(0.28)

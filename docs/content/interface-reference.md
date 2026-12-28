@@ -337,8 +337,8 @@ lamp is the light). The desk replaces the 2D desk of 2026-12-16 and its filing c
 - **Candidate files**: the top file shows the face, name, role and skill (diamonds, never
   asterisks); the hover line counts the files. The blotter is empty with no candidates.
 - **Open pages**: every section lies on the same desk, soft and dim behind it. The drawers and
-  the board open in `desk`; the dossier, the Factions folder and the Log book in `book`, about
-  the middle of the window. A page starts under the call plate, so a call never covers it.
+  the board open in `desk`; the dossier, the Factions folder and the Log book in `book`, as wide
+  as the desk and about the middle of a wider window. A page starts under the call plate, so a call never covers it.
 - **Side tabs** (`tabs`, down the right edge, only beside an open page): requests, personnel,
   locations, documents, factions, artefacts, Log and finances, each a manila divider with a
   symbol, its name on hover and a red count of what waits (accepted requests in hand,
@@ -358,10 +358,15 @@ lamp is the light). The desk replaces the 2D desk of 2026-12-16 and its filing c
 - **DESK key** ("← DESK", `DeskLayout.KEY`; owner, 2026-12-22): every drawer, folder, book and
   board laid on the desk has it in the desk's top left corner, with the tabs starting to its
   right. It and Esc go back to the bare desk. F4 and the Office key always open the Office.
-- **Personnel folder** (owner, 2026-12-22): a manila folder on the desk with ROSTER and
-  CANDIDATES divider tabs. The left sheet lists the people, two lines each: an edge in the
-  role's colour, the face, name, role, skill and salary, then the room or the offer. The
-  right sheet is the chosen person's file: photo, facts and the keys (Assign or Hire amber).
+- **Personnel folder** (owner, 2026-12-22; rebuilt 2026-12-28): a manila folder on the desk with
+  ROSTER and CANDIDATES divider tabs. The left sheet lists the people, one line each: an edge
+  in the role's colour, the face, name, role, skill as diamonds, the post (red when they have
+  none or are hurt; candidates: days left) and the pay. Filter keys over it keep those with no
+  post or one role, each with its count; a key with nobody is not shown. The right sheet is the
+  chosen person's page: a large photo, the facts, the rooms their role can work in (posts
+  taken, and what the person would add), and an amber "Send to <room>" for the chosen room.
+  Unassign sits beside the post; Show on plan and Dismiss (hold) at the bottom. A candidate's
+  page has the offer and Hire.
 - **Documents folder** (owner, 2026-12-22): one paper slip per document on the left, filtered
   by kind, and the open document as a typed sheet on the right; "Read with…" lays a second
   sheet beside it. World dossiers are not documents: what is known of a world is in its
@@ -370,8 +375,9 @@ lamp is the light). The desk replaces the 2D desk of 2026-12-16 and its filing c
   opened from the clipboard and the readings' funds: the money lines on the left sheet, the
   funding summary or the picked line's breakdown on the right. It has no requests: those are
   on the cork board and the request board, and offers in the call and on the wire. These three folders show the same desk and tabs (`DeskBackdrop`).
-- **Dossier** (from the candidate files): one large open folder for the chosen candidate (photo,
-  name, role, skill, preferred work, pay, fee, days left on the list), with a tab clipped
+- **Dossier** (from the candidate files): one large open folder for the chosen candidate (a large
+  photo, name, role, skill, preferred work, pay, fee, days left on the list, and the rooms they
+  could work in with the posts taken), with a tab clipped
   along the top for every candidate (a click moves between them) and a steel tray with two
   hand stamps beside it (owner, 2026-12-25): a green handle for HIRE and a red one for
   REJECT, the word on a paper label on the mount. A stamp lifts under the pointer and goes

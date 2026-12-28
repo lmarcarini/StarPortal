@@ -14,8 +14,8 @@ signal record_requested(world_id: StringName)
 signal closed
 
 ## The folder, relative to the desk area; the tabs sit above it.
-const FOLDER: Rect2 = Rect2(40, 66, 1000, 724)
-const TAB: Vector2 = Vector2(196, 50)
+const FOLDER: Rect2 = Rect2(20, 66, 1384, 724)
+const TAB: Vector2 = Vector2(220, 44)
 ## Where the first location row starts on the left page, and the row pitch.
 const ROW_HEIGHT: float = 44.0
 
@@ -89,11 +89,13 @@ func _rebuild_tabs() -> void:
 	for tab: Button in _tabs:
 		tab.queue_free()
 	_tabs.clear()
+	var room: float = DeskLayout.TABS_END - DeskLayout.TABS_X
+	var pitch: float = minf(TAB.x + 8.0, room / maxf(1.0, _ids.size()))
 	for i: int in _ids.size():
 		var tab: Button = _invisible_button()
 		tab.name = "Tab_" + String(_ids[i])
-		tab.position = Vector2(DeskLayout.TABS_X + i * (TAB.x + 8), FOLDER.position.y - TAB.y)
-		tab.size = TAB
+		tab.position = Vector2(DeskLayout.TABS_X + i * pitch, FOLDER.position.y - TAB.y)
+		tab.size = Vector2(pitch - 8.0, TAB.y)
 		tab.pressed.connect(choose.bind(_ids[i]))
 		add_child(tab)
 		_tabs.append(tab)

@@ -9,6 +9,8 @@ extends RefCounted
 const AMBER_KEY: StringName = &"DeskAmberKey"
 ## Button variation of a photo clipped to a page: a white mat round the picture.
 const PHOTO: StringName = &"DeskPhoto"
+## Button variation of a filter key over a list: small, dark while chosen.
+const CHIP: StringName = &"DeskChip"
 
 const _KEY: Color = Color8(250, 246, 232)
 const _KEY_EDGE: Color = Color8(150, 140, 116)
@@ -52,11 +54,23 @@ static func _add_text(theme: Theme) -> void:
 static func _add_keys(theme: Theme) -> void:
 	for type: StringName in [&"Button", &"OptionButton"]:
 		_add_key(theme, type, _KEY, _KEY_EDGE)
-	for type: StringName in [AMBER_KEY, PHOTO]:
+	for type: StringName in [AMBER_KEY, PHOTO, CHIP]:
 		theme.set_type_variation(type, &"Button")
 	_add_key(theme, AMBER_KEY, _AMBER, _AMBER_EDGE)
 	_add_key(theme, PHOTO, Color8(244, 242, 234), Color8(200, 194, 176))
 	theme.set_color(&"font_color", PHOTO, DeskPaint.INK_DIM)
+	_add_chip(theme)
+
+
+static func _add_chip(theme: Theme) -> void:
+	_add_key(theme, CHIP, _KEY, _KEY_EDGE)
+	theme.set_font_size(&"font_size", CHIP, 17)
+	theme.set_stylebox(&"normal", CHIP, _box(Color(_KEY, 0.4), _KEY_EDGE, 10, 4))
+	theme.set_stylebox(&"hover", CHIP, _box(_KEY, DeskPaint.INK_DIM, 10, 4))
+	for state: StringName in [&"pressed", &"hover_pressed"]:
+		theme.set_stylebox(state, CHIP, _box(DeskPaint.INK, DeskPaint.INK, 10, 4))
+	for colour: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+		theme.set_color(colour, CHIP, DeskPaint.SHEET)
 
 
 static func _add_key(theme: Theme, type: StringName, fill: Color, edge: Color) -> void:
