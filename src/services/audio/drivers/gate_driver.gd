@@ -59,9 +59,7 @@ func _update(delta: float) -> void:
 
 ## The Ring's look now, as the Gate station computes it.
 func _look_now() -> RingLook:
-	var game: GameState = state()
-	var ticks: int = game.balance.dial_duration_ticks if game.balance != null else 1
-	return RingLook.of(game.gate, game.clock.tick, ticks)
+	return RingLook.of_state(state())
 
 
 ## First look after a bind: no sound for what is already true, but the loops that belong to it.
@@ -102,9 +100,10 @@ func _phase_changed(before: RingLook, now: RingLook) -> void:
 	_failed_dial = false
 
 
-## The Ring opened: a dial that locked (its eighth seal, then the burst) or an answered call.
+## The Ring opened: a dial that locked (its eighth seal, unless the lock sequence already played
+## it, then the burst) or an answered call.
 func _opened(before: RingLook) -> void:
-	if before.phase == RingLook.Phase.DIALING:
+	if before.phase == RingLook.Phase.DIALING and before.seals < RingLook.SEALS:
 		_queued.append([&"gate_seal_final", 1.0, 0.0])
 	_queued.append([&"gate_open", 1.0, 0.0])
 	service.start_loop(&"gate_horizon", HORIZON)
@@ -119,6 +118,8 @@ func _dial_fell_through() -> void:
 func _dial_seals(from_seals: int, to_seals: int) -> void:
 	for seal: int in range(from_seals + 1, mini(to_seals, RingLook.SEALS - 1) + 1):
 		_queued.append([&"gate_seal", _seal_pitch(seal), SEAL_GAP_S])
+	if to_seals >= RingLook.SEALS and from_seals < RingLook.SEALS:
+		_queued.append([&"gate_seal_final", 1.0, 0.0])
 
 
 func _start_hum(seals: int) -> void:
@@ -143,7 +144,7 @@ static func _seal_pitch(seal: int) -> float:
 
 ## Pitch of the dial hum with [param seals] locked.
 static func _hum_pitch(seals: int) -> float:
-	return lerpf(HUM_PITCH_LOW, HUM_PITCH_HIGH, float(seals) / float(RingLook.SEALS - 1))
+	return lerpf(HUM_PITCH_LOW, HUM_PITCH_HIGH, minf(1.0, float(seals) / float(RingLook.SEALS - 1)))
 
 
 func _on_dial_resolved(outcome: int, _address_key: String) -> void:

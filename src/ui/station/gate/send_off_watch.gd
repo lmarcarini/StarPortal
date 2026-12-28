@@ -4,15 +4,15 @@ extends Node
 ## mission order run by the base goes through while the clock runs, and the wormhole would close
 ## on people still walking the ramp. When a team is sent and the view is not up, it asks for the
 ## Gate and opens the portal view, which holds the clock; the view's keys wait, and once the last
-## of the team is through (and their ripple has run) it closes the view again, so the order goes on
-## to close the wormhole.
+## of the team is through (and their ripple has spread) it closes the view again, so the
+## order goes on to close the wormhole.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
 
 ## A send-off is about to play: the Gate should be shown.
 signal gate_wanted
 
 ## Seconds the view stays after the last of the team is through.
-const LINGER: float = HorizonRipples.SECONDS
+const LINGER: float = 1.6
 ## Longest the view stays for the walk, in seconds.
 const LONGEST: float = RampSendOff.MAX_SECONDS + 2.0
 

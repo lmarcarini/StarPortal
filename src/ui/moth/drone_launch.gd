@@ -2,18 +2,20 @@ class_name DroneLaunch
 extends Control
 ## The Drone seen leaving (docs/content/location-record.md section 4, Step 3): it lifts off its
 ## station in the hall (or off the DRONE key), flies into the open Ring, shrinking
-## with distance, and splashes into the horizon; a ripple spreads over it and the screen flashes
-## white, then [signal finished]. Drawn over everything else, in screen space: the Drone is its
-## own small 3D model (DroneModel3D) seen from behind. Reads no state.
+## with distance, and splashes into the horizon, whose water ripples ([signal splashed]);
+## the screen flashes white, then [signal finished]. Drawn over everything else, in screen
+## space: the Drone is its own small 3D model (DroneModel3D) seen from behind. Reads no state.
 ## Bible: docs/content/location-record.md section 4 (Step 3)
 
+## The Drone reached the horizon: its water should ripple.
+signal splashed
 ## The flight reached the white flash.
 signal finished
 
 ## Seconds of each part: the lift, the flight, the splash and the flash.
 const LIFT: float = 0.45
 const FLIGHT: float = 1.3
-const SPLASH: float = 0.45
+const SPLASH: float = 0.8
 const FLASH: float = 0.3
 const SECONDS: float = LIFT + FLIGHT + SPLASH + FLASH
 ## How far the Drone lifts above where it rests, in pixels, and how big it is drawn there (a
@@ -30,7 +32,6 @@ const PITCH: float = 0.43
 const FRAME_METRES: float = 2.08
 ## The model's render size.
 const RENDER: Vector2i = Vector2i(320, 320)
-const RIPPLE: Color = Color(0.75, 0.9, 1.0)
 
 var _seconds: float = 0.0
 var _running: bool = false
@@ -106,6 +107,9 @@ func is_running() -> bool:
 func advance(seconds: float) -> void:
 	if not _running:
 		return
+	var arrive: float = LIFT + FLIGHT
+	if _seconds < arrive and _seconds + seconds >= arrive:
+		splashed.emit()
 	_seconds += seconds
 	_aim(_ease(clampf(_seconds / (LIFT + FLIGHT * 0.5), 0.0, 1.0)))
 	queue_redraw()
@@ -153,14 +157,6 @@ func _draw() -> void:
 		var rect := Rect2(at - Vector2(side, side) * 0.5, Vector2(side, side))
 		draw_texture_rect(_view.get_texture(), rect, false)
 		return
-	var splash: float = clampf((_seconds - arrive) / SPLASH, 0.0, 1.0)
-	for ring: int in 3:
-		var grow: float = clampf(splash * 1.4 - ring * 0.2, 0.0, 1.0)
-		if grow <= 0.0:
-			continue
-		var colour := Color(RIPPLE, (1.0 - grow) * 0.8)
-		draw_arc(_to, _radius * (0.1 + grow * 0.9), 0.0, TAU, 64, colour, 6.0 * (1.0 - grow) + 1.0)
-	draw_circle(_to, _radius * 0.9, Color(RIPPLE, (1.0 - splash) * 0.35))
 	var flash: float = clampf((_seconds - arrive - SPLASH * 0.5) / (SPLASH * 0.5 + FLASH), 0.0, 1.0)
 	if flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, flash))

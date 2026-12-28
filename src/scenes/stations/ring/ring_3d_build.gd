@@ -113,12 +113,12 @@ static func material_for(surface_name: String) -> Material:
 	return _materials.get(surface_name, _materials["GateStone"])
 
 
-## A flat unit disc facing +z, UV 0..1, with rings for the surge to bend.
+## A flat unit disc facing +z, UV 0..1, with rings close enough for the waves to bend.
 static func disc() -> ArrayMesh:
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings: int = 16
-	var spokes: int = 64
+	var rings: int = 48
+	var spokes: int = 128
 	for r: int in rings:
 		for s: int in spokes:
 			var pts: Array[Vector2] = []

@@ -86,7 +86,7 @@ Everything else (generator hum, ambience, call ringing, alarms) continues.
 | `gate_dial_hum` (loop, stops_on_pause) | while DIALING | rising machine hum, pitch climbs with seals locked |
 | `gate_seal` | each seal lamp lighting (1–7) | heavy mechanical clunk, a bit higher each seal |
 | `gate_seal_final` | the 8th seal (CAIRN's mark) as the dial resolves | heavier clunk + lock |
-| `gate_open` | IDLE/DIALING → OPEN | the burst: charge, whoosh, sub boom, settling |
+| `gate_open` | IDLE/DIALING → OPEN | the burst: charge, whoosh, sub boom, settling; after a dial seen on the alien panel, only once the panel has gone |
 | `gate_horizon` (loop) | while OPEN | shimmering low hum |
 | `gate_close` | OPEN → IDLE | horizon collapses, downward sweep, thump |
 | `gate_dial_fail` | dial resolves without a lock | power-down whine, seals releasing |
