@@ -10,10 +10,9 @@ STAFF_HEADING,PERSONNEL,PESSOAL
 STAFF_HEADER,Staff {staff} · Beds {used}/{beds} · Salaries {salaries} a day,Equipe {staff} · Camas {used}/{beds} · Salários {salaries} por dia
 STAFF_TAB_ROSTER,Roster,Equipe
 STAFF_TAB_CANDIDATES,Candidates ({n}),Candidatos ({n})
-STAFF_SELECTED,SELECTED,SELECIONADO
 STAFF_SKILL,Skill {n},Nível {n}
 STAFF_SALARY,{money} / 30 d,{money} / 30 d
-STAFF_UNASSIGNED,Unassigned,Sem posto
+STAFF_UNASSIGNED,No post,Sem posto
 STAFF_LEAVES,Leaves in {days} d,Sai em {days} d
 STAFF_ARRIVING,Arriving in {time},Chega em {time}
 STAFF_ROOM,{room} (Level {level}),{room} (Nível {level})
@@ -22,10 +21,22 @@ STAFF_LEAN_BASE,Base,Base
 STAFF_LEAN_FIELD,Field,Campo
 STAFF_LEAN_BASE_HINT,Base: +1 skill in their room,Base: +1 de nível na sala
 STAFF_LEAN_FIELD_HINT,Field: +1 skill on expeditions,Campo: +1 de nível em expedições
-STAFF_ROOM_SLOTS,{room}: {used}/{slots},{room}: {used}/{slots}
+STAFF_POSTS,{used} of {slots} posts taken,{used} de {slots} vagas ocupadas
+STAFF_CAN_WORK_IN,CAN WORK IN,PODE TRABALHAR EM
+STAFF_NOWHERE_YET,No room for this role yet.,Ainda não há sala para esta função.
+STAFF_SEND_TO,Send to {room},Enviar para {room}
+STAFF_SHORT_INJURED,"Injured, {time}","Ferido, {time}"
+STAFF_SHORT_CRITICAL,Critical injury,Ferimento crítico
+STAFF_SHORT_DEAD,Died,Morreu
+STAFF_SHORT_AWAY,Away with a team,Fora com uma equipe
+STAFF_FILTER_ALL,All,Todos
+STAFF_FILTER_SCIENTIST,Scientists,Cientistas
+STAFF_FILTER_ENGINEER,Engineers,Engenheiros
+STAFF_FILTER_SOLDIER,Soldiers,Soldados
+STAFF_FILTER_ANALYST,Analysts,Analistas
+STAFF_FILTER_MEDIC,Medics,Médicos
 STAFF_EFFECT_SPEED,research {before} to {after} pts/h,pesquisa de {before} para {after} pts/h
 STAFF_EFFECT_BUILD,building +{before}% to +{after}%,obras de +{before}% para +{after}%
-STAFF_ASSIGN,Assign…,Designar…
 STAFF_UNASSIGN,Unassign,Tirar do posto
 STAFF_DISMISS,Dismiss (hold),Dispensar (segure)
 STAFF_HIRE,Hire (fee {fee}),Contratar (taxa {fee})
@@ -33,7 +44,8 @@ STAFF_BACK,Back,Voltar
 STAFF_REQUESTED,Requested. It happens on the next tick.,Pedido feito. Acontece no próximo instante.
 STAFF_HIRED,Hired. On base now.,Contratado. Já está na base.
 STAFF_DISMISSED,Dismissed.,Dispensado.
-STAFF_NO_ROOM,No room has a free slot for this role.,Nenhuma sala tem vaga para esta função.
+STAFF_NO_ROOM,Every post for this role is taken.,Todas as vagas desta função estão ocupadas.
+STAFF_NO_ROOM_FOR_ROLE,No room for this role is built.,Nenhuma sala para esta função foi construída.
 STAFF_SLOTS,Staff {used}/{slots},Equipe {used}/{slots}
 STAFF_SLOT_ASSIGN,Assign someone,Designar alguém
 STAFF_SLOT_EMPTY,+ Empty slot,+ Vaga livre

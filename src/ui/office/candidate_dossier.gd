@@ -15,9 +15,9 @@ signal stamped(command: Command)
 signal closed
 
 ## The folder, the tabs' row and the stamp tray, relative to the dossier.
-const FOLDER: Rect2 = Rect2(180, 150, 680, 640)
-const TABS_Y: float = 84.0
-const STAND: Rect2 = Rect2(900, 220, 180, 440)
+const FOLDER: Rect2 = Rect2(20, 66, 1150, 724)
+const TAB: Vector2 = Vector2(132, 44)
+const STAND: Rect2 = Rect2(1204, 208, 180, 440)
 
 var desk_key: RefKey = DeskBackdrop.back_key("DossierDesk")
 var hire_stamp := StampKey.new()
@@ -47,8 +47,8 @@ func _init() -> void:
 		add_child(stamp)
 	hire_stamp.position = STAND.position + Vector2(15, 16)
 	reject_stamp.position = STAND.position + Vector2(15, 226)
-	_portrait.set_portrait_scale(2)
-	_portrait.position = FOLDER.position + Vector2(36, 60)
+	_portrait.set_portrait_scale(DossierPaint.PHOTO_SCALE)
+	_portrait.position = FOLDER.position + DossierPaint.PHOTO_AT
 	add_child(_portrait)
 	add_child(desk_key)
 
@@ -100,13 +100,14 @@ func _rebuild_tabs() -> void:
 	for tab: Button in _tabs:
 		tab.queue_free()
 	_tabs.clear()
-	var width: float = minf(124.0, (FOLDER.size.x + 200.0) / maxf(1.0, _ids.size()))
+	var room: float = FOLDER.end.x - DeskLayout.TABS_X
+	var width: float = minf(TAB.x, room / maxf(1.0, _ids.size()))
 	for i: int in _ids.size():
 		var tab: Button = Button.new()
 		tab.flat = true
 		tab.self_modulate = Color(1, 1, 1, 0)
-		tab.position = Vector2(FOLDER.position.x + i * width, TABS_Y)
-		tab.size = Vector2(width - 6, 40)
+		tab.position = Vector2(DeskLayout.TABS_X + i * width, FOLDER.position.y - TAB.y)
+		tab.size = Vector2(width - 6, TAB.y)
 		tab.pressed.connect(_choose.bind(_ids[i]))
 		add_child(tab)
 		_tabs.append(tab)
@@ -149,8 +150,8 @@ func _draw() -> void:
 	DeskPaint.sheet(self, FOLDER, DeskPaint.MANILA)
 	DossierPaint.page(self, FOLDER, _state, candidate)
 	if not _refusal.is_empty():
-		RefText.make(RefText.MONO_BOLD, 18, DeskPaint.INK_RED).draw(
-			self, FOLDER.position + Vector2(36, FOLDER.size.y - 36), _refusal_text(), "lm"
+		RefText.make(RefText.LABEL, 22, DeskPaint.INK_RED).draw(
+			self, FOLDER.position + Vector2(52, FOLDER.size.y - 48), _refusal_text(), "lm"
 		)
 	var pads: Array[Rect2] = []
 	for stamp: StampKey in [hire_stamp, reject_stamp]:
@@ -163,17 +164,18 @@ func _draw_tabs() -> void:
 		var candidate: CandidateState = _state.recruitment.find_candidate(_ids[i])
 		var rect: Rect2 = Rect2(_tabs[i].position, _tabs[i].size)
 		var lifted: bool = _ids[i] == _current
-		if lifted:
-			rect.position.y -= 8
+		if not lifted:
+			rect = rect.grow_side(SIDE_TOP, -8.0)
 		draw_rect(rect, CandidateLook.color_of(candidate.role))
 		DeskPaint.tiled(self, rect, DeskPaint.PLASTIC, Color(1, 1, 1, 0.25))
 		var surname: String = candidate.name.get_slice(" ", candidate.name.get_slice_count(" ") - 1)
-		RefText.make(RefText.LABEL, 15, DeskPaint.INK, 1.0).draw(
-			self, rect.get_center() + Vector2(0, 2), surname.to_upper(), "mm"
-		)
-		draw_rect(
-			Rect2(rect.position + Vector2(rect.size.x * 0.5 - 4, rect.size.y - 6), Vector2(8, 24)),
-			Color8(176, 178, 172),
-			false,
-			2.0
+		(
+			RefFit
+			. shrunk(
+				RefText.make(RefText.LABEL, 17, DeskPaint.INK, 1.0),
+				surname.to_upper(),
+				rect.size.x - 12.0,
+				11
+			)
+			. draw(self, rect.get_center() + Vector2(0, 1), surname.to_upper(), "mm")
 		)

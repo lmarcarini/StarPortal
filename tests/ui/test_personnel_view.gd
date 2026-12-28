@@ -1,6 +1,6 @@
 ## Tests for the Personnel tab: the header, roster and candidate rows, hire, dismiss (hold),
-## assign and unassign through the commands with refusals shown plainly, the Assign… list
-## with its effect, refreshing while paused and on showing, the D-pad, (A), (B), (Y) and the
+## assign and unassign through the commands with refusals shown plainly, the filter keys, the
+## rooms with their effect, refreshing while paused and on showing, the D-pad, (A), (B), (Y) and the
 ## shoulders, the new-candidate dot and "Leaves in",
 ## the way back to the desk, and the layout on the desk in en and pt_BR with the real fonts.
 ## Bible: docs/content/m26-staff-and-money.md section 6
@@ -54,23 +54,50 @@ func test_roster_and_header_from_the_start() -> void:
 	assert_int(_rows().size()).is_equal(5)
 	var first: Array[String] = _rows()[0].texts()
 	assert_str(first[1]).is_equal("Scientist")
-	assert_str(first[2]).is_equal("***")
-	assert_str(first[3]).is_equal("$45k / 30 d")
-	assert_str(first[4]).is_equal("Research Lab (Level 1)")
-	assert_str(_rows()[0].labels()[2].tooltip_text).is_equal("Skill 3")
+	assert_str(first[2]).is_equal("Research Lab")
+	assert_str(first[3]).is_equal("$45k")
+	assert_int(_rows()[0].get_skill().skill).is_equal(3)
+	assert_str(_rows()[0].get_skill().tooltip_text).is_equal("Skill 3")
 	var where: Array[String] = []
 	for row: PersonnelRow in _rows():
-		where.append(row.texts()[4])
-	assert_bool(where.has("Unassigned")).is_true()
+		where.append(row.texts()[2])
+	assert_bool(where.has("No post")).is_true()
 
 
 func test_candidates_show_fee_and_arrival() -> void:
 	_view.get_board().show_page(PersonnelBoard.Page.CANDIDATES)
 	assert_int(_rows().size()).is_equal(8)
 	assert_str(_rows()[0].texts()[0]).is_equal("Dr Ines Moreau")
-	assert_str(_rows()[0].texts()[4]).is_equal(
-		"Base: +1 skill in their room · Leaves in 5 d · Academia · Fee: 30 days' pay ($27k)"
+	assert_str(_rows()[0].texts()[2]).is_equal("Leaves in 5 d")
+	assert_str(_rows()[0].get_skill().tooltip_text).contains("Base: +1 skill in their room")
+	_rows()[0].grab_focus()
+	assert_str(_view.get_panel().lines()[3]).is_equal(
+		"Leaves in 5 d\nAcademia · Fee: 30 days' pay ($27k)"
 	)
+
+
+## The keys over the list keep one role, or those with no post, and count them; when nobody is
+## left under the chosen key, everyone is shown again.
+func test_the_filter_keys_keep_part_of_the_list() -> void:
+	var filters: PersonnelFilters = _view.get_board().get_filters()
+	assert_str(filters.get_button(PersonnelFilters.ALL).text).is_equal("All 5")
+	filters.get_button(StartingStaff.SCIENTIST).pressed.emit()
+	(
+		assert_array(_rows().map(func(row: PersonnelRow) -> String: return row.texts()[1]))
+		. contains_same(["Scientist"])
+	)
+	assert_int(_rows().size()).is_less(5)
+	assert_bool(_rows()[0].selected).is_true()
+	filters.get_button(PersonnelFilters.NO_POST).pressed.emit()
+	for row: PersonnelRow in _rows():
+		assert_str(row.texts()[2]).is_equal("No post")
+	for person: PersonState in _state().staff.people:
+		if not person.is_assigned():
+			person.room_id = &"somewhere"
+	_view.refresh()
+	assert_str(filters.current).is_equal(PersonnelFilters.ALL)
+	assert_int(_rows().size()).is_equal(5)
+	assert_bool(filters.get_button(PersonnelFilters.NO_POST).visible).is_false()
 
 
 ## A new candidate puts a dot on the Candidates sub-tab while paused, until it is shown; the
@@ -85,8 +112,8 @@ func test_new_candidate_dot_and_countdown() -> void:
 	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8) •"])
 	board.show_page(PersonnelBoard.Page.CANDIDATES)
 	assert_array(board.tab_titles()).is_equal(["Roster", "Candidates (8)"])
-	assert_str(_rows()[0].texts()[4]).contains("Leaves in 3 d · ")
-	assert_str(_rows()[7].texts()[4]).contains("Leaves in 12 d · ")
+	assert_str(_rows()[0].texts()[2]).is_equal("Leaves in 3 d")
+	assert_str(_rows()[7].texts()[2]).is_equal("Leaves in 12 d")
 
 
 func test_hire_then_no_free_bed_is_shown_plainly() -> void:
@@ -104,13 +131,13 @@ func test_hire_then_no_free_bed_is_shown_plainly() -> void:
 	assert_bool(hire.disabled).is_true()
 	_view.hire(_rows()[0].id)
 	assert_int(_state().staff.people.size()).is_equal(6)
-	assert_str(_view.get_panel().lines()[5]).is_equal("No free bed. Build Quarters.")
+	assert_str(_view.get_panel().get_notice()).is_equal("No free bed. Build Quarters.")
 
 
 func test_hired_person_is_on_base_at_once_while_paused() -> void:
 	_view.hire(&"candidate_3")
 	_view.get_board().show_page(PersonnelBoard.Page.ROSTER)
-	assert_str(_rows()[5].texts()[4]).is_equal("Unassigned")
+	assert_str(_rows()[5].texts()[2]).is_equal("No post")
 
 
 func test_hire_while_running_says_requested_until_applied() -> void:
@@ -119,10 +146,10 @@ func test_hire_while_running_says_requested_until_applied() -> void:
 	_rows()[0].grab_focus()
 	_view.hire(_rows()[0].id)
 	assert_int(_state().staff.people.size()).is_equal(5)
-	assert_str(_view.get_panel().lines()[5]).is_equal("Requested. It happens on the next tick.")
+	assert_str(_view.get_panel().get_notice()).is_equal("Requested. It happens on the next tick.")
 	_simulation.advance_tick()
 	assert_int(_state().staff.people.size()).is_equal(6)
-	assert_str(_view.get_panel().lines()[5]).is_equal("Hired. On base now.")
+	assert_str(_view.get_panel().get_notice()).is_equal("Hired. On base now.")
 
 
 func test_dismiss_is_a_hold_button() -> void:
@@ -135,43 +162,43 @@ func test_dismiss_is_a_hold_button() -> void:
 	(dismiss as HoldButton).advance(HoldButton.HOLD_SECONDS + 0.1)
 	assert_object(_state().staff.find_person(id)).is_null()
 	assert_int(_rows().size()).is_equal(4)
-	assert_str(_view.get_panel().lines()[5]).is_equal("Dismissed.")
+	assert_str(_view.get_panel().get_notice()).is_equal("Dismissed.")
 
 
-func test_assign_lists_rooms_with_effect_then_unassign() -> void:
+func test_the_page_lists_rooms_with_effect_and_sends_then_unassigns() -> void:
 	var lab: RoomState = PowerFixture.first_room(_state(), ResearchRules.LAB_DEF)
 	var person: PersonState = _new_scientist(2)
 	_view.refresh()
-	var row: PersonnelRow = _view.get_board().row_of(person.id)
-	row.grab_focus()
-	_view._on_activated(person.id)
-	var panel: PersonnelPanel = _view.get_panel()
-	assert_bool(panel.is_picking()).is_true()
-	var picks: Array[Button] = panel.room_buttons()
-	assert_int(picks.size()).is_equal(2)
-	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · research 60 to 80 pts/h")
-	assert_str(picks[1].text).is_equal("Back")
-	picks[0].pressed.emit()
-	assert_str(person.room_id).is_equal(lab.id)
-	assert_bool(panel.is_picking()).is_false()
 	_view.get_board().row_of(person.id).grab_focus()
-	var unassign: Button = panel.buttons()[1]
-	assert_bool(unassign.visible).is_true()
-	unassign.pressed.emit()
+	var panel: PersonnelPanel = _view.get_panel()
+	var choices: Array[RoomChoice] = panel.room_choices()
+	assert_int(choices.size()).is_equal(1)
+	assert_array(choices[0].words).is_equal(
+		["Research Lab (Level 1)", "2 of 4 posts taken", "research 60 to 80 pts/h"]
+	)
+	assert_bool(choices[0].button_pressed).is_true()
+	assert_str(panel.get_send_button().text).is_equal("Send to Research Lab")
+	panel.get_send_button().pressed.emit()
+	assert_str(person.room_id).is_equal(lab.id)
+	assert_bool(panel.get_send_button().visible).is_false()
+	assert_bool(panel.get_unassign_button().visible).is_true()
+	panel.get_unassign_button().pressed.emit()
 	assert_bool(person.is_assigned()).is_false()
 
 
-func test_full_room_is_not_offered_and_refusal_is_plain() -> void:
+func test_full_room_cannot_be_chosen_and_refusal_is_plain() -> void:
 	var lab: RoomState = PowerFixture.first_room(_state(), ResearchRules.LAB_DEF)
 	StaffFixture.scientists(_state(), lab, [1, 1])
 	var person: PersonState = _new_scientist(3)
 	_view.refresh()
 	_view.get_board().row_of(person.id).grab_focus()
 	var panel: PersonnelPanel = _view.get_panel()
-	assert_bool(panel.buttons()[0].disabled).is_true()
-	assert_str(panel.lines()[5]).is_equal("No room has a free slot for this role.")
+	assert_bool(panel.get_send_button().visible).is_false()
+	assert_bool(panel.room_choices()[0].disabled).is_true()
+	assert_str(panel.room_choices()[0].words[2]).is_equal("The room is full.")
+	assert_str(panel.get_notice()).is_equal("Every post for this role is taken.")
 	_view.assign(person.id, lab.id)
-	assert_str(panel.lines()[5]).is_equal("The room is full.")
+	assert_str(panel.get_notice()).is_equal("The room is full.")
 
 
 func test_b_backs_out_and_y_toggles_pages() -> void:
@@ -179,11 +206,13 @@ func test_b_backs_out_and_y_toggles_pages() -> void:
 	_view.refresh()
 	_view.get_board().row_of(person.id).grab_focus()
 	_view._on_activated(person.id)
+	assert_object(_root.get_viewport().gui_get_focus_owner()).is_same(
+		_view.get_panel().get_send_button()
+	)
 	var cancel := InputEventAction.new()
 	cancel.action = &"ui_cancel"
 	cancel.pressed = true
 	_view._unhandled_input(cancel)
-	assert_bool(_view.get_panel().is_picking()).is_false()
 	assert_object(_root.get_viewport().gui_get_focus_owner()).is_same(
 		_view.get_board().row_of(person.id)
 	)

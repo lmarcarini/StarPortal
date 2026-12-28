@@ -18,10 +18,10 @@ signal document_requested(document_id: StringName)
 signal closed
 
 ## The book, relative to the desk area; the divider tabs sit above it.
-const BOOK: Rect2 = Rect2(20, 66, 1084, 724)
-const TAB: Vector2 = Vector2(128, 44)
+const BOOK: Rect2 = Rect2(20, 66, 1384, 724)
+const TAB: Vector2 = Vector2(146, 44)
 ## The page inside the cover, relative to the book.
-const PAGE: Rect2 = Rect2(16, 16, 1052, 630)
+const PAGE: Rect2 = Rect2(16, 16, 1352, 630)
 ## Rows built beyond the page's edges, so focus can step onto them.
 const _SPARE: float = 3.0 * LogBookPaint.ROW
 const _WHEEL_STEP: float = 3.0 * LogBookPaint.ROW

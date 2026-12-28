@@ -178,7 +178,7 @@ func _hire_first_candidate(player: M15Player) -> StringName:
 	return person.id
 
 
-## Assign… on the new scientist lists the lab with its effect; picking it raises research to
+## The new scientist's page lists the lab with its effect; Send to raises research to
 ## 150%.
 func _assign_to_the_lab(player: M15Player, person_id: StringName) -> void:
 	var switcher: ViewSwitcher = _make_switcher(player)
@@ -187,12 +187,13 @@ func _assign_to_the_lab(player: M15Player, person_id: StringName) -> void:
 	var view := switcher.get_view(&"personnel") as PersonnelView
 	view.get_board().row_of(person_id).grab_focus()
 	await UiInput.settle(switcher)
-	var assign: Button = view.get_panel().buttons()[0]
-	assert_str(assign.text).is_equal("Assign…")
-	await UiInput.click(assign)
-	var picks: Array[Button] = view.get_panel().room_buttons()
-	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · research 60 to 90 pts/h")
-	await UiInput.click(picks[0])
+	var choices: Array[RoomChoice] = view.get_panel().room_choices()
+	assert_array(choices[0].words).is_equal(
+		["Research Lab (Level 1)", "2 of 4 posts taken", "research 60 to 90 pts/h"]
+	)
+	var send: Button = view.get_panel().get_send_button()
+	assert_str(send.text).is_equal("Send to Research Lab")
+	await UiInput.click(send)
 	_free_ui()
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
 	assert_str(player.state().staff.find_person(person_id).room_id).is_equal(lab.id)

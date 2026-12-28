@@ -17,6 +17,27 @@ static func rooms_for(state: GameState, person: PersonState) -> Array[RoomState]
 	return found
 
 
+## The standing rooms of [param state] with posts for the role of [param person], other than their
+## own, full or not: those with a free post first, each in base order.
+static func work_rooms(state: GameState, person: PersonState) -> Array[RoomState]:
+	return rooms_of_role(state, person.role).filter(
+		func(room: RoomState) -> bool: return room.id != person.room_id
+	)
+
+
+## The standing rooms of [param state] with posts for [param role], full or not: those with a
+## free post first, each in base order.
+static func rooms_of_role(state: GameState, role: StringName) -> Array[RoomState]:
+	var open: Array[RoomState] = []
+	var full: Array[RoomState] = []
+	for room: RoomState in state.base.rooms:
+		if not PowerRules.is_standing(room) or StaffRules.slots(state, room) == 0:
+			continue
+		if StaffRules.slot_role(state, room) == role:
+			(open if StaffRules.free_slots(state, room) > 0 else full).append(room)
+	return open + full
+
+
 ## The Unassigned people on base who can fill an empty slot of [param room], in roster order.
 static func people_for(state: GameState, room: RoomState) -> Array[PersonState]:
 	if StaffRules.free_slots(state, room) <= 0 or not PowerRules.is_standing(room):

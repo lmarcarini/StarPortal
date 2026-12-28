@@ -286,6 +286,10 @@ review line is added under the Confidence block. There is no Settings toggle.
 
 ## 6. UI
 
+> **Revised 2026-12-28:** the Personnel folder is described in
+> [interface-reference.md](interface-reference.md) section 10: filter keys, one line per person, and
+> "Send to <room>" in place of Assign….
+
 > **Revised by M2.7:** see `docs/content/m27-daily-rhythm.md` section 4; nothing here is monthly any more.
 
 **A Personnel tab (F5), available from the start (PO proposal).** It follows the owner's
