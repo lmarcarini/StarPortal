@@ -12,7 +12,7 @@ const SEVERITIES: Array[StringName] = [INFO, WARN, ALARM]
 
 ## Kind: lab_idle, research_done, staff_unassigned, candidate_waiting, request_due,
 ## artefact_hazard, artefact_at_gate, site_finished, funds_red,
-## team_in_trouble, team_hurt,
+## team_critical, team_in_trouble, team_hurt,
 ## rescue or no_way_in.
 var kind: StringName = &""
 ## One of SEVERITIES.

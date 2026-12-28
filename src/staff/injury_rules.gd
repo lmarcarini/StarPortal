@@ -12,6 +12,8 @@ extends RefCounted
 const LIGHT_DAYS: int = 2
 ## Days a serious injury takes to heal at 1x.
 const SERIOUS_DAYS: int = 8
+## Days a critical injury leaves to live away from the base (CriticalRules).
+const CRITICAL_DAYS: int = 1
 ## Patients one Infirmary holds.
 const PATIENTS: int = 4
 ## Recovery speed resting outside an Infirmary.
@@ -24,22 +26,25 @@ const MEDIC_SPEED: int = 3
 const SERIOUS_CHECK_SKILL: int = 1
 
 
-## Injures [param person] with [param injury]; recovery restarts at its full length. A serious
-## injury is never made light this way (the worse one stays). NONE does nothing.
+## Injures [param person] with [param injury]; recovery restarts at its full length. An injury is
+## never made milder this way (the worse one stays), and a critical person hurt again gains no time.
+## NONE does nothing.
 static func injure(person: PersonState, injury: PersonState.Injury) -> void:
-	if injury == PersonState.Injury.NONE:
+	if injury == PersonState.Injury.NONE or person.injury >= PersonState.Injury.CRITICAL:
 		return
+	person.injury = maxi(person.injury, injury) as PersonState.Injury
+	var days: int = LIGHT_DAYS
 	if person.injury == PersonState.Injury.SERIOUS:
-		injury = PersonState.Injury.SERIOUS
-	person.injury = injury
-	var days: int = SERIOUS_DAYS if injury == PersonState.Injury.SERIOUS else LIGHT_DAYS
+		days = SERIOUS_DAYS
+	elif person.injury == PersonState.Injury.CRITICAL:
+		days = CRITICAL_DAYS
 	person.recovery_left = days * TimeMath.TICKS_PER_DAY
 
 
-## The skill [param person] counts as in field checks: 1 while seriously injured, else skill
-## plus a Field lean's point (LeanRules.field_bonus(), owner decision 2026-12-16).
+## The skill [param person] counts as in field checks: 1 while seriously injured or worse, else
+## skill plus a Field lean's point (LeanRules.field_bonus(), owner decision 2026-12-16).
 static func check_skill(person: PersonState) -> int:
-	if person.injury == PersonState.Injury.SERIOUS:
+	if person.injury >= PersonState.Injury.SERIOUS:
 		return mini(person.skill, SERIOUS_CHECK_SKILL)
 	return person.skill + LeanRules.field_bonus(person)
 
@@ -58,8 +63,9 @@ static func speeds(state: GameState, away: Array[StringName] = []) -> Dictionary
 	return result
 
 
-## Runs one tick of recovery in [param state] (people in [param away] wait). Returns the
-## people healed this tick, in roster order.
+## Runs one tick of recovery in [param state] (people in [param away] wait). A critical person who
+## is home is out of danger: they heal as from a serious injury. Returns the people healed
+## this tick, in roster order.
 static func recover(state: GameState, away: Array[StringName] = []) -> Array[PersonState]:
 	var healed: Array[PersonState] = []
 	if not state.staff.people.any(func(p: PersonState) -> bool: return p.is_injured()):
@@ -68,6 +74,9 @@ static func recover(state: GameState, away: Array[StringName] = []) -> Array[Per
 	for person: PersonState in state.staff.people:
 		if not by_id.has(person.id):
 			continue
+		if person.injury == PersonState.Injury.CRITICAL:
+			person.injury = PersonState.Injury.SERIOUS
+			person.recovery_left = SERIOUS_DAYS * TimeMath.TICKS_PER_DAY
 		var speed: int = XenoPerks.recovery_speed(state, person, by_id[person.id])
 		person.recovery_left = maxi(0, person.recovery_left - speed)
 		if person.recovery_left == 0:

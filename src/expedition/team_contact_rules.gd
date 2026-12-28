@@ -60,15 +60,18 @@ static func is_team_talk(conversation: StringName) -> bool:
 
 
 ## The leader the base talks to: of the trip an open call is about (FindCall), else of the team
-## out now; null when there is none.
+## out now; null when there is none. The next person speaks for a leader who died.
 static func leader(state: GameState) -> PersonState:
 	var active: ActiveConversation = state.conversations.active
 	if active == null or active.trip == 0:
-		return state.staff.find_person(state.expedition.leader_id)
+		var team: Array[PersonState] = TeamHealth.living(state, state.expedition)
+		return null if team.is_empty() else team[0]
 	var page: TripPage = TripPages.numbered(state, active.trip)
-	if page == null or page.people.is_empty():
-		return null
-	return state.staff.find_person(StringName(str(page.people[0]["id"])))
+	for member: Dictionary in page.people if page != null else []:
+		var person: PersonState = state.staff.find_person(StringName(str(member["id"])))
+		if person != null:
+			return person
+	return null
 
 
 ## The name of the leader of the team the base talks to, or "" when no team is out.

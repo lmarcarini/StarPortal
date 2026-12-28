@@ -50,9 +50,16 @@ func tick(state: GameState) -> void:
 	state.expeditions.acting = null
 
 
-## Runs the rescue window of [param plan], or ends its field day due by now (once CAIRN's
+## Runs out the time of the critical members of [param plan] (CriticalRules), then runs its rescue
+## window, or ends its field day due by now (once CAIRN's
 ## wormhole is closed), then checks in, returns the team, or misses the check-in.
 func _tick_team(state: GameState, plan: ExpeditionState) -> void:
+	if CriticalRules.comes_home(state, plan):
+		FieldTrouble.leave_it(state, plan)
+		plan.coming_home = true
+	if not plan.coming_home and not CriticalRules.tick(state, plan):
+		ExpeditionRescue.lose_team(state, ExpeditionRescue.LOST_NO_ANSWER)
+		return
 	if plan.mode == ExpeditionState.Mode.MISSING:
 		ExpeditionRescue.tick(state, state.random.stream(ID))
 		return
@@ -120,6 +127,7 @@ func _return(state: GameState, rng: RandomNumberGenerator) -> void:
 	if page != null:
 		page.brought = brought
 	TripPages.close(state, plan, _page_outcome(success, early), added)
+	CriticalRules.remove(state, CriticalRules.dead(state, plan), world_id)
 	plan.clear()
 	TeamContactRules.open_return(state, world_id)
 	state.events.post(RETURNED_EVENT, [world_id, purpose, success, team])
@@ -156,13 +164,11 @@ static func _specimens(brought: Array[Dictionary]) -> int:
 	return count
 
 
-## The names of [param state]'s team, leader first (people no longer on the roster skipped).
+## The names of the living of [param state]'s team, leader first.
 static func team_names(state: GameState) -> Array[String]:
 	var names: Array[String] = []
-	for person_id: StringName in state.expedition.member_ids():
-		var person: PersonState = state.staff.find_person(person_id)
-		if person != null:
-			names.append(person.name)
+	for person: PersonState in TeamHealth.living(state, state.expedition):
+		names.append(person.name)
 	return names
 
 
@@ -175,6 +181,6 @@ static func injuries(state: GameState) -> Vector2i:
 			continue
 		if person.injury == PersonState.Injury.LIGHT:
 			counts.x += 1
-		elif person.injury == PersonState.Injury.SERIOUS:
+		elif person.injury >= PersonState.Injury.SERIOUS:
 			counts.y += 1
 	return counts

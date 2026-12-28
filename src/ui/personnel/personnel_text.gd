@@ -63,9 +63,21 @@ static func where(state: GameState, person: PersonState) -> String:
 		var key: StringName = &"STAFF_INJURED_LIGHT"
 		if person.injury == PersonState.Injury.SERIOUS:
 			key = &"STAFF_INJURED_SERIOUS"
+		elif person.injury >= PersonState.Injury.CRITICAL:
+			key = _critical_key(state, person)
 		parts.append(_tr(key).format({"time": ResearchText.duration(person.recovery_left)}))
 	parts.append(_place(state, person))
 	return " · ".join(parts)
+
+
+## Critical or dead, on a team away: without the Health tracker the base knows only what it last
+## heard, never that they died.
+static func _critical_key(state: GameState, person: PersonState) -> StringName:
+	if not TeamHealth.tracks(state):
+		return &"STAFF_INJURED_CRITICAL_HEARD"
+	if person.injury == PersonState.Injury.DEAD:
+		return &"STAFF_INJURED_DEAD"
+	return &"STAFF_INJURED_CRITICAL"
 
 
 static func _place(state: GameState, person: PersonState) -> String:

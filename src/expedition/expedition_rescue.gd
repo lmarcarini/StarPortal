@@ -48,7 +48,7 @@ static func miss(state: GameState) -> void:
 ## window running out loses the team. [param rng] is the expedition's seeded generator.
 static func tick(state: GameState, rng: RandomNumberGenerator) -> void:
 	var plan: ExpeditionState = state.expedition
-	if plan.signal_tick < 0 and _comes_unhailed(state):
+	if plan.signal_tick < 0 and comes_unhailed(state):
 		plan.signal_tick = state.clock.tick
 		state.events.post(&"rescue_signal_sent", [plan.world_id])
 		return
@@ -65,9 +65,9 @@ static func tick(state: GameState, rng: RandomNumberGenerator) -> void:
 		_arrive(state, rng)
 
 
-## True when the missing team sees the base's own wormhole open and comes through without a word:
-## the base has no Ring radio to hail it with.
-static func _comes_unhailed(state: GameState) -> bool:
+## True when a team that needs the base sees the base's own wormhole open and comes through without
+## a word: the base has no Ring radio to hail it with.
+static func comes_unhailed(state: GameState) -> bool:
 	var radio: bool = ResearchPerks.has(state, ResearchPerks.RING_RADIO)
 	return not radio and not state.gate.is_incoming_lock() and is_open_to_team(state)
 
@@ -128,11 +128,8 @@ static func _end_team_call(state: GameState, world: StringName) -> void:
 ## The team reaches the Ring: survival rolls, then the deceased leave and the rest come home.
 static func _arrive(state: GameState, rng: RandomNumberGenerator) -> void:
 	var plan: ExpeditionState = state.expedition
-	var members: Array[PersonState] = []
-	for person_id: StringName in plan.member_ids():
-		var person: PersonState = state.staff.find_person(person_id)
-		if person != null:
-			members.append(person)
+	var members: Array[PersonState] = TeamHealth.living(state, plan)
+	var dead: Array[StringName] = CriticalRules.dead(state, plan)
 	var days: int = (state.clock.tick - plan.missed_tick) / TimeMath.TICKS_PER_DAY
 	var facts: WorldFacts = ExpeditionRules.risk_facts(state)
 	if facts == null:
@@ -143,9 +140,7 @@ static func _arrive(state: GameState, rng: RandomNumberGenerator) -> void:
 		return
 	var world_id: StringName = plan.world_id
 	TripPages.close_with(state, plan, "rescued", {}, deceased)
-	for person_id: StringName in deceased:
-		state.events.post(&"member_deceased", [state.staff.find_person(person_id).name, world_id])
-		state.staff.remove_person(person_id)
+	CriticalRules.remove(state, dead + deceased, world_id)
 	plan.clear()
 	_end_team_call(state, world_id)
 	state.events.post(&"team_rescued", [world_id, members.size() - deceased.size()])

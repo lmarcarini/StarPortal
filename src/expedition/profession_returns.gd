@@ -109,14 +109,9 @@ static func raise_one(
 	)
 
 
-## The members of [param state]'s acting team still on the roster, leader first.
+## The living members of [param state]'s acting team, leader first.
 static func team(state: GameState) -> Array[PersonState]:
-	var people: Array[PersonState] = []
-	for person_id: StringName in state.expedition.member_ids():
-		var person: PersonState = state.staff.find_person(person_id)
-		if person != null:
-			people.append(person)
-	return people
+	return TeamHealth.living(state, state.expedition)
 
 
 static func _is_category(fact: WorldReport.Fact) -> bool:

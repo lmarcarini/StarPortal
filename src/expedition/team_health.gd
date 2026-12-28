@@ -7,6 +7,16 @@ extends RefCounted
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Trouble during the day)
 
 
+## The people of [param plan]'s team alive and on the roster, in team order: the first leads.
+static func living(state: GameState, plan: ExpeditionState) -> Array[PersonState]:
+	var found: Array[PersonState] = []
+	for person_id: StringName in plan.member_ids():
+		var person: PersonState = state.staff.find_person(person_id)
+		if person != null and person.injury != PersonState.Injury.DEAD:
+			found.append(person)
+	return found
+
+
 ## True when the base sees the condition of a team away.
 static func tracks(state: GameState) -> bool:
 	return ResearchPerks.has(state, ResearchPerks.HEALTH_TRACKER)
@@ -22,7 +32,7 @@ static func shows_injury(state: GameState, person: PersonState) -> bool:
 	return true
 
 
-## The people of [param plan]'s team injured now, by person id.
+## The people of [param plan]'s team injured now (or dead), by person id.
 static func hurt(state: GameState, plan: ExpeditionState) -> Array[StringName]:
 	var found: Array[StringName] = []
 	for person_id: StringName in plan.member_ids():

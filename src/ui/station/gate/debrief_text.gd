@@ -140,9 +140,9 @@ static func added_counts(page: TripPage) -> Dictionary[String, int]:
 	return counts
 
 
-## The state of member [param person_id] after the trip: "Fit", "Light injury", "Serious
-## injury", "Did not survive", or "Missing" for a lost team. [param person] is their roster
-## entry, null when they are no longer on it.
+## The state of member [param person_id] after the trip: "Fit", "Light injury", "Serious injury",
+## "Critical injury", "Did not survive", or "Missing" for a lost team. [param person] is their
+## roster entry, null when they are no longer on it.
 static func status(debrief: DebriefRules.Debrief, person_id: String, person: PersonState) -> String:
 	var injury: String = _injury(debrief, person_id, person)
 	if injury.is_empty():
@@ -175,12 +175,7 @@ static func _injury(
 		return str(debrief.page.injuries[person_id])
 	if person == null:
 		return ""
-	match person.injury:
-		PersonState.Injury.LIGHT:
-			return "light"
-		PersonState.Injury.SERIOUS:
-			return "serious"
-	return ""
+	return PersonState.INJURY_NAMES[person.injury] if person.is_injured() else ""
 
 
 static func _tr(key: StringName) -> String:

@@ -93,6 +93,7 @@ func test_departure_and_return_write_log_lines() -> void:
 func test_injury_line_follows_the_actual_severity() -> void:
 	var cases: Array = [
 		["en", "serious", "a serious injury"],
+		["en", "critical", "a critical injury, one day to get them home"],
 		["en", "light", "a serious injury, kept light by the medic"],
 		["pt_BR", "serious", "um ferimento grave"],
 		["pt_BR", "light", "um ferimento grave, mantido leve pelo médico"],
@@ -106,7 +107,8 @@ func test_injury_line_follows_the_actual_severity() -> void:
 		)
 		var line: String = ExpeditionLogText.line(entry.args, "")
 		assert_str(line).ends_with(": %s." % case[2])
-		assert_int(line.countn("grave") + line.countn("serious")).is_equal(1)
+		var named: int = 0 if outcome == "critical" else 1
+		assert_int(line.countn("grave") + line.countn("serious")).is_equal(named)
 
 
 ## A missed check-in, a rescue and a loss name the trip's purpose and leader from its departure

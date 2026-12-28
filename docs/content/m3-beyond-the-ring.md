@@ -284,8 +284,29 @@ happens at an hour nobody knows, 6 to 18 hours into the day (`FieldTrouble`).
 the field stays with the team (serious counts as skill 1 in checks) and returns with it, then is
 off work: in an Infirmary that is on, if it has room (4 patients), recovery is 2× faster, 3×
 with a medic in it; otherwise they rest at normal speed. Healed, they return to their rooms.
-The Infirmary joins the Base build palette at the unlock, not research: $300k, 6 hours, 5 MW, upkeep $40k per 30 days, 2 medic slots. No one dies in the
-field in M3 except through a missed check-in: in a rescue, or in a lost team.
+The Infirmary joins the Base build palette at the unlock, not research: $300k, 6 hours, 5 MW, upkeep $40k per 30 days, 2 medic slots. People die only
+away from the base: of a critical injury (below), in a rescue, or in a lost team.
+
+**Critical injuries (owner, 2026-12-28).** How a person is lost for good without the whole team being
+cut off (`CriticalRules`). A serious injury in the field turns **critical** when the world's threat is
+High, or when the person was seriously hurt already.
+
+- **A medic on the team prevents it,** since a medic turns the serious injury light. So does Field
+  medicine (B03).
+- **One day to live.** Critical, a person dies 24 hours later unless they are home by then. Home in
+  time, they are out of danger and heal as from a serious injury (8 days at 1x). Critical counts as
+  skill 1 in checks and as serious in a rescue's survival roll; being hurt again takes no time off.
+- **Getting them home.** With the Ring radio, open the portal, hail the team and order it home. Without
+  the radio the team comes through by itself as soon as the base opens a portal to its world. Either
+  way the mission ends early.
+- **Knowing.** With the Health tracker the team card, the roster and an alarm show who is critical and
+  the time left, and that someone died. Without it the base learns when it next hears from the team or
+  when the team is home.
+- **The dead** stay with their team, doing nothing, until the trip ends: then they leave the roster
+  with a Log line each ("Sgt Owen Hale (T-1) did not survive on STILLWATER."). If the leader dies, the
+  next member speaks for the team. A team with nobody left alive is lost.
+- A one-day trip is home before the day runs out unless its return is held up; the risk is on two-day
+  trips, a longer stay and a team that is cut off.
 
 **Missed check-in and rescue.** A missed check-in is a due check-in, or the return, that does
 not come; a team that comes home before any check-in fell due never opens a rescue. When one is
