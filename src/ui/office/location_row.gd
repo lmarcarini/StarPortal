@@ -14,6 +14,11 @@ signal pin_toggled(world_id: StringName, on: bool)
 ## Height of a row.
 const HEIGHT: float = 58.0
 const _THUMB: Rect2 = Rect2(22, 5, 80, 48)
+## Where each column starts, as a share of the row's width; a word keeps to its own column.
+const _CODE_X: float = 0.37
+const _THREAT_X: float = 0.585
+const _STATUS_X: float = 0.675
+const _SLIP_X: float = 0.79
 
 ## The location shown.
 var world_id: StringName = &""
@@ -103,26 +108,37 @@ func _draw() -> void:
 	var mid: float = row.get_center().y
 	var x: float = size.x
 	var ink: Color = DeskPaint.INK if _named else DeskPaint.INK_DIM
-	RefText.make(RefText.LABEL, 22, ink, 2.0).draw(self, Vector2(118, mid), _upper(), "lm")
-	var code_box := Rect2(x * 0.40, mid - 13, 84, 26)
+	RefFit.draw_name(
+		self,
+		Vector2(118, mid),
+		RefText.make(RefText.LABEL, 22, ink, 2.0),
+		_upper(),
+		x * _CODE_X - 130.0
+	)
+	var code_box := Rect2(x * _CODE_X, mid - 13, 84, 26)
 	draw_rect(code_box, DeskPaint.INK, false, 2.0)
 	RefText.make(RefText.MONO_BOLD, 15, DeskPaint.INK).draw(
 		self, code_box.get_center(), _code, "mm"
 	)
-	RefText.make(RefText.MONO, 16, DeskPaint.INK).draw(
-		self, Vector2(x * 0.40 + 104, mid), _biome, "lm"
-	)
-	RefText.make(RefText.LABEL, 16, _threat_ink, 1.0).draw(
-		self, Vector2(x * 0.62, mid), _threat, "lm"
-	)
-	RefText.make(RefText.LABEL_MEDIUM, 14, DeskPaint.INK_DIM, 1.0).draw(
-		self, Vector2(x * 0.70, mid), _status, "lm"
-	)
+	var biome_x: float = x * _CODE_X + 100.0
+	_draw_word(RefText.make(RefText.MONO, 16, DeskPaint.INK), _biome, biome_x, x * _THREAT_X)
+	var threat: RefText = RefText.make(RefText.LABEL, 16, _threat_ink, 1.0)
+	_draw_word(threat, _threat, x * _THREAT_X, x * _STATUS_X)
+	var status: RefText = RefText.make(RefText.LABEL_MEDIUM, 15, DeskPaint.INK_DIM, 1.0)
+	_draw_word(status, _status, x * _STATUS_X, x * _SLIP_X)
 	if _team:
 		RefIcons.draw(self, &"team", Rect2(x - 96, mid - 13, 26, 26), Color8(60, 90, 160))
-	_draw_slip(Vector2(x * 0.78, mid))
+	_draw_slip(Vector2(x * _SLIP_X, mid))
 	if has_focus(true) or is_hovered():
 		RefPaint.outline(self, row.grow(2.0), RefPaint.AMBER_HI, 2.0)
+
+
+## Draws [param text] from [param from] so that it ends clear of the column at [param to].
+func _draw_word(style: RefText, text: String, from: float, to: float) -> void:
+	var room: float = to - from - 10.0
+	var fitted: RefText = RefFit.shrunk(style, text, room, 12)
+	var mid: float = (HEIGHT - 4) * 0.5 + (-2.0 if is_hovered() or has_focus(true) else 0.0)
+	fitted.draw(self, Vector2(from, mid), RefFit.clipped(fitted, text, room), "lm")
 
 
 func _upper() -> String:

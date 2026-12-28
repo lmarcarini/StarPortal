@@ -142,3 +142,21 @@ func test_work_on_takes_only_an_active_request_and_saves() -> void:
 	saved.erase(RequestRecord.WORKED_ON_KEY)
 	assert_array(RequestRecord.validate_dict(saved)).is_empty()
 	assert_bool(RequestRecord.from_dict(saved).worked_on).is_false()
+
+
+## The title of an order wraps clear of its red corner, and long words are cut, not spilled.
+func test_a_title_keeps_clear_of_the_order_corner() -> void:
+	_accepted(ORDER)
+	_accepted(SURVEY).worked_on = true
+	var real_locale: String = TranslationServer.get_locale()
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		_desk().open_board()
+		var column: BoardColumn = _desk().board.columns[RequestBoardRules.IN_PROGRESS]
+		assert_int(column.get_cards().size()).is_equal(2)
+		for card: RequestCard in column.get_cards():
+			var room: float = RequestCard.SIZE.x - (74.0 if card.is_order() else 28.0)
+			var style: RefText = RefText.make(RefText.LABEL, 22, DeskPaint.INK, 1.0)
+			for line: String in card.get_lines():
+				assert_float(style.width(line)).is_less_equal(room)
+	TranslationServer.set_locale(real_locale)

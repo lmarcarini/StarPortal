@@ -11,6 +11,8 @@ extends Button
 const SIZE: Vector2 = Vector2(220, 150)
 ## Pixels the card lifts when hovered.
 const LIFT: float = 8.0
+## Side of the ORDER corner; the title wraps clear of it.
+const CORNER: float = 58.0
 ## Drag data key.
 const DRAG_KEY: String = "request_uid"
 
@@ -47,10 +49,10 @@ func show_record(state: GameState, record: RequestRecord) -> void:
 	var faction: FactionDef = null if def == null else state.faction_defs.get(def.faction)
 	_party = "" if faction == null else tr(faction.name_key)
 	_accent = DeskPaint.INK_DIM if faction == null else faction.accent.darkened(0.25)
-	_lines = _wrap(RequestText.title(def, record), 2)
 	_status = RequestText.status(state, def, record)
 	_order = RequestBoardRules.is_order(state, record)
 	_result = record.state
+	_lines = _wrap(RequestText.title(def, record), 2)
 	_help.set_text(RequestText.help(state, def, record))
 	queue_redraw()
 
@@ -92,18 +94,10 @@ func _set_hover(on: bool) -> void:
 
 func _wrap(text: String, max_lines: int) -> PackedStringArray:
 	var face: RefText = RefText.make(RefText.LABEL, 22, DeskPaint.INK, 1.0)
-	var lines: PackedStringArray = [""]
-	for word: String in text.to_upper().split(" ", false):
-		var last: int = lines.size() - 1
-		var joined: String = word if lines[last].is_empty() else lines[last] + " " + word
-		if face.width(joined) <= SIZE.x - 28.0 or lines[last].is_empty():
-			lines[last] = joined
-		elif lines.size() < max_lines:
-			lines.append(word)
-		else:
-			lines[last] = lines[last] + "…"
-			break
-	return lines
+	var room: float = SIZE.x - 28.0
+	if _order and _result == RequestRecord.RequestState.ACTIVE:
+		room -= CORNER - 12.0
+	return RefFit.wrapped(face, text.to_upper(), room, max_lines)
 
 
 func _draw() -> void:
@@ -134,7 +128,7 @@ func _draw() -> void:
 
 func _draw_order_corner(rect: Rect2) -> void:
 	var c: Vector2 = Vector2(rect.end.x, rect.position.y + 30)
-	draw_colored_polygon([c, c + Vector2(-58, 0), c + Vector2(0, 58)], DeskPaint.INK_RED)
+	draw_colored_polygon([c, c + Vector2(-CORNER, 0), c + Vector2(0, CORNER)], DeskPaint.INK_RED)
 	draw_set_transform(c + Vector2(-20, 20), PI * 0.25)
 	RefText.make(RefText.LABEL, 13, DeskPaint.SHEET, 2.0).draw(
 		self, Vector2.ZERO, tr(&"DESK_ORDER"), "mm"
@@ -148,10 +142,14 @@ func _draw_result(rect: Rect2) -> void:
 		ink = DeskPaint.INK_GREEN
 	elif _result == RequestRecord.RequestState.FAILED:
 		ink = DeskPaint.INK_RED
-	draw_set_transform(rect.get_center() + Vector2(40, 10), -0.2)
 	var word: String = _status.to_upper()
-	var face: RefText = RefText.make(RefText.LABEL, 20, Color(ink, 0.8), 3.0)
-	var box: Rect2 = Rect2(-face.width(word) * 0.5 - 12, -16, face.width(word) + 24, 32)
+	var face: RefText = RefFit.shrunk(
+		RefText.make(RefText.LABEL, 20, Color(ink, 0.8), 3.0), word, SIZE.x - 48.0, 13
+	)
+	var half: float = face.width(word) * 0.5 + 12.0
+	# In the free space under the two title lines, never over them.
+	draw_set_transform(rect.end - Vector2(half + 12.0, 28.0), -0.06)
+	var box: Rect2 = Rect2(-half, -15, half * 2.0, 30)
 	draw_rect(box, Color(ink, 0.8), false, 3.0)
 	face.draw(self, Vector2(0, 1), word, "mm")
 	draw_set_transform(Vector2.ZERO)

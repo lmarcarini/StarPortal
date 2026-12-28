@@ -55,6 +55,22 @@ static func title(state: GameState, record: TranscriptRecord) -> String:
 	return _tr(&"TRANSCRIPT_TITLE").format({"name": faction_name, "channel": channel})
 
 
+## "16 Jan · Hearth": when the call was and the location at the other end, which tell calls
+## with the same speaker apart; the date alone without a location.
+static func source_line(state: GameState, record: TranscriptRecord) -> String:
+	if record == null:
+		return ""
+	var date: Dictionary = TimeMath.date_of(record.tick)
+	var month: String = _tr(StringName("COMMAND_MONTH_%d" % date["month"]))
+	var line: String = "%d %s" % [date["day"], month]
+	if record.world.is_empty():
+		return line
+	var place: String = state.worlds.name_of(record.world)
+	if place.is_empty():
+		place = AddressCode.of_world(record.world, state)
+	return line if place.is_empty() else "%s · %s" % [line, place]
+
+
 ## The lines of [param record] in order: each Line reached ("Speaker: text") and each answer
 ## chosen ("You: answer"), then "(signal lost)" when it was cut off.
 static func lines(state: GameState, record: TranscriptRecord) -> Array[String]:

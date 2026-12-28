@@ -182,7 +182,10 @@ func _build_rows() -> void:
 		if is_transcript:
 			var record: TranscriptRecord = TranscriptText.record_of(_simulation.state, document_id)
 			row.setup_transcript(
-				document_id, TranscriptText.title(_simulation.state, record), unread
+				document_id,
+				TranscriptText.title(_simulation.state, record),
+				TranscriptText.source_line(_simulation.state, record),
+				unread
 			)
 		else:
 			row.setup(document_id, def, unread)

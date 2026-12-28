@@ -53,7 +53,8 @@ func _draw() -> void:
 	if has_caption:
 		var caption: String = TranslationServer.translate(StudySubjects.caption_key(subject))
 		var ink_text: Color = DeskPaint.INK if is_lit else StudySubjects.GREY
-		RefText.make(RefText.LABEL_MEDIUM, 13, ink_text, 1.0).draw(
+		var style: RefText = RefText.make(RefText.LABEL_MEDIUM, 13, ink_text, 1.0)
+		RefFit.shrunk(style, caption, size.x - 2.0, 10).draw(
 			self, Vector2(size.x * 0.5, icon_px + 6.0 + CAPTION_HEIGHT * 0.5), caption, "mm"
 		)
 	if is_new:

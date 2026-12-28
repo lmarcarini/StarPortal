@@ -34,7 +34,8 @@ func _draw() -> void:
 	draw_rect(face, Color(1, 1, 1, 0.08), false, 2.0)
 	var card: Rect2 = Rect2(size.x * 0.5 - 92, 18, 184, 44)
 	DeskPaint.sheet(self, card)
-	RefText.make(RefText.LABEL, 26, DeskPaint.INK, 3.0).draw(
+	var style: RefText = RefText.make(RefText.LABEL, 26, DeskPaint.INK, 3.0)
+	RefFit.shrunk(style, tr(label_key), card.size.x - 24.0, 16).draw(
 		self, card.get_center() + Vector2(0, 2), tr(label_key), "mm"
 	)
 	var pull: Rect2 = Rect2(size.x * 0.5 - 70, size.y - 34, 140, 18)

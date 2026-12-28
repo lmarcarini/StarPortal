@@ -9,6 +9,9 @@ extends Button
 ## The player pressed this row.
 signal chosen(document_id: StringName)
 
+## Height of a row with a one-line title, and what a second line adds.
+const HEIGHT: float = 58.0
+const TITLE_LINE: float = 20.0
 ## Ink of the "New" mark.
 const UNREAD_COLOR: Color = DeskPaint.INK_RED
 
@@ -16,6 +19,7 @@ var _document_id: StringName = &""
 var _def: DocumentDef = null
 var _unread: bool = false
 var _transcript_title: String = ""
+var _transcript_source: String = ""
 
 @onready var _icon: KindIcon = %KindIcon
 @onready var _title: Label = %Title
@@ -30,6 +34,7 @@ func _ready() -> void:
 	for event: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
 		event.connect(queue_redraw)
 	pressed.connect(func() -> void: chosen.emit(_document_id))
+	_title.resized.connect(_fit)
 	_show()
 
 
@@ -83,10 +88,25 @@ func get_title_text() -> String:
 	return _title.text
 
 
-## Shows the transcript [param document_id] titled [param title_text].
-func setup_transcript(document_id: StringName, title_text: String, unread: bool) -> void:
+## Shows the transcript [param document_id] titled [param title_text], with [param source_text]
+## (when and where the call was) under it.
+func setup_transcript(
+	document_id: StringName, title_text: String, source_text: String, unread: bool
+) -> void:
 	_transcript_title = title_text
+	_transcript_source = source_text
 	setup(document_id, null, unread)
+
+
+## Returns the second line shown (the source).
+func get_source_text() -> String:
+	return _source.text
+
+
+## Makes the row tall enough for a title on two lines.
+func _fit() -> void:
+	var lines: int = clampi(_title.get_line_count(), 1, _title.max_lines_visible)
+	custom_minimum_size.y = HEIGHT + (lines - 1) * TITLE_LINE
 
 
 func _show() -> void:
@@ -98,7 +118,8 @@ func _show() -> void:
 	_title.text = DocumentText.title(_def)
 	if not _transcript_title.is_empty():
 		_title.text = _transcript_title
-	_source.text = DocumentText.source_line(_def)
+	_source.text = _transcript_source if _def == null else DocumentText.source_line(_def)
 	_source.visible = not _source.text.is_empty()
+	_fit()
 	_unread_mark.text = tr(&"ARCHIVE_UNREAD")
 	_unread_mark.visible = _unread
