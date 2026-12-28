@@ -30,6 +30,23 @@ static func time_left(state: GameState, plan: ExpeditionState) -> String:
 	return ProgressText.time_left(maxi(0, TeamContactRules.due_tick_of(plan) - state.clock.tick))
 
 
+## "Health tracker: Dr Ana Reis has a light injury" for [param plan]; "" without the tracker (S24).
+static func health(state: GameState, plan: ExpeditionState) -> String:
+	if not TeamHealth.tracks(state) or not plan.is_out():
+		return ""
+	var parts: PackedStringArray = []
+	if TeamHealth.in_trouble(state, plan):
+		parts.append(_tr("STATION_TEAM_HEALTH_TROUBLE"))
+	for person_id: StringName in TeamHealth.hurt(state, plan):
+		var person: PersonState = state.staff.find_person(person_id)
+		var serious: bool = person.injury == PersonState.Injury.SERIOUS
+		var key: String = "STATION_TEAM_HEALTH_" + ("SERIOUS" if serious else "LIGHT")
+		parts.append(_tr(key).format({"name": person.name}))
+	if parts.is_empty():
+		parts.append(_tr("STATION_TEAM_HEALTH_FINE"))
+	return _tr("STATION_TEAM_HEALTH").format({"health": ", ".join(parts)})
+
+
 ## "Due 4 January" for [param plan].
 static func due(plan: ExpeditionState) -> String:
 	var tick: int = TeamContactRules.due_tick_of(plan)

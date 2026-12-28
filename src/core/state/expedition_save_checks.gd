@@ -11,7 +11,8 @@ extends RefCounted
 ## while away or missing ("missed" only as the last, exactly while missing); "recalled" a bool,
 ## true only while away; "missed_tick" a tick exactly while missing, "signal_tick" -1 or a tick
 ## from it, only while missing; "number" (optional) a whole number of at least 0; "loadout" 0 to
-## ExpeditionState.MAX_LOADOUT distinct kit ids, none while idle. Documents are checked by
+## ExpeditionState.MAX_LOADOUT distinct kit ids, none while idle;
+## the optional "today", "trouble" and "heard_hurt" as _day_errors() says. Documents are checked by
 ## document_errors() (ExpeditionsState keeps them).
 static func errors(data: Dictionary) -> Array[String]:
 	var mode: int = ExpeditionState.MODE_NAMES.find(data.get("mode"))
@@ -44,6 +45,24 @@ static func errors(data: Dictionary) -> Array[String]:
 	else:
 		found.append_array(_team_errors(data, purpose))
 		found.append_array(_trip_errors(data, mode, purpose))
+	found.append_array(_day_errors(data, mode))
+	return found
+
+
+## Errors of the running day's optional keys: "today" a day result and "trouble" a HeldTrouble,
+## each only while away and never both; "heard_hurt" distinct person ids.
+static func _day_errors(data: Dictionary, mode: int) -> Array[String]:
+	var found: Array[String] = []
+	var has_result: bool = str(data.get("today", "")) != ""
+	if has_result and not data["today"] in ExpeditionState.DAY_RESULTS:
+		found.append("'today' is not one of %s" % str(ExpeditionState.DAY_RESULTS))
+	if data.has("trouble"):
+		found.append_array(HeldTrouble.errors(data["trouble"]))
+	if (has_result or data.has("trouble")) and mode != ExpeditionState.Mode.AWAY:
+		found.append("'today' and 'trouble' are set only while away")
+	if has_result and data.has("trouble"):
+		found.append("a day has both a result and a trouble")
+	found.append_array(SaveFields.id_list_errors(data.get("heard_hurt", []), "heard_hurt"))
 	return found
 
 

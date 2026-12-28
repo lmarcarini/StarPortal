@@ -65,12 +65,12 @@ func test_permits_run_one_at_a_time_beside_the_labs() -> void:
 	_state.budget.funds_k = 10000
 	ResearchFixture.workshop(_state)
 	for command: Command in [
-		StartResearchCommand.create(&"bank_array"),
+		StartResearchCommand.create(&"survey_drones"),
 		StartResearchCommand.create(OFFICE),
 		QueueResearchCommand.new(DIG, DESK),
 	]:
 		assert_bool(ConstructionFixture.run(_state, command).is_ok).is_true()
-	assert_array(_state.research.running()).contains([&"bank_array", OFFICE])
+	assert_array(_state.research.running()).contains([&"survey_drones", OFFICE])
 	assert_str(String(_state.research.room_queuing(DIG))).is_equal(String(DESK))
 	_ticks(ResearchRules.total_ticks(_state.research_defs[OFFICE]))
 	assert_str(String(_state.research.bench_of(DESK).active)).is_equal(String(DIG))
@@ -90,7 +90,7 @@ func test_a_permit_cannot_take_a_building_and_research_cannot_take_the_desk() ->
 	assert_str(String(ResearchRules.can_start(_state, OFFICE, shop.id).error_code)).is_equal(
 		"wrong_building"
 	)
-	assert_str(String(ResearchRules.can_start(_state, &"bank_array", DESK).error_code)).is_equal(
+	assert_str(String(ResearchRules.can_start(_state, &"survey_drones", DESK).error_code)).is_equal(
 		"wrong_building"
 	)
 
@@ -100,8 +100,8 @@ func test_an_older_saves_permits_move_to_the_desk() -> void:
 	var bench: ResearchBench = _state.research.ensure_bench(shop.id)
 	bench.active = OFFICE
 	bench.ticks_done = 100
-	bench.queue = [&"bank_array", DIG]
-	_state.research.paid = {&"bank_array": 0, DIG: 30}
+	bench.queue = [&"survey_drones", DIG]
+	_state.research.paid = {&"survey_drones": 0, DIG: 30}
 	ResearchSystem.move_permits(_state)
 	ResearchSystem.drop_dead_queues(_state)
 	var desk: ResearchBench = _state.research.bench_of(DESK)
@@ -109,8 +109,8 @@ func test_an_older_saves_permits_move_to_the_desk() -> void:
 	assert_int(desk.ticks_done).is_equal(100)
 	assert_array(desk.queue).is_equal([DIG])
 	assert_bool(bench.is_running()).is_false()
-	assert_array(bench.queue).is_equal([&"bank_array"])
-	assert_dict(_state.research.paid).is_equal({&"bank_array": 0, DIG: 30})
+	assert_array(bench.queue).is_equal([&"survey_drones"])
+	assert_dict(_state.research.paid).is_equal({&"survey_drones": 0, DIG: 30})
 	var saved: Dictionary = _state.research.to_dict()
 	assert_array(ResearchState.validate_dict(saved)).is_empty()
 	assert_dict(ResearchState.from_dict(saved).to_dict()).is_equal(saved)

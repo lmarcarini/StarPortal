@@ -55,11 +55,11 @@ static func salary(salary_k: int) -> String:
 
 
 ## Where [param person] is in [param state]: the room's name, "Unassigned", or
-## "Arriving in 3 d 4 h"; an injury first ("Light injury: 1 d 4 h to recover · Workshop", at
-## 1x).
+## "Arriving in 3 d 4 h"; an injury the base knows of first ("Light injury: 1 d 4 h to recover ·
+## Workshop", at 1x).
 static func where(state: GameState, person: PersonState) -> String:
 	var parts: Array[String] = []
-	if person.is_injured():
+	if TeamHealth.shows_injury(state, person):
 		var key: StringName = &"STAFF_INJURED_LIGHT"
 		if person.injury == PersonState.Injury.SERIOUS:
 			key = &"STAFF_INJURED_SERIOUS"

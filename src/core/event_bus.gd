@@ -110,9 +110,11 @@ signal team_recalled(world_id: StringName)
 signal check_in_missed(world_id: StringName)
 ## A team in trouble will call the base through the gate (M4.9-11).
 signal team_distress(world_id: StringName)
+## The Health tracker shows a team cut off, before it misses its check-in.
+signal team_in_trouble(world_id: StringName)
 ## A team in trouble, unheard, is past its time plus the grace.
 signal team_overdue(world_id: StringName)
-## The base answered the team's call.
+## The base answered the team's call, or its leader called through the open portal.
 signal team_called(world_id: StringName)
 ## Nobody answered the team's call.
 signal team_call_missed(world_id: StringName)

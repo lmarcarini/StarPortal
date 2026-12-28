@@ -244,7 +244,8 @@ the player's wormhole is open, the check-in comes when it closes. **Recall team*
 tab) turns the next due check-in into the return.
 
 **Risk model.** One field event per field day, drawn from a pool by objective, biome and threat.
-It resolves at the check-in that ends its day (for the last day, the return), which reports it.
+It happens during its day (below) and counts at the check-in that ends it (for the last day, the
+return), which reports it.
 Each names a role; the team's best person in that role rolls:
 
 > Success = 50% + 15% × (skill − difficulty) + 5% × backups, between 10% and 95%
@@ -259,6 +260,25 @@ check-in**: the check-in it resolves at does not come (if that is the return, th
 come home). Field events (card 11) only set this outcome; check-ins and rescue (card 10) act on
 it. The plan shows the risk from the report's threat and confidence. Field decisions
 wait until after the loop iteration, since check-ins ask nothing.
+
+**Trouble during the day (owner, 2026-12-28).** An open portal means more safety. Each day's event
+happens at an hour nobody knows, 6 to 18 hours into the day (`FieldTrouble`).
+
+- **Portal closed.** The setback lands at that hour. The base learns of it when it next hears from
+  the team, or when the team is home: until then the team card, the roster, the Log and the trip's
+  page do not tell.
+- **Portal open to the team, with the Ring radio (S18).** After 30 minutes the team gets on with the
+  day's risky work while the base listens, so the event comes then. If the check fails and would hurt
+  someone or cut the team off, the leader **calls first**, says what is happening, and waits. The
+  player answers: **wait it out** (the trip takes a day more, and that day has a new event), **leave
+  it** (the day is wasted, nobody is hurt) or **come home** now. A failure that only wastes the day
+  brings no call. The scripted first trip has none.
+- **Cut off.** An event that would miss the check-in cuts the team off from its hour on. The check-in
+  is missed only when the day ends, so a portal opened before then brings the leader's call and saves
+  the team.
+- **Health tracker (S24).** The team card shows a lamp for each member's condition (green, amber,
+  red), live, with the portal closed too. A hurt member and a team that is cut off each raise an
+  alert, so the player knows when opening the portal is worth its charge.
 
 **Injuries; the Infirmary unlocks here (PO proposal).** Light 2 days, serious 8. A person hurt in
 the field stays with the team (serious counts as skill 1 in checks) and returns with it, then is

@@ -39,7 +39,7 @@ func test_the_start_shows_e01_to_e04_and_s01_then_s02_after_a_lock() -> void:
 		&"excavation_survey",
 		&"plan_personnel_office",
 		&"survey_drones",
-		&"bank_array",
+		&"fast_charging",
 		&"gate_calibration",
 		&"ring_radio",
 		&"instability_gauge",
@@ -138,7 +138,7 @@ func test_the_relay_is_gone_from_the_game_and_from_saves() -> void:
 	const RELAY: StringName = &"moth_mk3"
 	assert_bool(_state.research_defs.has(RELAY)).is_false()
 	var saved := ResearchState.new()
-	saved.done.assign([RELAY, &"bank_array"])
+	saved.done.assign([RELAY, &"survey_drones"])
 	saved.revealed.assign([RELAY])
 	saved.paid[RELAY] = 5
 	var bench: ResearchBench = saved.ensure_bench(&"r1")
@@ -146,7 +146,7 @@ func test_the_relay_is_gone_from_the_game_and_from_saves() -> void:
 	bench.ticks_done = 40
 	saved.ensure_bench(&"r2").queue.assign([RELAY, &"lift_shaft"])
 	var loaded: ResearchState = ResearchState.from_dict(saved.to_dict())
-	assert_array(loaded.done).is_equal([&"bank_array"])
+	assert_array(loaded.done).is_equal([&"survey_drones"])
 	assert_array(loaded.revealed).is_empty()
 	assert_bool(loaded.is_paid(RELAY)).is_false()
 	assert_bool(loaded.is_running()).is_false()
@@ -160,11 +160,30 @@ func test_glyph_frequency_is_gone_from_the_game_and_from_saves() -> void:
 	const CUT: StringName = &"glyph_frequency"
 	assert_bool(_state.research_defs.has(CUT)).is_false()
 	var saved := ResearchState.new()
-	saved.done.assign([CUT, &"bank_array"])
+	saved.done.assign([CUT, &"survey_drones"])
 	saved.ensure_bench(&"r1").active = CUT
 	var loaded: ResearchState = ResearchState.from_dict(saved.to_dict())
-	assert_array(loaded.done).is_equal([&"bank_array"])
+	assert_array(loaded.done).is_equal([&"survey_drones"])
 	assert_bool(loaded.is_running()).is_false()
+
+
+## Bank array was split in two (owner 2026-12-28): a save that has it, or pays for it, has its
+## first half too; one from after the split is left alone.
+func test_an_older_saves_bank_array_brings_its_first_half() -> void:
+	var saved := ResearchState.new()
+	saved.done.assign([&"lift_shaft", &"bank_array"])
+	var loaded: ResearchState = ResearchState.from_dict(saved.to_dict())
+	assert_array(loaded.done).is_equal([&"lift_shaft", &"fast_charging", &"bank_array"])
+	saved.done.clear()
+	saved.ensure_bench(&"r1").active = &"bank_array"
+	loaded = ResearchState.from_dict(saved.to_dict())
+	assert_array(loaded.done).is_equal([&"fast_charging"])
+	saved.ensure_bench(&"r1").active = &"fast_charging"
+	saved.ensure_bench(&"r1").queue.assign([&"bank_array"])
+	saved.paid[&"bank_array"] = 0
+	loaded = ResearchState.from_dict(saved.to_dict())
+	assert_array(loaded.done).is_empty()
+	assert_array(loaded.bench_of(&"r1").queue).is_equal([&"bank_array"])
 
 
 func test_origin_tracing_names_the_caller_and_the_objective() -> void:

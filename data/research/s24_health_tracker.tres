@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
+
+; docs/content/research-and-progression.md section 10 (S24): the
+; condition of a team away, with the portal closed (owner request 2026-12-28).
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("2")
+flag = &"health_tracker"
+
+[resource]
+script = ExtResource("1")
+order = 24
+discipline = &"science"
+tier = 2
+cost_k = 300
+hours = 24
+needs = Array[StringName]([&"ring_radio"])
+reveal_when = Array[Resource]([])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0")])
+name_key = &"RESEARCH_HEALTH_TRACKER_NAME"
+line_key = &"RESEARCH_HEALTH_TRACKER_LINE"
+id = &"health_tracker"

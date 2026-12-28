@@ -21,6 +21,10 @@ const _CUT: Array[StringName] = [
 	&"moth_mk3", &"dial_records", &"ring_echo_analysis", &"glyph_frequency"
 ]
 
+## The two halves of the old Bank array (_split_bank_array).
+const _FIRST_HALF: StringName = &"fast_charging"
+const _SECOND_HALF: StringName = &"bank_array"
+
 ## Projects finished, in the order they finished; no duplicates.
 var done: Array[StringName] = []
 ## Projects revealed so far, in the order they appeared; no duplicates.
@@ -149,7 +153,25 @@ static func from_dict(data: Dictionary) -> ResearchState:
 			research.paid[StringName(str(key))] = SaveFields.read_int(paid_data[key])
 	for project_id: StringName in _CUT:
 		research._forget(project_id)
+	research._split_bank_array()
 	return research
+
+
+## Bank array was split in two (owner, 2026-12-28): a save that has it done, or paid for, from
+## before the split has its first half, Faster charging, done as well; one that only queued it
+## drops it from the queue.
+func _split_bank_array() -> void:
+	if is_done(_FIRST_HALF) or not room_running(_FIRST_HALF).is_empty():
+		return
+	if is_paid(_FIRST_HALF) or not room_queuing(_FIRST_HALF).is_empty():
+		return
+	if is_done(_SECOND_HALF):
+		done.insert(done.find(_SECOND_HALF), _FIRST_HALF)
+	elif is_paid(_SECOND_HALF) or not room_running(_SECOND_HALF).is_empty():
+		done.append(_FIRST_HALF)
+	else:
+		for bench: ResearchBench in benches.values():
+			bench.queue.erase(_SECOND_HALF)
 
 
 func _forget(project_id: StringName) -> void:

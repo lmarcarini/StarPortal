@@ -8,6 +8,8 @@ extends RefCounted
 ## &"expedition" stream of RandomState. Each field day leaves one entry in [member day_results]; a
 ## missed day turns AWAY into MISSING: the rescue window opens at [member missed_tick] and Come
 ## through waits from [member signal_tick].
+## The event of the running day happens during it (FieldTrouble): its result waits in
+## [member today] for the day's end, and a setback that has not landed in [member trouble].
 ## Saved shape: {"mode": "idle" | "away" | "missing", "purpose": PURPOSE_NAMES, "world_id",
 ## "target_id", "leader_id", "member_ids": [person id] (0 to 4), "departed_tick" (-1 unless
 ## out), "day_results": ["ok" | "wasted" | "missed"], "recalled" (bool, only while away),
@@ -87,6 +89,12 @@ var loadout: Array[StringName] = []
 ## The scripted first trip to SILL (M14-04, ScriptedTrip): every check succeeds and the far log
 ## is copied whatever the purpose. Optional when loading.
 var scripted: bool = false
+## Result of the running day once its event has happened (DAY_RESULTS); "" before. Optional key.
+var today: String = ""
+## A setback that has not landed yet; null for none. Optional key.
+var trouble: HeldTrouble = null
+## Members who were injured when the base last heard from the team. Optional key.
+var heard_hurt: Array[StringName] = []
 
 
 ## Field days of the purpose.
@@ -167,6 +175,9 @@ func clear() -> void:
 	calling = false
 	overdue = false
 	coming_home = false
+	today = ""
+	trouble = null
+	heard_hurt.clear()
 
 
 ## Returns JSON-safe data.
@@ -174,7 +185,7 @@ func to_dict() -> Dictionary:
 	var member_data: Array[String] = []
 	for person_id: StringName in members:
 		member_data.append(String(person_id))
-	return {
+	var data: Dictionary = {
 		"mode": MODE_NAMES[mode],
 		"number": number,
 		"purpose": PURPOSE_NAMES[purpose],
@@ -196,6 +207,13 @@ func to_dict() -> Dictionary:
 		"coming_home": coming_home,
 		"scripted": scripted,
 	}
+	if not today.is_empty():
+		data["today"] = today
+	if trouble != null:
+		data["trouble"] = trouble.to_dict()
+	if not heard_hurt.is_empty():
+		data["heard_hurt"] = SaveFields.write_ids(heard_hurt)
+	return data
 
 
 ## Builds the expedition from saved [param data]. Call validate_dict() first.
@@ -232,6 +250,9 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 	expedition.coming_home = data.get("coming_home", false) == true
 	expedition.scripted = data.get("scripted", false) == true
 	expedition.signal_tick = type_convert(data.get("signal_tick", -1), TYPE_INT)
+	expedition.today = str(data.get("today", ""))
+	expedition.trouble = HeldTrouble.from_value(data.get("trouble"))
+	expedition.heard_hurt = SaveFields.read_ids(data.get("heard_hurt", []))
 	return expedition
 
 
