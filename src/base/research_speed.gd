@@ -6,7 +6,8 @@ extends RefCounted
 ## research_speed_pct modifier. No staff, no progress. The listed hours are the time for a
 ## standard crew (total skill 6, 100%). The player reads work in research points (owner,
 ## 2026-12-27): one point is one tick of a standard crew's work, so a building's output is 10
-## points an hour for each point of skill, and it falls to nothing when its staff rest.
+## points an hour for each point of skill, and it falls to nothing when its staff rest,
+## or to a weak 10 with Automated instruments (E36; owner, 2026-12-28).
 ## Bible: docs/content/research-and-progression.md section 3,
 ## docs/content/m26-staff-and-money.md section 3
 
@@ -18,6 +19,8 @@ const SPEED_PER_SKILL: int = 2
 const MIN_SPEED: int = 3
 ## Fastest speed, in twelfths (200%).
 const MAX_SPEED: int = 24
+## Speed while the staff rest, with Automated instruments, in twelfths (10 points an hour).
+const RESTING_SPEED: int = 2
 
 
 ## Total skill of [param room]'s present staff of its own field (on or off), Base lean
@@ -43,12 +46,22 @@ static func from_skill(state: GameState, total_skill: int) -> int:
 	return maxi(1, base * (100 + percent) / 100)
 
 
-## Speed of [param room] now in twelfths: 0 while it is off or has no staff of its field.
+## Speed of [param room] now in twelfths: 0 while it is off or has no staff of its field; the
+## instruments' while its staff rest.
 static func speed(state: GameState, room: RoomState) -> int:
 	var def: RoomDef = state.room_defs.get(room.def_id)
 	if def == null or not PowerRules.is_running(room, def):
 		return 0
-	return from_skill(state, skill(state, room))
+	return _crew_speed(state, room)
+
+
+## Speed the staff of [param room] give in twelfths, on or off: RESTING_SPEED when nobody is at
+## work because they rest and research has Automated instruments.
+static func _crew_speed(state: GameState, room: RoomState) -> int:
+	var working: int = from_skill(state, skill(state, room))
+	if working > 0 or not ResearchPerks.has(state, ResearchPerks.AUTOMATED_INSTRUMENTS):
+		return working
+	return RESTING_SPEED if ResearchPause.is_crew_resting(state, room) else 0
 
 
 ## Speed of [param room] as a whole percentage (0 to 200).
@@ -104,7 +117,7 @@ static func ticks_left(state: GameState, room: RoomState) -> int:
 	var def: ResearchDef = state.research_defs.get(bench.active)
 	if def == null:
 		return 0
-	var rate: int = from_skill(state, skill(state, room))
+	var rate: int = _crew_speed(state, room)
 	if rate <= 0:
 		return -1
 	var left: int = maxi(0, ResearchRules.total_ticks(def) - bench.ticks_done)

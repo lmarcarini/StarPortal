@@ -7,8 +7,8 @@ extends RefCounted
 ## Pure static rules; mutation only from commands and systems. Bible: as above;
 ## docs/content/m3-beyond-the-ring.md section 4.
 
-## Orders on a hail.
-enum Order { CARRY_ON, COME_HOME, STAY_LONGER, COME_THROUGH, HOLD_ON }
+## Orders on a hail, on a call for help, and (LEAVE_IT) on a call about trouble (FieldTrouble).
+enum Order { CARRY_ON, COME_HOME, STAY_LONGER, COME_THROUGH, HOLD_ON, LEAVE_IT }
 
 ## The incoming_faction id of a team's own call.
 const TEAM_CALLER: StringName = &"team"
@@ -24,7 +24,7 @@ const CALL_CONVERSATION: StringName = &"conv_team_distress"
 const LEADER_SPEAKER: StringName = &"speaker_team_leader"
 ## Saved names of the orders.
 const ORDER_NAMES: Array[String] = [
-	"carry_on", "come_home", "stay_longer", "come_through", "hold_on"
+	"carry_on", "come_home", "stay_longer", "come_through", "hold_on", "leave_it"
 ]
 
 
@@ -51,9 +51,11 @@ static func is_team_call(state: GameState) -> bool:
 
 
 ## True when [param conversation] is a talk with a team: a hail, a team's own call, or its
-## leader's call about a find or a first meeting.
+## leader's call about trouble, a find or a first meeting.
 static func is_team_talk(conversation: StringName) -> bool:
-	var in_field: bool = conversation in [HAIL_CONVERSATION, CALL_CONVERSATION]
+	var in_field: bool = (
+		conversation in [HAIL_CONVERSATION, CALL_CONVERSATION, FieldTrouble.CONVERSATION]
+	)
 	return in_field or FindCall.is_call(conversation) or FirstMeeting.is_meeting(conversation)
 
 
@@ -75,11 +77,12 @@ static func leader_name(state: GameState) -> String:
 	return "" if person == null else person.name
 
 
-## Records that the base heard from the team now.
+## Records that the base heard from the team now, and who was hurt.
 static func hear(state: GameState) -> void:
 	var plan: ExpeditionState = state.expedition
 	plan.heard_tick = state.clock.tick
 	plan.heard_days = plan.day_results.size()
+	plan.heard_hurt = TeamHealth.hurt(state, plan)
 
 
 ## The tick the team is due home (departure, delay and its field days); -1 before it leaves.
@@ -103,24 +106,30 @@ static func open_orders(state: GameState) -> Array[Order]:
 	if missing and (is_team_call(state) or ExpeditionRescue.is_open_to_team(state)):
 		return [Order.COME_THROUGH, Order.HOLD_ON]
 	if can_hail_team(state) and plan.mode == ExpeditionState.Mode.AWAY:
+		if plan.trouble != null:
+			return [Order.STAY_LONGER, Order.LEAVE_IT, Order.COME_HOME]
 		return [Order.CARRY_ON, Order.COME_HOME, Order.STAY_LONGER]
 	return []
 
 
 ## Carries out [param order]: come home walks the team through this wormhole, stay longer adds
-## a day, come through brings it back now (the mission fails), hold on ends the call (the
-## base dials later). Posts team_ordered. Called by OrderTeamCommand and TeamOrderEffect; acts
-## on talk_target() and does nothing without one.
+## a day (and lets trouble pass), leave it wastes the day, come through brings it back now (the
+## mission fails), hold on ends the call (the base dials later). Posts team_ordered. Called by
+## OrderTeamCommand and TeamOrderEffect; acts on talk_target() and does nothing without one.
 static func give_order(state: GameState, order: Order) -> void:
 	var plan: ExpeditionState = talk_target(state)
 	if plan == null:
 		return
 	match order:
 		Order.COME_HOME:
+			FieldTrouble.leave_it(state, plan)
 			plan.recalled = true
 			plan.coming_home = true
 		Order.STAY_LONGER:
+			plan.trouble = null
 			plan.delay_ticks += TimeMath.TICKS_PER_DAY
+		Order.LEAVE_IT:
+			FieldTrouble.leave_it(state, plan)
 		Order.COME_THROUGH:
 			plan.signal_tick = state.clock.tick
 			state.events.post(&"rescue_signal_sent", [plan.world_id])

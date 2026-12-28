@@ -13,16 +13,16 @@ extends RefCounted
 const ONE_LINE_KINDS: Array[StringName] = [&"drone", &"faction"]
 
 
-## The rows of [param page] in [param state].
+## The rows of [param page] in [param state]; the days wait until the team is home to tell them.
 static func rows(page: TripPage, state: GameState) -> Array[RecordText.Row]:
 	var result: Array[RecordText.Row] = [
 		_row(CommandText.short_date(page.departed_tick), heading(page))
 	]
 	result.append(_row(_indent(&"RECORD_TRIP_TEAM"), team(page)))
-	for index: int in page.days.size():
-		var label: String = "  " + _tr(&"RECORD_TRIP_DAY").format({"n": index + 1})
-		result.append(_row(label, day(page.days[index])))
 	if not page.is_open():
+		for index: int in page.days.size():
+			var label: String = "  " + _tr(&"RECORD_TRIP_DAY").format({"n": index + 1})
+			result.append(_row(label, day(page.days[index])))
 		result.append(_row(_indent(&"RECORD_TRIP_ADDED"), added(page, state)))
 		result.append(_row(_indent(&"RECORD_TRIP_INJURIES"), injuries(page)))
 	result.append(_row(_indent(&"RECORD_TRIP_PHOTOS"), photos(page)))
@@ -40,7 +40,7 @@ static func photos(page: TripPage) -> String:
 ## "T-3 · Survey · 2 days · Came home" for [param page].
 static func heading(page: TripPage) -> String:
 	var parts: PackedStringArray = ["T-%d" % page.number, ExpeditionText.purpose_name(page.purpose)]
-	var count: int = page.days.size()
+	var count: int = 0 if page.is_open() else page.days.size()
 	if count > 0:
 		var key: StringName = &"RECORD_TRIP_ONE_DAY" if count == 1 else &"RECORD_TRIP_DAYS"
 		parts.append(_tr(key).format({"n": count}))

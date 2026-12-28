@@ -1,14 +1,14 @@
 class_name ExpeditionFieldDay
 extends RefCounted
 ## One field day of the team away (docs/content/m3-beyond-the-ring.md section 4, Risk model):
-## one field event, drawn from FieldEvents by the world's real threat categories, resolves at the
-## check-in that ends its day (for the last day, the return). The team's best person of the
-## category's lead profession rolls (FieldCheck), the others of it backing up (+5% each, M10-07);
-## on a Survey trip soldier checks are 1 easier (M9). Success
-## gives the event's finding or nothing bad; failure its setback: a wasted day, a light or
-## serious injury to the roller (a medic on the team turns a serious one into a light one; on a
-## Contact mission every injury is one step lighter again, a light one becoming a lost day), or a
-## missed check-in. Posts
+## one field event, drawn from FieldEvents by the world's real threat categories, resolves
+## during the day (FieldTrouble says when); its result counts at the day's end. The team's best
+## person of the category's lead profession rolls (FieldCheck), the others of it backing up (+5%
+## each, M10-07); on a Survey trip soldier checks are 1 easier (M9). Success gives the event's
+## finding or nothing bad; failure its setback: a wasted day, a light or serious injury to the
+## roller (a medic on the team turns a serious one into a light one; on a Contact mission every
+## injury is one step lighter again, a light one becoming a lost day), or a missed check-in. A
+## setback FieldTrouble.is_held() waits (HeldTrouble) until land(). Posts
 ## field_event_resolved(world id, event id, outcome, roller name) with outcome "finding" or a
 ## setback name (FieldEventDef.SETBACK_NAMES). Passed or failed, the event confirms its category
 ## in the world's report with the event's reason (WorldProgress.confirm_category), and the day
@@ -28,7 +28,8 @@ const SURVEY_EASE: int = 1
 
 
 ## The result (an ExpeditionState.DAY_RESULTS entry) of field day [param _day] (0-based) of
-## [param state]'s expedition, drawn with [param rng], the expedition's seeded generator.
+## [param state]'s expedition, drawn with [param rng], the expedition's seeded
+## generator; "" when it went wrong and the setback waits in ExpeditionState.trouble.
 static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> String:
 	var plan: ExpeditionState = state.expedition
 	var facts: WorldFacts = ExpeditionRules.risk_facts(state)
@@ -44,10 +45,30 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var backups: int = FieldCheck.backups(members, def.role, roller)
 	var hardness: int = difficulty(state, plan, def, facts)
 	var percent: int = FieldCheck.for_trip(plan, FieldCheck.chance(skill, hardness, backups))
-	var outcome: String = FINDING
-	if not FieldCheck.succeeds(rng.randi_range(0, 99), percent):
-		var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)
-		outcome = _apply_setback(setback, roller, members, plan.purpose)
+	if FieldCheck.succeeds(rng.randi_range(0, 99), percent):
+		return _finish(state, def, roller, FINDING)
+	var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)
+	var trouble: HeldTrouble = HeldTrouble.create(def.id, setback, roller)
+	if FieldTrouble.is_held(state, plan, softened(setback, members, plan.purpose)):
+		FieldTrouble.hold(state, plan, trouble)
+		return ""
+	return land(state, trouble)
+
+
+## The setback of [param trouble] lands on [param state]'s expedition; returns the day's result.
+static func land(state: GameState, trouble: HeldTrouble) -> String:
+	var roller: PersonState = state.staff.find_person(trouble.roller_id)
+	var purpose: int = state.expedition.purpose
+	var outcome: String = _apply_setback(trouble.setback, roller, _members(state), purpose)
+	return _finish(state, FieldEvents.find(trouble.event_id), roller, outcome)
+
+
+## Reports that [param def] ended in [param outcome] for [param roller] (null for no one): the
+## event, the trip's page and the world's report. Returns the day's result.
+static func _finish(
+	state: GameState, def: FieldEventDef, roller: PersonState, outcome: String
+) -> String:
+	var plan: ExpeditionState = state.expedition
 	var person_name: String = "" if roller == null else roller.name
 	state.events.post(EVENT, [plan.world_id, def.id, outcome, person_name])
 	TripPages.add_day(state, plan, def.id, outcome, person_name)

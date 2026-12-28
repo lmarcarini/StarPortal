@@ -12,6 +12,7 @@ const ORDER: Array[StringName] = [
 	&"plan_security_post",
 	&"blast_doors",
 	&"excavation_survey",
+	&"fast_charging",
 	&"bank_array",
 	&"survey_drones",
 	&"lift_shaft",

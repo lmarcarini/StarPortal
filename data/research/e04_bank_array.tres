@@ -13,16 +13,16 @@ count = 2
 [sub_resource type="Resource" id="fx1"]
 script = ExtResource("3")
 key = &"charge_rate_pct"
-amount = 100
+amount = 25
 
 [resource]
 script = ExtResource("1")
-order = 4
+order = 15
 discipline = &"engineering"
 tier = 1
-cost_k = 200
-hours = 6
-needs = Array[StringName]([])
+cost_k = 300
+hours = 12
+needs = Array[StringName]([&"fast_charging"])
 reveal_when = Array[Resource]([])
 requires = Array[Resource]([])
 story = false

@@ -207,6 +207,11 @@ the keys, and the gameplay setting "Portal keys instead of the portal console" b
 back. Later steps add the Shutter lever (the lever stays interlocked
 while a wormhole is open), a recorder upgrade, a console view that opens at any time, and the rail's removal.
 
+**A team in trouble calls (owner, 2026-12-28).** With the Ring radio and the portal left open to a
+team, its leader calls on the dialogue screen before the day's trouble hurts anyone
+(m3-beyond-the-ring.md section 4, Trouble during the day). The opening follows the leader's temper
+and the next sentence names the danger; the three answers say what each costs.
+
 **Without the Ring radio a rescue needs no hail** (owner, 2026-12-22): a missing team comes
 through on its own once the base holds a wormhole open to its world. With the radio it waits to
 be hailed, as before.

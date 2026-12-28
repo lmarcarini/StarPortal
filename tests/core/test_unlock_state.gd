@@ -29,6 +29,7 @@ func test_round_trip_in_game_state() -> void:
 	var state := ClassicStart.new_game(3, BalanceConfig.new())
 	for project_id: StringName in UnlockFixture.projects():
 		UnlockFixture.apply_project(state.unlocks, project_id)
+	UnlockFixture.apply_project(state.unlocks, &"bank_array")
 	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
 	assert_array(GameState.validate_dict(data)).is_empty()
 	var loaded := GameState.from_dict(data)

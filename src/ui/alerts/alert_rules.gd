@@ -19,6 +19,7 @@ static func current(state: GameState) -> Array[AlertEntry]:
 	found.append_array(_staff_alerts(state))
 	found.append_array(_request_alerts(state))
 	found.append_array(_artefact_alerts(state))
+	found.append_array(_health_alerts(state))
 	found.append_array(_log_alerts(state))
 	sort_newest_first(found)
 	return found
@@ -174,6 +175,27 @@ static func _failure_alerts(state: GameState, found: Array[AlertEntry]) -> void:
 		)
 		entry.args = {"days": bankrupt}
 		found.append(entry)
+
+
+## What the Health tracker (S24) shows of the teams away: cut off, or someone hurt.
+static func _health_alerts(state: GameState) -> Array[AlertEntry]:
+	var found: Array[AlertEntry] = []
+	if not TeamHealth.tracks(state):
+		return found
+	for plan: ExpeditionState in state.expeditions.queue():
+		var kind: StringName = &""
+		if TeamHealth.in_trouble(state, plan):
+			kind = &"team_in_trouble"
+		elif not TeamHealth.hurt(state, plan).is_empty():
+			kind = &"team_hurt"
+		if kind.is_empty():
+			continue
+		var level: StringName = AlertEntry.WARN if kind == &"team_hurt" else AlertEntry.ALARM
+		var entry := AlertEntry.create(kind, level, ViewSwitcher.GATE_ROOM, state.clock.tick)
+		entry.target = StringName(str(plan.number))
+		entry.args = {"number": plan.number}
+		found.append(entry)
+	return found
 
 
 ## research_done and artefact_hazard from the last day of the Log.

@@ -61,12 +61,15 @@ static func in_group(entry: LogEntry, group: StringName) -> bool:
 	return group == &"all" or group_of(entry.kind) == group
 
 
-## How many entries of [param state]'s log each group holds.
+## How many entries of [param state]'s log each group holds, without what a team away has yet to
+## tell (TeamHealth.is_untold; it shows once the team is home).
 static func counts(state: GameState) -> Dictionary[StringName, int]:
 	var out: Dictionary[StringName, int] = {}
 	for group: StringName in GROUPS:
 		out[group] = 0
 	for entry: LogEntry in state.operations_log.entries:
+		if TeamHealth.is_untold(state, entry):
+			continue
 		out[&"all"] += 1
 		var group: StringName = group_of(entry.kind)
 		if out.has(group):
@@ -85,7 +88,7 @@ static func entries(
 	var all: Array[LogEntry] = state.operations_log.entries
 	for index: int in range(all.size() - 1, -1, -1):
 		var entry: LogEntry = all[index]
-		if not in_group(entry, group):
+		if not in_group(entry, group) or TeamHealth.is_untold(state, entry):
 			continue
 		if not needle.is_empty():
 			if not search_texts.has(entry):

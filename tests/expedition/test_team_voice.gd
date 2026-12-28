@@ -45,6 +45,21 @@ func test_every_voice_has_a_text_in_both_languages() -> void:
 					_check_texts(lines, "%s/%s/%d" % [temper, situation, greeting])
 
 
+## A call about trouble opens in the leader's temper and says what is happening, for every event
+## that can hurt a team or cut it off.
+func test_every_trouble_has_a_radio_line_in_both_languages() -> void:
+	for language: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(language)
+		for def: FieldEventDef in FieldEvents.all():
+			if def.setback == FieldEventDef.Setback.WASTED:
+				continue
+			for temper: String in PersonTemper.NAMES:
+				var voice: String = TeamVoice.about("%s/quiet/1" % temper, def.id)
+				assert_int(TeamVoice.keys(TeamVoice.TROUBLE_KEY, voice).size()).is_equal(2)
+				_check_texts([TeamVoice.TROUBLE_KEY], voice)
+	assert_bool(TeamVoice.is_voice("dry/quiet/1/nothing")).is_false()
+
+
 func _check_texts(lines: Array[StringName], voice: String) -> void:
 	assert_bool(TeamVoice.is_voice(voice)).is_true()
 	for line: StringName in lines:
