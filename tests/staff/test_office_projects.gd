@@ -1,5 +1,5 @@
-## M7-05: the Office projects (O01-O14) and their effects. The HR tiers (O01-O06) only set
-## flags until the recruitment cards read them.
+## M7-05: the Office projects (O01-O14) and their effects. What the HR tiers (O01-O06)
+## change is tested in test_recruitment_system.gd.
 ## Bible: docs/content/research-and-progression.md section 10
 extends GdUnitTestSuite
 

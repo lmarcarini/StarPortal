@@ -4,7 +4,7 @@ extends RefCounted
 ## it changes: squads that fall back by themselves when losing (Squad doctrine, O08), faster squads
 ## (Rapid response, O09), teams of five (Expedition training, O10) and the Committee's emergency
 ## funds (Committee liaison, O07). O11 Survival training was retired with the blind penalty
-## (M12-02). The HR tiers (O01-O06) only set flags until the recruitment cards read them. Pure,
+## (M12-02). The HR tiers (O01-O06) are read by RecruitmentRules. Pure,
 ## except auto_fall_back(), called from SecuritySystem.tick().
 ## Bible: docs/content/research-and-progression.md section 10
 

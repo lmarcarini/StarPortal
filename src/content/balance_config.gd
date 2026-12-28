@@ -129,10 +129,17 @@ const BALANCE_ID: StringName = &"balance"
 @export_group("Recruitment")
 ## Candidates the rolling list holds (m27-daily-rhythm.md section 3).
 @export var candidates_per_list: int = 8
-## Candidates arriving each day before Recruitment drive (owner playtest 2026-12-09).
-@export var candidate_arrivals_per_day: int = 2
-## Weights of a drawn candidate's skill 1 to 5, in percent (section 2: 10, 35, 35, 15, 5).
-@export var candidate_skill_weights: Array[int] = [10, 35, 35, 15, 5]
+## Candidates arriving on each arrival day before Recruitment drive (owner, 2026-12-28).
+@export var candidates_per_arrival: int = 1
+## Days between two arrival days: at the start, with Fast-track I and with Fast-track II.
+@export var candidate_arrival_every_days: Array[int] = [3, 2, 1]
+## Weights of a drawn candidate's skill 1 to 5, in percent, before any Headhunter network:
+## mostly 1 or 2 (owner, 2026-12-28).
+@export var candidate_skill_weights: Array[int] = [55, 35, 10, 0, 0]
+## The same with Headhunter network I (mostly 2 to 4).
+@export var candidate_skill_weights_tier_2: Array[int] = [10, 40, 35, 15, 0]
+## The same with Headhunter network II (mostly 3 to 5).
+@export var candidate_skill_weights_tier_3: Array[int] = [0, 10, 40, 35, 15]
 ## Days from hiring to arrival per role id, i.e. per pipeline (section 2: Academia 5,
 ## Military 3, Intelligence 7; M3: soldier 3, medic 5).
 @export var hire_arrival_days: Dictionary[StringName, int] = {

@@ -30,7 +30,7 @@ func test_new_game_has_the_fixed_first_list() -> void:
 		assert_int(candidate.salary_k).is_equal(
 			StaffRules.salary_for_skill(_game.balance, candidate.skill)
 		)
-	assert_array(skills).is_equal([4, 2, 2, 4, 4, 2, 2, 4])
+	assert_array(skills).is_equal([2, 1, 1, 2, 2, 1, 1, 2])
 	var b: StringName = LeanRules.BASE
 	var f: StringName = LeanRules.FIELD
 	assert_array(leans).is_equal([b, f, b, f, f, b, b, f])
@@ -62,12 +62,12 @@ func test_hire_charges_the_fee_and_reserves_a_bed() -> void:
 	var funds: int = _game.budget.funds_k
 	assert_int(StaffRules.beds_free(_game)).is_equal(1)
 	assert_str(_code(HireCommand.create(MOREAU))).is_empty()
-	assert_int(_game.budget.funds_k).is_equal(funds - 72)
+	assert_int(_game.budget.funds_k).is_equal(funds - 27)
 	assert_int(StaffRules.beds_free(_game)).is_equal(0)
 	var person: PersonState = _game.staff.people.back()
 	assert_str(person.name).is_equal("Dr Ines Moreau")
 	assert_int(person.arrives_tick).is_equal(100)
-	assert_int(person.salary_k).is_equal(72)
+	assert_int(person.salary_k).is_equal(27)
 	assert_bool(person.is_assigned()).is_false()
 	assert_bool(person.is_on_base(100)).is_true()
 	assert_object(_game.recruitment.find_candidate(MOREAU)).is_null()
@@ -83,7 +83,7 @@ func test_hire_is_refused_without_a_free_bed() -> void:
 
 
 func test_hire_is_refused_with_too_little_money() -> void:
-	_game.budget.funds_k = 29
+	_game.budget.funds_k = 26
 	assert_str(_code(HireCommand.create(MOREAU))).is_equal(BudgetState.INSUFFICIENT_FUNDS)
 	assert_int(_game.staff.people.size()).is_equal(5)
 
@@ -101,7 +101,7 @@ func test_dismiss_frees_the_bed_and_unassigns_without_refund() -> void:
 	assert_str(_code(DismissCommand.create(MIRA))).is_empty()
 	assert_object(_game.staff.find_person(MIRA)).is_null()
 	assert_int(StaffRules.beds_free(_game)).is_equal(1)
-	assert_int(_game.budget.funds_k).is_equal(funds - 72)
+	assert_int(_game.budget.funds_k).is_equal(funds - 27)
 	var events: Array[SimEvent] = _game.events.drain()
 	assert_array(events[0].args).is_equal([&"dismissed", &"room_control", 1])
 
