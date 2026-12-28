@@ -52,7 +52,7 @@ func test_funds_open_finances_and_a_request_alert_opens_the_board() -> void:
 	assert_bool(office.board.is_visible_in_tree()).is_true()
 
 
-## The folder lies on the desk, inside it, with the cabinet beside it, in both languages.
+## The folder lies on the desk, inside it, with the tabs beside it, in both languages.
 func test_lies_on_the_desk_in_both_languages() -> void:
 	for locale: String in ["en", "pt_BR"]:
 		TranslationServer.set_locale(locale)
@@ -64,4 +64,4 @@ func test_lies_on_the_desk_in_both_languages() -> void:
 		assert_float(stack.end.x).is_less_equal(folder.end.x)
 		assert_float(stack.end.y).is_less_equal(folder.end.y)
 		assert_bool(command.backdrop.desk_key.is_visible_in_tree()).is_true()
-		assert_bool(command.backdrop.cabinet.is_visible_in_tree()).is_true()
+		assert_bool(command.backdrop.tabs.is_visible_in_tree()).is_true()

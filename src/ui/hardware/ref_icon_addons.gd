@@ -29,7 +29,74 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"column": column,
 		&"bulldozer": bulldozer,
 		&"eraser": eraser,
+		&"paper": paper,
+		&"flag": flag,
+		&"gem": gem,
+		&"book": book,
 	}
+
+
+## A sheet with a folded corner and three lines (documents).
+static func paper(p: RefPen) -> void:
+	p.shape(
+		[
+			Vector2(-0.7, -0.95),
+			Vector2(0.2, -0.95),
+			Vector2(0.7, -0.45),
+			Vector2(0.7, 0.95),
+			Vector2(-0.7, 0.95)
+		]
+	)
+	p.line([Vector2(0.2, -0.95), Vector2(0.2, -0.45), Vector2(0.7, -0.45)])
+	for y: float in [-0.05, 0.28, 0.61]:
+		p.line([Vector2(-0.38, y), Vector2(0.38, y)])
+
+
+## A flag on its pole (factions).
+static func flag(p: RefPen) -> void:
+	p.line([Vector2(-0.65, -0.95), Vector2(-0.65, 0.95)])
+	p.line(
+		[
+			Vector2(-0.65, -0.8),
+			Vector2(0.75, -0.8),
+			Vector2(0.4, -0.35),
+			Vector2(0.75, 0.1),
+			Vector2(-0.65, 0.1)
+		]
+	)
+
+
+## A cut stone (artefacts).
+static func gem(p: RefPen) -> void:
+	p.shape(
+		[
+			Vector2(-0.5, -0.8),
+			Vector2(0.5, -0.8),
+			Vector2(0.95, -0.25),
+			Vector2(0, 0.95),
+			Vector2(-0.95, -0.25)
+		]
+	)
+	p.line([Vector2(-0.95, -0.25), Vector2(0.95, -0.25)])
+	p.line([Vector2(-0.35, -0.25), Vector2(0, 0.95), Vector2(0.35, -0.25)])
+
+
+## A bound book with a ribbon of pages (the log).
+static func book(p: RefPen) -> void:
+	p.line(
+		[
+			Vector2(0.7, 0.55),
+			Vector2(-0.45, 0.55),
+			Vector2(-0.7, 0.75),
+			Vector2(-0.45, 0.95),
+			Vector2(0.7, 0.95),
+			Vector2(0.7, -0.95),
+			Vector2(-0.45, -0.95),
+			Vector2(-0.7, -0.75),
+			Vector2(-0.7, 0.75)
+		]
+	)
+	p.line([Vector2(-0.25, -0.5), Vector2(0.3, -0.5)])
 
 
 ## A map pin: a ring on a point (the Ring site and landmarks).

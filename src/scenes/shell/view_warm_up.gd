@@ -1,11 +1,11 @@
 class_name ViewWarmUp
 extends Node
 ## Draws the heavy views once, out of sight, as the last part of loading a game: the Base
-## cut-away, a Drone picture (DroneWarmUp, once a run), the Ring's open horizon and the portal
-## console with everything on it lit. The graphics card prepares a view's materials the first
-## time it draws them; done here, the first visit to the Base, the first wormhole and the first
-## flight do not stop for it. A black cover hides the wait and fades to the game. Does nothing
-## without a renderer.
+## cut-away, a Drone picture (DroneWarmUp, once a run), the Ring's open horizon, the portal
+## console with everything on it lit and the Office's desk. The graphics card prepares a view's
+## materials the first time it draws them; done here, the first visit to the Base or the
+## Office, the first wormhole and the first flight do not stop for it. A black cover hides the
+## wait and fades to the game. Does nothing without a renderer.
 ## Bible: docs/bible/technical-architecture.md#signals-and-scenes
 
 ## Everything was drawn; the cover clears and the node frees itself after this.
@@ -57,6 +57,7 @@ func _run() -> void:
 	if not DroneWarmUp.is_done():
 		await _draw_drone_picture()
 	await _draw_console()
+	await _draw_desk()
 	if hall != null:
 		hall.release()
 	finished.emit()
@@ -112,6 +113,16 @@ func _draw_console() -> void:
 	_cover.get_parent().move_child(console, 0)
 	await _draw_once(light_console(console))
 	console.queue_free()
+
+
+## The Office's desk with its sheets on it.
+func _draw_desk() -> void:
+	var office: OfficeView = _switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+	if office == null:
+		return
+	await get_tree().process_frame
+	office.desk.lay_sheets()
+	await _draw_once(office.desk.stage.get_view())
 
 
 func _draw_once(viewport: SubViewport) -> void:

@@ -1,14 +1,12 @@
 class_name OfficeView
 extends GameView
-## The Office (owner, 2026-12-16): the director's desk, drawn top-down over the station area,
-## in place of the old folder tabs. Every object on it is a control: the request rail across
-## the top (the requests in progress hang there, after the opening orders while the checklist
-## is open; its cork board opens the [RequestBoard]), the ledger (opens
-## the money breakdown), the field reports (a folder per recent world; opens its record) and
-## the filing cabinet in the right panel's slot (Documents, Locations, Factions and Personnel
-## open their folder; Artefacts opens the [ArtefactScreen] and Log the Log book over the desk),
-## and the candidate files on the leather blotter, which open the dossier with its HIRE and
-## REJECT stamps. In a blackout the desk is on emergency light.
+## The Office (owner, 2026-12-28): the director's desk in 3D ([OfficeDesk]), on which every thing
+## opens a section: the cork board the [RequestBoard], the clipboard the money breakdown, a
+## photograph its world's folder, the star globe the Locations, the telephone the Factions, the
+## small Ring the [ArtefactScreen], the log its book, the files on the blotter the dossier with
+## its HIRE and REJECT stamps, and the tray and the card box Documents and Personnel. A section
+## lies over the desk out of focus, with the dividers ([OfficeTabs]) beside it to go straight to
+## another. In a blackout the desk is on emergency light.
 ## Reads state; a stamp is submitted as a command, and opening something goes out as
 ## [signal folder_requested] or [signal record_requested], which the switcher follows.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
@@ -28,20 +26,31 @@ signal document_requested(document_id: StringName)
 const POLL_SECONDS: float = 0.5
 ## How far the Locations drawer and folder sit below the desk's top, clear of the DESK key.
 const DRAWER_DROP: float = 20.0
-## Drawer to folder and section.
-const DRAWER_TARGETS: Dictionary[StringName, Array] = {
+## The sections that are views of their own: the view and its sub-tab.
+const FOLDERS: Dictionary[StringName, Array] = {
 	&"documents": [ViewSwitcher.ARCHIVE, &"documents"],
 	&"personnel": [ViewSwitcher.PERSONNEL, &"roster"],
+	&"finances": [ViewSwitcher.COMMAND, &""],
+	&"orders": [ViewSwitcher.BASE, BaseSubTabs.ENERGY],
+}
+## The section each thing on the desk opens.
+const THINGS: Dictionary[StringName, StringName] = {
+	&"Ledger": &"finances",
+	&"Globe": &"worlds",
+	&"Board": &"requests",
+	&"Orders": &"orders",
+	&"Phone": &"factions",
+	&"Ring": &"artefacts",
+	&"Documents": &"documents",
+	&"Files": &"candidates",
+	&"Personnel": &"personnel",
+	&"Log": &"log",
 }
 
+var desk := OfficeDesk.new()
 var surface := DeskSurface.new()
-var ledger := LedgerSheet.new()
-var cabinet := FilingCabinet.new()
-var orders := OpeningOrders.new()
-var reports := FieldReports.new()
-var files := CandidateFiles.new()
+var tabs := OfficeTabs.new()
 var dossier := CandidateDossier.new()
-var rail := RequestRail.new()
 var board := RequestBoard.new()
 var locations := LocationsDrawer.new()
 var location_desk := LocationDesk.new()
@@ -57,32 +66,37 @@ var _poll: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	surface.hide()
+	surface.desk = desk
+	tabs.hide()
+	desk_key.hide()
 	for child: Control in [
+		desk,
 		surface,
-		rail,
-		orders,
-		ledger,
-		reports,
-		files,
-		cabinet,
+		tabs,
 		dossier,
 		board,
 		locations,
 		factions,
-		log_book
+		log_book,
+		location_desk,
+		desk_key,
+		artefacts
 	]:
 		add_child(child)
-	add_child(location_desk)
-	desk_key.hide()
+	_connect_parts()
+	resized.connect(_layout)
+	_layout()
+
+
+func _connect_parts() -> void:
+	desk.thing_pressed.connect(func(thing: StringName) -> void: open_section(THINGS[thing]))
+	desk.world_pressed.connect(open_record)
+	tabs.tab_opened.connect(open_section)
 	desk_key.pressed.connect(_back_to_desk)
-	add_child(desk_key)
-	add_child(artefacts)
 	artefacts.closed.connect(_back_to_desk)
-	ledger.pressed.connect(func() -> void: folder_requested.emit(ViewSwitcher.COMMAND, &""))
-	cabinet.drawer_opened.connect(open_drawer)
-	orders.open_view.connect(folder_requested.emit)
-	reports.record_requested.connect(open_record)
 	locations.record_requested.connect(open_record)
 	locations.pin_requested.connect(_pin)
 	locations.closed.connect(_back_to_desk)
@@ -95,14 +109,10 @@ func _ready() -> void:
 	log_book.closed.connect(_back_to_desk)
 	location_desk.plan_requested.connect(plan_requested.emit)
 	location_desk.dial_requested.connect(dial_requested.emit)
-	files.pressed.connect(func() -> void: open_dossier(files.get_top()))
 	dossier.stamped.connect(_on_stamped)
 	dossier.closed.connect(_show_desk.bind(true))
-	rail.board_requested.connect(open_board)
 	board.moved.connect(_on_stamped)
 	board.closed.connect(_show_desk.bind(true))
-	resized.connect(_layout)
-	_layout()
 
 
 ## Reads [param simulation] (after a start or a load).
@@ -118,13 +128,11 @@ func refresh() -> void:
 	if _simulation == null:
 		return
 	var state: GameState = _simulation.state
-	surface.set_blackout(PowerAlarm.is_blackout(state))
-	ledger.show_state(state)
-	cabinet.show_state(state)
-	orders.show_state(state)
-	reports.show_state(state)
-	files.show_state(state)
-	rail.show_state(state)
+	if desk.visible:
+		desk.show_state(state)
+	else:
+		surface.show_state(state)
+		tabs.show_state(state)
 	if dossier.visible:
 		dossier.show_state(state)
 	if board.visible:
@@ -134,9 +142,6 @@ func refresh() -> void:
 	if log_book.visible:
 		log_book.show_state(state)
 	_sync_desk_key()
-	if dossier.visible or board.visible or desk_key.visible or artefacts.visible:
-		for object: Control in [rail, orders, ledger, reports, files]:
-			object.visible = false
 
 
 ## Opens the dossier on [param candidate_id] (the first file when empty or unknown).
@@ -245,7 +250,7 @@ func get_default_focus() -> Control:
 		return factions.get_tabs()[0]
 	if locations.visible and not locations.get_rows().is_empty():
 		return locations.get_rows()[0]
-	var on_desk: Control = dossier.desk_key if dossier.visible else ledger
+	var on_desk: Control = dossier.desk_key if dossier.visible else desk.spot(&"Ledger")
 	return board.desk_key if board.visible else on_desk
 
 
@@ -268,16 +273,18 @@ func _on_stamped(command: Command) -> void:
 
 
 func _show_desk(on: bool) -> void:
-	surface.has_rail = on
-	for object: Control in [rail, ledger, reports, files]:
-		object.visible = on
+	desk.visible = on
+	surface.visible = not on
 	_sync_desk_key()
-	orders.visible = on and _simulation != null and DeskRules.shows_orders(_simulation.state)
+	if _simulation != null:
+		refresh()
 
 
 ## Shows the key back to the desk in the corner of what is open: a book, or the wide drawer.
 func _sync_desk_key() -> void:
 	desk_key.visible = _has_folder_open()
+	tabs.visible = not desk.visible and not artefacts.visible
+	tabs.current = _open_section()
 	var id: StringName = DeskLayout.BOOK if factions.visible or log_book.visible else &"desk"
 	desk_key.position = DeskLayout.region(id, size.x).position + DeskLayout.KEY.position
 
@@ -288,22 +295,27 @@ func _has_folder_open() -> bool:
 	return locations.visible or location_desk.visible or factions.visible or log_book.visible
 
 
-## Opens [param drawer] of the cabinet (one of [constant FilingCabinet.DRAWERS]).
-func open_drawer(drawer: StringName) -> void:
-	if drawer == &"worlds":
-		open_locations()
-		return
-	if drawer == &"factions":
-		open_factions()
-		return
-	if drawer == &"artefacts":
-		open_artefacts()
-		return
-	if drawer == &"log":
-		open_log()
-		return
-	var target: Array = DRAWER_TARGETS[drawer]
-	folder_requested.emit(target[0], target[1])
+## The section that lies on the desk, or &"".
+func _open_section() -> StringName:
+	if locations.visible or location_desk.visible:
+		return &"worlds"
+	if factions.visible:
+		return &"factions"
+	if log_book.visible:
+		return &"log"
+	if board.visible:
+		return &"requests"
+	return &"personnel" if dossier.visible else &""
+
+
+## Opens [param section]: one of [constant OfficeTabs.SECTIONS], &"candidates", or &"orders" (the
+## Base's Energy, where the first of the opening orders is done).
+func open_section(section: StringName) -> void:
+	if FOLDERS.has(section):
+		var target: Array = FOLDERS[section]
+		folder_requested.emit(target[0], target[1])
+	else:
+		show_sub_tab(&"locations" if section == &"worlds" else section)
 
 
 ## Closes the dossier, the board, the drawer and the open folder.
@@ -333,30 +345,15 @@ func _pin(world_id: StringName, on: bool) -> void:
 
 func _layout() -> void:
 	var width: float = size.x
-	ledger.position = DeskLayout.region(&"ledger", width).position - position
-	ledger.size = DeskLayout.region(&"ledger", width).size
-	var cabinet_rect: Rect2 = DeskLayout.region(&"cabinet", width)
-	cabinet.position = cabinet_rect.position
-	cabinet.size = cabinet_rect.size
-	var blotter: Rect2 = DeskLayout.region(&"files", width)
-	files.position = blotter.position
-	files.size = blotter.size
-	var desk: Rect2 = DeskLayout.region(&"desk", width)
-	board.position = desk.position
-	board.size = desk.size
+	DeskLayout.place(tabs, DeskLayout.region(&"tabs", width))
+	var folder: Rect2 = DeskLayout.region(&"desk", width)
+	board.position = folder.position
+	board.size = folder.size
 	var book: Rect2 = DeskLayout.region(DeskLayout.BOOK, width)
 	for overlay: Control in [dossier, factions, log_book]:
 		overlay.position = book.position
 		overlay.size = book.size
 	for overlay: Control in [locations, location_desk]:
-		overlay.position = desk.position + Vector2(0, DRAWER_DROP)
-		overlay.size = desk.size - Vector2(0, DRAWER_DROP)
+		overlay.position = folder.position + Vector2(0, DRAWER_DROP)
+		overlay.size = folder.size - Vector2(0, DRAWER_DROP)
 	_sync_desk_key()
-	var field: Rect2 = DeskLayout.region(&"reports", width)
-	reports.position = field.position
-	reports.size = field.size
-	var rail_rect: Rect2 = DeskLayout.region(&"rail", width)
-	orders.position = rail_rect.position + Vector2(24, 22)
-	orders.size = Vector2(330, 250)
-	rail.position = rail_rect.position
-	rail.size = rail_rect.size

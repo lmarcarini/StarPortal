@@ -157,8 +157,8 @@ func test_esc_and_the_desk_key_go_back_to_the_desk() -> void:
 	assert_array(asked).is_empty()
 	await Fixture.key(KEY_ESCAPE)
 	await UiInput.click(_view.backdrop.desk_key)
-	_view.backdrop.cabinet.get_drawer(&"documents").pressed.emit()
-	_view.backdrop.cabinet.get_drawer(&"factions").pressed.emit()
+	_view.backdrop.tabs.get_tab(&"documents").pressed.emit()
+	_view.backdrop.tabs.get_tab(&"factions").pressed.emit()
 	assert_array(asked).is_equal([&"", &"", &"factions"])
 
 

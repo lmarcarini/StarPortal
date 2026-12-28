@@ -49,7 +49,7 @@ func _texts(lines: Array[FactionFolderRules.Line]) -> Array[String]:
 
 func test_the_drawer_opens_the_folder_on_the_committee() -> void:
 	_shell.view_switcher.show_station(&"office")
-	_desk().cabinet.get_drawer(&"factions").pressed.emit()
+	_desk().desk.spot(&"Phone").pressed.emit()
 	await _runner.await_input_processed()
 	assert_bool(_desk().factions.visible).is_true()
 	assert_str(String(_desk().factions.get_current())).is_equal(String(FactionRules.COMMITTEE))
@@ -145,4 +145,4 @@ func test_esc_goes_back_to_the_desk() -> void:
 	_runner.simulate_action_pressed(&"ui_cancel")
 	await _runner.await_input_processed()
 	assert_bool(_desk().factions.visible).is_false()
-	assert_bool(_desk().ledger.visible).is_true()
+	assert_bool(_desk().desk.visible).is_true()

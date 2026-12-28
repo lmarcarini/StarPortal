@@ -62,7 +62,7 @@ func _know_worlds(count: int) -> Array[StringName]:
 
 func test_the_drawer_lists_every_known_location_but_home() -> void:
 	var ids: Array[StringName] = _know_worlds(3)
-	_desk().cabinet.get_drawer(&"worlds").pressed.emit()
+	_desk().desk.spot(&"Globe").pressed.emit()
 	var drawer: LocationsDrawer = _desk().locations
 	assert_bool(drawer.visible).is_true()
 	assert_int(drawer.get_rows().size()).is_equal(3)

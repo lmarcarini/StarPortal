@@ -16,7 +16,7 @@ extends GameView
 ## The number of unread documents may have changed (a document arrived or was read, or a new
 ## simulation was bound); [method get_tab_title] has the new title.
 signal unread_changed
-## Another drawer was opened, or &"" to go back to the desk (the DESK key, Esc).
+## Another section was opened, or &"" to go back to the desk (the DESK key, Esc).
 signal drawer_requested(drawer: StringName)
 
 const _TITLE_KEY: StringName = &"ARCHIVE_TITLE"
@@ -45,6 +45,7 @@ var _paper := DocumentPaper.new()
 
 
 func _ready() -> void:
+	backdrop.tabs.current = &"documents"
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	add_child(_paper)

@@ -1,7 +1,7 @@
 class_name DeskRules
 extends RefCounted
-## What the Office desk shows, read from the state (pure): the unread documents that stick out
-## of the cabinet, and whether the opening orders hang on the rail.
+## What the Office desk shows, read from the state (pure): the unread documents that lie in
+## the tray, and whether the opening orders lie on the desk.
 ## Bible: docs/content/interface-reference.md section 10 (the Office desk)
 
 

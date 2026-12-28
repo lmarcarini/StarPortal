@@ -215,7 +215,7 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	await runner.await_input_processed()
 	var office: OfficeView = shell.view_switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
 	shell.view_switcher.show_view(ViewSwitcher.OFFICE)
-	office.cabinet.drawer_opened.emit(&"log")
+	office.tabs.tab_opened.emit(&"log")
 	assert_bool(office.log_book.visible).is_true()
 	assert_object(office.get_default_focus()).is_same(office.log_book.get_tabs()[0])
 	office.log_book.closed.emit()
@@ -224,7 +224,7 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	ShellBoot.open_log(shell.view_switcher)
 	assert_str(String(shell.view_switcher.current_view_id())).is_equal(String(ViewSwitcher.OFFICE))
 	assert_bool(office.log_book.visible).is_true()
-	office.cabinet.drawer_opened.emit(&"artefacts")
+	office.tabs.tab_opened.emit(&"artefacts")
 	assert_str(String(shell.view_switcher.current_view_id())).is_equal(String(ViewSwitcher.OFFICE))
 	assert_bool(office.log_book.visible).is_false()
 	assert_bool(office.artefacts.visible).is_true()
@@ -232,7 +232,7 @@ func test_the_drawer_and_the_strip_open_the_book() -> void:
 	assert_object(office.get_default_focus()).is_same(office.artefacts.get_close_key())
 	office.artefacts.get_close_key().activated.emit()
 	assert_bool(office.artefacts.visible).is_false()
-	assert_bool(office.ledger.visible).is_true()
+	assert_bool(office.desk.visible).is_true()
 	var archive: ArchiveView = shell.view_switcher.get_view(ViewSwitcher.ARCHIVE) as ArchiveView
 	assert_object(archive.get_node_or_null("%Sections")).is_null()
 	shell.free()

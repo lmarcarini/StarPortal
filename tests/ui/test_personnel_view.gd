@@ -205,8 +205,8 @@ func test_the_desk_key_esc_and_drawers_leave_the_folder() -> void:
 	cancel.action = &"ui_cancel"
 	cancel.pressed = true
 	_view._unhandled_input(cancel)
-	_view.backdrop.cabinet.get_drawer(&"personnel").pressed.emit()
-	_view.backdrop.cabinet.get_drawer(&"log").pressed.emit()
+	_view.backdrop.tabs.get_tab(&"personnel").pressed.emit()
+	_view.backdrop.tabs.get_tab(&"log").pressed.emit()
 	assert_array(asked).is_equal([&"", &"", &"log"])
 
 

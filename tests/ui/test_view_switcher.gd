@@ -111,24 +111,24 @@ func test_switching_focuses_the_new_views_default_control() -> void:
 	assert_bool(_focus_owner().has_focus(true)).is_false()
 
 
-## The desk's objects open the Office's folders; a DESK key goes back from each, and the cabinet
-## beside them opens the other drawers.
+## The desk's objects open the Office's folders; a DESK key goes back from each, and the tabs
+## beside them open the other sections.
 func test_the_desk_opens_folders_and_the_desk_key_goes_back() -> void:
 	_switcher.show_station(&"office")
 	var desk: OfficeView = _view(&"office") as OfficeView
-	desk.cabinet.get_drawer(&"documents").pressed.emit()
+	desk.desk.spot(&"Documents").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("archive")
 	(_view(&"archive") as ArchiveView).backdrop.desk_key.pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("office")
-	desk.ledger.pressed.emit()
+	desk.desk.spot(&"Ledger").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("command")
 	(_view(&"command") as CommandView).backdrop.desk_key.pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("office")
 	_switcher.show_station(&"office")
-	desk.cabinet.get_drawer(&"personnel").pressed.emit()
+	desk.desk.spot(&"Personnel").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("personnel")
 	var personnel: PersonnelView = _view(&"personnel") as PersonnelView
-	personnel.backdrop.cabinet.get_drawer(&"documents").pressed.emit()
+	personnel.backdrop.tabs.get_tab(&"documents").pressed.emit()
 	assert_str(String(_switcher.current_view_id())).is_equal("archive")
 
 

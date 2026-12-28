@@ -84,6 +84,7 @@ var _last_folder: Dictionary[StringName, StringName] = {}
 
 func _ready() -> void:
 	_collect_views()
+	ViewRequests.share_desk(self)
 	for _id: StringName in _ids:
 		_tabs.add_tab()
 	_refresh_titles()

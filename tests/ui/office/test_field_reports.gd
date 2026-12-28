@@ -1,7 +1,7 @@
-## The field reports on the Office desk (owner, 2026-12-16): the most recently changed known
-## worlds (never home), the six study subjects each lit once on file, the tab in the threat
-## level's colour once surveyed, the slip with the unreported money, the empty outline before
-## any world is known, and a folder opening its record.
+## The photographs on the Office desk (owner, 2026-12-28): the most recently changed known
+## worlds (never home), the sticker in the threat level's colour once surveyed, the slip with
+## the unreported money, no photograph before any world is known, and a photograph opening its
+## world's record.
 ## Bible: docs/content/interface-reference.md section 10
 extends GdUnitTestSuite
 
@@ -53,20 +53,20 @@ func _know_worlds(count: int, facts: Array[WorldReport.Fact]) -> Array[StringNam
 	return ids
 
 
-func test_no_known_world_leaves_the_empty_outline() -> void:
+func test_no_known_world_leaves_no_photograph() -> void:
 	_desk().refresh()
 	assert_array(FieldReportRules.recent_worlds(_state())).is_empty()
-	assert_array(_desk().reports.get_folders()).is_empty()
+	assert_array(_desk().desk.get_photos()).is_empty()
 
 
-func test_the_newest_three_known_worlds_get_folders() -> void:
+func test_the_newest_three_known_worlds_get_photographs() -> void:
 	var ids: Array[StringName] = _know_worlds(4, [WorldReport.Fact.TERRAIN])
 	var recent: Array[StringName] = FieldReportRules.recent_worlds(_state())
 	assert_int(recent.size()).is_equal(FieldReportRules.SHOWN)
 	assert_str(String(recent[0])).is_equal(String(ids[3]))
 	assert_bool(recent.has(_state().galaxy.home().id)).is_false()
 	_desk().refresh()
-	assert_int(_desk().reports.get_folders().size()).is_equal(3)
+	assert_int(_desk().desk.get_photos().size()).is_equal(3)
 
 
 func test_a_study_subject_lights_once_on_file() -> void:
@@ -75,12 +75,6 @@ func test_a_study_subject_lights_once_on_file() -> void:
 	assert_int(lit.size()).is_equal(6)
 	for subject: StudySubjects.Subject in StudySubjects.all():
 		assert_bool(lit[subject]).is_equal(subject == StudySubjects.Subject.HYDROLOGY)
-	_desk().refresh()
-	var folder: ReportFolder = _desk().reports.get_folders()[0]
-	var water: StudyIcon = folder.get_study_icons()[StudySubjects.Subject.HYDROLOGY]
-	assert_bool(water.is_lit).is_true()
-	assert_str(water.tooltip_text).contains("on file")
-	assert_bool(folder.get_study_icons()[StudySubjects.Subject.RUINS].is_lit).is_false()
 
 
 func test_the_tab_is_grey_until_a_survey_learns_the_threat_level() -> void:
@@ -99,36 +93,26 @@ func test_the_tab_is_grey_until_a_survey_learns_the_threat_level() -> void:
 	)
 
 
-func test_the_slip_shows_the_unreported_money_and_a_folder_opens_the_record() -> void:
+func test_the_slip_shows_the_unreported_money_and_a_photograph_opens_the_record() -> void:
 	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
 	_desk().refresh()
-	var folder: ReportFolder = _desk().reports.get_folders()[0]
-	assert_int(folder.get_slip_k()).is_equal(FieldReportRules.unreported_k(_state(), ids[0]))
-	folder.pressed.emit()
+	var photo: WorldPhoto = _desk().desk.get_photos()[0]
+	assert_int(photo.get_slip_k()).is_equal(FieldReportRules.unreported_k(_state(), ids[0]))
+	assert_object(photo.get_sticker()).is_equal(FieldReportRules.class_color(_state(), ids[0]))
+	assert_bool(_desk().desk.spot(&"Photo2").visible).is_false()
+	_desk().desk.spot(&"Photo1").pressed.emit()
 	assert_str(String(_desk().location_desk.get_record().get_world_id())).is_equal(String(ids[0]))
 	assert_bool(_desk().location_desk.visible).is_true()
 
 
-## The name was the button's text, which widened the folder over the next one (owner, 2026-12-25).
-func test_a_long_name_leaves_the_folder_its_size() -> void:
-	var ids: Array[StringName] = _know_worlds(3, [WorldReport.Fact.TERRAIN])
-	_state().worlds.names[ids[1]] = "W".repeat(WorldNames.MAX_LENGTH)
-	_desk().refresh()
-	await _runner.simulate_frames(2)
-	for folder: ReportFolder in _desk().reports.get_folders():
-		assert_vector(folder.size).is_equal(FieldReports.FOLDER)
-		for icon: StudyIcon in folder.get_study_icons():
-			assert_bool(Rect2(Vector2.ZERO, folder.size).encloses(icon.get_rect())).is_true()
-
-
-func test_folder_picture_is_only_the_drones_photo() -> void:
+func test_a_photograph_is_only_the_drones_photo() -> void:
 	var ids: Array[StringName] = _know_worlds(1, [WorldReport.Fact.TERRAIN])
 	var state: GameState = _state()
-	assert_bool(_folder_thumb().has_picture()).is_false()
+	assert_bool(_photo().has_picture()).is_false()
 	var image: Image = Image.create(16, 9, false, Image.FORMAT_RGB8)
 	assert_bool(DronePhotoRules.save(ids[0], image)).is_true()
 	state.probes.add_photo(ids[0], "wide", &"", 5)
-	assert_bool(_folder_thumb().has_picture()).is_true()
+	assert_bool(_photo().has_picture()).is_true()
 	DirAccess.remove_absolute(DronePhotoRules.path_of(ids[0]))
 
 
@@ -149,8 +133,7 @@ func test_a_picture_appears_when_the_drone_lands() -> void:
 	DirAccess.remove_absolute(DronePhotoRules.path_of(world))
 
 
-## The picture on the first folder, after the desk is refreshed.
-func _folder_thumb() -> WorldThumb:
+## The first photograph, after the desk is refreshed.
+func _photo() -> WorldPhoto:
 	_desk().refresh()
-	var folder: ReportFolder = _desk().reports.get_folders()[0]
-	return folder.find_children("*", "WorldThumb", true, false)[0] as WorldThumb
+	return _desk().desk.get_photos()[0]

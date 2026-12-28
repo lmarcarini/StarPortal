@@ -86,13 +86,13 @@ func test_closed_pins_the_newest_two_and_files_the_rest() -> void:
 	assert_int(column.get_cards().size()).is_equal(2)
 
 
-func test_the_rail_key_opens_the_board_and_a_click_starts_a_request() -> void:
+func test_the_cork_board_opens_the_board_and_a_click_starts_a_request() -> void:
 	var survey: RequestRecord = _accepted(SURVEY)
 	_desk().refresh()
-	assert_int(_desk().rail.get_cards().size()).is_equal(0)
-	_desk().rail.board_key.pressed.emit()
+	assert_int(_desk().desk.get_cards().size()).is_equal(1)
+	_desk().desk.spot(&"Board").pressed.emit()
 	assert_bool(_desk().board.visible).is_true()
-	assert_bool(_desk().ledger.visible).is_false()
+	assert_bool(_desk().desk.visible).is_false()
 	var accepted: BoardColumn = _desk().board.columns[RequestBoardRules.ACCEPTED]
 	assert_int(accepted.get_cards().size()).is_equal(1)
 	accepted.get_cards()[0].pressed.emit()
@@ -101,8 +101,8 @@ func test_the_rail_key_opens_the_board_and_a_click_starts_a_request() -> void:
 	assert_int(progress.get_cards().size()).is_equal(1)
 	_desk().board.desk_key.pressed.emit()
 	assert_bool(_desk().board.visible).is_false()
-	assert_bool(_desk().ledger.visible).is_true()
-	assert_int(_desk().rail.get_cards().size()).is_equal(1)
+	assert_bool(_desk().desk.visible).is_true()
+	assert_int(_desk().desk.get_cards().size()).is_equal(1)
 
 
 func test_a_card_dragged_back_returns_to_accepted() -> void:
@@ -117,11 +117,11 @@ func test_a_card_dragged_back_returns_to_accepted() -> void:
 	assert_bool(survey.worked_on).is_false()
 
 
-func test_an_order_hangs_on_the_rail_and_cannot_be_dragged() -> void:
+func test_an_order_hangs_on_the_desk_and_cannot_be_dragged() -> void:
 	_accepted(ORDER)
 	_desk().refresh()
-	assert_int(_desk().rail.get_cards().size()).is_equal(1)
-	assert_bool(_desk().rail.get_cards()[0].is_order()).is_true()
+	assert_int(_desk().desk.get_cards().size()).is_equal(1)
+	assert_bool(_desk().desk.get_cards()[0].is_order()).is_true()
 	_desk().open_board()
 	var card: RequestCard = _desk().board.columns[RequestBoardRules.IN_PROGRESS].get_cards()[0]
 	assert_bool(card.draggable).is_false()
