@@ -49,9 +49,9 @@ func test_seals_light_one_by_one() -> void:
 func test_lock_opens_horizon_and_light() -> void:
 	_dial(DialOutcome.Kind.LOCK)
 	_run_dial()
-	_ring.advance(0.5)
+	_ring.advance(RingLayer.OPEN_SECONDS * 0.5)
 	assert_float(_ring.open_amount).is_equal_approx(0.5, 0.01)
-	_ring.advance(0.6)
+	_ring.advance(RingLayer.OPEN_SECONDS * 0.6)
 	assert_float(_ring.open_amount).is_equal(1.0)
 	assert_int(_ring.look.seals).is_equal(RingLook.SEALS)
 	var light: GateLightLayer = _station.find_child("GateLight", true, false) as GateLightLayer
@@ -88,11 +88,23 @@ func test_reduced_motion_stills_shimmer() -> void:
 	assert_float(_ring.shimmer).is_equal(before)
 
 
-func test_kawoosh_overshoots_then_settles() -> void:
-	assert_float(HorizonLayer.burst_at(-1.0)).is_equal(0.0)
-	assert_float(HorizonLayer.burst_at(0.25)).is_greater(0.5)
-	assert_float(HorizonLayer.burst_at(1.0)).is_less(0.3)
-	assert_float(HorizonLayer.burst_at(HorizonLayer.BURST_SECONDS)).is_equal(0.0)
+func test_the_surge_waits_for_the_water_then_overshoots_and_settles() -> void:
+	var start: float = HorizonMotion.SURGE_AT
+	var seconds: float = HorizonMotion.SURGE_SECONDS
+	assert_float(start).is_greater_equal(RingLayer.OPEN_SECONDS)
+	assert_float(HorizonMotion.surge_at(-1.0)).is_equal(0.0)
+	assert_float(HorizonMotion.surge_at(start)).is_equal(0.0)
+	assert_float(HorizonMotion.surge_at(start + seconds * HorizonMotion.PEAK)).is_equal_approx(
+		1.0, 0.001
+	)
+	assert_float(HorizonMotion.surge_at(start + seconds * HorizonMotion.DIP)).is_less(0.0)
+	assert_float(HorizonMotion.surge_at(start + seconds)).is_equal(0.0)
+
+
+func test_the_drones_splash_ripples_the_plates_horizon() -> void:
+	_ring.splash()
+	var horizon: HorizonLayer = _station.find_child("Horizon", true, false) as HorizonLayer
+	assert_int(horizon.get_ripples().count()).is_equal(1)
 
 
 func test_light_flickers_gently_and_stills_without_shimmer() -> void:

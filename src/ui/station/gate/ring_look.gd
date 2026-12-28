@@ -4,8 +4,8 @@ extends RefCounted
 ## Gate station's ring layers animate towards it.
 ## Bible: docs/content/interface-rethink.md sections 4 (Gate) and 7
 
-## IDLE dark; DIALING seals locking; OPEN a wormhole (own or answered incoming); INCOMING a
-## wormhole from the far side waiting for an answer.
+## IDLE dark; DIALING seals locking (all of them: about to open); OPEN a wormhole (own
+## or answered incoming); INCOMING a wormhole from the far side waiting for an answer.
 enum Phase { IDLE, DIALING, OPEN, INCOMING }
 
 ## Seal lamps on the Ring.
@@ -37,6 +37,17 @@ static func of(gate: GateState, tick: int, dial_ticks: int) -> RingLook:
 			if gate.has_incoming():
 				look.phase = Phase.INCOMING
 				look.seals = SEALS
+	return look
+
+
+## The look of [param state]'s Ring. While the lock sequence is still on the screen (its clock
+## hold, GateDialFlow.HOLD) a Ring that has locked shows all its seals but is not open yet: the
+## horizon opens, for the eye and the ear, once the player can see it.
+static func of_state(state: GameState) -> RingLook:
+	var ticks: int = state.balance.dial_duration_ticks if state.balance != null else 1
+	var look: RingLook = of(state.gate, state.clock.tick, ticks)
+	if look.phase == Phase.OPEN and state.clock.holds.has(GateDialFlow.HOLD):
+		look.phase = Phase.DIALING
 	return look
 
 

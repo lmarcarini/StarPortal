@@ -1,8 +1,8 @@
 class_name PortalHotspot
 extends Control
 ## The open Ring as a way back into the portal view: while a wormhole is open and the view is not
-## up, a slow pulsing glow rings the horizon and a ripple runs out from its centre, so it reads as
-## live and clickable; under the pointer it brightens. A click anywhere on the Ring, its stone
+## up, a slow pulsing glow rings the horizon (whose own water moves), so it reads as live and
+## clickable; under the pointer it brightens. A click anywhere on the Ring, its stone
 ## included (owner 2026-12-20), asks for the view.
 ## A layer of the Gate station (over the horizon).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal view)
@@ -12,9 +12,8 @@ signal portal_pressed
 
 ## The glow's colour: the Ring's blue.
 const GLOW: Color = Color8(120, 200, 255)
-## Pulses per second, and ripples per second.
+## Pulses per second.
 const PULSE_HZ: float = 0.7
-const RIPPLE_HZ: float = 0.45
 
 ## When false the hotspot stays dark (the portal view is up).
 var active: bool = true
@@ -86,7 +85,5 @@ func _draw() -> void:
 	for step: int in 5:
 		var width: float = r * (0.03 + 0.025 * step)
 		draw_arc(c, r * (1.0 + 0.02 * step), 0, TAU, 96, Color(GLOW, strength * 0.22), width, true)
-	var ripple: float = fmod(_time * RIPPLE_HZ, 1.0)
-	draw_arc(c, r * ripple, 0, TAU, 96, Color(GLOW, 0.35 * (1.0 - ripple) * strength), 3.0, true)
 	if _hot:
 		draw_circle(c, r, Color(GLOW, 0.08))

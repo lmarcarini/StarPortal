@@ -89,6 +89,28 @@ func test_full_dial_plays_seals_final_burst_horizon_then_close() -> void:
 	assert_int(_count(&"gate_open")).is_equal(1)
 
 
+## Owner 2026-12-28: the opening is heard once the lock sequence has left the screen.
+func test_the_burst_waits_for_the_lock_sequence() -> void:
+	_bind_and_settle()
+	_dial(DialFixture.OPEN_ID)
+	for _i: int in 12:
+		_tick()
+		if _state.gate.mode == GateState.RingMode.LOCKED:
+			break
+		if _state.gate.mode == GateState.RingMode.DIALING and _i == 0:
+			_state.clock.holds.append(GateDialFlow.HOLD)
+	_frame()
+	assert_int(_count(&"gate_seal_final")).is_equal(1)
+	assert_int(_count(&"gate_open")).is_equal(0)
+	assert_bool(_audio.is_loop_running(GateAudioDriver.HORIZON)).is_false()
+	_state.clock.holds.erase(GateDialFlow.HOLD)
+	_frame()
+	_frame()
+	assert_int(_count(&"gate_seal_final")).is_equal(1)
+	assert_int(_count(&"gate_open")).is_equal(1)
+	assert_bool(_audio.is_loop_running(GateAudioDriver.HORIZON)).is_true()
+
+
 func test_hum_pitch_climbs_with_the_seals() -> void:
 	assert_float(GateAudioDriver._hum_pitch(7)).is_greater(GateAudioDriver._hum_pitch(0))
 	assert_float(GateAudioDriver._seal_pitch(7)).is_greater(GateAudioDriver._seal_pitch(1))

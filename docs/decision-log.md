@@ -738,6 +738,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-27: the listed hours did not match the time research took, mainly because of the night, and one artefact should open one project. Which project stays with the Spine, where the other two go, the scale of 60 and the new price of Power profiling are Claude's proposals; the price went up because the project no longer waits for a trip to HOLLOW.
 - **Bible section:** [content/research-and-progression.md](content/research-and-progression.md) sections 3 and 10, [content/interface-reference.md](content/interface-reference.md) section 9
 
+## 2026-12-28 — The event horizon is water, and opens in view
+
+- **Decision:** The horizon opens, in picture and sound, once the dialing screen has gone; until then the Ring shows its eight locked seals. The surface is lit water with depth. It closes in from the rim, throws out a column of white water on the sound's bang, and drains into the centre on a close. People stepping in and the Drone send real waves over it. The Drone's splash lasts 0.8 s instead of 0.45 s so its waves are seen. The pulsing ring drawn over the open horizon in the hall is gone; the glow round the rim stays.
+- **Reason:** Owner, 2026-12-28: the opening played behind the dialing screen, and the surface and its ripples looked flat. The order and times of the opening and the close and the longer splash are Claude's proposals.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 7
+
 ## 2026-12-28 — Teams call while the portal is open, a health tracker, night work and a split Bank array
 
 - **Decision:** A field day's event happens during the day instead of at its end. While the base holds the portal open to a team and has the Ring radio, the event comes after 30 minutes, and if it goes wrong the leader calls before anyone is hurt: wait it out, leave it or come home. With the portal closed it strikes at a hidden hour as before. The new Health tracker (Science, $300k, 24 hours, after Ring radio) shows the condition of a team away with the portal closed and warns when it is cut off; without it, injuries away stay unknown until the base hears from the team. The new Automated instruments (Engineering, $500k, 36 hours) keep a research building at 10 points an hour while its staff rest. Bank array is split: Faster charging gives +50% charge speed for $200k; Bank array then gives +25% and the second Capacitor Bank for $300k. Older saves with Bank array get both.

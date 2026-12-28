@@ -2,12 +2,15 @@ class_name RingLayer
 extends Control
 ## The Ring's live layer over the Gate plate: a seal lamp on each clamp, lit as its seal locks
 ## (a failed dial flashes them and goes dark), and the shared animation the horizon, light
-## and Shutter layers read: [member open_amount] grows from the centre over about a second on
-## a lock and shrinks on a close. Reads the simulation's state only.
+## and Shutter layers read: [member open_amount] grows as the water covers the hole on a
+## lock, once the lock sequence has left the screen (RingLook), and shrinks on a close.
+## Reads the simulation's state only.
 ## Bible: docs/content/interface-rethink.md sections 4 (Gate) and 7
 
-## Seconds the horizon takes to grow or shrink.
-const OPEN_SECONDS: float = 1.0
+## Seconds the horizon takes to cover the hole (then comes the surge, HorizonMotion) and to
+## drain away (to the thump of the sound gate_close).
+const OPEN_SECONDS: float = 1.3
+const CLOSE_SECONDS: float = 1.1
 ## Seconds a failed dial's lamps flash.
 const FAIL_SECONDS: float = 0.8
 ## Lamp colours: lit amber, the Ring's blue once open.
@@ -27,6 +30,7 @@ var ring_3d: Ring3D = null
 
 var _simulation: Simulation = null
 var _station: StationScene = null
+var _horizon: HorizonLayer = null
 var _fail_left: float = 0.0
 
 
@@ -56,7 +60,8 @@ func bind(simulation: Simulation, station: StationScene) -> void:
 func advance(delta: float) -> void:
 	_read()
 	var target: float = 1.0 if look.phase == RingLook.Phase.OPEN else 0.0
-	open_amount = move_toward(open_amount, target, delta / OPEN_SECONDS)
+	var seconds: float = OPEN_SECONDS if target > open_amount else CLOSE_SECONDS
+	open_amount = move_toward(open_amount, target, delta / seconds)
 	shutter_amount = move_toward(shutter_amount, 1.0 if look.shutter_closed else 0.0, delta)
 	if Settings.get_bool(&"display", &"ambient_movement"):
 		shimmer += delta
@@ -69,6 +74,15 @@ func is_flashing_failure() -> bool:
 	return _fail_left > 0.0
 
 
+## The Drone hit the middle of the horizon: a ripple stronger than a person's.
+func splash() -> void:
+	var on_3d: bool = is_instance_valid(ring_3d)
+	if not on_3d and _horizon == null:
+		return
+	var ripples: HorizonRipples = ring_3d.get_ripples() if on_3d else _horizon.get_ripples()
+	ripples.add(Vector2.ZERO, HorizonRipples.DRONE_STRENGTH)
+
+
 func _process(delta: float) -> void:
 	advance(delta)
 
@@ -76,9 +90,7 @@ func _process(delta: float) -> void:
 func _read() -> void:
 	if _simulation == null:
 		return
-	var state: GameState = _simulation.state
-	var ticks: int = state.balance.dial_duration_ticks if state.balance != null else 1
-	look = RingLook.of(state.gate, state.clock.tick, ticks)
+	look = RingLook.of_state(_simulation.state)
 
 
 func _on_dial_resolved(outcome: int, _key: String) -> void:
@@ -112,6 +124,7 @@ static func install(station: StationScene, simulation: Simulation) -> RingLayer:
 	light.name = "GateLight"
 	var horizon: HorizonLayer = HorizonLayer.new()
 	horizon.name = "Horizon"
+	ring._horizon = horizon
 	var shutter: ShutterLayer = ShutterLayer.new()
 	shutter.name = "Shutter"
 	station.add_layer(light, 10)

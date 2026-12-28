@@ -100,6 +100,7 @@ func setup(simulation: Simulation) -> void:
 	_simulation = simulation
 	if _ring == null:
 		_ring = RingLayer.install(_station, simulation)
+		_drone.get_launch().splashed.connect(_ring.splash)
 		_floor.name = "FloorActors"
 		_station.add_layer(_floor, 35)
 		_floor.bind(_station)

@@ -209,6 +209,18 @@ The owner decided on 2026-11-16 that the stations are rendered as real-time 3D s
 frame above does not change; only what is behind it does. The plate stays as the stand-in
 until the 3D Gate hall exists, and the reference images keep using it.
 
+**The event horizon** is water standing in the Ring (owner, 2026-12-28), one height field for
+the 3D hall and the plate (`horizon_water.gdshaderinc`), lit by its slope: waves bend the depths
+behind them, catch the lamps and have a dark side. `HorizonMotion` moves it.
+
+- **Opening:** it waits until the dialing screen has gone, and so does its sound. The water
+  closes in from the rim while the sound swells; on the bang (1.35 s) a column of white water
+  bursts out of the Ring, falls back past the surface and leaves it rippling.
+- **Going through:** each person who steps in, and the Drone, harder, send a train of waves from
+  the point they touch.
+- **Closing:** the water tears off the rim and drains, turning, into the centre in 1.1 s.
+- **Reduced motion:** the water only comes and goes; no column, no drain, no ripples.
+
 ## 8. Base station (full screen under the Ring overlay, owner decision 2026-12-25)
 
 **Images:** the pictures `ref_base_*.png` and `overlay_base.png` show the older lit plan table

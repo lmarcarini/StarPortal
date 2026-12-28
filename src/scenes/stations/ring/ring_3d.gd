@@ -37,9 +37,7 @@ var _track_speed: float = 0.0
 var _track_hold: float = 0.0
 var _seals_seen: int = 0
 var _blades: Array[Node3D] = []
-var _burst_age: float = -1.0
-var _was_open: float = 0.0
-var _ripples: HorizonRipples = HorizonRipples.new()
+var _motion: HorizonMotion = HorizonMotion.new()
 
 
 func _init() -> void:
@@ -85,12 +83,17 @@ func get_light() -> OmniLight3D:
 ## Starts a ripple on the horizon where someone went through, their feet at [param at] (global).
 func ripple_at(at: Vector3) -> void:
 	var body: Vector3 = to_local(at + Vector3(0, BODY_CENTRE, 0))
-	_ripples.add(Vector2(body.x, body.y) / RingMesh.R_IN)
+	_motion.ripples.add(Vector2(body.x, body.y) / RingMesh.R_IN)
 
 
 ## The ripples running on the horizon.
 func get_ripples() -> HorizonRipples:
-	return _ripples
+	return _motion.ripples
+
+
+## How the horizon moves (its column, its drain).
+func get_motion() -> HorizonMotion:
+	return _motion
 
 
 ## Lamps lit now.
@@ -125,18 +128,12 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	if _ring == null:
 		return
-	_step_burst(delta)
-	_ripples.advance(delta)
-	_horizon_material.set_shader_parameter(&"ripples", _ripples.packed())
 	var open: float = _ring.open_amount
+	_motion.advance(delta, open)
+	_motion.send_to(_horizon_material, _ring.shimmer, _ring.look.hostile)
 	_horizon.visible = open > 0.0
-	_horizon_material.set_shader_parameter(&"amount", open)
-	_horizon_material.set_shader_parameter(&"time", _ring.shimmer)
-	_horizon_material.set_shader_parameter(&"burst", HorizonLayer.burst_at(_burst_age))
-	_horizon_material.set_shader_parameter(&"settle", settle_at(_burst_age))
-	_horizon_material.set_shader_parameter(&"hostile", 1.0 if _ring.look.hostile else 0.0)
 	var flicker: float = 0.9 + 0.1 * sin(_ring.shimmer * 7.0) * sin(_ring.shimmer * 2.3)
-	var surge: float = 1.0 + 2.0 * HorizonLayer.burst_at(_burst_age)
+	var surge: float = 1.0 + 2.0 * maxf(0.0, _motion.surge())
 	_light.light_energy = LIGHT_ENERGY * open * flicker * surge
 	_light.visible = open > 0.0
 	_light.light_color = Color(0.95, 0.4, 0.3) if _ring.look.hostile else Color(0.36, 0.66, 1.0)
@@ -179,7 +176,7 @@ func _step_locks(delta: float) -> void:
 ## reduced motion).
 func _step_track(delta: float) -> void:
 	var seals: int = _ring.look.seals
-	var dialing: bool = _ring.look.phase == RingLook.Phase.DIALING
+	var dialing: bool = _ring.look.phase == RingLook.Phase.DIALING and seals < RingLook.SEALS
 	if dialing and seals > _seals_seen:
 		_track_hold = TRACK_HOLD
 	_seals_seen = seals
@@ -191,32 +188,6 @@ func _step_track(delta: float) -> void:
 	var rate: float = TRACK_ACCEL * (3.0 if want < _track_speed else 1.0)
 	_track_speed = move_toward(_track_speed, want, rate * delta)
 	_track.rotation.z -= _track_speed * delta
-
-
-## Starts the surge as the horizon begins to open (not with reduced motion) and ages it.
-func _step_burst(delta: float) -> void:
-	var opening: bool = _was_open <= 0.0 and _ring.open_amount > 0.0
-	_was_open = _ring.open_amount
-	if opening and Settings.get_bool(&"display", &"ambient_movement"):
-		_burst_age = 0.0
-	elif _burst_age >= 0.0:
-		_burst_age += delta
-		if _burst_age >= HorizonLayer.BURST_SECONDS:
-			_burst_age = -1.0
-
-
-## The ripple ring's progress [param age] seconds into the surge: 0 until the surge peaks,
-## then 0 to 1 as it settles; 0 outside it.
-static func settle_at(age: float) -> float:
-	var peak: float = HorizonLayer.BURST_SECONDS * 0.35
-	if age < peak or age >= HorizonLayer.BURST_SECONDS:
-		return 0.0
-	return (age - peak) / (HorizonLayer.BURST_SECONDS - peak)
-
-
-## The surge strength now, 0 to 1.
-func burst() -> float:
-	return HorizonLayer.burst_at(_burst_age)
 
 
 ## Puts a Ring into [param station]'s 3D scene at its ring_inner marker, following
