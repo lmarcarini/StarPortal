@@ -275,6 +275,7 @@ RECORD_TRIP_NOTHING,Nothing new,Nada de novo
 RECORD_TRIP_NO_INJURIES,None,Nenhum
 RECORD_TRIP_INJURY_LIGHT,light injury,ferimento leve
 RECORD_TRIP_INJURY_SERIOUS,serious injury,ferimento grave
+RECORD_TRIP_INJURY_CRITICAL,critical injury,ferimento crítico
 RECORD_TRIP_INJURY_DECEASED,did not survive,não sobreviveu
 RECORD_TRIP_OUTCOME_AWAY,Still out,Ainda em campo
 RECORD_TRIP_OUTCOME_SUCCESS,Came home,Voltou

@@ -13,8 +13,9 @@ extends RefCounted
 ## technical-architecture.md#data-model,
 ## docs/content/m3-beyond-the-ring.md section 4 (injuries)
 
-## How hurt a person is (section 4): light heals in 2 days, serious in 8 (at 1x).
-enum Injury { NONE, LIGHT, SERIOUS }
+## How hurt a person is (section 4), the worst last: light heals in 2 days, serious in 8 (at 1x);
+## critical and dead only on a team away (CriticalRules).
+enum Injury { NONE, LIGHT, SERIOUS, CRITICAL, DEAD }
 ## Where the person is (base-3d.md section 6): in a room, on a path, or off base.
 enum WalkState { AT_ROOM, WALKING, AWAY }
 ## Why the person walks. Only WORK and REST are used so far.
@@ -38,7 +39,7 @@ const _KEYS: Array[String] = [
 	"appearance"
 ]
 ## Saved names of the injuries, indexed by Injury value.
-const INJURY_NAMES: Array[String] = ["none", "light", "serious"]
+const INJURY_NAMES: Array[String] = ["none", "light", "serious", "critical", "dead"]
 ## Saved names of the walk states and purposes, indexed by value.
 const WALK_STATE_NAMES: Array[String] = ["at_room", "walking", "away"]
 const PURPOSE_NAMES: Array[String] = ["work", "rest", "drift", "muster", "home"]
@@ -61,7 +62,8 @@ var room_id: StringName = &""
 var arrives_tick: int = 0
 ## The person's injury; NONE when well.
 var injury: Injury = Injury.NONE
-## Recovery left, in ticks at normal (1x) speed; 0 when well.
+## Recovery left, in ticks at normal (1x) speed; 0 when well. While critical, the ticks
+## left to live.
 var recovery_left: int = 0
 ## The appearance record (AppearanceRules), rolled once when the person was drawn.
 var appearance: Dictionary = {}
@@ -222,7 +224,7 @@ static func _walk_errors(data: Dictionary) -> Array[String]:
 
 
 ## Returns human-readable errors for saved [param data], empty when it is valid: every key
-## present; "injury" "none", "light" or "serious"; "id", "name" and "role"
+## present; "injury" one of INJURY_NAMES; "id", "name" and "role"
 ## non-empty strings; "room_id" a string; "skill" a whole
 ## number from [constant MIN_SKILL] to [constant MAX_SKILL]; "salary_k", "arrives_tick" and
 ## "recovery_left" whole numbers of at least 0; "appearance" a valid AppearanceRules

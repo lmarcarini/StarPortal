@@ -17,6 +17,7 @@ const OLD_KINDS: Array[StringName] = [
 	&"no_way_in",
 	&"team_waiting",
 	&"team_in_trouble",
+	&"team_critical",
 	&"team_hurt",
 	&"research_done",
 	&"staff_unassigned",

@@ -126,7 +126,11 @@ static func rescue_address(state: GameState) -> GateAddress:
 static func outcome_key(event_name: StringName, args: Array) -> String:
 	match event_name:
 		ExpeditionFieldDay.EVENT:
-			return "field_event:injury" if str(args[2]) in ["light", "serious"] else "field_event"
+			return (
+				"field_event:injury"
+				if str(args[2]) in ["light", "serious", "critical"]
+				else "field_event"
+			)
 		&"team_distress", &"team_rescued":
 			return String(event_name)
 	return ""

@@ -240,7 +240,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S21 | Precise scale | 1 | The plasma device also reads the instability in percent ($100k, 8 hours). **First:** see 2 wormholes collapse | S19 | |
 | S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city BARROW, the same the Spine spells ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
 | S23 | Ring breaching | 3 | A dial opens a buried Ring, so the Drone and teams can go through; shielded Rings stay closed ($1M, 72 hours). **First:** explore 3 ruined worlds | | The first buried Ring found, whichever it is |
-| S24 | Health tracker | 2 | The condition of each member of a team away, live, with the portal closed too, and a warning when the team is cut off ($300k, 24 hours) | S18 | |
+| S24 | Health tracker | 2 | The condition of each member of a team away, live, with the portal closed too, and a warning when the team is cut off or someone is critical ($300k, 24 hours) | S18 | |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
 four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for

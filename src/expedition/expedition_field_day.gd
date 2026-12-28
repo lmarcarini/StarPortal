@@ -7,7 +7,8 @@ extends RefCounted
 ## each, M10-07); on a Survey trip soldier checks are 1 easier (M9). Success gives the event's
 ## finding or nothing bad; failure its setback: a wasted day, a light or serious injury to the
 ## roller (a medic on the team turns a serious one into a light one; on a Contact mission every
-## injury is one step lighter again, a light one becoming a lost day), or a missed check-in. A
+## injury is one step lighter again, a light one becoming a lost day; CriticalRules says when a
+## serious one is critical), or a missed check-in. A
 ## setback FieldTrouble.is_held() waits (HeldTrouble) until land(). Posts
 ## field_event_resolved(world id, event id, outcome, roller name) with outcome "finding" or a
 ## setback name (FieldEventDef.SETBACK_NAMES). Passed or failed, the event confirms its category
@@ -39,7 +40,7 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	if def == null:
 		TripPages.add_day(state, plan, &"", TripPages.QUIET, "")
 		return ExpeditionState.DAY_OK
-	var members: Array[PersonState] = _members(state)
+	var members: Array[PersonState] = TeamHealth.living(state, plan)
 	var roller: PersonState = FieldCheck.roller(members, def.role)
 	var skill: int = FieldCheck.skill_of(roller) + ModifierRules.total(state, &"field_check_bonus")
 	var backups: int = FieldCheck.backups(members, def.role, roller)
@@ -58,8 +59,17 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 ## The setback of [param trouble] lands on [param state]'s expedition; returns the day's result.
 static func land(state: GameState, trouble: HeldTrouble) -> String:
 	var roller: PersonState = state.staff.find_person(trouble.roller_id)
-	var purpose: int = state.expedition.purpose
-	var outcome: String = _apply_setback(trouble.setback, roller, _members(state), purpose)
+	var plan: ExpeditionState = state.expedition
+	var members: Array[PersonState] = TeamHealth.living(state, plan)
+	var setback: FieldEventDef.Setback = softened(trouble.setback, members, plan.purpose)
+	var facts: WorldFacts = ExpeditionRules.risk_facts(state)
+	var is_serious: bool = roller != null and setback == FieldEventDef.Setback.SERIOUS
+	if is_serious and CriticalRules.turns_critical(roller, facts):
+		InjuryRules.injure(roller, PersonState.Injury.CRITICAL)
+		if TeamHealth.tracks(state):
+			state.events.post(FieldTrouble.EVENT, [plan.world_id])
+		return _finish(state, FieldEvents.find(trouble.event_id), roller, CriticalRules.OUTCOME)
+	var outcome: String = _apply_setback(trouble.setback, roller, members, plan.purpose)
 	return _finish(state, FieldEvents.find(trouble.event_id), roller, outcome)
 
 
@@ -158,12 +168,3 @@ static func _day_result(outcome: String) -> String:
 
 static func _has_medic(members: Array[PersonState]) -> bool:
 	return members.any(func(p: PersonState) -> bool: return p.role == StartingStaff.MEDIC)
-
-
-static func _members(state: GameState) -> Array[PersonState]:
-	var members: Array[PersonState] = []
-	for person_id: StringName in state.expedition.member_ids():
-		var person: PersonState = state.staff.find_person(person_id)
-		if person != null:
-			members.append(person)
-	return members

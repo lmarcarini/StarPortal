@@ -32,11 +32,7 @@ static func people_at(state: GameState, world_id: StringName) -> Array[PersonSta
 	var team: ExpeditionState = state.expeditions.at_world(world_id)
 	if team == null:
 		return people
-	for id: StringName in team.away_ids():
-		var person: PersonState = state.staff.find_person(id)
-		if person != null:
-			people.append(person)
-	return people
+	return TeamHealth.living(state, team) if team.is_out() else people
 
 
 ## True when the team on [param world_id] in [param state] is in trouble (it waits by the Ring).
