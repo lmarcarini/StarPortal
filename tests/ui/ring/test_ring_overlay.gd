@@ -113,10 +113,13 @@ func test_the_desk_leaves_the_ring_and_the_other_parts_clear() -> void:
 		for id: StringName in DeskLayout.REGIONS:
 			var box: Rect2 = DeskLayout.region(id, width)
 			assert_bool(Rect2(0, 0, width, 1080).encloses(box)).is_true()
+			if id == &"desk":
+				# A folder leaves the strip at its top to the key and its dividers, on the left.
+				box = box.grow_side(SIDE_TOP, -DeskLayout.FOLDER_INSET.y)
 			for part: Rect2 in parts:
 				assert_bool(box.intersects(part)).override_failure_message(id).is_false()
-		var cabinet: Rect2 = DeskLayout.region(&"cabinet", width)
-		assert_bool(cabinet.intersects(DeskLayout.region(&"desk", width))).is_false()
+		var tabs: Rect2 = DeskLayout.region(&"tabs", width)
+		assert_float(tabs.end.x).is_equal(width)
 
 
 func test_the_gate_puts_its_own_key_on_the_top_clamp() -> void:

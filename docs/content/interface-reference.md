@@ -303,29 +303,47 @@ Research rules: `docs/content/research-and-progression.md`.
   something: its cards and sheet say the time (they go by the clock, not by points) and "Free", with no tier and no staff tile, and one
   "Permits · no staff needed" bench stands in place of the buildings' benches.
 
-## 10. Office station (owner decision 2026-12-16: the director's desk)
+## 10. Office station (owner decision 2026-12-28: the director's desk in 3D)
 
-**Mock-ups:** `docs/playtest/ui-redesign/` (from the UI redesign thread). Regions are `desk_*`
-in `layout.json` (`DeskLayout`).
+**Studies:** the owner picked idea B (a modelled desk) with idea A's side tabs. Regions are
+`desk_*` in `layout.json` (`DeskLayout`); the things on the desk stand where the 3D scene puts
+them (`OfficeDesk3D`, `art/3d/office/`).
 
-The Office opens on one top-down desk drawn in 2D, filling the window under the Ring overlay
-(section 4; 2026-12-26); it replaces
-the old Command, Archive and Personnel folder tabs (no tab strip on the Office). Every
-object on the desk is a control; there are no props.
+The Office opens on one modelled desk seen from the director's chair, filling the window under
+the Ring overlay (section 4). Every object on the desk is a control; there are no props (the
+lamp is the light). The desk replaces the 2D desk of 2026-12-16 and its filing cabinet.
 
-- **Desk**: Wood027 over the whole window, under one lamp: warm in the middle, dark towards the
-  corners. The drawers and the board open in `desk`, clear of the alerts and the Ring, the
-  dossier, the Factions folder and the Log book in `book`, which stays centred in a wider
-  window. What lies on the desk leaves it while one is open. In a blackout the room is on
-  emergency light: darker, with a red tint.
-- **Request rail** (`rail`): a steel rod across the top. While the opening checklist is
-  open, the Committee's orders hang there first: GET THE RING RUNNING with a tick box per
-  line that ticks itself. A click opens Base › Energy. The requests in progress hang after
-  it as paper cards, newest first, overlapping when more than fit: a letterhead in the
-  party's colour with its name, the title, the time left, and a red ORDER corner on an
-  issued order. At the rod's right end a small cork board with one note pinned per
-  accepted request not started yet (up to three) opens the **request board**; so does a
-  card.
+- **Desk**: a wooden desk under a banker's lamp, a dark office wall behind it. The pointer (or
+  focus) warms a thing and shows its name with one line of news under it; the words on the
+  things themselves are laid on them, so they stay sharp and translate. In a blackout the lamp
+  is out and the room is on red emergency light. The picture is drawn only when something on it
+  changes.
+- **What each thing opens**: the cork board the request board; the star globe the locations; the
+  red telephone the factions; the small Ring the artefacts; the letter tray the documents; the
+  card box the personnel; the log book the Log; the clipboard the finances; a photograph its
+  world's record; the candidate files the dossier; the orders sheet Base › Energy.
+- **Cork board**: up to three request cards, in progress first, then accepted: a letterhead in
+  the party's colour with its name, the title, the time left, and a red ORDER corner on an
+  issued order. While the opening checklist is open the Committee's **orders sheet** lies on the
+  desk: GET THE RING RUNNING with a tick box per line that ticks itself.
+- **Clipboard**: FUNDS, the balance, today's net change and a plot of the last 30 daily
+  balances.
+- **Letter tray**: one sheet per unread document, at most three; the hover line counts them.
+- **Photographs**: a print of the Drone's picture for each of the three most recently changed
+  known worlds (home never), with the world's name (its address code while it has none), a round
+  sticker in its classification colour (green, amber, red; grey while unclassified) and a yellow
+  slip with the money the findings would bring if reported now. None lies there before any
+  world is known.
+- **Candidate files**: the top file shows the face, name, role and skill (diamonds, never
+  asterisks); the hover line counts the files. The blotter is empty with no candidates.
+- **Open pages**: every section lies on the same desk, soft and dim behind it. The drawers and
+  the board open in `desk`; the dossier, the Factions folder and the Log book in `book`, about
+  the middle of the window. A page starts under the call plate, so a call never covers it.
+- **Side tabs** (`tabs`, down the right edge, only beside an open page): requests, personnel,
+  locations, documents, factions, artefacts, Log and finances, each a manila divider with a
+  symbol, its name on hover and a red count of what waits (accepted requests in hand,
+  candidates, unread documents). The open section's tab is lighter and joins the page. A tab
+  opens its section directly.
 - **Request board**: a cork board (Cork004) in a wooden frame over the desk, with three
   columns. ACCEPTED: requests accepted in a call and not started, and the optional ones a
   call pinned there (`RequestDef.optional`: no ORDER corner). IN PROGRESS: the ones
@@ -337,13 +355,6 @@ object on the desk is a control; there are no props.
   no limit). Cards stack down a column, overlapping more as more are pinned; a hovered
   card lifts, and a small card beside it gives the text, what is left to do and the reward. Offers are accepted or declined in the call that brings them, never on the
   board, so offered and declined requests are not on it. DESK goes back.
-- **Ledger** (`ledger`): one sheet of paper: FUNDS, the balance, today's net change and a
-  plot of the last 30 daily balances, with a folded corner. A click opens the full money
-  breakdown (the Finances folder).
-- **Filing cabinet** (`cabinet`, down the right edge): five drawers, DOCUMENTS, WORLDS,
-  PERSONNEL, ARTEFACTS and LOG, steel faces (Metal054A) on a steel body (Metal024), each
-  with a paper label card and a pull. Unread documents stick up out of the Documents
-  drawer, one sheet each, at most three, with no count. A drawer opens its folder.
 - **DESK key** ("← DESK", `DeskLayout.KEY`; owner, 2026-12-22): every drawer, folder, book and
   board laid on the desk has it in the desk's top left corner, with the tabs starting to its
   right. It and Esc go back to the bare desk. F4 and the Office key always open the Office.
@@ -354,28 +365,12 @@ object on the desk is a control; there are no props.
 - **Documents folder** (owner, 2026-12-22): one paper slip per document on the left, filtered
   by kind, and the open document as a typed sheet on the right; "Read with…" lays a second
   sheet beside it. World dossiers are not documents: what is known of a world is in its
-  folder in the Locations drawer.
+  record in the Locations drawer.
 - **Finances folder** (owner, 2026-12-22; the old Command tab, still `CommandView` in code):
-  opened from the ledger and the readings' funds: the money lines on the left sheet, the
+  opened from the clipboard and the readings' funds: the money lines on the left sheet, the
   funding summary or the picked line's breakdown on the right. It has no requests: those are
-  on the rail and the request board, and offers in the call and on the wire. In these three folders the cabinet stays beside the desk, so another drawer opens
-  directly (`DeskBackdrop`).
-- **Field reports** (`reports`): a FIELD REPORTS tag and a manila folder for each of the
-  three most recently changed known worlds (home never). Each folder: a tab in its
-  classification colour (green, amber, red; grey while unclassified), the world's picture
-  clipped on (the Drone's photo once it has taken one, else the dark frame),
-  its name (two lines at most, then cut), its address code and record status on lines of
-  their own, and the subject icons in rows of three; nothing on a folder widens it. Icons: Ring site and landmarks (pin),
-  terrain (peaks), environment (sun and cloud), water and biology (drop), ruins and writing
-  (column). One subject is one profession's section of the record; its icon is inked once
-  anything in it is known and faded (30 %) until then; its hover names the subject, how
-  much is known and who to send ("Send a Medic"). A yellow slip shows the money the
-  findings would bring if reported now. A click opens the world's record, where REPORT
-  sends them. Before any world is known the spot is an empty dashed outline.
-- **Candidate files** (`files`): the candidates' manila files fanned on a leather blotter
-  (Leather030), each with a role tab in its role's colour (Plastic007), the top one showing
-  the face, name, role and skill, and a tag counting the files ("8 FILES"). A click opens
-  the **dossier** over the desk: one large open folder for the chosen candidate (photo,
+  on the cork board and the request board, and offers in the call and on the wire. These three folders show the same desk and tabs (`DeskBackdrop`).
+- **Dossier** (from the candidate files): one large open folder for the chosen candidate (photo,
   name, role, skill, preferred work, pay, fee, days left on the list), with a tab clipped
   along the top for every candidate (a click moves between them) and a steel tray with two
   hand stamps beside it (owner, 2026-12-25): a green handle for HIRE and a red one for
@@ -384,7 +379,7 @@ object on the desk is a control; there are no props.
   readings); REJECT takes the candidate off the list at no cost (`RejectCandidateCommand`). The
   next file then opens; with none left, or on DESK, the dossier closes. A refused HIRE is
   greyed and says why in red (no free bed, not enough funds). The wire's REVIEW key opens
-  the dossier. Current staff stay in the Personnel drawer and on the Base.
+  the dossier. Current staff stay in the Personnel folder and on the Base.
 
 Textures: `art/ui/desk/` (CC0, ambientCG), tinted in code; paper is Paper006 over a flat
 paper colour.

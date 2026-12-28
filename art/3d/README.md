@@ -34,3 +34,8 @@ It works the same way as the Ring's.
 `artefacts/`: the artefacts' models, made for this game in Blender. `spine.glb` (2026-12-22) is
 built by `tools/artefacts/build_spine.py`; `source/spine.blend` is the editable file.
 `hover_pallet.glb`, which carries them, is built by `build_hover_pallet.py` the same way.
+
+`office/`: the director's desk in the Office and everything on it, made for this game in Blender by
+`tools/office/build_office_desk.py` (2026-12-28), with its editable file in `source/`. The script also
+bakes `desk_shade.png`, the soft shadows on the desk; `star_globe.png` is painted by
+`tools/office/paint_star_globe.py`. The words, photographs and cards are laid on it by the game.

@@ -767,3 +767,9 @@ Each entry has four fields:
 - **Decision:** When nobody on the team has the profession of a field check, one of the least hurt members steps in: they roll at skill 0, at least 5%, and a failure hurts them. A specialist keeps at least 10%. The trip's page says who stepped in untrained.
 - **Reason:** Owner, 2026-12-28: bringing someone weak should be better than bringing nobody, and even someone of no matching profession should have a low chance. Before, a check with no specialist rolled at skill 0 but hurt nobody, so leaving a profession at home was safer. Who steps in and the 5% are Claude's proposals.
 - **Bible section:** [content/m3-beyond-the-ring.md](content/m3-beyond-the-ring.md) section 4
+
+## 2026-12-28 — The Office is a 3D desk with side tabs
+
+- **Decision:** The Office opens on one modelled desk: a banker's lamp, a star globe (locations), a cork board (requests), a red telephone (factions), a small Ring (artefacts), a letter tray (documents), a card box (personnel), a log book, a clipboard (finances), photographs of recent worlds and the candidate files. A thing shows its name on hover and opens its section. Open pages lie on the same desk, blurred, with manila side tabs down the right edge that show a symbol, the name on hover and a count. The 2D desk, its request rail, field report folders and filing cabinet are removed.
+- **Reason:** Owner, 2026-12-28, choosing among three ideas drawn over the real scene: idea B (the 3D desk) with idea A's side tabs. The things on the desk and what each stands for are Claude's proposals.
+- **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 10

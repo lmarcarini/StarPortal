@@ -40,7 +40,7 @@ static func record(world_id: StringName, switcher: ViewSwitcher) -> void:
 
 
 ## Goes back to the Office desk from Documents, Personnel or Finances, and opens
-## [param drawer_id] of its cabinet there (&"" for the bare desk).
+## section [param drawer_id] there (&"" for the bare desk).
 static func drawer(drawer_id: StringName, switcher: ViewSwitcher) -> void:
 	var office: OfficeView = switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
 	if office == null:
@@ -48,7 +48,19 @@ static func drawer(drawer_id: StringName, switcher: ViewSwitcher) -> void:
 	switcher.show_view(ViewSwitcher.OFFICE)
 	office.show_sub_tab(&"")
 	if not drawer_id.is_empty():
-		office.open_drawer(drawer_id)
+		office.open_section(drawer_id)
+
+
+## Lets the folders that are views of their own lie on the Office's desk.
+static func share_desk(switcher: ViewSwitcher) -> void:
+	var office: OfficeView = switcher.get_view(ViewSwitcher.OFFICE) as OfficeView
+	if office == null:
+		return
+	for id: StringName in [ViewSwitcher.PERSONNEL, ViewSwitcher.ARCHIVE, ViewSwitcher.COMMAND]:
+		var view: GameView = switcher.get_view(id)
+		var backdrop: DeskBackdrop = null if view == null else view.get(&"backdrop")
+		if backdrop != null:
+			backdrop.surface.desk = office.desk
 
 
 ## Opens the Gate with [param world_id] chosen, and dials it when the Ring is free.

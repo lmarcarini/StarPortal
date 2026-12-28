@@ -20,6 +20,8 @@ const DRAG_KEY: String = "request_uid"
 var uid: int = -1
 ## True when the card may be dragged to another column.
 var draggable: bool = false
+## True when its pin is drawn; the 3D desk has pins of its own.
+var has_pin: bool = true
 
 var _party: String = ""
 var _accent: Color = DeskPaint.INK_DIM
@@ -117,7 +119,8 @@ func _draw() -> void:
 		RefText.make(RefText.MONO, 14, DeskPaint.INK_DIM).draw(
 			self, rect.position + Vector2(12, size.y - 18), _status, "lm"
 		)
-	draw_circle(rect.position + Vector2(size.x * 0.5, 6), 5.0, Color8(150, 40, 30))
+	if has_pin:
+		draw_circle(rect.position + Vector2(size.x * 0.5, 6), 5.0, Color8(150, 40, 30))
 	if _order and _result == RequestRecord.RequestState.ACTIVE:
 		_draw_order_corner(rect)
 	if _result != RequestRecord.RequestState.ACTIVE:

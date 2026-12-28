@@ -13,7 +13,7 @@ extends GameView
 
 ## "Show on plan" was pressed for [param person_id]: the switcher opens the Base on them.
 signal show_on_plan(person_id: StringName)
-## Another drawer was opened, or &"" to go back to the desk (the DESK key, Esc).
+## Another section was opened, or &"" to go back to the desk (the DESK key, Esc).
 signal drawer_requested(drawer: StringName)
 
 var backdrop := DeskBackdrop.new()
@@ -36,6 +36,7 @@ var _paper := TwoSheetFolder.new()
 
 func _ready() -> void:
 	theme = DeskTheme.paper()
+	backdrop.tabs.current = &"personnel"
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	add_child(_paper)

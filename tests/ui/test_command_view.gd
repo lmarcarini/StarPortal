@@ -133,7 +133,7 @@ func test_the_desk_key_esc_and_drawers_leave_the_folder() -> void:
 	assert_bool(_view.get_panel().is_breakdown()).is_false()
 	await _press_action(&"ui_cancel")
 	_view.backdrop.desk_key.pressed.emit()
-	_view.backdrop.cabinet.get_drawer(&"personnel").pressed.emit()
+	_view.backdrop.tabs.get_tab(&"personnel").pressed.emit()
 	assert_array(asked).is_equal([&"", &"", &"personnel"])
 
 

@@ -10,7 +10,7 @@ extends GameView
 ## each settlement, on showing and on a locale change, so it stays right while paused.
 ## Bible: docs/content/m27-daily-rhythm.md section 4
 
-## Another drawer was opened, or &"" to go back to the desk (the DESK key, Esc).
+## Another section was opened, or &"" to go back to the desk (the DESK key, Esc).
 signal drawer_requested(drawer: StringName)
 
 var backdrop := DeskBackdrop.new()
@@ -27,6 +27,7 @@ var _folder := TwoSheetFolder.new()
 
 func _ready() -> void:
 	theme = DeskTheme.paper()
+	backdrop.tabs.current = &"finances"
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	_folder.title_key = &"COMMAND_HEADING"
@@ -36,7 +37,7 @@ func _ready() -> void:
 	_panel.custom_minimum_size.x = TwoSheetFolder.COLUMN_WIDTH
 	_board.line_activated.connect(open_breakdown)
 	_panel.close_pressed.connect(close_breakdown)
-	backdrop.drawer_requested.connect(drawer_requested.emit)
+	backdrop.drawer_requested.connect(_on_drawer)
 	visibility_changed.connect(_on_visibility_changed)
 	resized.connect(_layout)
 	_layout()
@@ -70,6 +71,12 @@ func get_default_focus() -> Control:
 
 func get_title_key() -> StringName:
 	return &"COMMAND_TITLE"
+
+
+## The Finances are the section open already.
+func _on_drawer(section: StringName) -> void:
+	if section != &"finances":
+		drawer_requested.emit(section)
 
 
 func _layout() -> void:

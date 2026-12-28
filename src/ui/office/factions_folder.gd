@@ -14,7 +14,7 @@ signal record_requested(world_id: StringName)
 signal closed
 
 ## The folder, relative to the desk area; the tabs sit above it.
-const FOLDER: Rect2 = Rect2(40, 66, 1000, 744)
+const FOLDER: Rect2 = Rect2(40, 66, 1000, 724)
 const TAB: Vector2 = Vector2(196, 50)
 ## Where the first location row starts on the left page, and the row pitch.
 const ROW_HEIGHT: float = 44.0

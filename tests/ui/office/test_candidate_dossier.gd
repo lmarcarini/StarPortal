@@ -35,12 +35,15 @@ func _state() -> GameState:
 	return SimClock.simulation.state
 
 
-func test_the_blotter_counts_the_files_and_opens_the_first() -> void:
+func test_the_blotter_shows_the_top_file_and_opens_the_first() -> void:
 	var candidates: Array[CandidateState] = _state().recruitment.candidates
-	assert_int(_desk().files.get_count()).is_equal(candidates.size())
-	_desk().files.pressed.emit()
+	_desk().refresh()
+	var spot: DeskSpot = _desk().desk.spot(&"Files")
+	assert_bool(spot.disabled).is_false()
+	assert_str(spot.detail).contains(str(candidates.size()))
+	spot.pressed.emit()
 	assert_bool(_desk().dossier.visible).is_true()
-	assert_bool(_desk().ledger.visible).is_false()
+	assert_bool(_desk().desk.visible).is_false()
 	assert_str(String(_desk().dossier.get_current())).is_equal(String(candidates[0].id))
 	assert_int(_desk().dossier.get_tabs().size()).is_equal(candidates.size())
 	_desk().dossier.get_tabs()[2].pressed.emit()
@@ -76,7 +79,7 @@ func test_desk_closes_and_review_opens_the_dossier() -> void:
 	_desk().open_dossier(&"")
 	_desk().dossier.desk_key.pressed.emit()
 	assert_bool(_desk().dossier.visible).is_false()
-	assert_bool(_desk().ledger.visible).is_true()
+	assert_bool(_desk().desk.visible).is_true()
 	_shell.view_switcher.show_station(&"gate")
 	_shell.open_view(ViewSwitcher.OFFICE, &"candidates")
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("office")
