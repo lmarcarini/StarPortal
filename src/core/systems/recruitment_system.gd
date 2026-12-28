@@ -1,8 +1,9 @@
 class_name RecruitmentSystem
 extends SimSystem
 ## Recruitment over time (docs/content/m27-daily-rhythm.md section 3): at each daily
-## settlement, candidates whose leave day has come leave the list; every day
-## (RecruitmentRules.is_arrival_day()) RecruitmentRules.arrivals_per_day() candidates arrive:
+## settlement, candidates whose leave day has come leave the list; every
+## three days, sooner with Fast-track (RecruitmentRules.is_arrival_day()),
+## RecruitmentRules.candidates_per_arrival() candidates arrive:
 ## first a profession nobody on base or on the list has (RecruitmentRules.missing_role()),
 ## otherwise drawn with the system's own seeded stream (soldiers from the start; medics only
 ## from the Expeditions unlock, one arrival in four, m3-beyond-the-ring.md section 4), each
@@ -58,8 +59,8 @@ func tick(state: GameState) -> void:
 func on_day(state: GameState) -> void:
 	var day: int = TimeMath.day_index(state.clock.tick)
 	var changed: bool = state.recruitment.remove_leaving(day) > 0
-	if _names != null and RecruitmentRules.is_arrival_day(day):
-		for index: int in RecruitmentRules.arrivals_per_day(state, _balance):
+	if _names != null and RecruitmentRules.is_arrival_day(state, _balance, day):
+		for index: int in RecruitmentRules.candidates_per_arrival(state, _balance):
 			changed = _arrive(state, day) or changed
 	if changed:
 		state.events.post(&"candidates_changed", [])
@@ -75,6 +76,9 @@ func _arrive(state: GameState, day: int) -> bool:
 	if role == null:
 		return false
 	var candidate: CandidateState = _draw_new_name(state, rng, role)
+	RecruitmentRules.rate_candidate(
+		candidate, rng, _balance, RecruitmentRules.skill_weights(state, _balance)
+	)
 	candidate.leaves_day = day + RecruitmentRules.STAY_DAYS
 	state.recruitment.add_candidate(candidate)
 	return true

@@ -121,6 +121,18 @@ Nothing ends the game (owner, 2026-11-02).
 
 ## 3. Recruitment per day
 
+**Revised (owner, 2026-12-28).** One candidate arrives every 3 days and the list holds 8. HR
+research in the Personnel Office improves each part:
+
+| Research | Before | I | II |
+| --- | --- | --- | --- |
+| Fast-track: days between arrivals | 3 | 2 | 1 |
+| Recruitment drive: candidates per arrival / places on the list | 1 / 8 | 2 / 10 | 3 / 12 |
+| Headhunter network: odds of skill 1/2/3/4/5, in % | 55/35/10/0/0 | 10/40/35/15/0 | 0/10/40/35/15 |
+
+A profession nobody on base or on the list has still arrives first. The first list is in
+[m26-staff-and-money.md](m26-staff-and-money.md) section 2. The text below is the older design.
+
 **One new candidate every 3 days (PO proposal), rolling list of 4.** On every third
 settlement (4 Jan, 7 Jan, ...) a candidate arrives. The list holds four; when full, the new
 one replaces the **oldest**, so a candidate stays 12 days. Each row shows "Leaves in 5 d".

@@ -750,6 +750,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-28: keeping the portal open should be more valuable because it means more safety; the Lab should do a little at night; the tracker should work with the portal closed; Bank array was too strong. Before this, trouble could never happen while the portal was open, because a day only ended once it closed. The hidden hour, the 30 minutes, the three answers, hiding injuries without the tracker, and every price and number are Claude's proposals.
 - **Bible section:** [content/m3-beyond-the-ring.md](content/m3-beyond-the-ring.md) section 4, [content/research-and-progression.md](content/research-and-progression.md) sections 3 and 10, [content/interface-rethink.md](content/interface-rethink.md) section 4
 
+## 2026-12-28 — Early recruits are weaker and rarer, and HR research improves them
+
+- **Decision:** Nobody on the first list is above skill 2: each profession offers a skill 2 and a skill 1. One candidate arrives every 3 days instead of two a day, with skill 1, 2 or 3 at 55, 35 and 10%. Fast-track I and II bring arrivals every 2 days, then every day. Recruitment drive I and II each add a candidate per arrival and two places on the list. Headhunter network I and II raise new candidates to mostly skill 2 to 4, then mostly 3 to 5.
+- **Reason:** Owner, 2026-12-28: some first recruits were too good, and two candidates a day gave no reason to research HR. Fast-track and Headhunter network had set flags that nothing read, so they did nothing until now. The rates and odds are Claude's proposals.
+- **Bible section:** [content/m27-daily-rhythm.md](content/m27-daily-rhythm.md) section 3, [content/m26-staff-and-money.md](content/m26-staff-and-money.md) section 2, [content/research-and-progression.md](content/research-and-progression.md) section 10
+
 ## 2026-12-28 — A critical injury can kill
 
 - **Decision:** A serious injury away from the base turns critical on a High threat world, or when the person was seriously hurt already. A critical person dies after 24 hours unless they are home by then; home in time, they heal as from a serious injury. A medic on the team prevents it, and so does Field medicine. Without the Ring radio, a team with a critical member comes home by itself when the base opens a portal to its world. The Health tracker shows who is critical and the time left, and raises an alarm. The dead leave the roster when the trip ends.

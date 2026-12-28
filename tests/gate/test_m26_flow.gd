@@ -12,7 +12,7 @@
 extends GdUnitTestSuite
 
 ## Salaries after the hire.
-const SALARIES_K: int = 279
+const SALARIES_K: int = 234
 
 const M15Player := preload("res://tests/gate/m15_player.gd")
 const UiInput := preload("res://tests/ui/fixtures/ui_input.gd")
@@ -26,7 +26,7 @@ const RUN_FROM: Vector2i = Vector2i(24, 9)
 const RUN_TO: Vector2i = Vector2i(24, 5)
 const LAB_DEF: StringName = &"room_research_lab"
 const LAB_ORIGIN: Vector2i = Vector2i(25, 5)
-## The first fixed candidate: Dr Ines Moreau, Scientist, skill 3, $30k (section 2).
+## The first fixed candidate: Dr Ines Moreau, Scientist, skill 2, $27k (section 2).
 const HIRED_NAME: String = "Dr Ines Moreau"
 ## Excavation survey's listed time, at a standard crew (total skill 6).
 const SURVEY_TICKS: int = 2 * TimeMath.TICKS_PER_DAY
@@ -154,7 +154,7 @@ func _lock_sill(player: M15Player) -> void:
 	assert_bool(player.close_wormhole()).is_true()
 
 
-## F5 opens Personnel; on Candidates the first row's Hire (fee $30k) hires Dr Ines Moreau, who
+## F5 opens Personnel; on Candidates the first row's Hire (fee $27k) hires Dr Ines Moreau, who
 ## is on base at once (hiring is instant, #604). Returns her id.
 func _hire_first_candidate(player: M15Player) -> StringName:
 	var switcher: ViewSwitcher = _make_switcher(player)
@@ -166,13 +166,13 @@ func _hire_first_candidate(player: M15Player) -> StringName:
 	view.get_board().rows()[0].grab_focus()
 	await UiInput.settle(switcher)
 	var hire: Button = view.get_panel().get_hire_button()
-	assert_str(hire.text).is_equal("Hire (fee $72k)")
+	assert_str(hire.text).is_equal("Hire (fee $27k)")
 	var funds: int = player.state().budget.funds_k
 	await UiInput.click(hire)
 	_free_ui()
 	var person: PersonState = player.state().staff.people.back()
 	assert_str(person.name).is_equal(HIRED_NAME)
-	assert_int(player.state().budget.funds_k).is_equal(funds - 72)
+	assert_int(player.state().budget.funds_k).is_equal(funds - 27)
 	var arrived: Callable = func() -> bool: return person.is_on_base(player.state().clock.tick)
 	assert_int(_wait(player, arrived)).is_equal(0)
 	return person.id
@@ -191,14 +191,14 @@ func _assign_to_the_lab(player: M15Player, person_id: StringName) -> void:
 	assert_str(assign.text).is_equal("Assign…")
 	await UiInput.click(assign)
 	var picks: Array[Button] = view.get_panel().room_buttons()
-	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · research 60 to 110 pts/h")
+	assert_str(picks[0].text).is_equal("Research Lab (Level 1): 2/4 · research 60 to 90 pts/h")
 	await UiInput.click(picks[0])
 	_free_ui()
 	var lab: RoomState = PowerFixture.first_room(player.state(), LAB_DEF)
 	assert_str(player.state().staff.find_person(person_id).room_id).is_equal(lab.id)
 	var arrived: Callable = func() -> bool: return ResearchSpeed.percent(player.state(), lab) > 100
 	_wait(player, arrived)
-	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(183)
+	assert_int(ResearchSpeed.percent(player.state(), lab)).is_equal(150)
 
 
 ## The tech tree's Excavation survey node and Start begin the survey ($400k); at 150% its

@@ -67,25 +67,27 @@ hiring fee and arrival time.
 | Intelligence | Analysts | 1 month's salary | 7 days | 168 min | 16.8 min |
 
 The list always holds at least one scientist and one engineer; the other two are drawn from
-any pipeline. Skill is drawn 1–5: skill 1 10%, 2 35%, 3 35%, 4 15%, 5 5%. Draws use the
+any pipeline. Skill is drawn 1–5 (current odds: m27-daily-rhythm.md section 3). Draws use the
 recruitment system's seeded generator.
 
 **The first list is fixed** so every new game opens the same way. Revised 2026-12-16 (owner:
 "I don't need to make any choice, basically build a quarter and hire everyone"): each field's
-pair sets a strong candidate against a cheap one with the other lean, so the two are a choice.
+pair sets a stronger candidate against a cheaper one with the other lean, so the two are a
+choice. Revised again 2026-12-28 (owner: some first recruits were too good): each pair is a
+skill 2 and a skill 1.
 
 | Candidate | Role | Skill | Lean | Salary a day |
 | --- | --- | --- | --- | --- |
-| Dr Ines Moreau | Scientist | 4 | Base | $2.4k |
-| Dr Kenji Arai | Scientist | 2 | Field | $0.9k |
-| Sgt Dan Kowalski | Engineer | 2 | Base | $0.9k |
-| Cpl Sara Lind | Engineer | 4 | Field | $2.4k |
-| Lt Paulo Viana | Soldier | 4 | Field | $2.4k |
-| Sgt Amira Haddad | Soldier | 2 | Base | $0.9k |
-| Nadia Petrova | Analyst | 2 | Base | $0.9k |
-| Owen Clarke | Analyst | 4 | Field | $2.4k |
+| Dr Ines Moreau | Scientist | 2 | Base | $0.9k |
+| Dr Kenji Arai | Scientist | 1 | Field | $0.4k |
+| Sgt Dan Kowalski | Engineer | 1 | Base | $0.4k |
+| Cpl Sara Lind | Engineer | 2 | Field | $0.9k |
+| Lt Paulo Viana | Soldier | 2 | Field | $0.9k |
+| Sgt Amira Haddad | Soldier | 1 | Base | $0.4k |
+| Nadia Petrova | Analyst | 1 | Base | $0.4k |
+| Owen Clarke | Analyst | 2 | Field | $0.9k |
 
-Hiring all eight costs $396k in fees and $13.2k a day; with a Lab running, the $15k stipend
+Hiring all eight costs $156k in fees and $5.2k a day; with a Lab running, the $15k stipend
 leaves about $6k a day for people (about four skill-3 hires). A drawn candidate's lean comes
 from their name (no draw from the seeded stream). The salary table is steeper than skill
 because skill counts linearly in rooms: cheap staff are better value per dollar, strong staff

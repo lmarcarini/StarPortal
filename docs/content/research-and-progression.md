@@ -268,12 +268,12 @@ projects are S21, E16, E34, O10, S09 and S23. In the data it is a `requires` con
 
 | Id | Project | Tier | Gives | Needs | Shows when |
 | --- | --- | --- | --- | --- | --- |
-| O01 | Headhunter network I | 1 | Candidate tier 2 | | Personnel Office built |
-| O02 | Recruitment drive I | 1 | 5 candidates per batch | | Personnel Office built |
-| O03 | Fast-track I | 2 | Board refreshes every 5 days | | Personnel Office built |
-| O04 | Headhunter network II | 3 | Candidate tier 3, specialists | O01 | |
-| O05 | Recruitment drive II | 3 | 7 candidates per batch | O02 | |
-| O06 | Fast-track II | 3 | Board refreshes every 3 days | O03 | |
+| O01 | Headhunter network I | 1 | New candidates mostly skill 2 to 4 | | Personnel Office built |
+| O02 | Recruitment drive I | 1 | One more candidate per arrival, two more places on the list | | Personnel Office built |
+| O03 | Fast-track I | 2 | Candidates arrive every 2 days instead of 3 | | Personnel Office built |
+| O04 | Headhunter network II | 3 | New candidates mostly skill 3 to 5 | O01 | |
+| O05 | Recruitment drive II | 3 | Another candidate per arrival, two more places on the list | O02 | |
+| O06 | Fast-track II | 3 | Candidates arrive every day | O03 | |
 | O07 | Committee liaison | 2 | A new call to the Committee: emergency funds, once a month | | The first report sent (noise audit, 2026-12-12: nothing in Act 1 depends on standing) |
 | O08 | Squad doctrine | 2 | Squads hold doorways and fall back by themselves when losing | | Security Post built |
 | O09 | Rapid response | 3 | Squads move twice as fast | O08 | |
