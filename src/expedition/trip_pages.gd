@@ -89,10 +89,10 @@ static func close_with(
 		var person: PersonState = state.staff.find_person(person_id)
 		if person_id in deceased:
 			page.injuries[String(person_id)] = "deceased"
-		elif person != null and person.injury == PersonState.Injury.LIGHT:
-			page.injuries[String(person_id)] = "light"
-		elif person != null and person.injury == PersonState.Injury.SERIOUS:
-			page.injuries[String(person_id)] = "serious"
+		elif person != null and person.is_injured():
+			var is_dead: bool = person.injury == PersonState.Injury.DEAD
+			var injury: String = PersonState.INJURY_NAMES[person.injury]
+			page.injuries[String(person_id)] = "deceased" if is_dead else injury
 
 
 ## The pages about [param world_id], oldest first.

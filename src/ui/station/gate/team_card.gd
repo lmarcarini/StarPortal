@@ -16,8 +16,14 @@ const SIZE: Vector2 = Vector2(392, 138)
 ## Where the faces stand, and the quieter ink.
 const FACES: Vector2 = Vector2(22, 60)
 const _QUIET: Color = Color8(92, 82, 60)
-## The health lamp of each PersonState.Injury: none, light, serious.
-const _LAMPS: Array[Color] = [Color8(110, 190, 90), Color8(240, 170, 50), Color8(220, 50, 40)]
+## The health lamp of each PersonState.Injury: none, light, serious, critical, dead.
+const _LAMPS: Array[Color] = [
+	Color8(110, 190, 90),
+	Color8(240, 170, 50),
+	Color8(220, 50, 40),
+	Color8(220, 50, 40),
+	Color8(70, 66, 60),
+]
 
 ## True while a team report waits to be read (the card then shows a report icon; pressing
 ## it opens the report).
@@ -154,6 +160,10 @@ func _draw_faces(plan: ExpeditionState) -> void:
 		var face := Rect2(FACES + Vector2(i * step, 0), Vector2(side, side))
 		FaceTile.draw_face(self, face, person, TeamHealth.shows_injury(state, person))
 		if person != null and TeamHealth.tracks(state):
+			if person.injury == PersonState.Injury.DEAD:
+				draw_rect(face, Color(0, 0, 0, 0.65))
+			if person.injury == PersonState.Injury.CRITICAL:
+				draw_circle(face.end - Vector2(9, 9), 10.0, _LAMPS[person.injury])
 			draw_circle(face.end - Vector2(9, 9), 7.0, RefPaint.INK)
 			draw_circle(face.end - Vector2(9, 9), 5.0, _LAMPS[person.injury])
 	if ids.is_empty():

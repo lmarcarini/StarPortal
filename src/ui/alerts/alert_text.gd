@@ -24,6 +24,9 @@ static func line(entry: AlertEntry) -> String:
 			)
 			var ticks: int = type_convert(entry.args.get("ticks", 0), TYPE_INT)
 			values["time"] = TopBarText.time_left(ticks)
+		&"team_critical":
+			var left: int = type_convert(entry.args.get("ticks", 0), TYPE_INT)
+			values["time"] = ProgressText.time_left(left)
 		&"artefact_at_gate", &"artefact_hazard":
 			values["name"] = _def_name(
 				StringName(str(entry.args.get("artefact_id", ""))), &"name_key"

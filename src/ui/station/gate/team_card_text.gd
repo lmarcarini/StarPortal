@@ -39,9 +39,11 @@ static func health(state: GameState, plan: ExpeditionState) -> String:
 		parts.append(_tr("STATION_TEAM_HEALTH_TROUBLE"))
 	for person_id: StringName in TeamHealth.hurt(state, plan):
 		var person: PersonState = state.staff.find_person(person_id)
-		var serious: bool = person.injury == PersonState.Injury.SERIOUS
-		var key: String = "STATION_TEAM_HEALTH_" + ("SERIOUS" if serious else "LIGHT")
-		parts.append(_tr(key).format({"name": person.name}))
+		var key: String = (
+			"STATION_TEAM_HEALTH_" + PersonState.INJURY_NAMES[person.injury].to_upper()
+		)
+		var left: String = ProgressText.time_left(person.recovery_left)
+		parts.append(_tr(key).format({"name": person.name, "time": left}))
 	if parts.is_empty():
 		parts.append(_tr("STATION_TEAM_HEALTH_FINE"))
 	return _tr("STATION_TEAM_HEALTH").format({"health": ", ".join(parts)})

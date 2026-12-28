@@ -122,6 +122,16 @@ TEAM_VOICE_HURT_CHEERFUL,"We have someone hurt, but spirits are good. We look af
 TEAM_VOICE_HURT_DRY,One of us got hurt. This place has a poor sense of hospitality.,Alguém da equipe se feriu. Este lugar não sabe receber visitas.
 TEAM_VOICE_HURT_WARY,"Someone is hurt, and I don't want there to be a second one.","Temos alguém ferido, e não quero que haja mais ninguém."
 TEAM_VOICE_HURT_CURIOUS,Someone is hurt. The samples can wait for now.,Temos alguém ferido. As amostras podem esperar por enquanto.
+TEAM_VOICE_CRITICAL_STEADY,"One of us is in critical condition. They have hours, not days. I need a way home.","Uma pessoa da equipe está em estado crítico. Ela tem horas, não dias. Preciso de um caminho de volta."
+TEAM_VOICE_CRITICAL_CHEERFUL,"I wish I had a joke for this one. One of us is dying, and they need the base today.","Queria ter uma piada para isto. Uma pessoa da equipe está morrendo e precisa da base hoje."
+TEAM_VOICE_CRITICAL_DRY,"One of us is dying. I would call that a good reason to end the trip.","Uma pessoa da equipe está morrendo. Eu diria que é um bom motivo para encerrar a viagem."
+TEAM_VOICE_CRITICAL_WARY,"One of us won't last the day out here. Don't make us wait.","Uma pessoa da equipe não passa de hoje aqui fora. Não nos façam esperar."
+TEAM_VOICE_CRITICAL_CURIOUS,"Forget the samples. One of us is dying, and there is nothing more I can do here.","Esqueçam as amostras. Uma pessoa da equipe está morrendo, e não há mais nada que eu possa fazer aqui."
+TEAM_VOICE_DEAD_STEADY,"We lost one of our own. The rest of us can go on, if you ask us to.","Perdemos uma pessoa da equipe. O resto de nós pode continuar, se vocês pedirem."
+TEAM_VOICE_DEAD_CHEERFUL,"We lost one of us. It's very quiet around the fire now.","Perdemos uma pessoa da equipe. Está muito quieto em volta da fogueira agora."
+TEAM_VOICE_DEAD_DRY,"We are one fewer than we were. I have nothing clever to say about it.","Somos um a menos. Não tenho nada de espirituoso a dizer sobre isso."
+TEAM_VOICE_DEAD_WARY,"This place killed one of us. I don't want to give it another night.","Este lugar matou uma pessoa da equipe. Não quero dar a ele mais uma noite."
+TEAM_VOICE_DEAD_CURIOUS,"One of us died here. I keep writing things down because I don't know what else to do.","Uma pessoa da equipe morreu aqui. Continuo anotando tudo porque não sei o que mais fazer."
 TEAM_VOICE_PEOPLE_STEADY,There are people here. We keep our distance and our hands in sight.,Há pessoas aqui. Mantemos distância e as mãos à vista.
 TEAM_VOICE_PEOPLE_CHEERFUL,"There are people here, and one of them waved back!","Há pessoas aqui, e uma delas acenou de volta!"
 TEAM_VOICE_PEOPLE_DRY,We have company. People. They find us as strange as you do.,Temos companhia. Pessoas. Elas nos acham tão estranhos quanto vocês acham.

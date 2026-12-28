@@ -454,6 +454,7 @@ FIELD_OUTCOME_LIGHT,a light injury,um ferimento leve
 FIELD_EVENT_THE_TEAM,the team,a equipe
 FIELD_OUTCOME_NOBODY,nobody was hurt,ninguém se feriu
 FIELD_OUTCOME_SERIOUS,a serious injury,um ferimento grave
+FIELD_OUTCOME_CRITICAL,"a critical injury, one day to get them home","um ferimento crítico, um dia para trazer a pessoa de volta"
 FIELD_OUTCOME_MEDIC,"a serious injury, kept light by the medic","um ferimento grave, mantido leve pelo médico"
 GATE_WORMHOLE_HAIL,Hail,Saudar
 LOG_LINE_HAIL_NO_ANSWER,Hailed {world}: no answer.,Saudamos {world}: sem resposta.

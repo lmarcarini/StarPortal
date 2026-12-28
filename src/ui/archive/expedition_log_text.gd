@@ -97,10 +97,12 @@ static func field_event_line(args: Dictionary) -> String:
 	return "%s: %s" % [_tr(StringName(def.text_key("TITLE"))), text]
 
 
-## The key of the injury a field event actually caused, from the saved [param outcome] ("light"
-## or "serious"): FIELD_OUTCOME_MEDIC when a medic turned [param def]'s serious setback light;
-## empty for other outcomes.
+## The key of the injury a field event actually caused, from the saved [param outcome]
+## ("light", "serious" or "critical"): FIELD_OUTCOME_MEDIC when a medic turned
+## [param def]'s serious setback light; empty for other outcomes.
 static func injury_key(def: FieldEventDef, outcome: String) -> StringName:
+	if outcome == CriticalRules.OUTCOME:
+		return &"FIELD_OUTCOME_CRITICAL"
 	if outcome == "serious":
 		return &"FIELD_OUTCOME_SERIOUS"
 	if outcome != "light":

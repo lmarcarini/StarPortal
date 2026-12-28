@@ -47,6 +47,7 @@ STATION_REASON_UNAVAILABLE,Not now.,Agora não.
 ALERT_TEAM_OVERDUE,Team T-{number} is overdue: dial their world,A equipe T-{number} está atrasada: disque o mundo dela
 ALERT_TEAM_IN_TROUBLE,"Team T-{number} is cut off: open the portal to them before the day ends","A equipe T-{number} está isolada: abra o portal para ela antes que o dia acabe"
 ALERT_TEAM_HURT,"Someone on team T-{number} is hurt","Alguém da equipe T-{number} se feriu"
+ALERT_TEAM_CRITICAL,"Someone on team T-{number} is critical: bring them home within {time}","Alguém da equipe T-{number} está em estado crítico: traga a equipe de volta em até {time}"
 STATION_MISSION_SEARCH,Search for a target,Procurar um alvo
 STATION_EMPTY_SLOT,Empty slot,Vaga vazia
 STATION_TEAM_HEARD,"{world}: day {days} of {of}, last heard {heard}","{world}: dia {days} de {of}, último contato {heard}"
@@ -54,6 +55,8 @@ STATION_TEAM_HEALTH,"Health tracker: {health}","Monitor de saúde: {health}"
 STATION_TEAM_HEALTH_FINE,"everyone is well","todos bem"
 STATION_TEAM_HEALTH_LIGHT,"{name} has a light injury","{name} tem um ferimento leve"
 STATION_TEAM_HEALTH_SERIOUS,"{name} has a serious injury","{name} tem um ferimento grave"
+STATION_TEAM_HEALTH_CRITICAL,"{name} is critical and has {time} to live unless brought home","{name} está em estado crítico e tem {time} de vida se não voltar à base"
+STATION_TEAM_HEALTH_DEAD,"{name} has died","{name} morreu"
 STATION_TEAM_HEALTH_TROUBLE,"the team is cut off","a equipe está isolada"
 STATION_ORDER_MISSION,"Order a mission: dial, send the team, close.","Ordenar missão: discar, enviar a equipe, fechar."
 STATION_OPEN_RECORD,Open record: the location record in the Archive.,Abrir registro: o registro do local no Arquivo.
@@ -88,6 +91,7 @@ WIRE_MISSION_ORDER_FAILED,ORDER FAILED,ORDEM FALHOU
 WIRE_TEAM_OVERDUE,TEAM OVERDUE,EQUIPE ATRASADA
 WIRE_TEAM_IN_TROUBLE,TEAM TROUBLE,EQUIPE ISOLADA
 WIRE_TEAM_HURT,TEAM HURT,MEMBRO FERIDO
+WIRE_TEAM_CRITICAL,CRITICAL INJURY,FERIMENTO CRÍTICO
 WIRE_INCURSION,INCURSION,INCURSÃO
 WIRE_BANKRUPTCY_COUNTDOWN,BANKRUPTCY,FALÊNCIA
 WIRE_ARTEFACT_AT_GATE,ARTEFACT,ARTEFATO
@@ -196,7 +200,7 @@ WIRE_NEW_RESEARCH,NEW RESEARCH,NOVA PESQUISA
 TEAM_STARS_MEDICAL,MEDICAL,MÉDICO
 TEAM_STARS_HELP_ROLLER,Rolled by {name} (rank {rank}).,Rolado por {name} (nível {rank}).
 TEAM_STARS_HELP_BACKUPS,{count} more of this profession: +5% each.,Mais {count} desta profissão: +5% cada.
-TEAM_STARS_HELP_MEDICAL,A medic softens serious injuries to light ones.,Um médico abranda ferimentos graves para leves.
+TEAM_STARS_HELP_MEDICAL,"A medic softens serious injuries to light ones. Without one, a serious injury on a High threat world is critical and can kill.","Um médico abranda ferimentos graves para leves. Sem ele, um ferimento grave num mundo de ameaça Alta é crítico e pode matar."
 TEAM_BRINGS_ROLE_SOLDIER,"Threats, landmarks and the Ring site","Ameaças, marcos e o local do Anel"
 TEAM_BRINGS_ROLE_ENGINEER,"Terrain, hazards and technology","Terreno, perigos e tecnologia"
 TEAM_BRINGS_ROLE_SCIENTIST,"Climate, life, minerals and the sky","Clima, vida, minerais e o céu"
@@ -274,6 +278,7 @@ DEBRIEF_FIT,Fit,Em forma
 DEBRIEF_MISSING,Missing,Desaparecido
 DEBRIEF_INJURY_LIGHT,Light injury,Ferimento leve
 DEBRIEF_INJURY_SERIOUS,Serious injury,Ferimento grave
+DEBRIEF_INJURY_CRITICAL,Critical injury,Ferimento crítico
 DEBRIEF_INJURY_DECEASED,Did not survive,Não sobreviveu
 DEBRIEF_KEY_WORLD,WORLD REPORT,RELATÓRIO
 DEBRIEF_KEY_HOLDING,FINDS,ACHADOS

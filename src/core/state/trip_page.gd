@@ -9,14 +9,15 @@ extends RefCounted
 ## Saved shape: {"number", "world_id", "purpose": PURPOSE_NAMES, "departed_tick", "ended_tick"
 ## (-1 while away), "outcome": OUTCOMES, "people": [{"id", "name", "role"}], "days":
 ## [{"event_id" ("" for a quiet day), "roller", "outcome"}], "added": {person id: [fact name]},
-## "injuries": {person id: "light" | "serious" | "deceased"}, "photo_pose" (optional, written
-## when >= 0), "brought" (optional, written when not empty): [{"kind", "id", "n" for specimens}]}.
+## "injuries": {person id: "light" | "serious" | "critical" | "deceased"}, "photo_pose" (optional,
+## written when >= 0), "brought" (optional, written when not empty): [{"kind", "id", "n" for
+## specimens}]}.
 ## Bible: docs/content/location-record.md section 5 (Expedition history)
 
 ## How a trip ended; "away" while it runs.
 const OUTCOMES: Array[String] = ["away", "success", "failed", "early", "rescued", "lost"]
 ## Injuries a page records.
-const INJURIES: Array[String] = ["light", "serious", "deceased"]
+const INJURIES: Array[String] = ["light", "serious", "critical", "deceased"]
 
 ## The outcomes with photos: not away, and not lost with the camera.
 const PHOTO_OUTCOMES: Array[String] = ["success", "failed", "early", "rescued"]

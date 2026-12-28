@@ -5,7 +5,7 @@ extends RefCounted
 ## Signal, each member rolls to have survived:
 ## [br][br]
 ## Survival = 95% (LOW true threat), 85% (MED) or 70% (HIGH); -10% if airless or below -20 °C;
-## -15% for a member seriously injured; -5% per full day since the missed check-in; +5% for
+## -15% for a member seriously injured or worse; -5% per full day since the missed check-in; +5% for
 ## each soldier on the team who survived, rolled first (at most +10%). Between 10% and 99%.
 ## [br][br]
 ## Soldiers roll first, in slot order, then the others; each roll counts the soldiers who
@@ -68,7 +68,7 @@ static func roll(
 	var deceased: Array[StringName] = []
 	var soldiers_alive: int = 0
 	for person: PersonState in roll_order(members):
-		var serious: bool = person.injury == PersonState.Injury.SERIOUS
+		var serious: bool = person.injury >= PersonState.Injury.SERIOUS
 		var survived: bool = rng.randi_range(0, 99) < chance(facts, serious, days, soldiers_alive)
 		if not survived:
 			deceased.append(person.id)

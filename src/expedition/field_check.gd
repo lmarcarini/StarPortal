@@ -61,7 +61,7 @@ static func roller(members: Array[PersonState], role: StringName) -> PersonState
 static func backups(members: Array[PersonState], role: StringName, roller: PersonState) -> int:
 	var count: int = 0
 	for person: PersonState in members:
-		var helps: bool = person.injury != PersonState.Injury.SERIOUS
+		var helps: bool = person.injury < PersonState.Injury.SERIOUS
 		if person != roller and person.role == role and helps:
 			count += 1
 	return count

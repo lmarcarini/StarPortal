@@ -177,14 +177,18 @@ static func _failure_alerts(state: GameState, found: Array[AlertEntry]) -> void:
 		found.append(entry)
 
 
-## What the Health tracker (S24) shows of the teams away: cut off, or someone hurt.
+## What the Health tracker (S24) shows of the teams away: someone critical (with the time they have
+## left), cut off, or someone hurt.
 static func _health_alerts(state: GameState) -> Array[AlertEntry]:
 	var found: Array[AlertEntry] = []
 	if not TeamHealth.tracks(state):
 		return found
 	for plan: ExpeditionState in state.expeditions.queue():
 		var kind: StringName = &""
-		if TeamHealth.in_trouble(state, plan):
+		var critical: Array[PersonState] = CriticalRules.critical(state, plan)
+		if not critical.is_empty():
+			kind = &"team_critical"
+		elif TeamHealth.in_trouble(state, plan):
 			kind = &"team_in_trouble"
 		elif not TeamHealth.hurt(state, plan).is_empty():
 			kind = &"team_hurt"
@@ -194,6 +198,9 @@ static func _health_alerts(state: GameState) -> Array[AlertEntry]:
 		var entry := AlertEntry.create(kind, level, ViewSwitcher.GATE_ROOM, state.clock.tick)
 		entry.target = StringName(str(plan.number))
 		entry.args = {"number": plan.number}
+		if not critical.is_empty():
+			var left: Array = critical.map(func(p: PersonState) -> int: return p.recovery_left)
+			entry.args["ticks"] = left.min()
 		found.append(entry)
 	return found
 

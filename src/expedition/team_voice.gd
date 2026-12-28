@@ -2,15 +2,17 @@ class_name TeamVoice
 extends RefCounted
 ## What a team leader says on the radio (owner, 2026-12-24): a hail is answered with a greeting
 ## of the leader's temper (PersonTemper) and a line about what matters most where the team is
-## (someone hurt, people, danger, ruins, life, or nothing); a call for help and the answers to
-## orders follow the temper too. The voice is chosen when the talk starts and kept with it and
-## its transcript as "temper/situation/greeting" (and "/event" on a call about trouble), so the
-## words read the same later.
+## (someone critical or dead, someone hurt, people, danger, ruins, life, or nothing); a call for
+## help and the answers to orders follow the temper too. The voice is chosen when the talk starts
+## and kept with it and its transcript as "temper/situation/greeting" (and "/event" on a call about
+## trouble), so the words read the same later.
 ## Pure rules; the texts are TEAM_VOICE_* and CONV_TEAM_*_<TEMPER>.
 ## Bible: docs/content/interface-rethink.md section 4 (How teams talk)
 
 ## Where a team is, the most pressing first; the names used in text keys and saves.
-const SITUATIONS: Array[String] = ["hurt", "people", "danger", "ruins", "life", "quiet"]
+const SITUATIONS: Array[String] = [
+	"critical", "dead", "hurt", "people", "danger", "ruins", "life", "quiet"
+]
 ## Greetings each temper has.
 const GREETINGS: int = 2
 ## The hail's answer: a greeting and the situation.
@@ -33,9 +35,10 @@ const TEMPER_KEYS: Array[StringName] = [
 ## The voice of [param plan]'s leader now in [param state], as saved; "" without a leader. The
 ## greeting changes with the hour.
 static func of(state: GameState, plan: ExpeditionState) -> String:
-	var leader: PersonState = state.staff.find_person(plan.leader_id)
-	if leader == null:
+	var team: Array[PersonState] = TeamHealth.living(state, plan)
+	if team.is_empty():
 		return ""
+	var leader: PersonState = team[0]
 	var greeting: int = (state.clock.tick / 60) % GREETINGS + 1
 	var temper: String = PersonTemper.NAMES[PersonTemper.of(leader)]
 	return "%s/%s/%d" % [temper, situation(state, plan), greeting]
@@ -48,10 +51,12 @@ static func about(voice: String, event_id: StringName) -> String:
 
 ## What matters most where [param plan]'s team is (one of SITUATIONS).
 static func situation(state: GameState, plan: ExpeditionState) -> String:
-	for person_id: StringName in plan.member_ids():
-		var person: PersonState = state.staff.find_person(person_id)
-		if person != null and person.is_injured():
-			return "hurt"
+	if not CriticalRules.critical(state, plan).is_empty():
+		return "critical"
+	if not CriticalRules.dead(state, plan).is_empty():
+		return "dead"
+	if not TeamHealth.hurt(state, plan).is_empty():
+		return "hurt"
 	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, plan.world_id)
 	if facts == null:
 		return "quiet"
