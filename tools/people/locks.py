@@ -72,6 +72,11 @@ class Locks:
         keep = [0, 3, 6, 8]
         return np.array(spots)[keep], np.array(ups)[keep]
 
+    def laid(self, places: list, away: float) -> tuple:
+        """`places` put `away` over the skin nearest to them, and the ways out of it."""
+        pairs = [self._out(place, away) for place in places]
+        return np.array([p[0] for p in pairs]), np.array([p[1] for p in pairs])
+
     def blade(self, spots: np.ndarray, ups: np.ndarray, wide: float, deep: float, blunt=0.0) -> dict:
         """A lock along `spots`: a flat wedge with a ridge down its back."""
         points, uvs, tris = [], [], []

@@ -51,4 +51,5 @@ chunky locks or curls over it (`tools/people/locks.py`). In the game each head t
 the same person's drawn head (`person_face.gd`), and the large portraits use the drawn portraits' lamp,
 tones and dark contour (`person_studio_look.gd`, `studio_*.gdshader`); `marks.png` holds the folds, the
 tired eyes and the scar, and `details.png` the badges, stripe, stethoscope and the like that the
-portraits wear (`person_details.gd`, painted by `tools/people/details.py`).
+portraits wear (`person_details.gd`, painted by `tools/people/details.py`). Women have a face shape of their own
+(`HERS` in `tools/people/base.py`), and `person_collar.gd` fits the neck and the collar to each other.

@@ -47,7 +47,7 @@ SHAPES = {
     "jaw_broad": {"chin/chin-width-incr": 0.7, "chin/chin-height-incr": 0.2},
     "jaw_angular": {"chin/chin-bones-incr": 0.9, "chin/chin-prominent-incr": 0.4},
     "eyes_small": {"eyes/l-eye-scale-decr": 0.5},
-    "eyes_round": {"eyes/l-eye-height2-incr": 0.6, "eyes/l-eye-scale-incr": 0.25},
+    "eyes_round": {"eyes/l-eye-height2-incr": 0.45, "eyes/l-eye-scale-incr": 0.2},
     "eyes_narrow": {"eyes/l-eye-height2-decr": 0.6},
     "nose_short": {"nose/nose-scale-vert-decr": 0.6, "nose/nose-point-up": 0.4},
     "nose_long": {"nose/nose-scale-vert-incr": 0.5, "nose/nose-scale-depth-incr": 0.5},
@@ -61,7 +61,7 @@ SHAPES = {
     # What the record does not say; the game draws these from the person's own seed, -1 to 1.
     "own_smile": {"mouth/mouth-angles-up": 0.3},
     "own_brows": {UNITS + "eyebrows-left-up": 0.35},
-    "own_gap": {"eyes/l-eye-trans-out": 0.35},
+    "own_gap": {"eyes/l-eye-trans-out": 0.2},
     "own_slant": {"eyes/l-eye-corner2-up": 0.6},
     "own_bridge": {"nose/nose-hump-incr": 0.6, "nose/nose-width1-incr": 0.3},
     "own_cheeks": {"cheek/l-cheek-bones-incr": 0.6, "cheek/l-cheek-volume-decr": 0.4},
@@ -74,6 +74,30 @@ CALM = {
     UNITS + "eyebrows-left-inner-up": 0.05,
     UNITS + "eye-left-closure": 0.05,
     "eyes/l-eye-push1-in": 0.35,
+    "eyes/l-eye-trans-in": 0.12,
+}
+
+
+# What makes the average woman's face hers, over MakeHuman's own difference: a smaller jaw and chin,
+# a flat brow ridge under fine brows, almond eyes, a finer nose and fuller lips.
+HERS = {
+    "chin/chin-width-decr": 0.6,
+    "chin/chin-bones-decr": 0.7,
+    "chin/chin-prominent-decr": 0.3,
+    "eyebrows/eyebrows-trans-backward": 0.7,
+    "forehead/forehead-nubian-incr": 0.25,
+    "nose/nose-scale-horiz-decr": 0.35,
+    "nose/nose-hump-decr": 0.5,
+    "nose/nose-point-up": 0.35,
+    "nose/nose-scale-depth-decr": 0.4,
+    "eyes/l-eye-scale-incr": 0.15,
+    UNITS + "eye-left-closure": 0.13,
+    "eyes/l-eye-corner2-up": 0.35,
+    "cheek/l-cheek-bones-incr": 0.35,
+    "cheek/l-cheek-volume-incr": 0.35,
+    "mouth/mouth-lowerlip-volume-incr": 0.7,
+    "mouth/mouth-upperlip-volume-incr": 0.7,
+    "mouth/mouth-cupidsbow-incr": 0.4,
 }
 
 
@@ -117,6 +141,11 @@ class Base:
         for name, parts in SHAPES.items():
             shapes[name] = self._mix(parts)
         whole = self.points + adult + 0.6 * ideal + self._mix(CALM)
+        if sex == "female":
+            whole = whole + self._mix(HERS)
+            shapes["older"] = shapes["older"] * 0.75
+            for name in ("jaw_broad", "jaw_angular"):
+                shapes[name] = shapes[name] * 0.45
         return self._bigger_head(whole), shapes
 
     def _mix(self, parts: dict) -> np.ndarray:

@@ -5,6 +5,7 @@ import math
 import numpy as np
 from locks import Locks
 from mathutils import Vector
+from scipy.interpolate import CubicSpline
 from shapes import clip, normals, thin, tree
 
 # The hairline: its height by the angle round the head (0 at the forehead, pi at the nape).
@@ -114,7 +115,11 @@ class Barber:
         thin_back = {"length": 0.55, "wide": 0.2, "thick": depth(0.06, 0.12), "tip": 0.05, "loose": 0.1}
         sleek = {"length": 1.0, "wide": 0.17, "thick": depth(0.05, 0.13), "loose": 0.05}
         over = {"length": 1.0, "wide": 0.22, "thick": depth(0.13, 0.19), "loose": 0.06}
+        crop = {"length": 0.5, "wide": 0.2, "thick": depth(0.05, 0.17), "tip": 0.08, "loose": 0.14}
+        swept = lambda p: _above(p, LINE) + _sweep(p, 0.42, 0.14)
         return {
+            "crop": self.join(self._grown(swept, 80, _parted(0.42), crop), self.wisps()),
+            "wisps": self.wisps(),
             "military": self.cap(lambda p, h: 0.03 + 0.09 * top(p) + 0.015 * lock(p), plain, 420, 0.62),
             "buzz": self.cap(flat(0.03), plain, 380, 0.45),
             "side": self._grown(fringe, 90, _parted(0.42), side),
@@ -223,10 +228,27 @@ class Barber:
                 tris.append((a, b, centre) if turn > 0 else (b, a, centre))
         return self._piece(np.array(points), outward(np.array(points), np.array(tris)))
 
+    def wisps(self) -> dict:
+        """Loose strands before the ears and at the nape, for a woman's short or tied hair."""
+        made = []
+        strands = [((0.7, 7.85, 0.95), (0.79, 7.45, 0.82), (0.8, 7.1, 0.8), (0.76, 6.84, 0.86), 0.13)]
+        strands += [((0.6, 7.95, 1.1), (0.73, 7.62, 0.98), (0.77, 7.32, 0.92), (0.76, 7.08, 0.94), 0.09)]
+        strands += [((0.5, 7.0, -0.35), (0.5, 6.75, -0.32), (0.47, 6.5, -0.25), (0.42, 6.28, -0.2), 0.16)]
+        strands += [((0.2, 6.95, -0.55), (0.2, 6.7, -0.48), (0.17, 6.45, -0.38), (0.14, 6.25, -0.3), 0.18)]
+        for *path, wide in strands:
+            for side in (1, -1):
+                spots, ups = self.locks.laid([np.array(p) * (side, 1, 1) for p in path], 0.06)
+                made.append(self._lock(self.locks.blade(spots, ups, wide * 1.4, 0.035)))
+        return self.join(*made)
+
     def tail(self) -> dict:
         path = [(0.1, 8.1, -0.5), (0.55, 8.2, -0.62), (0.98, 7.85, -0.5), (1.12, 7.2, -0.3)]
         path += [(1.08, 6.5, -0.15), (1.0, 5.9, -0.05), (0.98, 5.5, 0.0)]
-        made = self.tube(path, [0.1, 0.17, 0.23, 0.25, 0.22, 0.14, 0.03], 9)
+        radii = [0.1, 0.17, 0.23, 0.25, 0.22, 0.14, 0.03]
+        if self.detail > 1:
+            places, fine = np.arange(7), np.linspace(0, 6, 19)
+            path, radii = CubicSpline(places, path)(fine), np.interp(fine, places, radii)
+        made = self.tube(path, radii, 9)
         made["uv"] = (np.arange(len(made["points"])) % 9)[made["tris"]][..., None] * (0.05, 0.0)
         return made
 
@@ -292,7 +314,12 @@ class Barber:
 
     def brows(self) -> dict:
         xs = [0.1, 0.2, 0.32, 0.44, 0.52]
+        fine = [0.13, 0.22, 0.33, 0.45, 0.55]
         return {
+            # A woman's: thinner, and arched toward the outer end.
+            "fine_straight": self.pair(list(zip(fine, [7.515, 7.535, 7.555, 7.55, 7.505])), [0.03, 0.04, 0.036, 0.026, 0.01], 0.022),
+            "fine_angled": self.pair(list(zip(fine, [7.5, 7.53, 7.563, 7.568, 7.52])), [0.03, 0.04, 0.036, 0.026, 0.01], 0.022),
+            "fine_thick": self.pair(list(zip(fine, [7.515, 7.54, 7.558, 7.55, 7.5])), [0.05, 0.064, 0.058, 0.044, 0.018], 0.026),
             "straight": self.pair(list(zip(xs, [7.52, 7.535, 7.54, 7.53, 7.5])), [0.05, 0.06, 0.055, 0.045, 0.02], 0.03),
             "angled": self.pair(list(zip(xs, [7.485, 7.515, 7.545, 7.55, 7.515])), [0.055, 0.06, 0.055, 0.04, 0.02], 0.03),
             "thick": self.pair(list(zip(xs, [7.52, 7.54, 7.55, 7.54, 7.5])), [0.09, 0.105, 0.1, 0.08, 0.035], 0.04),
@@ -300,17 +327,24 @@ class Barber:
 
     def beards(self) -> dict:
         lip = self.pair([(0.0, 6.79), (0.12, 6.78), (0.24, 6.71), (0.31, 6.6)], [0.1, 0.1, 0.09, 0.03], 0.06)
-        p = self.points
-        line = np.interp(_angle(p), [0, 0.35, 0.8, 1.2, 1.4], [6.5, 6.62, 6.72, 7.1, 7.2])
-        mouth = np.hypot(p[:, 0] / 0.31, (p[:, 1] - 6.62) / 0.13) - 1.0
-        under = np.maximum(p[:, 1] - 6.12, (p[:, 2] - 0.95) * 0.5)
-        field = np.minimum.reduce([line - p[:, 1], 1.4 - _angle(p), under, p[:, 1] - 6.0])
-        field = np.where(p[:, 2] > 1.1, np.minimum(field, mouth), field)
-        moved = p + self.facing * (0.005 + 0.1 * _step(0.0, 0.18, field))[:, None]
-        tris = self.head[~self._is_ear(p[self.head].mean(axis=1))]
-        points, left = clip(moved, tris, field)
+        lip["edge"] = np.tile([0.3, 1.0, 0.45], len(lip["points"]) // 3)
+
+        def field(p: np.ndarray) -> np.ndarray:
+            line = np.interp(_angle(p), [0, 0.35, 0.8, 1.2, 1.4], [6.5, 6.62, 6.72, 7.1, 7.2])
+            mouth = np.hypot(p[:, 0] / 0.31, (p[:, 1] - 6.62) / 0.13) - 1.0
+            under = np.maximum(p[:, 1] - 6.12, (p[:, 2] - 0.95) * 0.5)
+            out = np.minimum.reduce([line - p[:, 1], 1.4 - _angle(p), under, p[:, 1] - 6.0])
+            return np.where(p[:, 2] > 1.1, np.minimum(out, mouth), out)
+
+        # The outermost part only frays (`edge`), so that the beard grows out of the skin.
+        depth = field(self.points) + 0.05
+        moved = self.points + self.facing * (0.004 + 0.1 * _step(0.03, 0.25, depth))[:, None]
+        tris = self.head[~self._is_ear(self.points[self.head].mean(axis=1))]
+        points, left = clip(moved, tris, depth)
         points, left = thin(points, left, int(420 * self.detail))
-        return {"moustache": lip, "beard": self.join(self._piece(points, left), lip)}
+        beard = self._piece(points, left)
+        beard["edge"] = np.clip((field(points) + 0.05) / 0.16, 0.0, 1.0)
+        return {"moustache": lip, "beard": self.join(beard, lip)}
 
     def accessories(self) -> dict:
         rims = []

@@ -208,7 +208,7 @@ def face(path: str, out: int) -> None:
     lips = [(0, 6.7), (0.08, 6.72), (0.18, 6.67), (0.27, 6.61), (0.16, 6.51), (0, 6.48)]
     stamp("lips", lips, 255, 3)
     stamp("shade", [(0, 6.605), (0.12, 6.608), (0.26, 6.612)], 62, 2, 7)
-    stamp("stubble", [(0, 6.82), (0.3, 6.8), (0.45, 6.75), (0.72, 7.1), (0.72, 6.5), (0.5, 6.1), (0, 5.95)], 255, 16)
+    stamp("stubble", [(0, 6.82), (0.3, 6.8), (0.45, 6.75), (0.72, 7.1), (0.72, 6.5), (0.5, 6.1), (0, 5.95)], 255, 26)
     stamp("stubble", ring(0, 6.6, 0.22, 0.07), 0, 6)
     Image.merge("RGB", list(layers.values())).resize((out, out), Image.LANCZOS).save(path, optimize=True)
 

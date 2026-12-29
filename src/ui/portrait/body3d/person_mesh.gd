@@ -11,10 +11,9 @@ extends RefCounted
 const BUST := Vector2(0.9, 0.62)
 const NECK_LONGER: float = 0.01
 const COLLAR: float = 0.075
-## Half the width of the neck, in metres: the shoulders' own skin is drawn in to it, from this far
-## over the collar down, as the clothes cover it.
-const NECK_HALF: float = 0.055
-const NECK_TOP: float = 0.07
+## Bones of tools/people/base.py; those after the head are the limbs'.
+const CHEST_BONE: int = 2
+const HEAD_BONE: int = 4
 const CLOTH: Shader = preload("res://src/ui/portrait/body3d/person_cloth.gdshader")
 const SKIN: Shader = preload("res://src/ui/portrait/body3d/person_skin.gdshader")
 const EYES: Shader = preload("res://src/ui/portrait/body3d/person_eyes.gdshader")
@@ -40,17 +39,21 @@ static func build(
 	if record.get("accessory") == "scar":
 		# Painted on the skin; only a figure far away wears it as a piece.
 		groups.erase("wear")
+	var surfaces: Dictionary[String, Joined] = {}
 	for material: String in groups:
-		var joined := Joined.new()
+		surfaces[material] = Joined.new()
 		for piece: String in groups[material]:
 			var mesh: ArrayMesh = models.get(piece)
 			if mesh != null:
-				joined.add(mesh, weights, face if material != "cloth" else null)
-		if material in ["cloth", "skin"] and detail == PersonLook.NEAR:
-			joined.lay_out(face.chin() - COLLAR, material == "skin")
-		if joined.points.is_empty():
+				surfaces[material].add(mesh, weights, face if material != "cloth" else null)
+	if detail == PersonLook.NEAR:
+		var collar: float = face.chin() - COLLAR
+		surfaces["cloth"].lay_out(collar)
+		PersonCollar.fit(surfaces["cloth"], surfaces["skin"], collar)
+	for material: String in surfaces:
+		if surfaces[material].points.is_empty():
 			continue
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, joined.arrays())
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[material].arrays())
 		out.surface_set_material(out.get_surface_count() - 1, _material(material, record))
 	if detail == PersonLook.NEAR:
 		PersonStudioLook.dress(out, record, FACE_NEAR, face.eyes())
@@ -174,20 +177,29 @@ class Joined:
 				light *= 0.5
 			_shade[i] = Color(flat.r * light, flat.g * light, flat.b * light, 0.0)
 
-	## Lays out the bust under the height [param collar] as in a drawn portrait. The skin
-	## ([param under] the clothes) keeps its height and is drawn in to the neck.
-	func lay_out(collar: float, under: bool) -> void:
+	## Lays out the clothes under the height [param collar] as in a drawn portrait.
+	func lay_out(collar: float) -> void:
 		for i: int in points.size():
 			var at: Vector3 = points[i]
 			var low: float = collar + (at.y - collar) * BUST.y - NECK_LONGER
-			var moved := Vector3(at.x * BUST.x, low, at.z)
-			if under:
-				moved = at
-				var under_it: float = smoothstep(collar + NECK_TOP, collar, at.y)
-				var half: float = lerpf(NECK_HALF * 1.25, NECK_HALF * 0.8, under_it)
-				if at.y < collar + NECK_TOP:
-					moved = Vector3(clampf(at.x, -half, half), at.y, at.z - 0.012 * under_it)
-			points[i] = moved
+			points[i] = Vector3(at.x * BUST.x, low, at.z)
+
+	## Point [param i] follows the chest by [param share] where it followed the shoulders, which
+	## would lift it as the arms hang down.
+	func hold(i: int, share: float) -> void:
+		for slot: int in range(i * 4, i * 4 + 4):
+			if _bones[slot] <= HEAD_BONE:
+				continue
+			var chest: int = _bones.slice(i * 4, i * 4 + 4).find(CHEST_BONE)
+			if chest >= 0:
+				_weights[i * 4 + chest] += _weights[slot] * share
+				_weights[slot] *= 1.0 - share
+			elif share > 0.5:
+				_bones[slot] = CHEST_BONE
+
+	## Shuts the air in round point [param i]: [param share] of it is left.
+	func shut(i: int, share: float) -> void:
+		_shade[i].r *= share
 
 	## The surface's arrays, for ArrayMesh.
 	func arrays() -> Array:

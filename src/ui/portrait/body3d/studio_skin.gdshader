@@ -11,11 +11,14 @@ uniform vec3 tones[8];
 uniform vec3 hair : source_color = vec3(0.1);
 uniform float stubble = 0.0;
 uniform float lips = 0.5;
+// A woman's colour in the cheeks and dark lashes.
+uniform float rouge = 0.0;
 uniform float folds = 0.0;
 uniform float tired = 0.0;
 uniform float scar = 0.0;
 
 varying vec3 inks; // lips, stubble, scar
+varying float blush;
 
 float height(vec2 uv) {
 	vec3 mark = texture(marks, uv).rgb;
@@ -44,6 +47,10 @@ void fragment() {
 	NORMAL = bumped(NORMAL, VERTEX, UV);
 	lift = (seen.r - 0.5) * 0.75 - (1.0 - COLOR.r) * 0.16 - mark.r * 0.12 - mark.g * 0.09;
 	inks = vec3(seen.g, seen.b * stubble * (0.5 + 0.5 * grain(UV * 330.0)), mark.b);
+	vec2 cheek = vec2(abs(UV.x * 2.2 - 1.1) - 0.47, 6.99 - (8.7 - UV.y * 3.6)) / vec2(0.2, 0.15);
+	blush = exp(-dot(cheek, cheek)) * (0.25 + 0.75 * rouge) * step(0.05, UV.x);
+	float lash = smoothstep(0.42, 0.2, seen.r) * step(UV.y, 0.41) * rouge;
+	lift -= lash * 0.3;
 	ALBEDO = vec3(1.0);
 	EMISSION = edge(NORMAL, VIEW);
 }
@@ -51,9 +58,11 @@ void fragment() {
 void light() {
 	float at = stepped(brightness(dot(NORMAL, LIGHT), ATTENUATION));
 	vec3 colour = mix(tones[int(at)], tones[min(int(at) + 1, 7)], fract(at));
-	colour = mix(colour, colour * vec3(0.95, 0.5, 0.5), inks.x * lips * 0.8);
+	colour = mix(colour, colour * mix(vec3(0.9, 0.55, 0.5), vec3(1.0, 0.42, 0.42), rouge), inks.x * lips * 0.8);
+	colour = mix(colour, colour * vec3(1.12, 0.72, 0.68), blush * 0.75);
 	// Blended as the drawn portrait blends its pixels, before the screen's curve.
-	vec3 grown = mix(pow(colour, vec3(0.4545)), pow(hair, vec3(0.4545)), min(inks.y * 0.7, 0.3));
+	vec3 lit = hair * (0.25 + 0.9 * at / 7.0);
+	vec3 grown = mix(pow(colour, vec3(0.4545)), pow(lit, vec3(0.4545)), min(inks.y * 0.7, 0.3));
 	colour = pow(grown, vec3(2.2));
 	colour = mix(colour, tones[7] * vec3(1.05, 0.9, 0.86), inks.z * 0.6);
 	DIFFUSE_LIGHT += colour;

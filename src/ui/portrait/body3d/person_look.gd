@@ -75,7 +75,10 @@ static func own_seed(record: Dictionary) -> int:
 ## The pieces that make up [param record]'s person, by the material they take.
 static func pieces(record: Dictionary) -> Dictionary[String, Array]:
 	var hair: Array[String] = ["hair_%s" % _hair(record)]
-	hair.append("brows_%s" % record.get("brows", "straight"))
+	if _sex(record) == "female" and record.get("hair") in ["buzz", "ponytail", "bun"]:
+		hair.append("hair_wisps")
+	var brows: String = "brows_fine_%s" if _sex(record) == "female" else "brows_%s"
+	hair.append(brows % record.get("brows", "straight"))
 	if record.get("facial_hair") in ["moustache", "beard"]:
 		hair.append("beard_%s" % record.get("facial_hair"))
 	var cloth: Array[String] = [str(_cut(record)[0]), "trousers", "boots"]
@@ -103,8 +106,6 @@ static func shapes(record: Dictionary) -> Dictionary[String, float]:
 		out[str(record.get("build"))] = 1.0
 	if record.get("age") == "older":
 		out["older"] = 1.0
-	if _sex(record) == "female" and record.get("eyes") != "round":
-		out["eyes_round"] = 0.45
 	var rng := RandomNumberGenerator.new()
 	rng.seed = own_seed(record)
 	for shape: String in OWN_SHAPES:
@@ -169,9 +170,10 @@ static func body_colours(record: Dictionary) -> Dictionary[String, Color]:
 ## What age and the job left on the face: "folds", "tired" and "scar", each 0 to 1.
 static func marks(record: Dictionary) -> Dictionary[String, float]:
 	var age: String = record.get("age", "adult")
+	var soft: float = 0.7 if _sex(record) == "female" else 1.0
 	return {
-		"folds": 1.0 if age == "older" else (0.12 if age == "young" else 0.4),
-		"tired": 1.0 if age == "older" else (0.3 if age == "young" else 0.6),
+		"folds": soft * (1.0 if age == "older" else (0.12 if age == "young" else 0.4)),
+		"tired": soft * (1.0 if age == "older" else (0.3 if age == "young" else 0.6)),
 		"scar": 1.0 if record.get("accessory") == "scar" else 0.0,
 	}
 
@@ -185,10 +187,12 @@ static func _sex(record: Dictionary) -> String:
 	return "female" if record.get("sex") == "female" else "male"
 
 
-## A woman's curls also stand round her neck.
+## A woman's curls also stand round her neck, and her cropped hair is longer on top.
 static func _hair(record: Dictionary) -> String:
 	var style: String = record.get("hair", "side")
-	return "curls" if style == "curly" and _sex(record) == "female" else style
+	if _sex(record) == "female":
+		return {"curly": "curls", "military": "crop"}.get(style, style)
+	return style
 
 
 static func _cut(record: Dictionary) -> Array:

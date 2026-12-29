@@ -29,6 +29,7 @@ static func dress(mesh: ArrayMesh, record: Dictionary, paint: Texture2D, eyes: f
 					&"tones", _linear(PortraitTones.skin(body["skin"].to_html(false)))
 				)
 				var hair: String = body["hair"].to_html(false)
+				made.set_shader_parameter(&"rouge", 1.0 if record.get("sex") == "female" else 0.0)
 				made.set_shader_parameter(&"hair", PortraitTones.cloth(hair)[2])
 				made.next_pass = contour
 			PersonMesh.HAIR:

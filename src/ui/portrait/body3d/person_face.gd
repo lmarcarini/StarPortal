@@ -23,7 +23,7 @@ const PLACES: Dictionary[String, Vector2] = {
 const ROWS: Array[int] = [16, 24, 32, 39, 45, 50, 54, 58, 61]
 ## Only what is before this depth, in metres, is face and not ear.
 const EAR_DEPTH: float = 0.066
-const WIDTH_RANGE := Vector2(0.78, 1.22)
+const WIDTH_RANGE := Vector2(0.68, 1.22)
 ## Below the chin the neck takes up the change over this many metres.
 const NECK: float = 0.07
 
@@ -166,4 +166,7 @@ func _widened(y: float, across: float) -> float:
 		share = lerpf(_shares[i], _shares[i + 1], t)
 		half = lerpf(_halves[i], _halves[i + 1], t)
 	var out_from: float = smoothstep(0.25, 0.85, across / half)
-	return lerpf(lerpf(1.0, share, 0.45), share, out_from)
+	# Hair that hangs beside the jaw does not follow it in.
+	var beside: float = smoothstep(1.08, 1.4, across / half) * float(y < _heights[3])
+	var outer: float = lerpf(share, maxf(share, 1.0), beside)
+	return lerpf(lerpf(1.0, share, 0.45), outer, out_from)
