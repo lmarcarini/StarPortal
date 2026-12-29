@@ -15,6 +15,11 @@ BACK += [(1.95, 7.3), (2.2, 6.95), (2.6, 6.75), (3.15, 6.7)]
 CROWN = [(0, 8.6), (0.8, 8.5), (1.1, 7.75), (1.3, 7.35), (1.62, 7.45), (1.95, 7.6)]
 CROWN += [(2.6, 7.75), (3.15, 7.8)]
 
+# Messy hair's spikes: across and along the head, how far each leans aside, and its length.
+SPIKES = [(-0.55, 0.75, -0.75, 0.42), (-0.3, 0.95, -0.35, 0.5), (-0.02, 1.0, -0.12, 0.58), (0.24, 0.95, 0.2, 0.7)]
+SPIKES += [(0.5, 0.8, 0.6, 0.48), (-0.42, 0.45, -0.55, 0.55), (-0.1, 0.55, -0.15, 0.66), (0.2, 0.5, 0.25, 0.74)]
+SPIKES += [(0.52, 0.4, 0.8, 0.5), (-0.3, 0.05, -0.45, 0.5), (0.05, 0.05, 0.05, 0.55), (0.38, 0.05, 0.5, 0.52)]
+
 
 def _angle(p: np.ndarray) -> np.ndarray:
     return np.arctan2(abs(p[..., 0]), p[..., 2] - 0.5)
@@ -102,9 +107,10 @@ class Barber:
         long_line = lambda p: _above(p, LINE) + _sweep(p, 0.2, 0.3)
         side = {"length": 0.85, "wide": 0.27, "thick": depth(0.09, 0.25), "tip": 0.1, "loose": 0.12}
         spikes = {"length": 0.6, "wide": 0.42, "thick": depth(0.11, 0.3), "tip": 0.34, "loose": 0.16}
-        ridge = lambda p: np.exp(-(((p[..., 0] - 0.12) / 0.42) ** 2)) * (1 + 0.3 * np.sin(p[..., 0] * 13))
-        tuft = lambda p: 0.1 + (0.13 + 0.2 * ridge(p)) * top(p)
-        messy = {**spikes, "thick": tuft, "blunt": 0.25, "tips": lambda p: 0.8 * float(top(p))}
+        # Far away the cap alone has to stand up; nearer the spikes do.
+        ridge = lambda p: np.exp(-(((p[..., 0] - 0.12) / 0.42) ** 2)) * (0.3 if self.detail < 0.5 else 0.06)
+        tuft = lambda p: 0.1 + (0.13 + ridge(p)) * top(p)
+        messy = {**spikes, "thick": tuft, "blunt": 0.25, "tips": lambda p: 0.3 * float(top(p))}
         thin_back = {"length": 0.55, "wide": 0.2, "thick": depth(0.06, 0.12), "tip": 0.05, "loose": 0.1}
         sleek = {"length": 1.0, "wide": 0.17, "thick": depth(0.05, 0.13), "loose": 0.05}
         over = {"length": 1.0, "wide": 0.22, "thick": depth(0.13, 0.19), "loose": 0.06}
@@ -112,7 +118,7 @@ class Barber:
             "military": self.cap(lambda p, h: 0.03 + 0.09 * top(p) + 0.015 * lock(p), plain, 420, 0.62),
             "buzz": self.cap(flat(0.03), plain, 380, 0.45),
             "side": self._grown(fringe, 90, _parted(0.42), side),
-            "messy": self._grown(ragged, 62, _upward, messy),
+            "messy": self.join(self._grown(ragged, 62, _upward, messy), *self._spikes()),
             "curly": self._curly(plain),
             "curls": self.join(self._curly(plain), self._balls(self.locks.curls_beside(self._curl_count(110)), 0.17)),
             "receding": self._grown(back, 75, _parted(0.0), thin_back),
@@ -125,6 +131,28 @@ class Barber:
     def _count(self, count: int) -> int:
         """Fewer, never more than twice as many, at other levels of detail."""
         return int(count * min(1.6, self.detail))
+
+    def _spikes(self) -> list:
+        """The clumps that stand up on the crown of messy hair: across, along, lean and length."""
+        if self.detail < 0.5:
+            return []
+        made = []
+        for x, z, lean, tall in SPIKES:
+            hit = self.skin.ray_cast(Vector((x, 12.0, z)), Vector((0, -1, 0)))
+            root = np.array(hit[0])
+            way = np.array([lean, 1.0, 0.28 - 0.35 * (0.9 - z)])
+            way /= np.linalg.norm(way)
+            bend = np.array([0.25 * np.sign(lean), 0.0, 0.12])
+            tall *= 0.78
+            path = [root + way * tall * t + bend * tall * t * t for t in (-0.1, 0.35, 0.7, 1.0)]
+            made.append(self._lock_tube(path, [0.3, 0.27, 0.18, 0.05]))
+        return made
+
+    def _lock_tube(self, path: list, radii: list) -> dict:
+        made = self.tube(path, radii, 5, 0.75)
+        start = path[0][0]
+        made["uv"] = np.stack([(made["points"][:, 0] - start) * 0.12 + start, made["points"][:, 1] * 0.3], 1)[made["tris"]]
+        return made
 
     def _curl_count(self, count: int) -> int:
         """Fewer, larger and plainer curls everywhere but in portraits."""
@@ -150,8 +178,8 @@ class Barber:
         return self.join(*(self._lock(one) for one in self.locks.curls(spots, size, self.detail > 1)))
 
     def _hanging(self) -> dict:
-        count = 34 if self.detail > 1 else (22 if self.detail > 0.5 else 12)
-        return self.join(*(self._lock(one) for one in self.locks.hanging(count, 5.35, 0.12)))
+        count = 44 if self.detail > 1 else (22 if self.detail > 0.5 else 12)
+        return self.join(self.curtain(), *(self._lock(one) for one in self.locks.hanging(count, 5.25, 0.17)))
 
     def _lock(self, made: dict) -> dict:
         return {**self._piece(made["points"], made["tris"]), "uv": made["uv"]}

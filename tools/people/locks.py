@@ -118,21 +118,21 @@ class Locks:
         out = []
         for k in range(count):
             t = (k + 0.5) / count
-            turn = 0.95 + (math.tau - 1.9) * t  # round the head from one temple to the other
+            turn = 0.9 + (math.tau - 1.8) * t  # round the head from one temple to the other
             wide = 0.86 + out_by
             deep = 0.98 + out_by * 0.6
             end = low + self.rng.uniform(-0.25, 0.3)
             wave = self.rng.uniform(0, math.tau)
             spots, ups = [], []
-            for y in np.linspace(8.05, end, 6):
+            for y in np.linspace(8.05, end, 8):
                 s = (8.05 - y) / (8.05 - low)
-                swell = 1 + 0.06 * math.sin(s * math.pi * 0.8) + 0.02 * math.sin(s * 7 + wave)
+                swell = 1 + 0.1 * s + 0.02 * math.sin(s * 7 + wave)
                 front = 0.35 * max(0.0, s - 0.45) * max(0.0, math.cos(turn) + 0.3)
-                top = min(1.0, 0.8 + 0.7 * s)
+                top = 0.8 + 0.2 * math.sin(min(1.0, s * 2.2) * math.pi / 2)
                 x = math.sin(turn) * wide * swell * top
                 spots.append(np.array([x, y, 0.3 + math.cos(turn) * deep * swell * top + front]))
                 ups.append(np.array([math.sin(turn), 0.1, math.cos(turn)]))
-            out.append(self.blade(np.array(spots), np.array(ups), math.tau / count * 1.5, 0.06))
+            out.append(self.blade(np.array(spots), np.array(ups), math.tau / count * 2.2, 0.06, 0.6))
         return out
 
     def curls(self, spots: list, radius: float, round_ones: bool) -> list:

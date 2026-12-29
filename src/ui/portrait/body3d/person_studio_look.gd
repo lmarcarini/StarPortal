@@ -10,11 +10,13 @@ const HAIR: Shader = preload("res://src/ui/portrait/body3d/studio_hair.gdshader"
 const CLOTH: Shader = preload("res://src/ui/portrait/body3d/studio_cloth.gdshader")
 const EYES: Shader = preload("res://src/ui/portrait/body3d/studio_eyes.gdshader")
 const CONTOUR: Shader = preload("res://src/ui/portrait/body3d/studio_contour.gdshader")
+## Metres of one pixel of the drawn portrait in the picture ([PortraitStudio]).
+const PIXEL: float = 0.00492
 
 
 ## Changes the materials of [param mesh], a figure of [param record], to the studio's, with the
-## larger [param paint] for the face.
-static func dress(mesh: ArrayMesh, record: Dictionary, paint: Texture2D) -> void:
+## larger [param paint] for the face; [param eyes] is the height of the eyes in the mesh.
+static func dress(mesh: ArrayMesh, record: Dictionary, paint: Texture2D, eyes: float) -> void:
 	var contour: ShaderMaterial = _contour(0.003)
 	var body: Dictionary[String, Color] = PersonLook.body_colours(record)
 	for surface: int in mesh.get_surface_count():
@@ -40,7 +42,21 @@ static func dress(mesh: ArrayMesh, record: Dictionary, paint: Texture2D) -> void
 				made.shader = EYES
 			_:
 				made.shader = CLOTH
+				made.set_shader_parameter(&"eyes", eyes)
+				_wear(made, record)
 				made.next_pass = contour
+
+
+## Puts the details of [param record]'s uniform on [param cloth].
+static func _wear(cloth: ShaderMaterial, record: Dictionary) -> void:
+	var details: ImageTexture = PersonDetails.picture_of(record)
+	if details == null:
+		return
+	cloth.set_shader_parameter(&"details", details)
+	cloth.set_shader_parameter(&"pixel", PIXEL / PersonLook.scale(record))
+	if PersonDetails.worn(record).any(func(name: String) -> bool: return name.begins_with("patch")):
+		# The uniform's own paint has the patch on the sleeve, out of the picture.
+		cloth.set_shader_parameter(&"accent", cloth.get_shader_parameter(&"top"))
 
 
 ## The contour, moved [param back] metres from the camera: the farther, the fewer lines inside.

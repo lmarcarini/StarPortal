@@ -66,6 +66,11 @@ func chin() -> float:
 	return _to[0]
 
 
+## The height of the eyes, which stays.
+func eyes() -> float:
+	return _to[3]
+
+
 ## Moves [param points] and turns [param facing] with them, from index [param start].
 func move(points: PackedVector3Array, facing: PackedVector3Array, start: int = 0) -> void:
 	for i: int in range(start, points.size()):

@@ -50,4 +50,5 @@ shape targets (https://github.com/makehumancommunity/makehuman, CC0); the rest i
 chunky locks or curls over it (`tools/people/locks.py`). In the game each head takes the proportions of
 the same person's drawn head (`person_face.gd`), and the large portraits use the drawn portraits' lamp,
 tones and dark contour (`person_studio_look.gd`, `studio_*.gdshader`); `marks.png` holds the folds, the
-tired eyes and the scar.
+tired eyes and the scar, and `details.png` the badges, stripe, stethoscope and the like that the
+portraits wear (`person_details.gd`, painted by `tools/people/details.py`).

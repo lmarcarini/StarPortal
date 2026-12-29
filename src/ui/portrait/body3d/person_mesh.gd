@@ -53,7 +53,7 @@ static func build(
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, joined.arrays())
 		out.surface_set_material(out.get_surface_count() - 1, _material(material, record))
 	if detail == PersonLook.NEAR:
-		PersonStudioLook.dress(out, record, FACE_NEAR)
+		PersonStudioLook.dress(out, record, FACE_NEAR, face.eyes())
 	return out
 
 

@@ -30,6 +30,7 @@ const SHIRT := "#d9d4c8"
 const BADGE := "#d8d2c4"
 const LEATHER := "#2a2622"
 const RED_TIE := "#7a2e24"
+const ROLL_NECK := "#34363c"
 const DARK_TIE := "#262a22"
 const HI_VIS := "#c9641e"
 ## Record keys whose value names a shape ("jaw" + "broad" = "jaw_broad").
@@ -134,6 +135,9 @@ static func cloth_colours(record: Dictionary) -> Dictionary[String, Color]:
 		"suit":
 			second = SHIRT
 			accent = accent if field == "office" else DARK_TIE
+			if variant == "blazer":
+				second = ROLL_NECK
+				accent = ROLL_NECK
 		"shirt":
 			accent = accent if field == "science" else RED_TIE
 		"coat":

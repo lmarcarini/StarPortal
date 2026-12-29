@@ -9,6 +9,7 @@ import math
 import os
 
 import numpy as np
+from details import paint_details
 from garments import CELL_X, LOWER, UPPER
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -270,3 +271,4 @@ def paint_all(folder: str) -> None:
     face(os.path.join(folder, "face_near.png"), 1024)
     marks(os.path.join(folder, "marks.png"))
     strands(os.path.join(folder, "hair.png"))
+    paint_details(os.path.join(folder, "details.png"))
