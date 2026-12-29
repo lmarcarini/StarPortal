@@ -54,6 +54,24 @@ func test_the_plainer_models_get_the_same_outline() -> void:
 			var plain: PersonFace = PersonMesh._face(record, _models(record, detail))
 			for i: int in range(1, near._shares.size() - 1):
 				assert_float(plain._shares[i]).is_equal_approx(near._shares[i], 0.12)
+			# The base view's head has few points round the nose, a pixel or two high there.
+			var off: float = 0.022 if detail == PersonLook.FAR else CLOSE
+			for i: int in near._from.size():
+				assert_float(plain._from[i]).is_equal_approx(near._from[i], off)
+
+
+func test_points_along_the_edges_do_not_move_the_landmarks() -> void:
+	for sex: String in AppearanceRules.SEXES:
+		var record: Dictionary = _record(sex)
+		var head := PersonMesh.Joined.new()
+		head.add(_models(record)["head"], PersonLook.shapes(record))
+		var before: Array[float] = []
+		for place: String in PersonFace.PLACES:
+			before.append(PersonFace._height(head.points, head.uvs, place))
+		head.fill_edges()
+		for place: String in PersonFace.PLACES:
+			var after: float = PersonFace._height(head.points, head.uvs, place)
+			assert_float(after).is_equal(before.pop_front())
 
 
 func test_a_head_is_moved_without_folding_over() -> void:

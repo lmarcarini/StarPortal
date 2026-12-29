@@ -157,6 +157,7 @@ class Joined:
 	var _indices := PackedInt32Array()
 
 	## Adds points along the long edges, so that the outline of a plain head can be read off them.
+	## They have no place on the paint: the landmarks are read off the model's own points.
 	func fill_edges() -> void:
 		for i: int in _indices.size():
 			var a: int = _indices[i]
@@ -165,7 +166,6 @@ class Joined:
 			for step: int in range(1, steps):
 				var share: float = float(step) / steps
 				points.append(points[a].lerp(points[b], share))
-				uvs.append(uvs[a].lerp(uvs[b], share))
 
 	## Adds [param mesh] with each shape pushed as far as [param pushed] says, then given the
 	## proportions of [param face] when there is one.

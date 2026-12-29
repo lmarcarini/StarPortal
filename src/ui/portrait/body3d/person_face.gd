@@ -69,7 +69,7 @@ var _front := PackedVector3Array()
 
 
 ## The change for [param record], whose model's head and eyes are at [param head] (with the paint's
-## [param uvs]) and [param eyes].
+## [param uvs]) and [param eyes]. Points past the last of the uvs only show the head's width.
 static func make(
 	record: Dictionary, head: PackedVector3Array, uvs: PackedVector2Array, eyes: PackedVector3Array
 ) -> PersonFace:
@@ -134,7 +134,7 @@ static func _height(head: PackedVector3Array, uvs: PackedVector2Array, place: St
 	var at: Vector2 = PLACES[place]
 	var best: float = INF
 	var out: float = 0.0
-	for i: int in head.size():
+	for i: int in uvs.size():
 		var seen := Vector2(uvs[i].x * 2.2 - 1.1, 8.7 - uvs[i].y * 3.6)
 		var gap: float = seen.distance_squared_to(at)
 		if gap < best:
