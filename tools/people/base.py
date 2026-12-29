@@ -10,6 +10,7 @@ import os
 
 import numpy as np
 
+UNITS = "expression/units/caucasian/"
 RACES = ("african", "asian", "caucasian")
 
 # Our bones: name, parent, the MakeHuman bones whose weights it takes, the joint it turns about.
@@ -57,6 +58,22 @@ SHAPES = {
         "mouth/mouth-scale-horiz-decr": 0.2,
     },
     "mouth_wide": {"mouth/mouth-scale-horiz-incr": 0.7},
+    # What the record does not say; the game draws these from the person's own seed, -1 to 1.
+    "own_smile": {UNITS + "mouth-corner-puller": 0.3, "mouth/mouth-angles-up": 0.35},
+    "own_brows": {UNITS + "eyebrows-left-up": 0.35},
+    "own_gap": {"eyes/l-eye-trans-out": 0.35},
+    "own_slant": {"eyes/l-eye-corner2-up": 0.6},
+    "own_bridge": {"nose/nose-hump-incr": 0.6, "nose/nose-width1-incr": 0.3},
+    "own_cheeks": {"cheek/l-cheek-bones-incr": 0.6, "cheek/l-cheek-volume-decr": 0.4},
+    "own_chin": {"chin/chin-height-incr": 0.35, "chin/chin-prominent-incr": 0.3},
+    "own_lips": {"mouth/mouth-lowerlip-volume-incr": 0.5, "mouth/mouth-upperlip-volume-incr": 0.5},
+}
+# A calm, friendly face at rest: the base mesh's own mouth turns down.
+CALM = {
+    UNITS + "mouth-corner-puller": 0.22,
+    "mouth/mouth-angles-up": 0.55,
+    UNITS + "eyebrows-left-inner-up": 0.15,
+    "eyes/l-eye-height2-incr": 0.2,
 }
 
 
@@ -98,13 +115,18 @@ class Base:
             + 0.25 * (self._macro(sex, "young", "averagemuscle-maxweight") - adult),
         }
         for name, parts in SHAPES.items():
-            total = np.zeros_like(self.points)
-            for path, weight in parts.items():
-                total += weight * self.target(path)
-                if "/l-" in path:
-                    total += weight * self.target(path.replace("/l-", "/r-"))
-            shapes[name] = total
-        return self._bigger_head(self.points + adult + 0.6 * ideal), shapes
+            shapes[name] = self._mix(parts)
+        whole = self.points + adult + 0.6 * ideal + self._mix(CALM)
+        return self._bigger_head(whole), shapes
+
+    def _mix(self, parts: dict) -> np.ndarray:
+        total = np.zeros_like(self.points)
+        for path, weight in parts.items():
+            total += weight * self.target(path)
+            for left, right in (("/l-", "/r-"), ("-left-", "-right-")):
+                if left in path:
+                    total += weight * self.target(path.replace(left, right))
+        return total
 
     def _bigger_head(self, points: np.ndarray) -> np.ndarray:
         """A head a little larger than life, so that faces read from across the Gate hall."""

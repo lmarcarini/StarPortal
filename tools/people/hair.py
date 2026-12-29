@@ -30,8 +30,9 @@ def _step(low: float, high: float, x: np.ndarray) -> np.ndarray:
 
 
 class Barber:
-    def __init__(self, points: np.ndarray, head: np.ndarray):
-        """`head` is the triangles of the head's skin."""
+    def __init__(self, points: np.ndarray, head: np.ndarray, detail: float = 1.0):
+        """`head` is the triangles of the head's skin; `detail` as for garments.Maker."""
+        self.detail = detail
         self.points = points
         self.head = head
         self.facing = normals(points, head)
@@ -49,7 +50,7 @@ class Barber:
         away = 0.004 + thick(self.points, height) * _step(-0.02, 0.2, height)
         moved = self.points + self.facing * away[:, None]
         points, left = clip(moved, tris, height)
-        points, left = thin(points, left, count)
+        points, left = thin(points, left, int(count * self.detail))
         return self._piece(points, left)
 
     def _piece(self, points: np.ndarray, tris: np.ndarray) -> dict:
@@ -178,9 +179,9 @@ class Barber:
     def brows(self) -> dict:
         xs = [0.1, 0.2, 0.32, 0.44, 0.52]
         return {
-            "straight": self.pair(list(zip(xs, [7.5, 7.52, 7.53, 7.52, 7.49])), [0.06, 0.07, 0.065, 0.05, 0.02], 0.03),
-            "angled": self.pair(list(zip(xs, [7.5, 7.53, 7.56, 7.55, 7.49])), [0.06, 0.07, 0.06, 0.05, 0.02], 0.03),
-            "thick": self.pair(list(zip(xs, [7.49, 7.52, 7.54, 7.53, 7.49])), [0.1, 0.12, 0.115, 0.09, 0.04], 0.045),
+            "straight": self.pair(list(zip(xs, [7.52, 7.54, 7.55, 7.54, 7.5])), [0.05, 0.06, 0.055, 0.04, 0.015], 0.03),
+            "angled": self.pair(list(zip(xs, [7.53, 7.56, 7.585, 7.565, 7.51])), [0.045, 0.055, 0.05, 0.035, 0.015], 0.03),
+            "thick": self.pair(list(zip(xs, [7.52, 7.54, 7.555, 7.54, 7.49])), [0.09, 0.105, 0.1, 0.08, 0.03], 0.04),
         }
 
     def beards(self) -> dict:
@@ -194,7 +195,7 @@ class Barber:
         moved = p + self.facing * (0.005 + 0.1 * _step(0.0, 0.18, field))[:, None]
         tris = self.head[~self._is_ear(p[self.head].mean(axis=1))]
         points, left = clip(moved, tris, field)
-        points, left = thin(points, left, 420)
+        points, left = thin(points, left, int(420 * self.detail))
         return {"moustache": lip, "beard": self.join(self._piece(points, left), lip)}
 
     def accessories(self) -> dict:

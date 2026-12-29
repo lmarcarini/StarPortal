@@ -191,8 +191,8 @@ func bring_back(ids: Array[StringName], injured: Array[StringName]) -> int:
 		_release_post(ids[i])
 		var path: PackedVector3Array = RampSendOff.home_path(ramp, _door(), i, HORIZON_DEPTH)
 		var walk: RampSendOff.Leg = _start(ids[i], path, i)
-		if ids[i] in injured:
-			walk.speed = SPEED * INJURED_SHARE
+		walk.speed = SPEED * (INJURED_SHARE if ids[i] in injured else 1.0)
+		_sprites[ids[i]].set_limp(ids[i] in injured)
 	return shown
 
 
@@ -342,7 +342,7 @@ func _sprite_for(id: StringName) -> StaffSprite3D:
 	if record.is_empty():
 		return null
 	if not _sprites.has(id):
-		var sprite: StaffSprite3D = HallPeopleSwitch.new_person()
+		var sprite: StaffSprite3D = PeopleSwitch.new_person()
 		sprite.name = "Staff_%s" % id
 		add_child(sprite)
 		_sprites[id] = sprite

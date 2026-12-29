@@ -161,6 +161,10 @@ func _sync(state: GameState) -> void:
 		)
 		figure.retarget = figure.retarget or settled != was or moved
 		figure.stand = stand
+	for person: PersonState in state.staff.people:
+		var figure: PersonFigure = _figures.get(person.id)
+		if figure != null and figure.sprite != null:
+			figure.sprite.set_limp(person.is_injured())
 
 
 func _spots_of(room: RoomState) -> Array[Dictionary]:
@@ -208,6 +212,8 @@ func _move(figure: PersonFigure, id: StringName, delta: float, fraction: float) 
 		_face_still(figure)
 	figure.sprite.position = figure.shown + Vector3(0.0, 0.3 if id == _lifted else 0.0, 0.0)
 	figure.pose_to(pose, _basis)
+	if figure.sprite.get_body() != null:
+		figure.sprite.get_body().face(figure.face)
 
 
 # The cell centres (world) a glide from [param from] to [param to] passes through, along the
@@ -250,7 +256,8 @@ func _show(figure: PersonFigure, id: StringName, on: bool) -> bool:
 		var person: PersonState = _state.staff.find_person(id)
 		if person == null or person.appearance.is_empty():
 			return false
-		figure.sprite = StaffSprite3D.new()
+		figure.sprite = PeopleSwitch.new_person(PersonLook.FAR)
+		figure.sprite.set_limp(person.is_injured())
 		figure.sprite.name = "Person_%s" % id
 		figure.sprite.scale = Vector3.ONE * FIGURE_SCALE
 		figure.sprite.add_child(_blob())

@@ -145,7 +145,51 @@ def work(phase: float, rest: dict) -> Pose:
     return pose
 
 
-CYCLES = {"idle": (idle, 6.0), "walk": (walk, 1.08), "work": (work, 4.0)}
+def _seated(phase: float, rest: dict, thigh: float, shin: float, back: float) -> Pose:
+    """Sitting still: thighs raised by `thigh`, shins forward by `shin`, leaning by `back`."""
+    pose = Pose(rest)
+    breath = math.sin(phase * math.tau * 2)
+    pose.set("hips", turn("x", 0.4 * back))
+    pose.set("spine", turn("x", 0.7 * back + 0.5 * breath))
+    pose.set("chest", turn("x", back - breath))
+    pose.set("neck", turn("x", 0.7 * back + 2))
+    pose.set("head", turn("y", 6.0 * math.sin(phase * math.tau)) @ turn("x", 3.0))
+    for side, sign in SIDES:
+        apart = turn("y", sign * 7.0)
+        pose.set(f"leg.{side}", apart @ turn("x", -thigh))
+        pose.set(f"shin.{side}", apart @ turn("x", -shin))
+        pose.set(f"foot.{side}", apart)
+    return pose
+
+
+def sit_work(phase: float, rest: dict) -> Pose:
+    pose = _seated(phase, rest, 86, 2, 6)
+    beat = math.sin(phase * math.tau * 5)
+    pose.set("head", turn("x", 12.0) @ turn("y", 7.0 * math.sin(phase * math.tau)))
+    arms(pose, {"L": 24 + beat, "R": 24 - beat}, {"L": 62 + 3 * beat, "R": 62 - 3 * beat}, 9, 20)
+    return pose
+
+
+def sit(phase: float, rest: dict) -> Pose:
+    pose = _seated(phase, rest, 86, 4, 4)
+    arms(pose, {"L": 20, "R": 20}, {"L": 48, "R": 48}, 9.0, 20)
+    return pose
+
+
+def rest_floor(phase: float, rest: dict) -> Pose:
+    pose = _seated(phase, rest, 128, 28, 14)
+    arms(pose, {"L": 62, "R": 62}, {"L": 14, "R": 14}, 8.0, 15)
+    return pose
+
+
+CYCLES = {
+    "idle": (idle, 6.0),
+    "walk": (walk, 1.08),
+    "work": (work, 4.0),
+    "sit_work": (sit_work, 4.0),
+    "sit": (sit, 6.0),
+    "rest": (rest_floor, 6.0),
+}
 
 
 def quaternion(m: np.ndarray) -> np.ndarray:

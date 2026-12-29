@@ -180,7 +180,7 @@ def vest() -> Sheet:
     return s
 
 
-def face(path: str) -> None:
+def face(path: str, out: int) -> None:
     size = 1024
     layers = {k: Image.new("L", (size, size), v) for k, v in (("shade", 128), ("lips", 0), ("stubble", 0))}
     to = lambda x, y: ((x + 1.1) / 2.2 * size, (8.7 - y) / 3.6 * size)
@@ -196,20 +196,20 @@ def face(path: str) -> None:
             layers[layer].paste(value, (0, 0), mask)
 
     ring = lambda cx, cy, rx, ry: [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in np.linspace(0, math.tau, 25)]
-    stamp("shade", ring(0.31, 7.31, 0.27, 0.19), 98, 14)
-    stamp("shade", ring(0.31, 7.29, 0.185, 0.085), 56, 3)
-    stamp("shade", [(0.14, 7.27), (0.2, 7.35), (0.31, 7.375), (0.42, 7.35), (0.49, 7.28)], 30, 1.5, 13)
-    stamp("shade", [(0.16, 7.1), (0.3, 7.05), (0.45, 7.1)], 108, 7, 12)
+    stamp("shade", ring(0.31, 7.31, 0.27, 0.19), 112, 14)
+    stamp("shade", ring(0.31, 7.29, 0.185, 0.085), 78, 4)
+    stamp("shade", [(0.14, 7.27), (0.2, 7.35), (0.31, 7.375), (0.42, 7.35), (0.49, 7.28)], 34, 1.5, 10)
+    stamp("shade", [(0.16, 7.1), (0.3, 7.05), (0.45, 7.1)], 118, 7, 12)
     stamp("shade", ring(0.09, 6.87, 0.055, 0.03), 40, 3)
     stamp("shade", [(0.13, 7.15), (0.17, 6.95)], 112, 9, 20)
-    stamp("shade", [(0.24, 6.92), (0.36, 6.68)], 104, 7, 12)
+    stamp("shade", [(0.22, 6.92), (0.34, 6.72)], 116, 8, 12)
     stamp("shade", ring(0.0, 6.4, 0.22, 0.04), 100, 8)
-    lips = [(0, 6.7), (0.08, 6.72), (0.18, 6.67), (0.27, 6.6), (0.16, 6.51), (0, 6.48)]
+    lips = [(0, 6.7), (0.08, 6.72), (0.18, 6.67), (0.27, 6.61), (0.16, 6.51), (0, 6.48)]
     stamp("lips", lips, 255, 3)
-    stamp("shade", [(0, 6.605), (0.12, 6.612), (0.27, 6.6)], 46, 2, 9)
+    stamp("shade", [(0, 6.605), (0.12, 6.608), (0.26, 6.612)], 62, 2, 7)
     stamp("stubble", [(0, 6.82), (0.3, 6.8), (0.45, 6.75), (0.72, 7.1), (0.72, 6.5), (0.5, 6.1), (0, 5.95)], 255, 16)
     stamp("stubble", ring(0, 6.6, 0.22, 0.07), 0, 6)
-    Image.merge("RGB", list(layers.values())).resize((512, 512), Image.LANCZOS).save(path, optimize=True)
+    Image.merge("RGB", list(layers.values())).resize((out, out), Image.LANCZOS).save(path, optimize=True)
 
 
 def strands(path: str) -> None:
@@ -228,5 +228,6 @@ def paint_all(folder: str) -> None:
     designs = {"zipped": zipped, "coat": coat, "shirt": shirt, "suit": suit, "plain": plain, "vest": vest}
     for name, make in designs.items():
         make().save(os.path.join(folder, f"uniform_{name}.png"))
-    face(os.path.join(folder, "face.png"))
+    face(os.path.join(folder, "face.png"), 512)
+    face(os.path.join(folder, "face_near.png"), 1024)
     strands(os.path.join(folder, "hair.png"))

@@ -24,7 +24,9 @@ def bump(middle: float, width: float, x: np.ndarray) -> np.ndarray:
 
 
 class Maker:
-    def __init__(self, points: np.ndarray, faces: dict):
+    def __init__(self, points: np.ndarray, faces: dict, detail: float = 1.0):
+        """`detail` is the share of the Gate hall's triangles each piece gets."""
+        self.detail = detail
         self.points = points
         self.tights = triangles(faces["helper-tights"])
         self.skirt = triangles(faces["helper-skirt"])
@@ -41,7 +43,7 @@ class Maker:
         facing = normals(self.points, tris)
         moved = self.points + facing * away(self.points)[:, None]
         points, left = clip(moved, tris, field)
-        points, left = thin(points, left, count)
+        points, left = thin(points, left, int(count * self.detail))
         return {"points": points, "tris": left, "host": tris}
 
     def _below_neck(self) -> np.ndarray:
@@ -113,7 +115,7 @@ class Maker:
         )
         inside = (flat * from_middle).sum(axis=1) < 0
         mouth = (abs(middle[:, 0]) < 0.62) & (middle[:, 1] < 7.0) & (middle[:, 1] > 6.2)
-        socket = (middle[:, 2] < 1.33) & (abs(abs(middle[:, 0]) - 0.31) < 0.17)
+        socket = (middle[:, 2] < 1.33) & (abs(abs(middle[:, 0]) - 0.31) < 0.135)
         socket &= (abs(middle[:, 1] - 7.29) < 0.17) & (middle[:, 2] > 1.05)
         tris = tris[~((inside & mouth & (middle[:, 2] > 0.55)) | socket)]
         return self._garment(tris, lambda q: np.zeros(len(q)), np.ones(len(p)), 2300)

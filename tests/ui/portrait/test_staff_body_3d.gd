@@ -13,9 +13,10 @@ func _record(seed_text: String, changes: Dictionary = {}) -> Dictionary:
 	return record
 
 
-func _sprite(record: Dictionary) -> StaffSprite3D:
+func _sprite(record: Dictionary, detail: String = PersonLook.HALL) -> StaffSprite3D:
 	var sprite: StaffSprite3D = auto_free(StaffSprite3D.new())
 	add_child(sprite)
+	sprite.detail = detail
 	sprite.use_body(true)
 	sprite.show_person(&"someone", record)
 	StaffSprite3D.build_next()
@@ -76,6 +77,55 @@ func test_a_figure_is_light() -> void:
 	for surface: int in mesh.get_surface_count():
 		corners += mesh.surface_get_array_index_len(surface)
 	assert_int(corners / 3).is_less(10000)
+
+
+func test_a_figure_of_the_base_is_one_light_surface() -> void:
+	for index: int in 10:
+		var record: Dictionary = AppearanceRules.roll_seeded("far %d" % index, FIELDS[index % 5])
+		var sprite: StaffSprite3D = _sprite(record, PersonLook.FAR)
+		var mesh: ArrayMesh = sprite.get_body().get_mesh()
+		assert_int(mesh.get_surface_count()).is_equal(1)
+		assert_int(mesh.surface_get_array_index_len(0) / 3).is_less(4000)
+
+
+func test_every_level_of_detail_has_the_pieces_it_shows() -> void:
+	for sex: String in AppearanceRules.SEXES:
+		var hall: Array[String] = _piece_names(sex, PersonLook.HALL)
+		assert_array(_piece_names(sex, PersonLook.FAR)).contains_exactly_in_any_order(hall)
+		var near: Array[String] = _piece_names(sex, PersonLook.NEAR)
+		for piece: String in hall:
+			if not piece in ["trousers", "belt", "boots", "hands"]:
+				assert_array(near).contains([piece])
+
+
+func _piece_names(sex: String, detail: String) -> Array[String]:
+	var path: String = PersonLook.model_path({"sex": sex}, detail)
+	var model: Node = auto_free((load(path) as PackedScene).instantiate())
+	var out: Array[String] = []
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		out.append(String(node.name))
+	return out
+
+
+func test_every_pose_of_the_base_has_a_movement() -> void:
+	var sprite: StaffSprite3D = _sprite(_record("e"), PersonLook.FAR)
+	for pose: String in BodyFrames.poses():
+		sprite.set_pose(pose, "front")
+		assert_str(String(sprite.get_body().cycle())).is_equal(pose)
+
+
+func test_the_switch_changes_who_follows_it() -> void:
+	var switch: PeopleSwitch = auto_free(PeopleSwitch.make())
+	add_child(switch)
+	assert_bool(PeopleSwitch.is_3d).is_true()
+	var person: StaffSprite3D = auto_free(PeopleSwitch.new_person(PersonLook.FAR))
+	add_child(person)
+	assert_object(person.get_body()).is_not_null()
+	switch.show_figures(false)
+	assert_object(person.get_body()).is_null()
+	assert_str(switch.text).is_equal("TRIAL_PEOPLE_SPRITES")
+	remove_child(switch)
+	assert_bool(PeopleSwitch.is_3d).is_false()
 
 
 func test_a_figure_turns_the_way_it_walks() -> void:

@@ -3,7 +3,7 @@ game to put together from a person's appearance record (src/ui/portrait/body3d/)
 
     pip install bpy numpy scipy pillow
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
-    python tools/people/build_people.py path/to/makehuman/makehuman/data
+    python tools/people/build_people.py path/to/makehuman/makehuman/data ["" _far _near]
 
 Writes art/3d/people/person_female.glb, person_male.glb and the paint (*.png). The body starts from
 MakeHuman's base mesh and shape targets, which are CC0; the clothes, hair, paint and movements are
@@ -26,12 +26,19 @@ from paint import paint_all
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art", "3d", "people")
+# The levels of detail, by the end of the file's name: the share of the Gate hall's triangles, and
+# the pieces left out. "_far" is for the base's cut-away, "_near" for portraits (head and chest).
+LEVELS = {
+    "": (1.0, ()),
+    "_far": (0.36, ()),
+    "_near": (6.0, ("trousers", "belt", "boots", "hands")),
+}
 FACE_ONLY = ("head", "eyes", "hair", "beard", "brows", "wear")
 
 
-def make_pieces(base: Base) -> dict:
+def make_pieces(base: Base, detail: float) -> dict:
     """Every piece on the base mesh: {name: {points, tris, host, uv, kind}}."""
-    maker = Maker(base.points, base.faces)
+    maker = Maker(base.points, base.faces, detail)
     pieces = {}
 
     def add(name, piece, uv, kind):
@@ -47,7 +54,7 @@ def make_pieces(base: Base) -> dict:
     add("hands", hands, np.full((len(hands["tris"]), 3, 2), 0.02), "skin")
     add("head", head, head_uv(head), "skin")
     add("eyes", eyes, eye_uv(eyes), "eyes")
-    barber = Barber(base.points, head["host"])
+    barber = Barber(base.points, head["host"], detail)
     for prefix, group in (
         ("hair", barber.styles()),
         ("beard", barber.beards()),
@@ -101,7 +108,7 @@ def openness_of(pieces: dict) -> None:
         piece["open"] = shapes.openness(piece["points"], facing, around, 2.2)
 
 
-def write_sex(base: Base, pieces: dict, sex: str) -> None:
+def write_sex(base: Base, pieces: dict, sex: str, level: str) -> None:
     points, changes = base.shaped(sex)
     boots = pieces["boots"]
     # Feet on the origin.
@@ -111,6 +118,8 @@ def write_sex(base: Base, pieces: dict, sex: str) -> None:
     out.skeleton(BONES, joints)
     count = 0
     for name, piece in pieces.items():
+        if name in LEVELS[level][1]:
+            continue
         tie, tris = piece["tie"], piece["tris"]
         placed = tie.follow(points) + tie.away
         source, split, uvs = shapes.split_seams(placed, tris, piece["uv"])
@@ -121,6 +130,8 @@ def write_sex(base: Base, pieces: dict, sex: str) -> None:
             if on_face and piece["kind"] not in FACE_ONLY and name != "head":
                 continue
             moved = tie.follow(change)
+            if abs(moved).max() < 0.002:
+                continue
             turned = shapes.normals(placed + moved, tris) - facing
             morphs[shape] = (moved[source], turned[source])
         bones, weights = piece["skin"]
@@ -143,31 +154,39 @@ def write_sex(base: Base, pieces: dict, sex: str) -> None:
             },
         )
         count += len(split)
-    under = boots["tie"].follow(points) + boots["tie"].away
+    _animate(out, boots["tie"].follow(points) + boots["tie"].away, joints)
+    path = os.path.join(OUT, f"person_{sex}{level}.glb")
+    out.write(path)
+    print(f"{path}: {count} triangles in all pieces, {os.path.getsize(path) // 1024} KB, {points[:13380, 1].max() / 10:.2f} m tall")
+
+
+def _animate(out: Glb, under: np.ndarray, joints: np.ndarray) -> None:
+    """Bakes every movement; `under` is the boots' points."""
     soles = {}
     for side, sign in (("L", 1), ("R", -1)):
         mine = under[(under[:, 0] * sign > 0) & (under[:, 1] < under[:, 1].min() + 0.35)]
         soles[f"foot.{side}"] = mine[mine[:, 2] < joints[BONE_INDEX[f"toes.{side}"], 2]]
         soles[f"toes.{side}"] = mine[mine[:, 2] >= joints[BONE_INDEX[f"toes.{side}"], 2]]
+    soles["hips"] = joints[0] + np.array([(0.5, -1.5, -0.6), (-0.5, -1.5, -0.6)])
     for name in CYCLES:
         out.animation(name, *bake(name, joints, soles))
-    path = os.path.join(OUT, f"person_{sex}.glb")
-    out.write(path)
-    print(f"{path}: {count} triangles in all pieces, {os.path.getsize(path) // 1024} KB, {points[:13380, 1].max() / 10:.2f} m tall")
 
 
 def main() -> None:
     base = Base(sys.argv[1])
     os.makedirs(OUT, exist_ok=True)
     paint_all(OUT)
-    pieces = make_pieces(base)
-    openness_of(pieces)
-    for name, piece in pieces.items():
-        piece["tie"] = shapes.Tie(base.points, piece["host"], piece["points"])
-        piece["skin"] = bone_weights(base, piece, piece["tie"])
-        print(f"{name:16s} {len(piece['tris']):5d} triangles")
-    for sex in ("female", "male"):
-        write_sex(base, pieces, sex)
+    asked = sys.argv[2:] or list(LEVELS)
+    for level in asked:
+        detail = LEVELS[level][0]
+        pieces = make_pieces(base, detail)
+        openness_of(pieces)
+        for name, piece in pieces.items():
+            piece["tie"] = shapes.Tie(base.points, piece["host"], piece["points"])
+            piece["skin"] = bone_weights(base, piece, piece["tie"])
+            print(f"{name:16s} {len(piece['tris']):5d} triangles")
+        for sex in ("female", "male"):
+            write_sex(base, pieces, sex, level)
 
 
 if __name__ == "__main__":

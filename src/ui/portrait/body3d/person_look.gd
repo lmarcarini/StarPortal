@@ -37,15 +37,38 @@ const SHAPE_KEYS: Array[String] = ["head", "jaw", "eyes", "nose", "mouth"]
 ## A person of "height" 0, against the model's own height, and what one step of "height" adds.
 const SEX_SCALE: Dictionary[String, float] = {"male": 1.0, "female": 1.07}
 const HEIGHT_STEP: float = 0.009
+## Shapes the record does not name, pushed -1 to 1 by the person's own seed so that no two faces
+## are alike, and how strongly.
+const OWN_SHAPES: Dictionary[String, float] = {
+	"own_smile": 0.6,
+	"own_brows": 0.8,
+	"own_gap": 1.0,
+	"own_slant": 1.0,
+	"own_bridge": 0.9,
+	"own_cheeks": 1.0,
+	"own_chin": 0.9,
+	"own_lips": 0.9,
+}
+## The levels of detail, by the end of the model's file name: the base's cut-away, the Gate hall,
+## and portraits.
+const FAR: String = "_far"
+const HALL: String = ""
+const NEAR: String = "_near"
 ## Accessory colours.
 const WEAR: Dictionary[String, String] = {
 	"glasses": "#1c1d20", "patch": "#17171a", "scar": "#8c4a40"
 }
 
 
-## The model of [param record]'s sex.
-static func model_path(record: Dictionary) -> String:
-	return "res://art/3d/people/person_%s.glb" % _sex(record)
+## The model of [param record]'s sex at the level of detail [param detail] ([constant FAR],
+## [constant HALL] or [constant NEAR]).
+static func model_path(record: Dictionary, detail: String = HALL) -> String:
+	return "res://art/3d/people/person_%s%s.glb" % [_sex(record), detail]
+
+
+## The number a person's own small differences are drawn from, always the same for one record.
+static func own_seed(record: Dictionary) -> int:
+	return hash(str(record))
 
 
 ## The pieces that make up [param record]'s person, by the material they take.
@@ -79,6 +102,10 @@ static func shapes(record: Dictionary) -> Dictionary[String, float]:
 		out[str(record.get("build"))] = 1.0
 	if record.get("age") == "older":
 		out["older"] = 1.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = own_seed(record)
+	for shape: String in OWN_SHAPES:
+		out[shape] = rng.randf_range(-1.0, 1.0) * OWN_SHAPES[shape]
 	return out
 
 

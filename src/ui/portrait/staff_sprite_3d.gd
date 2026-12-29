@@ -34,6 +34,8 @@ static var _built_frame: int = -1
 ## The leader's mark's chevron, drawn once.
 static var _mark_texture: ImageTexture = null
 
+## The level of detail of the 3D figure ([PersonLook]); set before [method use_body].
+var detail: String = PersonLook.HALL
 ## The staff id shown, or &"".
 var person_id: StringName = &""
 var _record: Dictionary = {}
@@ -43,6 +45,7 @@ var _wanted: bool = true
 var _mark: Sprite3D = null
 ## The 3D figure standing in for the billboard, or null.
 var _body: StaffBody3D = null
+var _limps: bool = false
 
 
 func _init() -> void:
@@ -111,13 +114,25 @@ func use_body(on: bool) -> void:
 	if on:
 		_body = StaffBody3D.new()
 		_body.name = "Body"
+		_body.detail = detail
+		_body.set_limp(_limps)
 		add_child(_body)
+		var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+		_body.face(StaffSprite3D.way_of(_direction, flip_h, camera))
+		_body.jump()
 	else:
 		_body.queue_free()
 		_body = null
 	var record: Dictionary = _record
 	_record = {}
 	show_person(person_id, record)
+
+
+## Lets the 3D figure walk with a limp (the sprite has none).
+func set_limp(on: bool) -> void:
+	_limps = on
+	if _body != null:
+		_body.set_limp(on)
 
 
 ## The 3D figure standing in for the billboard, or null.

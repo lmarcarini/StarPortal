@@ -56,7 +56,8 @@ class Glb:
         for i, bone in enumerate(bones):
             parent = bone[1]
             origin = joints[index[parent]] if parent else np.zeros(3)
-            node = {"name": bone[0], "translation": [float(v) for v in (joints[i] - origin) * SCALE]}
+            # The game would rename a bone called like a piece.
+            node = {"name": "skull" if bone[0] == "head" else bone[0], "translation": [float(v) for v in (joints[i] - origin) * SCALE]}
             self.doc["nodes"].append(node)
             if parent:
                 self.doc["nodes"][index[parent]].setdefault("children", []).append(i)

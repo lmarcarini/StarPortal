@@ -2,19 +2,27 @@ class_name PersonMesh
 extends RefCounted
 ## Puts one person's mesh together from the pieces [PersonLook] names (trial, 2026-12-28): pushes
 ## each piece's shapes as far as the record asks and joins the pieces that share a material, so a
-## person is one mesh of four or five surfaces with no morphing left to do while the game runs.
+## person is one mesh of four or five surfaces with no morphing left to do while the game runs. At
+## the base's distance a person is one surface: the body's colours go into the vertices.
 ## Bible: docs/content/portraits.md
 
 const CLOTH: Shader = preload("res://src/ui/portrait/body3d/person_cloth.gdshader")
 const SKIN: Shader = preload("res://src/ui/portrait/body3d/person_skin.gdshader")
 const EYES: Shader = preload("res://src/ui/portrait/body3d/person_eyes.gdshader")
 const HAIR: Shader = preload("res://src/ui/portrait/body3d/person_hair.gdshader")
+const PLAIN: Shader = preload("res://src/ui/portrait/body3d/person_far.gdshader")
 const FACE: Texture2D = preload("res://art/3d/people/face.png")
+const FACE_NEAR: Texture2D = preload("res://art/3d/people/face_near.png")
 const STRANDS: Texture2D = preload("res://art/3d/people/hair.png")
 
 
-## The mesh of [param record]'s person from [param models], the piece meshes by name.
-static func build(record: Dictionary, models: Dictionary[String, ArrayMesh]) -> ArrayMesh:
+## The mesh of [param record]'s person from [param models], the piece meshes by name, at the level
+## of detail [param detail].
+static func build(
+	record: Dictionary, models: Dictionary[String, ArrayMesh], detail: String = PersonLook.HALL
+) -> ArrayMesh:
+	if detail == PersonLook.FAR:
+		return _build_far(record, models)
 	var out := ArrayMesh.new()
 	var weights: Dictionary[String, float] = PersonLook.shapes(record)
 	var groups: Dictionary[String, Array] = PersonLook.pieces(record)
@@ -28,6 +36,31 @@ static func build(record: Dictionary, models: Dictionary[String, ArrayMesh]) -> 
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, joined.arrays())
 		out.surface_set_material(out.get_surface_count() - 1, _material(material, record))
+		if material == "skin" and detail == PersonLook.NEAR:
+			var skin := out.surface_get_material(out.get_surface_count() - 1) as ShaderMaterial
+			skin.set_shader_parameter(&"paint", FACE_NEAR)
+	return out
+
+
+static func _build_far(record: Dictionary, models: Dictionary[String, ArrayMesh]) -> ArrayMesh:
+	var weights: Dictionary[String, float] = PersonLook.shapes(record)
+	var body: Dictionary[String, Color] = PersonLook.body_colours(record)
+	var groups: Dictionary[String, Array] = PersonLook.pieces(record)
+	var joined := Joined.new()
+	for kind: String in groups:
+		for piece: String in groups[kind]:
+			var mesh: ArrayMesh = models.get(piece)
+			if mesh == null:
+				continue
+			var start: int = joined.points.size()
+			joined.add(mesh, weights)
+			if kind != "cloth":
+				joined.colour(start, body["eye" if kind == "eyes" else kind], kind)
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, joined.arrays())
+	var made: ShaderMaterial = _material("cloth", record)
+	made.shader = PLAIN
+	out.surface_set_material(0, made)
 	return out
 
 
@@ -90,6 +123,21 @@ class Joined:
 		_shade.append_array(shade)
 		_bones.append_array(bones)
 		_weights.append_array(weights)
+
+	## Gives the points from [param start] on the plain colour [param ink] of a piece of [param kind]
+	## (skin, eyes, hair or wear): alpha 0 tells person_far.gdshader so.
+	func colour(start: int, ink: Color, kind: String) -> void:
+		var flat: Color = ink
+		for i: int in range(start, points.size()):
+			var light: float = lerpf(0.45, 1.0, _shade[i].r)
+			if kind == "eyes":
+				var white: bool = _uvs[i].length() > 0.6
+				light = 0.55 if white else 0.12
+				_shade[i] = Color(light, light, light, 0.0)
+				continue
+			if kind == "hair" and _shade[i].g > 0.5:
+				light *= 0.5
+			_shade[i] = Color(flat.r * light, flat.g * light, flat.b * light, 0.0)
 
 	## The surface's arrays, for ArrayMesh.
 	func arrays() -> Array:
