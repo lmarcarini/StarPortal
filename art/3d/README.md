@@ -39,3 +39,9 @@ built by `tools/artefacts/build_spine.py`; `source/spine.blend` is the editable 
 `tools/office/build_office_desk.py` (2026-12-28), with its editable file in `source/`. The script also
 bakes `desk_shade.png`, the soft shadows on the desk; `star_globe.png` is painted by
 `tools/office/paint_star_globe.py`. The words, photographs and cards are laid on it by the game.
+
+`people/`: the 3D staff of the trial of 2026-12-28 (F6 in the Gate hall), built by
+`tools/people/build_people.py`: `person_female.glb` and `person_male.glb` hold the bodies, clothes,
+hair and movements in pieces, and the `*.png` are their paint; the game puts a person together from
+their appearance record (`src/ui/portrait/body3d/`). The bodies start from MakeHuman's base mesh and
+shape targets (https://github.com/makehumancommunity/makehuman, CC0); the rest is made here.

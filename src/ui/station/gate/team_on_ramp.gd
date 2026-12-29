@@ -342,7 +342,7 @@ func _sprite_for(id: StringName) -> StaffSprite3D:
 	if record.is_empty():
 		return null
 	if not _sprites.has(id):
-		var sprite := StaffSprite3D.new()
+		var sprite: StaffSprite3D = HallPeopleSwitch.new_person()
 		sprite.name = "Staff_%s" % id
 		add_child(sprite)
 		_sprites[id] = sprite
