@@ -50,6 +50,13 @@ class Glb:
     def _floats(self, array, kind, bounds=False) -> int:
         return self._accessor(np.asarray(array, np.float32), kind, 5126, bounds)
 
+    def _bytes(self, array: np.ndarray) -> int:
+        """Shares from 0 to 1, a byte each."""
+        flat = np.round(np.clip(array, 0, 1) * 255).astype(np.uint8)
+        index = self._accessor(flat, "VEC4", 5121)
+        self.doc["accessors"][index]["normalized"] = True
+        return index
+
     def skeleton(self, bones: list, joints: np.ndarray) -> None:
         """`bones` are (name, parent, ...) with parents first; `joints` where each one turns."""
         index = {bone[0]: i for i, bone in enumerate(bones)}
@@ -75,7 +82,7 @@ class Glb:
             "POSITION": self._floats(piece["points"] * SCALE, "VEC3", True),
             "NORMAL": self._floats(piece["normals"], "VEC3"),
             "TEXCOORD_0": self._floats(piece["uvs"], "VEC2"),
-            "COLOR_0": self._floats(piece["shade"], "VEC4"),
+            "COLOR_0": self._bytes(piece["shade"]),
             "JOINTS_0": self._accessor(piece["bones"].astype(np.uint8), "VEC4", 5121),
             "WEIGHTS_0": self._floats(piece["weights"], "VEC4"),
         }
@@ -84,16 +91,20 @@ class Glb:
         entry = {"name": name, "primitives": [primitive]}
         if piece["shapes"]:
             primitive["targets"] = [
-                {
-                    "POSITION": self._floats(points * SCALE, "VEC3", True),
-                    "NORMAL": self._floats(normals, "VEC3"),
-                }
+                self._target(points, normals)
                 for points, normals in piece["shapes"].values()
             ]
             entry["extras"] = {"targetNames": list(piece["shapes"])}
         self.doc["meshes"].append(entry)
         self.doc["nodes"].append({"name": name, "mesh": len(self.doc["meshes"]) - 1, "skin": 0})
         self.doc["scenes"][0]["nodes"].append(len(self.doc["nodes"]) - 1)
+
+    def _target(self, points: np.ndarray, normals) -> dict:
+        """A shape; without `normals` the piece keeps its own."""
+        target = {"POSITION": self._floats(points * SCALE, "VEC3", True)}
+        if normals is not None:
+            target["NORMAL"] = self._floats(normals, "VEC3")
+        return target
 
     def animation(self, name: str, times: np.ndarray, turns: dict, moves: dict) -> None:
         """`turns`: node index to quaternions (x, y, z, w); `moves`: node index to positions."""

@@ -71,12 +71,16 @@ func _depth(sprite: StaffSprite3D) -> float:
 
 
 func test_a_figure_is_light() -> void:
-	var mesh: ArrayMesh = _sprite(_record("b")).get_body().get_mesh()
-	assert_int(mesh.get_surface_count()).is_less_equal(5)
-	var corners: int = 0
-	for surface: int in mesh.get_surface_count():
-		corners += mesh.surface_get_array_index_len(surface)
-	assert_int(corners / 3).is_less(10000)
+	for index: int in 30:
+		var record: Dictionary = AppearanceRules.roll_seeded("hall %d" % index, FIELDS[index % 5])
+		if index % 3 == 0:
+			record["hair"] = "curly"  # the heaviest hair
+		var mesh: ArrayMesh = _sprite(record).get_body().get_mesh()
+		assert_int(mesh.get_surface_count()).is_less_equal(5)
+		var corners: int = 0
+		for surface: int in mesh.get_surface_count():
+			corners += mesh.surface_get_array_index_len(surface)
+		assert_int(corners / 3).override_failure_message(str(record)).is_less(10000)
 
 
 func test_a_figure_of_the_base_is_one_light_surface() -> void:

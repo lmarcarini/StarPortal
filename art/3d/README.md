@@ -44,6 +44,10 @@ bakes `desk_shade.png`, the soft shadows on the desk; `star_globe.png` is painte
 `tools/people/build_people.py`: `person_female.glb` and `person_male.glb` hold the bodies, clothes,
 hair and movements in pieces, and the `*.png` are their paint; the game puts a person together from
 their appearance record (`src/ui/portrait/body3d/`). `person_*.glb` is for the Gate hall (about
-7,700 triangles a person), `person_*_far.glb` for the base's cut-away (about 3,100, in one draw) and
+8,800 triangles a person), `person_*_far.glb` for the base's cut-away (about 3,100, in one draw) and
 `person_*_near.glb`, head and chest only, for the large portraits. The bodies start from MakeHuman's base mesh and
-shape targets (https://github.com/makehumancommunity/makehuman, CC0); the rest is made here.
+shape targets (https://github.com/makehumancommunity/makehuman, CC0); the rest is made here. Hair is a cap with
+chunky locks or curls over it (`tools/people/locks.py`). In the game each head takes the proportions of
+the same person's drawn head (`person_face.gd`), and the large portraits use the drawn portraits' lamp,
+tones and dark contour (`person_studio_look.gd`, `studio_*.gdshader`); `marks.png` holds the folds, the
+tired eyes and the scar.

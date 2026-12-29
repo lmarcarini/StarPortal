@@ -120,7 +120,7 @@ def write_sex(base: Base, pieces: dict, sex: str, level: str) -> None:
     for name, piece in pieces.items():
         if name in LEVELS[level][1]:
             continue
-        tie, tris = piece["tie"], piece["tris"]
+        tie, tris, kind = piece["tie"], piece["tris"], piece["kind"]
         placed = tie.follow(points) + tie.away
         source, split, uvs = shapes.split_seams(placed, tris, piece["uv"])
         facing = shapes.normals(placed, tris)
@@ -129,17 +129,25 @@ def write_sex(base: Base, pieces: dict, sex: str, level: str) -> None:
             on_face = "_" in shape
             if on_face and piece["kind"] not in FACE_ONLY and name != "head":
                 continue
+            if kind == "hair" and shape.split("_")[0] not in ("head", "face", "older", "slim", "broad"):
+                continue
             moved = tie.follow(change)
             if abs(moved).max() < 0.002:
                 continue
-            turned = shapes.normals(placed + moved, tris) - facing
-            morphs[shape] = (moved[source], turned[source])
+            turned = None
+            if kind != "hair":  # locks hardly turn, and are most of the file
+                turned = (shapes.normals(placed + moved, tris) - facing)[source]
+            morphs[shape] = (moved[source], turned)
         bones, weights = piece["skin"]
-        kind = piece["kind"]
         shade = np.ones((len(source), 4))
         shade[:, 0] = piece["open"][source]
         shade[:, 1] = float(kind in ("leather", "brows"))
         shade[:, 2] = float(kind == "legs")
+        if "edge" in piece:
+            shade[:, 2] = piece["edge"][source]
+            shade[:, 3] = piece["solid"][source]
+        elif kind in ("hair", "beard", "brows", "wear"):
+            shade[:, 2] = 1.0
         out.mesh(
             name,
             {

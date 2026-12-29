@@ -3,6 +3,7 @@
 import math
 
 import numpy as np
+from locks import Locks
 from mathutils import Vector
 from shapes import clip, normals, thin, tree
 
@@ -29,6 +30,33 @@ def _step(low: float, high: float, x: np.ndarray) -> np.ndarray:
     return t * t * (3 - 2 * t)
 
 
+def _sweep(p: np.ndarray, part: float, much: float) -> np.ndarray:
+    """A fringe falls lower the farther from the parting at x `part`, in front only."""
+    away = p[..., 0] - part
+    front = _step(0.5, 1.1, p[..., 2])
+    return much * np.clip(abs(away) / 0.9, 0, 1) * np.where(away < 0, 1.0, 0.6) * front
+
+
+def _parted(part: float):
+    """Hair falling to both sides of a parting."""
+
+    def flow(at: np.ndarray) -> np.ndarray:
+        side = np.tanh((at[0] - part) * 6)
+        return np.array([side, -0.35, 0.55 if at[2] > 0.5 else -0.5])
+
+    return flow
+
+
+def _upward(at: np.ndarray) -> np.ndarray:
+    """Hair standing up and out."""
+    return np.array([at[0] * 0.5, 0.5 if at[1] > 7.7 else -0.8, 0.9 if at[1] > 7.7 else -0.3])
+
+
+def _backward(at: np.ndarray) -> np.ndarray:
+    """Hair combed to the back of the crown."""
+    return np.array([-at[0] * 0.25, 0.3 * (7.8 - at[1]), -1.0])
+
+
 class Barber:
     def __init__(self, points: np.ndarray, head: np.ndarray, detail: float = 1.0):
         """`head` is the triangles of the head's skin; `detail` as for garments.Maker."""
@@ -37,55 +65,110 @@ class Barber:
         self.head = head
         self.facing = normals(points, head)
         self.skin = tree(points, head)
+        self.locks = Locks(self.skin)
 
     def _is_ear(self, m: np.ndarray) -> np.ndarray:
         near = (m[:, 2] > 0.28) & (m[:, 2] < 0.68) & (m[:, 1] > 6.75) & (m[:, 1] < 7.42)
         return near & (abs(m[:, 0]) > 0.735)
 
-    def cap(self, thick, line: list, count: int) -> dict:
-        """Hair over everything above `line`, as thick as `thick(points, height over the line)`."""
+    def cap(self, thick, line, count: int, solid: float) -> dict:
+        """Hair over everywhere `line(points)` is over 0, as thick as `thick(points, line)`; its edge
+        frays, and clipped sides (`solid` under 1) let the skin through."""
         middle = self.points[self.head].mean(axis=1)
         tris = self.head[~self._is_ear(middle)]
-        height = _above(self.points, line)
-        away = 0.004 + thick(self.points, height) * _step(-0.02, 0.2, height)
+        height = line(self.points) + 0.1
+        away = 0.004 + thick(self.points, height) * _step(-0.02, 0.25, height)
         moved = self.points + self.facing * away[:, None]
         points, left = clip(moved, tris, height)
         points, left = thin(points, left, int(count * self.detail))
-        return self._piece(points, left)
+        made = self._piece(points, left)
+        made["edge"] = np.clip((line(points) + 0.1) / 0.2, 0.0, 1.0)
+        made["solid"] = 1.0 - (1.0 - solid) * _step(8.25, 7.5, points[:, 1])
+        return made
 
     def _piece(self, points: np.ndarray, tris: np.ndarray) -> dict:
         return {"points": points, "tris": tris, "host": self.head}
 
     def styles(self) -> dict:
-        def lock(p):
-            return np.sin(p[:, 0] * 14 + p[:, 2] * 5) * np.sin(p[:, 2] * 11 + p[:, 1] * 6)
-
-        def top(p):
-            return _step(7.75, 8.3, p[:, 1])
-
-        parted = lambda p: 0.10 + 0.20 * top(p) * (1 - 0.75 * np.exp(-(((p[:, 0] - 0.3) / 0.09) ** 2)))
-        sleek = lambda p, h: 0.09 + 0.05 * top(p)
-        curl = lambda p, h: 0.27 + 0.09 * np.sin(p[:, 0] * 15) * np.sin(p[:, 1] * 15 + p[:, 2] * 13)
+        """The styles of the drawn portraits (PortraitHairStyle), 1 pixel there being 0.05 here."""
+        top = lambda p: _step(7.75, 8.35, p[..., 1])
+        depth = lambda side, high: lambda p: side + (high - side) * top(p)
+        lock = lambda p: np.sin(p[:, 0] * 14 + p[:, 2] * 5) * np.sin(p[:, 2] * 11 + p[:, 1] * 6)
+        flat = lambda high: lambda p, h: np.full(len(p), high)
+        fringe = lambda p: _above(p, LINE) + _sweep(p, 0.42, 0.24)
+        ragged = lambda p: _above(p, LINE) + _sweep(p, 0.15, 0.12) + 0.05 * np.sin(p[:, 0] * 19)
+        plain = lambda p: _above(p, LINE)
+        back = lambda p: _above(p, BACK)
+        long_line = lambda p: _above(p, LINE) + _sweep(p, 0.2, 0.3)
+        side = {"length": 0.85, "wide": 0.27, "thick": depth(0.09, 0.25), "tip": 0.1, "loose": 0.12}
+        spikes = {"length": 0.6, "wide": 0.42, "thick": depth(0.11, 0.3), "tip": 0.34, "loose": 0.16}
+        ridge = lambda p: np.exp(-(((p[..., 0] - 0.12) / 0.42) ** 2)) * (1 + 0.3 * np.sin(p[..., 0] * 13))
+        tuft = lambda p: 0.1 + (0.13 + 0.2 * ridge(p)) * top(p)
+        messy = {**spikes, "thick": tuft, "blunt": 0.25, "tips": lambda p: 0.8 * float(top(p))}
+        thin_back = {"length": 0.55, "wide": 0.2, "thick": depth(0.06, 0.12), "tip": 0.05, "loose": 0.1}
+        sleek = {"length": 1.0, "wide": 0.17, "thick": depth(0.05, 0.13), "loose": 0.05}
+        over = {"length": 1.0, "wide": 0.22, "thick": depth(0.13, 0.19), "loose": 0.06}
         return {
-            "military": self.cap(lambda p, h: 0.035 + 0.13 * top(p), LINE, 420),
-            "buzz": self.cap(lambda p, h: np.full(len(p), 0.035), LINE, 380),
-            "side": self.cap(lambda p, h: parted(p) + 0.02 * lock(p), LINE, 560),
-            "messy": self.cap(lambda p, h: 0.17 + 0.09 * lock(p) + 0.05 * top(p), LINE, 760),
-            "curly": self.cap(curl, LINE, 900),
-            "receding": self.cap(lambda p, h: 0.08 + 0.02 * lock(p), BACK, 420),
-            "bald": self.cap(lambda p, h: np.full(len(p), 0.03), CROWN, 300),
-            "long": self.join(self.cap(lambda p, h: 0.15 + 0.03 * top(p), LINE, 520), self.curtain()),
-            "ponytail": self.join(self.cap(sleek, LINE, 480), self.tail()),
-            "bun": self.join(self.cap(sleek, LINE, 480), self.ball((0, 7.75, -0.55), 0.33)),
+            "military": self.cap(lambda p, h: 0.03 + 0.09 * top(p) + 0.015 * lock(p), plain, 420, 0.62),
+            "buzz": self.cap(flat(0.03), plain, 380, 0.45),
+            "side": self._grown(fringe, 90, _parted(0.42), side),
+            "messy": self._grown(ragged, 62, _upward, messy),
+            "curly": self._curly(plain),
+            "curls": self.join(self._curly(plain), self._balls(self.locks.curls_beside(self._curl_count(110)), 0.17)),
+            "receding": self._grown(back, 75, _parted(0.0), thin_back),
+            "bald": self.cap(flat(0.02), lambda p: _above(p, CROWN), 300, 0.35),
+            "long": self.join(self._grown(long_line, 70, _parted(0.2), over), self._hanging()),
+            "ponytail": self.join(self._grown(plain, 75, _backward, sleek), self.tail()),
+            "bun": self.join(self._grown(plain, 75, _backward, sleek), self.ball((0.16, 8.62, -0.12), 0.36)),
         }
 
+    def _count(self, count: int) -> int:
+        """Fewer, never more than twice as many, at other levels of detail."""
+        return int(count * min(1.6, self.detail))
+
+    def _curl_count(self, count: int) -> int:
+        """Fewer, larger and plainer curls everywhere but in portraits."""
+        return int(self._count(count) * (1.0 if self.detail > 1 else 0.65))
+
+    def _grown(self, line, count: int, flow, shape: dict) -> dict:
+        """A cap with locks over it; far away the cap alone, as thick as both."""
+        thick, far = shape["thick"], self.detail < 0.5
+        cap = self.cap(lambda p, h: thick(p) * (1.0 if far else 0.55), line, 420, 1.0)
+        if far:
+            return cap
+        wide = shape["wide"] * (1.0 if self.detail > 1 else 1.25)
+        grown = self.locks.cover(self._count(count), line, flow, {**shape, "wide": wide})
+        return self.join(cap, *(self._lock(one) for one in grown))
+
+    def _curly(self, line) -> dict:
+        cap = self.cap(lambda p, h: np.full(len(p), 0.16), line, 380, 1.0)
+        spots = self.locks.curl_spots(self._curl_count(130), lambda p: line(p) + 0.06, 0.2)
+        return self.join(cap, self._balls(spots, 0.15))
+
+    def _balls(self, spots: list, radius: float) -> dict:
+        size = radius * (1.0 if self.detail > 1 else (1.2 if self.detail > 0.5 else 1.5))
+        return self.join(*(self._lock(one) for one in self.locks.curls(spots, size, self.detail > 1)))
+
+    def _hanging(self) -> dict:
+        count = 34 if self.detail > 1 else (22 if self.detail > 0.5 else 12)
+        return self.join(*(self._lock(one) for one in self.locks.hanging(count, 5.35, 0.12)))
+
+    def _lock(self, made: dict) -> dict:
+        return {**self._piece(made["points"], made["tris"]), "uv": made["uv"]}
+
     def join(self, *pieces: dict) -> dict:
-        points, tris, start = [], [], 0
+        points, tris, uvs, edges, solid, start = [], [], [], [], [], 0
         for piece in pieces:
+            count = len(piece["points"])
             points.append(piece["points"])
             tris.append(piece["tris"] + start)
-            start += len(piece["points"])
-        return self._piece(np.concatenate(points), np.concatenate(tris))
+            uvs.append(strand_uv(piece))
+            edges.append(piece.get("edge", np.ones(count)))
+            solid.append(piece.get("solid", np.ones(count)))
+            start += count
+        made = self._piece(np.concatenate(points), np.concatenate(tris))
+        made.update(uv=np.concatenate(uvs), edge=np.concatenate(edges), solid=np.concatenate(solid))
+        return made
 
     def tube(self, path: list, radii: list, sides: int = 8, flat: float = 1.0) -> dict:
         """A closed tube along `path`; `flat` squeezes it from the front."""
@@ -113,8 +196,11 @@ class Barber:
         return self._piece(np.array(points), outward(np.array(points), np.array(tris)))
 
     def tail(self) -> dict:
-        path = [(0, 7.72, -0.35), (0, 7.8, -0.6), (0, 7.6, -0.8), (0, 7.1, -0.84), (0, 6.5, -0.78), (0, 6.0, -0.72)]
-        return self.tube(path, [0.1, 0.13, 0.19, 0.2, 0.15, 0.03], 8)
+        path = [(0.1, 8.1, -0.5), (0.55, 8.2, -0.62), (0.98, 7.85, -0.5), (1.12, 7.2, -0.3)]
+        path += [(1.08, 6.5, -0.15), (1.0, 5.9, -0.05), (0.98, 5.5, 0.0)]
+        made = self.tube(path, [0.1, 0.17, 0.23, 0.25, 0.22, 0.14, 0.03], 9)
+        made["uv"] = (np.arange(len(made["points"])) % 9)[made["tris"]][..., None] * (0.05, 0.0)
+        return made
 
     def ball(self, at: tuple, radius: float) -> dict:
         path = [(at[0], at[1] + radius * math.cos(a), at[2]) for a in np.linspace(0.15, 3.0, 6)]
@@ -179,9 +265,9 @@ class Barber:
     def brows(self) -> dict:
         xs = [0.1, 0.2, 0.32, 0.44, 0.52]
         return {
-            "straight": self.pair(list(zip(xs, [7.52, 7.54, 7.55, 7.54, 7.5])), [0.05, 0.06, 0.055, 0.04, 0.015], 0.03),
-            "angled": self.pair(list(zip(xs, [7.53, 7.56, 7.585, 7.565, 7.51])), [0.045, 0.055, 0.05, 0.035, 0.015], 0.03),
-            "thick": self.pair(list(zip(xs, [7.52, 7.54, 7.555, 7.54, 7.49])), [0.09, 0.105, 0.1, 0.08, 0.03], 0.04),
+            "straight": self.pair(list(zip(xs, [7.52, 7.535, 7.54, 7.53, 7.5])), [0.05, 0.06, 0.055, 0.045, 0.02], 0.03),
+            "angled": self.pair(list(zip(xs, [7.485, 7.515, 7.545, 7.55, 7.515])), [0.055, 0.06, 0.055, 0.04, 0.02], 0.03),
+            "thick": self.pair(list(zip(xs, [7.52, 7.54, 7.55, 7.54, 7.5])), [0.09, 0.105, 0.1, 0.08, 0.035], 0.04),
         }
 
     def beards(self) -> dict:
@@ -202,17 +288,17 @@ class Barber:
         rims = []
         for s in (-1, 1):
             ring = [
-                (s * 0.32 + 0.2 * math.cos(a), 7.28 + 0.155 * math.sin(a), 1.60 - 0.1 * (0.2 * s * math.cos(a) + 0.2))
-                for a in np.linspace(0, math.tau, 15)
+                (s * 0.32 + 0.21 * _boxy(math.cos(a)), 7.25 + 0.14 * _boxy(math.sin(a)), 1.6 - 0.02 * s * math.cos(a))
+                for a in np.linspace(0, math.tau, 21)
             ]
-            rims.append(self.tube(ring, [0.018] * 15, 4))
+            rims.append(self.tube(ring, [0.018] * 21, 4))
             rims.append(self.tube([(s * 0.52, 7.31, 1.55), (s * 0.77, 7.33, 1.0), (s * 0.8, 7.33, 0.5)], [0.018] * 3, 4))
         rims.append(self.tube([(-0.12, 7.31, 1.6), (0, 7.33, 1.63), (0.12, 7.31, 1.6)], [0.018] * 3, 4))
-        disc = [(-0.31, y) for y in np.linspace(7.46, 7.12, 6)]
+        disc = [(0.31, y) for y in np.linspace(7.46, 7.12, 6)]
         cover = []
         for i, (x, y) in enumerate(disc):
             half = 0.19 * math.sin(math.pi * (0.16 + 0.68 * i / 5))
-            cover += [np.array([x - half, y, 1.40]), np.array([x, y, 1.55]), np.array([x + half, y, 1.5])]
+            cover += [np.array([x - half, y, 1.5]), np.array([x, y, 1.55]), np.array([x + half, y, 1.40])]
         tris = []
         for i in range(5):
             a = i * 3
@@ -221,13 +307,18 @@ class Barber:
             self._round_head(a, 7.72 + 0.28 * math.sin(a), 0.03) for a in np.linspace(0, math.tau, 25)
         ]
         patch = self.join(self._piece(np.array(cover), np.array(tris)), self.tube(strap, [0.02] * 25, 4))
-        scar = self.ribbon([(-0.52, 7.12), (-0.47, 7.0), (-0.44, 6.88), (-0.38, 6.76)], [0.03, 0.05, 0.05, 0.02], 0.012)
+        scar = self.ribbon([(0.33, 7.1), (0.4, 6.95), (0.47, 6.78), (0.53, 6.6)], [0.03, 0.05, 0.05, 0.02], 0.012)
         return {"glasses": self.join(*rims), "patch": patch, "scar": scar}
 
     def _round_head(self, a: float, y: float, out: float) -> np.ndarray:
         way = Vector((math.sin(a), 0, math.cos(a)))
         hit = self.skin.ray_cast(Vector((0, y, 0.55)) + way * 3, -way)
         return np.array(hit[0] + way * out)
+
+
+def _boxy(x: float) -> float:
+    """Turns a ring into a rounded box."""
+    return math.copysign(abs(x) ** 0.45, x)
 
 
 def outward(points: np.ndarray, tris: np.ndarray) -> np.ndarray:
@@ -237,6 +328,8 @@ def outward(points: np.ndarray, tris: np.ndarray) -> np.ndarray:
 
 
 def strand_uv(piece: dict) -> np.ndarray:
+    if "uv" in piece:
+        return piece["uv"]
     p = piece["points"][piece["tris"]]
     around = np.arctan2(p[:, :, 0], 0.5 - p[:, :, 2]) / math.tau
     over = p[:, :, 1] > 8.25

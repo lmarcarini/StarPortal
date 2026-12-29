@@ -6,6 +6,15 @@ extends RefCounted
 ## the base's distance a person is one surface: the body's colours go into the vertices.
 ## Bible: docs/content/portraits.md
 
+## A portrait's shoulders and chest against the model's, as the drawn ones are laid out, how much
+## longer the neck is and how far under the chin the collar is, in metres.
+const BUST := Vector2(0.9, 0.62)
+const NECK_LONGER: float = 0.01
+const COLLAR: float = 0.075
+## Half the width of the neck, in metres: the shoulders' own skin is drawn in to it, from this far
+## over the collar down, as the clothes cover it.
+const NECK_HALF: float = 0.055
+const NECK_TOP: float = 0.07
 const CLOTH: Shader = preload("res://src/ui/portrait/body3d/person_cloth.gdshader")
 const SKIN: Shader = preload("res://src/ui/portrait/body3d/person_skin.gdshader")
 const EYES: Shader = preload("res://src/ui/portrait/body3d/person_eyes.gdshader")
@@ -13,6 +22,7 @@ const HAIR: Shader = preload("res://src/ui/portrait/body3d/person_hair.gdshader"
 const PLAIN: Shader = preload("res://src/ui/portrait/body3d/person_far.gdshader")
 const FACE: Texture2D = preload("res://art/3d/people/face.png")
 const FACE_NEAR: Texture2D = preload("res://art/3d/people/face_near.png")
+const MARKS: Texture2D = preload("res://art/3d/people/marks.png")
 const STRANDS: Texture2D = preload("res://art/3d/people/hair.png")
 
 
@@ -24,22 +34,37 @@ static func build(
 	if detail == PersonLook.FAR:
 		return _build_far(record, models)
 	var out := ArrayMesh.new()
+	var face: PersonFace = _face(record, models)
 	var weights: Dictionary[String, float] = PersonLook.shapes(record)
 	var groups: Dictionary[String, Array] = PersonLook.pieces(record)
+	if record.get("accessory") == "scar":
+		# Painted on the skin; only a figure far away wears it as a piece.
+		groups.erase("wear")
 	for material: String in groups:
 		var joined := Joined.new()
 		for piece: String in groups[material]:
 			var mesh: ArrayMesh = models.get(piece)
 			if mesh != null:
-				joined.add(mesh, weights)
+				joined.add(mesh, weights, face if material != "cloth" else null)
+		if material in ["cloth", "skin"] and detail == PersonLook.NEAR:
+			joined.lay_out(face.chin() - COLLAR, material == "skin")
 		if joined.points.is_empty():
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, joined.arrays())
 		out.surface_set_material(out.get_surface_count() - 1, _material(material, record))
-		if material == "skin" and detail == PersonLook.NEAR:
-			var skin := out.surface_get_material(out.get_surface_count() - 1) as ShaderMaterial
-			skin.set_shader_parameter(&"paint", FACE_NEAR)
+	if detail == PersonLook.NEAR:
+		PersonStudioLook.dress(out, record, FACE_NEAR)
 	return out
+
+
+## The proportions of [param record]'s drawn head for the model in [param models].
+static func _face(record: Dictionary, models: Dictionary[String, ArrayMesh]) -> PersonFace:
+	var weights: Dictionary[String, float] = PersonLook.shapes(record)
+	var head := Joined.new()
+	head.add(models["head"], weights)
+	var eyes := Joined.new()
+	eyes.add(models["eyes"], weights)
+	return PersonFace.make(record, head.points, head.uvs, eyes.points)
 
 
 static func _build_far(record: Dictionary, models: Dictionary[String, ArrayMesh]) -> ArrayMesh:
@@ -47,13 +72,14 @@ static func _build_far(record: Dictionary, models: Dictionary[String, ArrayMesh]
 	var body: Dictionary[String, Color] = PersonLook.body_colours(record)
 	var groups: Dictionary[String, Array] = PersonLook.pieces(record)
 	var joined := Joined.new()
+	var face: PersonFace = _face(record, models)
 	for kind: String in groups:
 		for piece: String in groups[kind]:
 			var mesh: ArrayMesh = models.get(piece)
 			if mesh == null:
 				continue
 			var start: int = joined.points.size()
-			joined.add(mesh, weights)
+			joined.add(mesh, weights, face if kind != "cloth" else null)
 			if kind != "cloth":
 				joined.colour(start, body["eye" if kind == "eyes" else kind], kind)
 	var out := ArrayMesh.new()
@@ -80,6 +106,11 @@ static func _material(kind: String, record: Dictionary) -> ShaderMaterial:
 			made.set_shader_parameter(&"skin", body["skin"])
 			made.set_shader_parameter(&"hair", body["hair"])
 			made.set_shader_parameter(&"stubble", PersonLook.stubble(record))
+			made.set_shader_parameter(&"marks", MARKS)
+			made.set_shader_parameter(&"lips", 1.0 if record.get("sex") == "female" else 0.4)
+			var marks: Dictionary[String, float] = PersonLook.marks(record)
+			for mark: String in marks:
+				made.set_shader_parameter(StringName(mark), marks[mark])
 		"eyes":
 			made.shader = EYES
 			made.set_shader_parameter(&"iris", body["eye"])
@@ -88,6 +119,7 @@ static func _material(kind: String, record: Dictionary) -> ShaderMaterial:
 			made.set_shader_parameter(&"strands", STRANDS)
 			made.set_shader_parameter(&"colour", body["wear" if kind == "wear" else "hair"])
 			made.set_shader_parameter(&"grain", 0.0 if kind == "wear" else 1.0)
+			made.set_shader_parameter(&"skin", body["skin"])
 	return made
 
 
@@ -96,30 +128,33 @@ class Joined:
 	extends RefCounted
 
 	var points := PackedVector3Array()
+	var uvs := PackedVector2Array()
 	var _normals := PackedVector3Array()
-	var _uvs := PackedVector2Array()
 	var _shade := PackedColorArray()
 	var _bones := PackedInt32Array()
 	var _weights := PackedFloat32Array()
 	var _indices := PackedInt32Array()
 
-	## Adds [param mesh] with each shape pushed as far as [param pushed] says.
-	func add(mesh: ArrayMesh, pushed: Dictionary[String, float]) -> void:
+	## Adds [param mesh] with each shape pushed as far as [param pushed] says, then given the
+	## proportions of [param face] when there is one.
+	func add(mesh: ArrayMesh, pushed: Dictionary[String, float], face: PersonFace = null) -> void:
 		var from: Array = mesh.surface_get_arrays(0)
 		var spots: PackedVector3Array = from[Mesh.ARRAY_VERTEX]
 		var facing: PackedVector3Array = from[Mesh.ARRAY_NORMAL]
 		_push(mesh, pushed, spots, facing)
+		if face != null:
+			face.move(spots, facing)
 		var start: int = points.size()
 		var corners: PackedInt32Array = from[Mesh.ARRAY_INDEX]
 		for index: int in corners:
 			_indices.append(start + index)
-		var uvs: PackedVector2Array = from[Mesh.ARRAY_TEX_UV]
+		var places: PackedVector2Array = from[Mesh.ARRAY_TEX_UV]
 		var shade: PackedColorArray = from[Mesh.ARRAY_COLOR]
 		var bones: PackedInt32Array = from[Mesh.ARRAY_BONES]
 		var weights: PackedFloat32Array = from[Mesh.ARRAY_WEIGHTS]
 		points.append_array(spots)
 		_normals.append_array(facing)
-		_uvs.append_array(uvs)
+		uvs.append_array(places)
 		_shade.append_array(shade)
 		_bones.append_array(bones)
 		_weights.append_array(weights)
@@ -131,7 +166,7 @@ class Joined:
 		for i: int in range(start, points.size()):
 			var light: float = lerpf(0.45, 1.0, _shade[i].r)
 			if kind == "eyes":
-				var white: bool = _uvs[i].length() > 0.6
+				var white: bool = uvs[i].length() > 0.6
 				light = 0.55 if white else 0.12
 				_shade[i] = Color(light, light, light, 0.0)
 				continue
@@ -139,13 +174,28 @@ class Joined:
 				light *= 0.5
 			_shade[i] = Color(flat.r * light, flat.g * light, flat.b * light, 0.0)
 
+	## Lays out the bust under the height [param collar] as in a drawn portrait. The skin
+	## ([param under] the clothes) keeps its height and is drawn in to the neck.
+	func lay_out(collar: float, under: bool) -> void:
+		for i: int in points.size():
+			var at: Vector3 = points[i]
+			var low: float = collar + (at.y - collar) * BUST.y - NECK_LONGER
+			var moved := Vector3(at.x * BUST.x, low, at.z)
+			if under:
+				moved = at
+				var under_it: float = smoothstep(collar + NECK_TOP, collar, at.y)
+				var half: float = lerpf(NECK_HALF * 1.25, NECK_HALF * 0.8, under_it)
+				if at.y < collar + NECK_TOP:
+					moved = Vector3(clampf(at.x, -half, half), at.y, at.z - 0.012 * under_it)
+			points[i] = moved
+
 	## The surface's arrays, for ArrayMesh.
 	func arrays() -> Array:
 		var out: Array = []
 		out.resize(Mesh.ARRAY_MAX)
 		out[Mesh.ARRAY_VERTEX] = points
 		out[Mesh.ARRAY_NORMAL] = _normals
-		out[Mesh.ARRAY_TEX_UV] = _uvs
+		out[Mesh.ARRAY_TEX_UV] = uvs
 		out[Mesh.ARRAY_COLOR] = _shade
 		out[Mesh.ARRAY_BONES] = _bones
 		out[Mesh.ARRAY_WEIGHTS] = _weights

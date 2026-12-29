@@ -10,7 +10,7 @@ import os
 
 import numpy as np
 from garments import CELL_X, LOWER, UPPER
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 CELL = 1024  # painted at twice the size it is saved at
 
@@ -212,6 +212,44 @@ def face(path: str, out: int) -> None:
     Image.merge("RGB", list(layers.values())).resize((out, out), Image.LANCZOS).save(path, optimize=True)
 
 
+def marks(path: str) -> None:
+    """What age and the job leave on a face, on the same places as `face`: folds (red), tired
+    hollows (green) and the scar (blue)."""
+    size = 1024
+    layers = [Image.new("L", (size, size), 0) for _ in range(3)]
+    to = lambda x, y: ((x + 1.1) / 2.2 * size, (8.7 - y) / 3.6 * size)
+
+    def line(layer, points, width, soft, strength=255, both=True):
+        mask = Image.new("L", (size, size), 0)
+        draw = ImageDraw.Draw(mask)
+        for sign in (1, -1) if both else (1,):
+            draw.line([to(x * sign, y) for x, y in points], fill=strength, width=width, joint="curve")
+        layers[layer] = ImageChops.lighter(layers[layer], mask.filter(ImageFilter.GaussianBlur(soft)))
+
+    def spot(layer, x, y, wide, high, soft, strength):
+        mask = Image.new("L", (size, size), 0)
+        draw = ImageDraw.Draw(mask)
+        for sign in (1, -1):
+            a, b = to(sign * x - wide, y + high), to(sign * x + wide, y - high)
+            draw.ellipse([*a, *b], fill=strength)
+        layers[layer] = ImageChops.lighter(layers[layer], mask.filter(ImageFilter.GaussianBlur(soft)))
+
+    line(0, [(-0.42, 7.84), (-0.2, 7.87), (0.05, 7.85), (0.38, 7.86)], 9, 4, 230, False)
+    line(0, [(-0.32, 7.98), (0.0, 7.99), (0.42, 7.97)], 8, 4, 200, False)
+    line(0, [(0.05, 7.46), (0.06, 7.62)], 9, 4, 210)
+    line(0, [(0.16, 7.14), (0.3, 7.08), (0.45, 7.13)], 9, 4, 230)
+    for end in (7.4, 7.28, 7.17):
+        line(0, [(0.53, 7.28), (0.66, end)], 5, 3, 120)
+    line(0, [(0.16, 6.92), (0.27, 6.78), (0.36, 6.6), (0.37, 6.48)], 13, 5, 255)
+    line(0, [(0.3, 6.54), (0.33, 6.36)], 9, 5, 190)
+    spot(1, 0.3, 7.14, 0.17, 0.05, 9, 255)
+    spot(1, 0.17, 7.27, 0.05, 0.1, 9, 220)
+    spot(1, 0.52, 6.78, 0.12, 0.17, 22, 200)
+    line(2, [(0.33, 7.1), (0.4, 6.95), (0.48, 6.75)], 11, 2, 255, False)
+    line(2, [(0.27, 7.68), (0.31, 7.5)], 11, 2, 255, False)
+    Image.merge("RGB", layers).save(path, optimize=True)
+
+
 def strands(path: str) -> None:
     rng = np.random.default_rng(11)
     wide, high = 256, 128
@@ -230,4 +268,5 @@ def paint_all(folder: str) -> None:
         make().save(os.path.join(folder, f"uniform_{name}.png"))
     face(os.path.join(folder, "face.png"), 512)
     face(os.path.join(folder, "face_near.png"), 1024)
+    marks(os.path.join(folder, "marks.png"))
     strands(os.path.join(folder, "hair.png"))

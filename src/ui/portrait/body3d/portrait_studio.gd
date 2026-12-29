@@ -1,22 +1,23 @@
 class_name PortraitStudio
 extends SubViewport
-## Photographs 3D people for the large portraits (trial, 2026-12-29): one small room with three
-## lamps, in which each person asked for is built from the detailed model, pictured once and taken
-## away again. The pictures are kept, so a portrait costs nothing after the first time.
+## Photographs 3D people for the large portraits (trial, 2026-12-29): one small room with the
+## lamp of the drawn portraits, in which each person asked for is built from the detailed model,
+## pictured once and taken away again. The pictures are kept, so a portrait costs nothing after the
+## first time.
 ## Bible: docs/content/portraits.md ("Sizes")
 
 ## Side of a picture, in pixels: twice the largest portrait shown.
 const SIDE: int = 512
 ## Pictures kept; past this they are forgotten and taken again as asked.
 const LIMIT: int = 64
-## The ground of the drawn portraits.
-const GROUND := Color("#17202c")
-## The camera's place before the eyes and its opening, in metres and degrees.
-const AWAY: float = 2.4
-const OPENING: float = 12.0
+## The camera's distance and opening, in metres and degrees: a long lens, so that a face is as flat
+## as in the drawn portraits, on the 96 rows of [PortraitCanvas].
+const AWAY: float = 4.0
+const OPENING: float = 6.75
+## The middle of the picture under the eyes.
 const BELOW_EYES: float = 0.045
-## The head's turn away from the camera, in degrees.
-const TURN: float = 6.0
+## The head's turn toward the lamp, as [PortraitHead] draws it, in degrees.
+const TURN: float = -8.0
 ## Frames a person stands before the picture is taken, so that the pose has settled.
 const SETTLE: int = 2
 
@@ -53,27 +54,16 @@ func _init() -> void:
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_camera.fov = OPENING
 	add_child(_camera)
-	var air := WorldEnvironment.new()
-	air.environment = Environment.new()
-	air.environment.background_mode = Environment.BG_COLOR
-	air.environment.background_color = GROUND
-	air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	air.environment.ambient_light_color = Color("#8d9ab0")
-	air.environment.ambient_light_energy = 0.5
-	add_child(air)
-	_lamp(Vector3(-32.0, -38.0, 0.0), Color("#ffe9cf"), 0.8, true)
-	_lamp(Vector3(-8.0, 55.0, 0.0), Color("#a9c2e6"), 0.28, false)
-	_lamp(Vector3(-25.0, 160.0, 0.0), Color("#cfe0ff"), 0.7, false)
-
-
-func _lamp(turned: Vector3, ink: Color, energy: float, shadows: bool) -> void:
+	transparent_bg = true
 	var lamp := DirectionalLight3D.new()
-	lamp.rotation_degrees = turned
-	lamp.light_color = ink
-	lamp.light_energy = energy
-	lamp.shadow_enabled = shadows
-	lamp.directional_shadow_max_distance = 4.0
+	var light: Vector3 = PortraitRelief.LIGHT
 	add_child(lamp)
+	lamp.look_at_from_position(Vector3.ZERO, Vector3(-light.x, light.y, -light.z))
+	lamp.light_energy = 1.0
+	lamp.shadow_enabled = true
+	lamp.shadow_blur = 0.6
+	lamp.directional_shadow_max_distance = AWAY + 1.0
+	lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 
 
 func _process(_delta: float) -> void:
@@ -102,7 +92,12 @@ func _seat(record: Dictionary) -> void:
 func _take() -> void:
 	if _pictures.size() >= LIMIT:
 		_pictures.clear()
-	var image: Image = get_texture().get_image()
+	var figure: Image = get_texture().get_image()
+	figure.convert(Image.FORMAT_RGBA8)
+	var image: Image = PortraitCanvas.background().duplicate()
+	image.convert(Image.FORMAT_RGBA8)
+	image.resize(SIDE, SIDE, Image.INTERPOLATE_CUBIC)
+	image.blend_rect(figure, Rect2i(0, 0, SIDE, SIDE), Vector2i.ZERO)
 	image.generate_mipmaps()
 	var record: Dictionary = _asked.pop_front()
 	_pictures[PersonLook.own_seed(record)] = ImageTexture.create_from_image(image)

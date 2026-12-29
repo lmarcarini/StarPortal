@@ -59,7 +59,7 @@ SHAPES = {
     },
     "mouth_wide": {"mouth/mouth-scale-horiz-incr": 0.7},
     # What the record does not say; the game draws these from the person's own seed, -1 to 1.
-    "own_smile": {UNITS + "mouth-corner-puller": 0.3, "mouth/mouth-angles-up": 0.35},
+    "own_smile": {"mouth/mouth-angles-up": 0.3},
     "own_brows": {UNITS + "eyebrows-left-up": 0.35},
     "own_gap": {"eyes/l-eye-trans-out": 0.35},
     "own_slant": {"eyes/l-eye-corner2-up": 0.6},
@@ -68,12 +68,12 @@ SHAPES = {
     "own_chin": {"chin/chin-height-incr": 0.35, "chin/chin-prominent-incr": 0.3},
     "own_lips": {"mouth/mouth-lowerlip-volume-incr": 0.5, "mouth/mouth-upperlip-volume-incr": 0.5},
 }
-# A calm, friendly face at rest: the base mesh's own mouth turns down.
+# A composed face at rest, as in the drawn portraits: a level mouth and quiet, deep-set eyes.
 CALM = {
-    UNITS + "mouth-corner-puller": 0.22,
-    "mouth/mouth-angles-up": 0.55,
-    UNITS + "eyebrows-left-inner-up": 0.15,
-    "eyes/l-eye-height2-incr": 0.2,
+    "mouth/mouth-angles-up": 0.45,
+    UNITS + "eyebrows-left-inner-up": 0.05,
+    UNITS + "eye-left-closure": 0.05,
+    "eyes/l-eye-push1-in": 0.35,
 }
 
 
