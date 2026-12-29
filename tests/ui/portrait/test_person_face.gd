@@ -27,7 +27,7 @@ func _points(mesh: ArrayMesh, surface: int = 0) -> PackedVector3Array:
 	return mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 
 
-func test_a_head_takes_the_drawn_proportions() -> void:
+func test_a_head_goes_part_of_the_way_to_the_drawn_proportions() -> void:
 	for sex: String in AppearanceRules.SEXES:
 		var record: Dictionary = _record(sex)
 		var models: Dictionary[String, ArrayMesh] = _models(record)
@@ -40,7 +40,9 @@ func test_a_head_takes_the_drawn_proportions() -> void:
 		var eye: float = 0.0
 		for point: Vector3 in eyes:
 			eye += point.y / eyes.size()
-		var wanted: float = (drawn.chin - PortraitHead.EYE) * pixel
+		var wanted: float = (drawn.chin - PortraitHead.EYE) * pixel * PersonFace.SHORTER.x
+		var own: float = eye - PersonFace._height(head, uvs, "chin")
+		wanted = lerpf(own, wanted, PersonFace.DRAWN)
 		assert_float(eye - face.chin()).is_equal_approx(wanted, CLOSE)
 
 
@@ -78,7 +80,6 @@ func test_a_portrait_uses_the_drawn_tones() -> void:
 			skins += 1
 			var tones: PackedVector3Array = made.get_shader_parameter(&"tones")
 			assert_int(tones.size()).is_equal(8)
-			assert_object(made.next_pass).is_not_null()
 	assert_int(skins).is_equal(1)
 
 

@@ -47,9 +47,9 @@ their appearance record (`src/ui/portrait/body3d/`). `person_*.glb` is for the G
 8,800 triangles a person), `person_*_far.glb` for the base's cut-away (about 3,100, in one draw) and
 `person_*_near.glb`, head and chest only, for the large portraits. The bodies start from MakeHuman's base mesh and
 shape targets (https://github.com/makehumancommunity/makehuman, CC0); the rest is made here. Hair is a cap with
-chunky locks or curls over it (`tools/people/locks.py`). In the game each head takes the proportions of
-the same person's drawn head (`person_face.gd`), and the large portraits use the drawn portraits' lamp,
-tones and dark contour (`person_studio_look.gd`, `studio_*.gdshader`); `marks.png` holds the folds, the
+chunky locks or curls over it (`tools/people/locks.py`). In the game each head goes part of the
+way to the proportions of the same person's drawn head (`person_face.gd`), and the large portraits use the drawn
+portraits' colours under a soft lamp (`person_studio_look.gd`, `studio_*.gdshader`); `marks.png` holds the folds, the
 tired eyes and the scar, and `details.png` the badges, stripe, stethoscope and the like that the
 portraits wear (`person_details.gd`, painted by `tools/people/details.py`). Women have a face shape of their own
 (`HERS` in `tools/people/base.py`), and `person_collar.gd` fits the neck and the collar to each other.

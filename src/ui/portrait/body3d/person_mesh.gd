@@ -9,7 +9,7 @@ extends RefCounted
 ## A portrait's shoulders and chest against the model's, as the drawn ones are laid out, how much
 ## longer the neck is and how far under the chin the collar is, in metres.
 const BUST := Vector2(0.9, 0.62)
-const NECK_LONGER: float = 0.01
+const NECK_LONGER: float = -0.006
 const COLLAR: float = 0.075
 ## Bones of tools/people/base.py; those after the head are the limbs'.
 const CHEST_BONE: int = 2

@@ -13,11 +13,11 @@ const LIMIT: int = 64
 ## The camera's distance and opening, in metres and degrees: a long lens, so that a face is as flat
 ## as in the drawn portraits, on the 96 rows of [PortraitCanvas].
 const AWAY: float = 4.0
-const OPENING: float = 6.75
+const OPENING: float = 6.2
 ## The middle of the picture under the eyes.
 const BELOW_EYES: float = 0.045
 ## The head's turn toward the lamp, as [PortraitHead] draws it, in degrees.
-const TURN: float = -8.0
+const TURN: float = -5.0
 ## Frames a person stands before the picture is taken, so that the pose has settled.
 const SETTLE: int = 2
 
@@ -61,7 +61,7 @@ func _init() -> void:
 	lamp.look_at_from_position(Vector3.ZERO, Vector3(-light.x, light.y, -light.z))
 	lamp.light_energy = 1.0
 	lamp.shadow_enabled = true
-	lamp.shadow_blur = 0.6
+	lamp.shadow_blur = 2.5
 	lamp.directional_shadow_max_distance = AWAY + 1.0
 	lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 

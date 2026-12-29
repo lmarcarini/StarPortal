@@ -5,11 +5,12 @@ import math
 
 import numpy as np
 from mathutils import Vector
+from scipy.interpolate import CubicSpline
 
 CENTRE = np.array([0.0, 7.7, 0.3])
 # Where a hanging lock's side of the head is, by height.
 RINGS = np.array([0.0, 0.3, 0.7, 1.0])
-WIDTHS = np.array([0.55, 1.0, 0.85, 0.12])
+WIDTHS = np.array([0.6, 1.0, 0.9, 0.15])
 LIFTS = np.array([0.35, 1.0, 0.95, 0.7])
 
 
@@ -25,8 +26,9 @@ def sphere(count: int) -> np.ndarray:
 class Locks:
     """Grows locks on a head's skin."""
 
-    def __init__(self, skin, seed: int = 5):
-        """`skin` is the BVH tree of the head."""
+    def __init__(self, skin, fine: bool = False, seed: int = 5):
+        """`skin` is the BVH tree of the head; `fine` locks are for portraits."""
+        self.fine = fine
         self.skin = skin
         self.rng = np.random.default_rng(seed)
 
@@ -78,24 +80,32 @@ class Locks:
         return np.array([p[0] for p in pairs]), np.array([p[1] for p in pairs])
 
     def blade(self, spots: np.ndarray, ups: np.ndarray, wide: float, deep: float, blunt=0.0) -> dict:
-        """A lock along `spots`: a flat wedge with a ridge down its back."""
+        """A lock along `spots`: rounded across and, where `fine`, along."""
+        if self.fine:
+            ways, places = np.linspace(0, len(spots) - 1, len(spots) * 2 - 1), np.arange(len(spots))
+            spots, ups = CubicSpline(places, spots)(ways), CubicSpline(places, ups)(ways)
+        arc = np.linspace(-1.25, 1.25, 5 if self.fine else 3)
         points, uvs, tris = [], [], []
         start = self.rng.uniform(0, 1)
-        rings = len(spots)
+        rings, across_count = len(spots), len(arc)
         for i in range(rings):
             way = spots[min(i + 1, rings - 1)] - spots[max(i - 1, 0)]
             across = np.cross(way, ups[i])
             across /= max(np.linalg.norm(across), 1e-6)
-            half = wide * 0.5 * float(np.interp(i / (rings - 1), RINGS, np.maximum(WIDTHS, blunt)))
-            for side, up in ((-1, -0.35), (0, 1.0), (1, -0.35)):
-                points.append(spots[i] + across * side * half + ups[i] * up * deep)
-                uvs.append((start + side * 0.02, i * 0.25))
+            t = i / (rings - 1)
+            half = wide * 0.5 * float(np.interp(t, RINGS, np.maximum(WIDTHS, blunt)))
+            for turn in arc:
+                up = 1.4 * math.cos(turn) - 0.4
+                points.append(spots[i] + across * math.sin(turn) * half + ups[i] * up * deep)
+                uvs.append((start + math.sin(turn) * 0.03, t * 0.75))
             if i:
-                a = (i - 1) * 3
-                for k in (0, 1):
-                    tris += [(a + k, a + k + 1, a + k + 4), (a + k, a + k + 4, a + k + 3)]
+                a = (i - 1) * across_count
+                for k in range(across_count - 1):
+                    b = a + k + across_count
+                    tris += [(a + k, a + k + 1, b + 1), (a + k, b + 1, b)]
         points, tris = np.array(points), np.array(tris)
-        normal = np.cross(points[tris[0][1]] - points[tris[0][0]], points[tris[0][2]] - points[tris[0][0]])
+        middle = tris[across_count // 2 - 1 if not self.fine else 4]
+        normal = np.cross(points[middle[1]] - points[middle[0]], points[middle[2]] - points[middle[0]])
         if normal @ ups[0] < 0:
             tris = tris[:, ::-1]
         return {"points": points, "tris": tris, "uv": np.array(uvs)[tris]}
@@ -115,7 +125,7 @@ class Locks:
                 shape.get("tip", 0.0) * max(0.2, some(0.7)) * shape.get("tips", lambda p: 1.0)(root),
                 height,
             )
-            out.append(self.blade(spots, ups, shape["wide"] * some(0.25), 0.045, shape.get("blunt", 0.0)))
+            out.append(self.blade(spots, ups, shape["wide"] * some(0.25), 0.055, shape.get("blunt", 0.0)))
         return out
 
     def hanging(self, count: int, low: float, out_by: float) -> list:

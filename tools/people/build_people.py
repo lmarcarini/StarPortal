@@ -12,6 +12,7 @@ its vertex colours hold how open the air is (red), leather or brows (green) and 
 (blue).
 """
 
+import multiprocessing
 import os
 import sys
 
@@ -26,6 +27,7 @@ from paint import paint_all
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art", "3d", "people")
+FORK = multiprocessing.get_context("fork")
 # The levels of detail, by the end of the file's name: the share of the Gate hall's triangles, and
 # the pieces left out. "_far" is for the base's cut-away, "_near" for portraits (head and chest).
 LEVELS = {
@@ -145,7 +147,7 @@ def write_sex(base: Base, pieces: dict, sex: str, level: str) -> None:
         shade[:, 2] = float(kind == "legs")
         if "edge" in piece:
             shade[:, 2] = piece["edge"][source]
-            shade[:, 3] = piece["solid"][source]
+            shade[:, 3] = piece.get("solid", np.ones(len(placed)))[source]
         elif kind in ("hair", "beard", "brows", "wear"):
             shade[:, 2] = 1.0
         out.mesh(
@@ -180,21 +182,32 @@ def _animate(out: Glb, under: np.ndarray, joints: np.ndarray) -> None:
         out.animation(name, *bake(name, joints, soles))
 
 
+def write_level(base: Base, level: str) -> None:
+    pieces = make_pieces(base, LEVELS[level][0])
+    openness_of(pieces)
+    for name, piece in pieces.items():
+        piece["tie"] = shapes.Tie(base.points, piece["host"], piece["points"])
+        piece["skin"] = bone_weights(base, piece, piece["tie"])
+        print(f"{name:16s} {len(piece['tris']):5d} triangles")
+    side_by_side([(write_sex, (base, pieces, sex, level)) for sex in ("female", "male")])
+
+
+def side_by_side(work: list) -> None:
+    """Runs each (function, arguments) of `work` in a process of its own; stops if one fails."""
+    jobs = [FORK.Process(target=call, args=args) for call, args in work]
+    for job in jobs:
+        job.start()
+    for job in jobs:
+        job.join()
+    if any(job.exitcode for job in jobs):
+        sys.exit("some of the people were not written")
+
+
 def main() -> None:
     base = Base(sys.argv[1])
     os.makedirs(OUT, exist_ok=True)
-    paint_all(OUT)
-    asked = sys.argv[2:] or list(LEVELS)
-    for level in asked:
-        detail = LEVELS[level][0]
-        pieces = make_pieces(base, detail)
-        openness_of(pieces)
-        for name, piece in pieces.items():
-            piece["tie"] = shapes.Tie(base.points, piece["host"], piece["points"])
-            piece["skin"] = bone_weights(base, piece, piece["tie"])
-            print(f"{name:16s} {len(piece['tris']):5d} triangles")
-        for sex in ("female", "male"):
-            write_sex(base, pieces, sex, level)
+    levels = sys.argv[2:] or list(LEVELS)
+    side_by_side([(paint_all, (OUT,))] + [(write_level, (base, level)) for level in levels])
 
 
 if __name__ == "__main__":

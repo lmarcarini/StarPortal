@@ -26,7 +26,7 @@ void fragment() {
 
 void light() {
 	float facing = dot(NORMAL, LIGHT);
-	float at = stepped(brightness(facing, ATTENUATION));
+	float at = toned(brightness(facing, ATTENUATION));
 	vec3 colour = mix(tones[int(at)], tones[min(int(at) + 1, 7)], fract(at));
 	DIFFUSE_LIGHT += mix(skin * (0.2 + 0.7 * max(facing, 0.0) * ATTENUATION), colour, solid);
 }

@@ -12,18 +12,18 @@ const LEG: Array[String] = ["leg", "shin", "foot", "toes"]
 ## Keys in one stride.
 const KEYS: int = 16
 ## The shared walk's arm swing, in degrees (tools/people/movement.py).
-const SWING: float = 20.0
+const SWING: float = 14.0
 ## The heel under the ankle and the tip before the toes' joint, in metres.
 const HEEL := Vector3(0.0, -0.075, -0.05)
 const TIP := Vector3(0.0, -0.025, 0.07)
 ## A limp: how much of the stride is left, how stiff the bad (right) knee stays, how far the body
 ## drops over it in degrees, how much faster it leaves that foot, and how the hand is held to the
 ## side (the elbow's bend, and the turn inward).
-const LIMP_STRIDE: float = 0.62
-const LIMP_KNEE: float = 0.35
-const LIMP_DROP: float = 16.0
-const LIMP_LEAN: float = 9.0
-const LIMP_HASTE: float = 0.45
+const LIMP_STRIDE: float = 0.72
+const LIMP_KNEE: float = 0.5
+const LIMP_DROP: float = 8.0
+const LIMP_LEAN: float = 5.0
+const LIMP_HASTE: float = 0.32
 const LIMP_ELBOW: float = 62.0
 const LIMP_INWARD: float = 50.0
 

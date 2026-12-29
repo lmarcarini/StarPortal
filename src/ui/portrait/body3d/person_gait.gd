@@ -3,7 +3,8 @@ extends RefCounted
 ## How one person walks (trial, 2026-12-29): the shared walk changed by a few numbers. The
 ## profession (the record's field) sets the main style, a temperament drawn from the person's own
 ## seed shifts it a little (the game records no personality), age and build add theirs, and an
-## injured person limps. Everything is larger than life, so that it reads from the base's camera.
+## injured person limps. The differences are small: they show when people pass each other, and
+## nobody looks acted.
 ## Rules only: [PersonWalk] makes the movement.
 ## Bible: docs/content/portraits.md
 
@@ -26,24 +27,24 @@ const PLAIN: Dictionary[String, float] = {
 ## engineer rolls along with the arms wide; the office walks briskly, elbows up; the medic
 ## hurries, leaning into it.
 const BY_FIELD: Dictionary[String, Dictionary] = {
-	"military": {"stride": 1.12, "arms": 1.7, "lean": -6.0, "elbows": -14.0},
-	"science": {"stride": 0.8, "arms": 0.45, "lean": 7.0, "head": 9.0, "roll": 1.0},
-	"engineering": {"stride": 0.95, "arms": 0.9, "out": 9.0, "wide": 4.0, "roll": 5.0},
-	"office": {"stride": 0.84, "arms": 0.7, "lean": -2.0, "elbows": 38.0},
-	"medicine": {"stride": 1.08, "arms": 1.15, "lean": 8.0, "head": -4.0, "elbows": 30.0},
+	"military": {"stride": 1.08, "arms": 1.35, "lean": -3.0, "elbows": -8.0},
+	"science": {"stride": 0.88, "arms": 0.65, "lean": 3.0, "head": 5.0, "roll": 0.5},
+	"engineering": {"stride": 0.97, "arms": 0.95, "out": 4.0, "wide": 2.0, "roll": 2.0},
+	"office": {"stride": 0.91, "arms": 0.8, "lean": -1.0, "elbows": 14.0},
+	"medicine": {"stride": 1.05, "arms": 1.1, "lean": 3.5, "head": -2.0, "elbows": 12.0},
 }
 ## By temperament, added to the profession's.
 const TEMPERS: Array[Dictionary] = [
 	{},
-	{"stride": 0.08, "arms": 0.3, "bounce": 0.018, "head": -3.0},
-	{"stride": -0.08, "arms": -0.2, "lean": 4.0, "head": 6.0},
-	{"arms": 0.2, "lean": -4.0, "roll": 2.0, "out": 3.0},
-	{"stride": -0.05, "arms": -0.25, "out": -2.0, "roll": -0.5},
+	{"stride": 0.04, "arms": 0.15, "bounce": 0.007, "head": -1.5},
+	{"stride": -0.04, "arms": -0.1, "lean": 2.0, "head": 3.0},
+	{"arms": 0.1, "lean": -2.0, "roll": 0.8, "out": 1.5},
+	{"stride": -0.03, "arms": -0.12, "out": -1.0, "roll": -0.3},
 ]
-const OLDER: Dictionary[String, float] = {"stride": -0.12, "lean": 5.0, "arms": -0.15}
-const BROAD: Dictionary[String, float] = {"out": 4.0, "wide": 2.0, "roll": 1.5}
+const OLDER: Dictionary[String, float] = {"stride": -0.08, "lean": 3.0, "arms": -0.1}
+const BROAD: Dictionary[String, float] = {"out": 3.0, "wide": 1.5, "roll": 0.6}
 ## Smallest and largest share of the plain stride and arm swing.
-const SHARE_RANGE := Vector2(0.4, 2.0)
+const SHARE_RANGE := Vector2(0.5, 1.6)
 
 
 ## The numbers of [param record]'s walk, [constant PLAIN]'s keys.

@@ -1,7 +1,7 @@
 shader_type spatial;
 // A photographed face (PersonStudioLook). The paint and the marks are person_skin.gdshader's; folds
 // and the scar are also raised and sunk, so that the lamp catches them.
-render_mode ambient_light_disabled, specular_disabled;
+render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 
 #include "res://src/ui/portrait/body3d/studio_light.gdshaderinc"
 
@@ -19,6 +19,7 @@ uniform float scar = 0.0;
 
 varying vec3 inks; // lips, stubble, scar
 varying float blush;
+varying float lash;
 
 float height(vec2 uv) {
 	vec3 mark = texture(marks, uv).rgb;
@@ -45,25 +46,33 @@ void fragment() {
 	vec3 seen = texture(paint, UV).rgb;
 	vec3 mark = texture(marks, UV).rgb * vec3(folds, tired, scar);
 	NORMAL = bumped(NORMAL, VERTEX, UV);
-	lift = (seen.r - 0.5) * 0.75 - (1.0 - COLOR.r) * 0.16 - mark.r * 0.12 - mark.g * 0.09;
+	lift = (seen.r - 0.5) * 0.75 - (1.0 - COLOR.r) * 0.16 - mark.r * 0.1 - mark.g * 0.05;
 	inks = vec3(seen.g, seen.b * stubble * (0.5 + 0.5 * grain(UV * 330.0)), mark.b);
 	vec2 cheek = vec2(abs(UV.x * 2.2 - 1.1) - 0.47, 6.99 - (8.7 - UV.y * 3.6)) / vec2(0.2, 0.15);
 	blush = exp(-dot(cheek, cheek)) * (0.25 + 0.75 * rouge) * step(0.05, UV.x);
-	float lash = smoothstep(0.42, 0.2, seen.r) * step(UV.y, 0.41) * rouge;
-	lift -= lash * 0.3;
+	lash = smoothstep(0.4, 0.15, seen.r) * step(UV.y, 0.41) * step(0.35, UV.y);
 	ALBEDO = vec3(1.0);
-	EMISSION = edge(NORMAL, VIEW);
+	EMISSION = edge(NORMAL, VIEW) * smoothstep(0.35, 0.8, COLOR.r) * smoothstep(-0.4, 0.0, NORMAL.y);
 }
 
 void light() {
-	float at = stepped(brightness(dot(NORMAL, LIGHT), ATTENUATION));
+	float at = toned(brightness(dot(NORMAL, LIGHT), ATTENUATION));
 	vec3 colour = mix(tones[int(at)], tones[min(int(at) + 1, 7)], fract(at));
 	colour = mix(colour, colour * mix(vec3(0.9, 0.55, 0.5), vec3(1.0, 0.42, 0.42), rouge), inks.x * lips * 0.8);
-	colour = mix(colour, colour * vec3(1.12, 0.72, 0.68), blush * 0.75);
+	colour = mix(colour, colour * vec3(1.12, 0.72, 0.68), blush * 0.5);
 	// Blended as the drawn portrait blends its pixels, before the screen's curve.
 	vec3 lit = hair * (0.25 + 0.9 * at / 7.0);
 	vec3 grown = mix(pow(colour, vec3(0.4545)), pow(lit, vec3(0.4545)), min(inks.y * 0.7, 0.3));
 	colour = pow(grown, vec3(2.2));
-	colour = mix(colour, tones[7] * vec3(1.05, 0.9, 0.86), inks.z * 0.6);
-	DIFFUSE_LIGHT += colour;
+	colour = mix(colour, tones[7] * vec3(1.05, 0.9, 0.86), inks.z * 0.4);
+	colour = mix(colour, tones[0] * 0.35, lash * (0.65 + 0.3 * rouge));
+	// Warmer than the drawn tones, whose pale skin turns to chalk in a smooth light.
+	float pale = smoothstep(0.12, 0.5, dot(tones[5], vec3(0.3, 0.6, 0.1)));
+	colour = pow(colour, mix(vec3(1.0), vec3(1.05, 1.2, 1.24), pale));
+	// A soft sheen on the nose, the brow and the lower lip.
+	float sheen = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), 26.0) * ATTENUATION;
+	colour += tones[7] * sheen * (0.16 + 0.25 * inks.x);
+	// Dark skin takes a little more of the lamp, so that its features read.
+	float dark = 1.0 - smoothstep(0.05, 0.3, dot(tones[5], vec3(0.3, 0.6, 0.1)));
+	DIFFUSE_LIGHT += colour * (1.0 + 0.4 * dark);
 }

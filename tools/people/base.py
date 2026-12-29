@@ -50,7 +50,7 @@ SHAPES = {
     "eyes_round": {"eyes/l-eye-height2-incr": 0.45, "eyes/l-eye-scale-incr": 0.2},
     "eyes_narrow": {"eyes/l-eye-height2-decr": 0.6},
     "nose_short": {"nose/nose-scale-vert-decr": 0.6, "nose/nose-point-up": 0.4},
-    "nose_long": {"nose/nose-scale-vert-incr": 0.5, "nose/nose-scale-depth-incr": 0.5},
+    "nose_long": {"nose/nose-scale-vert-incr": 0.3, "nose/nose-scale-depth-incr": 0.25},
     "nose_wide": {"nose/nose-scale-horiz-incr": 0.7, "nose/nose-flaring-incr": 0.5},
     "mouth_thin": {
         "mouth/mouth-upperlip-height-decr": 0.7,
@@ -63,17 +63,23 @@ SHAPES = {
     "own_brows": {UNITS + "eyebrows-left-up": 0.35},
     "own_gap": {"eyes/l-eye-trans-out": 0.2},
     "own_slant": {"eyes/l-eye-corner2-up": 0.6},
-    "own_bridge": {"nose/nose-hump-incr": 0.6, "nose/nose-width1-incr": 0.3},
+    "own_bridge": {"nose/nose-hump-incr": 0.3, "nose/nose-width1-incr": 0.3},
     "own_cheeks": {"cheek/l-cheek-bones-incr": 0.6, "cheek/l-cheek-volume-decr": 0.4},
     "own_chin": {"chin/chin-height-incr": 0.35, "chin/chin-prominent-incr": 0.3},
     "own_lips": {"mouth/mouth-lowerlip-volume-incr": 0.5, "mouth/mouth-upperlip-volume-incr": 0.5},
 }
 # A composed face at rest, as in the drawn portraits: a level mouth and quiet, deep-set eyes.
 CALM = {
+    "eyes/l-eye-scale-incr": 1.4,
+    UNITS + "eye-left-closure": 0.06,
+    "nose/nose-scale-depth-decr": 0.3,
+    "nose/nose-scale-horiz-decr": 0.45,
+    "nose/nose-scale-vert-decr": 0.2,
+    "forehead/forehead-nubian-incr": 0.15,
+    "eyebrows/eyebrows-trans-backward": 0.35,
     "mouth/mouth-angles-up": 0.45,
     UNITS + "eyebrows-left-inner-up": 0.05,
-    UNITS + "eye-left-closure": 0.05,
-    "eyes/l-eye-push1-in": 0.35,
+    "eyes/l-eye-push1-in": 0.15,
     "eyes/l-eye-trans-in": 0.12,
 }
 
@@ -81,8 +87,9 @@ CALM = {
 # What makes the average woman's face hers, over MakeHuman's own difference: a smaller jaw and chin,
 # a flat brow ridge under fine brows, almond eyes, a finer nose and fuller lips.
 HERS = {
-    "chin/chin-width-decr": 0.6,
-    "chin/chin-bones-decr": 0.7,
+    "chin/chin-width-decr": 0.7,
+    "chin/chin-triangle": 0.25,
+    "chin/chin-bones-decr": 0.8,
     "chin/chin-prominent-decr": 0.3,
     "eyebrows/eyebrows-trans-backward": 0.7,
     "forehead/forehead-nubian-incr": 0.25,
@@ -90,13 +97,12 @@ HERS = {
     "nose/nose-hump-decr": 0.5,
     "nose/nose-point-up": 0.35,
     "nose/nose-scale-depth-decr": 0.4,
-    "eyes/l-eye-scale-incr": 0.15,
-    UNITS + "eye-left-closure": 0.13,
+    "eyes/l-eye-scale-incr": 0.1,
     "eyes/l-eye-corner2-up": 0.35,
     "cheek/l-cheek-bones-incr": 0.35,
     "cheek/l-cheek-volume-incr": 0.35,
-    "mouth/mouth-lowerlip-volume-incr": 0.7,
-    "mouth/mouth-upperlip-volume-incr": 0.7,
+    "mouth/mouth-lowerlip-volume-incr": 0.4,
+    "mouth/mouth-upperlip-volume-incr": 0.45,
     "mouth/mouth-cupidsbow-incr": 0.4,
 }
 

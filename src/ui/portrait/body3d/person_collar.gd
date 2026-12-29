@@ -11,14 +11,21 @@ const SIDES: int = 24
 ## taken to be wider than this.
 const MEASURED := Vector2(0.03, 0.055)
 const WIDEST: float = 0.056
+## How much slimmer than the model's a portrait's neck is.
+const SLIM: float = 0.9
 ## Cloth nearer the neck's middle than this belongs to the collar.
 const REACH: float = 0.115
 ## The collar stands this far off the neck and its fitted edge is this high.
 const ROOM: float = 0.005
 const EDGE: float = 0.04
-## The skin stays this far inside the cloth, and is free again this far over the edge.
+## The skin stays this far inside the cloth, and is free again this far over the edge, under the
+## chin.
 const INSIDE: float = 0.004
-const FREE: float = 0.05
+const FREE: float = 0.04
+## Up to here over the edge the skin keeps still when the arms move.
+const HELD: float = 0.06
+## Skin this far outside that line is the jaw and is left alone.
+const JAW := Vector2(0.025, 0.045)
 ## Height of the soft shadow over the collar, and how open the air is in it.
 const SHADOW: float = 0.032
 const SHUT: float = 0.1
@@ -68,7 +75,7 @@ func _measure_edge(points: PackedVector3Array, line: float) -> void:
 			_rim[side] = at.y
 	_fill(_rim, line)
 	for side: int in SIDES:
-		_edge[side] = _neck[side] + ROOM
+		_edge[side] = _neck[side] * SLIM + ROOM
 
 
 func _draw_in(cloth: PersonMesh.Joined) -> void:
@@ -90,13 +97,17 @@ func _tuck(skin: PersonMesh.Joined) -> void:
 		var at: Vector3 = skin.points[i]
 		var side: float = _side(at)
 		var over: float = at.y - _read(_rim, side)
+		if over <= HELD:
+			skin.hold(i, 1.0)
 		if over > FREE:
 			continue
-		var most: float = _read(_edge, side) - INSIDE + maxf(0.0, over) * 0.12
+		var most: float = _read(_edge, side) - INSIDE + maxf(0.0, over) * 0.2
 		# Deeper down the clothes lie closer to the body than the collar's edge does.
 		most *= lerpf(0.8, 1.0, smoothstep(-0.05, -0.01, over))
-		skin.points[i] = _put(at, minf(_away(at), most))
-		skin.hold(i, 1.0)
+		var share: float = 1.0 - smoothstep(FREE * 0.2, FREE, over)
+		if over > 0.0:
+			share *= 1.0 - smoothstep(JAW.x, JAW.y, _away(at) - most)
+		skin.points[i] = _put(at, lerpf(_away(at), minf(_away(at), most), share))
 		skin.shut(i, lerpf(SHUT, 1.0, smoothstep(0.0, SHADOW, over)))
 
 

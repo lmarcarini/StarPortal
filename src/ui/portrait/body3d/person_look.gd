@@ -42,11 +42,11 @@ const HEIGHT_STEP: float = 0.009
 ## are alike, and how strongly.
 const OWN_SHAPES: Dictionary[String, float] = {
 	"own_smile": 0.4,
-	"own_brows": 0.8,
-	"own_gap": 1.0,
-	"own_slant": 1.0,
-	"own_bridge": 0.9,
-	"own_cheeks": 1.0,
+	"own_brows": 0.6,
+	"own_gap": 0.6,
+	"own_slant": 0.6,
+	"own_bridge": 0.6,
+	"own_cheeks": 0.6,
 	"own_chin": 0.9,
 	"own_lips": 0.9,
 }

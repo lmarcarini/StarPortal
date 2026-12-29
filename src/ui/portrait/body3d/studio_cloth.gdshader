@@ -41,7 +41,7 @@ void fragment() {
 }
 
 void light() {
-	float at = stepped(brightness(dot(NORMAL, LIGHT), ATTENUATION));
+	float at = toned(brightness(dot(NORMAL, LIGHT), ATTENUATION));
 	// PortraitTones' cloth: from 0.28 of the colour to 1.28, in steps, turning blue in shade.
 	float much = pow(0.28 + at / 7.0, 2.2);
 	DIFFUSE_LIGHT += much * mix(vec3(0.86, 0.95, 1.18), vec3(1.0), clamp(at / 5.0, 0.0, 1.0));

@@ -9,6 +9,13 @@ extends RefCounted
 
 ## Metres for one pixel of the drawn portrait, by sex.
 const PIXEL: Dictionary[bool, float] = {false: 0.0049, true: 0.0047}
+## The face below the eyes and the skull over them are lower than drawn: a drawn face is long.
+const SHORTER := Vector2(0.8, 0.93)
+## How far each measure goes from the model's own to the drawn one: a hint of the drawing keeps a
+## person's own face, and all of it makes a mask. Only the crown takes most of it.
+const DRAWN: float = 0.4
+const DRAWN_WIDTH: float = 0.4
+const DRAWN_CROWN: float = 0.9
 ## How much of the drawn head's width is taken: a drawing is a little wider than a head seen in
 ## the round.
 const WIDE: float = 0.93
@@ -23,7 +30,12 @@ const PLACES: Dictionary[String, Vector2] = {
 const ROWS: Array[int] = [16, 24, 32, 39, 45, 50, 54, 58, 61]
 ## Only what is before this depth, in metres, is face and not ear.
 const EAR_DEPTH: float = 0.066
-const WIDTH_RANGE := Vector2(0.68, 1.22)
+const WIDTH_RANGE := Vector2(0.76, 1.22)
+## The skull over the eyes is made no narrower than this, or it comes to a point.
+const SKULL: float = 0.98
+## A face narrows to these shares of its width at the jaw's corner and at the chin.
+const HER_JAW := Vector2(0.93, 0.85)
+const HIS_JAW := Vector2(1.0, 0.95)
 ## Below the chin the neck takes up the change over this many metres.
 const NECK: float = 0.07
 
@@ -50,12 +62,17 @@ static func make(
 	var crown: float = 0.0
 	for point: Vector3 in head:
 		crown = maxf(crown, point.y)
-	face._pin(_height(head, uvs, "chin"), eye - (drawn.chin - PortraitHead.EYE) * pixel)
-	face._pin(_height(head, uvs, "mouth"), eye - (drawn.mouth_y - PortraitHead.EYE) * pixel)
-	face._pin(_height(head, uvs, "nose"), eye - (drawn.nose_y - PortraitHead.EYE) * pixel)
+	face._pin(_height(head, uvs, "chin"), eye - (drawn.chin - PortraitHead.EYE) * pixel * SHORTER.x)
+	face._pin(
+		_height(head, uvs, "mouth"), eye - (drawn.mouth_y - PortraitHead.EYE) * pixel * SHORTER.x
+	)
+	face._pin(
+		_height(head, uvs, "nose"), eye - (drawn.nose_y - PortraitHead.EYE) * pixel * SHORTER.x
+	)
 	face._pin(eye, eye)
 	face._pin(_height(head, uvs, "brow"), eye + brow_rows * pixel)
-	face._pin(crown, eye + (PortraitHead.EYE - PortraitHead.TOP) * pixel)
+	var top: float = (PortraitHead.EYE - PortraitHead.TOP) * pixel * SHORTER.y
+	face._pin(crown, eye + top, DRAWN_CROWN)
 	face._find_slopes()
 	face._measure_widths(drawn, head, eye)
 	return face
@@ -98,9 +115,9 @@ static func _height(head: PackedVector3Array, uvs: PackedVector2Array, place: St
 	return out
 
 
-func _pin(from: float, to: float) -> void:
+func _pin(from: float, to: float, drawn: float = DRAWN) -> void:
 	_from.append(from)
-	_to.append(to)
+	_to.append(lerpf(from, to, drawn))
 
 
 ## Slopes of a smooth curve through the pins that never turns back (Fritsch and Carlson).
@@ -137,7 +154,8 @@ func _raised(y: float) -> float:
 func _measure_widths(drawn: PortraitHead, head: PackedVector3Array, eye: float) -> void:
 	var pixel: float = PIXEL[drawn.female]
 	for row: int in ROWS:
-		var y: float = eye - (row - PortraitHead.EYE) * pixel
+		var share: float = SHORTER.x if row > PortraitHead.EYE else SHORTER.y
+		var y: float = eye - (row - PortraitHead.EYE) * pixel * share
 		var half: float = 0.01
 		for point: Vector3 in head:
 			if point.z > EAR_DEPTH and absf(_raised(point.y) - y) < pixel * 1.6:
@@ -145,7 +163,14 @@ func _measure_widths(drawn: PortraitHead, head: PackedVector3Array, eye: float) 
 		var wanted: float = (drawn.right_at(row) - drawn.left_at(row)) * 0.5 * pixel * WIDE
 		_heights.append(y)
 		_halves.append(half)
-		_shares.append(clampf(wanted / half, WIDTH_RANGE.x, WIDTH_RANGE.y))
+		var taken: float = clampf(wanted / half, WIDTH_RANGE.x, WIDTH_RANGE.y)
+		if row < PortraitHead.EYE - 8:
+			taken = maxf(taken, SKULL)
+		var kept: float = lerpf(1.0, taken, DRAWN_WIDTH)
+		var jaw: Vector2 = HER_JAW if drawn.female else HIS_JAW
+		kept *= lerpf(1.0, jaw.x, smoothstep(PortraitHead.EYE, 54.0, row))
+		kept *= lerpf(1.0, jaw.y / jaw.x, smoothstep(50.0, 61.0, row))
+		_shares.append(kept)
 
 
 ## How much wider a point at the new height [param y], [param across] from the middle, becomes.

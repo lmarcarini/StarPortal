@@ -71,7 +71,7 @@ class Barber:
         self.head = head
         self.facing = normals(points, head)
         self.skin = tree(points, head)
-        self.locks = Locks(self.skin)
+        self.locks = Locks(self.skin, detail > 1)
 
     def _is_ear(self, m: np.ndarray) -> np.ndarray:
         near = (m[:, 2] > 0.28) & (m[:, 2] < 0.68) & (m[:, 1] > 6.75) & (m[:, 1] < 7.42)
@@ -106,16 +106,16 @@ class Barber:
         plain = lambda p: _above(p, LINE)
         back = lambda p: _above(p, BACK)
         long_line = lambda p: _above(p, LINE) + _sweep(p, 0.2, 0.3)
-        side = {"length": 0.85, "wide": 0.27, "thick": depth(0.09, 0.25), "tip": 0.1, "loose": 0.12}
-        spikes = {"length": 0.6, "wide": 0.42, "thick": depth(0.11, 0.3), "tip": 0.34, "loose": 0.16}
+        side = {"length": 1.25, "wide": 0.3, "thick": depth(0.09, 0.22), "tip": 0.03, "loose": 0.07}
+        spikes = {"length": 0.85, "wide": 0.4, "thick": depth(0.11, 0.3), "tip": 0.2, "loose": 0.12}
         # Far away the cap alone has to stand up; nearer the spikes do.
         ridge = lambda p: np.exp(-(((p[..., 0] - 0.12) / 0.42) ** 2)) * (0.3 if self.detail < 0.5 else 0.06)
         tuft = lambda p: 0.1 + (0.13 + ridge(p)) * top(p)
         messy = {**spikes, "thick": tuft, "blunt": 0.25, "tips": lambda p: 0.3 * float(top(p))}
-        thin_back = {"length": 0.55, "wide": 0.2, "thick": depth(0.06, 0.12), "tip": 0.05, "loose": 0.1}
-        sleek = {"length": 1.0, "wide": 0.17, "thick": depth(0.05, 0.13), "loose": 0.05}
-        over = {"length": 1.0, "wide": 0.22, "thick": depth(0.13, 0.19), "loose": 0.06}
-        crop = {"length": 0.5, "wide": 0.2, "thick": depth(0.05, 0.17), "tip": 0.08, "loose": 0.14}
+        thin_back = {"length": 0.55, "wide": 0.2, "thick": depth(0.06, 0.12), "tip": 0.02, "loose": 0.03}
+        sleek = {"length": 1.5, "wide": 0.2, "thick": depth(0.05, 0.13), "loose": 0.02}
+        over = {"length": 1.4, "wide": 0.28, "thick": depth(0.13, 0.19), "loose": 0.06}
+        crop = {"length": 0.8, "wide": 0.25, "thick": depth(0.05, 0.17), "tip": 0.03, "loose": 0.09}
         swept = lambda p: _above(p, LINE) + _sweep(p, 0.42, 0.14)
         return {
             "crop": self.join(self._grown(swept, 80, _parted(0.42), crop), self.wisps()),
@@ -148,13 +148,13 @@ class Barber:
             way = np.array([lean, 1.0, 0.28 - 0.35 * (0.9 - z)])
             way /= np.linalg.norm(way)
             bend = np.array([0.25 * np.sign(lean), 0.0, 0.12])
-            tall *= 0.78
+            tall *= 0.6
             path = [root + way * tall * t + bend * tall * t * t for t in (-0.1, 0.35, 0.7, 1.0)]
-            made.append(self._lock_tube(path, [0.3, 0.27, 0.18, 0.05]))
+            made.append(self._lock_tube(path, [0.33, 0.33, 0.27, 0.13]))
         return made
 
     def _lock_tube(self, path: list, radii: list) -> dict:
-        made = self.tube(path, radii, 5, 0.75)
+        made = self.tube(path, radii, 9 if self.locks.fine else 5, 0.75)
         start = path[0][0]
         made["uv"] = np.stack([(made["points"][:, 0] - start) * 0.12 + start, made["points"][:, 1] * 0.3], 1)[made["tris"]]
         return made
@@ -302,13 +302,20 @@ class Barber:
                 tris += [(a + 1, a + 2, a + 5), (a + 1, a + 5, a + 4)]
         points, tris = np.array(points), np.array(tris)
         way = np.cross(points[tris[0][1]] - points[tris[0][0]], points[tris[0][2]] - points[tris[0][0]])
-        return self._piece(points, tris if way[2] > 0 else tris[:, ::-1])
+        made = self._piece(points, tris if way[2] > 0 else tris[:, ::-1])
+        made["edge"] = np.tile([0.5, 1.0, 0.5], len(spine))  # frays
+        return made
 
     def on_face(self, x: float, y: float) -> np.ndarray:
         hit = self.skin.ray_cast(Vector((x, y, 4.0)), Vector((0, 0, -1)))
         return np.array(hit[0]) if hit[0] is not None else np.array([x, y, 1.2])
 
     def pair(self, spine: list, widths: list, out: float) -> dict:
+        if self.locks.fine:  # smooth along, with a round inner end
+            ways = np.concatenate([[0.0, 0.08, 0.25], np.linspace(0.5, len(spine) - 1, 12)])
+            spine = [tuple(spot) for spot in CubicSpline(np.arange(len(spine)), spine)(ways)]
+            widths = np.interp(ways, np.arange(len(widths)), widths)
+            widths[:3] *= (0.35, 0.65, 0.9)
         mirror = [(-x, y) for x, y in spine]
         return self.join(self.ribbon(spine, widths, out), self.ribbon(mirror, widths, out))
 
@@ -317,11 +324,11 @@ class Barber:
         fine = [0.13, 0.22, 0.33, 0.45, 0.55]
         return {
             # A woman's: thinner, and arched toward the outer end.
-            "fine_straight": self.pair(list(zip(fine, [7.515, 7.535, 7.555, 7.55, 7.505])), [0.03, 0.04, 0.036, 0.026, 0.01], 0.022),
-            "fine_angled": self.pair(list(zip(fine, [7.5, 7.53, 7.563, 7.568, 7.52])), [0.03, 0.04, 0.036, 0.026, 0.01], 0.022),
-            "fine_thick": self.pair(list(zip(fine, [7.515, 7.54, 7.558, 7.55, 7.5])), [0.05, 0.064, 0.058, 0.044, 0.018], 0.026),
-            "straight": self.pair(list(zip(xs, [7.52, 7.535, 7.54, 7.53, 7.5])), [0.05, 0.06, 0.055, 0.045, 0.02], 0.03),
-            "angled": self.pair(list(zip(xs, [7.485, 7.515, 7.545, 7.55, 7.515])), [0.055, 0.06, 0.055, 0.04, 0.02], 0.03),
+            "fine_straight": self.pair(list(zip(fine, [7.515, 7.53, 7.542, 7.537, 7.5])), [0.058, 0.074, 0.066, 0.046, 0.016], 0.022),
+            "fine_angled": self.pair(list(zip(fine, [7.51, 7.532, 7.55, 7.545, 7.5])), [0.058, 0.074, 0.066, 0.046, 0.016], 0.022),
+            "fine_thick": self.pair(list(zip(fine, [7.515, 7.532, 7.545, 7.537, 7.495])), [0.066, 0.082, 0.074, 0.054, 0.022], 0.026),
+            "straight": self.pair(list(zip(xs, [7.52, 7.535, 7.54, 7.53, 7.5])), [0.066, 0.082, 0.076, 0.058, 0.024], 0.03),
+            "angled": self.pair(list(zip(xs, [7.51, 7.525, 7.54, 7.537, 7.5])), [0.066, 0.08, 0.074, 0.054, 0.022], 0.03),
             "thick": self.pair(list(zip(xs, [7.52, 7.54, 7.55, 7.54, 7.5])), [0.09, 0.105, 0.1, 0.08, 0.035], 0.04),
         }
 
@@ -348,12 +355,13 @@ class Barber:
 
     def accessories(self) -> dict:
         rims = []
+        around, sides = (33, 6) if self.locks.fine else (13, 3)
         for s in (-1, 1):
             ring = [
-                (s * 0.32 + 0.21 * _boxy(math.cos(a)), 7.25 + 0.14 * _boxy(math.sin(a)), 1.6 - 0.02 * s * math.cos(a))
-                for a in np.linspace(0, math.tau, 21)
+                (s * 0.32 + 0.215 * _boxy(math.cos(a)), 7.25 + 0.165 * _boxy(math.sin(a)), 1.6 - 0.02 * s * math.cos(a))
+                for a in np.linspace(0, math.tau, around)
             ]
-            rims.append(self.tube(ring, [0.018] * 21, 4))
+            rims.append(self.tube(ring, [0.024] * around, sides))
             rims.append(self.tube([(s * 0.52, 7.31, 1.55), (s * 0.77, 7.33, 1.0), (s * 0.8, 7.33, 0.5)], [0.018] * 3, 4))
         rims.append(self.tube([(-0.12, 7.31, 1.6), (0, 7.33, 1.63), (0.12, 7.31, 1.6)], [0.018] * 3, 4))
         disc = [(0.31, y) for y in np.linspace(7.46, 7.12, 6)]
@@ -380,7 +388,7 @@ class Barber:
 
 def _boxy(x: float) -> float:
     """Turns a ring into a rounded box."""
-    return math.copysign(abs(x) ** 0.45, x)
+    return math.copysign(abs(x) ** 0.62, x)
 
 
 def outward(points: np.ndarray, tris: np.ndarray) -> np.ndarray:

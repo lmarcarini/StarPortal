@@ -12,8 +12,8 @@ from base import BONES, BONE_INDEX
 FPS = 15.0
 SIDES = (("L", 1.0), ("R", -1.0))
 # Degrees over one stride from heel strike, evenly spaced: hip forward, knee bent, toes up.
-HIP = [28, 27, 22, 14, 6, -2, -8, -10, -4, 10, 22, 29]
-KNEE = [4, 14, 18, 14, 8, 5, 9, 26, 52, 60, 40, 12]
+HIP = [24, 23, 19, 12, 5, -2, -7, -9, -4, 9, 19, 25]
+KNEE = [4, 12, 15, 12, 7, 5, 8, 23, 46, 53, 35, 11]
 ANKLE = [0, -5, 1, 6, 9, 11, 8, -10, -14, -4, 2, 2]
 CURL = 28.0  # degrees the fingers are bent
 
@@ -116,14 +116,14 @@ def idle(phase: float, rest: dict) -> Pose:
 def walk(phase: float, rest: dict) -> Pose:
     pose = Pose(rest)
     step = math.cos(phase * math.tau)
-    pose.sway = 0.18 * math.sin(phase * math.tau)
-    pose.set("hips", turn("y", -5 * step) @ turn("x", 3.0))
-    pose.set("spine", turn("x", 3.0))
-    pose.set("chest", turn("y", 5 * step) @ turn("x", 3.0))
+    pose.sway = 0.11 * math.sin(phase * math.tau)
+    pose.set("hips", turn("y", -3 * step) @ turn("x", 2.0))
+    pose.set("spine", turn("x", 2.0))
+    pose.set("chest", turn("y", 3 * step) @ turn("x", 2.0))
     pose.set("neck", turn("x", 2.0))
     pose.set("head", np.eye(3))
-    swing = {"L": -20 * step - 2, "R": 20 * step - 2}
-    arms(pose, swing, {s: 20 + 0.4 * swing[s] for s in swing}, 11.0, 0)
+    swing = {"L": -14 * step - 2, "R": 14 * step - 2}
+    arms(pose, swing, {s: 20 + 0.4 * swing[s] for s in swing}, 9.0, 0)
     for side, sign in SIDES:
         at = phase + (0.0 if side == "L" else 0.5)
         hip, knee, ankle = curve(HIP, at), curve(KNEE, at), curve(ANKLE, at)

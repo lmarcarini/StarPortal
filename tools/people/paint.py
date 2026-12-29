@@ -34,7 +34,7 @@ class Sheet:
             self._stamp(cell, lambda d: d.polygon(spots, fill=255), value, on, soft)
 
     def line(self, cell, points, value=80, width=0.07, on="shade", soft=0.0, both=False):
-        thick = max(1, round(width * CELL / (2 * CELL_X)))
+        thick = max(1, round(width * (0.5 if on == "shade" else 1.0) * CELL / (2 * CELL_X)))
         for sign in (1, -1) if both else (1,):
             spots = [self._at(cell, x * sign, y) for x, y in points]
             self._stamp(cell, lambda d: d.line(spots, fill=255, width=thick, joint="curve"), value, on, soft)
@@ -198,8 +198,8 @@ def face(path: str, out: int) -> None:
 
     ring = lambda cx, cy, rx, ry: [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in np.linspace(0, math.tau, 25)]
     stamp("shade", ring(0.31, 7.31, 0.27, 0.19), 112, 14)
-    stamp("shade", ring(0.31, 7.29, 0.185, 0.085), 78, 4)
-    stamp("shade", [(0.14, 7.27), (0.2, 7.35), (0.31, 7.375), (0.42, 7.35), (0.49, 7.28)], 34, 1.5, 10)
+    stamp("shade", ring(0.31, 7.29, 0.185, 0.085), 100, 5)
+    stamp("shade", [(0.14, 7.27), (0.2, 7.35), (0.31, 7.38), (0.42, 7.355), (0.5, 7.29)], 8, 1.5, 15)
     stamp("shade", [(0.16, 7.1), (0.3, 7.05), (0.45, 7.1)], 118, 7, 12)
     stamp("shade", ring(0.09, 6.87, 0.055, 0.03), 40, 3)
     stamp("shade", [(0.13, 7.15), (0.17, 6.95)], 112, 9, 20)
@@ -237,7 +237,7 @@ def marks(path: str) -> None:
 
     line(0, [(-0.42, 7.84), (-0.2, 7.87), (0.05, 7.85), (0.38, 7.86)], 9, 4, 230, False)
     line(0, [(-0.32, 7.98), (0.0, 7.99), (0.42, 7.97)], 8, 4, 200, False)
-    line(0, [(0.05, 7.46), (0.06, 7.62)], 9, 4, 210)
+    line(0, [(0.05, 7.46), (0.06, 7.62)], 8, 5, 90)
     line(0, [(0.16, 7.14), (0.3, 7.08), (0.45, 7.13)], 9, 4, 230)
     for end in (7.4, 7.28, 7.17):
         line(0, [(0.53, 7.28), (0.66, end)], 5, 3, 120)
@@ -246,7 +246,7 @@ def marks(path: str) -> None:
     spot(1, 0.3, 7.14, 0.17, 0.05, 9, 255)
     spot(1, 0.17, 7.27, 0.05, 0.1, 9, 220)
     spot(1, 0.52, 6.78, 0.12, 0.17, 22, 200)
-    line(2, [(0.33, 7.1), (0.4, 6.95), (0.48, 6.75)], 11, 2, 255, False)
+    line(2, [(0.33, 7.1), (0.4, 6.95), (0.48, 6.75)], 9, 2, 200, False)
     line(2, [(0.27, 7.68), (0.31, 7.5)], 11, 2, 255, False)
     Image.merge("RGB", layers).save(path, optimize=True)
 
