@@ -8,9 +8,13 @@ extends RefCounted
 
 ## A portrait's shoulders and chest against the model's, as the drawn ones are laid out, how much
 ## longer the neck is and how far under the chin the collar is, in metres.
-const BUST := Vector2(0.9, 0.62)
-const NECK_LONGER: float = -0.006
-const COLLAR: float = 0.075
+const BUST := Vector2(0.75, 0.62)
+const NECK_LONGER: float = 0.0
+const COLLAR: float = 0.082
+## Half the width of a portrait's neck at most, by whether it is a woman's.
+const NECKS: Dictionary[bool, float] = {false: 0.05, true: 0.042}
+## How far over that line the cloth's edge is before the throat.
+const RIM: float = 0.02
 ## Bones of tools/people/base.py; those after the head are the limbs'.
 const CHEST_BONE: int = 2
 const HEAD_BONE: int = 4
@@ -45,19 +49,32 @@ static func build(
 		for piece: String in groups[material]:
 			var mesh: ArrayMesh = models.get(piece)
 			if mesh != null:
-				surfaces[material].add(mesh, weights, face if material != "cloth" else null)
+				surfaces[material].add(
+					mesh, weights, face if material != "cloth" else null, _fit(piece)
+				)
 	if detail == PersonLook.NEAR:
 		var collar: float = face.chin() - COLLAR
 		surfaces["cloth"].lay_out(collar)
-		PersonCollar.fit(surfaces["cloth"], surfaces["skin"], collar)
+		var neck: float = NECKS[record.get("sex") == "female"]
+		PersonCollar.fit(surfaces["cloth"], surfaces["skin"], collar, neck)
+		surfaces["skin"].turn_out()
 	for material: String in surfaces:
 		if surfaces[material].points.is_empty():
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[material].arrays())
 		out.surface_set_material(out.get_surface_count() - 1, _material(material, record))
 	if detail == PersonLook.NEAR:
-		PersonStudioLook.dress(out, record, FACE_NEAR, face.eyes())
+		PersonStudioLook.dress(
+			out, record, FACE_NEAR, Vector2(face.eyes(), face.chin() - COLLAR + RIM)
+		)
 	return out
+
+
+## How closely [param piece] keeps to the face's outline (PersonFace.move).
+static func _fit(piece: String) -> float:
+	if piece == "head":
+		return 1.0
+	return 1.13 if piece.begins_with("beard") else 0.0
 
 
 ## The proportions of [param record]'s drawn head for the model in [param models].
@@ -65,6 +82,7 @@ static func _face(record: Dictionary, models: Dictionary[String, ArrayMesh]) -> 
 	var weights: Dictionary[String, float] = PersonLook.shapes(record)
 	var head := Joined.new()
 	head.add(models["head"], weights)
+	head.fill_edges()
 	var eyes := Joined.new()
 	eyes.add(models["eyes"], weights)
 	return PersonFace.make(record, head.points, head.uvs, eyes.points)
@@ -138,15 +156,31 @@ class Joined:
 	var _weights := PackedFloat32Array()
 	var _indices := PackedInt32Array()
 
+	## Adds points along the long edges, so that the outline of a plain head can be read off them.
+	func fill_edges() -> void:
+		for i: int in _indices.size():
+			var a: int = _indices[i]
+			var b: int = _indices[i + 1 if i % 3 < 2 else i - 2]
+			var steps: int = int(points[a].distance_to(points[b]) / 0.006) if a < b else 0
+			for step: int in range(1, steps):
+				var share: float = float(step) / steps
+				points.append(points[a].lerp(points[b], share))
+				uvs.append(uvs[a].lerp(uvs[b], share))
+
 	## Adds [param mesh] with each shape pushed as far as [param pushed] says, then given the
 	## proportions of [param face] when there is one.
-	func add(mesh: ArrayMesh, pushed: Dictionary[String, float], face: PersonFace = null) -> void:
+	func add(
+		mesh: ArrayMesh,
+		pushed: Dictionary[String, float],
+		face: PersonFace = null,
+		fit: float = 0.0
+	) -> void:
 		var from: Array = mesh.surface_get_arrays(0)
 		var spots: PackedVector3Array = from[Mesh.ARRAY_VERTEX]
 		var facing: PackedVector3Array = from[Mesh.ARRAY_NORMAL]
 		_push(mesh, pushed, spots, facing)
 		if face != null:
-			face.move(spots, facing)
+			face.move(spots, facing, fit)
 		var start: int = points.size()
 		var corners: PackedInt32Array = from[Mesh.ARRAY_INDEX]
 		for index: int in corners:
@@ -196,6 +230,23 @@ class Joined:
 				_weights[slot] *= 1.0 - share
 			elif share > 0.5:
 				_bones[slot] = CHEST_BONE
+
+	## Finds the way out of the surface again at every point, after the shape has changed; points in
+	## one place, where the paint has a seam, share it.
+	func turn_out() -> void:
+		var sums: Dictionary[Vector3i, Vector3] = {}
+		for corner: int in range(0, _indices.size(), 3):
+			var a: Vector3 = points[_indices[corner]]
+			var b: Vector3 = points[_indices[corner + 1]]
+			var c: Vector3 = points[_indices[corner + 2]]
+			var way: Vector3 = (c - a).cross(b - a)
+			for k: int in 3:
+				var key := Vector3i(points[_indices[corner + k]] * 20000.0)
+				sums[key] = sums.get(key, Vector3.ZERO) + way
+		for i: int in points.size():
+			var way: Vector3 = sums.get(Vector3i(points[i] * 20000.0), Vector3.ZERO)
+			if way.length_squared() > 0.0:
+				_normals[i] = way.normalized()
 
 	## Shuts the air in round point [param i]: [param share] of it is left.
 	func shut(i: int, share: float) -> void:

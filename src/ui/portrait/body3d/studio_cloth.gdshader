@@ -17,19 +17,27 @@ uniform float eyes = 0.0;
 uniform float pixel = 0.005;
 uniform vec3 leather : source_color = vec3(0.1);
 
+// The front of the uniform (tools/people/fronts.py), laid flat under `collar`, the height of the
+// collar's line in the mesh; its red, green and blue are the paint's.
+uniform sampler2D front : hint_default_white, filter_linear_mipmap, repeat_disable;
+uniform float collar = 0.0;
+
 // The drawn row of the eyes, and a little more as the chest is lower in 3D.
 const float ROW = 45.0;
 
 varying vec2 place;
+varying vec2 chest;
 varying float ahead;
 
 void vertex() {
 	place = vec2(0.5 + VERTEX.x / pixel / 96.0, (ROW + (eyes - VERTEX.y) / pixel - 70.0) / 28.0);
+	chest = vec2(0.5 + VERTEX.x / pixel / 96.0, (8.0 + (collar - VERTEX.y) / pixel) / 40.0);
 	ahead = NORMAL.z;
 }
 
 void fragment() {
 	vec3 seen = texture(paint, UV).rgb;
+	seen = mix(vec3(0.5, 0.0, 0.0), texture(front, clamp(chest, 0.0, 1.0)).rgb, smoothstep(-0.25, 0.0, ahead));
 	vec3 colour = mix(mix(top, legs, COLOR.b), accent, seen.g);
 	colour = mix(mix(colour, second, seen.b), leather, COLOR.g);
 	float shade = min(seen.r * 2.0, 1.15);

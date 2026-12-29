@@ -10,6 +10,7 @@ import os
 
 import numpy as np
 from details import paint_details
+from fronts import paint_fronts
 from garments import CELL_X, LOWER, UPPER
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -181,6 +182,10 @@ def vest() -> Sheet:
     return s
 
 
+# The edge of the open upper lid on the head, a little past its outer corner.
+LID = [(0.2, 7.29), (0.22, 7.304), (0.24, 7.319), (0.28, 7.33), (0.32, 7.337), (0.36, 7.337), (0.4, 7.329), (0.43, 7.314), (0.455, 7.304), (0.47, 7.305)]
+
+
 def face(path: str, out: int) -> None:
     size = 1024
     layers = {k: Image.new("L", (size, size), v) for k, v in (("shade", 128), ("lips", 0), ("stubble", 0))}
@@ -197,12 +202,13 @@ def face(path: str, out: int) -> None:
             layers[layer].paste(value, (0, 0), mask)
 
     ring = lambda cx, cy, rx, ry: [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in np.linspace(0, math.tau, 25)]
-    stamp("shade", ring(0.31, 7.31, 0.27, 0.19), 112, 14)
-    stamp("shade", ring(0.31, 7.29, 0.185, 0.085), 100, 5)
-    stamp("shade", [(0.14, 7.27), (0.2, 7.35), (0.31, 7.38), (0.42, 7.355), (0.5, 7.29)], 8, 1.5, 15)
-    stamp("shade", [(0.16, 7.1), (0.3, 7.05), (0.45, 7.1)], 118, 7, 12)
-    stamp("shade", ring(0.09, 6.87, 0.055, 0.03), 40, 3)
-    stamp("shade", [(0.13, 7.15), (0.17, 6.95)], 112, 9, 20)
+    stamp("shade", ring(0.31, 7.33, 0.27, 0.17), 119, 14)
+    stamp("shade", ring(0.31, 7.29, 0.185, 0.085), 106, 6)
+    stamp("shade", [(x, y + 0.045) for x, y in LID[1:-1]], 104, 3, 6)
+    stamp("shade", LID, 8, 1.2, 9)
+    stamp("shade", [(0.16, 7.1), (0.3, 7.05), (0.45, 7.1)], 123, 7, 12)
+    stamp("shade", ring(0.085, 6.865, 0.04, 0.02), 82, 3)
+    stamp("shade", [(0.13, 7.15), (0.17, 6.95)], 121, 9, 20)
     stamp("shade", [(0.22, 6.92), (0.34, 6.72)], 116, 8, 12)
     stamp("shade", ring(0.0, 6.4, 0.22, 0.04), 100, 8)
     lips = [(0, 6.7), (0.08, 6.72), (0.18, 6.67), (0.27, 6.61), (0.16, 6.51), (0, 6.48)]
@@ -246,7 +252,7 @@ def marks(path: str) -> None:
     spot(1, 0.3, 7.14, 0.17, 0.05, 9, 255)
     spot(1, 0.17, 7.27, 0.05, 0.1, 9, 220)
     spot(1, 0.52, 6.78, 0.12, 0.17, 22, 200)
-    line(2, [(0.33, 7.1), (0.4, 6.95), (0.48, 6.75)], 9, 2, 200, False)
+    line(2, [(0.4, 7.0), (0.45, 6.9), (0.49, 6.78)], 9, 2, 200, False)
     line(2, [(0.27, 7.68), (0.31, 7.5)], 11, 2, 255, False)
     Image.merge("RGB", layers).save(path, optimize=True)
 
@@ -271,4 +277,5 @@ def paint_all(folder: str) -> None:
     face(os.path.join(folder, "face_near.png"), 1024)
     marks(os.path.join(folder, "marks.png"))
     strands(os.path.join(folder, "hair.png"))
+    paint_fronts(folder)
     paint_details(os.path.join(folder, "details.png"))

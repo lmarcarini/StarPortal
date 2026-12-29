@@ -71,13 +71,14 @@ SHAPES = {
 # A composed face at rest, as in the drawn portraits: a level mouth and quiet, deep-set eyes.
 CALM = {
     "eyes/l-eye-scale-incr": 1.4,
-    UNITS + "eye-left-closure": 0.06,
-    "nose/nose-scale-depth-decr": 0.3,
+    UNITS + "eye-left-closure": 0.0,
+    "nose/nose-scale-depth-decr": 0.15,
     "nose/nose-scale-horiz-decr": 0.45,
-    "nose/nose-scale-vert-decr": 0.2,
     "forehead/forehead-nubian-incr": 0.15,
     "eyebrows/eyebrows-trans-backward": 0.35,
-    "mouth/mouth-angles-up": 0.45,
+    "mouth/mouth-angles-up": 0.7,
+    "eyes/l-eye-corner2-up": 0.5,
+    "eyes/l-eye-height2-incr": 0.5,
     UNITS + "eyebrows-left-inner-up": 0.05,
     "eyes/l-eye-push1-in": 0.15,
     "eyes/l-eye-trans-in": 0.12,
@@ -95,16 +96,23 @@ HERS = {
     "forehead/forehead-nubian-incr": 0.25,
     "nose/nose-scale-horiz-decr": 0.35,
     "nose/nose-hump-decr": 0.5,
-    "nose/nose-point-up": 0.35,
-    "nose/nose-scale-depth-decr": 0.4,
-    "eyes/l-eye-scale-incr": 0.1,
-    "eyes/l-eye-corner2-up": 0.35,
+    "nose/nose-point-up": 0.1,
+    "nose/nose-scale-depth-decr": 0.2,
+    "eyes/l-eye-scale-incr": 0.4,
+    "eyes/l-eye-corner2-up": 0.7,
     "cheek/l-cheek-bones-incr": 0.35,
     "cheek/l-cheek-volume-incr": 0.35,
-    "mouth/mouth-lowerlip-volume-incr": 0.4,
+    "mouth/mouth-lowerlip-volume-incr": 0.8,
+    "mouth/mouth-lowerlip-height-incr": 0.5,
+    "mouth/mouth-upperlip-height-incr": 0.5,
+    "mouth/mouth-scale-horiz-decr": 0.3,
     "mouth/mouth-upperlip-volume-incr": 0.45,
     "mouth/mouth-cupidsbow-incr": 0.4,
 }
+
+
+# Points of the body itself in the base mesh; the eyes and helpers come after.
+SKIN_POINTS = 13380
 
 
 class Base:
@@ -152,7 +160,7 @@ class Base:
             shapes["older"] = shapes["older"] * 0.75
             for name in ("jaw_broad", "jaw_angular"):
                 shapes[name] = shapes[name] * 0.45
-        return self._bigger_head(whole), shapes
+        return self._bigger_head(self._almond_eyes(whole)), shapes
 
     def _mix(self, parts: dict) -> np.ndarray:
         total = np.zeros_like(self.points)
@@ -162,6 +170,19 @@ class Base:
                 if left in path:
                     total += weight * self.target(path.replace(left, right))
         return total
+
+    def _almond_eyes(self, whole: np.ndarray) -> np.ndarray:
+        """Lids a little farther apart, the outer corner a little higher; the eyeballs stay round."""
+        out = whole.copy()
+        for sign in (1, -1):
+            away = np.hypot(self.points[:, 0] * sign - 0.31, self.points[:, 1] - 7.28)
+            share = np.clip((0.36 - away) / 0.2, 0, 1) * (self.points[:, 2] > 1.0)
+            share[SKIN_POINTS:] = 0
+            share = (share * share * (3 - 2 * share))[:, None]
+            middle = np.average(whole, axis=0, weights=share[:, 0])
+            off = whole - middle
+            out[:, 1:2] += share * (off[:, 1:2] * 0.02 + off[:, 0:1] * sign * 0.09 - 0.008)
+        return out
 
     def _bigger_head(self, points: np.ndarray) -> np.ndarray:
         """A head a little larger than life, so that faces read from across the Gate hall."""

@@ -201,5 +201,18 @@ def _ball() -> tuple:
     f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2)]
     f += [(10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5)]
     f += [(2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
-    points = np.array(p, float)
-    return points / np.linalg.norm(points[0]), np.array(f)
+    points = [np.array(one, float) / math.hypot(1, g) for one in p]
+    halves, faces = {}, []
+
+    def half(a: int, b: int) -> int:
+        key = (min(a, b), max(a, b))
+        if key not in halves:
+            halves[key] = len(points)
+            spot = points[a] + points[b]
+            points.append(spot / np.linalg.norm(spot))
+        return halves[key]
+
+    for a, b, c in f:
+        ab, bc, ca = half(a, b), half(b, c), half(c, a)
+        faces += [(a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)]
+    return np.array(points), np.array(faces)

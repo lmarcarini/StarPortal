@@ -13,9 +13,9 @@ func _record(sex: String, changes: Dictionary = {}) -> Dictionary:
 	return record
 
 
-## The pieces of the near model for [param record]: name to mesh.
-func _models(record: Dictionary) -> Dictionary[String, ArrayMesh]:
-	var path: String = PersonLook.model_path(record, PersonLook.NEAR)
+## The pieces of the model for [param record] at the level [param detail]: name to mesh.
+func _models(record: Dictionary, detail: String = PersonLook.NEAR) -> Dictionary[String, ArrayMesh]:
+	var path: String = PersonLook.model_path(record, detail)
 	var model: Node = auto_free((load(path) as PackedScene).instantiate())
 	var out: Dictionary[String, ArrayMesh] = {}
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -44,6 +44,16 @@ func test_a_head_goes_part_of_the_way_to_the_drawn_proportions() -> void:
 		var own: float = eye - PersonFace._height(head, uvs, "chin")
 		wanted = lerpf(own, wanted, PersonFace.DRAWN)
 		assert_float(eye - face.chin()).is_equal_approx(wanted, CLOSE)
+
+
+func test_the_plainer_models_get_the_same_outline() -> void:
+	for sex: String in AppearanceRules.SEXES:
+		var record: Dictionary = _record(sex)
+		var near: PersonFace = PersonMesh._face(record, _models(record))
+		for detail: String in [PersonLook.HALL, PersonLook.FAR]:
+			var plain: PersonFace = PersonMesh._face(record, _models(record, detail))
+			for i: int in range(1, near._shares.size() - 1):
+				assert_float(plain._shares[i]).is_equal_approx(near._shares[i], 0.12)
 
 
 func test_a_head_is_moved_without_folding_over() -> void:

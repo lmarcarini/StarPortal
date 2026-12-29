@@ -3,9 +3,10 @@
 import math
 
 import numpy as np
+from combed import Comb
 from locks import Locks
 from mathutils import Vector
-from scipy.interpolate import CubicSpline
+from scipy.interpolate import CubicSpline, PchipInterpolator
 from shapes import clip, normals, thin, tree
 
 # The hairline: its height by the angle round the head (0 at the forehead, pi at the nape).
@@ -117,7 +118,7 @@ class Barber:
         over = {"length": 1.4, "wide": 0.28, "thick": depth(0.13, 0.19), "loose": 0.06}
         crop = {"length": 0.8, "wide": 0.25, "thick": depth(0.05, 0.17), "tip": 0.03, "loose": 0.09}
         swept = lambda p: _above(p, LINE) + _sweep(p, 0.42, 0.14)
-        return {
+        rough = {
             "crop": self.join(self._grown(swept, 80, _parted(0.42), crop), self.wisps()),
             "wisps": self.wisps(),
             "military": self.cap(lambda p, h: 0.03 + 0.09 * top(p) + 0.015 * lock(p), plain, 420, 0.62),
@@ -125,12 +126,44 @@ class Barber:
             "side": self._grown(fringe, 90, _parted(0.42), side),
             "messy": self.join(self._grown(ragged, 62, _upward, messy), *self._spikes()),
             "curly": self._curly(plain),
-            "curls": self.join(self._curly(plain), self._balls(self.locks.curls_beside(self._curl_count(110)), 0.17)),
+            "curls": self.join(self._curly(plain), self._balls(self.locks.curls_beside(self._curl_count(110)), 0.22 if self.detail > 1 else 0.17)),
             "receding": self._grown(back, 75, _parted(0.0), thin_back),
             "bald": self.cap(flat(0.02), lambda p: _above(p, CROWN), 300, 0.35),
             "long": self.join(self._grown(long_line, 70, _parted(0.2), over), self._hanging()),
             "ponytail": self.join(self._grown(plain, 75, _backward, sleek), self.tail()),
             "bun": self.join(self._grown(plain, 75, _backward, sleek), self.ball((0.16, 8.62, -0.12), 0.36)),
+        }
+        return {**rough, **self._combed(plain, back)} if self.locks.fine else rough
+
+    def _combed(self, plain, back) -> dict:
+        """The straight styles for portraits, as sheets of combed hair (combed.py) over a thin cap."""
+        comb = Comb(self.skin)
+        under = self.cap(lambda p, h: np.full(len(p), 0.045), plain, 420, 1.0)
+        # Where the hair parts it leaves the brow bare, and its sheets are the hairline.
+        bare = lambda x: lambda p: plain(p) - 0.32 * np.exp(-(((p[:, 0] - x) / 0.42) ** 4)) * (p[:, 2] > 0.9)
+        parts = {x: self.cap(lambda p, h: np.full(len(p), 0.045), bare(x), 420, 1.0) for x in (0.14, 0.42)}
+        sheets = lambda made, *looks: [self._lock(comb.sheet(one, *looks[0], **looks[1])) for one in made]
+        short = {"uneven": 0.1, "taper": 0.75}
+        side = sheets(comb.parted(0.42, "short"), (15, 0.17, 0.05), short)
+        crop = sheets(comb.parted(0.36, "short"), (13, 0.15, 0.055), {"uneven": 0.16, "taper": 0.85})
+        falls = comb.parted(0.14, "long")
+        long = sheets(falls, (9, 0.17, 0.07), {"uneven": 0.05, "taper": 0.6, "wave": 0.02})
+
+        line = [(0, 15), (20, 17), (40, 12), (57, 2), (70, -14), (88, -12), (108, -30), (140, -42), (180, -46)]
+        line = [(-turn, rise) for turn, rise in line[:0:-1]] + line
+        tied = lambda at: sheets([comb.gathered(line, np.array(at))], (30, 0.1, 0.035), {"round_it": True, "taper": 0.2, "uneven": 0.0})
+        high = [(0, 44), (24, 40), (44, 24), (60, 2), (72, -16), (90, -12), (108, -30), (140, -42), (180, -46)]
+        high = [(-turn, rise) for turn, rise in high[:0:-1]] + high
+        swept = sheets([comb.gathered(high, np.array((0.0, 7.45, -0.8)))], (26, 0.1, 0.045), {"round_it": True, "taper": 0.3})
+        thin_back = self.cap(lambda p, h: np.full(len(p), 0.04), back, 420, 1.0)
+        return {
+            "side": self.join(parts[0.42], *side),
+            "receding": self.join(thin_back, *swept),
+            "crop": self.join(parts[0.42], *crop, self.wisps()),
+            "long": self.join(parts[0.14], self.curtain(), *long),
+            "messy": self.join(parts[0.42], *crop, *self._spikes()),
+            "ponytail": self.join(under, *tied((0.1, 8.1, -0.5)), self.tail()),
+            "bun": self.join(under, *tied((0.1, 8.5, -0.2)), self.ball((0.12, 8.72, -0.16), 0.34)),
         }
 
     def _count(self, count: int) -> int:
@@ -141,6 +174,8 @@ class Barber:
         """The clumps that stand up on the crown of messy hair: across, along, lean and length."""
         if self.detail < 0.5:
             return []
+        if self.locks.fine:
+            return self._petals()
         made = []
         for x, z, lean, tall in SPIKES:
             hit = self.skin.ray_cast(Vector((x, 12.0, z)), Vector((0, -1, 0)))
@@ -153,6 +188,23 @@ class Barber:
             made.append(self._lock_tube(path, [0.33, 0.33, 0.27, 0.13]))
         return made
 
+    def _petals(self) -> list:
+        """The same for portraits: pointed clumps that curl up off the crown."""
+        made = []
+        for x, z, lean, tall in SPIKES[:4] + SPIKES[5:8]:
+            hit = self.skin.ray_cast(Vector((x, 12.0, z - 0.35)), Vector((0, -1, 0)))
+            way = np.array([lean * 0.8, 1.0, 0.1])
+            way /= np.linalg.norm(way)
+            curl = np.array([0.3 * np.sign(lean), -0.12, 0.2])
+            ways = np.linspace(-0.12, 1.0, 9)
+            path = [np.array(hit[0]) + (way * t + curl * t * t) * tall * 0.72 for t in ways]
+            radii = 0.2 * np.sqrt(np.clip(1.0 - ways, 0, 1)) * (0.75 + 0.7 * np.clip(ways, 0, 1)) + 0.012
+            piece = self.tube(path, list(radii), 12, 0.7)
+            turn = np.arange(len(piece["points"])) % 12 / 12
+            piece["uv"] = np.stack([x + turn * 0.4, np.arange(len(turn)) // 12 / 9], 1)[piece["tris"]]
+            made.append(piece)
+        return made
+
     def _lock_tube(self, path: list, radii: list) -> dict:
         made = self.tube(path, radii, 9 if self.locks.fine else 5, 0.75)
         start = path[0][0]
@@ -161,7 +213,7 @@ class Barber:
 
     def _curl_count(self, count: int) -> int:
         """Fewer, larger and plainer curls everywhere but in portraits."""
-        return int(self._count(count) * (1.0 if self.detail > 1 else 0.65))
+        return int(self._count(count) * (0.6 if self.detail > 1 else 0.65))
 
     def _grown(self, line, count: int, flow, shape: dict) -> dict:
         """A cap with locks over it; far away the cap alone, as thick as both."""
@@ -176,7 +228,7 @@ class Barber:
     def _curly(self, line) -> dict:
         cap = self.cap(lambda p, h: np.full(len(p), 0.16), line, 380, 1.0)
         spots = self.locks.curl_spots(self._curl_count(130), lambda p: line(p) + 0.06, 0.2)
-        return self.join(cap, self._balls(spots, 0.15))
+        return self.join(cap, self._balls(spots, 0.19 if self.detail > 1 else 0.15))
 
     def _balls(self, spots: list, radius: float) -> dict:
         size = radius * (1.0 if self.detail > 1 else (1.2 if self.detail > 0.5 else 1.5))
@@ -246,10 +298,17 @@ class Barber:
         path += [(1.08, 6.5, -0.15), (1.0, 5.9, -0.05), (0.98, 5.5, 0.0)]
         radii = [0.1, 0.17, 0.23, 0.25, 0.22, 0.14, 0.03]
         if self.detail > 1:
-            places, fine = np.arange(7), np.linspace(0, 6, 19)
-            path, radii = CubicSpline(places, path)(fine), np.interp(fine, places, radii)
-        made = self.tube(path, radii, 9)
-        made["uv"] = (np.arange(len(made["points"])) % 9)[made["tris"]][..., None] * (0.05, 0.0)
+            places, fine = np.arange(7), np.linspace(0, 6, 31)
+            path, radii = CubicSpline(places, path)(fine), PchipInterpolator(places, radii)(fine)
+        sides = 36 if self.detail > 1 else 9
+        made = self.tube(path, radii, sides)
+        ring = np.arange(len(made["points"])) % sides
+        if self.detail > 1:  # clumps along it
+            count = len(path) * sides
+            middle = np.repeat(np.array(path), sides, axis=0)
+            swell = 1.0 + 0.1 * np.abs(np.sin(ring[:count] / sides * math.tau * 3.5))[:, None]
+            made["points"][:count] = middle + (made["points"][:count] - middle) * swell
+        made["uv"] = np.stack([ring * (0.45 / sides), np.arange(len(ring)) // sides * 0.02], 1)[made["tris"]]
         return made
 
     def ball(self, at: tuple, radius: float) -> dict:
@@ -258,13 +317,13 @@ class Barber:
 
     def curtain(self) -> dict:
         """Hair hanging from the crown to the shoulders, behind the ears' front."""
-        angles = np.linspace(-math.pi + 1.42, math.pi - 1.42, 17)
+        angles = np.linspace(-math.pi + 1.42, math.pi - 1.42, 49 if self.locks.fine else 17)
         rows = np.linspace(7.75, 5.75, 7)
         outer, inner = [], []
         for i, y in enumerate(rows):
             t = i / (len(rows) - 1)
             for a in angles:
-                wide = 0.93 + 0.06 * math.sin(t * math.pi) - 0.1 * t
+                wide = (0.84 if self.locks.fine else 0.93) + 0.06 * math.sin(t * math.pi) - 0.1 * t
                 deep = 1.0 + 0.05 * math.sin(t * math.pi) - 0.04 * t
                 wave = 0.02 * math.sin(a * 11)
                 spot = np.array([math.sin(a) * (wide + wave), y, 0.45 - math.cos(a) * (deep + wave)])
@@ -324,12 +383,12 @@ class Barber:
         fine = [0.13, 0.22, 0.33, 0.45, 0.55]
         return {
             # A woman's: thinner, and arched toward the outer end.
-            "fine_straight": self.pair(list(zip(fine, [7.515, 7.53, 7.542, 7.537, 7.5])), [0.058, 0.074, 0.066, 0.046, 0.016], 0.022),
-            "fine_angled": self.pair(list(zip(fine, [7.51, 7.532, 7.55, 7.545, 7.5])), [0.058, 0.074, 0.066, 0.046, 0.016], 0.022),
-            "fine_thick": self.pair(list(zip(fine, [7.515, 7.532, 7.545, 7.537, 7.495])), [0.066, 0.082, 0.074, 0.054, 0.022], 0.026),
-            "straight": self.pair(list(zip(xs, [7.52, 7.535, 7.54, 7.53, 7.5])), [0.066, 0.082, 0.076, 0.058, 0.024], 0.03),
-            "angled": self.pair(list(zip(xs, [7.51, 7.525, 7.54, 7.537, 7.5])), [0.066, 0.08, 0.074, 0.054, 0.022], 0.03),
-            "thick": self.pair(list(zip(xs, [7.52, 7.54, 7.55, 7.54, 7.5])), [0.09, 0.105, 0.1, 0.08, 0.035], 0.04),
+            "fine_straight": self.pair(list(zip(fine, [7.532, 7.545, 7.555, 7.547, 7.505])), [0.053, 0.068, 0.06, 0.042, 0.014], 0.022),
+            "fine_angled": self.pair(list(zip(fine, [7.528, 7.547, 7.562, 7.555, 7.51])), [0.053, 0.068, 0.06, 0.042, 0.014], 0.022),
+            "fine_thick": self.pair(list(zip(fine, [7.532, 7.546, 7.555, 7.545, 7.5])), [0.06, 0.076, 0.068, 0.05, 0.02], 0.026),
+            "straight": self.pair(list(zip(xs, [7.52, 7.535, 7.54, 7.53, 7.5])), [0.06, 0.076, 0.07, 0.053, 0.022], 0.03),
+            "angled": self.pair(list(zip(xs, [7.51, 7.525, 7.54, 7.537, 7.5])), [0.06, 0.073, 0.068, 0.05, 0.02], 0.03),
+            "thick": self.pair(list(zip(xs, [7.52, 7.54, 7.55, 7.54, 7.5])), [0.083, 0.097, 0.092, 0.073, 0.032], 0.04),
         }
 
     def beards(self) -> dict:
@@ -339,13 +398,17 @@ class Barber:
         def field(p: np.ndarray) -> np.ndarray:
             line = np.interp(_angle(p), [0, 0.35, 0.8, 1.2, 1.4], [6.5, 6.62, 6.72, 7.1, 7.2])
             mouth = np.hypot(p[:, 0] / 0.31, (p[:, 1] - 6.62) / 0.13) - 1.0
-            under = np.maximum(p[:, 1] - 6.12, (p[:, 2] - 0.95) * 0.5)
-            out = np.minimum.reduce([line - p[:, 1], 1.4 - _angle(p), under, p[:, 1] - 6.0])
+            under = np.maximum(p[:, 1] - 6.2, (p[:, 2] - 1.16) * 0.6)
+            sides = np.interp(p[:, 1], [6.1, 6.35, 6.6], [0.6, 1.05, 1.45]) - _angle(p)
+            out = np.minimum.reduce([line - p[:, 1], sides, under, p[:, 1] - 6.17])
             return np.where(p[:, 2] > 1.1, np.minimum(out, mouth), out)
 
         # The outermost part only frays (`edge`), so that the beard grows out of the skin.
         depth = field(self.points) + 0.05
-        moved = self.points + self.facing * (0.004 + 0.1 * _step(0.03, 0.25, depth))[:, None]
+        moved = self.points + self.facing * (0.004 + (0.11 + 0.07 * _step(6.6, 6.35, self.points[:, 1])) * _step(0.03, 0.25, depth))[:, None]
+        # The chin's hair hangs a little, over its own frayed end under the jaw.
+        chin = _step(6.55, 6.25, self.points[:, 1]) * _step(1.0, 1.25, self.points[:, 2])
+        moved[:, 1] -= 0.16 * chin * _step(0.03, 0.25, depth)
         tris = self.head[~self._is_ear(self.points[self.head].mean(axis=1))]
         points, left = clip(moved, tris, depth)
         points, left = thin(points, left, int(420 * self.detail))

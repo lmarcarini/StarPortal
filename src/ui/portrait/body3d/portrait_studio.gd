@@ -18,6 +18,8 @@ const OPENING: float = 6.2
 const BELOW_EYES: float = 0.045
 ## The head's turn toward the lamp, as [PortraitHead] draws it, in degrees.
 const TURN: float = -5.0
+## How much farther to the side the lamp stands than the drawn portraits'.
+const ASIDE: float = 1.5
 ## Frames a person stands before the picture is taken, so that the pose has settled.
 const SETTLE: int = 2
 
@@ -58,7 +60,7 @@ func _init() -> void:
 	var lamp := DirectionalLight3D.new()
 	var light: Vector3 = PortraitRelief.LIGHT
 	add_child(lamp)
-	lamp.look_at_from_position(Vector3.ZERO, Vector3(-light.x, light.y, -light.z))
+	lamp.look_at_from_position(Vector3.ZERO, Vector3(-light.x * ASIDE, light.y, -light.z))
 	lamp.light_energy = 1.0
 	lamp.shadow_enabled = true
 	lamp.shadow_blur = 2.5

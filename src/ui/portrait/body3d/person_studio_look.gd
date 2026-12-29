@@ -15,8 +15,9 @@ const PIXEL: float = 0.00492
 
 
 ## Changes the materials of [param mesh], a figure of [param record], to the studio's, with the
-## larger [param paint] for the face; [param eyes] is the height of the eyes in the mesh.
-static func dress(mesh: ArrayMesh, record: Dictionary, paint: Texture2D, eyes: float) -> void:
+## larger [param paint] for the face; [param heights] are those of the eyes and of the
+## collar's line in the mesh.
+static func dress(mesh: ArrayMesh, record: Dictionary, paint: Texture2D, heights: Vector2) -> void:
 	var body: Dictionary[String, Color] = PersonLook.body_colours(record)
 	for surface: int in mesh.get_surface_count():
 		var made := mesh.surface_get_material(surface) as ShaderMaterial
@@ -40,7 +41,10 @@ static func dress(mesh: ArrayMesh, record: Dictionary, paint: Texture2D, eyes: f
 				made.shader = EYES
 			_:
 				made.shader = CLOTH
-				made.set_shader_parameter(&"eyes", eyes)
+				made.set_shader_parameter(&"eyes", heights.x)
+				made.set_shader_parameter(&"collar", heights.y)
+				made.set_shader_parameter(&"front", load(PersonLook.front_path(record)))
+				made.set_shader_parameter(&"pixel", PIXEL / PersonLook.scale(record))
 				_wear(made, record)
 
 
@@ -50,7 +54,6 @@ static func _wear(cloth: ShaderMaterial, record: Dictionary) -> void:
 	if details == null:
 		return
 	cloth.set_shader_parameter(&"details", details)
-	cloth.set_shader_parameter(&"pixel", PIXEL / PersonLook.scale(record))
 	if PersonDetails.worn(record).any(func(name: String) -> bool: return name.begins_with("patch")):
 		# The uniform's own paint has the patch on the sleeve, out of the picture.
 		cloth.set_shader_parameter(&"accent", cloth.get_shader_parameter(&"top"))

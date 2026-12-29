@@ -7,8 +7,8 @@ varying float lift; // light added to or taken from the form, as PortraitRelief.
 
 // How bright a place is, 0 to 1, for `facing` (1 straight at the lamp) and its shadow.
 float brightness(float facing, float shadow) {
-	float wrapped = clamp((facing + 0.45) / 1.45, 0.0, 1.0);
-	float value = 0.21 + 0.53 * wrapped * mix(0.55, 1.0, shadow);
+	float wrapped = clamp((facing + 0.3) / 1.3, 0.0, 1.0);
+	float value = 0.23 + 0.5 * wrapped * mix(0.55, 1.0, shadow);
 	return clamp(value + lift, 0.0, 0.999);
 }
 

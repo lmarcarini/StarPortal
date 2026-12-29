@@ -23,7 +23,7 @@ varying float lash;
 
 float height(vec2 uv) {
 	vec3 mark = texture(marks, uv).rgb;
-	return mark.b * scar * 0.0007 - mark.r * folds * 0.0016 - mark.g * tired * 0.0016;
+	return mark.b * scar * 0.0004 - mark.r * folds * 0.0016 - mark.g * tired * 0.0016;
 }
 
 // The normal turned by the slope of `height` over the screen.
@@ -62,17 +62,18 @@ void light() {
 	colour = mix(colour, colour * vec3(1.12, 0.72, 0.68), blush * 0.5);
 	// Blended as the drawn portrait blends its pixels, before the screen's curve.
 	vec3 lit = hair * (0.25 + 0.9 * at / 7.0);
-	vec3 grown = mix(pow(colour, vec3(0.4545)), pow(lit, vec3(0.4545)), min(inks.y * 0.7, 0.3));
+	lit = mix(colour * vec3(0.62, 0.58, 0.58), lit, smoothstep(0.15, 0.4, hair.g));
+	vec3 grown = mix(pow(colour, vec3(0.4545)), pow(lit, vec3(0.4545)), min(inks.y, 0.45));
 	colour = pow(grown, vec3(2.2));
-	colour = mix(colour, tones[7] * vec3(1.05, 0.9, 0.86), inks.z * 0.4);
+	colour = mix(colour, tones[7] * vec3(1.05, 0.9, 0.86), inks.z * 0.22);
 	colour = mix(colour, tones[0] * 0.35, lash * (0.65 + 0.3 * rouge));
 	// Warmer than the drawn tones, whose pale skin turns to chalk in a smooth light.
 	float pale = smoothstep(0.12, 0.5, dot(tones[5], vec3(0.3, 0.6, 0.1)));
-	colour = pow(colour, mix(vec3(1.0), vec3(1.05, 1.2, 1.24), pale));
+	colour = pow(colour, mix(vec3(1.0), vec3(1.02, 1.12, 1.12), pale)) * mix(1.0, 0.86, pale);
 	// A soft sheen on the nose, the brow and the lower lip.
 	float sheen = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), 26.0) * ATTENUATION;
-	colour += tones[7] * sheen * (0.16 + 0.25 * inks.x);
+	colour += tones[7] * sheen * (0.24 + 0.25 * inks.x);
 	// Dark skin takes a little more of the lamp, so that its features read.
 	float dark = 1.0 - smoothstep(0.05, 0.3, dot(tones[5], vec3(0.3, 0.6, 0.1)));
-	DIFFUSE_LIGHT += colour * (1.0 + 0.4 * dark);
+	DIFFUSE_LIGHT += colour * (1.0 + 0.65 * dark);
 }

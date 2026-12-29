@@ -110,6 +110,12 @@ def openness_of(pieces: dict) -> None:
         piece["open"] = shapes.openness(piece["points"], facing, around, 2.2)
 
 
+def stiff(points: np.ndarray, moved: np.ndarray) -> np.ndarray:
+    """`moved` as an even stretch and turn of `points`, so that a frame does not bend with the face."""
+    known = np.column_stack([points, np.ones(len(points))])
+    return known @ np.linalg.lstsq(known, moved, rcond=None)[0]
+
+
 def write_sex(base: Base, pieces: dict, sex: str, level: str) -> None:
     points, changes = base.shaped(sex)
     boots = pieces["boots"]
@@ -124,6 +130,8 @@ def write_sex(base: Base, pieces: dict, sex: str, level: str) -> None:
             continue
         tie, tris, kind = piece["tie"], piece["tris"], piece["kind"]
         placed = tie.follow(points) + tie.away
+        if name == "wear_glasses":
+            placed = stiff(piece["points"], placed)
         source, split, uvs = shapes.split_seams(placed, tris, piece["uv"])
         facing = shapes.normals(placed, tris)
         morphs = {}
@@ -134,6 +142,8 @@ def write_sex(base: Base, pieces: dict, sex: str, level: str) -> None:
             if kind == "hair" and shape.split("_")[0] not in ("head", "face", "older", "slim", "broad"):
                 continue
             moved = tie.follow(change)
+            if name == "wear_glasses":
+                moved = stiff(piece["points"], moved)
             if abs(moved).max() < 0.002:
                 continue
             turned = None

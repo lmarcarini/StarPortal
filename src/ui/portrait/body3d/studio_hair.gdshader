@@ -12,16 +12,34 @@ uniform float grain = 1.0;
 
 varying float solid;
 
+// The normal turned by the strands' own ridges.
+vec3 ridged(vec3 normal, vec3 at, float h) {
+	vec3 across = dFdx(at);
+	vec3 down = dFdy(at);
+	vec3 r1 = cross(down, normal);
+	vec3 r2 = cross(normal, across);
+	float area = dot(across, r1);
+	vec3 slope = sign(area) * (dFdx(h) * r1 + dFdy(h) * r2);
+	return normalize(abs(area) * normal - slope);
+}
+
 void fragment() {
 	float strand = texture(strands, UV * vec2(2.0, 0.6)).r;
 	if (COLOR.b < 0.95 && COLOR.b < strand * 0.9) {
 		discard;
 	}
+	float shown = 1.0;
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+		shown = 0.0;
+	}
+	NORMAL = ridged(NORMAL, VERTEX, strand * 0.0012 * grain);
 	solid = mix(1.0, COLOR.a, grain);
 	// Brows (green) are drawn dark.
-	lift = (strand - 0.5) * 1.1 * grain - (1.0 - COLOR.r) * 0.2 - COLOR.g * 0.3;
+	lift = (strand - 0.5) * 0.5 * grain - (1.0 - COLOR.r) * 0.2 - COLOR.g * 0.3;
 	ALBEDO = vec3(1.0);
-	EMISSION = edge(NORMAL, VIEW) * 0.8;
+	lift -= (1.0 - shown) * 0.25;
+	EMISSION = edge(NORMAL, VIEW) * 0.8 * shown;
 }
 
 void light() {

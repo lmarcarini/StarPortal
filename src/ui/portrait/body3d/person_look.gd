@@ -124,6 +124,12 @@ static func paint_path(record: Dictionary) -> String:
 	return "res://art/3d/people/uniform_%s.png" % _cut(record)[1]
 
 
+## The paint of the uniform's front, for portraits.
+static func front_path(record: Dictionary) -> String:
+	var front: String = "blazer" if record.get("variant") == "blazer" else str(_cut(record)[1])
+	return "res://art/3d/people/front_%s.png" % front
+
+
 ## The uniform's colours: "top", "legs", "accent", "second" and "leather".
 static func cloth_colours(record: Dictionary) -> Dictionary[String, Color]:
 	var field: String = record.get("field", "office")
@@ -170,10 +176,10 @@ static func body_colours(record: Dictionary) -> Dictionary[String, Color]:
 ## What age and the job left on the face: "folds", "tired" and "scar", each 0 to 1.
 static func marks(record: Dictionary) -> Dictionary[String, float]:
 	var age: String = record.get("age", "adult")
-	var soft: float = 0.7 if _sex(record) == "female" else 1.0
+	var soft: float = 0.5 if _sex(record) == "female" else 1.0
 	return {
-		"folds": soft * (1.0 if age == "older" else (0.12 if age == "young" else 0.4)),
-		"tired": soft * (1.0 if age == "older" else (0.3 if age == "young" else 0.6)),
+		"folds": soft * (0.8 if age == "older" else (0.0 if age == "young" else 0.12)),
+		"tired": soft * (0.7 if age == "older" else 0.2),
 		"scar": 1.0 if record.get("accessory") == "scar" else 0.0,
 	}
 

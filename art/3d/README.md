@@ -53,3 +53,6 @@ portraits' colours under a soft lamp (`person_studio_look.gd`, `studio_*.gdshade
 tired eyes and the scar, and `details.png` the badges, stripe, stethoscope and the like that the
 portraits wear (`person_details.gd`, painted by `tools/people/details.py`). Women have a face shape of their own
 (`HERS` in `tools/people/base.py`), and `person_collar.gd` fits the neck and the collar to each other.
+Under the eyes every face follows one even outline (`HERS` and `HIS` in `person_face.gd`), after the owner's reference
+picture. The portraits' straight hair is sheets of combed clumps from a parting or toward a tie
+(`tools/people/combed.py`), and their collars, lapels and ties are painted by `tools/people/fronts.py` (`front_*.png`).
