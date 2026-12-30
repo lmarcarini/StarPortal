@@ -111,7 +111,10 @@ func test_a_new_layer_adds_to_the_set_without_moving_the_others() -> void:
 func test_a_scene_gives_its_worlds_set() -> void:
 	var facts: WorldFacts = _facts()
 	var spec: DroneSetSpec = DroneSetBuilder.for_scene(facts.scene())
-	assert_bool(spec.to_array() == DroneSetBuilder.build(facts).to_array()).is_true()
+	assert_bool(spec.ring_open).is_true()
+	var same: DroneSetSpec = DroneSetBuilder.build(facts)
+	same.ring_open = true
+	assert_bool(spec.to_array() == same.to_array()).is_true()
 	assert_object(DroneSetBuilder.for_scene(WorldScene.new())).is_null()
 
 
@@ -230,7 +233,7 @@ func test_the_saved_photo_path_is_per_world() -> void:
 
 
 func test_the_saved_photo_cache_changes_with_the_look() -> void:
-	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v14.png")
+	assert_str(DronePhotoRules.path_of(&"a")).ends_with("_v15.png")
 
 
 func test_the_stamp_names_the_world_and_the_time() -> void:

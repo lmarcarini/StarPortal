@@ -48,7 +48,7 @@ func _run() -> void:
 		var camera := DroneCamera.new()
 		root.add_child(camera)
 		var facts: WorldFacts = found[key]
-		var spec: DroneSetSpec = DroneSetBuilder.build(facts)
+		var spec: DroneSetSpec = DroneSetBuilder.for_scene(facts.scene())
 		if moment != DroneSweepRules.PHOTO_AT:
 			var pose: Transform3D = DroneSweepRules.pose_at(spec, moment).transform()
 			spec.camera_position = pose.origin

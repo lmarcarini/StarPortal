@@ -75,6 +75,8 @@ var relief_offset: Vector2 = Vector2.ZERO
 var ring_position: Vector3 = Vector3.ZERO
 var ring_radius: float = 2.6
 var ring_yaw: float = 0.0
+## True when the wormhole is open in it (every picture the Drone takes), its lamps lit.
+var ring_open: bool = false
 ## Everything else placed in the set, in layer order.
 var props: Array[DronePropSpec] = []
 ## The props of the land around the set (DroneOutlandLayer), only for the picture.
@@ -182,6 +184,7 @@ func to_array() -> Array:
 			ground_cells
 		],
 		[relief_offset.snappedf(0.001), ring_position.snappedf(0.001), ring_radius, ring_yaw],
+		ring_open,
 		[camera_position.snappedf(0.001), camera_target.snappedf(0.001), camera_fov],
 		prop_values,
 		outland_values,

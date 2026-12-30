@@ -94,8 +94,8 @@ static func _sky_of(spec: DroneSetSpec) -> ShaderMaterial:
 	return material
 
 
-## The base's own Ring model (Ring3DBuild.shared), its clamps shut on the Drone's incoming
-## wormhole and its lamps dark, with its glyph band as wide as the spec's Ring.
+## The base's own Ring model (Ring3DBuild.shared), its clamps shut, with its glyph band as wide as
+## the spec's Ring. Open, it holds the wormhole (DronePortal) and its lamps are lit.
 static func _ring(spec: DroneSetSpec) -> Node3D:
 	var root := Node3D.new()
 	root.name = &"Ring"
@@ -103,12 +103,24 @@ static func _ring(spec: DroneSetSpec) -> Node3D:
 	root.rotation.y = spec.ring_yaw
 	var ring := MeshInstance3D.new()
 	ring.name = &"Model"
-	var model: ArrayMesh = (load(_RING_BUILDER) as GDScript).call(&"shared")
+	var builder := load(_RING_BUILDER) as GDScript
+	var model: ArrayMesh = builder.call(&"shared")
 	ring.mesh = model
 	ring.position = Vector3(0, spec.ring_radius * RING_CENTRE, 0)
 	ring.scale = Vector3.ONE * (spec.ring_radius / RingMesh.R_OUT)
 	root.add_child(ring)
+	if spec.ring_open:
+		_light_lamps(ring, builder)
+		ring.add_child(DronePortal.new(spec.sun_energy))
 	return root
+
+
+static func _light_lamps(ring: MeshInstance3D, builder: GDScript) -> void:
+	var dark: Material = builder.get(&"lamp_off")
+	var lit: Material = builder.get(&"lamp_on")
+	for surface: int in ring.mesh.get_surface_count():
+		if ring.mesh.surface_get_material(surface) == dark:
+			ring.set_surface_override_material(surface, lit)
 
 
 static func _sun(spec: DroneSetSpec) -> DirectionalLight3D:
