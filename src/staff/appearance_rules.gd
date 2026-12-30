@@ -25,8 +25,27 @@ const SKIN_TONES: int = 6
 ## Hair colours: indices 0..8 are natural, 9..11 the greys.
 const HAIR_COLOURS: int = 12
 const NATURAL_HAIR_COLOURS: int = 9
+## Weights of the natural hair colours by skin tone (PortraitRamp.HAIRS): the lighter ones and the
+## reds are common on fair skin and rare, never impossible, on dark.
+const HAIR_COLOUR_WEIGHTS: Array[Array] = [
+	[3, 4, 5, 5, 4, 4, 2, 2, 3],
+	[4, 5, 5, 5, 3, 3, 2, 2, 5],
+	[10, 10, 8, 4, 2, 1, 2, 1, 10],
+	[16, 14, 8, 2, 1, 1, 1, 1, 16],
+	[24, 16, 6, 1, 1, 1, 1, 1, 29],
+	[30, 12, 3, 1, 1, 1, 1, 1, 40],
+]
 ## Eye colours (palette indices 0..4).
 const EYE_COLOURS: int = 5
+## Weights of the eye colours by skin tone (PortraitRamp.EYES: blue, green, brown, dark, grey).
+const EYE_COLOUR_WEIGHTS: Array[Array] = [
+	[5, 3, 4, 2, 3],
+	[4, 3, 6, 4, 3],
+	[2, 2, 10, 10, 2],
+	[1, 1, 16, 20, 1],
+	[1, 1, 24, 40, 1],
+	[1, 1, 20, 60, 1],
+]
 ## Chance (out of 100) that older staff go grey; then (out of 100) that a man's hair recedes.
 const GREY_PERCENT: int = 65
 const RECEDE_PERCENT: int = 40
@@ -119,12 +138,14 @@ static func roll(rng: RandomNumberGenerator, field: String, sex: String = "") ->
 	var uniform_field: String = field if VARIANTS.has(field) else DEFAULT_FIELD
 	var record_sex: String = sex if sex in SEXES else roll_sex(rng)
 	var female: bool = record_sex == SEXES[0]
+	var age: String = _weighted(rng, AGES, AGE_WEIGHTS)
+	var skin: int = rng.randi_range(0, SKIN_TONES - 1)
 	var record: Dictionary = {
 		"sex": record_sex,
-		"age": _weighted(rng, AGES, AGE_WEIGHTS),
-		"skin": rng.randi_range(0, SKIN_TONES - 1),
-		"hair_colour": rng.randi_range(0, NATURAL_HAIR_COLOURS - 1),
-		"eye_colour": rng.randi_range(0, EYE_COLOURS - 1),
+		"age": age,
+		"skin": skin,
+		"hair_colour": _weighted_index(rng, HAIR_COLOUR_WEIGHTS[skin]),
+		"eye_colour": _weighted_index(rng, EYE_COLOUR_WEIGHTS[skin]),
 		"head": _pick(rng, HEADS),
 		"face_width": rng.randi_range(-1, 1),
 		"jaw": _pick(rng, JAWS),
@@ -217,15 +238,20 @@ static func _pick(rng: RandomNumberGenerator, options: Array[String]) -> String:
 static func _weighted(
 	rng: RandomNumberGenerator, options: Array[String], weights: Array[int]
 ) -> String:
+	return options[_weighted_index(rng, weights)]
+
+
+## An index of [param weights], drawn with one rng.randi_range().
+static func _weighted_index(rng: RandomNumberGenerator, weights: Array) -> int:
 	var total: int = 0
 	for weight: int in weights:
 		total += weight
 	var roll_value: int = rng.randi_range(1, total)
-	for index: int in options.size():
-		roll_value -= weights[index]
+	for index: int in weights.size():
+		roll_value -= int(str(weights[index]))
 		if roll_value <= 0:
-			return options[index]
-	return options[options.size() - 1]
+			return index
+	return weights.size() - 1
 
 
 static func _is_int_in(value: Variant, low: int, high: int) -> bool:

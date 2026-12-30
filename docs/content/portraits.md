@@ -50,6 +50,7 @@ Other peoples have their own generators: see "Other peoples" below.
 - Hair (`PortraitHair`, shapes in `PortraitHairStyle`) is a dome a little larger than the skull, parted into locks; curls are small lit balls.
 - Garments (`PortraitOutfitKit`) all take the light of one torso (`PortraitTorso`), so they lie on the body.
 - Women have a narrower jaw, a softer brow, a smaller nose, larger eyes and fuller lips; older people have folds and wrinkles; "build" sets the shoulders.
+- Eye and hair colours are drawn by skin tone (`AppearanceRules`): light eyes and fair or red hair are common on fair skin, and rare but never impossible on dark.
 - On the two darkest skin tones, blond and red hair colours are mixed toward dark brown when drawn. The record keeps its value.
 - The body sprite uses the same tones. Limbs are chains of round, tapering joints (`BodyLimbs`), shapes are bit rows (`BodyShape`) measured in units of two pixels, and the uniform's details (`BodyUniform`), the face (`BodyPartsHead`) and the hair (`BodyHair`) are drawn at the full 128×256.
 - From the front the body wears the portrait's own head, reduced to 77 % (`BodyFace`). From the side and back the head is drawn to the same measures, hair light, clipped sides, age lines and scar.
