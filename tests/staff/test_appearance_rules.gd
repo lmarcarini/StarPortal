@@ -62,6 +62,8 @@ func test_every_option_reachable() -> void:
 				. override_failure_message("never rolled %s=%s" % [key, option])
 				. is_true()
 			)
+	for people: String in AncestryRules.PEOPLES:
+		assert_bool(seen.has("ancestry=%s" % people)).is_true()
 	for index: int in AppearanceRules.SKIN_TONES:
 		assert_bool(seen.has("skin=%d" % index)).is_true()
 	for index: int in AppearanceRules.HAIR_COLOURS:
@@ -92,6 +94,31 @@ func test_constraints() -> void:
 	assert_float(float(older_grey) / older).is_greater(0.5)
 
 
+func test_light_eyes_and_red_hair_are_rare_but_possible_on_dark_skin() -> void:
+	# By skin tone: how many of each hundred have blue, green or grey eyes, and fair or red hair.
+	var people := PackedInt32Array([0, 0, 0, 0, 0, 0])
+	var light_eyes := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+	var light_hair := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+	for field: String in AppearanceRules.VARIANTS:
+		for record: Dictionary in _rolls(field):
+			var skin: int = record["skin"]
+			people[skin] += 1
+			light_eyes[skin] += 1.0 if record["eye_colour"] in [0, 1, 4] else 0.0
+			light_hair[skin] += 1.0 if record["hair_colour"] in [4, 5, 6, 7] else 0.0
+	for skin: int in AppearanceRules.SKIN_TONES:
+		var eyes: float = light_eyes[skin] / people[skin]
+		var hair: float = light_hair[skin] / people[skin]
+		assert_float(eyes).is_greater(0.0)
+		assert_float(hair).is_greater(0.0)
+		if skin >= 3:
+			assert_float(eyes).is_less(0.12)
+			assert_float(hair).is_less(0.12)
+		elif skin == 0:
+			assert_float(eyes).is_greater(0.25)
+			# Many of the lightest skin are East Asian, with dark hair.
+			assert_float(hair).is_greater(0.10)
+
+
 func test_glasses_likelier_in_lab_coat_or_tie() -> void:
 	var with_coat: Array[int] = [0, 0]
 	var without: Array[int] = [0, 0]
@@ -117,7 +144,12 @@ func test_validate_rejects_bad_records() -> void:
 	var good: Dictionary = AppearanceRules.roll(_rng(5), "medicine")
 	assert_array(AppearanceRules.validate({})).is_not_empty()
 	for change: Array in [
-		["sex", "other"], ["skin", 6], ["face_width", 2], ["variant", "suit"], ["hair", 3]
+		["sex", "other"],
+		["skin", 6],
+		["face_width", 2],
+		["variant", "suit"],
+		["hair", 3],
+		["ancestry", "martian"]
 	]:
 		var bad: Dictionary = good.duplicate()
 		bad[change[0]] = change[1]

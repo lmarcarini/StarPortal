@@ -131,7 +131,9 @@ static func draw_candidate(
 	var candidate: CandidateState = _candidate(
 		balance, display_name, role.id, PersonState.MIN_SKILL
 	)
-	candidate.appearance = AppearanceRules.roll(rng, AppearanceRules.field_for_role(role.id), sex)
+	candidate.appearance = AppearanceRules.roll(
+		rng, AppearanceRules.field_for_role(role.id), sex, display_name
+	)
 	candidate.lean = LeanRules.for_name(display_name)
 	return candidate
 

@@ -86,6 +86,7 @@ func _ready() -> void:
 	_hall_card.name = "HallPersonCard"
 	add_child(_hall_card)
 	_hall_card.bind(_station, self)
+	add_child(PeopleSwitch.make())
 	_flow.install(self, portal, _console, _panel)
 	portal.passage_shown = func() -> bool: return _drone.is_open() or _flow.watch.is_walking()
 	portal.team_requested.connect(open_mission_sheet)

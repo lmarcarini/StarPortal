@@ -3,8 +3,12 @@ extends TextureRect
 ## A staff member's portrait (docs/content/portraits.md, "Sizes"), shown only at whole-number
 ## scales with nearest filtering. [member crop] shows a square window of the portrait at 1:1
 ## (the face on a 48 px list row) instead of the whole of it.
+## Trial (2026-12-29): while [PeopleSwitch] shows 3D figures, a portrait of [constant BODY_SCALE] or
+## larger shows the photograph of the 3D person once it is taken.
 ## Bible: docs/content/portraits.md
 
+## The smallest [member portrait_scale] with a 3D photograph.
+const BODY_SCALE: int = 2
 ## The face window of the portrait: 48 px square from the hairline to the chin.
 const FACE := Rect2i(23, 15, 48, 48)
 ## Rows of the whole head, hair to collar, and its middle column (head_window()).
@@ -19,6 +23,7 @@ var crop: Rect2i = Rect2i():
 	set = set_crop
 
 var _id: StringName = &""
+var _record: Dictionary = {}
 
 
 func _init() -> void:
@@ -29,12 +34,17 @@ func _init() -> void:
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_resize()
+	add_to_group(PeopleSwitch.FOLLOWERS)
+	set_process(false)
 
 
 ## Shows the portrait of [param id] drawn from [param record] (from the cache); an empty
 ## record clears it.
 func show_record(id: StringName, record: Dictionary) -> void:
 	_id = id
+	_record = record
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	set_process(_takes_body())
 	if record.is_empty():
 		texture = null
 		return
@@ -47,6 +57,27 @@ func show_record(id: StringName, record: Dictionary) -> void:
 	else:
 		texture = full
 	_resize()
+
+
+## Follows [PeopleSwitch]: the 3D person's photograph, or the drawn portrait.
+func use_body(_on: bool) -> void:
+	show_record(_id, _record)
+
+
+func _takes_body() -> bool:
+	return PeopleSwitch.is_3d and portrait_scale >= BODY_SCALE and not _record.is_empty()
+
+
+# Waits for the photograph.
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	var picture: ImageTexture = PortraitStudio.picture_of(_record, get_tree())
+	if picture == null:
+		return
+	texture = picture
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	set_process(false)
 
 
 ## The id shown, or &"".

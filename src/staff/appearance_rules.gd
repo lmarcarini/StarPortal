@@ -6,7 +6,8 @@ extends RefCounted
 ## fits it (StaffNames.draw()). The option lists and weights follow the
 ## prototype's make_person() (tools/portraits/pixel_portraits.py): no full beard on young
 ## staff, grey hair likely on older staff, glasses likelier in a lab coat or shirt and tie.
-## Saved shape: {"sex", "age", "skin", "hair_colour", "eye_colour", "head", "face_width",
+## Saved shape: {"sex", "age", "ancestry", "ancestry_two" (both missing in older saves),
+## "skin", "hair_colour", "eye_colour", "head", "face_width",
 ## "jaw", "eyes", "brows", "nose", "mouth", "facial_hair", "hair", "accessory", "field",
 ## "variant", "build", "height"}; "skin", "hair_colour" and "eye_colour" are palette indices,
 ## "face_width" an offset from -1 to 1, "height" a whole-pixel offset from the base height
@@ -114,17 +115,25 @@ static func roll_sex(rng: RandomNumberGenerator) -> String:
 
 ## A record for someone of [param field] and [param sex] drawn with [param rng] only; an empty
 ## or unknown [param sex] is drawn first (roll_sex()). An unknown field rolls as
-## [constant DEFAULT_FIELD]. Same generator state, same record.
-static func roll(rng: RandomNumberGenerator, field: String, sex: String = "") -> Dictionary:
+## [constant DEFAULT_FIELD]. The ancestry (AncestryRules) goes with
+## [param surname] when it tells one. Same generator state, same record.
+static func roll(
+	rng: RandomNumberGenerator, field: String, sex: String = "", surname: String = ""
+) -> Dictionary:
 	var uniform_field: String = field if VARIANTS.has(field) else DEFAULT_FIELD
 	var record_sex: String = sex if sex in SEXES else roll_sex(rng)
 	var female: bool = record_sex == SEXES[0]
+	var age: String = _weighted(rng, AGES, AGE_WEIGHTS)
+	var family: RandomNumberGenerator = AncestryRules.family_rng(rng)
+	var peoples: Array[String] = AncestryRules.draw(family, surname)
 	var record: Dictionary = {
 		"sex": record_sex,
-		"age": _weighted(rng, AGES, AGE_WEIGHTS),
-		"skin": rng.randi_range(0, SKIN_TONES - 1),
-		"hair_colour": rng.randi_range(0, NATURAL_HAIR_COLOURS - 1),
-		"eye_colour": rng.randi_range(0, EYE_COLOURS - 1),
+		"age": age,
+		"ancestry": peoples[0],
+		"ancestry_two": peoples[1],
+		"skin": _weighted_index(family, AncestryRules.weights(peoples, "skin")),
+		"hair_colour": _weighted_index(rng, AncestryRules.weights(peoples, "hair")),
+		"eye_colour": _weighted_index(rng, AncestryRules.weights(peoples, "eyes")),
 		"head": _pick(rng, HEADS),
 		"face_width": rng.randi_range(-1, 1),
 		"jaw": _pick(rng, JAWS),
@@ -136,6 +145,7 @@ static func roll(rng: RandomNumberGenerator, field: String, sex: String = "") ->
 		"field": uniform_field,
 	}
 	_roll_hair(rng, record, female)
+	AncestryRules.fit_hair(record, family)
 	var variants: Array = VARIANTS[uniform_field]
 	record["variant"] = str(variants[rng.randi_range(0, variants.size() - 1)])
 	if record["variant"] in GLASSES_VARIANTS and rng.randi_range(1, 100) <= GLASSES_PERCENT:
@@ -150,7 +160,7 @@ static func roll(rng: RandomNumberGenerator, field: String, sex: String = "") ->
 static func roll_seeded(seed_text: String, field: String, sex: String = "") -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(seed_text)
-	return roll(rng, field, sex)
+	return roll(rng, field, sex, seed_text)
 
 
 ## Human-readable errors of saved [param record], empty when valid: every key present, the
@@ -174,6 +184,7 @@ static func validate(record: Dictionary) -> Array[String]:
 		errors.append("appearance 'field' is not a known field")
 	elif not (record.get("variant") is String and record.get("variant") in VARIANTS[field]):
 		errors.append("appearance 'variant' is not a variant of %s" % field)
+	errors.append_array(AncestryRules.validate(record))
 	return errors
 
 
@@ -217,15 +228,20 @@ static func _pick(rng: RandomNumberGenerator, options: Array[String]) -> String:
 static func _weighted(
 	rng: RandomNumberGenerator, options: Array[String], weights: Array[int]
 ) -> String:
+	return options[_weighted_index(rng, weights)]
+
+
+## An index of [param weights], drawn with one rng.randi_range().
+static func _weighted_index(rng: RandomNumberGenerator, weights: Array) -> int:
 	var total: int = 0
 	for weight: int in weights:
 		total += weight
 	var roll_value: int = rng.randi_range(1, total)
-	for index: int in options.size():
-		roll_value -= weights[index]
+	for index: int in weights.size():
+		roll_value -= int(str(weights[index]))
 		if roll_value <= 0:
-			return options[index]
-	return options[options.size() - 1]
+			return index
+	return weights.size() - 1
 
 
 static func _is_int_in(value: Variant, low: int, high: int) -> bool:

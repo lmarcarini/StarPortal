@@ -39,3 +39,30 @@ built by `tools/artefacts/build_spine.py`; `source/spine.blend` is the editable 
 `tools/office/build_office_desk.py` (2026-12-28), with its editable file in `source/`. The script also
 bakes `desk_shade.png`, the soft shadows on the desk; `star_globe.png` is painted by
 `tools/office/paint_star_globe.py`. The words, photographs and cards are laid on it by the game.
+
+`people/`: the 3D staff of the trial of 2026-12-28 (F6 swaps them for the drawn staff), built by
+`tools/people/build_people.py`: `person_female.glb` and `person_male.glb` hold the bodies, clothes,
+hair and movements in pieces, and the `*.png` are their paint; the game puts a person together from
+their appearance record (`src/ui/portrait/body3d/`). `person_*.glb` is for the Gate hall (about
+8,200 triangles a person), `person_*_far.glb` for the base's cut-away (under 4,000, in one draw) and
+`person_*_near.glb`, head and chest only, for the large portraits.
+
+Sources, both CC0: the bodies start from MakeHuman's base mesh and shape targets
+(https://github.com/makehumancommunity/makehuman), and the heads from the two stylised bodies of
+Blender's Human Base Meshes 1.4.1 (address in `build_people.py`), read by
+`sculpt.py`. The rest is made here:
+
+- `faces.py`: the shapes a face is mixed from (age, width, cheeks, chin, eyes, nose, mouth).
+  `PersonAncestry` mixes them into the faces of each people.
+- `heads.py`: the head's pieces, each with the face's shapes; brows, lashes and collars are
+  drawn in `trims.py`, beards grown in `beards.py`, and six frames of glasses and three eyepatches
+  made in `wear.py`; the game picks one, and its colour, for each person (`person_wear.gd`).
+- `hair.py`: the hairstyles, as combed sheets (`combed.py`), ringlets (`locks.py`) and tails.
+- `masks.py`: the face's paint (`face_*_a/b/c/d.png`: lips, flush and lids; folds and beard;
+  hairlines; the six scars of `scars.py`), the strands (`hair.png`) and the pores (`pores.png`).
+- `garments.py`, `paint.py`, `movement.py`: the clothes, their paint and the walks.
+- `fronts.py`, `details.py`: collars, lapels and ties (`front_*.png`), and the badges, stripe,
+  stethoscope and the like (`details.png`), that the portraits wear.
+
+Skin and hair take their colour in the game (`person_face.gdshaderinc`, `person_hair.gdshader`), and
+the large portraits add pores and strands under the studio's lamps (`studio_*.gdshader`).

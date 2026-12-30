@@ -12,6 +12,8 @@ extends AnimatedSprite3D
 ## In the queue, whichever queued sprite processes first builds the head, so a
 ## paused or hidden head does not stall the queue. The sprite stays hidden until its sheet
 ## is ready.
+## Trial (2026-12-28): with [method use_body] a 3D figure ([StaffBody3D]) of the same person stands
+## in for the billboard; everything else about the sprite stays as it is.
 ## Bible: docs/content/portraits.md; art-and-audio ("Characters")
 
 ## Metres per sprite pixel: a 224 px tall person (head to boots) stands about 1.8 m.
@@ -32,6 +34,8 @@ static var _built_frame: int = -1
 ## The leader's mark's chevron, drawn once.
 static var _mark_texture: ImageTexture = null
 
+## The level of detail of the 3D figure ([PersonLook]); set before [method use_body].
+var detail: String = PersonLook.HALL
 ## The staff id shown, or &"".
 var person_id: StringName = &""
 var _record: Dictionary = {}
@@ -39,6 +43,9 @@ var _pose: String = "idle"
 var _direction: String = "front"
 var _wanted: bool = true
 var _mark: Sprite3D = null
+## The 3D figure standing in for the billboard, or null.
+var _body: StaffBody3D = null
+var _limps: bool = false
 
 
 func _init() -> void:
@@ -100,10 +107,43 @@ static func _chevron_texture() -> ImageTexture:
 	return _mark_texture
 
 
+## Stands a 3D figure in for the billboard, or brings the billboard back.
+func use_body(on: bool) -> void:
+	if on == (_body != null):
+		return
+	if on:
+		_body = StaffBody3D.new()
+		_body.name = "Body"
+		_body.detail = detail
+		_body.set_limp(_limps)
+		add_child(_body)
+		var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+		_body.face(StaffSprite3D.way_of(_direction, flip_h, camera))
+		_body.jump()
+	else:
+		_body.queue_free()
+		_body = null
+	var record: Dictionary = _record
+	_record = {}
+	show_person(person_id, record)
+
+
+## Lets the 3D figure walk with a limp (the sprite has none).
+func set_limp(on: bool) -> void:
+	_limps = on
+	if _body != null:
+		_body.set_limp(on)
+
+
+## The 3D figure standing in for the billboard, or null.
+func get_body() -> StaffBody3D:
+	return _body
+
+
 ## Shows [param id] drawn from [param record]; the sheet is built on a later frame unless
 ## the cache has it. An empty record hides the sprite.
 func show_person(id: StringName, record: Dictionary) -> void:
-	if id == person_id and record == _record and sprite_frames != null:
+	if id == person_id and record == _record and is_ready():
 		return
 	person_id = id
 	_record = record.duplicate()
@@ -118,11 +158,13 @@ func show_person(id: StringName, record: Dictionary) -> void:
 
 ## True once the sheet is built and shown.
 func is_ready() -> bool:
-	return sprite_frames != null
+	return _body.is_ready() if _body != null else sprite_frames != null
 
 
 ## Shows or hides the sprite; it shows only once its sheet is ready.
 func set_wanted(wanted: bool) -> void:
+	if _body != null and wanted and not visible:
+		_body.jump()
 	_wanted = wanted
 	visible = wanted and is_ready()
 
@@ -133,6 +175,9 @@ func set_pose(pose: String, direction: String, left: bool = false) -> void:
 	_pose = pose
 	_direction = direction
 	flip_h = left and direction == "side"
+	if _body != null:
+		var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+		_body.face(StaffSprite3D.way_of(direction, flip_h, camera))
 	_apply()
 
 
@@ -146,6 +191,20 @@ func face_motion(motion: Vector3, camera: Camera3D, pose: String = "walk") -> vo
 	var direction: String = view["direction"]
 	var left: bool = view["left"]
 	set_pose(pose, direction, left)
+	if _body != null:
+		_body.face(motion)
+
+
+## The world way someone faces who shows [param direction] (to the left with [param left]) to
+## [param camera].
+static func way_of(direction: String, left: bool, camera: Camera3D) -> Vector3:
+	var basis: Basis = camera.global_transform.basis if camera != null else Basis.IDENTITY
+	match direction:
+		"side":
+			return -basis.x if left else basis.x
+		"back":
+			return -basis.z
+	return basis.z
 
 
 ## The direction a person moving by [param motion] shows to a camera with [param basis]:
@@ -183,12 +242,19 @@ func _process(_delta: float) -> void:
 
 
 func _build() -> void:
+	if _body != null:
+		_body.show_record(_record)
+		_apply()
+		visible = _wanted
+		return
 	sprite_frames = PortraitCache.sprite_frames_for(person_id, _record)
 	_apply()
 	visible = _wanted
 
 
 func _apply() -> void:
+	if _body != null:
+		_body.play(_pose)
 	if sprite_frames == null:
 		return
 	var anim := StringName(BodyFrames.animation(_pose, _direction))

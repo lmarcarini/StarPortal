@@ -67,6 +67,7 @@ const VALUES: Dictionary = {
 		&"quick_load": {},
 		&"debug_toggle_overlay": {},
 		&"debug_toggle_cheats": {},
+		&"debug_toggle_people": {},
 		&"pause_menu": {},
 		&"view_next": {},
 		&"view_previous": {},

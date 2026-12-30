@@ -479,3 +479,5 @@ STATION_FAILED_TITLE,Failed dials,Discagens sem resposta
 STATION_FAILED_HELP,Addresses you tried that reached nothing,Endereços que você tentou e que não levaram a nada
 LEAVE_POSTS_HEAD,They will leave their posts:,Vão deixar seus postos:
 LEAVE_POSTS_FOOT,They will not go back on their own. Press GO again to send them.,Eles não voltam sozinhos aos postos. Aperte IR de novo para enviar.
+TRIAL_PEOPLE_3D,F6: sprites,F6: sprites
+TRIAL_PEOPLE_SPRITES,F6: 3D people,F6: pessoas 3D
