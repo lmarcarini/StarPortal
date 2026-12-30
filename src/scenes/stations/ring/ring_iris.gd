@@ -46,7 +46,6 @@ static func _blade(amount: float, share: float) -> ArrayMesh:
 	var hole: float = RingMesh.R_IN * cos(swing)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1)
 	var inner: Array[Vector3] = []
 	var outer: Array[Vector3] = []
 	for k: int in ARC + 1:
@@ -68,8 +67,8 @@ static func _blade(amount: float, share: float) -> ArrayMesh:
 
 static func _metal() -> StandardMaterial3D:
 	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.42, 0.44, 0.46)
-	metal.metallic = 0.6
+	metal.albedo_color = Color(0.31, 0.33, 0.35)
+	metal.metallic = 0.7
 	metal.roughness = 0.42
 	metal.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return metal
