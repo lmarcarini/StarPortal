@@ -43,7 +43,6 @@ func _ready() -> void:
 	_viewport.add_child(_surround)
 	_viewport.add_child(_floors)
 	people.bind(dressing, camera)
-	add_child(PeopleSwitch.make())
 	camera.turn_finished.connect(shell.set_quarter)
 	_on_resized()
 

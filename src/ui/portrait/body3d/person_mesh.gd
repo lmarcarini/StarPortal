@@ -1,9 +1,10 @@
 class_name PersonMesh
 extends RefCounted
-## Puts one person's mesh together from the pieces [PersonLook] names (trial, 2026-12-28): pushes
-## each piece's shapes as far as the record asks and joins the pieces that share a material, so a
-## person is one mesh of four or five surfaces with no morphing left to do while the game runs. At
-## the base's distance a person is one surface: the body's colours go into the vertices.
+## Puts one person's mesh together from the pieces [PersonLook] names: pushes each piece's shapes as
+## far as the record asks and joins the pieces that share a material, so a person is one mesh of
+## four or five surfaces with no morphing left to do while the game runs. At the base's distance a
+## person is one surface: the body's colours go into the vertices. The long part, [method shape],
+## touches no node and no picture, so it can run on another thread ([PersonJob]).
 ## Bible: docs/content/portraits.md
 
 const CLOTH: Shader = preload("res://src/ui/portrait/body3d/person_cloth.gdshader")
@@ -14,20 +15,29 @@ const PLAIN: Shader = preload("res://src/ui/portrait/body3d/person_far.gdshader"
 const STRANDS: Texture2D = preload("res://art/3d/people/hair.png")
 
 
-## The mesh of [param record]'s person from [param models], the piece meshes by name, at the level
-## of detail [param detail].
-static func build(
-	record: Dictionary, models: Dictionary[String, ArrayMesh], detail: String = PersonLook.HALL
-) -> ArrayMesh:
+## The surfaces of [param record]'s person from [param models], the pieces by name, at the level of
+## detail [param detail].
+static func shape(
+	record: Dictionary, models: Dictionary[String, PersonPieces.Piece], detail: String
+) -> Dictionary[String, Joined]:
 	var surfaces: Dictionary[String, Joined] = _joined(record, models, detail)
 	if detail == PersonLook.FAR:
-		return _as_one(surfaces, record)
+		return {"cloth": _as_one(surfaces, record)}
+	return surfaces
+
+
+## The mesh of [param surfaces], made by [method shape], with its materials.
+static func finish(
+	surfaces: Dictionary[String, Joined], record: Dictionary, detail: String
+) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for material: String in surfaces:
 		if surfaces[material].points.is_empty():
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[material].arrays())
 		out.surface_set_material(out.get_surface_count() - 1, _material(material, record))
+	if detail == PersonLook.FAR:
+		(out.surface_get_material(0) as ShaderMaterial).shader = PLAIN
 	if detail == PersonLook.NEAR:
 		PersonStudioLook.dress(out, record, surfaces["cloth"].lowest("collar"))
 	return out
@@ -35,25 +45,24 @@ static func build(
 
 ## The pieces of [param record]'s person in their shapes, joined by the material they take.
 static func _joined(
-	record: Dictionary, models: Dictionary[String, ArrayMesh], detail: String
+	record: Dictionary, models: Dictionary[String, PersonPieces.Piece], detail: String
 ) -> Dictionary[String, Joined]:
 	var out: Dictionary[String, Joined] = {}
 	var weights: Dictionary[String, float] = PersonLook.shapes(record)
 	var groups: Dictionary[String, Array] = PersonLook.pieces(record, detail)
-	var balls: PackedVector3Array = models["eyes"].surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var balls: PackedVector3Array = models["eyes"].arrays[Mesh.ARRAY_VERTEX]
 	var eyes: PersonEyes = PersonEyes.of(balls)
 	for material: String in groups:
 		var joined := Joined.new()
 		out[material] = joined
 		for piece: String in groups[material]:
-			var mesh: ArrayMesh = models.get(piece)
-			if mesh == null:
+			if not models.has(piece):
 				continue
 			var start: int = joined.points.size()
 			var turned: bool = piece.begins_with("hair_") and PersonLook.is_flipped(record)
 			if piece.begins_with("wear_patch_"):
 				turned = PersonWear.is_on_right(record)
-			joined.add(piece, mesh, weights, turned)
+			joined.add(piece, models[piece], weights, turned)
 			if piece == "head":
 				eyes.clear(joined.points, start, PersonEyes.LID)
 			elif piece == "lashes":
@@ -62,7 +71,7 @@ static func _joined(
 
 
 ## A person of the base's cut-away: one surface, with the body's colours in the vertices.
-static func _as_one(surfaces: Dictionary[String, Joined], record: Dictionary) -> ArrayMesh:
+static func _as_one(surfaces: Dictionary[String, Joined], record: Dictionary) -> Joined:
 	var body: Dictionary[String, Color] = PersonLook.body_colours(record)
 	var joined := Joined.new()
 	for kind: String in surfaces:
@@ -71,12 +80,7 @@ static func _as_one(surfaces: Dictionary[String, Joined], record: Dictionary) ->
 		elif kind != "cloth":
 			surfaces[kind].colour(body["eye" if kind == "eyes" else kind], kind)
 		joined.append(surfaces[kind])
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, joined.arrays())
-	var made: ShaderMaterial = _material("cloth", record)
-	made.shader = PLAIN
-	out.surface_set_material(0, made)
-	return out
+	return joined
 
 
 static func _material(kind: String, record: Dictionary) -> ShaderMaterial:
@@ -85,7 +89,7 @@ static func _material(kind: String, record: Dictionary) -> ShaderMaterial:
 	match kind:
 		"cloth":
 			made.shader = CLOTH
-			made.set_shader_parameter(&"paint", load(PersonLook.paint_path(record)))
+			made.set_shader_parameter(&"paint", PersonPaints.of(PersonLook.paint_path(record)))
 			var colours: Dictionary[String, Color] = PersonLook.cloth_colours(record)
 			for part: String in colours:
 				made.set_shader_parameter(StringName(part), colours[part])
@@ -106,7 +110,7 @@ static func _paint_skin(made: ShaderMaterial, record: Dictionary) -> void:
 	var body: Dictionary[String, Color] = PersonLook.body_colours(record)
 	made.shader = SKIN
 	for picture: String in ["a", "b", "c", "d"]:
-		var paint: Texture2D = load(PersonLook.face_path(record, picture))
+		var paint: Texture2D = PersonPaints.of(PersonLook.face_path(record, picture))
 		made.set_shader_parameter(StringName("paint_" + picture), paint)
 	made.set_shader_parameter(&"strands", STRANDS)
 	made.set_shader_parameter(&"skin", body["skin"])
@@ -133,29 +137,35 @@ class Joined:
 	## The first point of each piece, by name.
 	var _starts: Dictionary[String, int] = {}
 
-	## Adds [param mesh], the piece [param piece], with each shape pushed as far as [param pushed]
+	## Adds [param from], the piece [param piece], with each shape pushed as far as [param pushed]
 	## says, and [param turned] left for right.
 	func add(
-		piece: String, mesh: ArrayMesh, pushed: Dictionary[String, float], turned: bool = false
+		piece: String,
+		from: PersonPieces.Piece,
+		pushed: Dictionary[String, float],
+		turned: bool = false
 	) -> void:
-		var from: Array = mesh.surface_get_arrays(0)
-		var spots: PackedVector3Array = from[Mesh.ARRAY_VERTEX]
-		var facing: PackedVector3Array = from[Mesh.ARRAY_NORMAL]
-		_push(mesh, pushed, spots, facing)
-		var corners: PackedInt32Array = from[Mesh.ARRAY_INDEX]
+		var spots: PackedVector3Array = from.arrays[Mesh.ARRAY_VERTEX]
+		var facing: PackedVector3Array = from.arrays[Mesh.ARRAY_NORMAL]
+		# The piece is kept for the next person.
+		spots = spots.duplicate()
+		facing = facing.duplicate()
+		_push(from, pushed, spots, facing)
+		var corners: PackedInt32Array = from.arrays[Mesh.ARRAY_INDEX]
 		if turned:
 			var mirror := Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, 1.0)))
 			spots = mirror * spots
 			facing = mirror * facing
+			corners = corners.duplicate()
 			corners.reverse()
 		var start: int = points.size()
 		_starts[piece] = start
 		for index: int in corners:
 			_indices.append(start + index)
-		var places: PackedVector2Array = from[Mesh.ARRAY_TEX_UV]
-		var shade: PackedColorArray = from[Mesh.ARRAY_COLOR]
-		var bones: PackedInt32Array = from[Mesh.ARRAY_BONES]
-		var weights: PackedFloat32Array = from[Mesh.ARRAY_WEIGHTS]
+		var places: PackedVector2Array = from.arrays[Mesh.ARRAY_TEX_UV]
+		var shade: PackedColorArray = from.arrays[Mesh.ARRAY_COLOR]
+		var bones: PackedInt32Array = from.arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = from.arrays[Mesh.ARRAY_WEIGHTS]
 		points.append_array(spots)
 		_normals.append_array(facing)
 		uvs.append_array(places)
@@ -226,21 +236,20 @@ class Joined:
 		return out
 
 	func _push(
-		mesh: ArrayMesh,
+		from: PersonPieces.Piece,
 		pushed: Dictionary[String, float],
 		spots: PackedVector3Array,
 		facing: PackedVector3Array
 	) -> void:
 		var base_spots: PackedVector3Array = spots.duplicate()
 		var base_facing: PackedVector3Array = facing.duplicate()
-		var whole: bool = mesh.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED
-		var kept: Array[Array] = mesh.surface_get_blend_shape_arrays(0)
-		for shape: int in kept.size():
-			var share: float = pushed.get(String(mesh.get_blend_shape_name(shape)), 0.0)
+		var whole: bool = from.is_whole
+		for shape: String in from.shapes:
+			var share: float = pushed.get(shape, 0.0)
 			if share == 0.0:
 				continue
-			var to_spots: PackedVector3Array = kept[shape][Mesh.ARRAY_VERTEX]
-			var to_facing: PackedVector3Array = kept[shape][Mesh.ARRAY_NORMAL]
+			var to_spots: PackedVector3Array = from.shapes[shape][0]
+			var to_facing: PackedVector3Array = from.shapes[shape][1]
 			for i: int in spots.size():
 				var spot: Vector3 = to_spots[i] - base_spots[i] if whole else to_spots[i]
 				var way: Vector3 = to_facing[i] - base_facing[i] if whole else to_facing[i]

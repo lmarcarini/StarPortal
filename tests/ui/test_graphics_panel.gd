@@ -24,9 +24,9 @@ func test_keys_write_the_settings() -> void:
 	assert_bool(panel.is_on(&"screen_grain")).is_equal(not grain)
 	panel.toggle(&"ambient_movement")
 	assert_bool(panel.is_on(&"ambient_movement")).is_true()
-	panel.get_buttons()[3].pressed.emit()
+	panel.get_buttons()[4].pressed.emit()
 	assert_str(str(Settings.get_value(&"display", &"quality"))).is_equal("low")
-	assert_int(panel.get_buttons().size()).is_equal(5)
+	assert_int(panel.get_buttons().size()).is_equal(6)
 
 
 func test_switching_3d_is_live() -> void:

@@ -3,9 +3,9 @@ extends Node
 ## Draws the heavy views once, out of sight, as the last part of loading a game: the Base
 ## cut-away, a Drone picture (DroneWarmUp, once a run), the Ring's open horizon, the portal
 ## console with everything on it lit and the Office's desk. The graphics card prepares a view's
-## materials the first time it draws them; done here, the first visit to the Base or the
-## Office, the first wormhole and the first flight do not stop for it. A black cover hides the
-## wait and fades to the game. Does nothing without a renderer.
+## materials the first time it draws them, people included (PeopleWarmUp); done here, the first
+## visit to the Base or the Office, the first wormhole and the first flight do not stop for it. A
+## black cover hides the wait and fades to the game. Does nothing without a renderer.
 ## Bible: docs/bible/technical-architecture.md#signals-and-scenes
 
 ## Everything was drawn; the cover clears and the node frees itself after this.
@@ -51,6 +51,7 @@ func _run() -> void:
 	var hall: StepDrawing = _hold_hall()
 	for _frame: int in SETTLE_FRAMES:
 		await get_tree().process_frame
+	await PeopleWarmUp.prepare(get_tree())
 	if hall != null:
 		await _draw_hall(hall)
 	await _draw_base()
@@ -58,6 +59,7 @@ func _run() -> void:
 		await _draw_drone_picture()
 	await _draw_console()
 	await _draw_desk()
+	await PeopleWarmUp.photograph(_state.staff.people, get_tree())
 	if hall != null:
 		hall.release()
 	finished.emit()
@@ -78,19 +80,31 @@ func _hold_hall() -> StepDrawing:
 ## The Gate hall as it stands, then again with the Ring's horizon open: its light on the hall
 ## makes the graphics card prepare every material once more.
 func _draw_hall(hall: StepDrawing) -> void:
+	var people: Node3D = await _people_on_ramp()
 	await hall.draw()
 	var ring: RingLayer = _closed_ring()
-	if ring == null:
-		return
-	await hall.draw(func() -> void: ring.open_amount = 1.0)
-	ring.open_amount = 0.0
+	if ring != null:
+		await hall.draw(func() -> void: ring.open_amount = 1.0)
+		ring.open_amount = 0.0
+	if people != null:
+		people.queue_free()
+
+
+## A woman and a man on the ramp, where the first team will stand in the horizon's light; null
+## with 3D people off.
+func _people_on_ramp() -> Node3D:
+	var gate: GateStationView = _switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
+	var ramp := gate.get_station().get_3d().get_root().get_node_or_null(^"TeamOnRamp") as TeamOnRamp
+	if ramp == null:
+		return null
+	return await PeopleWarmUp.stand_in(ramp, PersonLook.HALL, ramp.to_global(ramp.slot(0)))
 
 
 func _draw_base() -> void:
 	var host: BaseView3DHost = _base_host()
 	var level: SubViewport = null if host == null else host.warm_up()
 	if level != null:
-		await _draw_once(level)
+		await _draw_with_people(level, level.get_camera_3d(), PersonLook.FAR)
 
 
 func _draw_drone_picture() -> void:
@@ -101,7 +115,8 @@ func _draw_drone_picture() -> void:
 	await get_tree().process_frame
 	var picture: SubViewport = DroneWarmUp.picture(spec)
 	add_child(picture)
-	await _draw_once(DroneCamera.inner_of(picture))
+	var camera: Camera3D = DroneCamera.camera_of(picture)
+	await _draw_with_people(DroneCamera.inner_of(picture), camera, PersonLook.HALL)
 	picture.queue_free()
 
 
@@ -123,6 +138,19 @@ func _draw_desk() -> void:
 	await get_tree().process_frame
 	office.desk.lay_sheets()
 	await _draw_once(office.desk.stage.get_view())
+
+
+## Draws [param viewport] once with two people of the level [param detail] before its camera.
+func _draw_with_people(viewport: SubViewport, camera: Camera3D, detail: String) -> void:
+	var people: Node3D = null
+	if camera != null:
+		var parent := camera.get_parent() as Node3D
+		if parent != null:
+			var place: Vector3 = PeopleWarmUp.floor_before(camera)
+			people = await PeopleWarmUp.stand_in(parent, detail, place)
+	await _draw_once(viewport)
+	if people != null:
+		people.queue_free()
 
 
 func _draw_once(viewport: SubViewport) -> void:

@@ -20,7 +20,6 @@ const ACTIONS: Array[StringName] = [
 	&"quick_load",
 	&"debug_toggle_overlay",
 	&"debug_toggle_cheats",
-	&"debug_toggle_people",
 	&"pause_menu",
 	&"view_next",
 	&"view_previous",
@@ -121,11 +120,6 @@ const DEFAULTS: Dictionary = {
 	&"debug_toggle_cheats":
 	{
 		KEYBOARD: [{"kind": InputEventCodec.KIND_KEY, "physical_keycode": KEY_F10}],
-		GAMEPAD: [],
-	},
-	&"debug_toggle_people":
-	{
-		KEYBOARD: [{"kind": InputEventCodec.KIND_KEY, "physical_keycode": KEY_F6}],
 		GAMEPAD: [],
 	},
 	&"pause_menu":

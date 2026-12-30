@@ -256,7 +256,7 @@ func _show(figure: PersonFigure, id: StringName, on: bool) -> bool:
 		var person: PersonState = _state.staff.find_person(id)
 		if person == null or person.appearance.is_empty():
 			return false
-		figure.sprite = PeopleSwitch.new_person(PersonLook.FAR)
+		figure.sprite = PeopleStyle.new_person(PersonLook.FAR)
 		figure.sprite.set_limp(person.is_injured())
 		figure.sprite.name = "Person_%s" % id
 		figure.sprite.scale = Vector3.ONE * FIGURE_SCALE

@@ -20,6 +20,8 @@ const VALUES: Dictionary = {
 		&"quality": "medium",
 		# 3D stations (M5): the Gate hall in 3D; off falls back to the 2D plate (low-end machines).
 		&"stations_3d": true,
+		# People as 3D figures and their photographs; off shows them as drawn (PeopleStyle).
+		&"people_3d": true,
 	},
 	&"audio":
 	{
@@ -67,7 +69,6 @@ const VALUES: Dictionary = {
 		&"quick_load": {},
 		&"debug_toggle_overlay": {},
 		&"debug_toggle_cheats": {},
-		&"debug_toggle_people": {},
 		&"pause_menu": {},
 		&"view_next": {},
 		&"view_previous": {},

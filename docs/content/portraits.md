@@ -57,6 +57,14 @@ Other peoples have their own generators: see "Other peoples" below.
 - The contour runs only round the whole figure. The torso and sleeves take one light at the shoulders and part from the armpit down, as in the portrait.
 - An animation of the body sprite is drawn the first time it is played, not with the whole sheet.
 
+## 3D people (owner, 2026-12-30)
+
+Staff are 3D figures everywhere, and their portraits are photographs of those figures. "3D PEOPLE" on the Graphics page (`display/people_3d`, on by default) brings the drawings back.
+
+- **Where:** the Gate hall, the base's cut-away, the Drone's picture, the Personnel list and page, candidates, the faces on team and room keys, and human callers. Other peoples, the Kindred included, exist only as drawings.
+- **Loading:** `PeopleWarmUp` reads the models and pictures behind the loading screen, draws a woman and a man in each view, and photographs the staff. `PersonJob` puts each person together on another thread, so nobody stops the game when they appear.
+- **Waiting:** until a photograph is taken its empty ground shows. The drawing never stands in for it, because the change flickers.
+
 ## Ancestry (owner, 2026-12-30)
 
 Faces come from specific places, never from "European" or "East Asian". Each person's family is one people, or two for about a third of the staff.
@@ -65,7 +73,7 @@ Faces come from specific places, never from "European" or "East Asian". Each per
 - Someone with two families has a skin tone between theirs, and half of each one's face.
 - A few surnames tell the family most of the time (`SURNAMES`: Arai, Haddad, Rossi...). Portuguese surnames tell nothing, because in Brazil people of every family have them.
 - The record holds `ancestry` and `ancestry_two`. A record from an older save has neither; its family is worked out from its skin and stays the same.
-- 3D faces (trial): `PersonAncestry` holds the shapes of each people's face, its undertone and how often it is freckled. Everyone differs a little from the recipe. Show peoples by many small features together; never by slanted or closed eyes, or one oversized feature.
+- 3D faces: `PersonAncestry` holds the shapes of each people's face, its undertone and how often it is freckled. Everyone differs a little from the recipe. Show peoples by many small features together; never by slanted or closed eyes, or one oversized feature.
 - About a quarter of the staff have one to three moles. Freckles are commonest among the Irish.
 - The 2D portraits follow the colours and the hair, not the face shapes.
 

@@ -40,7 +40,7 @@ built by `tools/artefacts/build_spine.py`; `source/spine.blend` is the editable 
 bakes `desk_shade.png`, the soft shadows on the desk; `star_globe.png` is painted by
 `tools/office/paint_star_globe.py`. The words, photographs and cards are laid on it by the game.
 
-`people/`: the 3D staff of the trial of 2026-12-28 (F6 swaps them for the drawn staff), built by
+`people/`: the 3D staff, built by
 `tools/people/build_people.py`: `person_female.glb` and `person_male.glb` hold the bodies, clothes,
 hair and movements in pieces, and the `*.png` are their paint; the game puts a person together from
 their appearance record (`src/ui/portrait/body3d/`). `person_*.glb` is for the Gate hall (about

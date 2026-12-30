@@ -10,6 +10,8 @@ extends PortraitRenderer
 ## through the top of the head. A faint wash of the mood's tint lies over it. Idle: a
 ## one-pixel breath. Other peoples (kind &"alien") are drawn and shown alike. A &"picture"
 ## kind shows its file instead, a pixel-art square of the same size (PortraitPainter.SIZE).
+## With 3D people on (PeopleStyle), a human is the photograph of their 3D figure instead, in the
+## same place and size, on a layer of its own so that the place behind keeps its hard pixels.
 ## Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
 ## Bible: docs/content/dialogue-screen.md section 3; docs/content/portraits.md
 
@@ -22,6 +24,8 @@ const FIT_SHARE: float = 0.8
 const WASH: float = 0.12
 ## Seconds of one breath.
 const BREATH_SECONDS: float = 4.0
+## Puts a cut-out photograph against the light, as PortraitShadow does a drawing.
+const SHADOW: Shader = preload("res://src/ui/dialog/photo_shadow.gdshader")
 ## Per mood: the backdrop's tint.
 const LIGHT: Dictionary[StringName, Color] = {
 	&"neutral": Color(0.55, 0.5, 0.35),
@@ -34,6 +38,8 @@ var _texture: Texture2D = null
 var _id: StringName = &""
 var _record: Dictionary = {}
 var _time: float = 0.0
+## The photograph's layer, over the place; null while the portrait is drawn.
+var _layer: Control = null
 
 
 ## The appearance record [param portrait] stands for: rolled from its "seed" and "field",
@@ -75,6 +81,12 @@ func show_record(id: StringName, record: Dictionary) -> void:
 		return
 	_id = id
 	_record = record
+	PeopleStyle.follow(self)
+	_paint()
+
+
+## Follows [PeopleStyle]: the photograph, or the drawn portrait.
+func use_body(_on: bool) -> void:
 	_paint()
 
 
@@ -94,11 +106,41 @@ func get_texture() -> Texture2D:
 func _paint() -> void:
 	if _record.is_empty():
 		return
-	if backdrop == null and not def.in_shadow:
+	_show_layer(PeopleStyle.has_photograph(_record))
+	if _layer != null:
+		_texture = PortraitStudio.picture_of(_record, PortraitStudio.Kind.FIGURE, _paint)
+	elif backdrop == null and not def.in_shadow:
 		_texture = PortraitCache.texture_for(_id, _record)
 	else:
 		_texture = PortraitCache.figure_for(_id, _record, def.in_shadow)
 	queue_redraw()
+
+
+## Makes or takes away the photograph's layer.
+func _show_layer(on: bool) -> void:
+	if on == (_layer != null):
+		return
+	if not on:
+		_layer.queue_free()
+		_layer = null
+		return
+	_layer = Control.new()
+	_layer.name = "Photograph"
+	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if def.in_shadow:
+		var shadow := ShaderMaterial.new()
+		shadow.shader = SHADOW
+		_layer.material = shadow
+	_layer.draw.connect(_draw_layer)
+	add_child(_layer)
+
+
+func _draw_layer() -> void:
+	_draw_person(_layer)
+	if not def.in_shadow:
+		_draw_wash(_layer)
 
 
 func _process(delta: float) -> void:
@@ -137,38 +179,55 @@ func portrait_rect() -> Rect2:
 
 
 func _draw() -> void:
-	if def == null or _texture == null or size.x <= 0.0:
+	if def == null or size.x <= 0.0 or (_texture == null and _layer == null):
 		return
-	var tint: Color = LIGHT.get(mood, LIGHT[&"neutral"])
-	var at: Rect2 = portrait_rect()
 	if backdrop != null:
 		draw_backdrop(scale_for(size))
-	_draw_margins(at)
-	draw_texture_rect(_texture, at, false)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(tint, WASH))
+	elif _layer != null:
+		draw_texture_rect(PortraitStudio.blank(), Rect2(Vector2.ZERO, size), false)
+	if _layer != null:
+		_layer.queue_redraw()
+	else:
+		_draw_person(self)
+		_draw_wash(self)
+
+
+## Lays the mood's light over all that [param item] shows.
+func _draw_wash(item: CanvasItem) -> void:
+	var tint: Color = LIGHT.get(mood, LIGHT[&"neutral"])
+	item.draw_rect(Rect2(Vector2.ZERO, size), Color(tint, WASH))
+
+
+## Draws the person, once there is a picture, on [param item].
+func _draw_person(item: CanvasItem) -> void:
+	if _texture == null:
+		return
+	var at: Rect2 = portrait_rect()
+	_draw_margins(item, at)
+	item.draw_texture_rect(_texture, at, false)
 
 
 ## Fills whatever the portrait at [param at] leaves uncovered with its own edge pixels
 ## stretched outward, so the shoulders (and the navy ground, with no place behind) run on to the
 ## window's edges.
-func _draw_margins(at: Rect2) -> void:
-	var last: float = PortraitPainter.SIZE - 1
-	var full: float = PortraitPainter.SIZE
+func _draw_margins(item: CanvasItem, at: Rect2) -> void:
+	var full: float = _texture.get_width()
+	var last: float = full - 1.0
 	if at.position.x > 0.0:
 		var width: float = at.position.x
-		draw_texture_rect_region(
+		item.draw_texture_rect_region(
 			_texture, Rect2(0.0, at.position.y, width, at.size.y), Rect2(0, 0, 1, full)
 		)
-		draw_texture_rect_region(
+		item.draw_texture_rect_region(
 			_texture,
 			Rect2(at.end.x, at.position.y, size.x - at.end.x, at.size.y),
 			Rect2(last, 0, 1, full)
 		)
 	if at.position.y > 0.0:
-		draw_texture_rect_region(
+		item.draw_texture_rect_region(
 			_texture, Rect2(0.0, 0.0, size.x, at.position.y), Rect2(0, 0, full, 1)
 		)
 	if at.end.y < size.y:
-		draw_texture_rect_region(
+		item.draw_texture_rect_region(
 			_texture, Rect2(0.0, at.end.y, size.x, size.y - at.end.y), Rect2(0, last, full, 1)
 		)

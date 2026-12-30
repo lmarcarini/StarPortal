@@ -64,8 +64,9 @@ static func draw_face(
 	if not person.appearance.is_empty():
 		# The real portrait's face window (owner request 2026-11-27: the Base STAFF keys
 		# showed the stand-in silhouette while the Personnel office showed the portrait).
-		var full: ImageTexture = PortraitCache.texture_for(person.id, person.appearance)
-		item.draw_texture_rect_region(full, rect, StaffPortrait.head_window(rect.size))
+		var full: Texture2D = _portrait_of(item, person)
+		var window: Rect2 = StaffPortrait.head_window(rect.size)
+		item.draw_texture_rect_region(full, rect, StaffPortrait.on_texture(window, full))
 	else:
 		_draw_stand_in(item, rect)
 	item.draw_rect(rect, RefPaint.INK, false, 2.0)
@@ -73,6 +74,18 @@ static func draw_face(
 		HardwareIcons.draw(
 			item, &"injured", Rect2(rect.end.x - 20, rect.position.y + 2, 18, 18), RefPaint.RED
 		)
+
+
+## The portrait of [param person]: the photograph (its empty ground until it is taken; then
+## [param item] draws itself again), or the drawing.
+static func _portrait_of(item: CanvasItem, person: PersonState) -> Texture2D:
+	PeopleStyle.redraw(item)
+	if not PeopleStyle.has_photograph(person.appearance):
+		return PortraitCache.texture_for(person.id, person.appearance)
+	var picture: ImageTexture = PortraitStudio.picture_of(
+		person.appearance, PortraitStudio.Kind.SMALL, item.queue_redraw
+	)
+	return picture if picture != null else PortraitStudio.blank()
 
 
 ## The head-and-shoulders silhouette for a person with no portrait record.

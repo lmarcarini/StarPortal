@@ -1,6 +1,6 @@
 class_name PersonDetails
 extends RefCounted
-## What a photographed person wears on the chest (trial, 2026-12-29): the badge, stripe,
+## What a photographed person wears on the chest: the badge, stripe,
 ## stethoscope, straps and the like that [PortraitPartsOutfit] draws, at the drawn portrait's own
 ## places. They are strips of art/3d/people/details.png (tools/people/details.py), laid over one
 ## another here.

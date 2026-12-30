@@ -51,7 +51,6 @@ func _init() -> void:
 	_portrait.position = FOLDER.position + DossierPaint.PHOTO_AT
 	add_child(_portrait)
 	add_child(desk_key)
-	add_child(PeopleSwitch.make())
 
 
 ## Opens on [param candidate_id] of [param state].

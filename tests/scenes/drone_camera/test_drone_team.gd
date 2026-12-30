@@ -114,8 +114,24 @@ func test_a_team_in_trouble_waits() -> void:
 	assert_array(_positions(team)).is_equal(before)
 
 
-## Thermal gives every body its heat, cut to the outline of its picture, and off takes it away.
+## Thermal gives every body its heat, and off takes it away.
 func test_the_thermal_camera_shows_them() -> void:
+	var team: DroneTeam = _team(_state())
+	var root: Node3D = auto_free(Node3D.new())
+	add_child(root)
+	root.add_child(team)
+	while StaffSprite3D.pending() > 0:
+		StaffSprite3D.build_next()
+	var person: MeshInstance3D = team.sprites()[0].find_child("Person", true, false)
+	DroneThermal.set_on(root, true)
+	assert_bool((person.material_override as StandardMaterial3D).emission_enabled).is_true()
+	DroneThermal.set_on(root, false)
+	assert_object(person.material_override).is_null()
+
+
+## The heat of drawn people is cut to the outline of their picture.
+func test_the_thermal_camera_shows_drawn_people() -> void:
+	Settings.set_value(&"display", PeopleStyle.SETTING, false)
 	var team: DroneTeam = _team(_state())
 	var root: Node3D = auto_free(Node3D.new())
 	add_child(root)
@@ -130,6 +146,7 @@ func test_the_thermal_camera_shows_them() -> void:
 	DroneThermal.set_on(root, false)
 	for sprite: StaffSprite3D in team.sprites():
 		assert_object(sprite.material_override).is_null()
+	Settings.set_value(&"display", PeopleStyle.SETTING, true)
 
 
 func _positions(team: DroneTeam) -> Array[Vector3]:

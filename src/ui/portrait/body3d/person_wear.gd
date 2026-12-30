@@ -1,7 +1,7 @@
 class_name PersonWear
 extends RefCounted
-## What makes one person's glasses, eyepatch, scar or moles their own (trial,
-## 2026-12-30). The record names only the kind; the frame, the colour, the scar and the side of the
+## What makes one person's glasses, eyepatch, scar or moles their own. The
+## record names only the kind; the frame, the colour, the scar and the side of the
 ## face come from the person's own seed, so they never change. The shapes
 ## are tools/people/wear.py's and scars.py's.
 ## Bible: docs/content/portraits.md

@@ -28,14 +28,11 @@ func _faces(count: int, changes: Dictionary = {}) -> Array[Dictionary]:
 	return out
 
 
-## The pieces of the model for [param record] at the level [param detail]: name to mesh.
-func _models(record: Dictionary, detail: String = PersonLook.NEAR) -> Dictionary[String, ArrayMesh]:
-	var path: String = PersonLook.model_path(record, detail)
-	var model: Node = auto_free((load(path) as PackedScene).instantiate())
-	var out: Dictionary[String, ArrayMesh] = {}
-	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
-		out[String(node.name)] = (node as MeshInstance3D).mesh as ArrayMesh
-	return out
+## The pieces of the model for [param record] at the level [param detail], by name.
+func _models(
+	record: Dictionary, detail: String = PersonLook.NEAR
+) -> Dictionary[String, PersonPieces.Piece]:
+	return PersonPieces.of(PersonLook.model_path(record, detail)).by_name
 
 
 func test_the_lids_lie_over_the_eyes_of_every_face() -> void:
@@ -75,11 +72,11 @@ func test_the_glasses_are_clear_of_the_skin() -> void:
 
 func test_a_beard_moves_with_the_skin_it_grows_on() -> void:
 	for detail: String in [PersonLook.NEAR, PersonLook.HALL, PersonLook.FAR]:
-		var models: Dictionary[String, ArrayMesh] = _models(_record("male"), detail)
-		var skin: Array = models["head"].surface_get_arrays(0)
+		var models: Dictionary[String, PersonPieces.Piece] = _models(_record("male"), detail)
+		var skin: Array = models["head"].arrays
 		var spots: PackedVector3Array = skin[Mesh.ARRAY_VERTEX]
 		for piece: String in ["beard_beard", "beard_moustache"]:
-			var hair: Array = models[piece].surface_get_arrays(0)
+			var hair: Array = models[piece].arrays
 			var points: PackedVector3Array = hair[Mesh.ARRAY_VERTEX]
 			for at: int in range(0, points.size(), 97):
 				var near: int = 0
@@ -131,7 +128,7 @@ func test_a_bald_head_shows_less_hair_on_the_skin_than_a_clipped_one() -> void:
 
 func test_every_portrait_has_a_collar_and_its_paint() -> void:
 	for record: Dictionary in _faces(12):
-		var pieces: Dictionary[String, ArrayMesh] = _models(record)
+		var pieces: Dictionary[String, PersonPieces.Piece] = _models(record)
 		assert_array(pieces.keys()).contains(["collar_%s" % PersonLook.collar(record)])
 		for picture: String in ["a", "b", "c", "d"]:
 			assert_bool(ResourceLoader.exists(PersonLook.face_path(record, picture))).is_true()
@@ -139,7 +136,7 @@ func test_every_portrait_has_a_collar_and_its_paint() -> void:
 
 func test_a_portrait_is_made_of_the_studio_s_materials() -> void:
 	var record: Dictionary = _record("female")
-	var mesh: ArrayMesh = PersonMesh.build(record, _models(record), PersonLook.NEAR)
+	var mesh: ArrayMesh = PersonJob.at_once(record, PersonLook.NEAR).mesh()
 	var shaders: Array[Shader] = []
 	for surface: int in mesh.get_surface_count():
 		shaders.append((mesh.surface_get_material(surface) as ShaderMaterial).shader)
