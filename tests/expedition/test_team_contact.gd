@@ -1,6 +1,6 @@
 ## Tests for talking to a team only through an open gate (M4.9-11): hail and Carry on, hail
-## and Come home now, the team's distress call and Come through, a closed Shutter opening for
-## the team's code, overdue then a rescue.
+## and Come home now, the team's distress call and Come through,
+## overdue then a rescue.
 ## Bible: docs/content/interface-rethink.md section 4; m3-beyond-the-ring.md section 4
 extends GdUnitTestSuite
 
@@ -69,12 +69,10 @@ func test_stay_longer_moves_the_return() -> void:
 func test_distress_and_come_through() -> void:
 	var simulation: Simulation = _simulation(0)
 	_send_and_close(simulation)
-	_state.gate.shutter = GateState.Shutter.CLOSED
 	Fixture.advance(simulation, DAY + 3)
 	assert_bool(_state.gate.has_incoming()).is_true()
 	var stored: float = _state.power.stored_mwh
 	assert_bool(simulation.submit(AnswerIncomingCommand.new()).is_ok).is_true()
-	assert_int(_state.gate.shutter).is_equal(GateState.Shutter.OPEN)
 	assert_bool(TeamContactRules.is_team_call(_state)).is_true()
 	var through: OrderTeamCommand = OrderTeamCommand.create(TeamContactRules.Order.COME_THROUGH)
 	assert_bool(simulation.submit(through).is_ok).is_true()

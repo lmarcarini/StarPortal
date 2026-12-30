@@ -60,21 +60,24 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 	if not plan.coming_home and not CriticalRules.tick(state, plan):
 		ExpeditionRescue.lose_team(state, ExpeditionRescue.LOST_NO_ANSWER)
 		return
+	if plan.is_at_ring():
+		TeamReturn.tick(state, plan)
+		return
 	if plan.mode == ExpeditionState.Mode.MISSING:
 		ExpeditionRescue.tick(state, state.random.stream(ID))
 		return
 	if plan.mode == ExpeditionState.Mode.AWAY and plan.coming_home:
-		_return(state, state.random.stream(ID))
+		TeamReturn.start(state, plan)
 		return
 	if _turned_back(state, plan):
-		_return(state, state.random.stream(ID))
+		TeamReturn.start(state, plan)
 		return
 	if state.clock.tick - plan.departed_tick >= FirstMeeting.WALK_TICKS:
 		FirstMeeting.ring(state, plan.world_id, plan.purpose, plan.number)
 	_tick_day(state, plan)
 	if plan.mode != ExpeditionState.Mode.AWAY or state.clock.tick < plan.next_day_end_tick():
 		return
-	if state.gate.mode == GateState.RingMode.LOCKED or state.gate.has_incoming():
+	if state.gate.mode == GateState.RingMode.LOCKED or not _is_quiet(state):
 		return
 	if plan.trouble != null:
 		FieldTrouble.land(state, plan)
@@ -84,7 +87,7 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 	if result == ExpeditionState.DAY_MISSED:
 		ExpeditionRescue.miss(state)
 	elif plan.day_results.size() >= plan.days() or plan.recalled:
-		_return(state, state.random.stream(ID))
+		TeamReturn.start(state, plan)
 
 
 ## The event of the day [param plan]'s team is in happens when it is due, and a setback that waits
@@ -106,62 +109,9 @@ func _turned_back(state: GameState, plan: ExpeditionState) -> bool:
 	return ExpeditionFieldDay.turn_back(state)
 
 
-func _return(state: GameState, rng: RandomNumberGenerator) -> void:
-	var plan: ExpeditionState = state.expedition
-	var world_id: StringName = plan.world_id
-	var purpose: int = plan.purpose
-	var team: Array[String] = team_names(state)
-	var success: bool = false
-	var found: Array[StringName] = []
-	var added: Dictionary = {}
-	var had: TripFinds.Before = TripFinds.before(state, world_id)
-	var page: TripPage = TripPages.open_page(state, plan.number)
-	var scripted: bool = plan.scripted
-	var number: int = plan.number
-	if plan.day_results.size() >= plan.days():
-		success = ExpeditionReturns.apply(state, rng, found, added)
-		SpecimenRules.add(state, world_id)
-	var early: bool = plan.coming_home
-	var days: int = plan.day_results.size()
-	var brought: Array[Dictionary] = TripFinds.since(state, world_id, had)
-	if page != null:
-		page.brought = brought
-	TripPages.close(state, plan, _page_outcome(success, early), added)
-	CriticalRules.remove(state, CriticalRules.dead(state, plan), world_id)
-	plan.clear()
-	TeamContactRules.open_return(state, world_id)
-	state.events.post(RETURNED_EVENT, [world_id, purpose, success, team])
-	var summary: Dictionary = {
-		"purpose": purpose,
-		"success": success,
-		"early": early,
-		"team": team,
-		"days": days,
-		"specimens": _specimens(brought),
-		"found": found,
-	}
-	state.events.post(&"team_debrief", [world_id, summary])
-	var met: bool = success and FirstMeeting.ring(state, world_id, purpose, number)
-	if not scripted and not met:
-		FindCall.ring(state, page)
-	if state.flags.get(PROLOGUE_FLAG, false) != true:
-		state.flags[PROLOGUE_FLAG] = true
-		state.events.post(PROLOGUE_EVENT, [world_id])
-
-
-## The trip page's outcome of a return: "early" when called home, else "success" or "failed".
-static func _page_outcome(success: bool, early: bool) -> String:
-	if early:
-		return "early"
-	return "success" if success else "failed"
-
-
-## How many specimens are among [param brought].
-static func _specimens(brought: Array[Dictionary]) -> int:
-	var count: int = 0
-	for find: Dictionary in TripFinds.of_kind(brought, TripFinds.SPECIMENS):
-		count += type_convert(find["n"], TYPE_INT)
-	return count
+## True when no call rings and no raid holds the Ring.
+static func _is_quiet(state: GameState) -> bool:
+	return not state.gate.has_incoming() and not IncomingCalls.is_jammed(state)
 
 
 ## The names of the living of [param state]'s team, leader first.

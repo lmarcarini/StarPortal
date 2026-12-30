@@ -50,14 +50,32 @@ func tick(state: GameState) -> void:
 			if end_tick - state.gate.dial_started_tick >= state.balance.dial_duration_ticks:
 				_resolve(state, end_tick)
 		GateState.RingMode.LOCKED:
-			if TeamContactRules.return_done(state):
+			var home: bool = TeamContactRules.return_done(state)
+			if home or StrangerRules.is_done(state):
 				RingControl.close(state.gate)
-				state.events.post(&"wormhole_closed", [&"team_home"])
+				state.events.post(&"wormhole_closed", [&"team_home" if home else &"timeout"])
 				return
 			var reason: StringName = _close_reason(state, end_tick)
 			if not reason.is_empty():
 				RingControl.close(state.gate)
 				state.events.post(&"wormhole_closed", [reason])
+
+
+## The daily roll of a stranger's call (StrangerRules).
+func on_day(state: GameState) -> void:
+	if state.galaxy != null:
+		StrangerRules.on_day(state)
+
+
+## A call nobody settled: a people's or a team's call for help is ignored, the rest settle by
+## themselves (IncomingCalls: a team coming home, a raid, a stranger).
+func _time_out(state: GameState) -> void:
+	var asks: bool = state.gate.incoming_conversation.is_empty()
+	asks = asks or state.conversation_defs.has(state.gate.incoming_conversation)
+	if asks:
+		IncomingRules.ignore(state)
+	else:
+		IncomingCalls.resolve(state)
 
 
 ## Resolves the dial in progress at [param end_tick]: spends the outcome's cost, logs the
@@ -108,9 +126,9 @@ func _run_incoming(state: GameState) -> void:
 	var gate: GateState = state.gate
 	if gate.has_incoming():
 		if state.clock.tick >= gate.incoming_until_tick:
-			IncomingRules.ignore(state)
+			_time_out(state)
 		return
-	if state.conversations.active != null:
+	if state.conversations.active != null or IncomingCalls.is_jammed(state):
 		return
 	var caller: ExpeditionState = state.expeditions.next_caller()
 	if caller != null:

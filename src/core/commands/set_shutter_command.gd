@@ -35,7 +35,8 @@ func get_type() -> StringName:
 func validate(state: GameState) -> CommandResult:
 	if not ShutterRules.is_installed(state):
 		return CommandResult.fail(&"not_installed")
-	if closed and state.gate.mode == GateState.RingMode.LOCKED:
+	var open: bool = state.gate.mode == GateState.RingMode.LOCKED
+	if closed and (open or IncomingCalls.is_jammed(state)):
 		return CommandResult.fail(&"wormhole_open")
 	return CommandResult.ok()
 

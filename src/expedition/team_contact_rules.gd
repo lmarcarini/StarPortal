@@ -152,15 +152,13 @@ static func start_call(state: GameState) -> void:
 
 
 ## The base answers the call of the calling team (ExpeditionsState.caller): the Ring locks to
-## its world at no charge; a closed Shutter opens for the team's code. Does nothing when that
-## team is no longer out.
+## its world at no charge. Does nothing when that team is no longer out.
 static func answer_call(state: GameState) -> void:
 	var plan: ExpeditionState = state.expeditions.caller()
 	if plan == null:
 		state.gate.clear_incoming()
 		return
 	RingControl.answer_incoming(state.gate, plan.world_id, state.clock.tick)
-	state.gate.shutter = GateState.Shutter.OPEN
 	plan.calling = false
 	state.expeditions.caller_number = 0
 	hear(state)
@@ -170,17 +168,16 @@ static func answer_call(state: GameState) -> void:
 
 
 ## The team comes home through its own friendly wormhole: the Ring opens as an answered
-## incoming lock from [param world] (no charge, no answer awaited; a closed Shutter opens for
-## the team's code). Does nothing while the Ring is busy.
+## incoming lock from [param world] (no charge). Only a call of its own may be ringing. Does
+## nothing while a wormhole is open or a dial runs.
 static func open_return(state: GameState, world: StringName) -> void:
 	var gate: GateState = state.gate
-	if gate.mode != GateState.RingMode.IDLE or gate.has_incoming():
+	if gate.mode != GateState.RingMode.IDLE:
 		return
 	gate.incoming_faction = TEAM_CALLER
 	gate.incoming_conversation = &""
 	gate.incoming_until_tick = state.clock.tick
 	RingControl.answer_incoming(gate, world, state.clock.tick)
-	gate.shutter = GateState.Shutter.OPEN
 	state.events.post(&"team_arriving", [world])
 
 
@@ -201,6 +198,9 @@ static func is_waiting(state: GameState, plan: ExpeditionState) -> bool:
 	if plan.mode == ExpeditionState.Mode.MISSING:
 		var busy: bool = gate.mode != GateState.RingMode.IDLE or gate.has_incoming()
 		return plan.calling and busy and state.expeditions.caller() != plan
+	if plan.is_at_ring():
+		var called: bool = state.clock.tick >= plan.call_tick
+		return called and gate.mode == GateState.RingMode.LOCKED
 	var due: bool = plan.mode == ExpeditionState.Mode.AWAY and not plan.coming_home
 	due = due and state.clock.tick >= plan.next_day_end_tick()
 	return due and (gate.mode == GateState.RingMode.LOCKED or gate.has_incoming())

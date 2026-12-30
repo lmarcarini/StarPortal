@@ -80,6 +80,10 @@ var incoming_faction: StringName = &""
 var incoming_conversation: StringName = &""
 var incoming_until_tick: int = -1
 
+## The portal view plays incoming calls seal by seal and settles them (IncomingCalls); set by the
+## game's screens through SimClock.stage_calls(), never saved.
+var staged_calls: bool = false
+
 
 ## True while an incoming wormhole waits for an answer.
 func has_incoming() -> bool:

@@ -6,6 +6,8 @@ extends RefCounted
 
 ## The chance a day that a Hostile faction sends one.
 const HOSTILE_DAILY_CHANCE: float = 0.05
+## The same in Act 3 (StrangerRules.ACT3_FLAG): hostile calls become more common.
+const ACT3_DAILY_CHANCE: float = 0.1
 ## Days after a faction's last incursion before it may send another.
 const COOLDOWN_DAYS: int = 10
 ## Why an outgoing wormhole closes when the warning starts.
@@ -13,16 +15,17 @@ const CLOSE_REASON: StringName = &"incursion"
 
 
 ## The chance a day of a faction at alignment [param step] (FactionRules.Attitude):
-## [constant HOSTILE_DAILY_CHANCE] at Hostile, 0 at every other step.
-static func daily_chance(step: int) -> float:
-	return HOSTILE_DAILY_CHANCE if step == FactionRules.Attitude.HOSTILE else 0.0
+## [constant HOSTILE_DAILY_CHANCE] at Hostile ([constant ACT3_DAILY_CHANCE] in [param act3]), 0 at every other step.
+static func daily_chance(step: int, act3: bool = false) -> float:
+	var chance: float = ACT3_DAILY_CHANCE if act3 else HOSTILE_DAILY_CHANCE
+	return chance if step == FactionRules.Attitude.HOSTILE else 0.0
 
 
 ## The IncursionDef ids of [param faction] in [param state], sorted.
 static func defs_of(state: GameState, faction: StringName) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for def: IncursionDef in state.incursion_defs.values():
-		if def.faction == faction:
+		if def.faction == faction and def.id != StrangerRules.THIEF_DEF:
 			ids.append(def.id)
 	IdOrder.sort(ids)
 	return ids

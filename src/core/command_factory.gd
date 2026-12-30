@@ -87,6 +87,7 @@ static func register_defaults() -> void:
 	_types[DeclineRequestCommand.TYPE] = DeclineRequestCommand
 	_types[AnswerCallCommand.TYPE] = AnswerCallCommand
 	_types[AnswerIncomingCommand.TYPE] = AnswerIncomingCommand
+	_types[ResolveIncomingCommand.TYPE] = ResolveIncomingCommand
 	_types[IgnoreIncomingCommand.TYPE] = IgnoreIncomingCommand
 	_types[EndConversationCommand.TYPE] = EndConversationCommand
 	_types[DeliverDocumentCommand.TYPE] = DeliverDocumentCommand
