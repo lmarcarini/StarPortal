@@ -122,7 +122,7 @@ the walls").
 
 | Id | When | Character |
 | --- | --- | --- |
-| `call_ring_phone` (loop) | while a pending contact is a phone call (Committee) | 90s secure-line phone: two-tone electronic ring with gaps |
+| `call_ring_phone` (loop) | while a pending contact is a phone call (Committee); quiet while a full screen (the team report, the portal view) holds the clock | 90s secure-line phone: two-tone electronic ring with gaps |
 | `call_ring_link` (loop) | while a pending contact comes through the Ring | alien link chime, pulsing |
 | `call_answer` / `call_end` | `conversation_started` / `conversation_ended` | handset pick-up click + line open / line close click |
 | `call_missed` | `call_missed`, `team_call_missed`, `hail_unanswered` | ring cut off, short dead-line tone |

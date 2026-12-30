@@ -54,6 +54,17 @@ func test_fresh_game_rings_the_phone_until_the_call_is_answered() -> void:
 	assert_bool(_audio.is_loop_running(&"ring_phone")).is_false()
 
 
+## Owner report 2026-12-30: the liaison's call rang behind the first team's report.
+func test_the_phone_waits_while_a_full_screen_holds_the_clock() -> void:
+	assert_array(_state.factions.pending).is_not_empty()
+	TimeControl.add_hold(_state.clock, TeamReportScreen.HOLD)
+	_driver._process(0.016)
+	assert_bool(_audio.is_loop_running(&"ring_phone")).is_false()
+	TimeControl.release_hold(_state.clock, TeamReportScreen.HOLD)
+	_driver._process(0.016)
+	assert_bool(_audio.is_loop_running(&"ring_phone")).is_true()
+
+
 func test_answering_plays_the_answer_and_stops_the_ring() -> void:
 	var contact: PendingContact = _state.factions.pending[0]
 	EventBus.conversation_started.emit(contact.conversation, &"phone")

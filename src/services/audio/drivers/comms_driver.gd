@@ -55,16 +55,17 @@ func _on_unbind() -> void:
 
 
 func _update(_delta: float) -> void:
-	var talking: bool = state().conversations.active != null
-	_ring(LOOP_PHONE, &"call_ring_phone", &"phone", talking)
-	_ring(LOOP_LINK, &"call_ring_link", &"incoming", talking)
+	var held: bool = state().clock.mode == ClockState.Mode.HELD
+	_ring(LOOP_PHONE, &"call_ring_phone", &"phone", held)
+	_ring(LOOP_LINK, &"call_ring_link", &"incoming", held)
 
 
-## Rings loop [param id] under [param key] while a contact on [param channel] is pending and no
-## conversation is open.
-func _ring(key: StringName, id: StringName, channel: StringName, talking: bool) -> void:
+## Rings loop [param id] under [param key] while a contact on [param channel] is pending. Quiet
+## while the clock is [param held]: a conversation or another full screen (the team report, the
+## portal view) hides the ANSWER key, so the ring waits until the player can answer.
+func _ring(key: StringName, id: StringName, channel: StringName, held: bool) -> void:
 	var wanted: bool = false
-	if not talking:
+	if not held:
 		for contact: PendingContact in state().factions.pending:
 			wanted = wanted or contact.channel == channel
 	if wanted:
