@@ -51,6 +51,8 @@ static func _joined(
 				continue
 			var start: int = joined.points.size()
 			var turned: bool = piece.begins_with("hair_") and PersonLook.is_flipped(record)
+			if piece.begins_with("wear_patch_"):
+				turned = PersonWear.is_on_right(record)
 			joined.add(piece, mesh, weights, turned)
 			if piece == "head":
 				eyes.clear(joined.points, start, PersonEyes.LID)
@@ -103,7 +105,7 @@ static func _material(kind: String, record: Dictionary) -> ShaderMaterial:
 static func _paint_skin(made: ShaderMaterial, record: Dictionary) -> void:
 	var body: Dictionary[String, Color] = PersonLook.body_colours(record)
 	made.shader = SKIN
-	for picture: String in ["a", "b", "c"]:
+	for picture: String in ["a", "b", "c", "d"]:
 		var paint: Texture2D = load(PersonLook.face_path(record, picture))
 		made.set_shader_parameter(StringName("paint_" + picture), paint)
 	made.set_shader_parameter(&"strands", STRANDS)
@@ -114,6 +116,7 @@ static func _paint_skin(made: ShaderMaterial, record: Dictionary) -> void:
 	var marks: Dictionary[String, float] = PersonLook.marks(record)
 	for mark: String in marks:
 		made.set_shader_parameter(StringName(mark), marks[mark])
+	PersonWear.mark(made, record)
 
 
 ## Pieces joined into one surface.

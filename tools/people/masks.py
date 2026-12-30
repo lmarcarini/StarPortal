@@ -2,14 +2,15 @@
 
 A face's paint is laid round the head (`place`): it holds where things are, not colours, so that one
 paint serves every skin and hair. face_<sex>_a: the lips, the flush and the shade of the lids and of
-the line between the lips; _b: the folds of age, the beard and the scar; _c: how far inside three
-hairlines each place is (0.5 at the line): the common one, a receding one and a bald crown.
+the line between the lips; _b: the folds of age and the beard; _c: how far inside three
+hairlines each place is (0.5 at the line): the common one, a receding one and a bald crown; _d: scars.py.
 """
 
 import math
 import os
 
 import numpy as np
+import scars
 from faces import away_from
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
@@ -28,27 +29,34 @@ def place(points: np.ndarray, tris: np.ndarray) -> np.ndarray:
     return np.stack([turn + 0.5, (TOP - corners[..., 2]) / HIGH], axis=2)
 
 
+def off_lips(head: Head, points: np.ndarray) -> np.ndarray:
+    """About how far outside the lips each point is, and under 0 on them."""
+    (mouth, wide), x, z = head.mouth, abs(points[:, 0]), points[:, 2]
+    off = np.where(z > mouth, (z - mouth) / 0.0110, (mouth - z) / 0.0165)
+    return (np.hypot(x / (wide * 1.06), off) - 1) * 0.011
+
+
 def beard_field(head: Head, points: np.ndarray) -> np.ndarray:
     """Over 0 where a full beard grows."""
-    (mouth, wide), x, z = head.mouth, abs(points[:, 0]), points[:, 2]
+    mouth, x, z = head.mouth[0], abs(points[:, 0]), points[:, 2]
     turn = np.arctan2(x, -points[:, 1])
     up = [mouth + 0.021, mouth + 0.015, mouth + 0.004, mouth + 0.010, mouth + 0.030, -0.030, -0.005]
     high = np.interp(turn, [0, 0.22, 0.40, 0.62, 0.95, 1.25, 1.5], up)
     down = [mouth - 0.078, mouth - 0.066, mouth - 0.036, mouth - 0.004, mouth + 0.02]
     low = np.interp(turn, [0, 0.5, 0.9, 1.2, 1.5], down)
-    off = np.where(z > mouth, (z - mouth) / 0.0095, (mouth - z) / 0.0155)
-    lips = (np.hypot(x / (wide * 1.02), off) - 1) * 0.011
-    return np.minimum.reduce([high - z, z - low, lips, (1.40 - turn) * 0.1, (-0.035 - points[:, 1]) * 0.7])
+    return np.minimum.reduce(
+        [high - z, z - low, off_lips(head, points), (1.40 - turn) * 0.1, (-0.035 - points[:, 1]) * 0.7]
+    )
 
 
 def moustache_field(head: Head, points: np.ndarray) -> np.ndarray:
     mouth, x, z = head.mouth[0], abs(points[:, 0]), points[:, 2]
-    low = z - mouth - 0.0065 + 0.10 * np.maximum(0, x - 0.022)
-    return np.minimum.reduce([low, mouth + 0.021 - z - 0.25 * x, 0.036 - x, -0.08 - points[:, 1]])
+    low = z - mouth - 0.0080 + 0.10 * np.maximum(0, x - 0.022)
+    return np.minimum.reduce([low, mouth + 0.022 - z - 0.25 * x, 0.036 - x, -0.08 - points[:, 1]])
 
 
 def layers(head: Head, p: np.ndarray, hairline) -> list:
-    """The nine values at the places `p`, 0 to 1, in the order of the paint's channels."""
+    """The twelve values at the places `p`, 0 to 1, in the order of the paint's channels."""
     x, z, front = abs(p[:, 0]), p[:, 2], p[:, 1] < -0.055
     (mouth, wide), meet = head.mouth, head.lips_meet()
     top = head.points[LIP_TOP, 2] - meet + 0.0035
@@ -78,13 +86,11 @@ def layers(head: Head, p: np.ndarray, hairline) -> list:
     marks.append(fold([on(0.030, -0.024), on(0.050, -0.029), on(0.066, -0.021)], 0.0030, 0.42))
     marks.append(fold([on(0.007, 0.022), on(0.008, 0.040)], 0.0020, 0.6))
     beard = ease(-0.012, 0.012, beard_field(head, p)) * front
-    line = [np.array(on(0.052, -0.028)), np.array(on(0.066, -0.066))]
-    scar = np.exp(-((away_from(flat, line) / 0.0020) ** 2)) * front * (p[:, 0] > 0)
-    return [lips, flush, lid, np.maximum.reduce(marks), beard, scar, *hairline(p)]
+    return [lips, flush, lid, np.maximum.reduce(marks), beard, 0 * x, *hairline(p), *scars.layers(head, p)]
 
 
 def paint_face(head: Head, tris: np.ndarray, hairline, path: str) -> None:
-    """Writes `path`_a.png, _b.png and _c.png; `hairline(points)` gives the last three values."""
+    """Writes `path`_a.png, _b.png, _c.png and _d.png; `hairline(points)` gives those of _c."""
     where = np.zeros((SIDE, SIDE, 3))
     far = np.zeros((SIDE, SIDE))
     for corners, uv in zip(head.points[tris], place(head.points, tris) * SIDE):
@@ -92,9 +98,9 @@ def paint_face(head: Head, tris: np.ndarray, hairline, path: str) -> None:
             _fill(where, far, corners, uv - (shift, 0))
     nearest = distance_transform_edt(far == 0, return_distances=False, return_indices=True)
     where = where[nearest[0], nearest[1]]
-    values = np.stack(layers(head, where.reshape(-1, 3), hairline), axis=1).reshape(SIDE, SIDE, 9)
+    values = np.stack(layers(head, where.reshape(-1, 3), hairline), axis=1).reshape(SIDE, SIDE, 12)
     values = (np.clip(values, 0, 1) * 255).astype(np.uint8)
-    for i, letter in enumerate("abc"):
+    for i, letter in enumerate("abcd"):
         Image.fromarray(values[..., i * 3 : i * 3 + 3]).save(f"{path}_{letter}.png", optimize=True)
 
 

@@ -1,4 +1,4 @@
-## Tests for the 3D people's heads: age, scar and brows reach the face, the lids lie over the eyes
+## Tests for the 3D people's heads: age and brows reach the face, the lids lie over the eyes
 ## and the glasses over the skin on any face, and the collar follows the uniform.
 ## Bible: docs/content/portraits.md
 extends GdUnitTestSuite
@@ -6,6 +6,8 @@ extends GdUnitTestSuite
 const FIELDS: Array[String] = ["military", "science", "engineering", "office", "medicine"]
 ## Metres round a point of the glasses in which skin counts as beside it.
 const BESIDE: float = 0.004
+## The head's place in the skeleton (tools/people/base.py).
+const HEAD_BONE: int = 4
 
 
 func _record(sex: String, changes: Dictionary = {}) -> Dictionary:
@@ -50,7 +52,7 @@ func test_the_lids_lie_over_the_eyes_of_every_face() -> void:
 
 
 func test_the_glasses_are_clear_of_the_skin() -> void:
-	for record: Dictionary in _faces(12, {"accessory": "glasses"}):
+	for record: Dictionary in _faces(16, {"accessory": "glasses"}):
 		var made: Dictionary = PersonMesh._joined(record, _models(record), PersonLook.NEAR)
 		var skin: PersonMesh.Joined = made["skin"]
 		var worn: PersonMesh.Joined = made["wear"]
@@ -71,6 +73,36 @@ func test_the_glasses_are_clear_of_the_skin() -> void:
 					assert_float(point.z).override_failure_message(text).is_less(rim.z + 0.002)
 
 
+func test_a_beard_moves_with_the_skin_it_grows_on() -> void:
+	for detail: String in [PersonLook.NEAR, PersonLook.HALL, PersonLook.FAR]:
+		var models: Dictionary[String, ArrayMesh] = _models(_record("male"), detail)
+		var skin: Array = models["head"].surface_get_arrays(0)
+		var spots: PackedVector3Array = skin[Mesh.ARRAY_VERTEX]
+		for piece: String in ["beard_beard", "beard_moustache"]:
+			var hair: Array = models[piece].surface_get_arrays(0)
+			var points: PackedVector3Array = hair[Mesh.ARRAY_VERTEX]
+			for at: int in range(0, points.size(), 97):
+				var near: int = 0
+				for i: int in spots.size():
+					if (
+						spots[i].distance_squared_to(points[at])
+						< spots[near].distance_squared_to(points[at])
+					):
+						near = i
+				assert_float(_pull(hair, at)).is_equal_approx(_pull(skin, near), 0.25)
+
+
+## How much the point [param at] of a surface follows the head.
+func _pull(surface: Array, at: int) -> float:
+	var bones: PackedInt32Array = surface[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = surface[Mesh.ARRAY_WEIGHTS]
+	var out: float = 0.0
+	for slot: int in range(at * 4, at * 4 + 4):
+		if bones[slot] == HEAD_BONE:
+			out += weights[slot]
+	return out
+
+
 func test_people_of_one_record_have_brows_of_different_shapes() -> void:
 	for brows: String in AppearanceRules.BROWS:
 		var seen: Dictionary[String, bool] = {}
@@ -81,14 +113,12 @@ func test_people_of_one_record_have_brows_of_different_shapes() -> void:
 		assert_int(seen.size()).is_greater(1)
 
 
-func test_age_and_scar_reach_the_skin() -> void:
+func test_age_reaches_the_skin() -> void:
 	var young: Dictionary = _record("male", {"age": "young"})
 	var old: Dictionary = _record("male", {"age": "older"})
 	assert_float(PersonLook.marks(old)["folds"]).is_greater(PersonLook.marks(young)["folds"])
 	var younger: float = PersonLook.shapes(young).get("face_older", 0.0)
 	assert_float(PersonLook.shapes(old)["face_older"]).is_greater(younger)
-	var scarred: Dictionary = _record("male", {"accessory": "scar"})
-	assert_float(PersonLook.marks(scarred)["scar"]).is_greater(0.0)
 
 
 func test_a_bald_head_shows_less_hair_on_the_skin_than_a_clipped_one() -> void:
@@ -103,7 +133,7 @@ func test_every_portrait_has_a_collar_and_its_paint() -> void:
 	for record: Dictionary in _faces(12):
 		var pieces: Dictionary[String, ArrayMesh] = _models(record)
 		assert_array(pieces.keys()).contains(["collar_%s" % PersonLook.collar(record)])
-		for picture: String in ["a", "b", "c"]:
+		for picture: String in ["a", "b", "c", "d"]:
 			assert_bool(ResourceLoader.exists(PersonLook.face_path(record, picture))).is_true()
 
 

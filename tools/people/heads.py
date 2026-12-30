@@ -10,6 +10,8 @@ import math
 import masks
 import numpy as np
 import trims
+import wear
+from beards import Growth
 from faces import changes_of
 from hair import Barber, hairlines, to_hair
 from sculpt import ease, man, woman
@@ -58,8 +60,10 @@ class HeadMaker:
         if self.sex == "male":
             out["beard_beard"] = self._beard(masks.beard_field, 0.010)
             out["beard_moustache"] = self._beard(masks.moustache_field, 0.006)
-        out["wear_glasses"] = self._glasses(face)
-        out["wear_patch"] = self._trim(trims.patch(face), "wear", 0.0)
+        for name in wear.GLASSES:
+            out[f"wear_glasses_{name}"] = self._glasses(wear.glasses(face, name))
+        for name in wear.PATCHES:
+            out[f"wear_patch_{name}"] = self._patch(*wear.patch(face, name))
         if shoulders:
             out.update(self._shoulders())
         return out
@@ -142,28 +146,44 @@ class HeadMaker:
     def _beard(self, field, long: float) -> dict:
         """Hair grown out of the skin where `field(head, points)` is over 0, `long` at its longest."""
         head, names = self.head, [name for name in self.changes if name not in SCALPS]
+        grow = Growth(head, field, long)
         near = self.skin[field(head, head.points)[self.skin].max(axis=1) > -0.006]
         wide = np.column_stack([head.points, self.facing, *(self.changes[name] for name in names)])
         wide, near = split(*compact(wide, near)[:2])
         points = wide[:, :3].copy()
-        grown = field(head, points) + 0.0012 * np.sin(abs(points[:, 0]) * 900 + np.sin(points[:, 2] * 700) * 2)
-        fall = np.arctan2(points[:, 0], -points[:, 1]) * 26 + 2.2 * np.sin(points[:, 2] * 110) + points[:, 2] * 60
-        chin = 1 + 0.5 * ease(head.mouth[0] - 0.02, head.mouth[0] - 0.05, points[:, 2])
-        off = 0.0012 + long * chin * ease(0, 0.010, grown) + 0.0014 * np.sin(fall) * ease(0.004, 0.014, grown)
-        wide[:, :3] += wide[:, 3:6] * off[:, None]
-        cut, tris = clip(wide, near, grown)
-        uv = np.column_stack([cut[:, 0] * 4 - cut[:, 1] * 1.6, 0.5 - cut[:, 2] * 2.4])[tris]
+        wide[:, :3] += wide[:, 3:6] * grow.high(points)[:, None]
+        cut, tris = clip(np.column_stack([wide, points]), near, field(head, points))
+        uv = grow.place(cut[:, -3:])[tris]
         tone, most = np.tile((0.6, 0.0), (len(cut), 1)), int(self.level["hair"] * 0.3)
         if most and len(tris) > most:
             return self._piece((cut[:, :3], tris, uv), "hair", tone, most)
-        shapes = {name: cut[:, 3 * i + 6 : 3 * i + 9] for i, name in enumerate(names)}
-        shapes = {name: moved for name, moved in shapes.items() if abs(moved).max() > 0.0002}
-        return {"points": cut[:, :3], "tris": tris, "uv": uv, "kind": "hair", "tone": tone, "shapes": shapes}
+        locks, roots, light = grow.locks(self.skin, self.facing)
+        tie = Tie(head.points, self.skin, roots)
+        out = {"kind": "hair", "tone": np.concatenate([tone, np.column_stack([light, 0 * light])])}
+        out["points"], out["tris"], out["uv"] = trims.join([(cut[:, :3], tris, uv), locks])
+        out["shapes"] = {}
+        for i, name in enumerate(names):
+            moved = np.concatenate([cut[:, 3 * i + 6 : 3 * i + 9], tie.follow(self.changes[name])])
+            if abs(moved).max() > 0.0002:
+                out["shapes"][name] = moved
+        return out
 
-    def _glasses(self, face: trims.Face) -> dict:
+    def _patch(self, shape: tuple, hem: np.ndarray) -> dict:
+        """A cover follows the skin under its edge, `hem`, and not the lids behind it."""
+        piece = self._trim(shape, "wear", 0.0)
+        points, tie = piece["points"], Tie(self.head.points, self.skin, hem)
+        middle = (hem.max(axis=0) + hem.min(axis=0)) / 2
+        inside = np.flatnonzero(np.linalg.norm((points - middle)[:, [0, 2]], axis=1) < 0.034)
+        near = np.linalg.norm((points[inside, None] - hem[None])[..., [0, 2]], axis=2) + 0.001
+        share = near**-2 / (near**-2).sum(axis=1, keepdims=True)
+        for name, moved in piece["shapes"].items():
+            moved[inside] = share @ tie.follow(self.changes[name])
+        return piece
+
+    def _glasses(self, shape: tuple) -> dict:
         """Frames keep their shape: a change of the face only moves them as far forward, and as wide,
         as keeps every one of their points off the skin."""
-        piece = self._trim(trims.glasses(face), "wear", 0.0)
+        piece = self._trim(shape, "wear", 0.0)
         points, moves = piece["points"], piece["shapes"]
         front = points[:, 1] < points[:, 1].min() + 0.03
         piece["shapes"] = {}

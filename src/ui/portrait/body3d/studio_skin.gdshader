@@ -23,6 +23,11 @@ void fragment() {
 	// The paint is stretched over the crown.
 	float seen = smoothstep(0.03, 0.16, UV.y);
 	NORMAL = normalize(NORMAL - (across * (fine.r - 0.5) + down * (fine.g - 0.5)) * 0.34 * seen);
+	// A scar stands a little out of the skin.
+	vec2 step_at = vec2(0.0015, 0.0022);
+	float raised = scar_at(UV);
+	vec2 slope = vec2(scar_at(UV + vec2(step_at.x, 0.0)), scar_at(UV + vec2(0.0, step_at.y))) - raised;
+	NORMAL = normalize(NORMAL - (across * slope.x + down * slope.y) * 1.3);
 	float blotch = (wide.b - 0.5) + (fine.b - 0.5) * 0.7;
 	seen_tone = held(skin_tone(UV) * (1.0 + blotch * vec3(0.10, 0.26, 0.28) * seen)) * mix(0.55, 1.0, COLOR.r);
 	oil = clamp(0.35 + (fine.r + fine.g - 1.0) * 1.2 + wide.b * 0.9, 0.0, 1.6);

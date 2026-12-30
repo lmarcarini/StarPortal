@@ -53,11 +53,12 @@ Blender's Human Base Meshes 1.4.1 (address in `build_people.py`), read by
 `sculpt.py`. The rest is made here:
 
 - `faces.py`: the shapes a face is mixed from (age, width, cheeks, chin, eyes, nose, mouth).
-- `heads.py`: the head's pieces, each with the face's shapes; brows, lashes, glasses, eyepatch and
-  collars are drawn in `trims.py`.
+- `heads.py`: the head's pieces, each with the face's shapes; brows, lashes and collars are
+  drawn in `trims.py`, beards grown in `beards.py`, and six frames of glasses and three eyepatches
+  made in `wear.py`; the game picks one, and its colour, for each person (`person_wear.gd`).
 - `hair.py`: the hairstyles, as combed sheets (`combed.py`), ringlets (`locks.py`) and tails.
-- `masks.py`: the face's paint (`face_*_a/b/c.png`: lips, flush and lids; folds, beard and scar;
-  hairlines), the strands (`hair.png`) and the pores (`pores.png`).
+- `masks.py`: the face's paint (`face_*_a/b/c/d.png`: lips, flush and lids; folds and beard;
+  hairlines; the six scars of `scars.py`), the strands (`hair.png`) and the pores (`pores.png`).
 - `garments.py`, `paint.py`, `movement.py`: the clothes, their paint and the walks.
 - `fronts.py`, `details.py`: collars, lapels and ties (`front_*.png`), and the badges, stripe,
   stethoscope and the like (`details.png`), that the portraits wear.

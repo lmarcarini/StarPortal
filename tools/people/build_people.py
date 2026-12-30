@@ -149,7 +149,7 @@ def headed(made: dict, base: Base, points: np.ndarray, joints: np.ndarray, head)
         out[name] = {
             **piece,
             "points": placed,
-            "bones": _head_weights(piece["kind"], placed, joints),
+            "bones": _head_weights(name, piece["kind"], placed, joints),
             "shapes": {shape: to_body(change) for shape, change in piece["shapes"].items()},
         }
     return out
@@ -188,14 +188,14 @@ def _middle_of(points: np.ndarray, height: float) -> float:
     return float((points[near, 2].min() + points[near, 2].max()) / 2)
 
 
-def _head_weights(kind: str, points: np.ndarray, joints: np.ndarray) -> np.ndarray:
+def _head_weights(name: str, kind: str, points: np.ndarray, joints: np.ndarray) -> np.ndarray:
     share = np.zeros((len(points), len(BONES)))
     if kind == "cloth":  # a portrait's shoulders
         share[:, BONE_INDEX["chest"]] = 1
         return share
     neck, head = joints[BONE_INDEX["neck"], 1], joints[BONE_INDEX["head"], 1]
     y = points[:, 1]
-    if kind == "skin":
+    if not name.startswith("hair_"):  # what is on the face moves with its skin
         top, low = smooth(head - 0.35, head + 0.35, y), smooth(neck + 0.3, neck - 0.3, y)
     else:  # hanging hair rests on the shoulders
         low = smooth(head - 0.2, head - 1.4, y) * 0.5

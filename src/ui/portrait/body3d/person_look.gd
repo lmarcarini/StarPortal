@@ -62,8 +62,6 @@ const HEIGHT_STEP: float = 0.009
 const FAR: String = "_far"
 const HALL: String = ""
 const NEAR: String = "_near"
-## Accessory colours.
-const WEAR: Dictionary[String, String] = {"glasses": "#1c1d20", "patch": "#17171a"}
 
 
 ## The model of [param record]'s sex at the level of detail [param detail] ([constant FAR],
@@ -90,8 +88,8 @@ static func pieces(record: Dictionary, detail: String = HALL) -> Dictionary[Stri
 	var out: Dictionary[String, Array] = {
 		"cloth": cloth, "skin": skin, "eyes": ["eyes"], "hair": _hair_pieces(record)
 	}
-	if record.get("accessory") in ["glasses", "patch"]:
-		out["wear"] = ["wear_%s" % record.get("accessory")]
+	if not PersonWear.piece(record).is_empty():
+		out["wear"] = [PersonWear.piece(record)]
 	return out
 
 
@@ -148,7 +146,7 @@ static func collar(record: Dictionary) -> String:
 	return paints.get(str(_cut(record)[1]), "ring")
 
 
-## The paint of [param record]'s face, one of its three pictures ("a", "b" or "c").
+## The paint of [param record]'s face, one of its four pictures ("a" to "d").
 static func face_path(record: Dictionary, picture: String) -> String:
 	return "res://art/3d/people/face_%s_%s.png" % [_sex(record), picture]
 
@@ -209,11 +207,11 @@ static func body_colours(record: Dictionary) -> Dictionary[String, Color]:
 		"skin": Color.html(PortraitRamp.SKINS[skin]),
 		"hair": Color.html(PortraitRamp.hair_hex(record)),
 		"eye": Color.html(PortraitRamp.EYES[eye]),
-		"wear": Color.html(str(WEAR.get(str(record.get("accessory", "none")), LEATHER))),
+		"wear": PersonWear.colour(record),
 	}
 
 
-## What shows on the face, each 0 to 1: "folds" of age, "stubble", "scar", "freckles", the colour of
+## What shows on the face, each 0 to 1: "folds" of age, "stubble", "freckles", the colour of
 ## the "lips" and the "flush" of cheeks, nose and ears.
 static func marks(record: Dictionary) -> Dictionary[String, float]:
 	var age: String = record.get("age", "adult")
@@ -223,7 +221,6 @@ static func marks(record: Dictionary) -> Dictionary[String, float]:
 	return {
 		"folds": 0.36 if age == "older" else (0.0 if age == "young" else 0.05),
 		"stubble": beard.get(str(record.get("facial_hair")), 0.0),
-		"scar": 1.0 if record.get("accessory") == "scar" else 0.0,
 		"freckles": 0.5 if speckled else 0.0,
 		"lips": 0.72 if is_woman else 0.42,
 		"flush": 0.5 if is_woman else 0.34,
