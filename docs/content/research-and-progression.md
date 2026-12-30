@@ -223,7 +223,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | ~~S03~~ | ~~Atmospheric sampling~~ | | Dropped 2026-12-13 (the Drone measures nothing; exact levels come from teams) | | |
 | ~~S04~~ | ~~Glyph frequency~~ | | Cut 2026-12-26 (every clue shows its glyphs, so there is nothing left to mark) | | |
 | S05 | Wormhole stabiliser | 3 | An open wormhole lasts twice as long on the same charge | S21 | |
-| S06 | Origin tracing | 3 | An incoming wormhole shows where it comes from; an incursion warning shows its objective | S01 | First incursion warning |
+| S06 | Origin tracing | 2 | The portal console's address screen spells a caller's address and names its world; an incursion warning shows its objective ($600k, 48 hours; tier 3 and after the first incursion warning until 2026-12-30) | S01 | |
 | S07 | Xenoarchaeology | 2 | Plan: Xenotech Lab | | An artefact in holding |
 | S08 | Exobiology | 2 | Plan: Bio Lab | | A specimen in holding |
 | S09 | Xenolinguistics | 2 | Alien text in documents partly translated. **First:** hold 3 papers with alien writing | | First alien conversation (a talk with one's own team does not count) |
@@ -241,6 +241,7 @@ story discussion. Existing projects are folded in where they fit; the rest are r
 | S22 | The old writing | 2 | Compares the old human writing with Earth's oldest: a report and the address of the dead city BARROW, the same the Spine spells ($300k, 24 hours) | | A copy of the writing from HARBOUR, VIGIL or MARKET |
 | S23 | Ring breaching | 3 | A dial opens a buried Ring, so the Drone and teams can go through; shielded Rings stay closed ($1M, 72 hours). **First:** explore 3 ruined worlds | | The first buried Ring found, whichever it is |
 | S24 | Health tracker | 2 | The condition of each member of a team away, live, with the portal closed too, and a warning when the team is cut off or someone is critical ($300k, 24 hours) | S18 | |
+| S25 | Team signature | 4 | The address screen tells a call of our own team from any other ($2.5M, 144 hours) | S06, S24 | |
 
 S15 to S17 were added on 2026-12-10 at the owner's request, so the Research Lab starts with
 four projects (S01, S15, S16, S17) instead of one. Since 2026-12-22 S17 waits, as S05 does, for

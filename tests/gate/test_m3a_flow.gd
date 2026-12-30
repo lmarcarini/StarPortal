@@ -178,7 +178,9 @@ func _send_and_close(player: M15Player) -> void:
 ## at +48 h: SILL is Visited, the plan clears and the team report opens on the Gate; CLOSE.
 func _check_in_and_come_home(player: M15Player) -> void:
 	var state: GameState = player.state()
-	_wait(player, func() -> bool: return state.expedition.mode == ExpeditionState.Mode.IDLE)
+	_wait(player, func() -> bool: return state.gate.has_incoming())
+	_see_the_call()
+	assert_int(state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
 	_wait(player, func() -> bool: return state.gate.mode == GateState.RingMode.IDLE)
 	assert_bool(state.worlds.has_reached(SILL, WorldsState.WorldStatus.VISITED)).is_true()
 	var prologue: String = "Prologue complete: the first Threshold team is home."
@@ -195,6 +197,19 @@ func _check_in_and_come_home(player: M15Player) -> void:
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("gate_room")
 	await UiInput.click(report.get_close_key())
 	assert_bool(report.visible).is_false()
+	await _runner.simulate_frames(20)
+	assert_bool(_station().portal.visible).is_false()
+
+
+## The team's call plays in the portal view until it is down the ramp and its report is up.
+func _see_the_call() -> void:
+	var watch: IncomingWatch = _station().find_child("IncomingWatch", true, false)
+	assert_int(watch.get_stage()).is_equal(IncomingWatch.Stage.LOCKING)
+	for step: int in 600:
+		if not watch.is_playing():
+			break
+		watch.advance(0.1)
+	assert_int(watch.get_stage()).is_equal(IncomingWatch.Stage.REPORT)
 
 
 ## The game's own ExpeditionSystem misses the next team's first check-in (field events' worst
@@ -222,7 +237,7 @@ func _miss_and_open_the_alert(player: M15Player) -> void:
 	await UiInput.click(alert.get_gate_button())
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("gate_room")
 	_wait(player, func() -> bool: return state.gate.has_incoming())
-	assert_bool(player.simulation.submit(AnswerIncomingCommand.new()).is_ok).is_true()
+	_see_the_call()
 	await _runner.await_input_processed()
 	assert_bool(_shell.get_dialogue_screen().visible).is_true()
 	for guard: int in 20:
@@ -234,6 +249,8 @@ func _miss_and_open_the_alert(player: M15Player) -> void:
 		else:
 			player.simulation.submit(AdvanceConversationCommand.new())
 	assert_int(state.gate.mode).is_equal(GateState.RingMode.IDLE)
+	await _runner.simulate_frames(20)
+	assert_bool(_station().portal.visible).is_false()
 
 
 ## A new lock on SILL, HAIL TEAM and Come through (M9-06, which replaced Signal T-1): the team

@@ -90,6 +90,10 @@ func advance(delta: float) -> void:
 		_settle_unseen()
 		return
 	_time += delta
+	if _stage in [Stage.LOCKING, Stage.OPENING] and not _simulation.state.gate.has_incoming():
+		# Answered or settled some other way.
+		RingLook.call_seals = RingLook.NO_CALL
+		_go(Stage.AFTER)
 	match _stage:
 		Stage.LOCKING:
 			_seals += delta / _seal_seconds()

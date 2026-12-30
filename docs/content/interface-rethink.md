@@ -180,7 +180,11 @@ click does, or why it is off. From left to right:
 - **Horizon cut-off:** a big red button in a hazard frame, in the middle, under a clear guard that
   lifts when the player reaches for it. It shuts the wormhole. While the Drone is out the guard
   stays down: the first press lifts it and a second, within three seconds, presses the button.
-- **Drone control:** a screen (READY with the Drone from above, or IN FLIGHT with its radar
+- **Address screen and Shutter (owner, 2026-12-30):** a screen with the address the Ring is on, one
+  cell for each seal, over a big amber lever between a green lamp (open) and a red one (closed). The
+  lever closes and opens the Shutter; it stays locked while a wormhole stands in the Ring. A blank
+  plate closes its place until the Shutter is installed.
+- **Drone control:** on the right wing (half its old width since 2026-12-30), a screen (READY with the Drone from above, or IN FLIGHT with its radar
   sweeping), three lamps and a green lever. The lever launches the Drone from its station in the
   hall and stays pushed while it is out; the Drone flies its sweep by itself, so there are no
   flight sticks (owner, 2026-12-24). Blank plates close the place until the Survey Drone is
@@ -204,8 +208,7 @@ The mission sheet sits on the right above the console, never over a
 bay. LEAVE OPEN is a bare back arrow in the top left corner, and the plate no longer spells
 out that time stands still. Keys 1 to 3 still press drone, team and hail. The 2D station keeps
 the keys, and the gameplay setting "Portal keys instead of the portal console" brings them
-back. Later steps add the Shutter lever (the lever stays interlocked
-while a wormhole is open), a recorder upgrade, a console view that opens at any time, and the rail's removal.
+back. Later steps add a recorder upgrade, a console view that opens at any time, and the rail's removal.
 
 **A team in trouble calls (owner, 2026-12-28).** With the Ring radio and the portal left open to a
 team, its leader calls on the dialogue screen before the day's trouble hurts anyone
@@ -241,8 +244,39 @@ closes. Three actions instead of nine.
 **Teams come home, and it is seen.** A team already dials home by itself at the end of
 its mission, at no charge to the base, but today that is a line in the log. Now the Ring
 opens as a friendly incoming wormhole, the gate monitor lights on every station, and the
-team walks down the ramp. If the Shutter is closed their code opens it. A **debrief card**
+team walks down the ramp. The base does not know it is them until they walk out (Incoming calls,
+below; since 2026-12-30 their code no longer opens a closed Shutter). A **debrief card**
 follows: what they found, who is hurt, what they carried back.
+
+**Incoming calls (owner, 2026-12-30).** Whoever dials the base, the same thing happens: the klaxon
+sounds, the game goes to the portal view and time stands still. The eight seals lock one by one,
+1.5 seconds each. Until the last one the player may move the Shutter, which takes 3 seconds to
+close; one still closing when the last seal locks is thrown open. Before the Shutter is installed
+there is nothing to decide, so the seals lock twice as fast.
+
+| Who dials | The Ring opens | The Shutter is closed |
+| --- | --- | --- |
+| A team coming home | It walks down the ramp, then its report opens, all with time held | It waits on the far side and calls again 6 hours later; its light injuries turn serious and its serious ones critical. The report says how long it was kept out |
+| A team in trouble | Its call starts | It calls again 6 hours later, its injured worse in the same way |
+| A people | Its conversation starts | The contact is dropped |
+| A raid | The warning starts and the Shutter is jammed open | The wave is stopped at once (100 MWh), unless it can breach the Shutter |
+| A stranger | Nobody comes, something is thrown in, or a thief comes | It never gets in, and nobody learns what it was |
+
+A wormhole the base opens itself to a waiting team's world lets it through without a call. A call
+nobody watches (the view is left) is settled by where the Shutter stands.
+
+**Strangers (owner, 2026-12-30).** In Act 1 only our teams and the peoples met call. From Act 2,
+when word of the base has spread, a stranger dials now and then: an 8% chance a day, 8 days apart
+at least. Mostly nobody comes through, sometimes a specimen is thrown in, and once in a while it is
+a thief (one raider, only at a base with a Shutter). In Act 3 the chance doubles, the gap halves and
+most are thieves; the Ossar raid twice as often too. Act 3 is not built yet: the flag `act3_started`
+turns this on. Strangers dial from worlds in the Address Book, so a known address alone does not
+prove that a call is ours.
+
+**Reading the caller.** The address screen shows "?" in each cell until the Lab has **Origin
+tracing** (S06): then each seal shows its glyph and the fifth names the world, if known. The much
+later **Team signature** (S25) says at the third seal whether the call is one of our teams; for
+one of ours the other seals then hurry. The Log says no more than the base could tell.
 
 **Everything a team brings back is listed (owner, 2026-12-24).** The report has a row for each
 thing the return added: an address, a paper, an object, something seen that can still be fetched,

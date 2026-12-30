@@ -11,11 +11,11 @@ Conventions (match src/scenes/stations/portal_console/portal_console_3d.gd):
 - Metres, in the camera's own frame: the origin is the player's eye, +X right, +Y up and -Z
   toward the Ring. The console hangs from the camera, so it always sits at the foot of the view.
 - Materials are placeholders: the game swaps them by name (Console*).
-- CutButton, CutGuard, LaunchLever, TalkKey, MissionKey, DialNeedle, ToggleWorld and ToggleTeam are
+- CutButton, CutGuard, ShutterLever, LaunchLever, TalkKey, MissionKey, DialNeedle, ToggleWorld and ToggleTeam are
   separate objects whose origins are their pivots. Screen* are the picture tubes, each with one
   picture over it (UV 0 to 1). The Lamp* objects are recoloured by the game.
-- CommsKit, DroneKit and GaugeKit hold the equipment that research brings; CommsCover and
-  DroneCover are the blank plates that close their places until then. GaugeSeat is the middle of
+- CommsKit, ShutterKit, DroneKit and GaugeKit hold the equipment that comes later; CommsCover,
+  ShutterCover and DroneCover are the blank plates that close their places until then. GaugeSeat is the middle of
   the plasma jar, GaugeReading its small display.
 - The wings run on past the edges of a wide screen, so the console never shows an end.
 """
