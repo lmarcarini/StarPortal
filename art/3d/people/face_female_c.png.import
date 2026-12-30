@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c71al5u0qomc"
-path="res://.godot/imported/marks.png-717146c877fd5dbbcd96c05796841dad.ctex"
+uid="uid://beg34mljcwh3g"
+path="res://.godot/imported/face_female_c.png-1a94bf37188ee9c2f0ba5f3e685f58da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/3d/people/marks.png"
-dest_files=["res://.godot/imported/marks.png-717146c877fd5dbbcd96c05796841dad.ctex"]
+source_file="res://art/3d/people/face_female_c.png"
+dest_files=["res://.godot/imported/face_female_c.png-1a94bf37188ee9c2f0ba5f3e685f58da.ctex"]
 
 [params]
 

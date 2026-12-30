@@ -44,15 +44,23 @@ bakes `desk_shade.png`, the soft shadows on the desk; `star_globe.png` is painte
 `tools/people/build_people.py`: `person_female.glb` and `person_male.glb` hold the bodies, clothes,
 hair and movements in pieces, and the `*.png` are their paint; the game puts a person together from
 their appearance record (`src/ui/portrait/body3d/`). `person_*.glb` is for the Gate hall (about
-8,800 triangles a person), `person_*_far.glb` for the base's cut-away (about 3,100, in one draw) and
-`person_*_near.glb`, head and chest only, for the large portraits. The bodies start from MakeHuman's base mesh and
-shape targets (https://github.com/makehumancommunity/makehuman, CC0); the rest is made here. Hair is a cap with
-chunky locks or curls over it (`tools/people/locks.py`). In the game each head goes part of the
-way to the proportions of the same person's drawn head (`person_face.gd`), and the large portraits use the drawn
-portraits' colours under a soft lamp (`person_studio_look.gd`, `studio_*.gdshader`); `marks.png` holds the folds, the
-tired eyes and the scar, and `details.png` the badges, stripe, stethoscope and the like that the
-portraits wear (`person_details.gd`, painted by `tools/people/details.py`). Women have a face shape of their own
-(`HERS` in `tools/people/base.py`), and `person_collar.gd` fits the neck and the collar to each other.
-Under the eyes every face follows one even outline (`HERS` and `HIS` in `person_face.gd`), after the owner's reference
-picture. The portraits' straight hair is sheets of combed clumps from a parting or toward a tie
-(`tools/people/combed.py`), and their collars, lapels and ties are painted by `tools/people/fronts.py` (`front_*.png`).
+8,200 triangles a person), `person_*_far.glb` for the base's cut-away (under 4,000, in one draw) and
+`person_*_near.glb`, head and chest only, for the large portraits.
+
+Sources, both CC0: the bodies start from MakeHuman's base mesh and shape targets
+(https://github.com/makehumancommunity/makehuman), and the heads from the two stylised bodies of
+Blender's Human Base Meshes 1.4.1 (address in `build_people.py`), read by
+`sculpt.py`. The rest is made here:
+
+- `faces.py`: the shapes a face is mixed from (age, width, cheeks, chin, eyes, nose, mouth).
+- `heads.py`: the head's pieces, each with the face's shapes; brows, lashes, glasses, eyepatch and
+  collars are drawn in `trims.py`.
+- `hair.py`: the hairstyles, as combed sheets (`combed.py`), ringlets (`locks.py`) and tails.
+- `masks.py`: the face's paint (`face_*_a/b/c.png`: lips, flush and lids; folds, beard and scar;
+  hairlines), the strands (`hair.png`) and the pores (`pores.png`).
+- `garments.py`, `paint.py`, `movement.py`: the clothes, their paint and the walks.
+- `fronts.py`, `details.py`: collars, lapels and ties (`front_*.png`), and the badges, stripe,
+  stethoscope and the like (`details.png`), that the portraits wear.
+
+Skin and hair take their colour in the game (`person_face.gdshaderinc`, `person_hair.gdshader`), and
+the large portraits add pores and strands under the studio's lamps (`studio_*.gdshader`).

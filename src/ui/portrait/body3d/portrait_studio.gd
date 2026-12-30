@@ -1,7 +1,7 @@
 class_name PortraitStudio
 extends SubViewport
-## Photographs 3D people for the large portraits (trial, 2026-12-29): one small room with the
-## lamp of the drawn portraits, in which each person asked for is built from the detailed model,
+## Photographs 3D people for the large portraits (trial, 2026-12-29): one small room with two
+## lamps, in which each person asked for is built from the detailed model,
 ## pictured once and taken away again. The pictures are kept, so a portrait costs nothing after the
 ## first time.
 ## Bible: docs/content/portraits.md ("Sizes")
@@ -15,11 +15,16 @@ const LIMIT: int = 64
 const AWAY: float = 4.0
 const OPENING: float = 6.2
 ## The middle of the picture under the eyes.
-const BELOW_EYES: float = 0.045
+const BELOW_EYES: float = 0.032
 ## The head's turn toward the lamp, as [PortraitHead] draws it, in degrees.
 const TURN: float = -5.0
-## How much farther to the side the lamp stands than the drawn portraits'.
-const ASIDE: float = 1.5
+## The two lamps: from where, their colour and how bright.
+const LAMP := Vector3(-0.9, 0.75, 1.3)
+const LAMP_COLOUR := Color(1.0, 0.95, 0.88)
+const LAMP_LIGHT: float = 1.05
+const FILL := Vector3(1.2, 0.1, 0.8)
+const FILL_COLOUR := Color(0.75, 0.85, 1.0)
+const FILL_LIGHT: float = 0.13
 ## Frames a person stands before the picture is taken, so that the pose has settled.
 const SETTLE: int = 2
 
@@ -57,15 +62,22 @@ func _init() -> void:
 	_camera.fov = OPENING
 	add_child(_camera)
 	transparent_bg = true
-	var lamp := DirectionalLight3D.new()
-	var light: Vector3 = PortraitRelief.LIGHT
-	add_child(lamp)
-	lamp.look_at_from_position(Vector3.ZERO, Vector3(-light.x * ASIDE, light.y, -light.z))
-	lamp.light_energy = 1.0
+	var lamp: DirectionalLight3D = _light(LAMP, LAMP_COLOUR, LAMP_LIGHT)
 	lamp.shadow_enabled = true
-	lamp.shadow_blur = 2.5
+	lamp.shadow_blur = 2.0
+	lamp.shadow_normal_bias = 2.5
 	lamp.directional_shadow_max_distance = AWAY + 1.0
 	lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_light(FILL, FILL_COLOUR, FILL_LIGHT)
+
+
+func _light(from: Vector3, colour: Color, energy: float) -> DirectionalLight3D:
+	var lamp := DirectionalLight3D.new()
+	add_child(lamp)
+	lamp.look_at_from_position(from, Vector3.ZERO)
+	lamp.light_color = colour
+	lamp.light_energy = energy
+	return lamp
 
 
 func _process(_delta: float) -> void:

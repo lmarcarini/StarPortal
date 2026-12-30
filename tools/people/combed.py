@@ -101,7 +101,15 @@ class Comb:
             for i, (turn, rise) in enumerate(roots):
                 made.append(self._fall(i, sign, turn, rise, ends))
             sides.append(made)
+        if ends == "short":
+            sides.append(self._behind())
         return sides
+
+    def _behind(self) -> list:
+        """The guides of short hair that falls from the crown over the back of the head."""
+        turns = (108, 126, 145, 163, 180, -163, -145, -126, -108)
+        falls = [[(turn, 66), (turn, 38), (turn, 8), (turn, -36 + abs(180 - abs(turn)) / 9)] for turn in turns]
+        return [self.guide(fall) for fall in falls]
 
     def _fall(self, i: int, sign: int, turn: float, rise: float, ends: str) -> np.ndarray:
         """Guide `i` of 5, from the front to the back, falling to the side `sign`."""

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dasn23n6ik3a"
-path="res://.godot/imported/face_near.png-00d833e8ea3ae06ccd25aab6fe9c87b7.ctex"
+uid="uid://celnc5rgfhtf0"
+path="res://.godot/imported/face_male_c.png-aec3c473ff217053f744885a27a6d29e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/3d/people/face_near.png"
-dest_files=["res://.godot/imported/face_near.png-00d833e8ea3ae06ccd25aab6fe9c87b7.ctex"]
+source_file="res://art/3d/people/face_male_c.png"
+dest_files=["res://.godot/imported/face_male_c.png-aec3c473ff217053f744885a27a6d29e.ctex"]
 
 [params]
 

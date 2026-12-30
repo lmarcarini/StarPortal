@@ -54,6 +54,23 @@ def clip(points: np.ndarray, tris: np.ndarray, field: np.ndarray) -> tuple:
     return left, small
 
 
+def split(points: np.ndarray, tris: np.ndarray) -> tuple:
+    """The same surface with every triangle cut in four; `points` may have more columns than three."""
+    middles, count, new, out = {}, len(points), [], []
+
+    def middle(a: int, b: int) -> int:
+        key = (min(a, b), max(a, b))
+        if key not in middles:
+            middles[key] = count + len(new)
+            new.append((points[a] + points[b]) / 2)
+        return middles[key]
+
+    for a, b, c in tris:
+        ab, bc, ca = middle(a, b), middle(b, c), middle(c, a)
+        out += [(a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)]
+    return np.concatenate([points, new]), np.array(out)
+
+
 def thin(points: np.ndarray, tris: np.ndarray, count: int) -> tuple:
     """The mesh thinned to about `count` triangles, the same on both sides of the body."""
     if len(tris) <= count:
@@ -73,10 +90,31 @@ def thin(points: np.ndarray, tris: np.ndarray, count: int) -> tuple:
     return out, left
 
 
+def thin_painted(points: np.ndarray, tris: np.ndarray, uv: np.ndarray, tone: np.ndarray, count: int) -> tuple:
+    """`thin` for a mesh with a uv for each corner and up to four values for each point, both kept."""
+    mesh = bpy.data.meshes.new("thin")
+    mesh.from_pydata([tuple(p) for p in points], [], [tuple(int(i) for i in t) for t in tris])
+    values = np.zeros((len(points), 4), np.float32)
+    values[:, : tone.shape[1]] = tone
+    mesh.color_attributes.new("tone", "FLOAT_COLOR", "POINT").data.foreach_set("color", values.ravel())
+    mesh.uv_layers.new(name="uv").data.foreach_set("uv", uv.astype(np.float32).ravel())
+    thing = bpy.data.objects.new("thin", mesh)
+    bpy.context.scene.collection.objects.link(thing)
+    less = thing.modifiers.new("less", "DECIMATE")
+    less.ratio = count / len(tris)
+    less.use_collapse_triangulate = True
+    done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    out = np.array([v.co[:] for v in done.vertices])
+    left = np.array([p.vertices[:] for p in done.polygons], dtype=int)
+    kept, paint = np.empty(len(out) * 4, np.float32), np.empty(len(left) * 6, np.float32)
+    done.color_attributes["tone"].data.foreach_get("color", kept)
+    done.uv_layers["uv"].data.foreach_get("uv", paint)
+    bpy.data.objects.remove(thing)
+    return out, left, paint.reshape(-1, 3, 2), kept.reshape(-1, 4)[:, : tone.shape[1]]
+
+
 def tree(points: np.ndarray, tris: np.ndarray) -> BVHTree:
-    return BVHTree.FromPolygons(
-        [tuple(p) for p in points], [tuple(int(i) for i in t) for t in tris]
-    )
+    return BVHTree.FromPolygons([tuple(p) for p in points], [tuple(int(i) for i in t) for t in tris])
 
 
 class Tie:

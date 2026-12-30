@@ -1,11 +1,11 @@
-"""The clothes, hands and head: regions of the base mesh, moved out from the skin.
+"""The clothes and hands: regions of the base mesh, moved out from the skin.
 
 Everything is measured on the base mesh as MakeHuman ships it (see base.py): the neck is at about
 y 6, the belt at y 1.7, the crotch at y -0.4, the knee at y -4 and the floor at y -8.2.
 """
 
 import numpy as np
-from shapes import clip, compact, normals, thin, triangles
+from shapes import clip, normals, thin, triangles
 
 # The paint of a uniform (paint.py) has four cells: upper or lower garment, front or back.
 CELL_X = 5.4
@@ -31,7 +31,6 @@ class Maker:
         self.tights = triangles(faces["helper-tights"])
         self.skirt = triangles(faces["helper-skirt"])
         self.body = triangles(faces["body"])
-        self.eyes = triangles(faces["helper-l-eye"] + faces["helper-r-eye"])
 
     def _cut(self, tris: np.ndarray, keep) -> np.ndarray:
         middle = self.points[tris].mean(axis=1)
@@ -105,25 +104,6 @@ class Maker:
         field = abs(self.points[:, 0]) - 3.72
         return self._garment(self.body, lambda p: np.full(len(p), 0.015), field, 900)
 
-    def head(self) -> dict:
-        p = self.points
-        tris = self._cut(self.body, lambda m: (m[:, 1] > 5.35) & (abs(m[:, 0]) < 1.25))
-        middle = p[tris].mean(axis=1)
-        flat = np.cross(p[tris[:, 1]] - p[tris[:, 0]], p[tris[:, 2]] - p[tris[:, 0]])
-        from_middle = middle - np.stack(
-            [middle[:, 0] * 0, middle[:, 1], np.full(len(middle), 0.7)], axis=1
-        )
-        inside = (flat * from_middle).sum(axis=1) < 0
-        mouth = (abs(middle[:, 0]) < 0.62) & (middle[:, 1] < 7.0) & (middle[:, 1] > 6.2)
-        socket = (middle[:, 2] < 1.33) & (abs(abs(middle[:, 0]) - 0.31) < 0.135)
-        socket &= (abs(middle[:, 1] - 7.29) < 0.17) & (middle[:, 2] > 1.05)
-        tris = tris[~((inside & mouth & (middle[:, 2] > 0.55)) | socket)]
-        return self._garment(tris, lambda q: np.zeros(len(q)), np.ones(len(p)), 2300)
-
-    def eyeballs(self) -> dict:
-        points, tris, _used = compact(self.points, self.eyes)
-        return {"points": points, "tris": tris, "host": self.eyes}
-
 
 def _torso(p: np.ndarray) -> np.ndarray:
     """How far a shirt stands off the skin: the collar, folds at the elbows, a cuff."""
@@ -148,19 +128,3 @@ def garment_uv(piece: dict, layer: str) -> np.ndarray:
     u = np.where(front[:, None], x * 0.5, 0.5 + x * 0.5)
     v = np.clip(y, 0.004, 0.996) * 0.5 + (0.0 if layer == "upper" else 0.5)
     return np.stack([u, v], axis=2)
-
-
-def head_uv(piece: dict) -> np.ndarray:
-    points, tris = piece["points"], piece["tris"]
-    a, b, c = (points[tris[:, k]] for k in range(3))
-    front = np.cross(b - a, c - a)[:, 2] >= -1e-4
-    p = points[tris]
-    u, v = (p[:, :, 0] + 1.1) / 2.2, (8.7 - p[:, :, 1]) / 3.6
-    plain = np.stack([np.full_like(u, 0.02), np.full_like(v, 0.02)], axis=2)
-    return np.where((front & (p[:, :, 2].mean(axis=1) > 0.55))[:, None, None], np.stack([u, v], 2), plain)
-
-
-def eye_uv(piece: dict) -> np.ndarray:
-    p = piece["points"][piece["tris"]]
-    side = np.sign(p[:, :, 0].mean(axis=1))[:, None]
-    return np.stack([(p[:, :, 0] - side * 0.31) / 0.14, (p[:, :, 1] - 7.285) / 0.14], axis=2)

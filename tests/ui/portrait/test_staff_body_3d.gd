@@ -25,23 +25,28 @@ func _sprite(record: Dictionary, detail: String = PersonLook.HALL) -> StaffSprit
 
 func test_every_look_names_pieces_and_shapes_the_models_have() -> void:
 	for sex: String in AppearanceRules.SEXES:
-		var model: Node = auto_free(
-			(load(PersonLook.model_path({"sex": sex})) as PackedScene).instantiate()
-		)
-		var pieces: Array[String] = []
-		var shapes: Array[String] = []
-		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
-			pieces.append(String(node.name))
-		var head := model.find_child("head", true, false) as MeshInstance3D
-		for index: int in (head.mesh as ArrayMesh).get_blend_shape_count():
-			shapes.append(String((head.mesh as ArrayMesh).get_blend_shape_name(index)))
-		for index: int in 60:
-			var record: Dictionary = AppearanceRules.roll_seeded(
-				"look %d" % index, FIELDS[index % FIELDS.size()], sex
-			)
-			for group: Array in PersonLook.pieces(record).values():
-				assert_array(pieces).contains(group)
-			assert_array(shapes).contains(PersonLook.shapes(record).keys())
+		for detail: String in [PersonLook.NEAR, PersonLook.HALL, PersonLook.FAR]:
+			var names: Array[String] = _piece_names(sex, detail)
+			var shapes: Array[String] = _shape_names(sex, detail)
+			for index: int in 60:
+				var record: Dictionary = AppearanceRules.roll_seeded(
+					"look %d" % index, FIELDS[index % FIELDS.size()], sex
+				)
+				for group: Array in PersonLook.pieces(record, detail).values():
+					assert_array(names).contains(group)
+				assert_array(shapes).contains(PersonLook.shapes(record).keys())
+
+
+## The shapes of any piece of the model of [param sex] at [param detail].
+func _shape_names(sex: String, detail: String) -> Array[String]:
+	var path: String = PersonLook.model_path({"sex": sex}, detail)
+	var model: Node = auto_free((load(path) as PackedScene).instantiate())
+	var out: Array[String] = ["slim", "broad", "older"]  # the body's, not in a portrait
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (node as MeshInstance3D).mesh as ArrayMesh
+		for index: int in mesh.get_blend_shape_count():
+			out.append(String(mesh.get_blend_shape_name(index)))
+	return out
 
 
 func test_every_uniform_has_a_cut_and_its_paint() -> void:
@@ -74,7 +79,7 @@ func test_a_figure_is_light() -> void:
 	for index: int in 30:
 		var record: Dictionary = AppearanceRules.roll_seeded("hall %d" % index, FIELDS[index % 5])
 		if index % 3 == 0:
-			record["hair"] = "curly"  # the heaviest hair
+			record.merge({"hair": "curly", "accessory": "glasses"}, true)  # the heaviest
 		var mesh: ArrayMesh = _sprite(record).get_body().get_mesh()
 		assert_int(mesh.get_surface_count()).is_less_equal(5)
 		var corners: int = 0
@@ -98,7 +103,10 @@ func test_every_level_of_detail_has_the_pieces_it_shows() -> void:
 		assert_array(_piece_names(sex, PersonLook.FAR)).contains_exactly_in_any_order(hall)
 		var near: Array[String] = _piece_names(sex, PersonLook.NEAR)
 		for piece: String in hall:
-			if not piece in ["trousers", "belt", "boots", "hands"]:
+			if (
+				piece.get_slice("_", 0)
+				in ["head", "eyes", "lashes", "hair", "brows", "beard", "wear"]
+			):
 				assert_array(near).contains([piece])
 
 

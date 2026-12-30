@@ -33,32 +33,37 @@ const RED_TIE := "#7a2e24"
 const ROLL_NECK := "#34363c"
 const DARK_TIE := "#262a22"
 const HI_VIS := "#c9641e"
-## Record keys whose value names a shape ("jaw" + "broad" = "jaw_broad").
-const SHAPE_KEYS: Array[String] = ["head", "jaw", "eyes", "nose", "mouth"]
+## What each value of a record's key does to the neutral face: a shape and how strongly.
+const FEATURES: Dictionary[String, Dictionary] = {
+	"build": {"broad": ["face_broad", 0.55], "slim": ["face_slim", 0.4]},
+	"jaw":
+	{"broad": ["face_broad", 0.25], "narrow": ["face_slim", 0.25], "angular": ["face_chin", 0.35]},
+	"head":
+	{"round": ["face_cheeks", 0.7], "long": ["face_chin", 0.6], "square": ["face_broad", 0.25]},
+	"eyes":
+	{"round": ["eyes_big", 0.7], "small": ["eyes_big", -0.4], "narrow": ["eyes_narrow", 0.6]},
+	"nose":
+	{"short": ["nose_button", 0.8], "long": ["nose_hooked", 0.7], "wide": ["nose_wide", 0.8]},
+	"mouth": {"thin": ["mouth_thin", 0.6], "wide": ["mouth_wide", 0.6]},
+	"age": {"adult": ["face_older", 0.12], "older": ["face_older", 0.95]},
+}
+## The brows' shapes for each of the record's, one of which is the person's own.
+const BROWS: Dictionary[String, Array] = {
+	"straight": ["flat", "soft"], "angled": ["peaked", "slanted"], "thick": ["heavy", "bushy"]
+}
+## How much of the scalp's hair shows on the skin, by style, where it is not the usual.
+const SCALP: Dictionary[String, float] = {"buzz": 0.72, "military": 0.82, "bald": 0.1}
+const SCALP_USUAL: float = 0.96
 ## A person of "height" 0, against the model's own height, and what one step of "height" adds.
 const SEX_SCALE: Dictionary[String, float] = {"male": 1.0, "female": 1.07}
 const HEIGHT_STEP: float = 0.009
-## Shapes the record does not name, pushed -1 to 1 by the person's own seed so that no two faces
-## are alike, and how strongly.
-const OWN_SHAPES: Dictionary[String, float] = {
-	"own_smile": 0.4,
-	"own_brows": 0.6,
-	"own_gap": 0.6,
-	"own_slant": 0.6,
-	"own_bridge": 0.6,
-	"own_cheeks": 0.6,
-	"own_chin": 0.9,
-	"own_lips": 0.9,
-}
 ## The levels of detail, by the end of the model's file name: the base's cut-away, the Gate hall,
 ## and portraits.
 const FAR: String = "_far"
 const HALL: String = ""
 const NEAR: String = "_near"
 ## Accessory colours.
-const WEAR: Dictionary[String, String] = {
-	"glasses": "#1c1d20", "patch": "#17171a", "scar": "#8c4a40"
-}
+const WEAR: Dictionary[String, String] = {"glasses": "#1c1d20", "patch": "#17171a"}
 
 
 ## The model of [param record]'s sex at the level of detail [param detail] ([constant FAR],
@@ -72,25 +77,20 @@ static func own_seed(record: Dictionary) -> int:
 	return hash(str(record))
 
 
-## The pieces that make up [param record]'s person, by the material they take.
-static func pieces(record: Dictionary) -> Dictionary[String, Array]:
-	var hair: Array[String] = ["hair_%s" % _hair(record)]
-	if _sex(record) == "female" and record.get("hair") in ["buzz", "ponytail", "bun"]:
-		hair.append("hair_wisps")
-	var brows: String = "brows_fine_%s" if _sex(record) == "female" else "brows_%s"
-	hair.append(brows % record.get("brows", "straight"))
-	if record.get("facial_hair") in ["moustache", "beard"]:
-		hair.append("beard_%s" % record.get("facial_hair"))
+## The pieces that make up [param record]'s person at the level of detail [param detail], by the
+## material they take. A portrait has shoulders of its own.
+static func pieces(record: Dictionary, detail: String = HALL) -> Dictionary[String, Array]:
 	var cloth: Array[String] = [str(_cut(record)[0]), "trousers", "boots"]
 	if cloth[0] == "top_shirt":
 		cloth.append("belt")
+	var skin: Array[String] = ["head", "hands"]
+	if detail == NEAR:
+		cloth = ["bust", "collar_%s" % collar(record)]
+		skin = ["head"]
 	var out: Dictionary[String, Array] = {
-		"cloth": cloth,
-		"skin": ["head", "hands"],
-		"eyes": ["eyes"],
-		"hair": hair,
+		"cloth": cloth, "skin": skin, "eyes": ["eyes"], "hair": _hair_pieces(record)
 	}
-	if WEAR.has(record.get("accessory", "none")):
+	if record.get("accessory") in ["glasses", "patch"]:
 		out["wear"] = ["wear_%s" % record.get("accessory")]
 	return out
 
@@ -98,19 +98,59 @@ static func pieces(record: Dictionary) -> Dictionary[String, Array]:
 ## How far each shape is pushed for [param record], shape name to weight.
 static func shapes(record: Dictionary) -> Dictionary[String, float]:
 	var out: Dictionary[String, float] = {}
-	for key: String in SHAPE_KEYS:
-		if record.get(key, "neutral") != "neutral":
-			out["%s_%s" % [key, record.get(key)]] = 1.0
-	out["face_width"] = float(str(record.get("face_width", 0)))
 	if record.get("build") in ["slim", "broad"]:
 		out[str(record.get("build"))] = 1.0
 	if record.get("age") == "older":
 		out["older"] = 1.0
-	var rng := RandomNumberGenerator.new()
-	rng.seed = own_seed(record)
-	for shape: String in OWN_SHAPES:
-		out[shape] = rng.randf_range(-1.0, 1.0) * OWN_SHAPES[shape]
+	for key: String in FEATURES:
+		var feature: Array = FEATURES[key].get(record.get(key), [])
+		if not feature.is_empty():
+			_add(out, str(feature[0]), float(str(feature[1])))
+	var wide: float = float(str(record.get("face_width", 0)))
+	_add(out, "face_broad" if wide > 0.0 else "face_slim", absf(wide) * 0.15)
+	_add_own(out, record)
+	if _hair(record) == "military":
+		out["scalp_military"] = 1.0
+	elif record.get("hair") == "buzz":
+		out["scalp_buzz"] = 1.0
+	elif record.get("hair") != "bald":
+		out["scalp_hair"] = 1.0
 	return out
+
+
+## True for a person whose hair is parted on, or falls to, the other side.
+static func is_flipped(record: Dictionary) -> bool:
+	return own_seed(record) % 2 == 1
+
+
+## The hairline of [param record]: how much of the common, the receding and the bald one it is.
+static func hairline(record: Dictionary) -> Vector3:
+	match record.get("hair"):
+		"receding":
+			return Vector3(0.0, 1.0, 0.0)
+		"bald":
+			return Vector3(0.0, 0.0, 1.0)
+	return Vector3(1.0, 0.0, 0.0)
+
+
+## How much of the hair's colour the scalp has, 0 to 1.
+static func scalp(record: Dictionary) -> float:
+	return SCALP.get(_hair(record), SCALP_USUAL)
+
+
+## The collar of a portrait: "ring", "stand", or the folded "shirt" and "zipped".
+static func collar(record: Dictionary) -> String:
+	if record.get("variant") == "blazer":
+		return "stand"
+	var paints: Dictionary[String, String] = {
+		"shirt": "shirt", "suit": "shirt", "zipped": "zipped", "coat": "stand", "vest": "stand"
+	}
+	return paints.get(str(_cut(record)[1]), "ring")
+
+
+## The paint of [param record]'s face, one of its three pictures ("a", "b" or "c").
+static func face_path(record: Dictionary, picture: String) -> String:
+	return "res://art/3d/people/face_%s_%s.png" % [_sex(record), picture]
 
 
 ## The whole figure's scale.
@@ -173,32 +213,70 @@ static func body_colours(record: Dictionary) -> Dictionary[String, Color]:
 	}
 
 
-## What age and the job left on the face: "folds", "tired" and "scar", each 0 to 1.
+## What shows on the face, each 0 to 1: "folds" of age, "stubble", "scar", "freckles", the colour of
+## the "lips" and the "flush" of cheeks, nose and ears.
 static func marks(record: Dictionary) -> Dictionary[String, float]:
 	var age: String = record.get("age", "adult")
-	var soft: float = 0.5 if _sex(record) == "female" else 1.0
+	var is_woman: bool = _sex(record) == "female"
+	var beard: Dictionary[String, float] = {"stubble": 0.42, "beard": 0.6}
+	var speckled: bool = int(str(record.get("skin", 0))) <= 1 and own_seed(record) % 5 < 2
 	return {
-		"folds": soft * (0.8 if age == "older" else (0.0 if age == "young" else 0.12)),
-		"tired": soft * (0.7 if age == "older" else 0.2),
+		"folds": 0.36 if age == "older" else (0.0 if age == "young" else 0.05),
+		"stubble": beard.get(str(record.get("facial_hair")), 0.0),
 		"scar": 1.0 if record.get("accessory") == "scar" else 0.0,
+		"freckles": 0.5 if speckled else 0.0,
+		"lips": 0.72 if is_woman else 0.42,
+		"flush": 0.5 if is_woman else 0.34,
 	}
 
 
-## How much stubble shows, 0 to 1.
-static func stubble(record: Dictionary) -> float:
-	return 0.55 if record.get("facial_hair") in ["stubble", "beard"] else 0.0
+static func _add(out: Dictionary[String, float], shape: String, much: float) -> void:
+	out[shape] = out.get(shape, 0.0) + much
+
+
+## What the record does not name: a man's brow, where a person's family is from, more often from
+## the south the darker the skin, and small differences, all from the person's own seed.
+static func _add_own(out: Dictionary[String, float], record: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = own_seed(record)
+	if _sex(record) == "male":
+		_add(out, "face_brow", rng.randf_range(0.2, 0.9))
+	var dark: float = float(str(record.get("skin", 0))) / 5.0
+	var from: float = rng.randf()
+	if from < 0.15 + 0.75 * pow(dark, 1.5):
+		_add(out, "face_south", rng.randf_range(0.6, 1.0))
+	elif from > 0.62 and dark < 0.7:
+		_add(out, "face_east", rng.randf_range(0.7, 1.05))
+	_add(out, "face_cheeks", rng.randf_range(-0.3, 0.4))
+	_add(out, "nose_hooked", rng.randf_range(-0.3, 0.3))
+
+
+static func _hair_pieces(record: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var style: String = _hair(record)
+	if not style in SCALP:
+		out.append("hair_%s" % style)
+	var brows: Array = BROWS.get(record.get("brows"), BROWS["straight"])
+	out.append("brows_%s" % brows[own_seed(record) / 7 % brows.size()])
+	out.append("lashes")
+	if record.get("facial_hair") in ["moustache", "beard"]:
+		out.append("beard_%s" % record.get("facial_hair"))
+	return out
 
 
 static func _sex(record: Dictionary) -> String:
 	return "female" if record.get("sex") == "female" else "male"
 
 
-## A woman's curls also stand round her neck, and her cropped hair is longer on top.
+## A woman's curls also hang round her neck, her cropped hair is longer on top, and some women's
+## long hair ends at the chin.
 static func _hair(record: Dictionary) -> String:
 	var style: String = record.get("hair", "side")
-	if _sex(record) == "female":
-		return {"curly": "curls", "military": "crop"}.get(style, style)
-	return style
+	if _sex(record) == "male":
+		return style
+	if style == "long" and own_seed(record) % 3 == 0:
+		return "bob"
+	return {"curly": "curls", "military": "crop"}.get(style, style)
 
 
 static func _cut(record: Dictionary) -> Array:

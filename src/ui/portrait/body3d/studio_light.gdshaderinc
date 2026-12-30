@@ -1,25 +1,23 @@
-// The light of the 3D portraits: one large soft lamp from the upper left, whose light wraps round
-// the form, read as a place among the drawn portraits' eight tones (PortraitTones).
+// The light of the 3D portraits (PortraitStudio): a large warm lamp from the upper left, a faint cool
+// one from the right, and the cool light of the station along the edge away from the lamp.
 
-uniform vec3 edge_light : source_color = vec3(0.38, 0.5, 0.63);
+#include "res://src/ui/portrait/body3d/person_colour.gdshaderinc"
 
-varying float lift; // light added to or taken from the form, as PortraitRelief.glow()
+varying vec3 seen_tone; // the place's colour, straight
 
-// How bright a place is, 0 to 1, for `facing` (1 straight at the lamp) and its shadow.
-float brightness(float facing, float shadow) {
-	float wrapped = clamp((facing + 0.3) / 1.3, 0.0, 1.0);
-	float value = 0.23 + 0.5 * wrapped * mix(0.55, 1.0, shadow);
-	return clamp(value + lift, 0.0, 0.999);
+// Pale skin and white cloth stay under the picture's full white.
+vec3 held(vec3 colour) {
+	return colour * mix(1.0, 0.62, smoothstep(0.12, 0.75, dot(colour, vec3(0.3, 0.6, 0.1))));
 }
 
-// The place among eight tones.
-float toned(float value) {
-	return clamp(value * 8.0 - 0.5, 0.0, 6.999);
+// What a place shows without the lamps: the room's light, and the edge light.
+vec3 ambient(vec3 colour, vec3 normal, vec3 view) {
+	float rim = pow(1.0 - max(dot(normal, view), 0.0), 3.0);
+	float side = smoothstep(-0.1, 0.7, normal.x + normal.y * 0.4);
+	return colour * vec3(0.16, 0.19, 0.27) + vec3(0.30, 0.42, 0.62) * rim * side * 0.42 * (0.35 + colour);
 }
 
-// The thin cool light along the edge away from the lamp.
-vec3 edge(vec3 normal, vec3 view) {
-	float rim = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 3.0);
-	float side = smoothstep(-0.1, 0.7, normal.x + normal.y * 0.35);
-	return edge_light * rim * side * 0.75;
+// How much of a lamp reaches a place, wrapped round the form by `soft` in its shadow.
+float lit(float facing, float shadow, float soft) {
+	return smoothstep(-0.35 * soft, 1.0, facing) * mix(0.35, 1.0, shadow);
 }
