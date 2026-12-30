@@ -1,5 +1,5 @@
 ## Tests for a team seen coming home (M4.9-13): the return opens a friendly incoming
-## wormhole for a few ticks (no charge, no answer awaited, the Shutter opens), the chip says
+## wormhole for a few ticks (no charge), the chip says
 ## TEAM RETURNING, the wormhole closes, and a debrief says what happened, including Come home
 ## now and a lost team.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Teams come home)
@@ -33,11 +33,9 @@ func test_return_holds_a_friendly_wormhole() -> void:
 	var simulation: Simulation = _simulation()
 	RescueFixture.send(simulation)
 	simulation.submit(CloseWormholeCommand.new())
-	_state.gate.shutter = GateState.Shutter.CLOSED
 	Fixture.advance(simulation, 2 * DAY + 1)
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
 	assert_bool(TeamContactRules.is_team_call(_state)).is_true()
-	assert_int(_state.gate.shutter).is_equal(GateState.Shutter.OPEN)
 	assert_str(String(TopBarText.gate_status(_state))).is_equal("returning")
 	var stored: float = _state.power.stored_mwh
 	Fixture.advance(simulation, TeamContactRules.RETURN_TICKS + 1)

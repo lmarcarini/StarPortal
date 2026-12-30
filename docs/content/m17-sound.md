@@ -91,7 +91,7 @@ Everything else (generator hum, ambience, call ringing, alarms) continues.
 | `gate_close` | OPEN → IDLE | horizon collapses, downward sweep, thump |
 | `gate_dial_fail` | dial resolves without a lock | power-down whine, seals releasing |
 | `gate_incoming_seal` | seals lighting during INCOMING | the seal clunk, colder and faster |
-| `gate_shutter_close` / `gate_shutter_open` | `shutter_changed` | heavy iron slab, hydraulic hiss |
+| `gate_shutter_close` / `gate_shutter_open` | `shutter_changed` | heavy iron slab, hydraulic hiss; a caller shut out strikes it (`gate_seal_final`, an octave down, on `incoming_ended`) |
 | `gate_step_through` | `team_sent`, `team_returned` | splash through the horizon |
 | `gate_drone_launch` | `drone_launched` | small electric motor spooling, then through the horizon |
 
@@ -122,7 +122,7 @@ the walls").
 
 | Id | When | Character |
 | --- | --- | --- |
-| `call_ring_phone` (loop) | while a pending contact is a phone call (Committee) | 90s secure-line phone: two-tone electronic ring with gaps |
+| `call_ring_phone` (loop) | while a pending contact is a phone call (Committee); quiet while a full screen (the team report, the portal view) holds the clock | 90s secure-line phone: two-tone electronic ring with gaps |
 | `call_ring_link` (loop) | while a pending contact comes through the Ring | alien link chime, pulsing |
 | `call_answer` / `call_end` | `conversation_started` / `conversation_ended` | handset pick-up click + line open / line close click |
 | `call_missed` | `call_missed`, `team_call_missed`, `hail_unanswered` | ring cut off, short dead-line tone |
@@ -133,7 +133,7 @@ the walls").
 
 | Id | When | Character |
 | --- | --- | --- |
-| `alert_klaxon` (loop until answered) | `incoming_wormhole` → answered/ignored | the base klaxon |
+| `alert_klaxon` (loop until answered) | `incoming_wormhole` → `incoming_ended`, answered/ignored | the base klaxon |
 | `alert_incursion` (loop until ended) | `incursion_breached` → `incursion_ended` | alarm siren |
 | `alert_incursion_warning` | `incursion_warning` | three rising alarm tones |
 | `alert_distress` | `team_distress`, `team_overdue`, `check_in_missed` | urgent radio beeps |

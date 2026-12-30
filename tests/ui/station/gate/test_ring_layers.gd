@@ -77,7 +77,7 @@ func test_failed_dial_flashes() -> void:
 
 func test_shutter_closes_over_hole() -> void:
 	_simulation.state.gate.shutter = GateState.Shutter.CLOSED
-	_ring.advance(2.0)
+	_ring.advance(RingLayer.SHUTTER_SECONDS)
 	assert_float(_ring.shutter_amount).is_equal(1.0)
 
 

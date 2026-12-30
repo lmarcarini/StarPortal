@@ -60,6 +60,7 @@ func _on_bind() -> void:
 	listen(EventBus.incoming_wormhole, _on_incoming)
 	listen(EventBus.incoming_answered, _on_incoming_over)
 	listen(EventBus.incoming_ignored, _on_incoming_over)
+	listen(EventBus.incoming_ended, _on_incoming_ended)
 	listen(EventBus.wormhole_closed, _on_wormhole_closed)
 	listen(EventBus.incursion_breached, _on_breached)
 	listen(EventBus.incursion_ended, _on_incursion_ended)
@@ -135,6 +136,10 @@ func _on_incoming(_faction: StringName) -> void:
 
 
 func _on_incoming_over(_faction: StringName) -> void:
+	service.stop_loop(KLAXON_KEY, 0.3)
+
+
+func _on_incoming_ended(_opened: bool, _caller: StringName, _world: StringName) -> void:
 	service.stop_loop(KLAXON_KEY, 0.3)
 
 

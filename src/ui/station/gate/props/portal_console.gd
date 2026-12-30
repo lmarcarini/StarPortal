@@ -4,9 +4,9 @@ extends Control
 ## it looking out at the Ring. The panel is a 3D model hung from the hall's camera
 ## (PortalConsole3D); this control lays the places to click over it and tells it what to show. Left
 ## to right: communications (CommsBay), the instability gauge in its jar (PlasmaGauge), the mission
-## (MissionBay), the horizon cut-off in the middle (CutoffBay), the Drone's controls
-## (DroneControlBay) and the charge (ChargeDial). GateDeskLayer reads the state into the bays and
-## acts on their presses.
+## (MissionBay), the horizon cut-off in the middle (CutoffBay), the address screen over the
+## Shutter's lever (AddressScreen, ShutterBay), the Drone's controls (DroneControlBay) and the
+## charge (ChargeDial). GateDeskLayer reads the state into the bays and acts on their presses.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
 ## Where the panel's top edge stands, as a share of the view's height.
@@ -15,7 +15,8 @@ const TOP: float = 0.708
 const COMMS: Array[String] = ["CommsBoard", "CommsDesk"]
 const MISSION: Array[String] = ["MissionBoard", "MissionDesk"]
 const CUTOFF: Array[String] = ["CutBox"]
-const DRONE: Array[String] = ["DroneBoard", "DroneDesk", "LaunchBoard", "LaunchDesk", "DialFace"]
+const DRONE: Array[String] = ["LaunchBoard", "LaunchDesk", "DialFace"]
+const SHUTTER: Array[String] = ["GateBoard", "ShutterDesk"]
 const DIAL: Array[String] = ["DialFace"]
 const GAUGE: Array[String] = ["GaugeStand", "GaugeJar"]
 const DRONE_LAMPS: Array[StringName] = [&"LampDrone1", &"LampDrone2", &"LampDrone3"]
@@ -24,9 +25,16 @@ var comms: CommsBay = CommsBay.new()
 var mission: MissionBay = MissionBay.new()
 var cutoff: CutoffBay = CutoffBay.new()
 var drone: DroneControlBay = DroneControlBay.new()
+var shutter: ShutterBay = ShutterBay.new()
 var charge: ChargeDial = ChargeDial.new()
 ## The plasma device on the panel (hidden before its research).
 var gauge: PlasmaGauge = PlasmaGauge.new()
+## What the address screen shows.
+var trace: CallerTrace = CallerTrace.new():
+	set(value):
+		trace = value
+		if is_instance_valid(_address):
+			_address.trace = value
 ## True while a wormhole is open: its light falls on the panel.
 var wormhole: bool = false
 ## True while the open wormhole leads to a guarded world: that light is red.
@@ -41,14 +49,17 @@ var asleep: bool = false:
 var _model: PortalConsole3D = null
 var _camera: Camera3D = null
 var _reading: Label3D = null
+var _address: AddressScreen = null
 var _time: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var names: Dictionary[String, Control] = {
-		"Comms": comms, "PlasmaGauge": gauge, "Mission": mission, "Cutoff": cutoff, "Drone": drone
+		"Comms": comms, "PlasmaGauge": gauge, "Mission": mission, "Cutoff": cutoff
 	}
+	names["Shutter"] = shutter
+	names["Drone"] = drone
 	names["Charge"] = charge
 	for id: String in names:
 		names[id].name = id
@@ -78,6 +89,8 @@ func hang_from(camera: Camera3D) -> void:
 	camera.add_child(_model)
 	_model.show_picture("ScreenComms", CommsScreen.new(comms))
 	_model.show_picture("ScreenMission", MissionScreen.new(mission))
+	_address = AddressScreen.new()
+	_model.show_picture("ScreenAddress", _address)
 	_model.show_picture("ScreenDrone", DroneScopeScreen.new(drone))
 	_model.show_pane("GaugeSeat", PlasmaPicture.new(gauge), 0.103)
 	_reading = Label3D.new()
@@ -99,7 +112,7 @@ func get_model() -> PortalConsole3D:
 
 ## The bays that act, left to right.
 func get_bays() -> Array[ConsoleBay]:
-	return [comms, mission, cutoff, drone]
+	return [comms, mission, cutoff, shutter, drone]
 
 
 ## The y of the panel's top edge.
@@ -115,6 +128,7 @@ func refresh_model() -> void:
 	_model.hostile = hostile
 	_model.fit_kit("Comms", comms.fitted)
 	_model.fit_kit("Drone", drone.fitted)
+	_model.fit_kit("Shutter", shutter.fitted)
 	_model.part("GaugeKit").visible = gauge.visible
 	_reading.text = gauge.reading_text()
 	_reading.modulate = gauge.ink().lightened(0.45)
@@ -126,9 +140,14 @@ func refresh_model() -> void:
 	_model.light_mission_key(mission.can_act())
 	_model.move(&"DialNeedle", charge.share())
 	_refresh_cutoff()
+	_refresh_shutter()
 	_refresh_drone()
 	var warm: Dictionary[StringName, ConsoleBay] = {
-		&"TalkKey": comms, &"MissionKey": mission, &"CutButton": cutoff, &"LaunchLever": drone
+		&"TalkKey": comms,
+		&"MissionKey": mission,
+		&"CutButton": cutoff,
+		&"ShutterLever": shutter,
+		&"LaunchLever": drone
 	}
 	for id: StringName in warm:
 		_model.warm(id, warm[id].get_glow() if warm[id].can_act() else 0.0)
@@ -139,6 +158,13 @@ func _refresh_cutoff() -> void:
 	_model.move(&"CutGuard", 1.0 if cutoff.is_guard_up() else 0.0)
 	_model.light_lamp(&"LampCut", RefPaint.RED, on)
 	_model.light_lamp(&"LampCut2", RefPaint.RED, on)
+
+
+func _refresh_shutter() -> void:
+	var on: bool = not shutter.moving or _blinks(3.0)
+	_model.move(&"ShutterLever", 1.0 if shutter.closed else 0.0)
+	_model.light_lamp(&"LampOpen", ConsoleScreen.PHOSPHOR, on and not shutter.closed)
+	_model.light_lamp(&"LampShut", RefPaint.RED, on and shutter.closed)
 
 
 func _refresh_drone() -> void:
@@ -174,7 +200,13 @@ func _layout() -> void:
 	if not is_instance_valid(_model) or size.y <= 0.0:
 		return
 	var places: Dictionary[Control, Array] = {
-		comms: COMMS, mission: MISSION, cutoff: CUTOFF, drone: DRONE, charge: DIAL, gauge: GAUGE
+		comms: COMMS,
+		mission: MISSION,
+		cutoff: CUTOFF,
+		shutter: SHUTTER,
+		drone: DRONE,
+		charge: DIAL,
+		gauge: GAUGE
 	}
 	for control: Control in places:
 		var parts: Array[String] = []

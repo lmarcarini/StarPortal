@@ -11,6 +11,14 @@ enum Phase { IDLE, DIALING, OPEN, INCOMING }
 ## Seal lamps on the Ring.
 const SEALS: int = 8
 
+## Values of call_seals: no call plays, or its horizon has burst out.
+const NO_CALL: int = -1
+const CALL_OPEN: int = SEALS + 1
+
+## Seals of an incoming call locked so far while the portal view plays it (IncomingWatch); the
+## Ring, its sounds and the address screen follow it. NO_CALL while none plays.
+static var call_seals: int = NO_CALL
+
 ## The phase.
 var phase: Phase = Phase.IDLE
 ## Seal lamps lit, 0 to SEALS.
@@ -46,6 +54,13 @@ static func of(gate: GateState, tick: int, dial_ticks: int) -> RingLook:
 static func of_state(state: GameState) -> RingLook:
 	var ticks: int = state.balance.dial_duration_ticks if state.balance != null else 1
 	var look: RingLook = of(state.gate, state.clock.tick, ticks)
+	if look.phase == Phase.INCOMING and call_seals != NO_CALL:
+		look.phase = Phase.OPEN if call_seals == CALL_OPEN else Phase.DIALING
+		look.seals = mini(call_seals, SEALS)
+	if look.phase == Phase.IDLE and IncomingCalls.is_jammed(state):
+		look.phase = Phase.OPEN
+		look.seals = SEALS
+		look.hostile = true
 	if look.phase == Phase.OPEN and state.clock.holds.has(GateDialFlow.HOLD):
 		look.phase = Phase.DIALING
 	return look

@@ -142,6 +142,9 @@ on nodes already reached stay applied, the End node's do not.
   **Answer** (the wormhole opens from their side; CAIRN pays no energy; the conversation runs)
   or **Ignore** (the far side gives up; standing −2 and the contact is dropped). While the Ring
   is busy (dialing, locked, incoming) a pending contact waits. No Shutter yet.
+  *Since 2026-12-30* the call plays in the portal view with time held, and the Shutter is the
+  answer: open, the conversation starts at the eighth seal; closed, the contact is dropped
+  (interface-rethink.md section 4, Incoming calls).
 - **Phone**: a pending Earth contact lights a **call waiting** lamp on the time bar. The player
   answers whenever; unanswered calls expire after `phone_expiry_days` (balance, default 2) with
   Committee Confidence −1.

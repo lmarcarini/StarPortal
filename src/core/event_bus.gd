@@ -120,6 +120,13 @@ signal team_called(world_id: StringName)
 signal team_call_missed(world_id: StringName)
 ## The base hailed its team: days done of days, light and serious injuries.
 signal team_hailed(world_id: StringName, days_done: int, days: int, light: int, serious: int)
+## The eighth seal of a call locked (IncomingCalls): the caller is through when [param opened],
+## else shut out; with who dialled and the world it came from.
+signal incoming_ended(opened: bool, caller: StringName, world_id: StringName)
+## A closed Shutter kept a team out: it calls again later (TeamReturn).
+signal team_shut_out(world_id: StringName)
+## A stranger's wormhole opened: what it does (StrangerRules) and the world it came from.
+signal stranger_called(what: StringName, world_id: StringName)
 ## A team's own wormhole opened to bring it home (M4.9-13).
 signal team_arriving(world_id: StringName)
 ## A team is home: the debrief of world_id ({purpose, success, early, team names}).

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
+
+; docs/content/research-and-progression.md section 10 (S25): the
+; address screen knows a call of our own team (owner, 2026-12-30).
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("2")
+flag = &"team_signature"
+
+[resource]
+script = ExtResource("1")
+order = 25
+discipline = &"science"
+tier = 4
+cost_k = 2500
+hours = 144
+needs = Array[StringName]([&"origin_tracing", &"health_tracker"])
+reveal_when = Array[Resource]([])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0")])
+name_key = &"RESEARCH_TEAM_SIGNATURE_NAME"
+line_key = &"RESEARCH_TEAM_SIGNATURE_LINE"
+id = &"team_signature"

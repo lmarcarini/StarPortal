@@ -462,6 +462,12 @@ GATE_INCOMING_TITLE,Incoming wormhole: {name},Buraco de minhoca chegando: {name}
 GATE_INCOMING_ANSWER,Answer,Atender
 GATE_INCOMING_IGNORE,Ignore,Ignorar
 GATE_INCOMING_TIME,{minutes} min to answer,{minutes} min para atender
+LOG_LINE_CALL_SHUT_OUT,Something dialled in and struck the closed Shutter.,Algo discou para cá e bateu no Obturador fechado.
+LOG_LINE_CALL_TEAM_SHUT_OUT,The Shutter kept T-{number} out. They will call again in 6 hours.,O Obturador deixou a T-{number} de fora. Ela vai chamar de novo em 6 horas.
+LOG_LINE_CALL_EMPTY,An unknown caller opened the Ring. Nobody came through.,Um chamador desconhecido abriu o Anel. Ninguém atravessou.
+LOG_LINE_CALL_THROWN,An unknown caller opened the Ring and threw something through.,Um chamador desconhecido abriu o Anel e jogou algo para cá.
+LOG_LINE_CALL_THIEF,An unknown caller opened the Ring and someone is coming through.,Um chamador desconhecido abriu o Anel e alguém está atravessando.
+LOG_LINE_CALL_ORIGIN,The call came from {world}.,A chamada veio de {world}.
 LOG_LINE_INCOMING_IGNORED,Ignored an incoming wormhole from {name}.,Ignoramos um buraco de minhoca de {name}.
 CAUSE_TEAM_CONTACT,A team made contact,Uma equipe fez contato
 CAUSE_TEAM_TRESPASS,A team on their world uninvited,Uma equipe no mundo deles sem convite

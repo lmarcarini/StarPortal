@@ -96,6 +96,17 @@ var trouble: HeldTrouble = null
 ## Members who were injured when the base last heard from the team. Optional key.
 var heard_hurt: Array[StringName] = []
 
+## Tick the team calls the Ring next: coming home, or again after a closed Shutter kept it out
+## (TeamReturn); -1 when it has no call to make. Optional key.
+var call_tick: int = -1
+## Times a closed Shutter has kept the team out on this trip. Optional key.
+var shut_out: int = 0
+
+
+## True while the team stands at the far Ring to come home (its call rings, or it will).
+func is_at_ring() -> bool:
+	return mode == Mode.AWAY and call_tick >= 0
+
 
 ## Field days of the purpose.
 func days() -> int:
@@ -178,6 +189,8 @@ func clear() -> void:
 	today = ""
 	trouble = null
 	heard_hurt.clear()
+	call_tick = -1
+	shut_out = 0
 
 
 ## Returns JSON-safe data.
@@ -213,6 +226,10 @@ func to_dict() -> Dictionary:
 		data["trouble"] = trouble.to_dict()
 	if not heard_hurt.is_empty():
 		data["heard_hurt"] = SaveFields.write_ids(heard_hurt)
+	if call_tick >= 0:
+		data["call_tick"] = call_tick
+	if shut_out > 0:
+		data["shut_out"] = shut_out
 	return data
 
 
@@ -252,6 +269,8 @@ static func from_dict(data: Dictionary) -> ExpeditionState:
 	expedition.signal_tick = type_convert(data.get("signal_tick", -1), TYPE_INT)
 	expedition.today = str(data.get("today", ""))
 	expedition.trouble = HeldTrouble.from_value(data.get("trouble"))
+	expedition.call_tick = SaveFields.read_int(data.get("call_tick"), -1)
+	expedition.shut_out = SaveFields.read_int(data.get("shut_out"), 0)
 	expedition.heard_hurt = SaveFields.read_ids(data.get("heard_hurt", []))
 	return expedition
 

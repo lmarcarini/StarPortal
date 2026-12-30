@@ -52,8 +52,21 @@ func on_day(state: GameState) -> void:
 		var defs: Array[StringName] = IncursionRules.defs_of(state, faction)
 		if defs.is_empty() or not IncursionRules.off_cooldown(state, faction, day):
 			continue
-		var chance: float = IncursionRules.daily_chance(FactionRules.attitude(state, faction))
+		var chance: float = IncursionRules.daily_chance(
+			FactionRules.attitude(state, faction), StrangerRules.act_index(state) == 1
+		)
 		if chance <= 0.0 or rng.randf() >= chance:
 			continue
-		IncursionRules.start(state, defs[rng.randi_range(0, defs.size() - 1)])
+		_come(state, faction, defs[rng.randi_range(0, defs.size() - 1)])
 		return
+
+
+## The raid dials in: seal by seal when the portal view plays calls and the Ring is free (its
+## warning then starts at the eighth seal, IncomingCalls), else its warning starts at once.
+func _come(state: GameState, faction: StringName, def_id: StringName) -> void:
+	if state.gate.staged_calls:
+		IncursionRules.close_outgoing(state)
+		if IncomingCalls.is_ring_free(state):
+			IncomingCalls.ring(state, faction, def_id)
+			return
+	IncursionRules.start(state, def_id)

@@ -53,6 +53,9 @@ static func tick(state: GameState, rng: RandomNumberGenerator) -> void:
 		state.events.post(&"rescue_signal_sent", [plan.world_id])
 		return
 	if plan.signal_tick < 0:
+		if plan.call_tick >= 0 and state.clock.tick >= plan.call_tick:
+			plan.call_tick = -1
+			plan.calling = true
 		_check_overdue(state)
 		if state.clock.tick >= window_end_tick(plan):
 			lose_team(state, LOST_WINDOW)

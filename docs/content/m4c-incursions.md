@@ -157,6 +157,9 @@ battery that keeps sight when a room is off); none are in M4c.
 - An `IncursionDef` may be marked `breaches_shutter`; the test Assault is. The warning says
   so ("They have a way through the Shutter").
 - Closing it during the warning counts: the wave is stopped at zero.
+- *Since 2026-12-30* a raid dials in like any other caller (interface-rethink.md section 4,
+  Incoming calls): the Shutter closed by the eighth seal stops it there, before any warning. Left
+  open, the raid's wormhole jams it and the warning runs, so the base has 30 minutes to prepare.
 
 **The MOTH becomes something the player builds.** Today the base starts with a rack of two
 and a lost MOTH is reordered automatically. Now the player researches Survey drones (first

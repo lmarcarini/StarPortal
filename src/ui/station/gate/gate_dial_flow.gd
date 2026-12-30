@@ -16,6 +16,8 @@ const HOLD: StringName = &"dial_sequence"
 var hotspot: PortalHotspot = PortalHotspot.new()
 ## Opens the portal view for a team sent from elsewhere.
 var watch: SendOffWatch = SendOffWatch.new()
+## Plays incoming calls in the portal view.
+var calls: IncomingWatch = IncomingWatch.new()
 
 var _portal: PortalView = null
 var _simulation: Simulation = null
@@ -36,6 +38,8 @@ func install(view: Control, portal: PortalView, console: GateConsole, panel: Ali
 	view.add_child(CoverShield.new())
 	watch.install(portal, panel)
 	view.add_child(watch)
+	calls.gate_wanted.connect(watch.gate_wanted.emit)
+	view.add_child(calls)
 	_portal.name = "PortalView"
 	_portal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.add_child(portal)

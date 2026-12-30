@@ -124,6 +124,13 @@ func set_slow_mode(enabled: bool) -> void:
 	_slow_mode = enabled
 
 
+## Says whether the portal view plays incoming calls ([param staged]) or they settle by
+## themselves (IncomingCalls). Off for a new simulation until the Gate view asks for it.
+func stage_calls(staged: bool) -> void:
+	if simulation != null:
+		simulation.state.gate.staged_calls = staged
+
+
 ## Returns true while a simulation is bound and the clock is RUNNING.
 func is_running() -> bool:
 	if simulation == null:

@@ -27,6 +27,8 @@ const GAUGE_SCALE: StringName = &"gauge_scale"
 const RING_BREACHING: StringName = &"ring_breaching"
 ## S06: incoming wormholes show their origin; warnings show their objective.
 const ORIGIN_TRACING: StringName = &"origin_tracing"
+## S25: the address screen tells a call of one of our teams from the rest.
+const TEAM_SIGNATURE: StringName = &"team_signature"
 ## S09: alien text in documents is partly translated.
 const XENOLINGUISTICS: StringName = &"xenolinguistics"
 ## S11 prefix: "envoys_<faction>" marks an envoy exchange (its one alignment step is the

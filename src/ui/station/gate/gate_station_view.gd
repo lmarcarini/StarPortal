@@ -7,7 +7,7 @@ extends GameView
 
 ## The team report opened by itself (show the Gate).
 signal report_opened
-## A team sent from elsewhere is going through (show the Gate).
+## A team sent from elsewhere is going through, or a wormhole dials in (show the Gate).
 signal send_off_started
 ## A destination card's RECORD key or the team report asked for [param world_id]'s record.
 signal record_requested(world_id: StringName)
@@ -92,6 +92,7 @@ func _ready() -> void:
 	portal.team_requested.connect(open_mission_sheet)
 	portal.visibility_changed.connect(_on_portal_shown)
 	_flow.watch.gate_wanted.connect(send_off_started.emit)
+	_flow.calls.install(portal, _panel, _report_screen)
 	resized.connect(_layout)
 	_layout.call_deferred()
 
@@ -125,6 +126,7 @@ func setup(simulation: Simulation) -> void:
 	_hall_card.setup(simulation)
 	_flow.setup(simulation, _station, _floor.is_busy)
 	_flow.quiet(_rail)
+	_flow.calls.setup(simulation, _ring, _flow.watch.is_walking)
 	_report.visible = false
 
 

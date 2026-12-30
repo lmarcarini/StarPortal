@@ -50,7 +50,8 @@ static func errors(data: Dictionary) -> Array[String]:
 
 
 ## Errors of the running day's optional keys: "today" a day result and "trouble" a HeldTrouble,
-## each only while away and never both; "heard_hurt" distinct person ids.
+## each only while away and never both; "heard_hurt" distinct person ids; "call_tick" (only while
+## away or missing) and "shut_out" whole numbers of at least 0.
 static func _day_errors(data: Dictionary, mode: int) -> Array[String]:
 	var found: Array[String] = []
 	var has_result: bool = str(data.get("today", "")) != ""
@@ -62,6 +63,11 @@ static func _day_errors(data: Dictionary, mode: int) -> Array[String]:
 		found.append("'today' and 'trouble' are set only while away")
 	if has_result and data.has("trouble"):
 		found.append("a day has both a result and a trouble")
+	for key: String in ["call_tick", "shut_out"]:
+		if data.has(key) and not SaveFields.is_tick(data[key]):
+			found.append("'%s' is not a whole number of at least 0" % key)
+	if data.has("call_tick") and mode == ExpeditionState.Mode.IDLE:
+		found.append("'call_tick' is set only while away or missing")
 	found.append_array(SaveFields.id_list_errors(data.get("heard_hurt", []), "heard_hurt"))
 	return found
 
@@ -142,7 +148,9 @@ static func _trip_errors(data: Dictionary, mode: int, purpose: int) -> Array[Str
 	# A trip saved on a long stay (removed 2026-12-18) may have twice the field days done.
 	var stay: int = 2 if data.get("long_stay", false) == true else 1
 	var limit: int = PurposeRules.days(purpose) * stay if is_away else 1
-	if results.size() >= limit + (1 if is_missing else 0):
+	# A team at the far Ring has done all its days (ExpeditionState.call_tick).
+	var is_done: bool = is_missing or SaveFields.read_int(data.get("call_tick"), -1) >= 0
+	if results.size() >= limit + (1 if is_done else 0):
 		found.append("'day_results' has more field days than the trip")
 	var missed_at: int = results.find(ExpeditionState.DAY_MISSED)
 	var missed_last: bool = missed_at >= 0 and missed_at == results.size() - 1

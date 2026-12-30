@@ -80,7 +80,7 @@ func test_lock_opens_the_horizon_with_a_surge_and_light() -> void:
 
 func test_shutter_iris_closes() -> void:
 	_simulation.state.gate.shutter = GateState.Shutter.CLOSED
-	_step(2.0)
+	_step(RingLayer.SHUTTER_SECONDS)
 	assert_float(_ring.ring_3d.iris_amount()).is_equal(1.0)
 
 

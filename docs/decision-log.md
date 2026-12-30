@@ -779,3 +779,15 @@ Each entry has four fields:
 - **Decision:** The Ring in the Drone's live feed and in its photos holds the open wormhole: the same water as in the base's Ring, its eight lamps lit and a blue light on the ground round it, faint under a bright sun. To the thermal camera the water is cold. A team's own ground photos keep the closed Ring, because the portal may be shut while they are out. Saved Drone photos are drawn again.
 - **Reason:** Owner, 2026-12-30: the portal is open during a flight, so the footage should show it open. The lit lamps, the light and leaving the ground photos as they were are Claude's proposals.
 - **Bible section:** [content/location-record.md](content/location-record.md) section 4 (Step 3)
+
+## 2026-12-30 — Incoming calls play in the portal view, and the Shutter answers them
+
+- **Decision:** Every wormhole dialled into the base takes the player to the portal view with time held. Its eight seals lock over 12 seconds, in which the player may close the Shutter (3 seconds). Our own teams are callers like any other: let in, they walk out and then their report opens; shut out, they wait and call again 6 hours later, their injured one step worse. The Shutter no longer opens for a team's code. The portal console gains the Shutter's lever and an address screen, and the Drone's controls shrink to the right wing. Origin tracing (S06) comes earlier and spells the caller's address; Team signature (S25), much later, says when it is ours. Strangers call from Act 2, not often; in Act 3 hostile calls are more common.
+- **Reason:** Owner, 2026-12-30: a returning team should be a moment of tension and a decision, not a report that opens by itself; he chose that a team shut out waits and calls again, and when strangers call. The times, the worsening injuries' steps, raids being stopped at the eighth seal or jamming the Shutter open, what strangers do, their chances, and the two projects' costs are Claude's proposals.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4 (Incoming calls)
+
+## 2026-12-30 — The phone waits while a full screen holds the clock
+
+- **Decision:** The telephone does not ring while a full screen such as the team report holds the clock. The call still waits, and rings once the screen is closed.
+- **Reason:** Owner, 2026-12-30: a call triggered by the team's return started ringing behind the mission report, where it could not be answered.
+- **Bible section:** [content/m17-sound.md](content/m17-sound.md) section 4

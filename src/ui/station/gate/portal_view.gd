@@ -56,6 +56,11 @@ const BACK_SIZE: Vector2 = Vector2(64, 64)
 ## Set by the Gate station.
 var passage_shown: Callable = Callable()
 
+## True while an incoming call plays in the view (IncomingWatch): only the Shutter answers.
+var calling: bool = false
+## What came of the call, in place of the world plate's line (a translation key); "" for none.
+var call_line: String = ""
+
 var _simulation: Simulation = null
 var _station: StationScene = null
 var _rail: SendRail = SendRail.new()
@@ -151,9 +156,11 @@ func sheet_place(sheet: Vector2) -> Rect2:
 	return sheet_rect(size, sheet, bottom)
 
 
-## True when the view can open: a wormhole is open.
+## True when the view can open: a wormhole is open or dials in.
 func can_open() -> bool:
-	return _simulation != null and _simulation.state.gate.mode == GateState.RingMode.LOCKED
+	if _simulation == null:
+		return false
+	return calling or _simulation.state.gate.mode == GateState.RingMode.LOCKED
 
 
 ## Leaves the view; the wormhole stays as it is and time runs again as the player had it.
@@ -169,16 +176,21 @@ func leave() -> void:
 	closed.emit()
 
 
-## CLOSE: shuts the wormhole, then leaves the view.
+## CLOSE: shuts the wormhole, then leaves the view. While a call plays it moves the Shutter.
 func close_wormhole() -> void:
+	if calling:
+		_desk.toggle_shutter()
+		return
 	if _simulation == null or is_busy():
 		return
 	_simulation.submit(CloseWormholeCommand.new())
 	leave()
 
 
-## True while the keys wait: people walking the ramp, or the wormhole collapsing.
+## True while the keys wait: a call playing, people walking the ramp, or the wormhole collapsing.
 func is_busy() -> bool:
+	if calling:
+		return true
 	if _simulation != null and InstabilityRules.is_collapsing(_simulation.state):
 		return true
 	return _is_floor_busy()
@@ -251,8 +263,9 @@ func _refresh() -> void:
 	var waiting: bool = is_busy()
 	_rail.process_mode = PROCESS_MODE_DISABLED if waiting else PROCESS_MODE_INHERIT
 	_rail.modulate.a = 0.45 if waiting else 1.0
-	_close.disabled = waiting
+	_close.disabled = waiting and not (calling and _desk.can_move_shutter())
 	_close.hold_to_confirm = MainKeyRules.close_needs_confirm(_simulation.state)
+	_close.text = _desk.shutter_label() if calling else "HW_KEY_CLOSE"
 	_leave.disabled = waiting
 	var desk: bool = uses_desk()
 	if desk != _desk.visible:
@@ -260,7 +273,8 @@ func _refresh() -> void:
 	_rail.headless = desk
 	_close.visible = not desk
 	_desk.visible = desk
-	_desk.process_mode = PROCESS_MODE_DISABLED if waiting else PROCESS_MODE_INHERIT
+	var held: bool = waiting and not calling
+	_desk.process_mode = PROCESS_MODE_DISABLED if held else PROCESS_MODE_INHERIT
 	_desk.get_console().asleep = _is_floor_busy()
 	_desk.refresh_gauge()
 
@@ -269,6 +283,9 @@ func _refresh() -> void:
 ## puts it on LEAVE OPEN for keyboard and gamepad, without showing LEAVE OPEN's card.
 func _take_focus() -> void:
 	if not visible:
+		return
+	if calling and _desk.get_console().shutter.fitted and uses_desk():
+		_desk.get_console().shutter.grab_focus()
 		return
 	_leave.grab_focus()
 	var card: HoverCard = _leave.find_child("HoverCard", false, false) as HoverCard
@@ -316,7 +333,7 @@ func _draw() -> void:
 	if not uses_desk():
 		draw_rect(bar, Color(0, 0, 0, 0.35))
 	var plate: Rect2 = Rect2(CORNER + BACK_SIZE.x + 8.0, 18.0, PLATE.x, PLATE.y)
-	PortalViewText.draw_plate(self, plate, _simulation.state)
+	PortalViewText.draw_plate(self, plate, _simulation.state, call_line)
 
 
 func _zoom_to(closer: bool) -> void:
