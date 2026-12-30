@@ -20,6 +20,8 @@ const ARMED_SECONDS: float = 3.0
 ## True while the Drone is away on its flight (seen leaving, or on its feed): the controls show
 ## it out, their lamps blinking amber. Set by the Gate station (DroneScreen.is_away).
 var drone_away: Callable = Callable()
+## True while the Shutter moves. Set by the Gate station.
+var shutter_moving: Callable = Callable()
 
 var _simulation: Simulation = null
 var _station: StationScene = null
@@ -37,6 +39,7 @@ func _ready() -> void:
 	_console.mission.pressed.connect(_press_rail.bind(&"team"))
 	_console.drone.pressed.connect(_press_rail.bind(&"drone"))
 	_console.cutoff.pressed.connect(_on_cutoff)
+	_console.shutter.pressed.connect(toggle_shutter)
 
 
 ## Reads [param simulation] over [param station] (the Gate hall); presses go to [param rail].
@@ -74,6 +77,7 @@ func refresh() -> void:
 	_console.charge.stored = state.power.stored_mwh
 	_console.charge.capacity = PowerRules.capacity_mwh(state)
 	refresh_gauge()
+	_refresh_shutter(state)
 	var looks: Dictionary[StringName, SendRailRules.KeyLook] = {}
 	for look: SendRailRules.KeyLook in SendRailRules.looks(state):
 		looks[look.id] = look
@@ -98,9 +102,45 @@ func refresh() -> void:
 		_console.drone.hint = "PORTAL_HINT_DRONE_REBUILDING"
 	_console.drone.docked = station == DroneStation3D.Status.DOCKED
 	_console.drone.out = station == DroneStation3D.Status.AWAY
+	_console.cutoff.state = IconKey.KeyState.READY if open else IconKey.KeyState.UNAVAILABLE
 	_console.cutoff.guarded = MainKeyRules.close_needs_confirm(state)
 	_console.cutoff.armed = is_armed()
 	_console.cutoff.hint = "PORTAL_DESK_ARMED" if is_armed() else "PORTAL_HINT_CUTOFF"
+	if not open:
+		_console.cutoff.hint = "PORTAL_HINT_NO_WORMHOLE"
+
+
+## Closes or opens the Shutter, while it can move.
+func toggle_shutter() -> void:
+	if can_move_shutter():
+		_simulation.submit(SetShutterCommand.create(not ShutterRules.is_closed(_simulation.state)))
+		refresh()
+
+
+## True while the Shutter can move: it is installed and no wormhole stands in the Ring (a caller's
+## last seal has not locked).
+func can_move_shutter() -> bool:
+	var shut: bool = ShutterRules.is_closed(_simulation.state)
+	var free: bool = RingLook.call_seals < RingLook.SEALS
+	return free and SetShutterCommand.create(not shut).validate(_simulation.state).is_ok
+
+
+## What moving the Shutter does now (a translation key).
+func shutter_label() -> String:
+	return (
+		"GATE_SHUTTER_OPEN" if ShutterRules.is_closed(_simulation.state) else "GATE_SHUTTER_CLOSE"
+	)
+
+
+func _refresh_shutter(state: GameState) -> void:
+	var bay: ShutterBay = _console.shutter
+	bay.fitted = ShutterRules.is_installed(state)
+	bay.closed = ShutterRules.is_closed(state)
+	bay.moving = shutter_moving.is_valid() and shutter_moving.call() == true
+	var ready_now: bool = can_move_shutter()
+	bay.state = IconKey.KeyState.READY if ready_now else IconKey.KeyState.UNAVAILABLE
+	bay.hint = shutter_label() if ready_now else "PORTAL_HINT_SHUTTER_JAMMED"
+	_console.trace = CallerTrace.of(state, RingLook.call_seals)
 
 
 ## Shows the instability gauge for the state now. The portal view calls it too while the bays wait,

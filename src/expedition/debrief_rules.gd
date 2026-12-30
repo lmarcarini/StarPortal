@@ -28,6 +28,8 @@ class Debrief:
 	var leader_id: StringName = &""
 	## Field days done (0 when unknown).
 	var days: int = 0
+	## Times a closed Shutter kept the team out before it got home.
+	var shut_out: int = 0
 	## Specimens of alien life the team brought home (M7-03).
 	var specimens: int = 0
 	## True when an object (an artefact) came back.
@@ -51,6 +53,7 @@ static func of_return(state: GameState, world: StringName, summary: Dictionary) 
 	var team: Variant = summary.get("team", [])
 	var names: Array = team if team is Array else []
 	d.days = type_convert(summary.get("days", 0), TYPE_INT)
+	d.shut_out = type_convert(summary.get("shut_out", 0), TYPE_INT)
 	d.specimens = type_convert(summary.get("specimens", 0), TYPE_INT)
 	d.page = page_of(state, world, state.clock.tick)
 	_fill_people(d, state, names)

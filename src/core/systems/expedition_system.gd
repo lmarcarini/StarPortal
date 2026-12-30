@@ -60,11 +60,8 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 	if not plan.coming_home and not CriticalRules.tick(state, plan):
 		ExpeditionRescue.lose_team(state, ExpeditionRescue.LOST_NO_ANSWER)
 		return
-	if plan.is_at_ring():
-		TeamReturn.tick(state, plan)
-		return
-	if plan.mode == ExpeditionState.Mode.MISSING:
-		ExpeditionRescue.tick(state, state.random.stream(ID))
+	if plan.is_at_ring() or plan.mode == ExpeditionState.Mode.MISSING:
+		_tick_waiting(state, plan)
 		return
 	if plan.mode == ExpeditionState.Mode.AWAY and plan.coming_home:
 		TeamReturn.start(state, plan)
@@ -88,6 +85,14 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 		ExpeditionRescue.miss(state)
 	elif plan.day_results.size() >= plan.days() or plan.recalled:
 		TeamReturn.start(state, plan)
+
+
+## A team at the far Ring to come home, or one in trouble with its rescue window open.
+func _tick_waiting(state: GameState, plan: ExpeditionState) -> void:
+	if plan.is_at_ring():
+		TeamReturn.tick(state, plan)
+	else:
+		ExpeditionRescue.tick(state, state.random.stream(ID))
 
 
 ## The event of the day [param plan]'s team is in happens when it is due, and a setback that waits

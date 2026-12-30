@@ -19,6 +19,8 @@ const SEAL_PITCH_LOW: float = 0.9
 const SEAL_PITCH_HIGH: float = 1.3
 const HUM_PITCH_LOW: float = 0.7
 const HUM_PITCH_HIGH: float = 1.6
+## Pitch of the final seal's clunk as the blow of a caller on the closed Shutter.
+const HIT_PITCH: float = 0.5
 ## Fade-out of the hum when the burst takes over, and of the horizon when the Ring closes.
 const HUM_FADE_S: float = 0.4
 const HORIZON_FADE_S: float = 0.6
@@ -36,6 +38,7 @@ func _on_bind() -> void:
 	_failed_dial = false
 	listen(EventBus.dial_resolved, _on_dial_resolved)
 	listen(EventBus.shutter_changed, _on_shutter_changed)
+	listen(EventBus.incoming_ended, _on_incoming_ended)
 	listen(EventBus.team_sent, _on_team_sent)
 	listen(EventBus.team_returned, _on_team_returned)
 	listen(EventBus.drone_launched, _on_drone_launched)
@@ -157,6 +160,12 @@ func _on_dial_resolved(outcome: int, _address_key: String) -> void:
 
 func _on_shutter_changed(closed: bool) -> void:
 	service.play(&"gate_shutter_close" if closed else &"gate_shutter_open")
+
+
+## A caller shut out: a heavy blow on the closed Shutter.
+func _on_incoming_ended(opened: bool, _caller: StringName, _world: StringName) -> void:
+	if not opened:
+		service.play(&"gate_seal_final", HIT_PITCH)
 
 
 func _on_team_sent(_world_id: StringName, _purpose: int, _team: Array) -> void:

@@ -50,9 +50,13 @@ static func title(debrief: DebriefRules.Debrief) -> String:
 	return _tr(TITLE_KEYS[debrief.outcome])
 
 
-## What the outcome means, in one sentence.
+## What the outcome means, in one sentence, and how long a closed Shutter kept the team out.
 static func verdict(debrief: DebriefRules.Debrief) -> String:
-	return _tr(VERDICT_KEYS[debrief.outcome])
+	var line: String = _tr(VERDICT_KEYS[debrief.outcome])
+	if debrief.shut_out <= 0:
+		return line
+	var hours: int = debrief.shut_out * TeamReturn.RETRY_TICKS / 60
+	return line + " " + _tr(&"DEBRIEF_SHUT_OUT").format({"hours": hours})
 
 
 ## The outcome's colour.

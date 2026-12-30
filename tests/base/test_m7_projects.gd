@@ -54,9 +54,10 @@ func test_the_start_shows_e01_to_e04_and_s01_then_s02_after_a_lock() -> void:
 func test_reveal_conditions() -> void:
 	var cases: Array = [
 		[&"team_sent", &"plan_ready_room"],
-		[&"incursion_warning", &"origin_tracing"],
 	]
+	assert_array(_shown()).not_contains([&"origin_tracing"])
 	_done(&"gate_calibration")
+	assert_array(_shown()).contains([&"origin_tracing"])
 	for case: Array in cases:
 		var event: StringName = case[0]
 		var project: StringName = case[1]

@@ -21,6 +21,7 @@ const MOVES: Dictionary[StringName, Array] = {
 	&"CutGuard": [Vector3.RIGHT, 0.0, -105.0, 0.0],
 	&"CutButton": [Vector3.RIGHT, 0.0, 0.0, 0.018],
 	&"LaunchLever": [Vector3.RIGHT, 0.0, -34.0, 0.0],
+	&"ShutterLever": [Vector3.RIGHT, 0.0, -58.0, 0.0],
 	&"TalkKey": [Vector3.RIGHT, 0.0, 0.0, 0.008],
 	&"MissionKey": [Vector3.RIGHT, 0.0, 0.0, 0.010],
 	&"ToggleWorld": [Vector3.RIGHT, 56.0, 0.0, 0.0],
@@ -157,7 +158,8 @@ func light_mission_key(on: bool) -> void:
 	_mission_key.emission_energy_multiplier = 0.2 if on else 0.0
 
 
-## Shows [param kit] ("Comms" or "Drone") on the panel, or the blank plates over its place.
+## Shows [param kit] ("Comms", "Shutter" or "Drone") on the panel, or the blank plates over
+## its place.
 func fit_kit(kit: String, fitted: bool) -> void:
 	part(kit + "Kit").visible = fitted
 	part(kit + "Cover").visible = not fitted

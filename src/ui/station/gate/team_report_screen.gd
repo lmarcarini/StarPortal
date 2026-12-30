@@ -23,10 +23,14 @@ signal closed
 
 ## The SimClock hold reason while the report shows.
 const HOLD: StringName = &"team_report"
+## True while the team is still to be seen coming home: the report waits. Set by IncomingWatch.
+var held_back: Callable = Callable()
+
 var _simulation: Simulation = null
 var _debrief: DebriefRules.Debrief = null
 var _holding_clock: bool = false
 var _after_call: bool = false
+var _after_walk: bool = false
 var _portrait: PortraitWindow = PortraitWindow.new()
 var _plate: NamePlate = NamePlate.new()
 var _right: VBoxContainer = VBoxContainer.new()
@@ -85,14 +89,19 @@ func setup(simulation: Simulation) -> void:
 		close()
 	_simulation = simulation
 	_after_call = false
+	_after_walk = false
 	_portrait.portrait_defs = simulation.state.portrait_defs
 
 
-## Shows [param debrief] and holds the clock; while a conversation is open, once it ends.
+## Shows [param debrief] and holds the clock; while the team walks in or a conversation is open,
+## once that ends.
 func open(debrief: DebriefRules.Debrief) -> void:
 	if _simulation == null or debrief == null:
 		return
 	_debrief = debrief
+	_after_walk = held_back.is_valid() and held_back.call() == true
+	if _after_walk:
+		return
 	_after_call = _simulation.state.conversations.active != null
 	if _after_call:
 		return
@@ -102,6 +111,11 @@ func open(debrief: DebriefRules.Debrief) -> void:
 		_holding_clock = true
 		SimClock.hold(HOLD)
 	_focus_close.call_deferred()
+
+
+func _process(_delta: float) -> void:
+	if _after_walk and held_back.call() == false:
+		open(_debrief)
 
 
 func _focus_close() -> void:

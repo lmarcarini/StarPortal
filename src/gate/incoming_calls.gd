@@ -82,7 +82,7 @@ static func resolve(state: GameState) -> void:
 	elif opened:
 		IncomingRules.answer(state)
 	else:
-		IncomingRules.ignore(state)
+		state.gate.clear_incoming()
 
 
 ## True when the waiting call is a raid.

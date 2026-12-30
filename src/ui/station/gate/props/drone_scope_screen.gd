@@ -4,8 +4,8 @@ extends ConsoleScreen
 ## its station, or a sweeping radar while it is out. A warning is amber.
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, The portal console)
 
-const SIZE: Vector2 = Vector2(1064, 400)
-const _MIDDLE: Vector2 = Vector2(850, 200)
+const SIZE: Vector2 = Vector2(624, 400)
+const _MIDDLE: Vector2 = Vector2(420, 235)
 
 var _bay: DroneControlBay = null
 
@@ -28,14 +28,14 @@ func _paint() -> void:
 	elif _bay.docked:
 		_paint_drone()
 	var ink: Color = AMBER if _bay.is_warning() else PHOSPHOR
-	var style: RefText = RefText.make(RefText.MONO_BOLD, 88, ink)
+	var style: RefText = RefText.make(RefText.MONO_BOLD, 64, ink)
 	var words: String = tr(_bay.status_key())
-	var room: float = _MIDDLE.x - 175.0 - INSET
+	var room: float = size.x - INSET * 2.0
 	if style.width(words) > room:
-		style = RefText.make(RefText.MONO_BOLD, 70, ink)
+		style = RefText.make(RefText.MONO_BOLD, 52, ink)
 	var rows: PackedStringArray = RefFit.wrapped(style, words, room, 3)
 	for k: int in rows.size():
-		var y: float = size.y * 0.5 + (k - (rows.size() - 1) * 0.5) * 84.0
+		var y: float = 76.0 + k * 60.0
 		style.draw(self, Vector2(INSET, y), rows[k], "lm")
 
 

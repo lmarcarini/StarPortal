@@ -404,23 +404,37 @@ def mission(s):
     key.finish(0.002)
 
 
-def drone(s):
-    """The inner right: the Drone's scope over a ball control and its lamps."""
+def gate(s):
+    """The inner right: the address screen."""
     m = s.mats
-    b = Part("DroneBoard", m, s.board)
+    b = Part("GateBoard", m, s.board)
     b.bezel((0, 0.006, 0.002), 0.52, 0.188, 0.018, 0.022, "bronze", 0.03)
     b.finish(0.002)
-    tube_screen("ScreenDrone", m, s.board, (0, 0.005, 0.002), 0.532, 0.200)
-    d = Part("DroneDesk", m, s.desk)
-    for k in range(4):
-        x = -0.255 + 0.052 * k
-        d.block((x, 0.006, 0.125), 0.016, 0.003, 0.110, "black", 0.006)
-        d.block((x, 0.009, 0.095 + 0.018 * (k * 3 % 4)), 0.032, 0.018, 0.022, "bone", 0.004, 0.006)
-    d.turned((0.022, 0.007, 0.115), [(0.056, 0.0), (0.056, 0.008), (0.044, 0.012), (0.040, 0.004)], "bronze", 36)
-    ball = [(0.038 * math.cos(t), 0.004 + 0.034 * math.sin(t)) for t in [math.radians(a) for a in range(0, 86, 12)]]
-    d.turned((0.022, 0.007, 0.115), ball, "black", 32)
-    keys(d, 0.190, 0.105, 4, 2)
+    tube_screen("ScreenAddress", m, s.board, (0, 0.005, 0.002), 0.532, 0.200)
+
+
+def shutter(s):
+    """Under the address screen: the Shutter's lever in a hazard plate, between its two lamps."""
+    m = s.mats
+    d = Part("ShutterDesk", m, s.desk)
+    d.block((0.0, 0.006, 0.125), 0.40, 0.010, 0.170, "hazard", 0.014)
+    d.block((0.0, 0.016, 0.125), 0.355, 0.008, 0.130, "steel", 0.010)
+    for x in (-0.050, 0.050):
+        d.block((x, 0.024, 0.125), 0.020, 0.002, 0.115, "black", 0.006)
+    # the iris in relief, open on the left and closed on the right
+    for x in (-0.130, 0.130):
+        d.turned((x, 0.024, 0.090), [(0.030, 0.0), (0.030, 0.006), (0.024, 0.008), (0.022, 0.002)], "bronze", 32)
+    d.turned((0.130, 0.026, 0.090), [(0.022, 0.0), (0.020, 0.004)], "steel", 12)
     d.finish(0.002)
+    lamp(m, "Open", s.desk, (-0.130, 0.024, 0.155), 0.012)
+    lamp(m, "Shut", s.desk, (0.130, 0.024, 0.155), 0.012)
+    lever = Part("ShutterLever", m, s.desk @ Matrix.Translation((0.0, 0.010, 0.190)) @ Matrix.Rotation(math.radians(16), 4, "X"))
+    for x in (-0.050, 0.050):
+        lever.tube([(x, 0, 0), (x, 0.080, 0)], 0.0085, "steel", 16)
+    lever.tube([(-0.082, 0.088, 0), (0.082, 0.088, 0)], 0.0185, "amber", 22)
+    for x in (-0.086, 0.086):
+        lever.tube([(x - 0.005, 0.088, 0), (x + 0.005, 0.088, 0)], 0.0215, "bronze", 22)
+    lever.finish(0.002)
 
 
 def launch(s):
@@ -437,21 +451,20 @@ def launch(s):
         f.turned((x, 0.013, z), [(0.004, 0.0), (0.004, 0.001)], "black", 10)
     f.turned((0.185, 0.013, 0.002), [(0.009, 0.0), (0.008, 0.006)], "black", 16)
     f.finish(0.002)
-    # vents
-    for k in range(7):
-        b.block((-0.115, 0.006, 0.024 + 0.013 * k - 0.004), 0.27, 0.005, 0.006, "black", 0.002)
+    b.bezel((-0.110, 0.006, 0.002), 0.30, 0.188, 0.018, 0.022, "bronze", 0.03)
     b.finish(0.002)
+    tube_screen("ScreenDrone", m, s.board, (-0.110, 0.005, 0.002), 0.312, 0.200)
     # the needle points straight up at rest; the game turns it
     needle = Part("DialNeedle", m, s.board @ Matrix.Translation((0.185, 0.016, 0.002)))
     needle.tube([(0, 0, 0.014), (0, 0, -0.052)], 0.003, "red", 8)
     needle.finish(0.0)
     for k in range(3):
-        lamp(m, "Drone%d" % (k + 1), s.board, (-0.215 + 0.10 * k, 0.006, -0.050), 0.019)
+        lamp(m, "Drone%d" % (k + 1), s.desk, (0.045 + 0.062 * k, 0.007, 0.175), 0.013)
     d = Part("LaunchDesk", m, s.desk)
     d.block((-0.150, 0.006, 0.135), 0.23, 0.010, 0.165, "hazard", 0.014)
     d.block((-0.150, 0.016, 0.135), 0.185, 0.008, 0.125, "steel", 0.010)
     d.block((-0.150, 0.024, 0.135), 0.030, 0.002, 0.105, "black", 0.008)
-    keys(d, 0.105, 0.105, 3, 2)
+    keys(d, 0.105, 0.095, 4, 2)
     d.finish(0.002)
     lever = Part("LaunchLever", m, s.desk @ Matrix.Translation((-0.150, 0.012, 0.150)) @ Matrix.Rotation(math.radians(14), 4, "X"))
     lever.tube([(0, 0, 0), (0, 0.115, 0)], 0.0085, "steel", 16)
@@ -463,17 +476,29 @@ def launch(s):
 
 def cover(s):
     """The blank plates over a stretch whose equipment is not made yet."""
+    cover_board(s)
+    cover_desk(s)
+
+
+def cover_board(s):
     b = Part(s.name + "BoardBlank", s.mats, s.board)
     b.block((0, 0.006, 0.002), s.half * 2 - 0.13, 0.008, 0.190, "steel", 0.016)
+    blank_plate(s, b, 0.002)
+
+
+def cover_desk(s):
     d = Part(s.name + "DeskBlank", s.mats, s.desk)
     d.block((0, 0.007, 0.150), s.half * 2 - 0.13, 0.008, 0.190, "steel", 0.016)
-    for p, z in ((b, 0.002), (d, 0.150)):
-        for sx in (-1, 1):
-            for sz in (-1, 1):
-                p.screw(sx * (s.half - 0.090), z + sz * 0.074, "bronze", 0.014)
-        # a handle to lift it by
-        p.tube([(-0.05, 0.012, z), (-0.05, 0.034, z), (0.05, 0.034, z), (0.05, 0.012, z)], 0.005, "bronze", 10)
-        p.finish(0.002)
+    blank_plate(s, d, 0.150)
+
+
+def blank_plate(s, p, z):
+    """Screws at the corners and a handle to lift the plate by."""
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.screw(sx * (s.half - 0.090), z + sz * 0.074, "bronze", 0.014)
+    p.tube([(-0.05, 0.012, z), (-0.05, 0.034, z), (0.05, 0.034, z), (0.05, 0.012, z)], 0.005, "bronze", 10)
+    p.finish(0.002)
 
 
 def gather(name, build):
@@ -563,7 +588,7 @@ def main():
     sections = {
         "Comms": Section("Comms", mats, -wing_x, wing_z, WING_YAW, WING, -RUN),
         "Mission": Section("Mission", mats, -inner, FOLD_Z, 0, INNER),
-        "Drone": Section("Drone", mats, inner, FOLD_Z, 0, INNER),
+        "Shutter": Section("Shutter", mats, inner, FOLD_Z, 0, INNER),
         "Launch": Section("Launch", mats, wing_x, wing_z, -WING_YAW, WING, RUN),
     }
     for section in sections.values():
@@ -571,9 +596,10 @@ def main():
     mission(sections["Mission"])
     gather("CommsKit", lambda: comms(sections["Comms"]))
     gather("CommsCover", lambda: cover(sections["Comms"]))
-    gather("DroneKit", lambda: drone(sections["Drone"]))
+    gate(sections["Shutter"])
+    gather("ShutterKit", lambda: shutter(sections["Shutter"]))
+    gather("ShutterCover", lambda: cover_desk(sections["Shutter"]))
     gather("DroneKit", lambda: launch(sections["Launch"]))
-    gather("DroneCover", lambda: cover(sections["Drone"]))
     gather("DroneCover", lambda: cover(sections["Launch"]))
     for side in (-1, 1):
         cheek(mats, side * MIDDLE, FOLD_Z, 0)

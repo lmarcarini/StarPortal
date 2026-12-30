@@ -96,7 +96,6 @@ var trouble: HeldTrouble = null
 ## Members who were injured when the base last heard from the team. Optional key.
 var heard_hurt: Array[StringName] = []
 
-
 ## Tick the team calls the Ring next: coming home, or again after a closed Shutter kept it out
 ## (TeamReturn); -1 when it has no call to make. Optional key.
 var call_tick: int = -1

@@ -4,7 +4,7 @@ extends RefCounted
 ## tools/gate/build_ring_gate.py): the body, the cradle it stands in and the crown; the glyph
 ## track with the game's 36 glyphs on its face (it turns while the Ring dials); eight clamps,
 ## each a housing, a lens (the seal lamp), a bolt that slides in and two jaws that close on the
-## lens when its seal locks; the horizon disc and the Shutter's iris blades.
+## lens when its seal locks; and the horizon disc.
 ## Bible: docs/content/interface-reference.md sections 5 and 7
 
 ## The Ring's model.
@@ -131,38 +131,6 @@ static func disc() -> ArrayMesh:
 				st.set_uv(pts[k] * 0.5 + Vector2(0.5, 0.5))
 				st.add_vertex(Vector3(pts[k].x, pts[k].y, 0))
 	return st.commit()
-
-
-## Adds [param count] iris blades round the hole to [param ring]; returns their pivots.
-static func iris(ring: Node3D, count: int) -> Array[Node3D]:
-	var blade: BoxMesh = BoxMesh.new()
-	blade.size = Vector3(RingMesh.R_IN * 1.25, RingMesh.R_IN * 0.95, 0.05)
-	var out: Array[Node3D] = []
-	for i: int in count:
-		var pivot: Node3D = Node3D.new()
-		pivot.name = "IrisBlade%d" % i
-		pivot.rotation.z = TAU * i / count
-		var mesh: MeshInstance3D = MeshInstance3D.new()
-		mesh.mesh = blade
-		mesh.material_override = material_for("GateMetal")
-		pivot.add_child(mesh)
-		pivot.visible = false
-		ring.add_child(pivot)
-		out.append(pivot)
-	return out
-
-
-## Closes the iris [param blades] to [param amount] (0 open, 1 closed): each blade slides in
-## from beyond the rim toward the centre.
-static func set_iris(blades: Array[Node3D], amount: float) -> void:
-	for i: int in blades.size():
-		var pivot: Node3D = blades[i]
-		pivot.set_meta(&"amount", amount)
-		pivot.visible = amount > 0.0
-		var mesh: Node3D = pivot.get_child(0) as Node3D
-		var out: float = lerpf(RingMesh.R_IN * 1.6, RingMesh.R_IN * 0.45, amount)
-		mesh.position = Vector3(0, out, 0.25 + 0.01 * i)
-		mesh.rotation.z = lerpf(0.0, 0.35, amount)
 
 
 ## Whether the failure flash is on now for [param ring].

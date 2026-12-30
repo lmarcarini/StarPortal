@@ -71,6 +71,8 @@ static func entries_for(
 					tick, &"faction", &"", {"faction_id": _text(args), "reason": "ignored"}
 				)
 			]
+		&"incoming_ended", TeamReturn.SHUT_OUT_EVENT, StrangerRules.EVENT:
+			return CallLog.entries(event_name, args, state, tick)
 		&"call_missed":
 			return [
 				LogEntry.create(

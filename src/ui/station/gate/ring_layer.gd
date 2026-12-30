@@ -11,6 +11,8 @@ extends Control
 ## drain away (to the thump of the sound gate_close).
 const OPEN_SECONDS: float = 1.3
 const CLOSE_SECONDS: float = 1.1
+## Seconds the Shutter takes to close or open.
+const SHUTTER_SECONDS: float = 3.0
 ## Seconds a failed dial's lamps flash.
 const FAIL_SECONDS: float = 0.8
 ## Lamp colours: lit amber, the Ring's blue once open.
@@ -62,7 +64,8 @@ func advance(delta: float) -> void:
 	var target: float = 1.0 if look.phase == RingLook.Phase.OPEN else 0.0
 	var seconds: float = OPEN_SECONDS if target > open_amount else CLOSE_SECONDS
 	open_amount = move_toward(open_amount, target, delta / seconds)
-	shutter_amount = move_toward(shutter_amount, 1.0 if look.shutter_closed else 0.0, delta)
+	var shut: float = 1.0 if look.shutter_closed else 0.0
+	shutter_amount = move_toward(shutter_amount, shut, delta / SHUTTER_SECONDS)
 	if Settings.get_bool(&"display", &"ambient_movement"):
 		shimmer += delta
 	_fail_left = maxf(0.0, _fail_left - delta)

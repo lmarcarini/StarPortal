@@ -38,14 +38,22 @@ static func is_guarded(state: GameState) -> bool:
 
 
 ## What the plate says: the world line, or that the wormhole is collapsing.
-static func plate_line(state: GameState) -> String:
+## [param outcome] is what came of a call (a translation key), "" for none.
+static func plate_line(state: GameState, outcome: String = "") -> String:
+	if not outcome.is_empty():
+		return TranslationServer.translate(outcome)
+	if state.gate.has_incoming():
+		return TranslationServer.translate(&"PORTAL_INCOMING")
 	if InstabilityRules.is_collapsing(state):
 		return TranslationServer.translate(&"PORTAL_COLLAPSING")
 	return world_line(state)
 
 
-## Draws the world plate of [param state] into [param plate] on [param item].
-static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void:
+## Draws the world plate of [param state] into [param plate] on [param item]; [param outcome] as in
+## plate_line().
+static func draw_plate(
+	item: CanvasItem, plate: Rect2, state: GameState, outcome: String = ""
+) -> void:
 	var o: Vector2 = plate.position
 	var lamp: Vector2 = o + Vector2(36, plate.size.y * 0.5)
 	item.draw_circle(lamp, 16.0, Color(RefPaint.AMBER, 0.25))
@@ -53,8 +61,9 @@ static func draw_plate(item: CanvasItem, plate: Rect2, state: GameState) -> void
 	for dx: float in [-3.5, 3.5]:
 		item.draw_rect(Rect2(lamp + Vector2(dx - 1.5, -5.0), Vector2(3.0, 10.0)), RefPaint.EDGE)
 	var alarm: bool = InstabilityRules.is_collapsing(state) or is_guarded(state)
+	alarm = alarm or state.gate.has_incoming() or not outcome.is_empty()
 	var ink: Color = RefPaint.RED if alarm else RefPaint.BLUE
-	var line: String = plate_line(state)
+	var line: String = plate_line(state, outcome)
 	var room: float = plate.size.x - TEXT_LEFT - TEXT_RIGHT
 	RefText.make(RefText.LABEL, line_size(line, room), ink, 3.0).draw_soft(
 		item, o + Vector2(TEXT_LEFT, plate.size.y * 0.5), line, "lm"

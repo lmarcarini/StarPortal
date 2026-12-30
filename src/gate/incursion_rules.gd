@@ -15,7 +15,8 @@ const CLOSE_REASON: StringName = &"incursion"
 
 
 ## The chance a day of a faction at alignment [param step] (FactionRules.Attitude):
-## [constant HOSTILE_DAILY_CHANCE] at Hostile ([constant ACT3_DAILY_CHANCE] in [param act3]), 0 at every other step.
+## [constant HOSTILE_DAILY_CHANCE] at Hostile ([constant ACT3_DAILY_CHANCE] in
+## [param act3]), 0 at every other step.
 static func daily_chance(step: int, act3: bool = false) -> float:
 	var chance: float = ACT3_DAILY_CHANCE if act3 else HOSTILE_DAILY_CHANCE
 	return chance if step == FactionRules.Attitude.HOSTILE else 0.0

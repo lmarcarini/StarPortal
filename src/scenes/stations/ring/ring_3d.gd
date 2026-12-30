@@ -36,7 +36,7 @@ var _track: Node3D = null
 var _track_speed: float = 0.0
 var _track_hold: float = 0.0
 var _seals_seen: int = 0
-var _blades: Array[Node3D] = []
+var _blades: Array[MeshInstance3D] = []
 var _motion: HorizonMotion = HorizonMotion.new()
 
 
@@ -47,7 +47,7 @@ func _init() -> void:
 	_locks = Ring3DBuild.locks(self)
 	for lock: Node3D in _locks:
 		_lamps.append(Ring3DBuild.lens_of(lock))
-	_blades = Ring3DBuild.iris(self, BLADES)
+	_blades = RingIris.build(self, BLADES)
 	_horizon_material.shader = preload("res://src/scenes/stations/ring/horizon_3d.gdshader")
 	_horizon.mesh = Ring3DBuild.disc()
 	_horizon.scale = Vector3.ONE * (RingMesh.R_IN + 0.02)
@@ -140,7 +140,7 @@ func advance(delta: float) -> void:
 	_show_lamps()
 	_step_locks(delta)
 	_step_track(delta)
-	Ring3DBuild.set_iris(_blades, _ring.shutter_amount)
+	RingIris.pose(_blades, _ring.shutter_amount)
 
 
 func _show_lamps() -> void:
