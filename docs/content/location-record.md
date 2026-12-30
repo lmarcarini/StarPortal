@@ -193,7 +193,8 @@ deciding who to take. It measures nothing; exact levels come from a team's profe
 1. In the portal view the Drone lifts from its bay on the right of the console, flies into
    the event horizon and splashes through.
 2. A white flash, then the feed, full screen (over the top bar too). It opens looking out
-   from the far-side Ring.
+   from the far-side Ring. The wormhole is open for the whole flight, so whenever the Ring is in
+   view, in the feed, its photo and the summary, its water fills it and its lamps are lit.
 3. The Drone rises and makes one slow, pre-set sweep across the site (about 12 seconds),
    then comes back through. The only keys are Skip and Return (Esc or B); there is no
    free flight. The photo is taken by itself at the sweep's best-framed moment.

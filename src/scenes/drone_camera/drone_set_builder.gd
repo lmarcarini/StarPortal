@@ -36,14 +36,15 @@ static func thermal_layers() -> Array[DroneSetLayer]:
 	return layers
 
 
-## Returns the set of [param scene]'s world (its facts; null when the scene has none).
+## Returns the set of [param scene]'s world as the Drone sees it, the wormhole it came through
+## still open in the Ring (null when the scene has no facts).
 ## With [param thermal] the set also has DroneHeatLayer's hidden props.
 static func for_scene(scene: WorldScene, thermal: bool = false) -> DroneSetSpec:
 	if scene == null or scene.facts == null:
 		return null
-	if thermal:
-		return build(scene.facts, thermal_layers())
-	return build(scene.facts)
+	var spec: DroneSetSpec = build(scene.facts, thermal_layers() if thermal else default_layers())
+	spec.ring_open = true
+	return spec
 
 
 ## Returns the set of [param facts], composed from [param layers] (the default list when empty).

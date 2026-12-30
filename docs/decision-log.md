@@ -773,3 +773,9 @@ Each entry has four fields:
 - **Decision:** The Office opens on one modelled desk: a banker's lamp, a star globe (locations), a cork board (requests), a red telephone (factions), a small Ring (artefacts), a letter tray (documents), a card box (personnel), a log book, a clipboard (finances), photographs of recent worlds and the candidate files. A thing shows its name on hover and opens its section. Open pages lie on the same desk, blurred, with manila side tabs down the right edge that show a symbol, the name on hover and a count. The 2D desk, its request rail, field report folders and filing cabinet are removed.
 - **Reason:** Owner, 2026-12-28, choosing among three ideas drawn over the real scene: idea B (the 3D desk) with idea A's side tabs. The things on the desk and what each stands for are Claude's proposals.
 - **Bible section:** [content/interface-reference.md](content/interface-reference.md) section 10
+
+## 2026-12-30 — The Drone's footage shows the open portal
+
+- **Decision:** The Ring in the Drone's live feed and in its photos holds the open wormhole: the same water as in the base's Ring, its eight lamps lit and a blue light on the ground round it, faint under a bright sun. To the thermal camera the water is cold. A team's own ground photos keep the closed Ring, because the portal may be shut while they are out. Saved Drone photos are drawn again.
+- **Reason:** Owner, 2026-12-30: the portal is open during a flight, so the footage should show it open. The lit lamps, the light and leaving the ground photos as they were are Claude's proposals.
+- **Bible section:** [content/location-record.md](content/location-record.md) section 4 (Step 3)
