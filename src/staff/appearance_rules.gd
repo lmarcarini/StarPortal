@@ -6,7 +6,8 @@ extends RefCounted
 ## fits it (StaffNames.draw()). The option lists and weights follow the
 ## prototype's make_person() (tools/portraits/pixel_portraits.py): no full beard on young
 ## staff, grey hair likely on older staff, glasses likelier in a lab coat or shirt and tie.
-## Saved shape: {"sex", "age", "skin", "hair_colour", "eye_colour", "head", "face_width",
+## Saved shape: {"sex", "age", "ancestry", "ancestry_two" (both missing in older saves),
+## "skin", "hair_colour", "eye_colour", "head", "face_width",
 ## "jaw", "eyes", "brows", "nose", "mouth", "facial_hair", "hair", "accessory", "field",
 ## "variant", "build", "height"}; "skin", "hair_colour" and "eye_colour" are palette indices,
 ## "face_width" an offset from -1 to 1, "height" a whole-pixel offset from the base height
@@ -25,27 +26,8 @@ const SKIN_TONES: int = 6
 ## Hair colours: indices 0..8 are natural, 9..11 the greys.
 const HAIR_COLOURS: int = 12
 const NATURAL_HAIR_COLOURS: int = 9
-## Weights of the natural hair colours by skin tone (PortraitRamp.HAIRS): the lighter ones and the
-## reds are common on fair skin and rare, never impossible, on dark.
-const HAIR_COLOUR_WEIGHTS: Array[Array] = [
-	[3, 4, 5, 5, 4, 4, 2, 2, 3],
-	[4, 5, 5, 5, 3, 3, 2, 2, 5],
-	[10, 10, 8, 4, 2, 1, 2, 1, 10],
-	[16, 14, 8, 2, 1, 1, 1, 1, 16],
-	[24, 16, 6, 1, 1, 1, 1, 1, 29],
-	[30, 12, 3, 1, 1, 1, 1, 1, 40],
-]
 ## Eye colours (palette indices 0..4).
 const EYE_COLOURS: int = 5
-## Weights of the eye colours by skin tone (PortraitRamp.EYES: blue, green, brown, dark, grey).
-const EYE_COLOUR_WEIGHTS: Array[Array] = [
-	[5, 3, 4, 2, 3],
-	[4, 3, 6, 4, 3],
-	[2, 2, 10, 10, 2],
-	[1, 1, 16, 20, 1],
-	[1, 1, 24, 40, 1],
-	[1, 1, 20, 60, 1],
-]
 ## Chance (out of 100) that older staff go grey; then (out of 100) that a man's hair recedes.
 const GREY_PERCENT: int = 65
 const RECEDE_PERCENT: int = 40
@@ -133,19 +115,25 @@ static func roll_sex(rng: RandomNumberGenerator) -> String:
 
 ## A record for someone of [param field] and [param sex] drawn with [param rng] only; an empty
 ## or unknown [param sex] is drawn first (roll_sex()). An unknown field rolls as
-## [constant DEFAULT_FIELD]. Same generator state, same record.
-static func roll(rng: RandomNumberGenerator, field: String, sex: String = "") -> Dictionary:
+## [constant DEFAULT_FIELD]. The ancestry (AncestryRules) goes with
+## [param surname] when it tells one. Same generator state, same record.
+static func roll(
+	rng: RandomNumberGenerator, field: String, sex: String = "", surname: String = ""
+) -> Dictionary:
 	var uniform_field: String = field if VARIANTS.has(field) else DEFAULT_FIELD
 	var record_sex: String = sex if sex in SEXES else roll_sex(rng)
 	var female: bool = record_sex == SEXES[0]
 	var age: String = _weighted(rng, AGES, AGE_WEIGHTS)
-	var skin: int = rng.randi_range(0, SKIN_TONES - 1)
+	var family: RandomNumberGenerator = AncestryRules.family_rng(rng)
+	var peoples: Array[String] = AncestryRules.draw(family, surname)
 	var record: Dictionary = {
 		"sex": record_sex,
 		"age": age,
-		"skin": skin,
-		"hair_colour": _weighted_index(rng, HAIR_COLOUR_WEIGHTS[skin]),
-		"eye_colour": _weighted_index(rng, EYE_COLOUR_WEIGHTS[skin]),
+		"ancestry": peoples[0],
+		"ancestry_two": peoples[1],
+		"skin": _weighted_index(family, AncestryRules.weights(peoples, "skin")),
+		"hair_colour": _weighted_index(rng, AncestryRules.weights(peoples, "hair")),
+		"eye_colour": _weighted_index(rng, AncestryRules.weights(peoples, "eyes")),
 		"head": _pick(rng, HEADS),
 		"face_width": rng.randi_range(-1, 1),
 		"jaw": _pick(rng, JAWS),
@@ -157,6 +145,7 @@ static func roll(rng: RandomNumberGenerator, field: String, sex: String = "") ->
 		"field": uniform_field,
 	}
 	_roll_hair(rng, record, female)
+	AncestryRules.fit_hair(record, family)
 	var variants: Array = VARIANTS[uniform_field]
 	record["variant"] = str(variants[rng.randi_range(0, variants.size() - 1)])
 	if record["variant"] in GLASSES_VARIANTS and rng.randi_range(1, 100) <= GLASSES_PERCENT:
@@ -171,7 +160,7 @@ static func roll(rng: RandomNumberGenerator, field: String, sex: String = "") ->
 static func roll_seeded(seed_text: String, field: String, sex: String = "") -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(seed_text)
-	return roll(rng, field, sex)
+	return roll(rng, field, sex, seed_text)
 
 
 ## Human-readable errors of saved [param record], empty when valid: every key present, the
@@ -195,6 +184,7 @@ static func validate(record: Dictionary) -> Array[String]:
 		errors.append("appearance 'field' is not a known field")
 	elif not (record.get("variant") is String and record.get("variant") in VARIANTS[field]):
 		errors.append("appearance 'variant' is not a variant of %s" % field)
+	errors.append_array(AncestryRules.validate(record))
 	return errors
 
 

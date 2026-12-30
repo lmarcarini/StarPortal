@@ -89,22 +89,76 @@ def slim(head: Head) -> None:
     lips(head, 0.95, 0.96)
 
 
-def east(head: Head) -> None:
-    outline(head, (1.04, 1.05, 1.0, 0.98))
-    nose(head, 1.02, -0.003, -0.004, -0.008)
-    lids(head, 0.84, 0.10)
-    head.move((0.066, -0.105, -0.032), (0.034, 0.05, 0.028), (0.002, -0.005, 0))
-    head.move((0.050, -0.135, 0.018), (0.030, 0.04, 0.014), (0, -0.003, -0.002))
-    head.move((0, -0.145, 0.035), (0.08, 0.05, 0.02), (0, 0.002, 0))
-    lips(head, 1.0, 0.96)
+def fold(head: Head) -> None:
+    """Smooth, full upper lids that come down over the eyes and their inner corners."""
+    eye = head.eye
+    # Men's eyes are less open to begin with.
+    lids(head, 0.76 if head.sex == "female" else 0.96, 0.03)
+    head.move((eye[0], -0.135, 0.019), (0.036, 0.045, 0.013), (0, -0.0060, -0.0030), 0.2)
+    head.move((eye[0] - 0.026, -0.135, 0.004), (0.013, 0.04, 0.012), (0.0010, -0.0035, -0.0015), 0.2)
+    head.move((0, -0.145, 0.032), (0.08, 0.05, 0.020), (0, 0.003, 0))
 
 
-def south(head: Head) -> None:
-    nose(head, 1.26, -0.002, -0.002, -0.004, 0.001)
-    lips(head, 1.32, 1.06, 0.0045)
-    head.move((0.064, -0.105, -0.034), (0.030, 0.05, 0.024), (0.002, -0.004, 0.001))
-    outline(head, (1.0, 0.98, 0.98, 0.96))
-    head.move((0, -0.14, 0.075), (0.09, 0.06, 0.05), (0, -0.003, 0))
+def deep(head: Head) -> None:
+    """Eyes set back under a firm brow."""
+    head.move((head.eye[0] - 0.004, -0.14, 0.033), (0.048, 0.045, 0.014), (0, -0.0060, -0.0030), 0.2)
+    head.move((head.eye[0] - 0.020, -0.135, 0.014), (0.018, 0.04, 0.014), (0, 0.0050, 0), 0.1)
+    lids(head, 0.86)
+
+
+def almond(head: Head) -> None:
+    """Long eyes whose outer corners are high."""
+    at = head.eye + np.array((0, -head.ball * 0.8, 0))
+    share = head.share(at, 0.052, 0.42)
+    x = head.points[:, 0].copy()
+    head.points[:, 0] += np.sign(x) * share * (abs(x) - at[0]) * 0.06
+    lids(head, 0.94, 0.12)
+
+
+def nose_arch(head: Head) -> None:
+    """A strong nose with a hump on its bridge and a tip that points down."""
+    low = -0.052 if head.sex == "female" else -0.055
+    head.move((0, -0.150, -0.022), (0.019, 0.05, 0.026), (0, -0.0090, 0), 0.15)
+    head.move((0, -0.150, 0.002), (0.017, 0.04, 0.018), (0, -0.0040, 0), 0.1)
+    head.move((0, -0.165, low), (0.024, 0.05, 0.020), (0, -0.0025, -0.0055), 0.2)
+    nose(head, 0.95, 0.008)
+
+
+def nose_high(head: Head) -> None:
+    """A narrow nose, straight from the brow."""
+    nose(head, 0.76, 0.003, 0.0035)
+    head.move((0, -0.145, 0.002), (0.016, 0.04, 0.026), (0, -0.0075, 0), 0.15)
+
+
+def nose_low(head: Head) -> None:
+    """A low bridge between the eyes, and a small nose."""
+    nose(head, 1.06, -0.007, -0.0045, -0.0035)
+    head.move((0, -0.145, 0.000), (0.026, 0.045, 0.026), (0.0012, 0.0060, 0), 0.2)
+
+
+def nose_round(head: Head) -> None:
+    """A full, round tip."""
+    low = -0.052 if head.sex == "female" else -0.055
+    head.scale((0, -0.155, low), (0.034, 0.045, 0.026), (1.30, 1, 1.16), 0.35)
+    head.move((0, -0.165, low), (0.026, 0.05, 0.020), (0, -0.0020, 0.0010), 0.2)
+
+
+def full_lips(head: Head) -> None:
+    lips(head, 1.50, 1.08, 0.0065)
+    head.move((0, -0.14, head.mouth[0]), (0.050, 0.05, 0.036), (0, -0.0020, 0))
+
+
+def high_cheeks(head: Head) -> None:
+    """Wide, high cheekbones over leaner cheeks."""
+    outline(head, (1.08, 1.045, 0.965, 0.95))
+    head.move((0.072, -0.105, -0.028), (0.034, 0.05, 0.024), (0.0045, -0.0055, 0.001), 0.15)
+
+
+def flat_face(head: Head) -> None:
+    """Less relief between the middle of the face and its sides."""
+    head.move((0.052, -0.13, -0.034), (0.040, 0.05, 0.030), (0, -0.0050, 0), 0.2)
+    head.move((0, -0.150, 0.030), (0.060, 0.05, 0.030), (0, 0.0035, 0))
+    nose(head, 1.0, -0.001, -0.0020)
 
 
 def big_eyes(head: Head) -> None:
@@ -129,17 +183,29 @@ CHANGES = {
     "face_older": older,
     "face_broad": broad,
     "face_slim": slim,
-    "face_east": east,
-    "face_south": south,
+    "face_long": lambda head: outline(head, (0.97, 0.94, 0.935, 0.94), 0.013),
+    "face_flat": flat_face,
     "face_brow": brow,
     "face_cheeks": cheeks,
     "face_chin": lambda head: outline(head, (1, 1, 1.03, 1.06), 0.010),
     "eyes_big": big_eyes,
+    "eyes_fold": fold,
+    "eyes_deep": deep,
+    "eyes_almond": almond,
+    "eyes_droop": lambda head: lids(head, 0.92, -0.18),
     "eyes_narrow": lambda head: lids(head, 0.80, 0.03),
     "nose_hooked": lambda head: nose(head, 0.95, 0.004, 0.004, 0.007),
     "nose_button": lambda head: nose(head, 0.92, -0.005, -0.002, -0.003, 0.003),
-    "nose_wide": lambda head: nose(head, 1.17, bridge=-0.001),
-    "mouth_thin": lambda head: lips(head, 0.72, 0.98),
+    "nose_wide": lambda head: nose(head, 1.32 if head.sex == "female" else 1.20, bridge=-0.001),
+    "nose_arch": nose_arch,
+    "nose_high": nose_high,
+    "nose_low": nose_low,
+    "nose_round": nose_round,
+    "mouth_thin": lambda head: lips(head, 0.66, 1.0),
+    "lips_full": full_lips,
+    "cheeks_high": high_cheeks,
+    "jaw_wide": lambda head: outline(head, (1.0, 1.05, 1.12, 1.14)),
+    "jaw_slim": lambda head: outline(head, (1.0, 0.96, 0.89, 0.85), 0.004),
     "mouth_wide": lambda head: lips(head, 1.06, 1.14),
 }
 

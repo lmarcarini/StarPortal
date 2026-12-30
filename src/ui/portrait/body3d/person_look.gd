@@ -47,6 +47,8 @@ const FEATURES: Dictionary[String, Dictionary] = {
 	"mouth": {"thin": ["mouth_thin", 0.6], "wide": ["mouth_wide", 0.6]},
 	"age": {"adult": ["face_older", 0.12], "older": ["face_older", 0.95]},
 }
+## How strong those that a people also has are beside its own (PersonAncestry).
+const BESIDE_ANCESTRY: float = 0.6
 ## The brows' shapes for each of the record's, one of which is the person's own.
 const BROWS: Dictionary[String, Array] = {
 	"straight": ["flat", "soft"], "angled": ["peaked", "slanted"], "thick": ["heavy", "bushy"]
@@ -103,7 +105,8 @@ static func shapes(record: Dictionary) -> Dictionary[String, float]:
 	for key: String in FEATURES:
 		var feature: Array = FEATURES[key].get(record.get(key), [])
 		if not feature.is_empty():
-			_add(out, str(feature[0]), float(str(feature[1])))
+			var much: float = 1.0 if key in ["build", "age"] else BESIDE_ANCESTRY
+			_add(out, str(feature[0]), float(str(feature[1])) * much)
 	var wide: float = float(str(record.get("face_width", 0)))
 	_add(out, "face_broad" if wide > 0.0 else "face_slim", absf(wide) * 0.15)
 	_add_own(out, record)
@@ -204,24 +207,24 @@ static func body_colours(record: Dictionary) -> Dictionary[String, Color]:
 	var skin: int = clampi(int(str(record.get("skin", 0))), 0, PortraitRamp.SKINS.size() - 1)
 	var eye: int = clampi(int(str(record.get("eye_colour", 0))), 0, PortraitRamp.EYES.size() - 1)
 	return {
-		"skin": Color.html(PortraitRamp.SKINS[skin]),
+		"skin": PersonAncestry.skin(record, Color.html(PortraitRamp.SKINS[skin])),
 		"hair": Color.html(PortraitRamp.hair_hex(record)),
 		"eye": Color.html(PortraitRamp.EYES[eye]),
 		"wear": PersonWear.colour(record),
 	}
 
 
-## What shows on the face, each 0 to 1: "folds" of age, "stubble", "freckles", the colour of
-## the "lips" and the "flush" of cheeks, nose and ears.
+## What shows on the face, each 0 to 1: "folds" of age, "stubble", "freckles", the "crease" of the
+## lids, the colour of the "lips" and the "flush" of cheeks, nose and ears.
 static func marks(record: Dictionary) -> Dictionary[String, float]:
 	var age: String = record.get("age", "adult")
 	var is_woman: bool = _sex(record) == "female"
 	var beard: Dictionary[String, float] = {"stubble": 0.42, "beard": 0.6}
-	var speckled: bool = int(str(record.get("skin", 0))) <= 1 and own_seed(record) % 5 < 2
 	return {
 		"folds": 0.36 if age == "older" else (0.0 if age == "young" else 0.05),
 		"stubble": beard.get(str(record.get("facial_hair")), 0.0),
-		"freckles": 0.5 if speckled else 0.0,
+		"freckles": PersonAncestry.freckles(record),
+		"crease": PersonAncestry.crease(record),
 		"lips": 0.72 if is_woman else 0.42,
 		"flush": 0.5 if is_woman else 0.34,
 	}
@@ -231,19 +234,16 @@ static func _add(out: Dictionary[String, float], shape: String, much: float) -> 
 	out[shape] = out.get(shape, 0.0) + much
 
 
-## What the record does not name: a man's brow, where a person's family is from, more often from
-## the south the darker the skin, and small differences, all from the person's own seed.
+## What the record does not name: a man's brow, the face of the person's peoples and small
+## differences, all from the person's own seed.
 static func _add_own(out: Dictionary[String, float], record: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = own_seed(record)
 	if _sex(record) == "male":
 		_add(out, "face_brow", rng.randf_range(0.2, 0.9))
-	var dark: float = float(str(record.get("skin", 0))) / 5.0
-	var from: float = rng.randf()
-	if from < 0.15 + 0.75 * pow(dark, 1.5):
-		_add(out, "face_south", rng.randf_range(0.6, 1.0))
-	elif from > 0.62 and dark < 0.7:
-		_add(out, "face_east", rng.randf_range(0.7, 1.05))
+	var family: Dictionary[String, float] = PersonAncestry.shapes(record)
+	for shape: String in family:
+		_add(out, shape, family[shape])
 	_add(out, "face_cheeks", rng.randf_range(-0.3, 0.4))
 	_add(out, "nose_hooked", rng.randf_range(-0.3, 0.3))
 

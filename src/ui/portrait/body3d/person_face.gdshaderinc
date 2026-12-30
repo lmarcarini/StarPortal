@@ -21,11 +21,26 @@ uniform vec3 scar_layer = vec3(0.0);
 uniform float scar_half = 1.0;
 uniform float scar_turned = 0.0;
 uniform float freckles = 0.0;
+uniform float crease = 1.0;
+// Up to three moles: across, up and half its width, in metres.
+uniform vec3 moles[3];
+uniform int mole_count = 0;
 
 // How deep inside the person's scar `uv` is, from 0 to 1.
 float scar_at(vec2 uv) {
 	uv.x = mix(uv.x, 1.0 - uv.x, scar_turned);
 	return dot(texture(paint_d, uv).rgb, scar_layer) * step(0.0, (uv.x - 0.5) * scar_half);
+}
+
+// `tone` with the moles. A place of the paint is a turn round the head and a height
+// (tools/people/masks.py); a face is about 0.125 m from its axis.
+vec3 speckled(vec3 tone, vec2 uv) {
+	for (int i = 0; i < mole_count; i++) {
+		vec2 off = vec2((uv.x - 0.5) * TAU - asin(moles[i].x / 0.125), 0.19 - uv.y * 0.44 - moles[i].y);
+		float away = length(off * vec2(0.125, 1.0)) / moles[i].z;
+		tone = mix(tone, tone * vec3(0.30, 0.20, 0.18), smoothstep(1.35, 0.65, away));
+	}
+	return tone;
 }
 
 // `tone` with a scar: pale and shiny in the middle of `deep`, and sore along its rim.
@@ -44,15 +59,18 @@ vec3 skin_tone(vec2 uv) {
 	vec3 base = straight(skin) * vec3(0.90, 0.83, 0.80);
 	vec3 tone = base * mix(vec3(1.0), vec3(0.92, 0.45, 0.45), a.r * lips);
 	tone *= mix(vec3(1.0), vec3(1.08, 0.74, 0.70), a.g * flush);
-	tone *= 1.0 - a.b * vec3(0.45, 0.60, 0.60);
+	// Over the eyes, not the line between the lips.
+	tone *= 1.0 - a.b * mix(1.0, crease, step(uv.y, 0.5)) * vec3(0.45, 0.60, 0.60);
 	tone *= 1.0 - b.r * folds;
-	vec2 speck = abs(uv - vec2(0.5, 0.47)) / vec2(0.16, 0.12);
-	float spotted = texture(strands, uv * vec2(3.1, 2.2)).b * smoothstep(1.0, 0.3, length(speck));
-	tone *= mix(vec3(1.0), vec3(0.72, 0.52, 0.42), spotted * freckles * (1.0 - a.r));
+	// The more freckles, the farther they reach from the nose.
+	vec2 speck = abs(uv - vec2(0.5, 0.48)) / mix(vec2(0.12, 0.06), vec2(0.21, 0.17), freckles);
+	float spotted = min(1.0, texture(strands, uv * vec2(2.3, 1.7)).b * 2.4) * smoothstep(1.0, 0.3, length(speck));
+	tone *= mix(vec3(1.0), vec3(0.52, 0.32, 0.24), spotted * (0.45 + 0.55 * freckles) * step(0.01, freckles) * (1.0 - a.r));
 	// Short hairs, not a coat of paint; grey ones show less.
 	float hairs = texture(strands, uv * vec2(37.0, 11.0)).r * texture(strands, (uv + uv.yx * 0.35) * vec2(29.0, 13.0)).r;
 	float shows = stubble * mix(1.0, 0.72, smoothstep(0.1, 0.5, ink.g));
 	tone = mix(tone, ink * 0.7 + base * 0.25, min(1.0, b.g * shows * (0.35 + 2.6 * hairs)));
+	tone = speckled(tone, uv);
 	tone = scarred(tone, scar_at(uv));
 	float grown = smoothstep(0.42, 0.72, dot(texture(paint_c, uv).rgb, hairline));
 	// Clipped hair lets the skin through in places.

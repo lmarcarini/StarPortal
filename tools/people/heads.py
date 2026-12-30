@@ -20,7 +20,7 @@ from shapes import Tie, clip, compact, normals, split, thin, thin_painted, tree
 # How far hair stands off the scalp: under a style, shaved, and clipped short with a flat top.
 SCALPS = ("scalp_hair", "scalp_buzz", "scalp_military")
 # Changes that move a piece less than this, in metres, are left out of it.
-LEAST = {"hair": 0.0015, "cloth": 0.0015}
+LEAST = {"hair": 0.0025, "cloth": 0.0015}
 # The collar's height under the mouth.
 COLLAR = 0.088
 

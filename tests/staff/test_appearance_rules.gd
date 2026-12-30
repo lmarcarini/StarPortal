@@ -62,6 +62,8 @@ func test_every_option_reachable() -> void:
 				. override_failure_message("never rolled %s=%s" % [key, option])
 				. is_true()
 			)
+	for people: String in AncestryRules.PEOPLES:
+		assert_bool(seen.has("ancestry=%s" % people)).is_true()
 	for index: int in AppearanceRules.SKIN_TONES:
 		assert_bool(seen.has("skin=%d" % index)).is_true()
 	for index: int in AppearanceRules.HAIR_COLOURS:
@@ -112,8 +114,9 @@ func test_light_eyes_and_red_hair_are_rare_but_possible_on_dark_skin() -> void:
 			assert_float(eyes).is_less(0.12)
 			assert_float(hair).is_less(0.12)
 		elif skin == 0:
-			assert_float(eyes).is_greater(0.4)
-			assert_float(hair).is_greater(0.2)
+			assert_float(eyes).is_greater(0.25)
+			# Many of the lightest skin are East Asian, with dark hair.
+			assert_float(hair).is_greater(0.10)
 
 
 func test_glasses_likelier_in_lab_coat_or_tie() -> void:
@@ -141,7 +144,12 @@ func test_validate_rejects_bad_records() -> void:
 	var good: Dictionary = AppearanceRules.roll(_rng(5), "medicine")
 	assert_array(AppearanceRules.validate({})).is_not_empty()
 	for change: Array in [
-		["sex", "other"], ["skin", 6], ["face_width", 2], ["variant", "suit"], ["hair", 3]
+		["sex", "other"],
+		["skin", 6],
+		["face_width", 2],
+		["variant", "suit"],
+		["hair", 3],
+		["ancestry", "martian"]
 	]:
 		var bad: Dictionary = good.duplicate()
 		bad[change[0]] = change[1]

@@ -53,6 +53,7 @@ Blender's Human Base Meshes 1.4.1 (address in `build_people.py`), read by
 `sculpt.py`. The rest is made here:
 
 - `faces.py`: the shapes a face is mixed from (age, width, cheeks, chin, eyes, nose, mouth).
+  `PersonAncestry` mixes them into the faces of each people.
 - `heads.py`: the head's pieces, each with the face's shapes; brows, lashes and collars are
   drawn in `trims.py`, beards grown in `beards.py`, and six frames of glasses and three eyepatches
   made in `wear.py`; the game picks one, and its colour, for each person (`person_wear.gd`).
