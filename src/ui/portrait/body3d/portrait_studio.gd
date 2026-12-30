@@ -80,7 +80,7 @@ static func _open() -> PortraitStudio:
 		_studio = PortraitStudio.new()
 		_studio.name = "PortraitStudio"
 		_studio.process_mode = Node.PROCESS_MODE_ALWAYS
-		Settings.get_tree().root.add_child.call_deferred(_studio)
+		PeopleStyle.tree().root.add_child.call_deferred(_studio)
 	return _studio
 
 

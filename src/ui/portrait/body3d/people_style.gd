@@ -6,6 +6,7 @@ extends RefCounted
 ## Bible: docs/content/portraits.md ("3D people")
 
 const SETTING: StringName = &"people_3d"
+const SIGNAL: StringName = &"setting_changed"
 ## Everything that has a method use_body(on: bool) and follows the setting.
 const FOLLOWERS: StringName = &"people_style"
 
@@ -15,7 +16,8 @@ const FACES: StringName = &"people_style_faces"
 
 ## True while people are shown in 3D.
 static func is_3d() -> bool:
-	return Settings.get_bool(&"display", SETTING)
+	var settings: Node = _settings()
+	return settings != null and settings.call(&"get_bool", &"display", SETTING) == true
 
 
 ## True when [param record]'s portrait is a photograph of the 3D person. Without a renderer (the
@@ -32,8 +34,10 @@ static func has_figure(record: Dictionary) -> bool:
 ## Calls [param node]'s use_body whenever the setting changes.
 static func follow(node: Node) -> void:
 	node.add_to_group(FOLLOWERS)
-	if not Settings.setting_changed.is_connected(PeopleStyle._on_setting_changed):
-		Settings.setting_changed.connect(PeopleStyle._on_setting_changed)
+	var settings: Node = _settings()
+	if settings == null or settings.is_connected(SIGNAL, PeopleStyle._on_setting_changed):
+		return
+	settings.connect(SIGNAL, PeopleStyle._on_setting_changed)
 
 
 ## Lets [param item], which draws faces itself, draw again whenever the setting changes.
@@ -53,7 +57,18 @@ static func new_person(detail: String = PersonLook.HALL) -> StaffSprite3D:
 	return sprite
 
 
+## The running scene tree.
+static func tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+## The Settings autoload, looked up by path: the content validator loads the hall's scripts without
+## any autoload. Null there.
+static func _settings() -> Node:
+	return tree().root.get_node_or_null(^"Settings")
+
+
 static func _on_setting_changed(section: StringName, key: StringName, value: Variant) -> void:
 	if section == &"display" and key == SETTING:
-		Settings.get_tree().call_group(FOLLOWERS, &"use_body", value)
-		Settings.get_tree().call_group(FACES, &"queue_redraw")
+		tree().call_group(FOLLOWERS, &"use_body", value)
+		tree().call_group(FACES, &"queue_redraw")
