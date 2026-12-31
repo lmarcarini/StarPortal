@@ -33,7 +33,7 @@ static func dress(mesh: ArrayMesh, record: Dictionary, collar: float) -> void:
 				made.shader = HAIR
 			PersonMesh.EYES:
 				made.shader = EYES
-			_:
+			PersonMesh.CLOTH:
 				made.shader = CLOTH
 				_wear(made, record)
 				made.set_shader_parameter(&"collar", collar + OVER[PersonLook.collar(record)])

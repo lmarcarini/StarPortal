@@ -18,6 +18,8 @@ const LIMIT: int = 240
 ## as in the drawn portraits, on the 96 rows of [PortraitCanvas].
 const AWAY: float = 4.0
 const OPENING: float = 6.2
+## The metres that a picture shows from there.
+const SHOWN: float = 0.4333
 ## The middle of the picture under the eyes.
 const BELOW_EYES: float = 0.032
 ## The head's turn toward the lamp, as [PortraitHead] draws it, in degrees.
@@ -44,6 +46,7 @@ var _job: PersonJob = null
 var _body: StaffBody3D = null
 var _wait: int = 0
 var _camera := Camera3D.new()
+var _lamp: DirectionalLight3D = null
 
 
 ## The picture of [param record], or null until it is taken; it is asked for, and
@@ -96,12 +99,11 @@ func _init() -> void:
 	_camera.fov = OPENING
 	add_child(_camera)
 	transparent_bg = true
-	var lamp: DirectionalLight3D = _light(LAMP, LAMP_COLOUR, LAMP_LIGHT)
-	lamp.shadow_enabled = true
-	lamp.shadow_blur = 2.0
-	lamp.shadow_normal_bias = 2.5
-	lamp.directional_shadow_max_distance = AWAY + 1.0
-	lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_lamp = _light(LAMP, LAMP_COLOUR, LAMP_LIGHT)
+	_lamp.shadow_enabled = true
+	_lamp.shadow_blur = 2.0
+	_lamp.shadow_normal_bias = 2.5
+	_lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_light(FILL, FILL_COLOUR, FILL_LIGHT)
 
 
@@ -147,8 +149,14 @@ func _seat() -> void:
 	_job = null
 	_body.face(Vector3(sin(deg_to_rad(TURN)), 0.0, cos(deg_to_rad(TURN))))
 	_body.stand_still()
-	var eyes: float = _body.eye_height()
-	_camera.position = Vector3(_body.face_side(), eyes - BELOW_EYES, AWAY)
+	var view: Vector2 = Vector2(_body.eye_height() - BELOW_EYES, SHOWN)
+	var side: float = _body.face_side()
+	if AlienFigure.has(_now.record):
+		# Framed round the whole shape, shoulders and all, not only the face.
+		view = AlienFigure.view(_now.record)
+		side = 0.0
+	_camera.position = Vector3(side, view.x, AWAY * view.y / SHOWN)
+	_lamp.directional_shadow_max_distance = _camera.position.z + 1.0
 	_wait = SETTLE
 
 

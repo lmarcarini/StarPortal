@@ -90,8 +90,11 @@ def thin(points: np.ndarray, tris: np.ndarray, count: int) -> tuple:
     return out, left
 
 
-def thin_painted(points: np.ndarray, tris: np.ndarray, uv: np.ndarray, tone: np.ndarray, count: int) -> tuple:
-    """`thin` for a mesh with a uv for each corner and up to four values for each point, both kept."""
+def thin_painted(
+    points: np.ndarray, tris: np.ndarray, uv: np.ndarray, tone: np.ndarray, count: int, keep: np.ndarray = None
+) -> tuple:
+    """`thin` for a mesh with a uv for each corner and up to four values for each point, both kept.
+    Points with a high `keep` (0 to 1) go last."""
     mesh = bpy.data.meshes.new("thin")
     mesh.from_pydata([tuple(p) for p in points], [], [tuple(int(i) for i in t) for t in tris])
     values = np.zeros((len(points), 4), np.float32)
@@ -103,6 +106,11 @@ def thin_painted(points: np.ndarray, tris: np.ndarray, uv: np.ndarray, tone: np.
     less = thing.modifiers.new("less", "DECIMATE")
     less.ratio = count / len(tris)
     less.use_collapse_triangulate = True
+    if keep is not None:
+        group = thing.vertex_groups.new(name="less")
+        for step in range(1, 9):
+            group.add(np.flatnonzero(np.round((1 - keep) * 8) == step).tolist(), step / 8, "REPLACE")
+        less.vertex_group, less.vertex_group_factor = "less", 8.0
     done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
     out = np.array([v.co[:] for v in done.vertices])
     left = np.array([p.vertices[:] for p in done.polygons], dtype=int)

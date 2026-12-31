@@ -12,6 +12,8 @@ const SKIN: Shader = preload("res://src/ui/portrait/body3d/person_skin.gdshader"
 const EYES: Shader = preload("res://src/ui/portrait/body3d/person_eyes.gdshader")
 const HAIR: Shader = preload("res://src/ui/portrait/body3d/person_hair.gdshader")
 const PLAIN: Shader = preload("res://src/ui/portrait/body3d/person_far.gdshader")
+## The materials of the staff's own pieces.
+const STAFF: Array[String] = ["cloth", "skin", "eyes", "hair", "wear"]
 const STRANDS: Texture2D = preload("res://art/3d/people/hair.png")
 
 
@@ -21,8 +23,10 @@ static func shape(
 	record: Dictionary, models: Dictionary[String, PersonPieces.Piece], detail: String
 ) -> Dictionary[String, Joined]:
 	var surfaces: Dictionary[String, Joined] = _joined(record, models, detail)
-	if detail == PersonLook.FAR:
-		return {"cloth": _as_one(surfaces, record)}
+	if detail == PersonLook.FAR and not AlienFigure.has(record):
+		surfaces = {"cloth": _as_one(surfaces, record)}
+	if KindredFigure.has(record):
+		surfaces.merge(_joined_groups(KindredFigure.pieces(record, detail), record, models))
 	return surfaces
 
 
@@ -31,11 +35,19 @@ static func finish(
 	surfaces: Dictionary[String, Joined], record: Dictionary, detail: String
 ) -> ArrayMesh:
 	var out := ArrayMesh.new()
+	var is_alien: bool = AlienFigure.has(record)
 	for material: String in surfaces:
 		if surfaces[material].points.is_empty():
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[material].arrays())
-		out.surface_set_material(out.get_surface_count() - 1, _material(material, record))
+		var made: ShaderMaterial = (
+			AlienInks.material(material, record, detail)
+			if is_alien or not material in STAFF
+			else _material(material, record)
+		)
+		out.surface_set_material(out.get_surface_count() - 1, made)
+	if is_alien:
+		return out
 	if detail == PersonLook.FAR:
 		(out.surface_get_material(0) as ShaderMaterial).shader = PLAIN
 	if detail == PersonLook.NEAR:
@@ -48,6 +60,8 @@ static func _joined(
 	record: Dictionary, models: Dictionary[String, PersonPieces.Piece], detail: String
 ) -> Dictionary[String, Joined]:
 	var out: Dictionary[String, Joined] = {}
+	if AlienFigure.has(record):
+		return _joined_groups(AlienFigure.pieces(record), record, models)
 	var weights: Dictionary[String, float] = PersonLook.shapes(record)
 	var groups: Dictionary[String, Array] = PersonLook.pieces(record, detail)
 	var balls: PackedVector3Array = models["eyes"].arrays[Mesh.ARRAY_VERTEX]
@@ -67,6 +81,25 @@ static func _joined(
 				eyes.clear(joined.points, start, PersonEyes.LID)
 			elif piece == "lashes":
 				eyes.clear(joined.points, start, PersonEyes.LASH)
+	return out
+
+
+## The same for the pieces [param groups] of another people.
+static func _joined_groups(
+	groups: Dictionary[String, Array],
+	record: Dictionary,
+	models: Dictionary[String, PersonPieces.Piece]
+) -> Dictionary[String, Joined]:
+	var out: Dictionary[String, Joined] = {}
+	var weights: Dictionary[String, float] = {}
+	if KindredFigure.has(record):
+		weights = PersonLook.shapes(record)
+	for material: String in groups:
+		out[material] = Joined.new()
+		for piece: String in groups[material]:
+			# The smallest things are not in the model for a long way off.
+			if models.has(piece):
+				out[material].add(piece, models[piece], weights)
 	return out
 
 
@@ -121,6 +154,8 @@ static func _paint_skin(made: ShaderMaterial, record: Dictionary) -> void:
 	for mark: String in marks:
 		made.set_shader_parameter(StringName(mark), marks[mark])
 	PersonWear.mark(made, record)
+	if KindredFigure.has(record) and record.get("variant") == "elder":
+		made.set_shader_parameter(&"ochre", 1.0)
 
 
 ## Pieces joined into one surface.

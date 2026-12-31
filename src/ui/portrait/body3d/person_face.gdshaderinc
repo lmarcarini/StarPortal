@@ -25,6 +25,8 @@ uniform float crease = 1.0;
 // Up to three moles: across, up and half its width, in metres.
 uniform vec3 moles[3];
 uniform int mole_count = 0;
+// 1 for the hearth mark of a Kindred elder.
+uniform float ochre = 0.0;
 
 // How deep inside the person's scar `uv` is, from 0 to 1.
 float scar_at(vec2 uv) {
@@ -39,6 +41,20 @@ vec3 speckled(vec3 tone, vec2 uv) {
 		vec2 off = vec2((uv.x - 0.5) * TAU - asin(moles[i].x / 0.125), 0.19 - uv.y * 0.44 - moles[i].y);
 		float away = length(off * vec2(0.125, 1.0)) / moles[i].z;
 		tone = mix(tone, tone * vec3(0.30, 0.20, 0.18), smoothstep(1.35, 0.65, away));
+	}
+	return tone;
+}
+
+// `tone` with an elder's hearth mark: three strokes of ochre, laid with a finger, on each cheekbone.
+vec3 anointed(vec3 tone, vec2 uv) {
+	vec2 place = vec2(abs(uv.x - 0.5) * TAU * 0.125, 0.19 - uv.y * 0.44);
+	float laid = texture(strands, uv * vec2(5.0, 3.0)).r;
+	for (float row = 0.0; row < 3.0; row++) {
+		float from = 0.030 + row * 0.003;
+		float along = (place.x - from) / (0.030 - row * 0.005);
+		float away = abs(place.y + 0.029 + row * 0.0105 - 0.004 * along) / (0.0030 * (1.0 - 0.3 * along));
+		float here = smoothstep(1.25, 0.75, away) * smoothstep(-0.06, 0.04, along) * smoothstep(1.1, 0.7, along);
+		tone = mix(tone, vec3(0.30, 0.050, 0.014), here * ochre * (0.65 + 0.35 * laid));
 	}
 	return tone;
 }
@@ -72,6 +88,7 @@ vec3 skin_tone(vec2 uv) {
 	tone = mix(tone, ink * 0.7 + base * 0.25, min(1.0, b.g * shows * (0.35 + 2.6 * hairs)));
 	tone = speckled(tone, uv);
 	tone = scarred(tone, scar_at(uv));
+	tone = anointed(tone, uv);
 	float grown = smoothstep(0.42, 0.72, dot(texture(paint_c, uv).rgb, hairline));
 	// Clipped hair lets the skin through in places.
 	float dense = mix(0.55 + 0.75 * texture(strands, uv * vec2(9.0, 7.0)).r, 1.0, step(0.9, scalp));

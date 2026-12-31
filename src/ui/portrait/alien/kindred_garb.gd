@@ -17,7 +17,7 @@ const AMBER := "#e09a2c"
 
 ## Paints the clothes on [param torso].
 static func draw(canvas: PortraitCanvas, torso: PortraitMask, role: String) -> void:
-	var kind: int = absi(hash(canvas.trait_of("hair") + canvas.trait_of("jaw"))) % TUNICS.size()
+	var kind: int = _kind(canvas.trait_of("hair"), canvas.trait_of("jaw"))
 	canvas.cloth(torso, PortraitTones.cloth(TUNICS[kind]))
 	PortraitOutfitKit.vneck(canvas, 9)
 	_laces(canvas)
@@ -29,6 +29,15 @@ static func draw(canvas: PortraitCanvas, torso: PortraitMask, role: String) -> v
 	if role == "elder":
 		_wool(canvas)
 	_pin(canvas)
+
+
+## Which of the colours somebody with the appearance record [param record] wears.
+static func kind_of(record: Dictionary) -> int:
+	return _kind(str(record.get("hair", "")), str(record.get("jaw", "")))
+
+
+static func _kind(hair: String, jaw: String) -> int:
+	return absi(hash(hair + jaw)) % TUNICS.size()
 
 
 ## An elder's hearth mark: strokes of ochre on the cheekbones, painted once the head is drawn.

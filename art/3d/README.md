@@ -66,3 +66,9 @@ Blender's Human Base Meshes 1.4.1 (address in `build_people.py`), read by
 
 Skin and hair take their colour in the game (`person_face.gdshaderinc`, `person_hair.gdshader`), and
 the large portraits add pores and strands under the studio's lamps (`studio_*.gdshader`).
+
+`aliens/`: the other peoples in 3D, made for this game by `tools/aliens/build_aliens.py` (2026-12-31),
+with nothing from outside. `ushen`, `oru` and `ossar` are whole figures; `kindred_female` and
+`kindred_male` are only clothes, worn over the staff's bodies in `people/`. The three levels of detail
+are named as the staff's. `grain_*.png` (bark, wet hide, dry hide, cloth, metal) are painted by
+`tools/aliens/grain.py`. The colours are not in the models: the vertex colour says where each goes.

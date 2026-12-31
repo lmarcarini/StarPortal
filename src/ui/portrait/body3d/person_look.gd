@@ -24,6 +24,9 @@ const CUTS: Dictionary[String, Array] = {
 	"casual": ["top_shirt", "plain"],
 	"sweater": ["top_jacket", "plain"],
 	"scrubs": ["top_jacket", "plain"],
+	"weaver": ["top_coat", "tunic"],
+	"carter": ["top_coat", "tunic"],
+	"elder": ["top_coat", "tunic"],
 }
 const DEFAULT_CUT: Array = ["top_shirt", "plain"]
 const SHIRT := "#d9d4c8"
@@ -69,6 +72,8 @@ const NEAR: String = "_near"
 ## The model of [param record]'s sex at the level of detail [param detail] ([constant FAR],
 ## [constant HALL] or [constant NEAR]).
 static func model_path(record: Dictionary, detail: String = HALL) -> String:
+	if AlienFigure.has(record):
+		return AlienFigure.model_path(record, detail)
 	return "res://art/3d/people/person_%s%s.glb" % [_sex(record), detail]
 
 
@@ -173,6 +178,8 @@ static func front_path(record: Dictionary) -> String:
 
 ## The uniform's colours: "top", "legs", "accent", "second" and "leather".
 static func cloth_colours(record: Dictionary) -> Dictionary[String, Color]:
+	if KindredFigure.has(record):
+		return KindredFigure.cloth_colours(record)
 	var field: String = record.get("field", "office")
 	var variant: String = record.get("variant", "suit")
 	var outfits: Dictionary = BodyParts.OUTFITS.get(field, {})
