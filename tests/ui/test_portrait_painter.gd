@@ -172,9 +172,10 @@ func test_widget_whole_number_scales_and_nearest_filter() -> void:
 
 func test_head_window_keeps_the_proportions_of_its_space() -> void:
 	for space: Vector2 in [Vector2(72, 84), Vector2(48, 48), Vector2(60, 72)]:
-		var window: Rect2 = StaffPortrait.head_window(space)
-		assert_float(window.size.x / window.size.y).is_equal_approx(space.x / space.y, 0.01)
-		assert_bool(Rect2(0, 0, 96, 96).encloses(window)).is_true()
+		for is_photograph: bool in [false, true]:
+			var window: Rect2 = StaffPortrait.head_window(space, is_photograph)
+			assert_float(window.size.x / window.size.y).is_equal_approx(space.x / space.y, 0.01)
+			assert_bool(Rect2(0, 0, 96, 96).encloses(window)).is_true()
 
 
 func test_personnel_row_and_panel_show_the_portrait() -> void:

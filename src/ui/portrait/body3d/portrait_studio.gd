@@ -148,7 +148,7 @@ func _seat() -> void:
 	_body.face(Vector3(sin(deg_to_rad(TURN)), 0.0, cos(deg_to_rad(TURN))))
 	_body.stand_still()
 	var eyes: float = _body.eye_height()
-	_camera.position = Vector3(0.0, eyes - BELOW_EYES, AWAY)
+	_camera.position = Vector3(_body.face_side(), eyes - BELOW_EYES, AWAY)
 	_wait = SETTLE
 
 
