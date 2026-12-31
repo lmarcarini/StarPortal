@@ -12,8 +12,8 @@ extends RefCounted
 ## every edge shared with a room or a site are short; an edge to rock or bare floor is short on
 ## the two sides facing the camera and full on the far two (see [method facing]). Where two
 ## different rooms meet there is one wall, owned by the cell with the east or south side.
-## Door frames replace the walls on their edges (see ShellDoors); halls get trays, lifts and
-## stairs their pieces (ShellHalls). Floors: room tile, hall grating, bare dark concrete.
+## Door frames replace the walls on their edges (see ShellDoors); lifts and
+## stairs get their pieces (ShellHalls). Floors: room tile, hall grating, bare dark concrete.
 
 ## Full-wall height in metres (kit wall after scaling), also the rock height.
 const WALL_HEIGHT_M: float = 2.25
@@ -98,15 +98,13 @@ static func _walls(
 		cut[rec["key"]] = true
 	for key: Vector3i in edges:
 		if not cut.has(key):
-			_place_wall(plan, cells, edges[key])
+			_place_wall(plan, edges[key])
 	_corners(plan, cells, edges)
 
 
-static func _place_wall(plan: ShellPlan, cells: ShellCells, wall: Wall) -> void:
+static func _place_wall(plan: ShellPlan, wall: Wall) -> void:
 	var piece: StringName = BaseKit.SHORT_WALL if wall.short else BaseKit.WALL
 	plan.add(piece, BaseKit.wall_transform(wall.cell, wall.side))
-	if wall.short:
-		ShellHalls.tray(plan, cells, wall.cell, wall.side, wall.cell + _DIRS[wall.side])
 
 
 static func _edge(
@@ -140,19 +138,24 @@ static func edge_key(cell: Vector2i, side: int) -> Vector3i:
 
 
 ## A corner piece at every vertex where exactly two walls meet at a right angle. Its cell is the
-## one between the two walls; outer when that cell has a built room, inner otherwise.
+## one between the two walls; outer when that cell has a built room, inner otherwise. Two short
+## walls get none: they already meet in a square corner, and the kit's short corner is a curve.
 static func _corners(plan: ShellPlan, cells: ShellCells, edges: Dictionary[Vector3i, Wall]) -> void:
 	for vy: int in range(0, cells.grid.y + 1):
 		for vx: int in range(0, cells.grid.x + 1):
 			var found: Array[Wall] = _at_vertex(edges, vx, vy)
 			if found.size() != 2 or found[0].dir % 2 == found[1].dir % 2:
 				continue
+			if found[0].short and found[1].short:
+				continue
 			var corner: int = _corner_of(found[0].dir, found[1].dir)
 			var cell: Vector2i = Vector2i(vx, vy) + _CORNER_CELL[corner]
 			var region: StringName = cells.region_of(cell)
 			var inner: bool = region == ShellCells.BARE or region == ShellCells.ROCK
-			var short: bool = found[0].short and found[1].short
-			plan.add(_corner_piece(inner, short), BaseKit.corner_transform(cell, corner))
+			var piece: StringName = (
+				BaseKit.WALL_CORNER_INNER if inner else BaseKit.WALL_CORNER_OUTER
+			)
+			plan.add(piece, BaseKit.corner_transform(cell, corner))
 
 
 ## The walls touching vertex (vx, vy), each with its dir (0 N, 1 E, 2 S, 3 W) pointing away.
@@ -179,12 +182,6 @@ static func _corner_of(a: int, b: int) -> int:
 	if dirs.has(0) and dirs.has(3):
 		return 2
 	return 3
-
-
-static func _corner_piece(inner: bool, short: bool) -> StringName:
-	if short:
-		return BaseKit.SHORT_CORNER_INNER if inner else BaseKit.SHORT_CORNER_OUTER
-	return BaseKit.WALL_CORNER_INNER if inner else BaseKit.WALL_CORNER_OUTER
 
 
 ## One hazard outline (four strips just inside the footprint) per room under construction.

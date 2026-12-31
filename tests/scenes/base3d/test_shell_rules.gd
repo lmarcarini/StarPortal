@@ -109,20 +109,14 @@ func test_room_at_grid_border_has_walls_against_rock() -> void:
 	assert_int(plan.count(BaseKit.WALL) + plan.count(BaseKit.SHORT_WALL)).is_equal(8)
 
 
-func test_corners_one_per_room_corner() -> void:
+func test_corner_pieces_stand_everywhere_but_between_two_low_walls() -> void:
 	var base: BaseState = _base()
 	base.add_room(&"room_a", 1, Vector2i(3, 2))
-	var plan: ShellPlan = _plan(base)
-	var outer: int = 0
-	for piece: StringName in [
-		BaseKit.WALL_CORNER_OUTER,
-		BaseKit.SHORT_CORNER_OUTER,
-		BaseKit.WALL_CORNER_INNER,
-		BaseKit.SHORT_CORNER_INNER
-	]:
-		outer += plan.count(piece)
-	# Corners between a short and a full wall are skipped: only the two all-same corners remain.
-	assert_int(outer).is_between(2, 4)
+	for quarter: int in 4:
+		var plan: ShellPlan = _plan(base, quarter)
+		# Two sides face the camera and are low; the corner between them stays bare and square.
+		var corners: int = plan.count(BaseKit.WALL_CORNER_OUTER)
+		assert_int(corners + plan.count(BaseKit.WALL_CORNER_INNER)).is_equal(3)
 
 
 func test_site_is_floor_with_outline_and_progress_and_no_walls() -> void:

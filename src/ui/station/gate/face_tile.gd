@@ -65,7 +65,9 @@ static func draw_face(
 		# The real portrait's face window (owner request 2026-11-27: the Base STAFF keys
 		# showed the stand-in silhouette while the Personnel office showed the portrait).
 		var full: Texture2D = _portrait_of(item, person)
-		var window: Rect2 = StaffPortrait.head_window(rect.size)
+		var window: Rect2 = StaffPortrait.head_window(
+			rect.size, PeopleStyle.has_photograph(person.appearance)
+		)
 		item.draw_texture_rect_region(full, rect, StaffPortrait.on_texture(window, full))
 	else:
 		_draw_stand_in(item, rect)

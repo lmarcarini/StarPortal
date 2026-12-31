@@ -150,9 +150,12 @@ func _seat() -> void:
 	_body.face(Vector3(sin(deg_to_rad(TURN)), 0.0, cos(deg_to_rad(TURN))))
 	_body.stand_still()
 	var view: Vector2 = Vector2(_body.eye_height() - BELOW_EYES, SHOWN)
+	var side: float = _body.face_side()
 	if AlienFigure.has(_now.record):
+		# Framed round the whole shape, shoulders and all, not only the face.
 		view = AlienFigure.view(_now.record)
-	_camera.position = Vector3(0.0, view.x, AWAY * view.y / SHOWN)
+		side = 0.0
+	_camera.position = Vector3(side, view.x, AWAY * view.y / SHOWN)
 	_lamp.directional_shadow_max_distance = _camera.position.z + 1.0
 	_wait = SETTLE
 
