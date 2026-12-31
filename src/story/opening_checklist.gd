@@ -3,7 +3,8 @@ extends RefCounted
 ## The opening checklist the liaison's first call leaves on the wire (M14-02): switch the
 ## Power Plant on, build a Capacitor Bank, staff the Control Room. Every line is derived from
 ## the state (nothing is saved), so each ticks as soon as it holds; the checklist is complete
-## when all three hold at once. M14-03 starts the second call from [method is_complete].
+## when all three hold at once. From then on it is finished for good, whatever the base does
+## later: its request stays fulfilled. M14-03 starts the second call from [method is_finished].
 ## Bible: docs/content/location-record.md section 1
 
 ## Line ids, in the order they are listed.
@@ -13,6 +14,8 @@ const STAFF: StringName = &"staff"
 const LINES: Array[StringName] = [PLANT, BANK, STAFF]
 ## The conversation whose end hands the checklist over.
 const BRIEFING: StringName = &"conv_committee_briefing"
+## The request the briefing issues; fulfilled, it keeps the checklist finished.
+const REQUEST: StringName = &"request_opening"
 ## The liaison's second call, rung once the checklist is complete, and the flag it sets.
 const EXCAVATION: StringName = &"conv_committee_excavation"
 const EXCAVATION_FLAG: StringName = &"excavation_call_made"
@@ -46,14 +49,30 @@ static func done_count(state: GameState) -> int:
 	return count
 
 
-## True when every line holds (the signal M14-03 waits for).
+## True when every line holds now.
 static func is_complete(state: GameState) -> bool:
 	return done_count(state) == LINES.size()
 
 
-## True while the checklist is on the wire: issued and not yet complete.
+## True once the issued checklist has been completed (the signal M14-03 waits for): it holds
+## now, its request was fulfilled, or the second call was already heard. Taking the analyst out
+## of the Control Room afterwards does not reopen it.
+static func is_finished(state: GameState) -> bool:
+	if not is_issued(state):
+		return false
+	if state.flags.get(EXCAVATION_FLAG, false) == true or is_complete(state):
+		return true
+	return state.requests.items.any(
+		func(record: RequestRecord) -> bool:
+			return (
+				record.request == REQUEST and record.state == RequestRecord.RequestState.FULFILLED
+			)
+	)
+
+
+## True while the checklist is on the wire: issued and not yet finished.
 static func is_open(state: GameState) -> bool:
-	return is_issued(state) and not is_complete(state)
+	return is_issued(state) and not is_finished(state)
 
 
 ## The lines as text, one per row, "[x] Switch the Power Plant on" or "[ ] ...".

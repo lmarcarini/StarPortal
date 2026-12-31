@@ -55,7 +55,7 @@ static func check(state: GameState, condition: ConditionDef) -> bool:
 		var line: StringName = (condition as OpeningCompleteCondition).line
 		if not line.is_empty():
 			return OpeningChecklist.is_done(state, line)
-		return OpeningChecklist.is_issued(state) and OpeningChecklist.is_complete(state)
+		return OpeningChecklist.is_finished(state)
 	if condition is FirstTripCondition:
 		return ScriptedTrip.is_step_done(state, (condition as FirstTripCondition).line)
 	if condition is FieldTrainingCondition:

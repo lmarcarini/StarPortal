@@ -1,9 +1,9 @@
 class_name OpeningCompleteCondition
 extends ConditionDef
 ## True once the liaison's first call has ended and the opening checklist (Power Plant on,
-## Capacitor Bank built, Control Room staffed) holds. With a [member line] set, true when that
-## one line holds (the lines of the opening request). Read by ProgressConditions through
-## OpeningChecklist, which keeps the three lines.
+## Capacitor Bank built, Control Room staffed) has been completed; it stays true. With a
+## [member line] set, true when that one line holds (the lines of the opening request). Read by
+## ProgressConditions through OpeningChecklist, which keeps the three lines.
 ## Bible: docs/content/location-record.md section 1
 
 ## One OpeningChecklist line (&"plant", &"bank" or &"staff"); &"" for the whole checklist.
