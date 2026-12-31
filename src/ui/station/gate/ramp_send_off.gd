@@ -13,6 +13,9 @@ const FORM_UP_SECONDS: float = 3.0
 const WALK_IN_SECONDS: float = 3.0
 ## Seconds between two members setting off up the ramp.
 const STAGGER: float = 0.25
+## Metres before the end of the walk into the horizon at which a member's front touches it. The
+## walk ends out of sight, 0.8 m behind the water.
+const TOUCH_BEFORE_END: float = 1.0
 ## Walking speed, metres per second (members hurry faster when the way is long).
 const SPEED: float = 1.3
 ## Where a walk between the ramp and the blast door turns: this far past the ramp's foot (metres),
@@ -39,6 +42,15 @@ class Leg:
 	var through: bool = false
 	## The leg walked after this one, or null.
 	var next: Leg = null
+	## True once the member has touched the horizon.
+	var touched: bool = false
+
+	## True the one time the member, now [member travelled] along, touches the horizon.
+	func touches_horizon() -> bool:
+		if touched or not through:
+			return false
+		touched = travelled >= RampCrew.length(path) - TOUCH_BEFORE_END
+		return touched
 
 
 ## The legs of every member: [param starts] where each stands now, [param slots] the ramp slot

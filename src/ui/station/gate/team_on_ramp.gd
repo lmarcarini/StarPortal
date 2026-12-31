@@ -13,7 +13,7 @@ extends Node3D
 ## drawn when they arrive: in at the blast door, then to their slot.
 ## Bible: docs/content/interface-reference.md section 7; portraits.md; base-3d.md section 8
 
-## Someone of a team going out reached the horizon, their feet at [param at] (global).
+## Someone of a team going out touches the horizon, their feet at [param at] (global).
 signal went_through(at: Vector3)
 
 ## Walking speed, metres per second; the injured walk at INJURED_SHARE of it.
@@ -297,13 +297,13 @@ func _step(id: StringName, walk: RampSendOff.Leg, delta: float) -> void:
 	sprite.position = at
 	sprite.face_motion(motion, _camera)
 	sprite.set_wanted(walk.travelled > HORIZON_DEPTH or not _from_horizon(walk.path))
+	if walk.touches_horizon():
+		went_through.emit(sprite.global_position)
 	if walk.travelled >= RampCrew.length(walk.path):
 		if walk.next != null:
 			_walks[id] = walk.next
 			return
 		_walks.erase(id)
-		if walk.through:
-			went_through.emit(sprite.global_position)
 		if id in _ramp:
 			sprite.set_pose("idle", "back")
 		_hide(id)

@@ -124,6 +124,7 @@ func setup(simulation: Simulation) -> void:
 	_locker.setup(simulation)
 	_hall_card.setup(simulation)
 	_flow.setup(simulation, _station, _floor.is_busy)
+	_flow.failures.setup(_ring)
 	_flow.quiet(_rail)
 	_flow.calls.setup(simulation, _ring, _flow.watch.is_walking)
 	_report.visible = false

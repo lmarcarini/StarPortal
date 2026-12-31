@@ -89,6 +89,7 @@ void fragment() {
 	colour = mix(colour, column, clamp(push * 0.35 + thrown * 1.6, 0.0, 0.96));
 	colour += FOAM * edge.y * 0.9;
 	colour += FOAM * drain * drain * 0.8;
+	colour = failing(colour, p, time);
 	float rim = 1.0 - smoothstep(0.985, 1.0, length(disc));
 	// A thin line of light where the water meets the Ring.
 	colour += mix(tint, alarm, hostile) * smoothstep(0.93, 1.0, length(disc)) * 0.35;

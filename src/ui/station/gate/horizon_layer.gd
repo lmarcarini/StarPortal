@@ -46,7 +46,7 @@ func get_ripples() -> HorizonRipples:
 func _process(delta: float) -> void:
 	if _ring == null or _station == null:
 		return
-	_motion.advance(delta, _ring.open_amount)
+	_motion.advance(delta, _ring.open_amount, _ring.failure)
 	_motion.send_to(_material, _ring.shimmer, _ring.look.hostile)
 	visible = _ring.open_amount > 0.0
 	_material.set_shader_parameter(&"centre", _station.anchor(&"ring_inner"))

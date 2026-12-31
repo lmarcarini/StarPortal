@@ -1,9 +1,9 @@
 class_name RingLayer
 extends Control
 ## The Ring's live layer over the Gate plate: a seal lamp on each clamp, lit as its seal locks
-## (a failed dial flashes them and goes dark), and the shared animation the horizon, light
-## and Shutter layers read: [member open_amount] grows as the water covers the hole on a
-## lock, once the lock sequence has left the screen (RingLook), and shrinks on a close.
+## (a failed dial plays its reason, HorizonFailure, then flashes them), and the shared animation
+## the horizon, light and Shutter layers read: [member open_amount] grows as the water covers the
+## hole on a lock, once the lock sequence has left the screen (RingLook), and shrinks on a close.
 ## Reads the simulation's state only.
 ## Bible: docs/content/interface-rethink.md sections 4 (Gate) and 7
 
@@ -13,7 +13,7 @@ const OPEN_SECONDS: float = 1.3
 const CLOSE_SECONDS: float = 1.1
 ## Seconds the Shutter takes to close or open.
 const SHUTTER_SECONDS: float = 3.0
-## Seconds a failed dial's lamps flash.
+## Seconds the lamps flash at the end of a failed dial.
 const FAIL_SECONDS: float = 0.8
 ## Lamp colours: lit amber, the Ring's blue once open.
 const LAMP_LIT: Color = Color("#ffb347")
@@ -29,6 +29,8 @@ var look: RingLook = RingLook.new()
 var shutter_amount: float = 0.0
 ## The 3D Ring when the station is 3D (it draws the lamps, horizon, light and Shutter).
 var ring_3d: Ring3D = null
+## The dial failing now, if any.
+var failure: HorizonFailure = HorizonFailure.new()
 
 var _simulation: Simulation = null
 var _station: StationScene = null
@@ -58,17 +60,36 @@ func bind(simulation: Simulation, station: StationScene) -> void:
 	queue_redraw()
 
 
+## Shows a dial failing for [param reason] on the Ring; its lamps flash as it ends.
+func fail(reason: HorizonFailure.Kind) -> void:
+	failure.start(reason)
+
+
+## Ends a failing dial at once.
+func end_failure() -> void:
+	_fail_left = 0.0
+	if failure.is_playing():
+		failure.stop()
+		open_amount = 0.0
+
+
 ## Moves the animation on by [param delta] real seconds.
 func advance(delta: float) -> void:
+	_fail_left = maxf(0.0, _fail_left - delta)
+	if failure.advance(delta):
+		_fail_left = FAIL_SECONDS
+		open_amount = 0.0
 	_read()
-	var target: float = 1.0 if look.phase == RingLook.Phase.OPEN else 0.0
-	var seconds: float = OPEN_SECONDS if target > open_amount else CLOSE_SECONDS
-	open_amount = move_toward(open_amount, target, delta / seconds)
+	if failure.is_playing():
+		open_amount = failure.amount()
+	else:
+		var target: float = 1.0 if look.phase == RingLook.Phase.OPEN else 0.0
+		var seconds: float = OPEN_SECONDS if target > open_amount else CLOSE_SECONDS
+		open_amount = move_toward(open_amount, target, delta / seconds)
 	var shut: float = 1.0 if look.shutter_closed else 0.0
 	shutter_amount = move_toward(shutter_amount, shut, delta / SHUTTER_SECONDS)
 	if Settings.get_bool(&"display", &"ambient_movement"):
 		shimmer += delta
-	_fail_left = maxf(0.0, _fail_left - delta)
 	queue_redraw()
 
 
@@ -94,11 +115,23 @@ func _read() -> void:
 	if _simulation == null:
 		return
 	look = RingLook.of_state(_simulation.state)
+	if not failure.is_playing():
+		return
+	if look.phase != RingLook.Phase.IDLE:
+		# Something else has the Ring now: a new dial, or a call.
+		end_failure()
+		return
+	look.phase = RingLook.Phase.DIALING
+	look.seals = failure.seals()
 
 
+# A dial nobody watches on the dialing screen (GateDialFlow plays those once it has gone).
 func _on_dial_resolved(outcome: int, _key: String) -> void:
-	if not DialOutcome.is_lock(outcome as DialOutcome.Kind):
-		_fail_left = FAIL_SECONDS
+	var reason: HorizonFailure.Kind = HorizonFailure.of_outcome(outcome as DialOutcome.Kind)
+	if reason == HorizonFailure.Kind.NONE or _simulation == null:
+		return
+	if not _simulation.state.clock.holds.has(GateDialFlow.HOLD):
+		fail(reason)
 
 
 func _draw() -> void:

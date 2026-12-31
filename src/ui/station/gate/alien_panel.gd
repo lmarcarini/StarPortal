@@ -229,7 +229,7 @@ func play_lock() -> void:
 ## destination card: the panel opens to show it): the face dims, each glyph of the address
 ## flares on the face as its lens locks, then [signal seals_set] asks the Ring to resolve and
 ## [method end_dial] finishes: light floods the room and the panel gives way to the gate hall
-## ([signal travelled]), or the lenses go out and the face comes back ([signal dial_failed]).
+## ([signal travelled]), or the panel gives way to the Ring's failure ([signal dial_failed]).
 ## What was being composed is kept.
 func play_dial(address: GateAddress) -> void:
 	if _phase == Phase.LOCKING or address == null:
@@ -284,10 +284,13 @@ func _arrive() -> void:
 func _fall_through() -> void:
 	_phase = Phase.COMPOSE
 	_render()
-	show_refusal("PORTAL_DIAL_FELL_THROUGH")
+	close()
 	dial_failed.emit()
-	if _from_card:
-		close()
+
+
+## True when the last dial came from a destination card, not from what was composed here.
+func is_from_card() -> bool:
+	return _from_card
 
 
 ## The flood of light clearing over whatever is under the panel.

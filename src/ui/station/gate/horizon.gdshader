@@ -32,5 +32,6 @@ void fragment() {
 	vec3 white = mix(mix(tint, alarm, hostile), FOAM, clamp(0.45 + streaks * 0.5, 0.0, 1.0));
 	colour = mix(colour, white, push * 0.8);
 	colour += FOAM * edge.y * 0.7;
+	colour = failing(colour, p, time);
 	COLOR = vec4(colour, edge.x * (1.0 - smoothstep(reach - 0.02 - push * 0.2, reach, r)));
 }

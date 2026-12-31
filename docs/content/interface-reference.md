@@ -219,7 +219,16 @@ behind them, catch the lamps and have a dark side. `HorizonMotion` moves it.
 - **Going through:** each person who steps in, and the Drone, harder, send a train of waves from
   the point they touch.
 - **Closing:** the water tears off the rim and drains, turning, into the centre in 1.1 s.
-- **Reduced motion:** the water only comes and goes; no column, no drain, no ripples.
+- **A dial that fails** (owner, 2026-12-31; `HorizonFailure`, 3 to 4.4 s, each with its sound):
+  - *wrong address:* seven clamps hold, the eighth keeps slipping; the water creeps in from the
+    rim, never meets in the middle and slides back;
+  - *not enough charge:* the water comes dim, browns out in stutters and drains;
+  - *not enough capacity:* it comes too fast and too bright, lightning runs over it, and the
+    breakers cut it off at once;
+  - *blocked on the other side:* the wormhole opens, strikes something solid three times, sets
+    like slate with red cracks, and drains.
+- **Reduced motion:** the water only comes and goes; no column, no drain, no ripples. A failed dial
+  keeps its colour and brightness but nothing flickers or strikes.
 
 ## 8. Base station (full screen under the Ring overlay, owner decision 2026-12-25)
 

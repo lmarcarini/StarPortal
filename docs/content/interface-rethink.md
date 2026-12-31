@@ -135,8 +135,15 @@ card or from the alien panel, the panel opens on it and plays the lock sequence 
 stands still: the face dims, the lenses empty, and one seal at a time the address's glyph
 flares on the face and lights its lens with a clunk while the sphere swirls (about half a
 second each). After the seventh the Ring resolves. On a lock CAIRN's mark settles, light
-floods the room and the panel gives way to the portal view. A dial that falls through flickers
-the lenses out and gives the face back with the reason. Esc, Enter or (A) skips the sequence.
+floods the room and the panel gives way to the portal view. Esc, Enter or (A) skips the sequence.
+
+**A dial that fails is seen on the Ring (owner, 2026-12-31).** Every address dials on the panel in
+the same way, also one the Ring has not the charge or the capacity for (nothing is submitted then:
+no time passes and nothing is spent). After the seventh seal the panel gives way to the portal
+view, where the Ring shows why nothing opened and the plate says it in words: a wrong address, not
+enough charge, not enough capacity, or blocked on the other side (`HorizonFailure`,
+interface-reference.md section 7). The view then closes by itself, and an address composed on the
+panel is back there with the reason on the centre key. Esc, Enter or (A) ends it early.
 
 **The portal view (2026-12, owner design).** While a wormhole is open the camera closes in
 on the Ring and the screen shows only what can be done through it: send or hail the team,
@@ -154,7 +161,8 @@ closes. The station itself shows no send keys while the wormhole stays open (own
   outside it, at the blast door, and hurries to the ramp; then the whole team walks up into
   the horizon together. The send-off takes no more than about eight seconds, and the view's
   keys wait until it is over. Where each of them steps through, a ripple spreads over the
-  horizon, like the Drone's splash (owner, 2026-12-21; not with reduced motion).
+  horizon, like the Drone's splash, from the moment they touch it (owner, 2026-12-21 and
+  2026-12-31; not with reduced motion).
 - **A team is only sent with time held (owner, 2026-12-21).** The sheet that sends through the
   open wormhole opens only in this view and goes when it closes. The person picker stands on
   the sheet's left here, where there is room. A team sent any other way (a mission order) brings
