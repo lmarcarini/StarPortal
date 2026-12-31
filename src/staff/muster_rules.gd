@@ -66,6 +66,28 @@ static func release(state: GameState, ids: Array[StringName]) -> void:
 			person.stay_ticks = 0
 
 
+## Releases everyone called whom no team marked to leave and no mission order waits for: a loaded
+## game has no mission sheet open that could still be calling them (GameSetup.build()).
+static func release_strays(state: GameState) -> void:
+	var wanted: Array[StringName] = state.expeditions.mustering.pick.ids()
+	if state.expeditions.order.is_active():
+		wanted.append_array(state.expeditions.order.pick.ids())
+	for person: PersonState in state.staff.people:
+		if person.purpose == PersonState.Purpose.MUSTER and not person.id in wanted:
+			person.purpose = PersonState.Purpose.WORK
+			person.stay_ticks = 0
+
+
+## The team [param ids] is back through the Ring: whoever is still called (they left and came home
+## before WalkSystem saw them go) walks home like anyone back.
+static func come_back(state: GameState, ids: Array[StringName]) -> void:
+	for person_id: StringName in ids:
+		var person: PersonState = state.staff.find_person(person_id)
+		if person != null and person.purpose == PersonState.Purpose.MUSTER:
+			person.purpose = PersonState.Purpose.HOME
+			person.stay_ticks = 0
+
+
 ## How many of [param ids] are not in the Gate Room yet, and the most ticks any of them has left
 ## to walk (a rough count: steps over their speed), as Vector2i(count, ticks).
 static func on_the_way(state: GameState, ids: Array[StringName]) -> Vector2i:

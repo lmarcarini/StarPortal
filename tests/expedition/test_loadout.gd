@@ -228,3 +228,16 @@ func test_needed_and_pack() -> void:
 	)
 	_state.flags[LoadoutRules.EXTRA_KIT_FLAG] = true
 	assert_int(LoadoutRules.pack(_state, Fixture.WORLD_ID, chosen, true).size()).is_equal(3)
+
+
+## The team turned back before WalkSystem saw it leave, and stayed called to the Gate Room for ever
+## (playtest 2026-12-31).
+func test_a_team_turned_back_at_once_is_no_longer_called() -> void:
+	_facts().temperature_coldest_c = -80
+	var ids: Array[StringName] = Fixture.team(_state).ids()
+	MusterRules.call_team(_state, ids)
+	Fixture.advance(_send(), 3)
+	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
+	for person_id: StringName in ids:
+		var person: PersonState = _state.staff.find_person(person_id)
+		assert_int(person.purpose).is_not_equal(PersonState.Purpose.MUSTER)

@@ -97,6 +97,7 @@ static func _come_home(state: GameState, plan: ExpeditionState) -> void:
 	}
 	TripPages.close(state, plan, _page_outcome(success, plan.coming_home), added)
 	CriticalRules.remove(state, CriticalRules.dead(state, plan), world_id)
+	MusterRules.come_back(state, plan.member_ids())
 	plan.clear()
 	TeamContactRules.open_return(state, world_id)
 	state.events.post(ExpeditionSystem.RETURNED_EVENT, [world_id, purpose, success, team])

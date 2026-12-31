@@ -47,7 +47,8 @@ func get_type() -> StringName:
 
 ## ResearchRules.queue_check(), except that a project queued at this bench may be moved.
 func validate(state: GameState) -> CommandResult:
-	if state.research.room_queuing(project_id) == room_id:
+	# No room (&"") is also what room_queuing() says of a project in no queue.
+	if not room_id.is_empty() and state.research.room_queuing(project_id) == room_id:
 		return CommandResult.ok()
 	return ResearchRules.queue_check(state, project_id, room_id)
 

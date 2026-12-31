@@ -219,3 +219,20 @@ func _open_wormhole() -> void:
 	var address: GateAddress = DialFixture.address_of(_game.galaxy, Fixture.WORLD_ID)
 	_sim.submit(DialCommand.create(address))
 	Fixture.advance(_sim, 40)
+
+
+## A save holds people called by a sheet that is not open any more, or by a trip that turned back
+## at once (playtest 2026-12-31); a team marked to leave stays called.
+func test_loading_releases_only_people_nobody_is_waiting_for() -> void:
+	var pick: TeamPick = _pick()
+	MusterRules.call_team(_game, pick.ids())
+	MusterRules.release_strays(_game)
+	for person_id: StringName in pick.ids():
+		assert_int(_game.staff.find_person(person_id).purpose).is_not_equal(
+			PersonState.Purpose.MUSTER
+		)
+	MusterRules.call_team(_game, pick.ids())
+	_game.expeditions.mustering.start(pick, Fixture.WORLD_ID, _game.clock.tick)
+	MusterRules.release_strays(_game)
+	for person_id: StringName in pick.ids():
+		assert_int(_game.staff.find_person(person_id).purpose).is_equal(PersonState.Purpose.MUSTER)

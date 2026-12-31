@@ -56,6 +56,8 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and _is_typing():
+		return
 	if InputActions.is_new_press(event, _ACTION_TOGGLE_PAUSE):
 		SimClock.toggle_pause()
 	elif InputActions.is_new_press(event, _ACTION_FASTER):
@@ -65,6 +67,13 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## True while the player types in a text field: its keys are text, not the clock's.
+func _is_typing() -> bool:
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	var line := focused as LineEdit
+	return focused is TextEdit or (line != null and line.is_editing())
 
 
 func _notification(what: int) -> void:

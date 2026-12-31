@@ -6,6 +6,7 @@
 extends GdUnitTestSuite
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
+const DialFixture := preload("res://tests/gate/dial_fixture.gd")
 const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
 const VIEW: PackedScene = preload("res://src/ui/station/gate/gate_station_view.tscn")
 
@@ -99,3 +100,23 @@ func test_the_marked_team_stays_planned_with_the_sheet_closed() -> void:
 	state.expeditions.mustering.start(pick, Fixture.WORLD_ID, 0)
 	assert_array(RampMuster.planned(state, [], false)).is_equal([scientist.id])
 	assert_array(RampMuster.planned(state, [&"x"], true)).is_equal([&"x"])
+
+
+## GO stayed grey on a sheet opened before the Ring was charged (playtest 2026-12-31).
+func test_go_lights_when_the_charge_arrives_with_the_sheet_open() -> void:
+	var state: GameState = _simulation.state
+	var go: BigKey = _sheet.find_child("Go", true, false) as BigKey
+	_simulation.submit(CloseWormholeCommand.new())
+	state.gate.mode = GateState.RingMode.IDLE
+	state.power.stored_mwh = 0.0
+	var address: GateAddress = DialFixture.address_of(state.galaxy, Fixture.WORLD_ID)
+	_sheet.open_for(Fixture.WORLD_ID, address)
+	_sheet.pick(_person(StartingStaff.SCIENTIST).id)
+	assert_str(String(_sheet.reason())).is_equal("insufficient_charge")
+	assert_bool(go.disabled).is_true()
+	state.power.stored_mwh = MissionOrderRules.charge_needed(state, address) + 1.0
+	state.clock.tick += 1
+	_sheet._process(0.0)
+	assert_str(String(_sheet.reason())).is_empty()
+	assert_bool(go.disabled).is_false()
+	assert_array(_sheet.get_draft().people).has_size(1)
