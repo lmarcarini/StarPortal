@@ -56,6 +56,7 @@ func install(view: Control, portal: PortalView, console: GateConsole, panel: Ali
 	_console.dialled.connect(_on_dialled)
 	_console.underpowered.connect(_on_underpowered)
 	_panel.dial_requested.connect(_on_panel_dial)
+	_panel.closed.connect(_on_panel_closed)
 	_panel.seals_set.connect(resolve)
 	_panel.travelled.connect(_on_travelled)
 	_panel.dial_failed.connect(_on_dial_failed)
@@ -136,6 +137,11 @@ func _on_panel_dial(address: GateAddress) -> void:
 	_console.press_main_key()
 	if not _panel.is_locking():
 		_panel.show_refusal(_console.get_key_reason())
+
+
+## DIAL dials the address as it was left on the panel, not as it was last dialled.
+func _on_panel_closed() -> void:
+	_console.update_composing(_panel.get_address())
 
 
 func _on_travelled() -> void:

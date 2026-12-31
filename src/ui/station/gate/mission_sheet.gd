@@ -164,6 +164,7 @@ func _process(_delta: float) -> void:
 	var tick: int = _simulation.state.clock.tick
 	if tick != _caption_tick:
 		_caption_tick = tick
+		_show_reason(reason())
 		_go.caption = SheetMuster.caption(_simulation.state, _draft.people)
 	_days_help.show_for(get_purpose())
 	_picker.stand_beside(self, SIZE.x)

@@ -72,3 +72,21 @@ func test_hang_up_is_cut_off() -> void:
 	assert_bool(_simulation.submit(AdvanceConversationCommand.new()).is_ok).is_true()
 	assert_object(_state.conversations.active).is_null()
 	assert_bool(_state.conversations.transcripts[0].cut_off).is_true()
+
+
+## Space in a name field ran the clock and was left out of the name (playtest 2026-12-31).
+func test_space_while_typing_is_left_to_the_text() -> void:
+	var press := InputEventKey.new()
+	press.keycode = KEY_SPACE
+	press.physical_keycode = KEY_SPACE
+	press.pressed = true
+	var field: LineEdit = auto_free(LineEdit.new())
+	add_child(field)
+	field.grab_focus()
+	field.edit()
+	var paused: bool = _state.clock.is_paused
+	_bar._input(press)
+	assert_bool(_state.clock.is_paused).is_equal(paused)
+	field.release_focus()
+	_bar._input(press)
+	assert_bool(_state.clock.is_paused).is_not_equal(paused)

@@ -81,6 +81,20 @@ func select_composing(address: GateAddress) -> void:
 	target_changed.emit(address)
 
 
+## The address composed was changed to [param address] (null while incomplete): DIAL follows it
+## when what it would dial is the composed one, never a destination card's.
+func update_composing(address: GateAddress) -> void:
+	if not _composing:
+		return
+	var before: GateAddress = _destination.address if _destination != null else null
+	if address != null and before != null and before.equals(address):
+		return
+	_destination = GateDestination.of(address, "") if address != null else null
+	_refusal = &""
+	refresh()
+	target_changed.emit(address)
+
+
 ## The destination selected, or null.
 func get_destination() -> GateDestination:
 	return _destination

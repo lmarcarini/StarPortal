@@ -81,6 +81,7 @@ static func build(state: GameState, defs: GameDefs, galaxy: GalaxyCatalogue = nu
 	if state.research.is_done(DroneRules.SURVEY_RESEARCH):
 		InstallationRules.fit_built(state, DroneRules.BAY_DEF)
 	ResearchSystem.drop_dead_queues(state)
+	MusterRules.release_strays(state)
 	state.galaxy = galaxy
 	if galaxy == null:
 		state.galaxy = build_galaxy(state.worlds.galaxy_seed, defs)

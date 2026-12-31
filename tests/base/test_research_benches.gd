@@ -242,3 +242,14 @@ func test_demolishing_a_lab_frees_its_queue_and_keeps_its_project() -> void:
 	assert_str(String(_state.research.room_queuing(&"t_sci_b"))).is_empty()
 	assert_bool(_state.research.is_paid(&"t_sci_b")).is_true()
 	assert_str(String(ResearchRules.stranded_at(_state, &"t_sci"))).is_equal(String(_lab.id))
+
+
+## With no lab the bench is &"": Add to queue is refused and takes no money (playtest 2026-12-31).
+func test_queueing_with_no_building_is_refused_and_free() -> void:
+	_state.base.remove_room(_lab.id)
+	var funds: int = _state.budget.funds_k
+	var result: CommandResult = _run(QueueResearchCommand.new(&"t_sci", &""))
+	assert_str(String(result.error_code)).is_equal("wrong_building")
+	assert_int(_state.budget.funds_k).is_equal(funds)
+	assert_bool(_state.research.is_paid(&"t_sci")).is_false()
+	assert_object(_state.research.bench_of(&"")).is_null()
