@@ -193,3 +193,17 @@ func test_gate_low_pass_follows_the_view() -> void:
 	assert_bool(AudioBuses.is_effect_on(gate, AudioBuses.GATE_OFFSCREEN_EFFECT)).is_false()
 	_audio.set_view(&"research")
 	assert_bool(AudioBuses.is_effect_on(gate, AudioBuses.GATE_OFFSCREEN_EFFECT)).is_true()
+
+
+## Owner 2026-12-31: each failure has its own sound; while the dialing screen is up it waits for the
+## Ring to be seen (DialFailureShow plays it).
+func test_each_failure_has_its_sound_once_the_ring_is_seen() -> void:
+	_bind_and_settle()
+	EventBus.dial_resolved.emit(DialOutcome.Kind.BLOCKED, "")
+	EventBus.dial_resolved.emit(DialOutcome.Kind.NO_GATE, "")
+	assert_int(_count(&"gate_fail_blocked")).is_equal(1)
+	assert_int(_count(&"gate_fail_no_answer")).is_equal(1)
+	TimeControl.add_hold(_state.clock, GateDialFlow.HOLD)
+	EventBus.dial_resolved.emit(DialOutcome.Kind.BLOCKED, "")
+	assert_int(_count(&"gate_fail_blocked")).is_equal(1)
+	assert_int(_count(&"gate_dial_fail")).is_equal(0)

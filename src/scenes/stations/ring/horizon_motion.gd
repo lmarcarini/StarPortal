@@ -33,10 +33,16 @@ var ripples: HorizonRipples = HorizonRipples.new()
 var _age: float = -1.0
 var _open: float = 0.0
 var _closing: bool = false
+var _failure: HorizonFailure = null
 
 
-## Moves on by [param delta] seconds, the horizon now [param open] (0 to 1).
-func advance(delta: float, open: float) -> void:
+## Moves on by [param delta] seconds, the horizon now [param open] (0 to 1). While [param failure]
+## plays (a dial failing) it says how the water moves instead.
+func advance(delta: float, open: float, failure: HorizonFailure = null) -> void:
+	_failure = failure if failure != null and failure.is_playing() else null
+	if _failure != null:
+		_follow_failure(delta, open)
+		return
 	var moves: bool = Settings.get_bool(&"display", &"ambient_movement")
 	var before: float = _age
 	if _open <= 0.0 and open > 0.0:
@@ -61,6 +67,8 @@ func advance(delta: float, open: float) -> void:
 
 ## The column now: 1 at its highest, below 0 behind the Ring, 0 at rest.
 func surge() -> float:
+	if _failure != null:
+		return _failure.surge()
 	return surge_at(_age)
 
 
@@ -75,13 +83,31 @@ func send_to(material: ShaderMaterial, time: float, hostile: bool) -> void:
 	material.set_shader_parameter(&"amount", _open)
 	material.set_shader_parameter(&"closing", 1.0 if _closing else 0.0)
 	material.set_shader_parameter(&"surge", surge())
-	material.set_shader_parameter(
-		&"chop", ROUGH_CLOSING * (1.0 - _open) if _closing else chop_at(_age)
-	)
+	material.set_shader_parameter(&"chop", _chop())
+	var fails: bool = _failure != null
+	material.set_shader_parameter(&"power", _failure.power() if fails else 1.0)
+	material.set_shader_parameter(&"arcs", _failure.arcs() if fails else 0.0)
+	material.set_shader_parameter(&"solid", _failure.set_hard() if fails else 0.0)
+	material.set_shader_parameter(&"knock", _failure.knock() if fails else 0.0)
 	material.set_shader_parameter(&"ripples", ripples.packed())
 	material.set_shader_parameter(&"ripple_seconds", HorizonRipples.SECONDS)
 	material.set_shader_parameter(&"time", time)
 	material.set_shader_parameter(&"hostile", 1.0 if hostile else 0.0)
+
+
+func _follow_failure(delta: float, open: float) -> void:
+	_open = open
+	_age = -1.0
+	_closing = _failure.is_closing()
+	ripples.advance(delta)
+	if _failure.struck(delta):
+		ripples.add(Vector2.ZERO, HorizonFailure.KNOCK_STRENGTH)
+
+
+func _chop() -> float:
+	if _failure != null:
+		return _failure.chop()
+	return ROUGH_CLOSING * (1.0 - _open) if _closing else chop_at(_age)
 
 
 ## The column [param age] seconds after the horizon began to open.

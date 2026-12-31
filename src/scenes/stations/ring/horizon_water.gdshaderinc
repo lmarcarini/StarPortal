@@ -19,6 +19,13 @@ uniform float amount = 1.0;
 uniform float closing = 0.0;
 uniform float time = 0.0;
 uniform float hostile = 0.0;
+// A dial that fails (HorizonFailure): how bright the water is (1: as in an open Ring), how much
+// lightning runs over it, how far it has set against what blocks the far side, and the last blow
+// on that (1 as it lands).
+uniform float power = 1.0;
+uniform float arcs = 0.0;
+uniform float solid = 0.0;
+uniform float knock = 0.0;
 uniform vec3 tint : source_color = vec3(0.247, 0.663, 0.961);
 uniform vec3 deep : source_color = vec3(0.012, 0.075, 0.26);
 uniform vec3 alarm : source_color = vec3(0.898, 0.325, 0.239);
@@ -147,6 +154,39 @@ vec3 water_colour(vec2 p, vec3 s, vec3 view, float t) {
 	float facing = clamp(dot(normal, view), 0.0, 1.0);
 	float mirror = 0.10 + 0.9 * pow(1.0 - facing, 4.0);
 	return colour + hall(reflect(-view, normal)) * mix(vec3(1.0), body, hostile * 0.6) * mirror * 2.2;
+}
+
+// Lightning over the water at [param p]: thin threads where a drifting noise crosses zero, jumping
+// to a new shape several times a second.
+float lightning(vec2 p, float t) {
+	float jump = floor(t * 14.0);
+	vec2 seed = vec2(fract(jump * 0.37) * 19.0, fract(jump * 0.71) * 23.0);
+	float a = noise_slope(p * 2.4 + seed).x + 0.35 * noise_slope(p * 7.0 - seed).x;
+	float b = noise_slope(p.yx * 3.1 - seed * 1.7).x + 0.35 * noise_slope(p * 9.0 + seed).x;
+	float threads = pow(clamp(1.0 - abs(a) * 7.0, 0.0, 1.0), 4.0);
+	threads += 0.7 * pow(clamp(1.0 - abs(b) * 8.0, 0.0, 1.0), 4.0);
+	return threads * smoothstep(0.05, 0.75, length(p) + 0.25);
+}
+
+// The colour [param colour] of the water at [param p] as a failing dial shows it.
+vec3 failing(vec3 colour, vec2 p, float t) {
+	if (solid > 0.0) {
+		// Grey and still as slate, cracked by pale rings where it was struck.
+		float grey = dot(colour, vec3(0.30, 0.59, 0.11));
+		float grain = noise_slope(p * 5.0).x * 0.5 + noise_slope(p * 13.0).x * 0.3;
+		vec3 slate = vec3(0.20, 0.17, 0.15) * (1.0 + grain) + vec3(0.42, 0.36, 0.31) * grey;
+		float crack = pow(clamp(1.0 - abs(noise_slope(p * 3.2 + 11.0).x) * 9.0, 0.0, 1.0), 3.0);
+		slate += alarm * crack * (0.25 + 1.6 * knock);
+		colour = mix(colour, slate, solid * 0.92);
+	}
+	float blow = exp(-pow((length(p) - (1.0 - knock) * 1.1) * 7.0, 2.0));
+	colour += mix(FOAM, alarm, 0.45) * knock * (0.35 * exp(-dot(p, p) * 3.0) + 0.7 * blow);
+	colour += vec3(0.80, 0.86, 1.0) * lightning(p, t) * arcs * 2.2;
+	// Short of power the light goes yellow as well as dim; over it, white.
+	float weak = 1.0 - smoothstep(0.25, 0.7, power);
+	float glow = dot(colour, vec3(0.30, 0.59, 0.11));
+	colour = mix(colour, vec3(1.9, 1.05, 0.42) * glow, weak * 0.85) * power;
+	return mix(colour, FOAM * 1.7, clamp((power - 1.0) * 0.38, 0.0, 0.7));
 }
 
 // The water's edge while it comes in or drains: x how much of it there is at [param p], y the

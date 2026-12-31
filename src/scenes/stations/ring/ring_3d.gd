@@ -14,6 +14,8 @@ extends Node3D
 ## Horizon light at full open: energy and range (metres).
 const LIGHT_ENERGY: float = 10.0
 const LIGHT_RANGE: float = 22.0
+## Its colour when what blocks the far side has set the horizon hard.
+const BLOCKED_LIGHT: Color = Color(0.85, 0.55, 0.4)
 ## Iris blades.
 const BLADES: int = 8
 ## Clamps: how fast one locks or lets go (share per second).
@@ -129,14 +131,18 @@ func advance(delta: float) -> void:
 	if _ring == null:
 		return
 	var open: float = _ring.open_amount
-	_motion.advance(delta, open)
+	_motion.advance(delta, open, _ring.failure)
 	_motion.send_to(_horizon_material, _ring.shimmer, _ring.look.hostile)
 	_horizon.visible = open > 0.0
 	var flicker: float = 0.9 + 0.1 * sin(_ring.shimmer * 7.0) * sin(_ring.shimmer * 2.3)
 	var surge: float = 1.0 + 2.0 * maxf(0.0, _motion.surge())
-	_light.light_energy = LIGHT_ENERGY * open * flicker * surge
+	var fails: bool = _ring.failure.is_playing()
+	var power: float = _ring.failure.power() if fails else 1.0
+	_light.light_energy = LIGHT_ENERGY * open * flicker * surge * power
 	_light.visible = open > 0.0
 	_light.light_color = Color(0.95, 0.4, 0.3) if _ring.look.hostile else Color(0.36, 0.66, 1.0)
+	if fails:
+		_light.light_color = _light.light_color.lerp(BLOCKED_LIGHT, _ring.failure.set_hard())
 	_show_lamps()
 	_step_locks(delta)
 	_step_track(delta)

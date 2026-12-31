@@ -69,6 +69,8 @@ func test_failed_dial_flashes() -> void:
 	_dial(DialOutcome.Kind.NO_GATE)
 	_run_dial()
 	_ring.advance(0.1)
+	assert_int(_ring.failure.kind).is_equal(HorizonFailure.Kind.NO_ANSWER)
+	_ring.advance(HorizonFailure.SECONDS[HorizonFailure.Kind.NO_ANSWER])
 	assert_bool(_ring.is_flashing_failure()).is_true()
 	_ring.advance(1.0)
 	assert_bool(_ring.is_flashing_failure()).is_false()

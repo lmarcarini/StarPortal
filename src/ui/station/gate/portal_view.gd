@@ -58,7 +58,10 @@ var passage_shown: Callable = Callable()
 
 ## True while an incoming call plays in the view (IncomingWatch): only the Shutter answers.
 var calling: bool = false
-## What came of the call, in place of the world plate's line (a translation key); "" for none.
+## True while a dial that failed is shown in the view (DialFailureShow): nothing can be pressed.
+var failing: bool = false
+## What came of the call, or why the dial failed, in place of the world plate's line (a
+## translation key); "" for none.
 var call_line: String = ""
 
 var _simulation: Simulation = null
@@ -156,11 +159,11 @@ func sheet_place(sheet: Vector2) -> Rect2:
 	return sheet_rect(size, sheet, bottom)
 
 
-## True when the view can open: a wormhole is open or dials in.
+## True when the view can open: a wormhole is open or dials in, or a failed dial is shown.
 func can_open() -> bool:
 	if _simulation == null:
 		return false
-	return calling or _simulation.state.gate.mode == GateState.RingMode.LOCKED
+	return calling or failing or _simulation.state.gate.mode == GateState.RingMode.LOCKED
 
 
 ## Leaves the view; the wormhole stays as it is and time runs again as the player had it.
@@ -187,9 +190,10 @@ func close_wormhole() -> void:
 	leave()
 
 
-## True while the keys wait: a call playing, people walking the ramp, or the wormhole collapsing.
+## True while the keys wait: a call or a failed dial playing, people walking the ramp, or the
+## wormhole collapsing.
 func is_busy() -> bool:
-	if calling:
+	if calling or failing:
 		return true
 	if _simulation != null and InstabilityRules.is_collapsing(_simulation.state):
 		return true

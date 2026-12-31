@@ -99,7 +99,11 @@ func test_reduced_motion_stills_the_horizon() -> void:
 func test_a_failed_dial_flashes_then_goes_dark() -> void:
 	_dial(DialOutcome.Kind.NO_GATE)
 	_run_dial()
-	_step(0.1)
+	_step(1.5)
+	assert_int(_ring.ring_3d.lit_lamps()).is_greater_equal(RingLook.SEALS - 1)
+	assert_float(_ring.open_amount).is_between(0.3, 0.6)
+	_step(HorizonFailure.SECONDS[HorizonFailure.Kind.NO_ANSWER])
+	assert_float(_ring.open_amount).is_equal(0.0)
 	var lit: int = _ring.ring_3d.lit_lamps()
 	assert_bool(lit == 0 or lit == RingLook.SEALS).is_true()
 	_step(1.0)

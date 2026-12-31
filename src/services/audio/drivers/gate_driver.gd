@@ -3,8 +3,9 @@ extends AudioDriver
 ## Driver of the gate sounds (docs/content/m17-sound.md section 4). Each frame it reads the
 ## Ring's [RingLook] from the running simulation (as the Gate station does) and diffs it with
 ## the last one: seals rising, phase changes (hum, burst, horizon, close). A dial that resolves
-## without a lock plays the fail sound from [code]dial_resolved[/code]. The first look after a
-## bind is only remembered (an open Ring starts its horizon loop, silently). Seals that
+## without a lock plays the sound of its reason (HorizonFailure) from
+## [code]dial_resolved[/code]. The first look after a bind is only
+## remembered (an open Ring starts its horizon loop, silently). Seals that
 ## light together are played one after the other, [constant SEAL_GAP_S] apart.
 
 ## Loop keys.
@@ -151,11 +152,14 @@ static func _hum_pitch(seals: int) -> float:
 
 
 func _on_dial_resolved(outcome: int, _address_key: String) -> void:
-	if DialOutcome.is_lock(outcome as DialOutcome.Kind):
+	var reason: HorizonFailure.Kind = HorizonFailure.of_outcome(outcome as DialOutcome.Kind)
+	if reason == HorizonFailure.Kind.NONE:
 		return
 	_failed_dial = true
 	_queued.clear()
-	service.play(&"gate_dial_fail")
+	# On the dialing screen the Ring is seen, and heard, once it has gone (DialFailureShow).
+	if not state().clock.holds.has(GateDialFlow.HOLD):
+		service.play(HorizonFailure.SOUNDS[reason])
 
 
 func _on_shutter_changed(closed: bool) -> void:

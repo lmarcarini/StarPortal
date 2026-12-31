@@ -11,6 +11,9 @@ extends Control
 
 ## A DialCommand for [param address] was accepted (the alien panel shows the dial).
 signal dialled(address: GateAddress)
+## The Ring has not the power to dial [param address] (HorizonFailure's [param reason]): it is
+## dialled for show, nothing was submitted.
+signal underpowered(address: GateAddress, reason: HorizonFailure.Kind)
 ## The address DIAL would dial changed (null for none).
 signal target_changed(address: GateAddress)
 
@@ -107,11 +110,14 @@ func press_main_key() -> void:
 		MainKeyRules.Mode.DIAL:
 			var result: CommandResult = _simulation.submit(DialCommand.create(address))
 			if not result.is_ok:
-				_refuse(MainKeyRules.refusal_key(result.error_code))
+				_refuse_dial(address, result.error_code)
 			else:
 				dialled.emit(address)
 		MainKeyRules.Mode.OFF:
-			_refuse(MainKeyRules.reason_of(state, address))
+			var reason: StringName = MainKeyRules.reason_of(state, address)
+			_refuse(reason)
+			if reason == &"GATE_DIAL_CAPACITORS_EMPTY":
+				underpowered.emit(address, HorizonFailure.Kind.NO_CHARGE)
 	refresh()
 
 
@@ -210,6 +216,13 @@ func _set_key_reason(key: StringName) -> void:
 		card = HoverCard.attach(_key, help)
 	card.set_text(help)
 	card.is_quiet = key.is_empty()
+
+
+func _refuse_dial(address: GateAddress, code: StringName) -> void:
+	_refuse(MainKeyRules.refusal_key(code))
+	var reason: HorizonFailure.Kind = HorizonFailure.of_refusal(code)
+	if reason != HorizonFailure.Kind.NONE:
+		underpowered.emit(address, reason)
 
 
 func _refuse(key: StringName) -> void:

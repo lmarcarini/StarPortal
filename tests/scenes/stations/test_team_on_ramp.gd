@@ -198,3 +198,20 @@ func test_each_member_going_out_reports_going_through() -> void:
 	for i: int in 100:
 		_ramp.advance(0.1)
 	assert_int(through.size()).is_equal(_ids.size())
+
+
+## Owner 2026-12-31: the ripple came late, once the member was out of sight behind the water. It
+## starts as they touch it.
+func test_a_member_touches_the_horizon_before_they_are_out_of_sight() -> void:
+	var through: Array[Vector3] = []
+	_ramp.went_through.connect(func(at: Vector3) -> void: through.append(at))
+	_ramp.send([_ids[0]])
+	for i: int in 1000:
+		_ramp.advance(0.02)
+		if not through.is_empty():
+			break
+	assert_int(through.size()).is_equal(1)
+	assert_int(_ramp.walkers().size()).is_equal(1)
+	var ramp_top: float = _ramp._ramp_path()[0].z
+	var end: float = ramp_top - TeamOnRamp.HORIZON_DEPTH
+	assert_float(through[0].z - end).is_between(0.8, RampSendOff.TOUCH_BEFORE_END)

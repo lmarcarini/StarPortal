@@ -4,23 +4,21 @@ extends RefCounted
 ## lenses empty; one seal at a time, the glyph of the address flares on the face and lights its
 ## lens on the curved panel with a clunk, while the sphere swirls. After the seventh the panel
 ## asks the Ring to resolve ([signal seals_set]); [method open] then locks CAIRN's mark, floods
-## the room with light and ends ([signal arrived]); [method fail] flickers the lenses out
-## instead and gives the face back ([signal failed]).
+## the room with light and ends ([signal arrived]); [method fail] ends without a sign of it: the
+## Ring shows what went wrong ([signal failed]).
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Composing)
 
 ## The seven seals are set: the Ring may resolve now.
 signal seals_set
 ## The wormhole opened: the light has flooded the room.
 signal arrived
-## The dial fell through: the face is back to composing.
+## The dial fell through: the Ring should show it.
 signal failed
 
 ## Seconds between two seals locking; of CAIRN's mark settling; of the flood of light.
 const STEP_SECONDS: float = 0.5
 const MARK_SECONDS: float = 0.45
 const FLOOD_SECONDS: float = 0.6
-## Seconds the lenses flicker on a dial that falls through.
-const FAIL_SECONDS: float = 0.9
 ## Clunk pitch of the first seal and of the seventh.
 const PITCH_LOW: float = 0.9
 const PITCH_HIGH: float = 1.3
@@ -102,18 +100,14 @@ func open() -> void:
 	_tween.tween_callback(_end.bind(true))
 
 
-## The dial fell through: the lenses flicker and go out, the face comes back ([signal failed]).
+## The dial fell through: the seals stay lit for a moment, then it ends ([signal failed]).
 func fail() -> void:
 	_kill()
 	_tween = _host.create_tween()
-	var flickers: int = 6
-	for i: int in flickers:
-		var count: int = _locked if i % 2 == 1 else 0
-		_tween.tween_callback(_lamps.set_locked.bind(count)).set_delay(FAIL_SECONDS / flickers)
-	_tween.tween_callback(_end.bind(false))
+	_tween.tween_callback(_end.bind(false)).set_delay(MARK_SECONDS)
 
 
-## Ends at once as [method open] or [method fail] would, without the light or the flicker.
+## Ends at once as [method open] or [method fail] would, without the light or the wait.
 func finish_now(opened: bool) -> void:
 	if _address == null:
 		return

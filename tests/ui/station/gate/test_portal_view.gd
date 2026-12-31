@@ -1,7 +1,8 @@
 ## Tests for the dial seen on the alien device and the portal view: a dial from the sphere plays
 ## the lock sequence even with the clock running (the command waits for the next tick), each glyph
 ## of the address flares on the face as its lens locks, the clock stands still during the sequence
-## and in the view, a lock leads into the view, a dial that falls through gives the face back, a
+## and in the view, a lock leads into the view, a dial that falls through is shown on
+## the Ring, then gives the face back, a
 ## destination card's DIAL plays the sequence too, LEAVE OPEN returns time to the player's speed,
 ## CLOSE shuts the wormhole, the open Ring opens the view again, and the view closes with the
 ## wormhole.
@@ -47,6 +48,10 @@ func _dial_on_panel(address: GateAddress) -> void:
 	for glyph: int in address.coordinates:
 		_panel().press_glyph(glyph)
 	(_panel().find_child("DialKey", true, false) as DialSphere).pressed.emit()
+
+
+func _failures() -> DialFailureShow:
+	return _view.find_child("DialFailureShow", true, false) as DialFailureShow
 
 
 func _open_through_panel() -> void:
@@ -175,13 +180,18 @@ func test_the_view_only_opens_on_an_open_wormhole() -> void:
 	assert_array(_state().clock.holds).is_empty()
 
 
-func test_a_dial_that_falls_through_gives_the_face_back() -> void:
+## Owner 2026-12-31: the panel gives way to the Ring, which shows why; then the face is back.
+func test_a_dial_that_falls_through_is_shown_then_gives_the_face_back() -> void:
 	var failed: Array[bool] = [false]
 	_panel().dial_failed.connect(func() -> void: failed[0] = true)
 	_dial_on_panel(Fixture.address_for(_state(), DialOutcome.Kind.NO_GATE))
 	assert_bool(_panel().is_locking()).is_true()
 	_panel().finish_lock()
 	assert_bool(failed[0]).is_true()
+	assert_bool(_panel().visible).is_false()
+	assert_bool(_view.portal.visible).is_true()
+	assert_int(_view.get_ring_layer().failure.kind).is_equal(HorizonFailure.Kind.NO_ANSWER)
+	_failures().skip()
 	assert_bool(_panel().is_locking()).is_false()
 	assert_bool(_panel().visible).is_true()
 	assert_bool(_view.portal.visible).is_false()
