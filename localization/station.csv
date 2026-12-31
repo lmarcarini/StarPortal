@@ -278,6 +278,7 @@ DEBRIEF_RESULT_LIGHT,Failed: lightly hurt,Falhou: ferimento leve
 DEBRIEF_RESULT_SERIOUS,Failed: seriously hurt,Falhou: ferimento grave
 DEBRIEF_RESULT_CRITICAL,Failed: critically hurt,Falhou: ferimento crítico
 DEBRIEF_RESULT_MISSED,Failed: cut off,Falhou: equipe isolada
+DEBRIEF_RESULT_PENDING,Going wrong,Dando errado
 DEBRIEF_QUOTE,“{words}”,“{words}”
 DEBRIEF_WORDS_WELL,It went well out there. We did what we came to do.,Deu tudo certo por lá. Fizemos o que fomos fazer.
 DEBRIEF_WORDS_SLOW,"We got the job done, but not without trouble.","Fizemos o trabalho, mas não sem problemas."

@@ -14,7 +14,7 @@ static func hear(simulation: Simulation) -> void:
 		var active: ActiveConversation = simulation.state.conversations.active
 		if active == null:
 			return
-		var is_trouble: bool = active.conversation == FieldTrouble.CONVERSATION
+		var is_trouble: bool = FieldTrouble.is_call(active.conversation)
 		if not is_trouble and not FindCall.is_call(active.conversation):
 			return
 		if active.phase == ActiveConversation.Phase.CHOICE:

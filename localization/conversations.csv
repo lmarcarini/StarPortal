@@ -34,6 +34,7 @@ CONV_OSSAR_DEMAND_2,Keep it shut for five days or we will answer.,[EN] Keep it s
 DIALOG_BASE_ON_HOLD,BASE ON HOLD,BASE EM ESPERA
 DIALOG_CHANNEL_RING,TRANSMISSION · RING · {world},TRANSMISSÃO · ANEL · {world}
 DIALOG_CHANNEL_INCOMING,INCOMING WORMHOLE · {world},BURACO DE MINHOCA RECEBIDO · {world}
+DIALOG_CHANNEL_TEAM,INCOMING WORMHOLE · {world} · THE TEAM OPENED ITS RING TO CALL YOU,BURACO DE MINHOCA RECEBIDO · {world} · A EQUIPE ABRIU O ANEL PARA CHAMAR VOCÊ
 DIALOG_CHANNEL_PHONE,SECURE LINE · EARTH,LINHA SEGURA · TERRA
 DIALOG_YOU,YOU,VOCÊ
 DIALOG_ALIGNMENT,ALIGNMENT  {attitude},ALINHAMENTO  {attitude}
@@ -50,6 +51,7 @@ SPEAKER_TITLE_TEAM,Threshold team,Equipe Threshold
 CONV_TEAM_HAIL_1,"Base, we read you. The work goes on.","Base, na escuta. O trabalho continua."
 CONV_TEAM_CALL_1,"Base, we're in trouble. Need your call.","Base, estamos em apuros. Precisamos de ordens."
 CONV_TEAM_TROUBLE_1,"Base, we have a problem.","Base, temos um problema."
+CONV_TEAM_TROUBLE_CALL_1,"Base, we have a problem.","Base, temos um problema."
 CONV_TEAM_ACK_WAIT_OUT,"Understood. We'll sit tight until it passes.","Entendido. Ficamos quietos até passar."
 CONV_TEAM_ACK_LEAVE_IT,"Understood. We're backing off.","Entendido. Estamos recuando."
 CONV_TEAM_ACK_CARRY_ON,Understood. Carrying on.,Entendido. Seguimos.
@@ -62,8 +64,11 @@ CONV_TEAM_ORDER_COME_HOME,Come home,Voltem já
 CONV_TEAM_ORDER_STAY_LONGER,Stay longer,Fiquem mais
 CONV_TEAM_ORDER_COME_THROUGH,Come through,Atravessem
 CONV_TEAM_ORDER_HOLD_ON,Hold on,Aguentem
-CONV_TEAM_ORDER_WAIT_OUT,"Wait it out. Take an extra day.","Esperem passar. Levem um dia a mais."
-CONV_TEAM_ORDER_LEAVE_IT,"Leave it. Write off today.","Larguem isso. O dia de hoje fica perdido."
+CONV_TEAM_ORDER_WAIT_OUT,Wait it out,Esperem passar
+CONV_TEAM_ORDER_LEAVE_IT,Leave it,Larguem isso
+TROUBLE_COST_WAIT_OUT,Nobody is hurt. The trip takes a day longer.,Ninguém se fere. A viagem leva um dia a mais.
+TROUBLE_COST_LEAVE_IT,Nobody is hurt. Today is lost.,Ninguém se fere. O dia de hoje fica perdido.
+TROUBLE_COST_COME_HOME,Nobody is hurt. The job is not done.,Ninguém se fere. O trabalho não é concluído.
 CONV_OFFER_ACCEPT,Accept.,Aceito.
 CONV_OFFER_DECLINE,Decline.,Recuso.
 CONV_OFFER_THINK,I will think about it.,Vou pensar.
@@ -192,6 +197,11 @@ CONV_TEAM_TROUBLE_1_CHEERFUL,"Base! Good thing you kept the Ring open. We have a
 CONV_TEAM_TROUBLE_1_DRY,"Base, you'll want to hear this one.","Base, essa vocês vão querer ouvir."
 CONV_TEAM_TROUBLE_1_WARY,"Base, don't close that Ring. I don't like this.","Base, não fechem esse Anel. Não estou gostando disso."
 CONV_TEAM_TROUBLE_1_CURIOUS,"Base, this is fascinating, and it may be about to hurt us.","Base, isto é fascinante, e talvez esteja prestes a nos machucar."
+CONV_TEAM_TROUBLE_CALL_1_STEADY,"Base, we opened the Ring to call you. We have a problem.","Base, abrimos o Anel para chamar vocês. Temos um problema."
+CONV_TEAM_TROUBLE_CALL_1_CHEERFUL,"Base! Glad you picked up. We have a small problem. Medium, maybe.","Base! Que bom que atenderam. Temos um probleminha. Médio, talvez."
+CONV_TEAM_TROUBLE_CALL_1_DRY,"Base, this isn't a social call.","Base, não liguei para bater papo."
+CONV_TEAM_TROUBLE_CALL_1_WARY,"Base, thank goodness. I don't like this.","Base, ainda bem. Não estou gostando disso."
+CONV_TEAM_TROUBLE_CALL_1_CURIOUS,"Base, you need to hear this. It's fascinating, and it may be about to hurt us.","Base, vocês precisam ouvir isto. É fascinante, e talvez esteja prestes a nos machucar."
 CONV_TEAM_ACK_WAIT_OUT_STEADY,"Understood. We'll sit tight and start again tomorrow.","Entendido. Ficamos quietos e recomeçamos amanhã."
 CONV_TEAM_ACK_WAIT_OUT_CHEERFUL,"A day off! Somebody brought cards.","Um dia de folga! Alguém trouxe um baralho."
 CONV_TEAM_ACK_WAIT_OUT_DRY,"Sitting still. We can manage that.","Ficar parados. Isso a gente consegue."

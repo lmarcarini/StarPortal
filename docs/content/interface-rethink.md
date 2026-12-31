@@ -221,7 +221,12 @@ back. Later steps add a recorder upgrade, a console view that opens at any time,
 **A team in trouble calls (owner, 2026-12-28).** With the Ring radio and the portal left open to a
 team, its leader calls on the dialogue screen before the day's trouble hurts anyone
 (m3-beyond-the-ring.md section 4, Trouble during the day). The opening follows the leader's temper
-and the next sentence names the danger; the three answers say what each costs.
+and the next sentence names the danger. Over the answers stands the day's check as on the trip report
+(who rolls it, the chance, "Going wrong"), and each answer says at its right what it costs.
+
+**With the portal closed the team dials home (owner, 2026-12-31).** It opens its own Ring and the call
+comes like any other wormhole dialled into the base (Incoming calls, below); let in, the same talk
+starts, and its strip says that the team opened its Ring to call.
 
 **Without the Ring radio a rescue needs no hail** (owner, 2026-12-22): a missing team comes
 through on its own once the base holds a wormhole open to its world. With the radio it waits to
@@ -266,6 +271,7 @@ there is nothing to decide, so the seals lock twice as fast.
 | --- | --- | --- |
 | A team coming home | It walks down the ramp, then its report opens, all with time held | It waits on the far side and calls again 6 hours later; its light injuries turn serious and its serious ones critical. The report says how long it was kept out |
 | A team in trouble | Its call starts | It calls again 6 hours later, its injured worse in the same way |
+| A team that needs a decision | Its leader's call about trouble starts | The call is missed and the team takes its chances |
 | A people | Its conversation starts | The contact is dropped |
 | A raid | The warning starts and the Shutter is jammed open | The wave is stopped at once (100 MWh), unless it can breach the Shutter |
 | A stranger | Nobody comes, something is thrown in, or a thief comes | It never gets in, and nobody learns what it was |

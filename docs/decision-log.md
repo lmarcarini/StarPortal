@@ -804,6 +804,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-31, after the blind playtest: the report should say what the odds and the check were, the failure state was confusing, and there was too much to read at once. In that playtest 12 of 22 trips read "Mission complete" although every field day had gone wrong. The owner chose this layout from mock-ups. It makes an exception to the 2026-12-19 rule of fewer numbers, for checks already rolled.
 - **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4
 
+## 2026-12-31 — A team in trouble dials home for a decision
+
+- **Decision:** With the Ring radio and the portal closed, a team whose check fails and would hurt or cut off someone opens its own Ring and calls before the setback lands. The call comes like any other: time holds, the seals lock, and the Shutter may keep it out. Answered, the leader's screen shows the check, its chance and what each of the three answers costs. The team dials once; if the Ring is busy or the call is missed or shut out, it takes its chances.
+- **Reason:** Owner, 2026-12-31: he likes the team calling for decisions, but contact must stay possible only through an open portal. He chose "The team dials home" over the other ways to keep that rule. That it dials once, that a shut-out call counts as missed without making injuries worse, and that a team about to be cut off dials too are Claude's proposals.
+- **Bible section:** [content/m3-beyond-the-ring.md](content/m3-beyond-the-ring.md) section 4 (Trouble during the day); [content/interface-rethink.md](content/interface-rethink.md) section 4
+
 ## 2026-12-31 — Low wall corners are square
 
 - **Decision:** Where two low walls of the 3D base meet, no corner piece is drawn, so the corner is square like the tall ones.

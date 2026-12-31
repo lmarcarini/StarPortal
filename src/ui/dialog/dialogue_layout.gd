@@ -1,7 +1,8 @@
 class_name DialogueLayout
 extends RefCounted
 ## Builds the dialogue screen's tree: the dark ground, the top strip, the left column (portrait
-## window over the name plate) and the right column (transcript over answers).
+## window over the name plate) and the right column (transcript, the check
+## a team calls about, answers).
 ## Bible: docs/content/dialogue-screen.md sections 1 and 6
 
 ## Margin around the screen at UI scale 1.
@@ -84,5 +85,6 @@ static func _right_column(screen: DialogueScreen, body: HBoxContainer) -> void:
 	right.add_theme_constant_override(&"separation", 16)
 	body.add_child(right)
 	right.add_child(screen.transcript)
+	right.add_child(screen.trouble)
 	screen.answers.size_flags_vertical = Control.SIZE_SHRINK_END
 	right.add_child(screen.answers)

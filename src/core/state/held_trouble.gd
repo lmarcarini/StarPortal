@@ -3,7 +3,7 @@ extends RefCounted
 ## A field event that went wrong and whose setback has not landed yet (ExpeditionState.trouble):
 ## the team is waiting for a word from the base, or is cut off until its day ends (FieldTrouble).
 ## Saved shape: {"event_id", "setback": FieldEventDef.SETBACK_NAMES, "roller_id", "called": bool,
-## "chance" (optional, written when known)}.
+## "dialled" (optional, written when true), "chance" (optional, written when known)}.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Trouble during the day)
 
 ## The field event (FieldEvents id).
@@ -15,6 +15,8 @@ var setback: FieldEventDef.Setback = FieldEventDef.Setback.WASTED
 var roller_id: StringName = &""
 ## True once the leader has called the base about it.
 var called: bool = false
+## True once the team has opened its own Ring to call about it, answered or not.
+var dialled: bool = false
 ## The success chance of the check, in percent; -1 when unknown (an older save).
 var chance: int = -1
 
@@ -38,6 +40,8 @@ func to_dict() -> Dictionary:
 		"roller_id": String(roller_id),
 		"called": called,
 	}
+	if dialled:
+		data["dialled"] = true
 	if chance >= 0:
 		data["chance"] = chance
 	return data
@@ -54,6 +58,7 @@ static func from_value(data: Variant) -> HeldTrouble:
 	trouble.setback = maxi(0, index) as FieldEventDef.Setback
 	trouble.roller_id = StringName(str(entry.get("roller_id", "")))
 	trouble.called = entry.get("called", false) == true
+	trouble.dialled = entry.get("dialled", false) == true
 	trouble.chance = type_convert(entry.get("chance", -1), TYPE_INT)
 	return trouble
 
@@ -71,6 +76,7 @@ static func errors(data: Variant) -> Array[String]:
 		and FieldEventDef.SETBACK_NAMES.has(str(entry["setback"]))
 		and entry.get("roller_id") is String
 		and entry.get("called") is bool
+		and entry.get("dialled", false) is bool
 		and (not entry.has("chance") or JsonLimits.is_exact_int(entry["chance"]))
 	)
 	return [] if is_valid else ["'trouble' is not a field event, setback, roller and call"]

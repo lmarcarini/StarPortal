@@ -49,6 +49,8 @@ var transcript := TranscriptView.new()
 var answers := AnswerList.new()
 ## The terms of a request offered at an offer step, beside the transcript.
 var terms := RequestTermsCard.new()
+## The check a team in trouble calls about, over the answers.
+var trouble := TroubleRow.new()
 
 var _simulation: Simulation = null
 var _date: Label = null
@@ -301,6 +303,7 @@ func _show_choices() -> void:
 					"index": choice["index"],
 					"text": tr(key),
 					"enabled": choice["enabled"],
+					"note": TroubleRow.note(state, key),
 					"reason": "" if reason == null else StoryText.reason(reason),
 				}
 			)
@@ -331,6 +334,7 @@ func _open_screen() -> void:
 	portrait.clear()
 	link.clear()
 	_refresh_strip()
+	trouble.show_call(_simulation.state)
 	visible = true
 	if is_inside_tree():
 		grab_focus()

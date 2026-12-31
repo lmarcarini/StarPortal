@@ -14,6 +14,8 @@ signal continued
 ## Font size and smallest height of the keys at UI scale 1.
 const FONT_SIZE: int = 20
 const BUTTON_HEIGHT: int = 48
+## Space right of an answer's note.
+const NOTE_MARGIN: float = 20.0
 
 ## The tallest the list grows before it scrolls, in pixels (the screen sets it).
 var max_height: float = 320.0:
@@ -43,7 +45,8 @@ func set_ui_scale(scale: float) -> void:
 
 
 ## Shows the answers [param shown] ({index, text, enabled, reason} each, in order): "1  text",
-## a locked one disabled with its reason on a second line.
+## a locked one disabled with its reason on a second line. An optional "note" (what the answer
+## costs) stands at the right of its key.
 func show_choices(shown: Array[Dictionary]) -> void:
 	clear()
 	for place: int in shown.size():
@@ -53,6 +56,7 @@ func show_choices(shown: Array[Dictionary]) -> void:
 			text += "\n     %s" % choice["reason"]
 		var button: Button = _add_key(text)
 		button.disabled = not choice["enabled"]
+		_add_note(button, str(choice.get("note", "")))
 		var index: int = choice["index"]
 		button.pressed.connect(chosen.emit.bind(index))
 	_link_focus()
@@ -124,6 +128,18 @@ func _add_key(text: String) -> Button:
 	DialogueKeys.style(button)
 	_keys.add_child(button)
 	return button
+
+
+func _add_note(button: Button, text: String) -> void:
+	if text.is_empty():
+		return
+	var note: Label = DebriefParts.label("Note", text, roundi(FONT_SIZE * _scale), RefPaint.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(note)
+	note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	note.offset_right = -NOTE_MARGIN
 
 
 ## Every key's neighbours are keys of this list (wrapping), so focus cannot leave it.
