@@ -1,5 +1,5 @@
-## Tests for the end of Act 1 (M13-09): meeting the Ushen (HEARTH or SHEAF) ends the act
-## at once, after the conversation that made it; the Committee liaison rings two hours after the
+## Tests for the end of Act 1 (M13-09): contact with any alien people ends the act at once,
+## after the conversation that made it; the Committee liaison rings two hours after the
 ## first report on living people, and never without one.
 ## Bible: docs/content/act1-locations.md section 1
 extends GdUnitTestSuite
@@ -53,6 +53,15 @@ func test_meeting_the_first_people_ends_act_1_on_the_next_tick_and_once() -> voi
 	FactionSystem.new().tick(state)
 	assert_bool(Act1Rules.is_complete(state)).is_true()
 	assert_bool(Act1Rules.end_act(state)).is_false()
+
+
+func test_any_alien_people_ends_act_1_but_no_earth_faction_does() -> void:
+	var state: GameState = _state()
+	FactionRules.meet(state, FactionRules.COMMITTEE)
+	assert_bool(Act1Rules.is_due(state)).is_false()
+	FactionRules.meet(state, &"faction_ossar")
+	assert_bool(Act1Rules.is_due(state)).is_true()
+	assert_int(Act1Rules.contact(state)).is_equal(Act1Rules.Contact.OTHERS)
 
 
 func test_the_act_waits_for_the_first_conversation_to_end() -> void:

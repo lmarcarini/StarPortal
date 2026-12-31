@@ -1,6 +1,7 @@
-## Tests for the first meeting (FirstMeeting): a hail gets the Ushen's knocking but does not meet
-## them; a Contact team's leader calls once through the open Ring, which meets them, ends Act 1
-## and puts living people on the record; with the Ring closed the call waits for the way home.
+## Tests for the first meeting (FirstMeeting): an answered hail is first contact, which ends Act 1
+## once the Ushen have spoken; the leader of any team there calls once through the open Ring,
+## which meets them, ends Act 1 and puts living people on the record; with the Ring closed the
+## call waits for the way home.
 ## Design: docs/content/first-contact.md section 2
 extends GdUnitTestSuite
 
@@ -10,7 +11,7 @@ const MEETING: StringName = &"conv_ushen_meeting"
 const KNOCK: StringName = &"conv_ushen_knock"
 ## The second answer at each choice; none of them needs anything.
 const ANSWERS: Array[int] = [1, 1]
-const CONTACT: int = ExpeditionState.Purpose.CONTACT
+const CONTACT := ExpeditionState.Purpose.CONTACT
 
 var _state: GameState = null
 
@@ -37,12 +38,12 @@ func _known() -> WorldReport.Confidence:
 	return _state.worlds.report_of(HEARTH).confidence_of(WorldReport.Fact.INHABITANTS)
 
 
-## A Contact team sent to HEARTH now, led by the first person on the roster.
-func _send() -> ExpeditionState:
+## A team sent to HEARTH now, led by the first person on the roster.
+func _send(purpose: ExpeditionState.Purpose = CONTACT) -> ExpeditionState:
 	var pick := TeamPick.new()
 	pick.leader_id = _state.staff.people[0].id
 	var plan: ExpeditionState = _state.expeditions.free_slot()
-	plan.depart(pick, HEARTH, CONTACT, _state.clock.tick)
+	plan.depart(pick, HEARTH, purpose, _state.clock.tick)
 	plan.number = _state.expeditions.take_number()
 	TripPages.open(_state, plan)
 	return plan
@@ -54,17 +55,49 @@ func _tick_system(ticks: int) -> void:
 		ExpeditionSystem.new().tick(_state)
 
 
-func test_a_hail_gets_knocks_but_meets_nobody() -> void:
+func test_an_answered_hail_is_first_contact() -> void:
 	HailCommand.new().apply(_state)
 	assert_str(String(_state.conversations.active.conversation)).is_equal(String(KNOCK))
 	var header: String = ConversationText.header(_state, _state.conversation_defs[KNOCK])
 	assert_str(header).is_equal("Unknown")
+	assert_bool(Act1Rules.end_act(_state)).is_false()
 	ConversationDriver.play(_state, ANSWERS)
-	assert_bool(_state.factions.met.has(USHEN)).is_false()
-	assert_bool(Act1Rules.is_due(_state)).is_false()
-	assert_int(_known()).is_equal(WorldReport.Confidence.NONE)
+	assert_bool(_state.factions.met.has(USHEN)).is_true()
+	assert_int(_known()).is_equal(WorldReport.Confidence.GOOD)
+	assert_int(Act1Rules.contact(_state)).is_equal(Act1Rules.Contact.VOICE)
+	assert_bool(Act1Rules.end_act(_state)).is_true()
 	HailCommand.new().apply(_state)
 	assert_str(String(_state.conversations.active.conversation)).is_equal("conv_ushen_waiting")
+
+
+func test_a_team_still_meets_them_after_a_hail() -> void:
+	HailCommand.new().apply(_state)
+	ConversationDriver.play(_state, ANSWERS)
+	_send()
+	_tick_system(FirstMeeting.WALK_TICKS)
+	assert_str(String(_state.conversations.active.conversation)).is_equal(String(MEETING))
+	ConversationDriver.play(_state, ANSWERS)
+	assert_int(Act1Rules.contact(_state)).is_equal(Act1Rules.Contact.FACE_TO_FACE)
+
+
+func test_any_team_meets_them_whatever_it_was_sent_for() -> void:
+	for purpose: ExpeditionState.Purpose in [
+		ExpeditionState.Purpose.SURVEY, ExpeditionState.Purpose.SALVAGE
+	]:
+		before_test()
+		_send(purpose)
+		_tick_system(FirstMeeting.WALK_TICKS)
+		assert_str(String(_state.conversations.active.conversation)).is_equal(String(MEETING))
+		ConversationDriver.play(_state, ANSWERS)
+		assert_bool(Act1Rules.end_act(_state)).is_true()
+
+
+func test_a_team_called_home_early_still_tells_of_them() -> void:
+	var plan: ExpeditionState = _send(ExpeditionState.Purpose.SURVEY)
+	plan.coming_home = true
+	_tick_system(1)
+	assert_bool(plan.is_out()).is_false()
+	assert_str(String(_state.conversations.active.conversation)).is_equal(String(MEETING))
 
 
 func test_the_leader_calls_once_the_team_is_through() -> void:
@@ -80,7 +113,7 @@ func test_the_leader_calls_once_the_team_is_through() -> void:
 	assert_bool(Act1Rules.end_act(_state)).is_false()
 	ConversationDriver.play(_state, ANSWERS)
 	assert_bool(Act1Rules.end_act(_state)).is_true()
-	assert_bool(FirstMeeting.ring(_state, HEARTH, CONTACT, plan.number)).is_false()
+	assert_bool(FirstMeeting.ring(_state, HEARTH, plan.number)).is_false()
 
 
 func test_with_the_ring_closed_the_call_waits() -> void:
@@ -99,11 +132,10 @@ func test_with_the_ring_closed_the_call_waits() -> void:
 	assert_bool(_state.factions.met.has(USHEN)).is_true()
 
 
-func test_only_a_contact_trip_to_their_world_meets_them() -> void:
-	assert_bool(FirstMeeting.ring(_state, HEARTH, ExpeditionState.Purpose.SURVEY, 1)).is_false()
+func test_only_their_world_through_the_open_ring_meets_them() -> void:
 	_open_ring(&"world_lintel")
-	assert_bool(FirstMeeting.ring(_state, &"world_lintel", CONTACT, 1)).is_false()
-	assert_bool(FirstMeeting.ring(_state, HEARTH, CONTACT, 1)).is_false()
+	assert_bool(FirstMeeting.ring(_state, &"world_lintel", 1)).is_false()
+	assert_bool(FirstMeeting.ring(_state, HEARTH, 1)).is_false()
 	assert_object(_state.conversations.active).is_null()
 
 

@@ -95,6 +95,8 @@ func test_hail_at_cruise_speed_then_save_and_load_a_call() -> void:
 	assert_int(_state.conversations.active.phase).is_equal(ActiveConversation.Phase.CHOICE)
 	assert_bool(_screen.pick_number(1)).is_true()
 	_read_on()
+	assert_bool(_screen.pick_number(1)).is_true()
+	_read_on()
 	assert_int(_state.conversations.active.phase).is_equal(ActiveConversation.Phase.ENDED)
 	assert_str(_screen.link.get_text()).is_equal("LINK CLOSED")
 	assert_int(_state.clock.tick).is_equal(tick)

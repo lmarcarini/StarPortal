@@ -87,8 +87,11 @@ func test_m4a_loop() -> void:
 	_build_bank()
 	_dial(&"world_hearth")
 	_submit(HailCommand.new())
-	assert_array(_state.factions.met).not_contains([Act1Rules.FIRST_PEOPLE])
+	assert_array(_state.factions.met).contains([Act1Rules.FIRST_PEOPLE])
+	assert_bool(Act1Rules.is_complete(_state)).is_false()
 	_talk_to_the_end()
+	_ticks(1)
+	assert_bool(Act1Rules.is_complete(_state)).is_true()
 	assert_bool(_state.conversations.transcripts[-1].cut_off).is_false()
 	var funds: int = _state.budget.funds_k
 	WorldProgress.raise_status(_state, &"world_hearth", WorldsState.WorldStatus.SURVEYED)

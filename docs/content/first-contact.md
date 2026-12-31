@@ -24,11 +24,12 @@ HEARTH and SHEAF are Ushen homes. The three ways there are unchanged: the long w
 marks and the caller.
 
 1. **The knock** (`conv_ushen_knock`). A hail gets no voice. Three knocks come, a pause, then three
-   more. The player repeats them, knocks five times or only listens. Later hails find somebody
-   still waiting (`conv_ushen_waiting`). **A hail does not meet the Ushen**: nothing goes on the
-   record, their name stays hidden and Act 1 goes on. The last line says this is work for a Contact
-   team.
-2. **The meeting** (`conv_ushen_meeting`). Ten minutes after a Contact team walks through, its
+   more. The player repeats them, knocks five times or only listens. Then a voice speaks for the
+   first time and says one word, "Ushen". The player says it back, answers "Earth" or says nothing.
+   **This is first contact** (owner, 2026-12-31): the Ushen are met, living people go on the record
+   and Act 1 ends when the scene is over. Their name is hidden until they say it. Later hails find
+   somebody still waiting (`conv_ushen_waiting`).
+2. **The meeting** (`conv_ushen_meeting`). Ten minutes after any team walks through, its
    leader calls over the open wormhole. A tall figure holds out a lit lamp. The player tells the
    leader to take it, to give something back or to step away (flag `ushen_lamp`: `taken`,
    `traded`, `refused`).
@@ -37,9 +38,13 @@ marks and the caller.
    more (flag `ushen_column`: `admitted`, `denied`, `asked`). It covers its mouth, points at the
    Ring and closes its hand. The meaning is left for Act 2.
 
-The Act 1 card follows, with a picture of the meeting.
+The Act 1 card follows whichever of the two came first. Its picture fits how it happened: the team
+and the figure, the figure alone at the far Ring after a hail, or only the far Ring when another
+people was met first.
 
-- **Rules** (`FirstMeeting`): only a Contact trip meets them, once. If the wormhole has closed
+- **Rules** (`FirstMeeting`): any team that stands on their world meets them, whatever it was sent
+  for and also when it is called home early. The meeting plays once, and also after a hail has
+  already ended the act. A Contact trip is still the one that moves a people's attitude. If the wormhole has closed
   before the call, it comes the next time the Ring is open to that world, at the latest when the
   team comes home. The meeting puts living people on the record, so it can be reported.
 - **What the choices do later:** the flags are saved for Act 2 and change nothing yet.

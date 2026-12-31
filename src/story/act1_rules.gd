@@ -1,14 +1,18 @@
 class_name Act1Rules
 extends RefCounted
-## The end of Act 1 (act1-locations.md section 1): the first contact with living people, which is
-## the Ushen met face to face at HEARTH or SHEAF by a Contact trip (FirstMeeting; a hail only
-## gets their knocking, and they hold no other world). It
+## The end of Act 1 (act1-locations.md section 1): the first contact with any alien people, over
+## the Ring (an answered hail or an incoming wormhole) or by a team on their world (owner,
+## 2026-12-31). In play that is most likely the Ushen of HEARTH and SHEAF (FirstMeeting). It
 ## sets the flag Act 2 builds on, once, and posts act_completed, which shows the "Act 1
 ## complete" card (ActCard). Earth does not know yet: the Committee liaison rings
 ## (conv_act1_liaison) balance.people_call_minutes after the player first reports a world with
 ## living people (ReportRules.INHABITANTS), and never if they report none (owner, 2026-12-21).
 ## Call the changing functions only from Command.apply() or SimSystem.tick().
 ## Bible: docs/content/act1-locations.md section 1 (and section 5, HEARTH / SHEAF)
+
+## How first contact was made, for the picture on the card: a team stood before the first people,
+## they were only heard over the Ring, or it was another people.
+enum Contact { FACE_TO_FACE, VOICE, OTHERS }
 
 ## The faction whose people live at HEARTH and SHEAF.
 const FIRST_PEOPLE: StringName = &"faction_ushen"
@@ -29,7 +33,15 @@ static func is_complete(state: GameState) -> bool:
 
 ## True when first contact has been made and Act 1 is not yet marked complete.
 static func is_due(state: GameState) -> bool:
-	return not is_complete(state) and state.factions.met.has(FIRST_PEOPLE)
+	return not is_complete(state) and state.factions.met.any(_is_alien.bind(state))
+
+
+## How first contact was made.
+static func contact(state: GameState) -> Contact:
+	if not state.factions.met.has(FIRST_PEOPLE):
+		return Contact.OTHERS
+	var seen: bool = FirstMeeting.has_played(state, FIRST_PEOPLE)
+	return Contact.FACE_TO_FACE if seen else Contact.VOICE
 
 
 ## Every tick (FactionSystem): ends Act 1 on first contact, once the conversation that made it
@@ -57,3 +69,8 @@ static func on_report(state: GameState, lines: Array[ReportRules.Line]) -> void:
 ## not heard yet. Sets [constant CALL_FLAG], which the conversation asks for.
 static func call_due(state: GameState) -> bool:
 	return ReportCall.is_due(state, REPORTED_FLAG, CALL_FLAG, CONVERSATION)
+
+
+static func _is_alien(faction: StringName, state: GameState) -> bool:
+	var def: FactionDef = state.faction_defs.get(faction)
+	return def != null and def.kind == &"alien"

@@ -70,7 +70,7 @@ func _tick_team(state: GameState, plan: ExpeditionState) -> void:
 		TeamReturn.start(state, plan)
 		return
 	if state.clock.tick - plan.departed_tick >= FirstMeeting.WALK_TICKS:
-		FirstMeeting.ring(state, plan.world_id, plan.purpose, plan.number)
+		FirstMeeting.ring(state, plan.world_id, plan.number)
 	_tick_day(state, plan)
 	if plan.mode != ExpeditionState.Mode.AWAY or state.clock.tick < plan.next_day_end_tick():
 		return

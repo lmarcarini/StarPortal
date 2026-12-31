@@ -102,7 +102,7 @@ static func _come_home(state: GameState, plan: ExpeditionState) -> void:
 	TeamContactRules.open_return(state, world_id)
 	state.events.post(ExpeditionSystem.RETURNED_EVENT, [world_id, purpose, success, team])
 	state.events.post(&"team_debrief", [world_id, summary])
-	var met: bool = success and FirstMeeting.ring(state, world_id, purpose, number)
+	var met: bool = FirstMeeting.ring(state, world_id, number)
 	if not scripted and not met:
 		FindCall.ring(state, page)
 	_end_prologue(state, world_id)

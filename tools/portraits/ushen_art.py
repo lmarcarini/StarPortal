@@ -1,8 +1,8 @@
 """The pictures of the Ushen (docs/content/first-contact.md): the knocking
-channel's scope and the scene on the Act 1 card. Pixel art at native size.
+channel's scope and the scenes on the Act 1 card. Pixel art at native size.
 
 Output: art/portraits/ushen_knock.png (96 x 96, PortraitPainter.SIZE),
-art/portraits/first_contact.png (320 x 144). Seeded: re-running makes the same files.
+art/portraits/first_contact.png and its two variants (320 x 144). Seeded: re-running makes the same files.
 
 Run:  python3 tools/portraits/ushen_art.py
 """
@@ -44,9 +44,10 @@ def knock():
     save(rgb, "ushen_knock")
 
 
-def scene():
+def scene(name, team=True, figure=True):
     """The meeting: a team before the far Ring at dusk, one figure with a lamp, and the graves'
-    lamps up the hill behind it."""
+    lamps up the hill behind it. Without the team it is contact by voice alone; without the
+    figure and the lamps, only the far Ring, for any other people."""
     w, h = 320, 144
     rng = np.random.default_rng(12)
     y, x = np.mgrid[0:h, 0:w].astype(float)
@@ -86,7 +87,7 @@ def scene():
         return (np.round(g * 6) / 6)[..., None] * np.array([250, 158, 62]) * strength
 
     spots = []
-    for _ in range(420):  # a lamp beside every stone, smaller up the hill
+    for _ in range(420 if figure else 0):  # a lamp beside every stone, smaller up the hill
         px = int(rng.uniform(176, 319))
         py = int(hill[px] + 2 + rng.uniform(0, 1) ** 1.2 * (110 - hill[px]))
         if all(abs(px - a) + 2 * abs(py - b) > 7 for a, b in spots):
@@ -99,7 +100,17 @@ def scene():
         rgb[py, px] = (255, 214, 130)
     # the figure: tall, bent, robed, holding out its lamp
     fx, fy = 158, 124
-    rgb += glow(fx - 17, fy - 23, 30, 0.42)
+    if figure:
+        rgb += glow(fx - 17, fy - 23, 30, 0.42)
+        lampbearer(rgb, x, y, fx, fy)
+    if team:
+        walkers(rgb, x, y)
+    save(rgb, name)
+
+
+def lampbearer(rgb, x, y, fx, fy):
+    """The figure, dark against the dusk, its near side lit by the lamp it holds out."""
+    h, w = x.shape
     dark = np.zeros((h, w), bool)
     spine = fx - 7 * np.clip((fy - 20 - y) / 18, 0, 1) ** 1.6
     robe = (np.abs(x - spine) < 4.4 + np.clip(y - fy + 38, 0, 99) * 0.1) & (y > fy - 36) & (y <= fy)
@@ -113,7 +124,11 @@ def scene():
     rgb[fy - 23:fy - 19, fx - 18:fx - 15] = (120, 78, 30)
     rgb[fy - 27:fy - 23, fx - 17:fx - 16] = (255, 232, 160)
     rgb[fy - 25:fy - 23, fx - 18:fx - 15] = (255, 200, 96)
-    # the team, lit from behind by the wormhole
+
+
+def walkers(rgb, x, y):
+    """The team, lit from behind by the wormhole."""
+    h, w = x.shape
     for px, py, tall in ((119, 124, 23), (103, 122, 22), (92, 123, 21), (74, 121, 22)):
         body = np.zeros((h, w), bool)
         body[py - tall + 6:py - 8, px - 3:px + 4] = True
@@ -125,7 +140,6 @@ def scene():
         rgb[body & ~np.roll(body, 1, axis=1)] = (88, 138, 166)
         if px == 119:
             rgb[body & ~np.roll(body, -1, axis=1)] = (176, 110, 52)
-    save(rgb, "first_contact")
 
 
 def save(rgb, name):
@@ -135,4 +149,6 @@ def save(rgb, name):
 
 if __name__ == "__main__":
     knock()
-    scene()
+    scene("first_contact")
+    scene("first_contact_voice", team=False)
+    scene("first_contact_others", team=False, figure=False)
