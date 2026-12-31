@@ -61,7 +61,7 @@ Other peoples have their own generators: see "Other peoples" below.
 
 Staff are 3D figures everywhere, and their portraits are photographs of those figures. "3D PEOPLE" on the Graphics page (`display/people_3d`, on by default) brings the drawings back.
 
-- **Where:** the Gate hall, the base's cut-away, the Drone's picture, the Personnel list and page, candidates, the faces on team and room keys, and human callers. Other peoples, the Kindred included, exist only as drawings.
+- **Where:** the Gate hall, the base's cut-away, the Drone's picture, the Personnel list and page, candidates, the faces on team and room keys, and human callers. Other peoples are 3D too when they call ("Other peoples" below).
 - **Loading:** `PeopleWarmUp` reads the models and pictures behind the loading screen, draws a woman and a man in each view, and photographs the staff. `PersonJob` puts each person together on another thread, so nobody stops the game when they appear.
 - **Waiting:** until a photograph is taken its empty ground shows. The drawing never stands in for it, because the change flickers.
 
@@ -108,7 +108,12 @@ Every people has a generator of its own, in place of the grey placeholder figure
 - `AlienForm` raises any outline as a lit form, `AlienGarb` gives a torso under any shoulder line, beads, rings of metal and lamp light. A new people needs its traits in `AlienLook`, one painter and one line in `PortraitPainter`.
 - The Ushen's covered mouth, the Ossar's worship of the Ring and the Oru's trade goods come from the story, so keep them when changing the art.
 - Sheet of all four: `godot --headless --path . res://tools/portraits/aliens.tscn -- out.png`; the picture kept for reference is `docs/reference/aliens_sheet.png`.
-- There are no full-body sprites of these peoples yet. Intruders in the Gate hall are still mannequins.
+- **In 3D:** every people also has a whole 3D figure, and with "3D PEOPLE" on their portrait is its photograph. The traits, roles and colours are the drawing's, from the same record.
+  - Ushen, Oru and Ossar: `art/3d/aliens/`, sculpted by `tools/aliens/`. `AlienFigure` picks the pieces, `AlienInks` the colours. They have the staff's skeleton with other proportions, so they stand and walk by the same code; they have no other movements yet.
+  - Kindred: the staff's own bodies and faces in a tunic. `KindredFigure` adds what they wear over it (shawl, wool collar, amber pin, kerchief, straps, belt), and an elder's ochre is part of the skin's shader.
+  - Their models are read when one of them first calls, not behind the loading screen.
+  - Sheet: `godot --path . res://tools/aliens/capture.tscn -- out.png faces` (or `bodies`, `turn`, `walk`), with a window.
+- Nobody of these peoples walks in the Gate hall yet: intruders are still mannequins. There are no full-body sprites for 2D.
 
 ## Known gaps in the prototype
 

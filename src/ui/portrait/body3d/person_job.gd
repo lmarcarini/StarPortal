@@ -12,6 +12,8 @@ var detail: String = PersonLook.HALL
 var pieces: PersonPieces = null
 
 var _surfaces: Dictionary[String, PersonMesh.Joined] = {}
+## The pieces of every model the person is made from.
+var _by_name: Dictionary[String, PersonPieces.Piece] = {}
 var _task: int = -1
 
 
@@ -19,9 +21,10 @@ var _task: int = -1
 ## pictures are not there yet (ask again on a later frame).
 static func start(who: Dictionary, level: String) -> PersonJob:
 	sweep()
-	var path: String = PersonLook.model_path(who, level)
-	var has_paints: bool = PersonPaints.prepare()
-	if not PersonPieces.prepare(path) or not has_paints:
+	var is_whole: bool = PersonPaints.prepare()
+	for path: String in _models(who, level):
+		is_whole = PersonPieces.prepare(path) and is_whole
+	if not is_whole:
 		return null
 	var job: PersonJob = _make(who, level)
 	job._task = WorkerThreadPool.add_task(job._work, false, "Person")
@@ -58,12 +61,24 @@ static func _make(who: Dictionary, level: String) -> PersonJob:
 	var job := PersonJob.new()
 	job.record = who.duplicate()
 	job.detail = level
-	job.pieces = PersonPieces.of(PersonLook.model_path(who, level))
+	var paths: Array[String] = _models(who, level)
+	job.pieces = PersonPieces.of(paths[0])
+	job._by_name = job.pieces.by_name
+	for path: String in paths.slice(1):
+		job._by_name = job._by_name.merged(PersonPieces.of(path).by_name)
 	return job
 
 
+## The paths of the models [param who] is put together from; the first has the skeleton.
+static func _models(who: Dictionary, level: String) -> Array[String]:
+	var out: Array[String] = [PersonLook.model_path(who, level)]
+	if KindredFigure.has(who):
+		out.append(KindredFigure.model_path(who, level))
+	return out
+
+
 func _work() -> void:
-	_surfaces = PersonMesh.shape(record, pieces.by_name, detail)
+	_surfaces = PersonMesh.shape(record, _by_name, detail)
 
 
 func _collect() -> void:

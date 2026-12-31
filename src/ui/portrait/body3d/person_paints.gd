@@ -5,8 +5,10 @@ extends RefCounted
 ## Bible: docs/content/portraits.md ("3D people")
 
 const FOLDER: String = "res://art/3d/people/"
-const UNIFORMS: Array[String] = ["coat", "plain", "shirt", "suit", "vest", "zipped"]
-const FRONTS: Array[String] = ["blazer", "coat", "plain", "shirt", "suit", "vest", "zipped"]
+const UNIFORMS: Array[String] = ["coat", "plain", "shirt", "suit", "tunic", "vest", "zipped"]
+const FRONTS: Array[String] = [
+	"blazer", "coat", "plain", "shirt", "suit", "tunic", "vest", "zipped"
+]
 
 static var _kept: Dictionary[String, Texture2D] = {}
 static var _asked: Dictionary[String, bool] = {}
@@ -22,6 +24,7 @@ static func all_paths() -> Array[String]:
 		out.append(FOLDER + "uniform_%s.png" % uniform)
 	for front: String in FRONTS:
 		out.append(FOLDER + "front_%s.png" % front)
+	out.append_array(AlienInks.grain_paths())
 	return out
 
 

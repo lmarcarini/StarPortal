@@ -64,7 +64,7 @@ func show_job(job: PersonJob) -> void:
 	skeleton.add_child(_mesh)
 	_mesh.skeleton = ^".."
 	add_child(model)
-	scale = Vector3.ONE * PersonLook.scale(record)
+	scale = AlienFigure.scale(record) if _is_alien() else Vector3.ONE * PersonLook.scale(record)
 	_player = model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	for cycle: StringName in _player.get_animation_list():
 		_player.get_animation(cycle).loop_mode = Animation.LOOP_LINEAR
@@ -132,7 +132,7 @@ func face(way: Vector3) -> void:
 
 ## Holds the first moment of standing, for a photograph.
 func stand_still() -> void:
-	_player.play(&"idle")
+	_player.play(_named(&"idle"))
 	_player.seek(0.0, true)
 	_player.pause()
 	set_process(false)
@@ -181,7 +181,7 @@ func _wanted_haste(delta: float) -> float:
 func _learn_walk() -> void:
 	var skeleton := _mesh.get_parent() as Skeleton3D
 	var walk: PersonWalk = PersonWalk.make(
-		_player.get_animation(&"walk"), skeleton, PersonGait.of(_record), _limps
+		_player.get_animation(_model_cycle(&"walk")), skeleton, PersonGait.of(_record), _limps
 	)
 	_pace = walk.pace
 	if _player.has_animation_library(OWN):
@@ -192,8 +192,17 @@ func _learn_walk() -> void:
 	_player.add_animation_library(OWN, library)
 
 
-static func _named(wanted: StringName) -> StringName:
-	return OWN_WALK if wanted == &"walk" else wanted
+func _named(wanted: StringName) -> StringName:
+	return OWN_WALK if wanted == &"walk" else _model_cycle(wanted)
+
+
+## The model's own name for the movement [param wanted].
+func _model_cycle(wanted: StringName) -> StringName:
+	return AlienFigure.movement(_record, wanted) if _is_alien() else wanted
+
+
+func _is_alien() -> bool:
+	return AlienFigure.has(_record)
 
 
 ## Takes the pieces out of a fresh model; returns their skin.

@@ -2,7 +2,7 @@ class_name PeopleStyle
 extends RefCounted
 ## How the game shows people: as 3D figures and their photographs, or as drawn (the setting
 ## display/people_3d, "3D PEOPLE" on the Graphics page). Whoever shows a person follows it, so a
-## change is seen at once everywhere. Other peoples ([AlienLook]) exist only as drawings.
+## change is seen at once everywhere. Other peoples ([AlienLook]) follow it as the staff do.
 ## Bible: docs/content/portraits.md ("3D people")
 
 const SETTING: StringName = &"people_3d"
@@ -28,7 +28,12 @@ static func has_photograph(record: Dictionary) -> bool:
 
 ## True for a [param record] that there is a 3D person of.
 static func has_figure(record: Dictionary) -> bool:
-	return not record.has("people") and AppearanceRules.VARIANTS.has(record.get("field"))
+	return is_other(record) or AppearanceRules.VARIANTS.has(record.get("field"))
+
+
+## True for a [param record] of another people that there is a 3D figure of.
+static func is_other(record: Dictionary) -> bool:
+	return AlienFigure.has(record) or KindredFigure.has(record)
 
 
 ## Calls [param node]'s use_body whenever the setting changes.

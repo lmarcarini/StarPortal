@@ -185,6 +185,20 @@ def plain() -> Sheet:
     return s
 
 
+def tunic() -> Sheet:
+    """Homespun, laced at the throat and with a woven border: what the Kindred wear."""
+    s = cloth()
+    s.area(FRONT, [(-0.30, 5.78), (0.30, 5.78), (0.05, 4.2), (-0.05, 4.2)], 58)
+    for k in range(4):
+        y = 5.45 - k * 0.34
+        s.box(FRONT, (0, y), (0.62 - k * 0.09, 0.09), value=255, on="second")
+        s.box(FRONT, (0, y), (0.62 - k * 0.09, 0.09), value=120)
+    for cell in (FRONT, BACK):
+        s.box(cell, (0, -3.50), (6.0, 0.36), value=255, on="accent")
+        s.box(cell, (0, -3.24), (6.0, 0.08), value=255, on="second")
+    return s
+
+
 def vest() -> Sheet:
     s = plain()
     for cell in (FRONT, BACK):
@@ -208,7 +222,7 @@ def vest() -> Sheet:
 
 
 def paint_all(folder: str) -> None:
-    designs = {"zipped": zipped, "coat": coat, "shirt": shirt, "suit": suit, "plain": plain, "vest": vest}
+    designs = {"zipped": zipped, "coat": coat, "shirt": shirt, "suit": suit, "plain": plain, "tunic": tunic, "vest": vest}
     for name, make in designs.items():
         make().save(os.path.join(folder, f"uniform_{name}.png"))
     paint_shared(folder)

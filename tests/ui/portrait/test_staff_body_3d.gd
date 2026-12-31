@@ -141,9 +141,9 @@ func test_people_are_3d_until_the_setting_is_off() -> void:
 	assert_object(person.get_body()).is_not_null()
 
 
-func test_other_peoples_have_no_figure() -> void:
+func test_nobody_without_a_record_has_a_figure() -> void:
 	assert_bool(PeopleStyle.has_figure(_record("f"))).is_true()
-	assert_bool(PeopleStyle.has_figure(AlienLook.roll("kindred", "elder", "f"))).is_false()
+	assert_bool(PeopleStyle.has_figure({})).is_false()
 
 
 func test_a_figure_made_on_another_thread_is_the_same() -> void:

@@ -150,6 +150,20 @@ def plain() -> Front:
     return f
 
 
+def tunic() -> Front:
+    """The Kindred's: a slit at the throat, laced across."""
+    f = base()
+    f.ink(f._mask([(-9, -6), (9, -6), (0.7, 13), (-0.7, 13)], both=False), "top")
+    f.shade(44, f._mask([(-3.0, -6), (3.0, -6), (0.5, 12), (-0.5, 12)], both=False, soft=0.2))
+    f.seam([(3.6, -6), (1.1, 13)], 0.35, 84)
+    for k in range(4):
+        y, wide = 1.4 + k * 2.9, 3.1 - k * 0.45
+        f.shade(60, f._mask([(-wide, y + 0.6), (wide, y + 0.9)], 0.7, False, 0.2))
+        f.ink(f._mask([(-wide, y), (wide, y + 0.3)], 0.62, False), "second")
+        f.shade(122, f._mask([(-wide, y), (wide, y + 0.3)], 0.62, False))
+    return f
+
+
 def vest() -> Front:
     f = plain()
     f.laid([(9.2, -7), (22.5, 0), (24.5, 12), (25.5, 34), (3.6, 34), (6.4, 14)], "accent", 132)
@@ -160,6 +174,6 @@ def vest() -> Front:
 
 
 def paint_fronts(folder: str) -> None:
-    made = {"zipped": zipped, "coat": coat, "shirt": shirt, "suit": suit, "blazer": blazer, "plain": plain, "vest": vest}
+    made = {"zipped": zipped, "coat": coat, "shirt": shirt, "suit": suit, "blazer": blazer, "plain": plain, "tunic": tunic, "vest": vest}
     for name, make in made.items():
         make().saved(os.path.join(folder, f"front_{name}.png"))
