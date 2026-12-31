@@ -15,8 +15,6 @@ const PIECES: Array[StringName] = [
 	BaseKit.SHORT_WALL,
 	BaseKit.WALL_CORNER_INNER,
 	BaseKit.WALL_CORNER_OUTER,
-	BaseKit.SHORT_CORNER_INNER,
-	BaseKit.SHORT_CORNER_OUTER,
 	ShellPlan.ROCK,
 	ShellPlan.SITE_OUTLINE,
 	ShellPlan.BARE_FLOOR,

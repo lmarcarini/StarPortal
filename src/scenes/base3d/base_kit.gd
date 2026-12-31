@@ -28,8 +28,6 @@ const WALL: StringName = &"wall"
 const WALL_CORNER_INNER: StringName = &"wall_corner_inner"
 const WALL_CORNER_OUTER: StringName = &"wall_corner_outer"
 const SHORT_WALL: StringName = &"short_wall"
-const SHORT_CORNER_INNER: StringName = &"short_corner_inner"
-const SHORT_CORNER_OUTER: StringName = &"short_corner_outer"
 const DOOR_FRAME: StringName = &"door_frame"
 const DOOR: StringName = &"door"
 ## The same frame, heavier and darker steel, for blast doors and bulkheads.
@@ -52,8 +50,6 @@ const PIECES: Dictionary[StringName, String] = {
 	WALL_CORNER_INNER: "WallBand_Corner_Square_Inner.gltf",
 	WALL_CORNER_OUTER: "WallBand_Corner_Square_Outer.gltf",
 	SHORT_WALL: "ShortWall_Simple1_Straight.gltf",
-	SHORT_CORNER_INNER: "ShortWall_Simple1_Corner_Inner.gltf",
-	SHORT_CORNER_OUTER: "ShortWall_Simple1_Corner_Outer.gltf",
 	DOOR_FRAME: "Door_Frame_Square.gltf",
 	DOOR: "Door_Metal.gltf",
 	DOOR_FRAME_BLAST: "Door_Frame_Square.gltf",

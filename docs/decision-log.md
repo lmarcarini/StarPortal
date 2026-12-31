@@ -797,3 +797,9 @@ Each entry has four fields:
 - **Decision:** The trays with two cables along the corridor walls of the 3D base are removed.
 - **Reason:** Owner, 2026-12-31: the tubes above the corridors make no sense and can go. They were only decoration and never showed where power goes.
 - **Bible section:** [content/base-3d.md](content/base-3d.md) section 3
+
+## 2026-12-31 — Low wall corners are square
+
+- **Decision:** Where two low walls of the 3D base meet, no corner piece is drawn, so the corner is square like the tall ones.
+- **Reason:** Owner, 2026-12-31: the rounded corners at the bottom of some rooms do not make sense visually. The kit's low corner piece is a wide curve that stood inside the square corner of the straight walls.
+- **Bible section:** [content/base-3d.md](content/base-3d.md) section 3
