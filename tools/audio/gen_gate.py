@@ -29,7 +29,8 @@ Intent of each sound (ask the owner-facing tweaks by id):
 - gate_fail_* (1 each): the Ring showing why a dial failed, timed to HorizonFailure:
   no_answer: water creeping in, the eighth bolt trying five times, then the water sliding back;
   no_charge: a hum that sags and stutters as the light browns out, dying in a relay's click;
-  overload: a charge climbing with crackling arcs, then the breakers' bang and dead silence;
+  overload: mains buzz at one pitch and tearing arcs, thicker and thicker, then the breakers'
+  bang and a few sparks (no rising tone);
   blocked: the wormhole opening, three huge blows on something solid, stone settling, the drain.
 - gate_shutter_close (1) / gate_shutter_open (1): a heavy iron slab on hydraulics: hiss,
   low grinding rumble, then a slam (close) or a latch release and soft stop (open).
@@ -298,25 +299,42 @@ def gate_fail_no_charge():
 
 
 def gate_fail_overload():
+    """Electricity only: no note rises (owner: the first take's climbing tone went "whooop")."""
     rng = S.rng_for("gate_fail_overload", 1)
     n = int(3.4 * SR)
     tt = np.arange(n) / SR
-    climb = ramp(tt, 0, 2.0)
-    live = tt < 2.0
-    f = 70 + 900 * (tt / 2.0) ** 2.6
-    out = sat(chirp(np.where(live, f, 40)), 2) * (0.15 + 0.4 * climb) * live
-    out += sat(chirp(np.full(n, 100.0)), 4) * 0.35 * climb * live
-    out += S.bp(rng.standard_normal(n), 800, 6000) * climb ** 2 * 0.5 * live
-    at = 0.35
-    while at < 1.95:  # arcs, thicker and thicker
-        snap = S.bp(rng.standard_normal(int(0.05 * SR)), 1500, 9000)
-        S.place(out, snap * decay(len(snap), 90) * rng.uniform(0.5, 1.2), at)
-        at += rng.uniform(0.03, 0.16) * (1.3 - at / 2.2)
-    S.place(out, slam(1.1, rng, scale=0.5, ring=0.8, boom=1.8) * 1.5, 1.92)
-    S.place(out, thud(1.0, 95, 30, 5, 12, 1.3), 2.0)
-    for i in range(5):  # sparks falling
-        click(out, 2.3 + i * 0.12 + rng.uniform(0, 0.05), rng, 0.22 - 0.03 * i, 2500, 9000)
-    return S.lp(sat(out, 1.5), 9000)
+    climb = ramp(tt, 0.2, 1.9)
+    live = 1 - ramp(tt, 1.99, 2.01)
+    # mains buzz at one pitch: it gets louder and rougher, never higher
+    mains = sum(np.sin(2 * np.pi * 60 * k * tt + k * k) / k ** 0.6 for k in range(2, 40, 2))
+    gate = 0.55 + 0.45 * S.lp(rng.choice([0.0, 1.0], n // 900 + 1).repeat(900)[:n], 60)
+    out = S.bp(sat(mains, 1.5), 110, 5000) * gate * (0.05 + 0.15 * climb) * live
+    # fine sizzle, made of single sparks and not of a steady hiss
+    sparks = rng.standard_normal(n) * (rng.random(n) < 0.004 + 0.03 * climb)
+    out += S.bp(sparks, 1800, 11000) * (0.4 + 0.7 * climb) * live
+    # the arcs: the lightning takes a new shape 14 times a second (horizon_water.gdshaderinc)
+    for step in range(5, 28):
+        at = step / 14
+        force = 0.35 + 0.65 * min(1.0, at / 1.7)
+        if rng.random() > 0.45 + 0.5 * force:
+            continue
+        m = int(rng.uniform(0.05, 0.13) * SR)
+        teeth = np.zeros(m)  # a burst of re-strikes at uneven gaps: the tearing of an arc
+        k = 0
+        while k < m:
+            teeth[k] = rng.uniform(0.4, 1.0) * rng.choice([-1, 1])
+            k += int(SR * rng.uniform(0.0008, 0.005))
+        tear = S.bp(teeth, 500, 10000) * 8 + S.bp(teeth, 150, 900) * 6
+        S.place(out, tear * decay(m, 16) * force, at)
+        crack = S.bp(rng.standard_normal(int(0.02 * SR)), 1200, 12000)
+        S.place(out, crack * decay(len(crack), 260) * 1.3 * force, at)
+    # the breakers: one huge crack and a steel bang, then nothing but falling sparks
+    crack = rng.standard_normal(int(0.3 * SR))
+    S.place(out, S.bp(crack, 300, 11000) * decay(len(crack), 28) * 2.6, 2.0)
+    S.place(out, slam(1.0, rng, scale=0.6, ring=0.9, boom=0.6) * 0.8, 1.93)
+    for i in range(9):
+        click(out, 2.3 + i * 0.09 + rng.uniform(0, 0.06), rng, 0.3 - 0.03 * i, 3000, 11000)
+    return S.lp(sat(out, 1.5), 12000)
 
 
 def gate_fail_blocked():

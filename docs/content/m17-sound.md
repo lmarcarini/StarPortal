@@ -90,7 +90,7 @@ Everything else (generator hum, ambience, call ringing, alarms) continues.
 | `gate_horizon` (loop) | while OPEN | shimmering low hum |
 | `gate_close` | OPEN → IDLE | horizon collapses, downward sweep, thump |
 | `gate_dial_fail` | a dial ends with no reason known | power-down whine, seals releasing |
-| `gate_fail_no_answer` / `gate_fail_no_charge` / `gate_fail_overload` / `gate_fail_blocked` | a dial fails, as the Ring shows why (`HorizonFailure`); after a dial seen on the alien panel, only once the panel has gone | the eighth bolt slipping / a sagging, stuttering hum / a climbing charge cut by the breakers / three blows on stone |
+| `gate_fail_no_answer` / `gate_fail_no_charge` / `gate_fail_overload` / `gate_fail_blocked` | a dial fails, as the Ring shows why (`HorizonFailure`); after a dial seen on the alien panel, only once the panel has gone | the eighth bolt slipping / a sagging, stuttering hum / electric buzz and tearing arcs cut by the breakers / three blows on stone |
 | `gate_incoming_seal` | seals lighting during INCOMING | the seal clunk, colder and faster |
 | `gate_shutter_close` / `gate_shutter_open` | `shutter_changed` | heavy iron slab, hydraulic hiss; a caller shut out strikes it (`gate_seal_final`, an octave down, on `incoming_ended`) |
 | `gate_step_through` | `team_sent`, `team_returned` | splash through the horizon |
