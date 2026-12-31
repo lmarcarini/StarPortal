@@ -11,7 +11,7 @@ extends RefCounted
 
 ## Metres a second a figure glides to a new place, at least.
 const GLIDE_SPEED: float = 3.0
-## Seconds a glide takes at most: a longer one goes faster.
+## Seconds a glide takes at most: a longer one, or one after a walking person, goes faster.
 const GLIDE_SECONDS: float = 0.6
 ## Below this many metres squared a frame's move is standing still.
 const STILL: float = 0.000001
@@ -30,9 +30,12 @@ var stand: PeopleSpots.Stand = null
 var shown: Vector3 = Vector3.ZERO
 ## The way the figure faces, a world vector.
 var face: Vector3 = Vector3(0.0, 0.0, 1.0)
-## World points the glide passes through before it closes on the target (cell centres on the
-## path between where the figure was and where it goes); set by the caller with [member retarget].
+## World points the glide passes through before it closes on the target (cell centres and cell
+## borders on the path between where the figure was and where it goes); the caller lays it with
+## [member retarget] and lengthens it while the target moves on.
 var trail: PackedVector3Array = PackedVector3Array()
+## The cell (x, y, level) the trail leads into.
+var trail_end: Vector3i = Vector3i.ZERO
 ## True while the figure glides to its target; false once it sits on it.
 var gliding: bool = false
 ## True when the figure has no place yet or must jump to its target (a level change, a load).
@@ -43,7 +46,8 @@ var retarget: bool = false
 var visible: bool = false
 
 var _pose: String = ""
-var _speed: float = GLIDE_SPEED
+# Seconds left for the glide to reach its target.
+var _left: float = 0.0
 var _code: int = -1
 
 
@@ -60,8 +64,8 @@ func advance(target: Vector3, delta: float) -> float:
 	if retarget:
 		retarget = false
 		gliding = true
-		_speed = maxf(GLIDE_SPEED, _length_to(target) / GLIDE_SECONDS)
-	var next: Vector3 = _glide(target, _speed * delta) if gliding else target
+		_left = GLIDE_SECONDS
+	var next: Vector3 = _glide(target, delta) if gliding else target
 	var moved: float = next.distance_squared_to(shown)
 	if moved > STILL:
 		face = (next - shown).normalized()
@@ -69,9 +73,15 @@ func advance(target: Vector3, delta: float) -> float:
 	return moved
 
 
-## The point [param budget] metres further along the trail, then toward [param target]; the glide
-## ends on the target.
-func _glide(target: Vector3, budget: float) -> Vector3:
+## The point [param delta] seconds further along the trail, then toward [param target]; the glide
+## ends on the target, at the latest when its time is up, however fast the target walks away.
+func _glide(target: Vector3, delta: float) -> Vector3:
+	if _left <= delta:
+		trail.clear()
+		gliding = false
+		return target
+	var budget: float = maxf(GLIDE_SPEED, _length_to(target) / _left) * delta
+	_left -= delta
 	var at: Vector3 = shown
 	while not trail.is_empty():
 		var gap: float = at.distance_to(trail[0])
