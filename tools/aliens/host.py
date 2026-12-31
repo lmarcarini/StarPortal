@@ -7,6 +7,7 @@ import struct
 import numpy as np
 import shapes
 from base import BONES
+from glb import SCALE
 from scipy.ndimage import gaussian_filter, map_coordinates
 
 PEOPLE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "art", "3d", "people"))
@@ -57,6 +58,19 @@ class Host:
         self.tris = now.reshape(-1)[self.tris]
         a, b, c = self.tris.T
         self.tris = self.tris[(a != b) & (b != c) & (a != c)]
+
+    def piece(self) -> dict:
+        """The piece as glb.py takes it, wherever its points are now."""
+        order = np.argsort(-self.bones, axis=1)[:, :4]
+        still = np.zeros((len(self.points), 3))
+        return {
+            **self.own,
+            "points": self.points / SCALE,
+            "bones": order,
+            "weights": np.take_along_axis(self.bones, order, axis=1),
+            "triangles": self.tris,
+            "shapes": {name: (moved / SCALE, still) for name, moved in self.pushed.items()},
+        }
 
     def joints(self) -> dict:
         """Where each bone turns."""

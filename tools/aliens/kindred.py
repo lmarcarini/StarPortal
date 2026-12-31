@@ -8,7 +8,6 @@ lies under the edge of its half.
 
 import numpy as np
 from figure import DRAFT, Figure
-from glb import SCALE
 from host import Host
 from solid import Noise, ball, ease, hoop, limb, melt, onto, rough
 
@@ -200,10 +199,31 @@ def _dressed(sex: str, is_near: bool) -> Figure:
         at, belt, buckle = dress.belt()
         solid("leather_belt", belt, 0.0039, counts(0, 800, 140))
         solid("metal_buckle", buckle, 0.002, counts(0, 300, 40), at=at)
-    if sex == "male":
-        for level in ("_near",) if is_near else ("", "_far"):
-            figure.ready[level] = {"hair_long": _long_hair(level)}
+    for level in ("_near",) if is_near else ("", "_far"):
+        figure.ready[level] = {"hair_long": _long_hair(level)} if sex == "male" else {}
+        if not is_near:
+            figure.ready[level].update(_tunic(sex, level, dress))
     return figure
+
+
+def _tunic(sex: str, level: str, dress: Dress) -> dict:
+    """The staff's coat with a wider skirt, and trousers that are narrower under it, so that the
+    legs stay inside when they stride. They stand in for the staff's own pieces."""
+    coat = Host(f"person_{sex}{level}", "top_coat", False)
+    legs = Host(f"person_{sex}{level}", "trousers", False)
+    hem, waist = coat.points[:, 1].min(), dress.collar - 0.44 * dress.size
+    joints = coat.joints()
+    p = coat.points
+    skirt = ease(waist, hem, p[:, 1]) * (abs(p[:, 0]) < 0.33 * dress.size)
+    out = (p - (0, 0, joints["hips"][2] + 0.05)) * (1, 0, 1)
+    coat.points = p + out / np.linalg.norm(out, axis=1, keepdims=True) * 0.040 * skirt[:, None]
+    p = legs.points
+    under = ease(hem - 0.03, hem + 0.10, p[:, 1])[:, None]
+    leg, shin = joints["leg.L"], joints["shin.L"]
+    along = np.clip((leg[1] - p[:, 1]) / (leg[1] - shin[1]), 0, 1)[:, None]
+    axis = (leg + (shin - leg) * along) * np.stack([np.sign(p[:, 0]), 0 * along[:, 0], 0 * along[:, 0] + 1], axis=1)
+    legs.points = p + (axis - p) * (1, 0, 1) * under * 0.30
+    return {"top_coat": coat.piece(), "trousers": legs.piece()}
 
 
 def _long_hair(level: str) -> dict:
@@ -212,16 +232,10 @@ def _long_hair(level: str) -> dict:
     hers, his = Host(f"person_female{level}", "head"), Host(f"person_male{level}", "head")
     size = np.ptp(his.points, axis=0) / np.ptp(hers.points, axis=0)
     points = (hair.points - hers.points.min(axis=0)) * size + his.points.min(axis=0)
-    tie, still = his.tie(points), np.zeros((len(points), 3))
-    order = np.argsort(-hair.bones, axis=1)[:, :4]
-    return {
-        **hair.own,
-        "points": points / SCALE,
-        "bones": order,
-        "weights": np.take_along_axis(hair.bones, order, axis=1),
-        "triangles": hair.tris,
-        "shapes": {n: (tie.follow(his.pushed[n]) / SCALE, still) for n in hair.pushed if n in his.pushed},
-    }
+    tie = his.tie(points)
+    hair.points = points
+    hair.pushed = {name: tie.follow(his.pushed[name]) for name in hair.pushed if name in his.pushed}
+    return hair.piece()
 
 
 def build() -> list:

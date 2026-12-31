@@ -65,7 +65,8 @@ static func _make(who: Dictionary, level: String) -> PersonJob:
 	job.pieces = PersonPieces.of(paths[0])
 	job._by_name = job.pieces.by_name
 	for path: String in paths.slice(1):
-		job._by_name = job._by_name.merged(PersonPieces.of(path).by_name)
+		# Clothes may bring a piece in place of the staff's.
+		job._by_name = job._by_name.merged(PersonPieces.of(path).by_name, true)
 	return job
 
 
