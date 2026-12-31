@@ -56,11 +56,13 @@ scripts/lint.sh                # check formatting and lint; exits non-zero on an
 gdformat src tests tools       # fix formatting in place
 ```
 
-CI (`.github/workflows/ci.yml`, status check `ci`) runs on pull requests that are not drafts:
-lint, then Godot project import, then `scripts/test.sh`. Pull requests that change only docs or
+CI (`.github/workflows/ci.yml`, status checks `ci (screens)` and `ci (game)`) runs on pull requests that are not drafts:
+two jobs side by side, each importing the project and running half of `scripts/test.sh`
+(`TEST_PART=screens` is `tests/ui` and `tests/scenes`, `TEST_PART=game` is everything else). Lint
+runs in the first and the content validator in the second. Pull requests that change only docs or
 Markdown skip it, and pushes to `main` do not run it again (the pull request already did). When
-tests fail, the reports in `.godot/test-reports/` are uploaded as the `test-reports` artifact of
-the run. The Godot zip is checked against the `SHA512-SUMS.txt` of the same
+tests fail, the reports in `.godot/test-reports/` are uploaded as the `test-reports-screens` or
+`test-reports-game` artifact of the run. The Godot zip is checked against the `SHA512-SUMS.txt` of the same
 `godotengine/godot-builds` release, on every run (cached or not), before Godot is started. A
 newer push to a pull request cancels its older run. The `soak` job runs nightly on `main`, only
 when it got new commits in the last 24 hours, and can be started by hand (Actions → ci → Run
