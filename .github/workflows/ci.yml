@@ -29,17 +29,24 @@ concurrency:
     || format('ci-run-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The tests run as two jobs side by side, each about half of the time (scripts/test.sh, TEST_PART).
+# Lint runs in one of them only, and the content validator in the other.
 jobs:
   ci:
-    name: ci
+    name: ci (${{ matrix.part }})
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [screens, game]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
+        if: matrix.part == 'screens'
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -47,6 +54,7 @@ jobs:
       # The gdtoolkit version is written only in .gdtoolkit-version; bump it deliberately,
       # together with any reformatting it causes.
       - name: Read gdtoolkit version
+        if: matrix.part == 'screens'
         id: gdtoolkit
         run: |
           version="$(tr -d '[:space:]' < .gdtoolkit-version)"
@@ -57,6 +65,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Check gdtoolkit version has a single source
+        if: matrix.part == 'screens'
         env:
           GDTOOLKIT_VERSION: ${{ steps.gdtoolkit.outputs.version }}
         run: |
@@ -69,11 +78,13 @@ jobs:
           echo "gdtoolkit $GDTOOLKIT_VERSION is written only in .gdtoolkit-version"
 
       - name: Install gdtoolkit
+        if: matrix.part == 'screens'
         env:
           GDTOOLKIT_VERSION: ${{ steps.gdtoolkit.outputs.version }}
         run: python -m pip install --disable-pip-version-check "gdtoolkit==${GDTOOLKIT_VERSION}"
 
       - name: Lint
+        if: matrix.part == 'screens'
         run: scripts/lint.sh
 
       # The expected hash comes from SHA512-SUMS.txt of the same godot-builds release as the
@@ -149,18 +160,21 @@ jobs:
 
       - name: Tests
         id: tests
+        env:
+          TEST_PART: ${{ matrix.part }}
         run: scripts/test.sh
 
       # Loads the real content and checks it (glyphs, anchors, worlds, balance, generated galaxies
       # and clue dossiers of seeds 1..20); about 10 seconds. Bible: technical-architecture.md#testing-and-tooling
       - name: Validate content
+        if: matrix.part == 'game'
         run: scripts/validate.sh
 
       - name: Upload test reports
         if: failure() && steps.tests.outcome == 'failure'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: test-reports
+          name: test-reports-${{ matrix.part }}
           path: .godot/test-reports/
           include-hidden-files: true
           if-no-files-found: warn
