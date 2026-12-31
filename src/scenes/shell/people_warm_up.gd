@@ -25,25 +25,34 @@ static func prepare(tree: SceneTree) -> void:
 ## Asks for everything and reads a little of it; true once all is there.
 static func _is_prepared() -> bool:
 	var is_whole: bool = PersonPaints.prepare()
-	for path: String in PersonPieces.all_paths():
+	var paths: Array[String] = PersonPieces.all_paths()
+	paths.append(AlienFigure.model_path(OssarIntruder.record_of(0), PersonLook.HALL))
+	for path: String in paths:
 		if not PersonPieces.prepare(path):
 			return false
 	return is_whole
 
 
 ## Puts two people of the level of detail [param detail] under [param parent] (in the tree), their
-## feet on [param place] in the world, and returns them, to be freed once they were drawn; null
-## with 3D people off.
-static func stand_in(parent: Node3D, detail: String, place: Vector3) -> Node3D:
+## feet on [param place] in the world, with two of the Ossar who may raid the hall when [param
+## with_ossar], and returns them, to be freed once they were drawn; null with 3D people off.
+static func stand_in(
+	parent: Node3D, detail: String, place: Vector3, with_ossar: bool = false
+) -> Node3D:
 	if not PeopleStyle.is_3d():
 		return null
 	var pair := Node3D.new()
 	pair.name = "WarmUpPeople"
 	parent.add_child(pair)
 	pair.global_position = place
+	var records: Array[Dictionary] = []
 	for sex: String in AppearanceRules.SEXES:
 		var record: Dictionary = AppearanceRules.roll_seeded("warm up", "military", sex)
 		record["accessory"] = "glasses"
+		records.append(record)
+	if with_ossar:
+		records.append_array([OssarIntruder.record_of(0), OssarIntruder.record_of(1)])
+	for record: Dictionary in records:
 		var job: PersonJob = PersonJob.start(record, detail)
 		while job == null or not job.is_done():
 			await parent.get_tree().process_frame

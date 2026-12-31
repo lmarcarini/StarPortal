@@ -2,9 +2,8 @@ class_name Figure3D
 extends Node3D
 ## A low-poly mannequin for the 3D Gate hall (M5-04): capsule body, sphere head, box limbs,
 ## coloured by kind (soldier olive drab with a pack, scientist off-white coat, intruder dark
-## red), with a walk bob and arm and leg swing. A character model can replace it later by
-## changing figure_3d.tscn (the scene [FloorActors3D] instances), keeping [method set_kind]
-## and [method set_pose].
+## red), with a walk bob and arm and leg swing. It stands in for an [OssarIntruder] while 3D
+## people are off.
 ## Bible: docs/content/interface-reference.md section 7
 
 ## Body colours by FigureSprite.Kind.
