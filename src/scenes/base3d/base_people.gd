@@ -17,8 +17,8 @@ const PICK_PX: float = 16.0
 ## Scale of a figure against the sprite's natural size, so a person reads at the base's zoom.
 const FIGURE_SCALE: float = 1.3
 const HEAD_M: float = 1.8 * FIGURE_SCALE
-## Longest path, in cells, a glide follows; a longer one goes straight.
-const MAX_TRAIL: int = 12
+## Longest path, in cells, a glide follows; over a longer one, or none, the figure jumps.
+const MAX_TRAIL: int = 48
 ## Radius, metres, of the dark disc under a figure's feet (before the figure's scale).
 const BLOB_RADIUS: float = 0.34
 
@@ -201,8 +201,8 @@ func _move(figure: PersonFigure, id: StringName, delta: float, fraction: float) 
 	var target: Vector3 = (
 		figure.stand.position if settled else PlanPicker.to_world(Vector2(here.x, here.y))
 	)
-	if figure.retarget and not figure.fresh:
-		figure.trail = _trail(figure.shown, target)
+	if (figure.retarget or figure.gliding) and not figure.fresh:
+		_lay_trail(figure, target)
 	var moved: float = figure.advance(target, delta)
 	var pose: String = PeopleSpots.IDLE
 	if moved > PersonFigure.STILL:
@@ -216,20 +216,35 @@ func _move(figure: PersonFigure, id: StringName, delta: float, fraction: float) 
 		figure.sprite.get_body().face(figure.face)
 
 
-# The cell centres (world) a glide from [param from] to [param to] passes through, along the
-# base's paths on the level shown: empty when both are in one cell or there is no short path.
-func _trail(from: Vector3, to: Vector3) -> PackedVector3Array:
-	var out := PackedVector3Array()
-	var start := Vector3i(roundi(from.x / BaseKit.CELL_M), roundi(from.z / BaseKit.CELL_M), _level)
-	var end := Vector3i(roundi(to.x / BaseKit.CELL_M), roundi(to.z / BaseKit.CELL_M), _level)
-	if start == end or _state == null:
-		return out
-	var path: PackedVector3Array = BasePaths.find(_state.base, start, end, _state.room_defs)
+# Leads the glide of [param figure] to the cell of [param target] along the base's paths: from
+# where it is drawn when the glide starts, then on from the trail's end each time the target
+# walks into another cell, so it never cuts a corner. Without a path the figure jumps.
+func _lay_trail(figure: PersonFigure, target: Vector3) -> void:
+	var end: Vector3i = _cell_at(target)
+	if figure.retarget:
+		figure.trail.clear()
+		figure.trail_end = _cell_at(figure.shown)
+	if figure.trail_end == end:
+		return
+	var path: PackedVector3Array = BasePaths.find(
+		_state.base, figure.trail_end, end, _state.room_defs
+	)
 	if path.size() < 2 or path.size() > MAX_TRAIL:
-		return out
-	for index: int in range(1, path.size() - 1):
-		out.append(PlanPicker.to_world(Vector2(path[index].x, path[index].y)))
-	return out
+		figure.fresh = true
+		return
+	figure.trail_end = end
+	for index: int in range(1, path.size()):
+		var from := Vector2(path[index - 1].x, path[index - 1].y)
+		var to := Vector2(path[index].x, path[index].y)
+		if index > 1:
+			figure.trail.append(PlanPicker.to_world(from))
+		# The middle of the border between the two cells, where a door stands.
+		figure.trail.append(PlanPicker.to_world((from + to) * 0.5))
+
+
+func _cell_at(world: Vector3) -> Vector3i:
+	var spot: Vector2 = PlanPicker.to_spot(world)
+	return Vector3i(floori(spot.x), floori(spot.y), _level)
 
 
 # A figure standing still faces its stand's way, or its chat partner.
