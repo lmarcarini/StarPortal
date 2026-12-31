@@ -798,6 +798,12 @@ Each entry has four fields:
 - **Reason:** Owner, 2026-12-31: the tubes above the corridors make no sense and can go. They were only decoration and never showed where power goes.
 - **Bible section:** [content/base-3d.md](content/base-3d.md) section 3
 
+## 2026-12-31 — The team report is one short screen that shows the odds
+
+- **Decision:** The report opens on one short screen: how the job went and how the team is in one line, the leader's words, why a job was not done and what it takes to go back, each day's check with the chance it had, and what came home. The rest waits behind DETAILS. The chance of each check is saved with its day and shows in the location's history too. The rules of success and failure do not change.
+- **Reason:** Owner, 2026-12-31, after the blind playtest: the report should say what the odds and the check were, the failure state was confusing, and there was too much to read at once. In that playtest 12 of 22 trips read "Mission complete" although every field day had gone wrong. The owner chose this layout from mock-ups. It makes an exception to the 2026-12-19 rule of fewer numbers, for checks already rolled.
+- **Bible section:** [content/interface-rethink.md](content/interface-rethink.md) section 4
+
 ## 2026-12-31 — Low wall corners are square
 
 - **Decision:** Where two low walls of the 3D base meet, no corner piece is drawn, so the corner is square like the tall ones.

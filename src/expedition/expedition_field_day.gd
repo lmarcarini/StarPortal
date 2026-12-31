@@ -52,10 +52,11 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	var percent: int = FieldCheck.for_trip(
 		plan, FieldCheck.chance(skill, hardness, backups, lowest)
 	)
-	if FieldCheck.succeeds(rng.randi_range(0, 99), percent):
-		return _finish(state, def, roller, FINDING)
 	var setback: FieldEventDef.Setback = XenoPerks.field_injury(state, def.setback)
 	var trouble: HeldTrouble = HeldTrouble.create(def.id, setback, roller)
+	trouble.chance = percent
+	if FieldCheck.succeeds(rng.randi_range(0, 99), percent):
+		return _finish(state, trouble, roller, FINDING)
 	if FieldTrouble.is_held(state, plan, softened(setback, members, plan.purpose)):
 		FieldTrouble.hold(state, plan, trouble)
 		return ""
@@ -74,20 +75,24 @@ static func land(state: GameState, trouble: HeldTrouble) -> String:
 		InjuryRules.injure(roller, PersonState.Injury.CRITICAL)
 		if TeamHealth.tracks(state):
 			state.events.post(FieldTrouble.EVENT, [plan.world_id])
-		return _finish(state, FieldEvents.find(trouble.event_id), roller, CriticalRules.OUTCOME)
+		return _finish(state, trouble, roller, CriticalRules.OUTCOME)
 	var outcome: String = _apply_setback(trouble.setback, roller, members, plan.purpose)
-	return _finish(state, FieldEvents.find(trouble.event_id), roller, outcome)
+	return _finish(state, trouble, roller, outcome)
 
 
-## Reports that [param def] ended in [param outcome] for [param roller] (null for no one): the
-## event, the trip's page and the world's report. Returns the day's result.
+## Reports that the event of [param check] ended in [param outcome] for [param roller] (null for no
+## one): the event, the trip's page with the check's chance, and the world's report. Returns the
+## day's result.
 static func _finish(
-	state: GameState, def: FieldEventDef, roller: PersonState, outcome: String
+	state: GameState, check: HeldTrouble, roller: PersonState, outcome: String
 ) -> String:
+	var def: FieldEventDef = FieldEvents.find(check.event_id)
 	var plan: ExpeditionState = state.expedition
 	var person_name: String = "" if roller == null else roller.name
 	state.events.post(EVENT, [plan.world_id, def.id, outcome, person_name])
 	TripPages.add_day(state, plan, def.id, outcome, person_name)
+	if check.chance >= 0:
+		TripPages.note_day(state, plan, "chance", check.chance)
 	WorldProgress.confirm_category(
 		state, plan.world_id, def.category, StringName(def.text_key("REASON"))
 	)
@@ -128,6 +133,7 @@ static func turn_back(state: GameState) -> bool:
 	if stopped.is_empty():
 		return false
 	TripPages.add_day(state, plan, &"", TripPages.TURNED_BACK, "")
+	TripPages.note_day(state, plan, "conditions", Array(stopped))
 	plan.day_results.append(ExpeditionState.DAY_WASTED)
 	plan.coming_home = true
 	return true

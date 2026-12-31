@@ -106,7 +106,7 @@ func test_leader_first_with_the_tab_and_the_stamp() -> void:
 	assert_int(stamp.purpose).is_equal(ExpeditionState.Purpose.ARCHAEOLOGICAL)
 	# The days moved from the stamp to their own line (owner request 2026-12-10).
 	assert_str(stamp.days).is_empty()
-	assert_str(report.get_sheet().get_text_of("Time")).contains("2 days in the field")
+	assert_str(DebriefParts.text_of(report, "Time")).contains("2 days in the field")
 
 
 ## Owner playtest 2026-12-27: FINDS opened under the report. The report closes first.

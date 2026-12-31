@@ -62,11 +62,6 @@ STATION_ORDER_MISSION,"Order a mission: dial, send the team, close.","Ordenar mi
 STATION_OPEN_RECORD,Open record: the location record in the Archive.,Abrir registro: o registro do local no Arquivo.
 ALERT_TEAM_WAITING,Team T-{number} is waiting for the Ring: close it to let them through,A equipe T-{number} aguarda o Anel: feche-o para deixá-la passar
 ALERT_MISSION_ORDER_FAILED,Mission order stopped: {reason},Ordem de missão interrompida: {reason}
-STATION_DEBRIEF_SUCCESS,Mission complete,Missão cumprida
-STATION_DEBRIEF_FAILED,Mission failed,Missão falhou
-STATION_DEBRIEF_EARLY,Came home early,Voltou antes
-STATION_DEBRIEF_LOST,Team lost,Equipe perdida
-STATION_DEBRIEF_RESCUED,Team rescued,Equipe resgatada
 HW_ICON_CRATE,Finds: what the teams brought home,Achados: o que as equipes trouxeram
 HW_KEY_ANSWER,ANSWER,ATENDER
 STATION_ORDER_DRONE,Rebuild the Drone ($150k; back in a day),Reconstruir o drone (US$ 150 mil; volta em um dia)
@@ -252,8 +247,51 @@ AUDIO_VOICE,VOICE,VOZES
 AUDIO_AMBIENCE,AMBIENCE,AMBIENTE
 AUDIO_MUSIC,MUSIC,MÚSICA
 AUDIO_MUTE_BACKGROUND,MUTE IN BACKGROUND,SILENCIAR EM SEGUNDO PLANO
-DEBRIEF_VERDICT_SUCCESS,The team did the work it went for and came home.,A equipe fez o trabalho a que foi e voltou para casa.
 DEBRIEF_SHUT_OUT,Our closed Shutter kept them waiting for {hours} hours.,Nosso Obturador fechado os deixou esperando por {hours} horas.
+DEBRIEF_JOB_SUCCESS,Job done,Trabalho feito
+DEBRIEF_JOB_FAILED,Job not done,Trabalho não concluído
+DEBRIEF_JOB_EARLY,Came home early,Voltou antes
+DEBRIEF_JOB_TURNED_BACK,Turned back,Teve que voltar
+DEBRIEF_JOB_RESCUED,Team rescued,Equipe resgatada
+DEBRIEF_JOB_LOST,Team lost,Equipe perdida
+DEBRIEF_TEAM_WELL,nobody hurt,ninguém ferido
+DEBRIEF_TEAM_HURT_ONE,1 hurt,1 ferido
+DEBRIEF_TEAM_HURT,{n} hurt,{n} feridos
+DEBRIEF_TEAM_DEAD_ONE,1 dead,1 morto
+DEBRIEF_TEAM_DEAD,{n} dead,{n} mortos
+DEBRIEF_WHY_FAILED,"Day {n} was lost ({event}), and this kind of job cannot afford a lost day.","O dia {n} foi perdido ({event}), e este tipo de trabalho não permite perder um dia."
+DEBRIEF_WHY_COLD,The cold there stops anyone from working.,O frio lá impede qualquer trabalho.
+DEBRIEF_WHY_HEAT,The heat there stops anyone from working.,O calor lá impede qualquer trabalho.
+DEBRIEF_WHY_AIR,Nobody can breathe the air there.,Ninguém consegue respirar o ar de lá.
+DEBRIEF_WHY_RADIATION,The radiation there is too strong to stay.,A radiação lá é forte demais para ficar.
+DEBRIEF_WHY_TERRAIN,The Ring stands too high to climb down.,O Anel fica alto demais para descer.
+DEBRIEF_WHY_BIOHAZARD,What lives in the air there would infect the whole team.,O que vive no ar de lá contaminaria a equipe inteira.
+DEBRIEF_NEEDS_PACK,"To go back, pack: {kit}.","Para voltar lá, leve: {kit}."
+DEBRIEF_NEEDS_DEVELOP,"To go back, develop first: {kit}.","Para voltar lá, desenvolva antes: {kit}."
+DEBRIEF_CHANCE,{n}% chance,{n}% de chance
+DEBRIEF_CHECK,{role} check: {name},Teste de {role}: {name}
+DEBRIEF_CHECK_UNTRAINED,"{role} check: {name}, untrained","Teste de {role}: {name}, sem treinamento"
+DEBRIEF_CHECK_NOBODY,{role} check: nobody trained,Teste de {role}: ninguém treinado
+DEBRIEF_RESULT_FINDING,Passed,Passou
+DEBRIEF_RESULT_WASTED,Failed: day lost,Falhou: dia perdido
+DEBRIEF_RESULT_LIGHT,Failed: lightly hurt,Falhou: ferimento leve
+DEBRIEF_RESULT_SERIOUS,Failed: seriously hurt,Falhou: ferimento grave
+DEBRIEF_RESULT_CRITICAL,Failed: critically hurt,Falhou: ferimento crítico
+DEBRIEF_RESULT_MISSED,Failed: cut off,Falhou: equipe isolada
+DEBRIEF_QUOTE,“{words}”,“{words}”
+DEBRIEF_WORDS_WELL,It went well out there. We did what we came to do.,Deu tudo certo por lá. Fizemos o que fomos fazer.
+DEBRIEF_WORDS_SLOW,"We got the job done, but not without trouble.","Fizemos o trabalho, mas não sem problemas."
+DEBRIEF_WORDS_HURT,"We got the job done, but it cost us.","Fizemos o trabalho, mas teve um preço."
+DEBRIEF_WORDS_FAILED,"I'm sorry, Director. We could not finish the job.","Sinto muito, diretor. Não conseguimos terminar o trabalho."
+DEBRIEF_WORDS_EARLY,We came back before we were finished. There is still work to do there.,Voltamos antes de terminar. Ainda há trabalho a fazer lá.
+DEBRIEF_WORDS_TURNED_BACK,We took one look and came straight back. Nobody could work in that.,Demos uma olhada e voltamos na hora. Ninguém conseguiria trabalhar ali.
+DEBRIEF_WORDS_RESCUED,Thank you for coming for us.,Obrigado por virem nos buscar.
+DEBRIEF_WORDS_DEAD,"We did not all come home. I'm sorry, Director.","Não voltamos todos. Sinto muito, diretor."
+DEBRIEF_WORDS_UNTRAINED,Nobody with us was trained for what we met: {roles}.,Ninguém na equipe tinha treinamento para o que encontramos: {roles}.
+DEBRIEF_FIND_LEAD,Seen: {name},Visto: {name}
+DEBRIEF_FIND_LORE,A piece of its story,Um pedaço da história
+DEBRIEF_KEY_DETAILS,DETAILS,DETALHES
+DEBRIEF_KEY_BACK,BACK,VOLTAR
 DEBRIEF_VERDICT_FAILED,"A lost day spoiled the mission's goal, but the team still filled in what it saw.","Um dia perdido estragou o objetivo da missão, mas a equipe ainda registrou o que viu."
 DEBRIEF_VERDICT_EARLY,"The team came home before its last day, so the mission added nothing.","A equipe voltou antes do último dia, então a missão não acrescentou nada."
 DEBRIEF_VERDICT_RESCUED,The rescue brought the team home. The mission's goal was not met.,O resgate trouxe a equipe para casa. O objetivo da missão não foi cumprido.

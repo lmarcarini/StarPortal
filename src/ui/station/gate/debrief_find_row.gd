@@ -13,6 +13,8 @@ const PLACE_SIZE: int = 16
 ## The find shown (TripFinds).
 var find: Dictionary = {}
 
+## True when the row is only as wide as its name.
+var _is_short: bool = false
 var _row: HBoxContainer = HBoxContainer.new()
 var _words: VBoxContainer = VBoxContainer.new()
 
@@ -32,6 +34,31 @@ func _init() -> void:
 
 ## Shows [param shown] of the trip to [param world_id], read from [param state].
 func show_find(shown: Dictionary, world_id: StringName, state: GameState) -> void:
+	_add_icon(shown)
+	_add_line("Title", DebriefFinds.title(shown, world_id, state), TITLE_SIZE, UiPalette.TEXT)
+	_add_line("Place", DebriefFinds.place(shown, world_id, state), PLACE_SIZE, UiPalette.TEXT_DIM)
+	_fit()
+
+
+## Shows only the name of [param shown], as wide as it is (the report's short screen); where it is
+## stands in the tooltip.
+func show_name(shown: Dictionary, world_id: StringName, state: GameState) -> void:
+	_is_short = true
+	_add_icon(shown)
+	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	tooltip_text = DebriefFinds.place(shown, world_id, state)
+	_add_line("Title", DebriefFinds.short_title(shown, world_id, state), TITLE_SIZE, UiPalette.TEXT)
+	(_words.get_node(^"Title") as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
+	_fit()
+
+
+## The text of the line named [param line] ("Title" or "Place").
+func get_line(line: String) -> String:
+	return (_words.get_node(line) as Label).text
+
+
+func _add_icon(shown: Dictionary) -> void:
 	find = shown
 	name = "Find_%s" % shown["kind"]
 	var icon := Control.new()
@@ -48,14 +75,6 @@ func show_find(shown: Dictionary, world_id: StringName, state: GameState) -> voi
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_words.add_theme_constant_override(&"separation", 0)
 	_row.add_child(_words)
-	_add_line("Title", DebriefFinds.title(shown, world_id, state), TITLE_SIZE, UiPalette.TEXT)
-	_add_line("Place", DebriefFinds.place(shown, world_id, state), PLACE_SIZE, UiPalette.TEXT_DIM)
-	_fit()
-
-
-## The text of the line named [param line] ("Title" or "Place").
-func get_line(line: String) -> String:
-	return (_words.get_node(line) as Label).text
 
 
 func _add_line(line: String, text: String, px: int, ink: Color) -> void:
@@ -71,9 +90,12 @@ func _add_line(line: String, text: String, px: int, ink: Color) -> void:
 	_words.add_child(label)
 
 
-## A Button does not grow with its children: keeps it as tall as its words.
+## A Button does not grow with its children: keeps it as tall as its words, and as wide when short.
 func _fit() -> void:
-	custom_minimum_size.y = _row.get_combined_minimum_size().y + 16.0
+	var words: Vector2 = _row.get_combined_minimum_size()
+	custom_minimum_size.y = words.y + 16.0
+	if _is_short:
+		custom_minimum_size.x = words.x + 16.0
 
 
 func _style(state: StringName, ground: Color, edge: Color) -> void:

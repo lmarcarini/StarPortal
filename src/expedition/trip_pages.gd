@@ -67,6 +67,14 @@ static func add_day(
 	page.days.append(day)
 
 
+## Notes [param value] as [param key] on the last field day of [param plan]'s page: the "chance" of
+## its check in percent, or the "conditions" (KitDef.Condition) that turned the team back.
+static func note_day(state: GameState, plan: ExpeditionState, key: String, value: Variant) -> void:
+	var page: TripPage = open_page(state, plan.number)
+	if page != null and not page.days.is_empty():
+		page.days[-1][key] = value
+
+
 ## Closes [param plan]'s page (call before the plan clears) with [param outcome]
 ## (TripPage.OUTCOMES), [param added] (fact names by person id) and the team's injuries now;
 ## [param deceased] are marked as such.

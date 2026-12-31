@@ -286,6 +286,22 @@ tracing** (S06): then each seal shows its glyph and the fifth names the world, i
 later **Team signature** (S25) says at the third seal whether the call is one of our teams; for
 one of ours the other seals then hurry. The Log says no more than the base could tell.
 
+**The report is one short screen (owner, 2026-12-31).** From the top:
+
+1. **How it went:** always the job, then the team: "Job done, 2 hurt", "Job not done, nobody hurt",
+   "Turned back, nobody hurt". Green means both went well.
+2. **The leader's words:** a sentence or two, with the training the team was missing.
+3. **Why, when the job was not done:** the day that cost it, or the condition that turned the team
+   back and the kit it takes to return.
+4. **A row for each field day:** what happened, the check and who rolled it, the chance they had and
+   the result. The chance is the one the check was rolled with, kept on the trip's page; pages
+   saved before it was kept show none.
+5. **What came home,** by name. Pressing one goes to it.
+
+**DETAILS** swaps this for the rest: the dates, each day's story, where each find is, what each
+profession added, the team, WORLD REPORT and FINDS. The faces show on the short screen only when no
+field day tells how the team is.
+
 **Everything a team brings back is listed (owner, 2026-12-24).** The report has a row for each
 thing the return added: an address, a paper, an object, something seen that can still be fetched,
 a piece of the world's story, specimens. Each row says what it is and where it is now, and
