@@ -96,7 +96,12 @@ func _come_home() -> void:
 
 
 func _row(kind: String) -> DebriefFindRow:
-	for node: Node in _report().get_sheet().find_children("*", "DebriefFindRow", true, false):
+	return _row_in(_report().get_sheet().get_short(), kind)
+
+
+## The row of [param kind] under [param root] (the short screen or the details).
+func _row_in(root: Node, kind: String) -> DebriefFindRow:
+	for node: Node in root.find_children("*", "DebriefFindRow", true, false):
 		var row: DebriefFindRow = node as DebriefFindRow
 		if row.find["kind"] == kind:
 			return row
@@ -114,12 +119,17 @@ func _press(kind: String) -> void:
 func test_each_row_says_what_and_where() -> void:
 	_come_home()
 	await UiInput.settle(_root)
-	var address: DebriefFindRow = _row(TripFinds.ADDRESS)
+	var lead: DebriefFindRow = _row(TripFinds.LEAD)
+	assert_str(lead.get_line("Title")).starts_with("Seen: ")
+	var words: Label = lead.find_child("Title", true, false) as Label
+	assert_float(lead.size.x).is_greater(words.get_minimum_size().x)
+	var details: DebriefDetails = _report().get_sheet().get_details()
+	var address: DebriefFindRow = _row_in(details, TripFinds.ADDRESS)
 	assert_str(address.get_line("Title")).contains(AddressCode.of_key(_key))
 	assert_str(address.get_line("Place")).contains("Destinations").contains("Never dialed")
-	assert_str(_row(TripFinds.PAPER).get_line("Place")).contains("Documents")
-	assert_str(_row(TripFinds.LEAD).get_line("Place")).is_not_empty()
-	assert_str(_row(TripFinds.SPECIMENS).get_line("Title")).contains("2")
+	assert_str(_row_in(details, TripFinds.PAPER).get_line("Place")).contains("Documents")
+	assert_str(_row_in(details, TripFinds.LEAD).get_line("Place")).is_not_empty()
+	assert_str(_row_in(details, TripFinds.SPECIMENS).get_line("Title")).contains("2")
 	# The vague chips say nothing the rows do not.
 	for chip: String in ["Found_list", "Found_eye", "Found_specimen"]:
 		assert_object(_report().get_sheet().find_child(chip, true, false)).is_null()

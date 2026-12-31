@@ -1,8 +1,8 @@
-## Tests for the redesigned team report (owner request 2026-12-10): the outcome reads as a title
-## and a sentence, the trip line names purpose, world and team number, the field days and what
-## each profession added come from the trip's page, findings carry their names, each member shows
-## how they came home, the keys are labelled, and the video link shows the leader's own staff
-## portrait (not the old team-leader placeholder).
+## Tests for the team report's sheet: its short screen opens first and DETAILS swaps it for the
+## rest (owner, 2026-12-31). There the trip line names purpose, world and team number, the field
+## days and what each profession added come from the trip's page, findings carry their names and
+## each member shows how they came home. The keys are labelled, and the video link shows the
+## leader's own staff portrait. The words of the short screen are in test_debrief_outcome.gd.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home)
 extends GdUnitTestSuite
 
@@ -40,6 +40,10 @@ func _people() -> Array[PersonState]:
 	return _simulation.state.staff.people
 
 
+func _text(root: Node, label: String) -> String:
+	return DebriefParts.text_of(root, label)
+
+
 ## Files a closed page for a two-person trip and emits its return.
 func _return_with_page(success: bool, injuries: Dictionary = {}) -> TeamReportScreen:
 	var state: GameState = _simulation.state
@@ -73,23 +77,42 @@ func _return_with_page(success: bool, injuries: Dictionary = {}) -> TeamReportSc
 	return _view.get_team_report()
 
 
-func test_the_outcome_reads_as_words() -> void:
+func test_details_swap_with_the_short_screen() -> void:
+	var report: TeamReportScreen = _return_with_page(true)
+	var sheet: DebriefSheet = report.get_sheet()
+	var details: IconKey = report.get_action(&"list")
+	assert_bool(sheet.get_short().visible).is_true()
+	assert_bool(sheet.get_details().visible).is_false()
+	assert_bool(report.get_action(&"gate").visible).is_false()
+	assert_str(details.label).is_equal("DEBRIEF_KEY_DETAILS")
+	details.pressed.emit()
+	assert_bool(sheet.get_short().visible).is_false()
+	assert_bool(sheet.get_details().visible).is_true()
+	assert_bool(report.get_action(&"gate").visible).is_true()
+	assert_str(details.label).is_equal("DEBRIEF_KEY_BACK")
+	details.pressed.emit()
+	assert_bool(sheet.get_short().visible).is_true()
+
+
+func test_the_outcome_and_the_trip_read_as_words() -> void:
 	var sheet: DebriefSheet = _return_with_page(true).get_sheet()
-	assert_str(sheet.get_text_of("Outcome")).is_equal("Mission complete")
-	assert_str(sheet.get_text_of("Verdict")).is_not_empty()
-	var trip: String = sheet.get_text_of("Trip")
+	assert_str(_text(sheet, "Outcome")).is_equal("Job done, nobody hurt")
+	assert_str(_text(sheet, "Words")).is_not_empty()
+	assert_object(sheet.find_child("Why", true, false)).is_null()
+	var trip: String = _text(sheet, "Trip")
 	assert_str(trip).contains("T-3")
 	assert_str(trip).contains(ExpeditionText.purpose_name(ExpeditionState.Purpose.SURVEY))
-	assert_str(sheet.get_text_of("Time")).contains("1 day in the field")
+	assert_str(_text(sheet, "Time")).contains("1 day in the field")
 
 
 func test_a_failed_trip_says_so() -> void:
 	var sheet: DebriefSheet = _return_with_page(false).get_sheet()
-	assert_str(sheet.get_text_of("Outcome")).is_equal("Mission failed")
+	assert_str(_text(sheet, "Outcome")).is_equal("Job not done, nobody hurt")
+	assert_str(_text(sheet, "Why")).is_not_empty()
 
 
 func test_days_findings_and_added_by_profession() -> void:
-	var sheet: DebriefSheet = _return_with_page(true).get_sheet()
+	var sheet: DebriefDetails = _return_with_page(true).get_sheet().get_details()
 	var day: Node = sheet.find_child("Day1", true, false)
 	assert_object(day).is_not_null()
 	assert_str((day.find_child("Text", true, false) as Label).text).is_equal("A quiet day.")
@@ -97,7 +120,7 @@ func test_days_findings_and_added_by_profession() -> void:
 	assert_str((threat.find_child("Text", true, false) as Label).text).is_equal("Threat confirmed")
 	var specimen: Node = sheet.find_child("Found_specimen", true, false)
 	assert_str((specimen.find_child("Text", true, false) as Label).text).contains("1 specimen")
-	var added: String = sheet.get_text_of("Added")
+	var added: String = _text(sheet, "Added")
 	assert_str(added).contains(PersonnelText.role_name(_people()[0].role) + " +1")
 	assert_str(added).not_contains("Water")
 
@@ -147,8 +170,8 @@ func test_a_lost_team_lists_the_missing() -> void:
 	state.expeditions.trips.append(page)
 	EventBus.team_lost.emit(Fixture.DialFixture.OPEN_ID, &"overdue")
 	var sheet: DebriefSheet = _view.get_team_report().get_sheet()
-	assert_str(sheet.get_text_of("Outcome")).is_equal("Team lost")
-	assert_str(sheet.get_text_of("Status")).is_equal("Missing")
+	assert_str(_text(sheet, "Outcome")).is_equal("Team lost")
+	assert_str(_text(sheet, "Status")).is_equal("Missing")
 
 
 ## Two people of one name: the report shows the ones who went, by id, not the first of that name.

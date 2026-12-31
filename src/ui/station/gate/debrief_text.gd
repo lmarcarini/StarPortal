@@ -1,30 +1,12 @@
 class_name DebriefText
 extends RefCounted
-## The words of the team report (owner request 2026-12-10: the icon-only report was hard to
-## read): the outcome as a title and a sentence on what it means, the trip in one line (purpose,
+## The words of the team report's details (owner request 2026-12-10: the icon-only report was hard
+## to read; the outcome is DebriefOutcome's): the trip in one line (purpose,
 ## world, days, dates), each finding named, what each profession added to the world report, and each
 ## member's state. Reads the debrief and its trip page; pure, translated with the
 ## TranslationServer so it stays static.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home)
 
-## The title of each outcome (DebriefRules.Outcome order).
-const TITLE_KEYS: Array[StringName] = [
-	&"STATION_DEBRIEF_SUCCESS",
-	&"STATION_DEBRIEF_FAILED",
-	&"STATION_DEBRIEF_EARLY",
-	&"STATION_DEBRIEF_RESCUED",
-	&"STATION_DEBRIEF_LOST",
-]
-## The sentence under each outcome's title.
-const VERDICT_KEYS: Array[StringName] = [
-	&"DEBRIEF_VERDICT_SUCCESS",
-	&"DEBRIEF_VERDICT_FAILED",
-	&"DEBRIEF_VERDICT_EARLY",
-	&"DEBRIEF_VERDICT_RESCUED",
-	&"DEBRIEF_VERDICT_LOST",
-]
-## The icon of each outcome.
-const ICONS: Array[StringName] = [&"check", &"cross", &"clock", &"team", &"threat"]
 ## The colour of each outcome.
 const COLOURS: Array[Color] = [
 	Color8(127, 214, 138),
@@ -45,30 +27,6 @@ const FINDING_KEYS: Dictionary[StringName, StringName] = {
 }
 
 
-## The title of [param debrief]: "Mission complete".
-static func title(debrief: DebriefRules.Debrief) -> String:
-	return _tr(TITLE_KEYS[debrief.outcome])
-
-
-## What the outcome means, in one sentence, and how long a closed Shutter kept the team out.
-static func verdict(debrief: DebriefRules.Debrief) -> String:
-	var line: String = _tr(VERDICT_KEYS[debrief.outcome])
-	if debrief.shut_out <= 0:
-		return line
-	var hours: int = debrief.shut_out * TeamReturn.RETRY_TICKS / 60
-	return line + " " + _tr(&"DEBRIEF_SHUT_OUT").format({"hours": hours})
-
-
-## The outcome's colour.
-static func colour(debrief: DebriefRules.Debrief) -> Color:
-	return COLOURS[debrief.outcome]
-
-
-## The outcome's icon.
-static func icon(debrief: DebriefRules.Debrief) -> StringName:
-	return ICONS[debrief.outcome]
-
-
 ## "Archaeological · SILL · T-3".
 static func trip_line(debrief: DebriefRules.Debrief, world_name: String) -> String:
 	var parts: PackedStringArray = []
@@ -85,8 +43,7 @@ static func trip_line(debrief: DebriefRules.Debrief, world_name: String) -> Stri
 static func time_line(debrief: DebriefRules.Debrief) -> String:
 	var parts: PackedStringArray = []
 	if debrief.days > 0:
-		var key: StringName = &"RECORD_TRIP_ONE_DAY" if debrief.days == 1 else &"RECORD_TRIP_DAYS"
-		parts.append(_tr(key).format({"n": debrief.days}))
+		parts.append(days_line(debrief.days))
 	var page: TripPage = debrief.page
 	if page != null and page.ended_tick >= 0:
 		var dates: Dictionary = {
@@ -95,6 +52,12 @@ static func time_line(debrief: DebriefRules.Debrief) -> String:
 		}
 		parts.append(_tr(&"DEBRIEF_DATES").format(dates))
 	return " · ".join(parts)
+
+
+## "1 day in the field", "2 days in the field".
+static func days_line(days: int) -> String:
+	var key: StringName = &"RECORD_TRIP_ONE_DAY" if days == 1 else &"RECORD_TRIP_DAYS"
+	return _tr(key).format({"n": days})
 
 
 ## The name of finding [param id]: "World surveyed".

@@ -51,6 +51,17 @@ static func title(find: Dictionary, world_id: StringName, state: GameState) -> S
 	return String(id)
 
 
+## [param find] in a few words, for the report's short screen: as title(), but a lead says it was
+## only seen and a piece of the world's story is not told out.
+static func short_title(find: Dictionary, world_id: StringName, state: GameState) -> String:
+	if find["kind"] == TripFinds.LORE:
+		return _tr(&"DEBRIEF_FIND_LORE")
+	var name: String = title(find, world_id, state)
+	if find["kind"] == TripFinds.LEAD:
+		return _tr(&"DEBRIEF_FIND_LEAD").format({"name": name})
+	return name
+
+
 ## Where [param find] is and what to do with it: "In Destinations at the Gate. Never dialed."
 static func place(find: Dictionary, world_id: StringName, state: GameState) -> String:
 	var id := StringName(str(find["id"]))

@@ -2,14 +2,14 @@ class_name TeamReportScreen
 extends Control
 ## The team report, full screen in the dialogue screen's frame: on the left the team leader's
 ## own staff portrait on the video link, back in the Gate hall, and the name plate
-## (the leader, the team); on the right the DebriefSheet (outcome, what it means,
-## the trip, the field days, what came back, the team and how each came home), then
-## labelled keys: WORLD REPORT, FINDS when an object came back,
-## and CLOSE. A row of what came back closes it and goes to that thing. While the team leader is on
-## a call about a find (FindCall) the report waits for the call to end. While it shows the clock
-## is held (SimClock hold [constant HOLD]); CLOSE, Esc or (B) closes it and releases the hold.
+## (the leader, the team); on the right the DebriefSheet (its short screen, or everything behind
+## DETAILS), then labelled keys: CLOSE, DETAILS (BACK while they show) and, with the details,
+## WORLD REPORT and FINDS when an object came back. A row of what came back closes it and goes to
+## that thing. While the team leader is on a call about a find (FindCall) the report waits for the
+## call to end. While it shows the clock is held (SimClock hold [constant HOLD]); CLOSE, Esc or (B)
+## closes it and releases the hold.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home), issue #478; owner
-## request 2026-12-10 (the report must say what the trip did)
+## requests 2026-12-10 (the report must say what the trip did) and 2026-12-31 (one short screen)
 
 ## WORLD REPORT was pressed: the location record of [param world_id] was asked for. The screen
 ## closes first, so the record is not hidden under it and the clock is released.
@@ -37,6 +37,9 @@ var _right: VBoxContainer = VBoxContainer.new()
 var _sheet: DebriefSheet = DebriefSheet.new()
 var _actions: HBoxContainer = HBoxContainer.new()
 var _close: BigKey = BigKey.new()
+var _details: IconKey = null
+## The keys that show only with the details.
+var _more: Array[IconKey] = []
 
 
 func _init() -> void:
@@ -186,6 +189,7 @@ func get_action(icon: StringName) -> IconKey:
 func _render() -> void:
 	if _close.get_parent() != null:
 		_close.get_parent().remove_child(_close)
+	_more.clear()
 	for child: Node in _actions.get_children():
 		_actions.remove_child(child)
 		child.queue_free()
@@ -210,20 +214,41 @@ func _leader() -> PersonState:
 	return null
 
 
+## DETAILS and BACK: swaps the short screen and the details.
+func _toggle_details() -> void:
+	_show_details(not _sheet.is_showing_all())
+
+
+func _show_details(all: bool) -> void:
+	_sheet.show_all(all)
+	_details.label = &"DEBRIEF_KEY_BACK" if all else &"DEBRIEF_KEY_DETAILS"
+	_details.queue_redraw()
+	for key: IconKey in _more:
+		key.visible = all
+
+
 func _fill_actions() -> void:
+	_actions.add_child(_close)
+	_details = _key(&"list", &"DEBRIEF_KEY_DETAILS")
+	_details.name = "Action_Details"
+	_details.pressed.connect(_toggle_details)
+	_actions.add_child(_details)
 	var world: IconKey = _key(&"gate", &"DEBRIEF_KEY_WORLD")
 	world.name = "Action_World"
 	world.set_help("HW_ICON_GATE")
 	world.pressed.connect(_ask_for_world)
-	world.visible = not _debrief.world_id.is_empty()
+	if not _debrief.world_id.is_empty():
+		_more.append(world)
 	_actions.add_child(world)
 	if _has_holding():
 		var holding: IconKey = _key(&"crate", &"DEBRIEF_KEY_HOLDING")
 		holding.name = "Action_Holding"
 		holding.set_help("HW_ICON_CRATE")
 		holding.pressed.connect(_ask_for_finds)
+		_more.append(holding)
 		_actions.add_child(holding)
-	_actions.add_child(_close)
+	world.hide()
+	_show_details(false)
 
 
 ## True when something from the trip is in Holding (a page saved before finds were kept only

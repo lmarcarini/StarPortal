@@ -8,7 +8,9 @@ extends RefCounted
 ## is home, rescued or lost.
 ## Saved shape: {"number", "world_id", "purpose": PURPOSE_NAMES, "departed_tick", "ended_tick"
 ## (-1 while away), "outcome": OUTCOMES, "people": [{"id", "name", "role"}], "days":
-## [{"event_id" ("" for a quiet day), "roller", "outcome", "untrained" (optional): true}],
+## [{"event_id" ("" for a quiet day), "roller", "outcome", "untrained" (optional): true, "chance"
+## (optional): the check's success chance in percent, "conditions" (optional): the
+## KitDef.Condition values that turned the team back}],
 ## "added": {person id: [fact name]},
 ## "injuries": {person id: "light" | "serious" | "critical" | "deceased"}, "photo_pose" (optional,
 ## written when >= 0), "brought" (optional, written when not empty): [{"kind", "id", "n" for
@@ -36,8 +38,8 @@ var ended_tick: int = -1
 var outcome: String = "away"
 ## Who went, leader first: {"id", "name", "role"}.
 var people: Array[Dictionary] = []
-## One entry per field day: {"event_id", "roller", "outcome"}, and "untrained" when who rolled had
-## not the check's profession.
+## One entry per field day: {"event_id", "roller", "outcome"}, "untrained" when who rolled had not
+## the check's profession, the check's "chance", or the "conditions" that turned the team back.
 var days: Array[Dictionary] = []
 ## Saved fact names each member added, by person id.
 var added: Dictionary = {}
@@ -111,6 +113,14 @@ static func from_dict(data: Dictionary) -> TripPage:
 	page.outcome = str(data.get("outcome", "away"))
 	page.people = _objects(data.get("people", []))
 	page.days = _objects(data.get("days", []))
+	for day: Dictionary in page.days:  # JSON reads every number back as a float
+		if day.has("chance"):
+			day["chance"] = type_convert(day["chance"], TYPE_INT)
+		if day.get("conditions") is Array:
+			var conditions: Array = day["conditions"]
+			day["conditions"] = conditions.map(
+				func(c: Variant) -> int: return type_convert(c, TYPE_INT)
+			)
 	page.brought = _objects(data.get("brought", []))
 	for find: Dictionary in page.brought:
 		if find.has("n"):  # JSON reads every number back as a float

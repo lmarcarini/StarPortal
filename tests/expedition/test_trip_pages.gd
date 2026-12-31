@@ -86,7 +86,10 @@ func test_pages_survive_a_save_and_bad_ones_are_named() -> void:
 	Fixture.set_trip(_state, ExpeditionState.Purpose.SALVAGE, Fixture.WORLD_ID)
 	TripPages.open(_state, _state.expedition)
 	TripPages.add_day(_state, _state.expedition, &"thin_ice", "light", "Dr X")
-	var data: Dictionary = _state.expeditions.to_dict()
+	TripPages.note_day(_state, _state.expedition, "chance", 35)
+	TripPages.add_day(_state, _state.expedition, &"", TripPages.TURNED_BACK, "")
+	TripPages.note_day(_state, _state.expedition, "conditions", [KitDef.Condition.TERRAIN])
+	var data: Dictionary = JSON.parse_string(JSON.stringify(_state.expeditions.to_dict()))
 	assert_array(ExpeditionsState.validate_dict(data)).is_empty()
 	var loaded: ExpeditionsState = ExpeditionsState.from_dict(data)
 	assert_dict(loaded.trips[0].to_dict()).is_equal(_state.expeditions.trips[0].to_dict())
@@ -96,6 +99,26 @@ func test_pages_survive_a_save_and_bad_ones_are_named() -> void:
 	assert_int(ExpeditionsState.validate_dict(data).size()).is_equal(2)
 	data["trips"] = "none"
 	assert_array(ExpeditionsState.validate_dict(data)).is_not_empty()
+
+
+## The chance a check had is kept with its day, passed or failed (owner, 2026-12-31).
+func test_every_check_keeps_its_chance() -> void:
+	Fixture.set_trip(_state, ExpeditionState.Purpose.SURVEY, Fixture.WORLD_ID)
+	TripPages.open(_state, _state.expedition)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for day: int in 6:
+		_state.expedition.trouble = null
+		var result: String = ExpeditionFieldDay.resolve(_state, day, rng)
+		if result.is_empty():
+			ExpeditionFieldDay.land(_state, _state.expedition.trouble)
+	var checked: int = 0
+	for day: Dictionary in _state.expeditions.trips[0].days:
+		if DebriefDayText.has_check(day):
+			checked += 1
+			assert_int(day["chance"]).is_between(5, 100)
+			assert_str(TripPageText.check(day)).contains("%d%% chance" % day["chance"])
+	assert_int(checked).is_greater(0)
 
 
 func test_v39_saves_gain_an_empty_list() -> void:
