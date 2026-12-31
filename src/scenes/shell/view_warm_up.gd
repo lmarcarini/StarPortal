@@ -90,14 +90,14 @@ func _draw_hall(hall: StepDrawing) -> void:
 		people.queue_free()
 
 
-## A woman and a man on the ramp, where the first team will stand in the horizon's light; null
-## with 3D people off.
+## A woman, a man and two Ossar raiders on the ramp, where the first team will stand in the
+## horizon's light; null with 3D people off.
 func _people_on_ramp() -> Node3D:
 	var gate: GateStationView = _switcher.get_view(ViewSwitcher.GATE_ROOM) as GateStationView
 	var ramp := gate.get_station().get_3d().get_root().get_node_or_null(^"TeamOnRamp") as TeamOnRamp
 	if ramp == null:
 		return null
-	return await PeopleWarmUp.stand_in(ramp, PersonLook.HALL, ramp.to_global(ramp.slot(0)))
+	return await PeopleWarmUp.stand_in(ramp, PersonLook.HALL, ramp.to_global(ramp.slot(0)), true)
 
 
 func _draw_base() -> void:

@@ -134,3 +134,63 @@ func test_no_way_to_or_from_the_ramp_crosses_its_rails_or_an_artefact() -> void:
 					spot, way[i - 1], way[i]
 				)
 				assert_float(near.distance_to(spot)).is_greater(1.2)
+
+
+## Plays an incursion's cue until its last intruder is in the hall.
+func _raid() -> Array[OssarIntruder]:
+	return _raid_at(4.0)
+
+
+## The intruders in the hall [param seconds] into an incursion's cue.
+func _raid_at(seconds: float) -> Array[OssarIntruder]:
+	_floor.play(ActorCues.Cue.INTRUDERS)
+	_floor.advance(seconds)
+	_floor.get_floor_3d().refresh()
+	return _floor.get_floor_3d().get_intruders()
+
+
+func test_intruders_are_ossar_led_by_a_warden() -> void:
+	assert_array(_raid()).has_size(3)
+	var roles: Array[String] = []
+	for index: int in 3:
+		var record: Dictionary = OssarIntruder.record_of(index)
+		assert_str(str(record["people"])).is_equal("ossar")
+		roles.append(str(record["role"]))
+	assert_array(roles).is_equal(["warden", "acolyte", "acolyte"])
+
+
+func test_intruders_stand_side_by_side_with_reduced_motion() -> void:
+	Settings.set_value(&"display", &"ambient_movement", false)
+	var intruders: Array[OssarIntruder] = _raid_at(0.5)
+	Settings.set_value(&"display", &"ambient_movement", true)
+	var floor_3d: FloorActors3D = _floor.get_floor_3d()
+	floor_3d.advance(1.0)
+	var start: Vector3 = intruders[0].position
+	floor_3d.advance(1.0)
+	assert_vector(intruders[0].position).is_equal(start)
+	assert_float(intruders[0].position.distance_to(intruders[1].position)).is_greater(1.0)
+	_floor.advance(10.0)
+	floor_3d.advance(0.1)
+	assert_int(floor_3d.shown_figures()).is_equal(0)
+
+
+func test_intruders_walk_out_at_the_blast_door_after_the_cue() -> void:
+	var intruders: Array[OssarIntruder] = _raid()
+	var start: Vector3 = intruders[0].position
+	_floor.advance(10.0)
+	assert_bool(_floor.is_busy()).is_false()
+	var floor_3d: FloorActors3D = _floor.get_floor_3d()
+	floor_3d.advance(5.0)
+	assert_int(floor_3d.shown_figures()).is_equal(3)
+	assert_float(intruders[0].position.distance_to(start)).is_greater(5.0)
+	floor_3d.advance(60.0)
+	assert_int(floor_3d.shown_figures()).is_equal(0)
+
+
+func test_intruders_are_mannequins_without_3d_people() -> void:
+	var intruder: OssarIntruder = _raid()[0]
+	assert_object(intruder.get_body()).is_not_null()
+	Settings.set_value(&"display", PeopleStyle.SETTING, false)
+	assert_object(intruder.get_body()).is_null()
+	Settings.set_value(&"display", PeopleStyle.SETTING, true)
+	assert_object(intruder.get_body()).is_not_null()

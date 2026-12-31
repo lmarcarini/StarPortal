@@ -39,14 +39,19 @@ static func path_of(view: Station3D, route: Actor.Route, spot: StringName) -> Pa
 	return PackedVector3Array([stand + Vector3(0, 0, 0.9)])
 
 
+## How long [param path] is.
+static func length(path: PackedVector3Array) -> float:
+	var total: float = 0.0
+	for i: int in range(1, path.size()):
+		total += path[i - 1].distance_to(path[i])
+	return total
+
+
 ## The point [param t] (0 to 1) along [param path] by length.
 static func along(path: PackedVector3Array, t: float) -> Vector3:
 	if path.size() < 2:
 		return path[0] if not path.is_empty() else Vector3.ZERO
-	var total: float = 0.0
-	for i: int in range(1, path.size()):
-		total += path[i - 1].distance_to(path[i])
-	var want: float = clampf(t, 0.0, 1.0) * total
+	var want: float = clampf(t, 0.0, 1.0) * length(path)
 	for i: int in range(1, path.size()):
 		var seg: float = path[i - 1].distance_to(path[i])
 		if want <= seg and seg > 0.0:

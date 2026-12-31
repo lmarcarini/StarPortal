@@ -5,15 +5,16 @@ extends Node3D
 ## hall's markers: props up or down the ramp and intruders out of the horizon. Staff are never
 ## drawn here any more: they are TeamOnRamp's sprites of real people (the staff mannequins went
 ## in the 2026-12-09 playtest). Nor are artefacts: they come on hover pallets, which this adds to
-## the hall ([HallArtefacts]). One figure scene ([constant FIGURE_SCENE]) for the intruders.
+## the hall ([HallArtefacts]). The intruders are 3D Ossar ([OssarIntruder]).
 ## Bible: docs/content/interface-reference.md section 7
 
-## The figure every person uses; replace this scene to change the character model.
-const FIGURE_SCENE: PackedScene = preload("res://src/scenes/stations/actors/figure_3d.tscn")
+## Metres between two intruders who stand side by side.
+const APART: float = 1.1
 
 var _floor: FloorActors = null
 var _view: Station3D = null
-var _figures: Array[Figure3D] = []
+## The intruders in the hall, by the actor that sent them.
+var _sent: Dictionary[Actor, OssarIntruder] = {}
 var _props: Dictionary[int, MeshInstance3D] = {}
 
 
@@ -25,7 +26,12 @@ func bind(floor: FloorActors, view: Station3D) -> void:
 
 ## Figures shown now.
 func shown_figures() -> int:
-	return _figures.filter(func(f: Figure3D) -> bool: return f.visible).size()
+	return _sent.size()
+
+
+## The intruders in the hall now.
+func get_intruders() -> Array[OssarIntruder]:
+	return _sent.values()
 
 
 ## The props shown now, by Props.Kind.
@@ -37,8 +43,9 @@ func shown_props() -> Array[int]:
 	return out
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	refresh()
+	advance(delta)
 
 
 ## Places every prop and intruder for the floor's actors now. No staff mannequin is drawn
@@ -56,24 +63,35 @@ func refresh() -> void:
 				props.append(actor)
 		elif actor.figure == FigureSprite.Kind.INTRUDER:
 			intruders.append(actor)
-	_place_people(intruders)
+	_send_intruders(intruders)
 	_place_props(props)
 
 
-func _place_people(people: Array[Actor]) -> void:
-	while _figures.size() < people.size():
-		var figure: Figure3D = FIGURE_SCENE.instantiate() as Figure3D
-		add_child(figure)
-		_figures.append(figure)
-	for i: int in _figures.size():
-		var figure: Figure3D = _figures[i]
-		figure.visible = i < people.size() and _alpha(people[i]) > 0.5
-		if not figure.visible:
+## Sends a new Ossar on their way for each intruder of [param actors] whose turn has come. They
+## walk on to the blast door after the cue has ended, so the Ring's controls do not wait for them.
+func _send_intruders(actors: Array[Actor]) -> void:
+	for actor: Actor in actors:
+		if _sent.has(actor):
 			continue
-		var actor: Actor = people[i]
-		figure.set_kind(actor.figure)
-		_put(figure, actor)
-		figure.set_pose(actor.elapsed, actor.route != Actor.Route.STAND and not actor.fade_only)
+		var path: PackedVector3Array = FloorPaths3D.path_of(_view, Actor.Route.IN, &"")
+		var intruder: OssarIntruder = OssarIntruder.on_way(_sent.size(), path)
+		_sent[actor] = intruder
+		add_child(intruder)
+
+
+## Moves the intruders on by [param delta] seconds and takes away those who have left. With
+## reduced motion they only stand side by side below the ramp while the cue lasts.
+func advance(delta: float) -> void:
+	for actor: Actor in _sent.keys():
+		var intruder: OssarIntruder = _sent[actor]
+		if actor.fade_only:
+			var foot: Vector3 = FloorPaths3D.path_of(_view, Actor.Route.RAMP_DOWN, &"")[2]
+			intruder.stand(foot + Vector3((_sent.values().find(intruder) - 1) * APART, 0.0, 1.0))
+		else:
+			intruder.advance(delta)
+		if actor.is_done() and (actor.fade_only or intruder.is_gone()):
+			_sent.erase(actor)
+			intruder.queue_free()
 
 
 func _place_props(props: Array[Actor]) -> void:
