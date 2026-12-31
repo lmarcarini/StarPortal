@@ -1,6 +1,6 @@
 class_name PersonGait
 extends RefCounted
-## How one person walks (trial, 2026-12-29): the shared walk changed by a few numbers. The
+## How one person walks: the shared walk changed by a few numbers. The
 ## profession (the record's field) sets the main style, a temperament drawn from the person's own
 ## seed shifts it a little (the game records no personality), age and build add theirs, and an
 ## injured person limps. The differences are small: they show when people pass each other, and

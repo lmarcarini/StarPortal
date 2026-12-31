@@ -1,6 +1,6 @@
 class_name PersonLook
 extends RefCounted
-## What a 3D person is put together from, read off the appearance record (trial, 2026-12-28): which
+## What a 3D person is put together from, read off the appearance record: which
 ## pieces of art/3d/people/person_*.glb, how far each shape is pushed, which paint the uniform has
 ## and every colour. The same record and colours as the portrait and the sprite. Rules only:
 ## [PersonMesh] builds the mesh and [StaffBody3D] shows it.

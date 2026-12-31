@@ -1,4 +1,4 @@
-## Tests for the staff billboards in the 3D Gate hall (M8-04): the team stands on the ramp,
+## Tests for the staff in the 3D Gate hall (M8-04): the team stands on the ramp,
 ## walks into the horizon and vanishes; a returning team walks down, the injured slower; the
 ## facing picks side (mirrored when going left), front or back; sheets are built lazily.
 ## Bible: docs/content/interface-reference.md section 7; docs/content/portraits.md
@@ -33,6 +33,7 @@ func after_test() -> void:
 	Station3D.skip_lightmaps = false
 	SimClock.stop()
 	_view.free()
+	Settings.set_value(&"display", PeopleStyle.SETTING, true)
 
 
 func _build_all() -> void:
@@ -75,16 +76,27 @@ func test_the_team_stands_on_the_ramp_and_walks_into_the_horizon() -> void:
 	_build_all()
 	var sprite: StaffSprite3D = _ramp.sprite_of(_ids[0])
 	assert_bool(sprite.visible).is_true()
-	assert_str(String(sprite.animation)).is_equal("idle_back")
+	assert_str(String(sprite.get_body().cycle())).is_equal("idle")
 	_ramp.send(_ids)
 	_ramp.advance(0.5)
-	assert_str(String(sprite.animation)).is_equal("walk_back")
+	assert_str(String(sprite.get_body().cycle())).is_equal("walk")
 	for i: int in 100:
 		_ramp.advance(0.1)
 	assert_array(_ramp.walkers()).is_empty()
 	# Gone through the horizon; in this test the state still has them on base, so the
 	# post refresh may stand them at a post instead.
 	assert_bool(sprite.visible and not _ids[0] in _ramp.posts().values()).is_false()
+
+
+func test_the_drawn_team_shows_its_back_to_the_camera() -> void:
+	Settings.set_value(&"display", PeopleStyle.SETTING, false)
+	_ramp.show_ramp_team(_ids)
+	_build_all()
+	var sprite: StaffSprite3D = _ramp.sprite_of(_ids[0])
+	assert_str(String(sprite.animation)).is_equal("idle_back")
+	_ramp.send(_ids)
+	_ramp.advance(0.5)
+	assert_str(String(sprite.animation)).is_equal("walk_back")
 
 
 func test_a_returning_team_walks_down_the_injured_slower() -> void:
@@ -144,8 +156,11 @@ func test_a_paused_head_does_not_stall_the_queue() -> void:
 	_ramp.show_ramp_team(_ids)
 	var head: StaffSprite3D = _ramp.sprite_of(_ids[0])
 	head.process_mode = Node.PROCESS_MODE_DISABLED
-	await await_idle_frame()
-	await await_idle_frame()
+	# A figure is put together on another thread, over a few frames.
+	for _frame: int in 600:
+		if StaffSprite3D.pending() == 0:
+			break
+		await await_idle_frame()
 	assert_int(StaffSprite3D.pending()).is_equal(0)
 	assert_bool(head.is_ready()).is_true()
 

@@ -18,6 +18,7 @@ var _still: Dictionary[SubViewport, SubViewport.UpdateMode] = {}
 ## start (the shell is on its way back to the menu, which shows why).
 func prepare() -> bool:
 	ResourceLoader.load_threaded_request(MainMenu.SHELL_SCENE)
+	PeopleWarmUp.prepare(get_tree())
 	await _make_ahead()
 	while _status() == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
@@ -55,7 +56,7 @@ func _make_ahead() -> void:
 	var galaxy: GalaxyCatalogue = await GalaxyAhead.make(galaxy_seed, defs, tree)
 	GameStart.galaxy_seed = galaxy_seed
 	GameStart.galaxy = galaxy
-	if state == null:
+	if state == null or PeopleStyle.is_3d():
 		return
 	for person: PersonState in state.staff.people:
 		if not person.appearance.is_empty():

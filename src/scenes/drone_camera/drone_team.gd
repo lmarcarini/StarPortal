@@ -1,7 +1,7 @@
 class_name DroneTeam
 extends Node3D
 ## The expedition team in the Drone's picture: the people CAIRN sent to the world, each with
-## their own full-body picture (StaffSprite3D, as in the Gate hall), at DroneTeamPlaces. The
+## their own figure (StaffSprite3D, as in the Gate hall), at DroneTeamPlaces. The
 ## leader looks up at the Drone, one person walks up and down, the others work; the injured, and
 ## everybody of a team in trouble, stand and wait. The thermal camera shows them as warm as any
 ## living body.
@@ -72,11 +72,11 @@ func sprites() -> Array[StaffSprite3D]:
 func set_thermal(on: bool) -> void:
 	_heat.clear()
 	for sprite: StaffSprite3D in _sprites:
-		sprite.material_override = null
+		sprite.set_cover(null)
 		if on:
 			var body: StandardMaterial3D = _body_heat()
 			_heat.append(body)
-			sprite.material_override = body
+			sprite.set_cover(body)
 	_refresh_heat()
 
 
@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
 
 
 func _add(person: PersonState, place: Vector3, pose: String, facing: Vector3) -> void:
-	var sprite := StaffSprite3D.new()
+	var sprite: StaffSprite3D = PeopleStyle.new_person()
 	sprite.name = "Staff_%s" % person.id
 	sprite.position = place
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -135,14 +135,18 @@ func _walk(camera: Camera3D) -> void:
 func _refresh_heat() -> void:
 	for index: int in _heat.size():
 		var sprite: StaffSprite3D = _sprites[index]
-		if sprite.is_ready():
+		var is_drawn: bool = sprite.get_body() == null
+		_heat[index].billboard_mode = (
+			BaseMaterial3D.BILLBOARD_FIXED_Y if is_drawn else BaseMaterial3D.BILLBOARD_DISABLED
+		)
+		if is_drawn and sprite.is_ready():
 			_heat[index].albedo_texture = sprite.sprite_frames.get_frame_texture(
 				sprite.animation, sprite.frame
 			)
 
 
 ## A body as the thermal camera shows it: black but for its own heat, cut to the picture's
-## outline and turned to the camera as the sprite is.
+## outline of a drawn person (_refresh_heat).
 static func _body_heat() -> StandardMaterial3D:
 	var made := StandardMaterial3D.new()
 	made.albedo_color = Color.BLACK
@@ -154,5 +158,4 @@ static func _body_heat() -> StandardMaterial3D:
 	made.cull_mode = BaseMaterial3D.CULL_DISABLED
 	made.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	made.alpha_scissor_threshold = 0.5
-	made.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	return made

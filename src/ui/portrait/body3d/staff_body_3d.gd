@@ -1,6 +1,6 @@
 class_name StaffBody3D
 extends Node3D
-## One member of staff as a 3D figure (trial, 2026-12-28), built from the same appearance record as
+## One member of staff as a 3D figure, built from the same appearance record as
 ## the sprite and standing in for it under a [StaffSprite3D]: feet on the origin, facing any way,
 ## lit by and casting shadows in the scene, with moving idle, walk, work and seated cycles. The
 ## walk is the person's own ([PersonGait], [PersonWalk]), played as fast as the figure moves so that
@@ -25,9 +25,6 @@ const EYES_ABOVE: float = 0.06
 const OWN: StringName = &"own"
 const OWN_WALK: StringName = &"own/walk"
 
-## The pieces of each model by name, read once.
-static var _models: Dictionary[String, Dictionary] = {}
-
 ## The model's level of detail; set before the figure is built.
 var detail: String = PersonLook.HALL
 
@@ -38,26 +35,32 @@ var _haste: float = 1.0
 var _last := Vector3.INF
 var _player: AnimationPlayer = null
 var _mesh: MeshInstance3D = null
+var _cover: Material = null
 var _cycle: StringName = &"idle"
 var _yaw: float = 0.0
 var _is_placed: bool = false
 
 
-## Builds the figure of [param record], replacing the one shown.
+## Builds the figure of [param record] now, replacing the one shown.
 func show_record(record: Dictionary) -> void:
+	show_job(PersonJob.at_once(record, detail))
+
+
+## Shows the person [param job] has put together, replacing the one shown.
+func show_job(job: PersonJob) -> void:
+	var record: Dictionary = job.record
 	_record = record
 	_mesh = null
 	for child: Node in get_children():
 		child.queue_free()
-	var path: String = PersonLook.model_path(record, detail)
-	var scene := load(path) as PackedScene
-	var model := scene.instantiate() as Node3D
+	var model: Node3D = job.pieces.instantiate()
 	var skeleton := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var skin: Skin = _read_pieces(path, skeleton)
+	var skin: Skin = _strip(skeleton)
 	_mesh = MeshInstance3D.new()
 	_mesh.name = "Person"
-	_mesh.mesh = PersonMesh.build(record, _pieces_of(path), detail)
+	_mesh.mesh = job.mesh()
 	_mesh.skin = skin
+	_mesh.material_override = _cover
 	skeleton.add_child(_mesh)
 	_mesh.skeleton = ^".."
 	add_child(model)
@@ -87,6 +90,14 @@ func get_mesh() -> ArrayMesh:
 ## The cycle playing, one of [constant CYCLES].
 func cycle() -> StringName:
 	return _cycle
+
+
+## Covers the whole figure with [param look], or shows it as it is with null (the Drone's thermal
+## camera).
+func set_cover(look: Material) -> void:
+	_cover = look
+	if _mesh != null:
+		_mesh.material_override = look
 
 
 ## Plays the movement of [param pose] (a [BodyFrames] pose).
@@ -185,24 +196,12 @@ static func _named(wanted: StringName) -> StringName:
 	return OWN_WALK if wanted == &"walk" else wanted
 
 
-static func _pieces_of(path: String) -> Dictionary[String, ArrayMesh]:
-	var out: Dictionary[String, ArrayMesh] = {}
-	var kept: Dictionary = _models.get(path, {})
-	out.assign(kept)
-	return out
-
-
-## Takes the piece meshes out of a fresh model (keeping them the first time); returns their skin.
-static func _read_pieces(path: String, skeleton: Skeleton3D) -> Skin:
-	var found: Dictionary[String, ArrayMesh] = {}
+## Takes the pieces out of a fresh model; returns their skin.
+static func _strip(skeleton: Skeleton3D) -> Skin:
 	var skin: Skin = null
 	for child: Node in skeleton.get_children():
 		var piece := child as MeshInstance3D
-		if piece == null:
-			continue
-		found[String(piece.name)] = piece.mesh as ArrayMesh
-		skin = piece.skin
-		piece.free()
-	if not _models.has(path):
-		_models[path] = found
+		if piece != null:
+			skin = piece.skin
+			piece.free()
 	return skin

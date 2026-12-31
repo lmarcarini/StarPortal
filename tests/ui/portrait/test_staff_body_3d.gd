@@ -1,10 +1,14 @@
-## Tests for the 3D people trial: every record the game can roll gives a figure from pieces that
-## exist, the record's shapes change the mesh, a figure faces the way it goes, and the hall's switch
-## swaps figures and sprites without losing who is where.
+## Tests for the 3D people: every record the game can roll gives a figure from pieces that
+## exist, the record's shapes change the mesh, a figure faces the way it goes, and the
+## setting swaps figures and sprites without losing who is where.
 ## Bible: docs/content/portraits.md
 extends GdUnitTestSuite
 
 const FIELDS: Array[String] = ["military", "science", "engineering", "office", "medicine"]
+
+
+func after_test() -> void:
+	Settings.set_value(&"display", PeopleStyle.SETTING, true)
 
 
 func _record(seed_text: String, changes: Dictionary = {}) -> Dictionary:
@@ -126,18 +130,43 @@ func test_every_pose_of_the_base_has_a_movement() -> void:
 		assert_str(String(sprite.get_body().cycle())).is_equal(pose)
 
 
-func test_the_switch_changes_who_follows_it() -> void:
-	var switch: PeopleSwitch = auto_free(PeopleSwitch.make())
-	add_child(switch)
-	assert_bool(PeopleSwitch.is_3d).is_true()
-	var person: StaffSprite3D = auto_free(PeopleSwitch.new_person(PersonLook.FAR))
+func test_people_are_3d_until_the_setting_is_off() -> void:
+	assert_bool(PeopleStyle.is_3d()).is_true()
+	var person: StaffSprite3D = auto_free(PeopleStyle.new_person(PersonLook.FAR))
 	add_child(person)
 	assert_object(person.get_body()).is_not_null()
-	switch.show_figures(false)
+	Settings.set_value(&"display", PeopleStyle.SETTING, false)
 	assert_object(person.get_body()).is_null()
-	assert_str(switch.text).is_equal("TRIAL_PEOPLE_SPRITES")
-	remove_child(switch)
-	assert_bool(PeopleSwitch.is_3d).is_false()
+	Settings.set_value(&"display", PeopleStyle.SETTING, true)
+	assert_object(person.get_body()).is_not_null()
+
+
+func test_other_peoples_have_no_figure() -> void:
+	assert_bool(PeopleStyle.has_figure(_record("f"))).is_true()
+	assert_bool(PeopleStyle.has_figure(AlienLook.roll("kindred", "elder", "f"))).is_false()
+
+
+func test_a_figure_made_on_another_thread_is_the_same() -> void:
+	var record: Dictionary = _record("g")
+	var job: PersonJob = PersonJob.start(record, PersonLook.HALL)
+	while job == null:
+		await get_tree().process_frame
+		job = PersonJob.start(record, PersonLook.HALL)
+	var made: ArrayMesh = job.mesh()
+	var now: ArrayMesh = PersonJob.at_once(record, PersonLook.HALL).mesh()
+	assert_int(made.get_surface_count()).is_equal(now.get_surface_count())
+	assert_array(made.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]).is_equal(
+		now.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	)
+
+
+func test_a_person_does_not_change_the_pieces_of_the_next() -> void:
+	var first: ArrayMesh = PersonJob.at_once(_record("h"), PersonLook.HALL).mesh()
+	PersonJob.at_once(_record("i", {"build": "broad", "age": "older"}), PersonLook.HALL)
+	var again: ArrayMesh = PersonJob.at_once(_record("h"), PersonLook.HALL).mesh()
+	assert_array(again.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]).is_equal(
+		first.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	)
 
 
 func test_a_figure_turns_the_way_it_walks() -> void:

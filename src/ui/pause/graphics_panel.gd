@@ -1,6 +1,7 @@
 class_name GraphicsPanel
 extends VBoxContainer
-## The pause menu's GRAPHICS section: 3D stations on or off, quality LOW or MEDIUM (a two-way
+## The pause menu's GRAPHICS section: 3D stations and 3D people
+## on or off, quality LOW or MEDIUM (a two-way
 ## switch: the current side amber), screen grain and reduced motion, as lamp switches (lamp lit
 ## when on). Each press writes the setting, which saves at once and applies live through
 ## Settings.setting_changed. Keyboard, mouse and gamepad (they are Buttons).
@@ -9,6 +10,7 @@ extends VBoxContainer
 ## Toggle keys: setting key, label key; reduced motion is the inverse of ambient_movement.
 const TOGGLES: Dictionary[StringName, StringName] = {
 	&"stations_3d": &"GRAPHICS_3D",
+	&"people_3d": &"GRAPHICS_PEOPLE_3D",
 	&"screen_grain": &"GRAPHICS_GRAIN",
 	&"ambient_movement": &"GRAPHICS_REDUCED_MOTION",
 }

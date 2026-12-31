@@ -12,8 +12,8 @@ extends AnimatedSprite3D
 ## In the queue, whichever queued sprite processes first builds the head, so a
 ## paused or hidden head does not stall the queue. The sprite stays hidden until its sheet
 ## is ready.
-## Trial (2026-12-28): with [method use_body] a 3D figure ([StaffBody3D]) of the same person stands
-## in for the billboard; everything else about the sprite stays as it is.
+## With [method use_body] a 3D figure ([StaffBody3D]) of the same person stands in for the
+## billboard, put together on another thread ([PersonJob]); everything else stays as it is.
 ## Bible: docs/content/portraits.md; art-and-audio ("Characters")
 
 ## Metres per sprite pixel: a 224 px tall person (head to boots) stands about 1.8 m.
@@ -26,6 +26,9 @@ const SIDE_SHARE: float = 0.6
 ## Height of the leader's mark above the feet, in metres, and its size per texture pixel.
 const MARK_HEIGHT: float = 2.1
 const MARK_PIXEL: float = 0.036
+
+## 3D figures put together at the same time.
+const AT_ONCE: int = 3
 
 ## Sprites waiting for their sheet, oldest first.
 static var _queue: Array[StaffSprite3D] = []
@@ -46,6 +49,9 @@ var _mark: Sprite3D = null
 ## The 3D figure standing in for the billboard, or null.
 var _body: StaffBody3D = null
 var _limps: bool = false
+var _cover: Material = null
+## The 3D figure being put together, or null.
+var _job: PersonJob = null
 
 
 func _init() -> void:
@@ -116,6 +122,7 @@ func use_body(on: bool) -> void:
 		_body.name = "Body"
 		_body.detail = detail
 		_body.set_limp(_limps)
+		_body.set_cover(_cover)
 		add_child(_body)
 		var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 		_body.face(StaffSprite3D.way_of(_direction, flip_h, camera))
@@ -135,6 +142,14 @@ func set_limp(on: bool) -> void:
 		_body.set_limp(on)
 
 
+## Covers the person with [param look], or shows them as they are with null.
+func set_cover(look: Material) -> void:
+	_cover = look
+	material_override = look
+	if _body != null:
+		_body.set_cover(look)
+
+
 ## The 3D figure standing in for the billboard, or null.
 func get_body() -> StaffBody3D:
 	return _body
@@ -148,6 +163,7 @@ func show_person(id: StringName, record: Dictionary) -> void:
 	person_id = id
 	_record = record.duplicate()
 	sprite_frames = null
+	_job = null
 	visible = false
 	if record.is_empty():
 		_queue.erase(self)
@@ -238,12 +254,26 @@ func _process(_delta: float) -> void:
 	if now == _built_frame:
 		return
 	_built_frame = now
-	build_next()
+	for index: int in mini(AT_ONCE, _queue.size()):
+		_queue[index]._start_job()
+	if _queue[0]._can_build():
+		build_next()
+
+
+## Lets the 3D figure be put together on another thread.
+func _start_job() -> void:
+	if _body != null and _job == null:
+		_job = PersonJob.start(_record, detail)
+
+
+func _can_build() -> bool:
+	return _body == null or (_job != null and _job.is_done())
 
 
 func _build() -> void:
 	if _body != null:
-		_body.show_record(_record)
+		_body.show_job(_job if _job != null else PersonJob.at_once(_record, detail))
+		_job = null
 		_apply()
 		visible = _wanted
 		return

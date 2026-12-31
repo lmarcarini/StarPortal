@@ -1,15 +1,19 @@
 class_name PortraitStudio
 extends SubViewport
-## Photographs 3D people for the large portraits (trial, 2026-12-29): one small room with two
-## lamps, in which each person asked for is built from the detailed model,
-## pictured once and taken away again. The pictures are kept, so a portrait costs nothing after the
-## first time.
-## Bible: docs/content/portraits.md ("Sizes")
+## Photographs the 3D people for every portrait: one small room with two lamps, in which each person
+## asked for is built from the detailed model, pictured once and taken away again. The pictures are
+## kept, so a portrait costs nothing after the first time.
+## Bible: docs/content/portraits.md ("3D people")
 
-## Side of a picture, in pixels: twice the largest portrait shown.
+## What is asked for: the whole picture; the same, small, for a face on a key or a list; or the
+## person cut out, to stand before a place.
+enum Kind { WHOLE, SMALL, FIGURE }
+
+## Side of a picture and of a small one, in pixels.
 const SIDE: int = 512
-## Pictures kept; past this they are forgotten and taken again as asked.
-const LIMIT: int = 64
+const SMALL_SIDE: int = 160
+## Pictures kept; past this the oldest go, and are taken again as asked.
+const LIMIT: int = 240
 ## The camera's distance and opening, in metres and degrees: a long lens, so that a face is as flat
 ## as in the drawn portraits, on the 96 rows of [PortraitCanvas].
 const AWAY: float = 4.0
@@ -28,30 +32,60 @@ const FILL_LIGHT: float = 0.13
 ## Frames a person stands before the picture is taken, so that the pose has settled.
 const SETTLE: int = 2
 
-static var _pictures: Dictionary[int, ImageTexture] = {}
+static var _pictures: Dictionary[String, ImageTexture] = {}
 static var _studio: PortraitStudio = null
+static var _grounds: Dictionary[int, Image] = {}
+static var _blank: ImageTexture = null
 
-var _asked: Array[Dictionary] = []
+## What is asked for and not taken yet, by its key: the record, the kind and who to tell.
+var _asked: Dictionary[String, Order] = {}
+var _now: Order = null
+var _job: PersonJob = null
 var _body: StaffBody3D = null
 var _wait: int = 0
 var _camera := Camera3D.new()
 
 
-## The picture of [param record], or null until it is taken; [param tree] is where the studio
-## stands. It asks for the picture, so call again on a later frame.
-static func picture_of(record: Dictionary, tree: SceneTree) -> ImageTexture:
-	var key: int = PersonLook.own_seed(record)
+## The picture of [param record], or null until it is taken; it is asked for, and
+## [param on_ready] is called once it can be had.
+static func picture_of(
+	record: Dictionary, kind: Kind = Kind.WHOLE, on_ready: Callable = Callable()
+) -> ImageTexture:
+	var key: String = _key(record, kind)
 	if _pictures.has(key):
 		return _pictures[key]
-	if DisplayServer.get_name() == "headless":
-		return null
-	if _studio == null or not is_instance_valid(_studio):
+	var studio: PortraitStudio = _open()
+	if not studio._asked.has(key):
+		studio._asked[key] = Order.new(record.duplicate(), kind)
+	var order: Order = studio._asked[key]
+	if on_ready.is_valid() and not on_ready in order.waiting:
+		order.waiting.append(on_ready)
+	return null
+
+
+## The ground of the pictures with nobody before it, to show until one is there.
+static func blank() -> ImageTexture:
+	if _blank == null:
+		_blank = ImageTexture.create_from_image(PortraitCanvas.background())
+	return _blank
+
+
+## Pictures asked for and not taken yet.
+static func pending() -> int:
+	return _studio._asked.size() if is_instance_valid(_studio) else 0
+
+
+static func _open() -> PortraitStudio:
+	if not is_instance_valid(_studio):
 		_studio = PortraitStudio.new()
 		_studio.name = "PortraitStudio"
-		tree.root.add_child.call_deferred(_studio)
-	if not record in _studio._asked:
-		_studio._asked.append(record)
-	return null
+		_studio.process_mode = Node.PROCESS_MODE_ALWAYS
+		PeopleStyle.tree().root.add_child.call_deferred(_studio)
+	return _studio
+
+
+static func _key(record: Dictionary, kind: Kind) -> String:
+	return "%d/%d" % [PersonLook.own_seed(record), kind]
 
 
 func _init() -> void:
@@ -81,21 +115,36 @@ func _light(from: Vector3, colour: Color, energy: float) -> DirectionalLight3D:
 
 
 func _process(_delta: float) -> void:
-	if _body == null:
-		if not _asked.is_empty():
-			_seat(_asked[0])
+	if _body != null:
+		_wait -= 1
+		if _wait == 0:
+			render_target_update_mode = SubViewport.UPDATE_ONCE
+			RenderingServer.frame_post_draw.connect(_take, CONNECT_ONE_SHOT)
 		return
-	_wait -= 1
-	if _wait == 0:
-		render_target_update_mode = SubViewport.UPDATE_ONCE
-		RenderingServer.frame_post_draw.connect(_take, CONNECT_ONE_SHOT)
+	if _now == null and not _asked.is_empty():
+		_now = _next()
+	if _now == null:
+		return
+	if _job == null:
+		_job = PersonJob.start(_now.record, PersonLook.NEAR)
+	elif _job.is_done():
+		_seat()
 
 
-func _seat(record: Dictionary) -> void:
+## The large pictures go first: somebody is looking at them.
+func _next() -> Order:
+	for order: Order in _asked.values():
+		if order.kind != Kind.SMALL:
+			return order
+	return _asked.values()[0]
+
+
+func _seat() -> void:
 	_body = StaffBody3D.new()
 	_body.detail = PersonLook.NEAR
 	add_child(_body)
-	_body.show_record(record)
+	_body.show_job(_job)
+	_job = null
 	_body.face(Vector3(sin(deg_to_rad(TURN)), 0.0, cos(deg_to_rad(TURN))))
 	_body.stand_still()
 	var eyes: float = _body.eye_height()
@@ -104,16 +153,58 @@ func _seat(record: Dictionary) -> void:
 
 
 func _take() -> void:
-	if _pictures.size() >= LIMIT:
-		_pictures.clear()
 	var figure: Image = get_texture().get_image()
 	figure.convert(Image.FORMAT_RGBA8)
-	var image: Image = PortraitCanvas.background().duplicate()
-	image.convert(Image.FORMAT_RGBA8)
-	image.resize(SIDE, SIDE, Image.INTERPOLATE_CUBIC)
-	image.blend_rect(figure, Rect2i(0, 0, SIDE, SIDE), Vector2i.ZERO)
-	image.generate_mipmaps()
-	var record: Dictionary = _asked.pop_front()
-	_pictures[PersonLook.own_seed(record)] = ImageTexture.create_from_image(image)
+	var record: Dictionary = _now.record
+	if _now.kind == Kind.FIGURE:
+		figure.generate_mipmaps()
+		_keep(record, Kind.FIGURE, figure)
+	else:
+		_keep(record, Kind.WHOLE, _before_ground(figure, SIDE))
+		_keep(record, Kind.SMALL, _before_ground(figure, SMALL_SIDE))
+	_now = null
 	_body.queue_free()
 	_body = null
+
+
+## [param figure] at [param side] pixels before the portraits' ground.
+static func _before_ground(figure: Image, side: int) -> Image:
+	if not _grounds.has(side):
+		var ground: Image = PortraitCanvas.background().duplicate()
+		ground.convert(Image.FORMAT_RGBA8)
+		ground.resize(side, side, Image.INTERPOLATE_CUBIC)
+		_grounds[side] = ground
+	var shown: Image = figure
+	if side != figure.get_width():
+		shown = figure.duplicate()
+		shown.resize(side, side, Image.INTERPOLATE_LANCZOS)
+	var out: Image = _grounds[side].duplicate()
+	out.blend_rect(shown, Rect2i(0, 0, side, side), Vector2i.ZERO)
+	out.generate_mipmaps()
+	return out
+
+
+## Keeps [param image] and tells who waited for it.
+func _keep(record: Dictionary, kind: Kind, image: Image) -> void:
+	while _pictures.size() >= LIMIT:
+		_pictures.erase(_pictures.keys()[0])
+	var key: String = _key(record, kind)
+	_pictures[key] = ImageTexture.create_from_image(image)
+	var order: Order = _asked.get(key)
+	_asked.erase(key)
+	for told: Callable in order.waiting if order != null else []:
+		if told.is_valid():
+			told.call()
+
+
+## One picture asked for.
+class Order:
+	extends RefCounted
+
+	var record: Dictionary = {}
+	var kind: Kind = Kind.WHOLE
+	var waiting: Array[Callable] = []
+
+	func _init(who: Dictionary, what: Kind) -> void:
+		record = who
+		kind = what

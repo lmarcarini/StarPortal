@@ -1,6 +1,6 @@
 class_name PersonStudioLook
 extends RefCounted
-## The materials of a photographed person (trial, 2026-12-29): the figure's own colours with pores,
+## The materials of a photographed person: the figure's own colours with pores,
 ## strands and folds, under the lamps of [PortraitStudio], which uses it.
 ## Bible: docs/content/portraits.md ("Style")
 
@@ -43,7 +43,7 @@ static func dress(mesh: ArrayMesh, record: Dictionary, collar: float) -> void:
 static func _wear(cloth: ShaderMaterial, record: Dictionary) -> void:
 	var front: String = PersonLook.front_path(record)
 	var kind: String = front.get_file().trim_prefix("front_").get_basename()
-	cloth.set_shader_parameter(&"front", load(front))
+	cloth.set_shader_parameter(&"front", PersonPaints.of(front))
 	cloth.set_shader_parameter(&"pixel", PIXEL)
 	cloth.set_shader_parameter(&"lined", 1.0 if kind in LINED else 0.0)
 	var details: ImageTexture = PersonDetails.picture_of(record)

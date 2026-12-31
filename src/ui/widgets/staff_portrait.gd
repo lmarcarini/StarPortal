@@ -1,14 +1,13 @@
 class_name StaffPortrait
 extends TextureRect
-## A staff member's portrait (docs/content/portraits.md, "Sizes"), shown only at whole-number
-## scales with nearest filtering. [member crop] shows a square window of the portrait at 1:1
-## (the face on a 48 px list row) instead of the whole of it.
-## Trial (2026-12-29): while [PeopleSwitch] shows 3D figures, a portrait of [constant BODY_SCALE] or
-## larger shows the photograph of the 3D person once it is taken.
+## A staff member's portrait (docs/content/portraits.md, "Sizes"): the photograph of the 3D person
+## ([PortraitStudio]), or with 3D people off the drawing, shown only at whole-number scales with
+## nearest filtering. [member crop] shows a square window of the portrait (the face on a 48 px list
+## row) instead of the whole of it. Until a photograph is taken its empty ground shows.
 ## Bible: docs/content/portraits.md
 
-## The smallest [member portrait_scale] with a 3D photograph.
-const BODY_SCALE: int = 2
+## The longest side, in pixels, that the small photograph is sharp enough for.
+const SMALL: float = 100.0
 ## The face window of the portrait: 48 px square from the hairline to the chin.
 const FACE := Rect2i(23, 15, 48, 48)
 ## Rows of the whole head, hair to collar, and its middle column (head_window()).
@@ -34,7 +33,7 @@ func _init() -> void:
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_resize()
-	add_to_group(PeopleSwitch.FOLLOWERS)
+	PeopleStyle.follow(self)
 	set_process(false)
 
 
@@ -43,41 +42,63 @@ func _init() -> void:
 func show_record(id: StringName, record: Dictionary) -> void:
 	_id = id
 	_record = record
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	set_process(_takes_body())
+	set_process(false)
 	if record.is_empty():
 		texture = null
 		return
-	var full: ImageTexture = PortraitCache.texture_for(id, record)
-	if crop.has_area():
-		var window := AtlasTexture.new()
-		window.atlas = full
-		window.region = Rect2(crop)
-		texture = window
+	if PeopleStyle.has_photograph(record):
+		_show_photograph()
 	else:
-		texture = full
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		texture = _cropped(PortraitCache.texture_for(id, record))
 	_resize()
 
 
-## Follows [PeopleSwitch]: the 3D person's photograph, or the drawn portrait.
+## Follows [PeopleStyle]: the photograph, or the drawn portrait.
 func use_body(_on: bool) -> void:
+	var given: Vector2 = size
 	show_record(_id, _record)
+	size = given
 
 
-func _takes_body() -> bool:
-	return PeopleSwitch.is_3d and portrait_scale >= BODY_SCALE and not _record.is_empty()
+## Shows the photograph, or its empty ground until it is taken. Only a portrait that is on the
+## screen asks for one.
+func _show_photograph() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var picture: ImageTexture = _photograph()
+	set_process(picture == null)
+	texture = _cropped(picture if picture != null else PortraitStudio.blank())
 
 
 # Waits for the photograph.
 func _process(_delta: float) -> void:
+	if _photograph() != null:
+		_show_photograph()
+
+
+func _photograph() -> ImageTexture:
 	if not is_visible_in_tree():
-		return
-	var picture: ImageTexture = PortraitStudio.picture_of(_record, get_tree())
-	if picture == null:
-		return
-	texture = picture
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	set_process(false)
+		return null
+	var is_small: bool = maxf(side(), size.x) <= SMALL
+	return PortraitStudio.picture_of(
+		_record, PortraitStudio.Kind.SMALL if is_small else PortraitStudio.Kind.WHOLE
+	)
+
+
+## The part of [param full] in [member crop], which counts in the drawn portrait's pixels.
+func _cropped(full: Texture2D) -> Texture2D:
+	if not crop.has_area():
+		return full
+	var window := AtlasTexture.new()
+	window.atlas = full
+	window.region = StaffPortrait.on_texture(Rect2(crop), full)
+	return window
+
+
+## Where [param window], in the drawn portrait's pixels, is on [param full], whatever its size.
+static func on_texture(window: Rect2, full: Texture2D) -> Rect2:
+	var ratio: float = full.get_width() / float(PortraitPainter.SIZE)
+	return Rect2(window.position * ratio, window.size * ratio)
 
 
 ## The id shown, or &"".

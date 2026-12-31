@@ -1,6 +1,6 @@
 class_name PersonEyes
 extends RefCounted
-## Lays a person's eyelids over their eyeballs (trial, 2026-12-29). The shapes of a face add up, and
+## Lays a person's eyelids over their eyeballs. The shapes of a face add up, and
 ## the sum can push a lid into the ball; no skin may be there. Used once, when the mesh is built.
 ## Bible: docs/content/portraits.md
 

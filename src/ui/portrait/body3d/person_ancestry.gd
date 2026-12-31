@@ -1,6 +1,6 @@
 class_name PersonAncestry
 extends RefCounted
-## The face each people tends to have (trial, 2026-12-30): how far the shapes of tools/people/
+## The face each people tends to have: how far the shapes of tools/people/
 ## faces.py are pushed, the undertone of the skin, and how often it is freckled. These are
 ## tendencies: every person has them more or less strongly, and one of two peoples has a face from
 ## between them. The peoples are [AncestryRules]'s.

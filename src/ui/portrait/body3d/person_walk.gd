@@ -1,6 +1,6 @@
 class_name PersonWalk
 extends RefCounted
-## Makes one person's walk out of the shared one (trial, 2026-12-29), once, when the person is
+## Makes one person's walk out of the shared one, once, when the person is
 ## built: every key of the model's "walk" is turned further by the numbers of [PersonGait], and the
 ## hips are set so that the lower foot stays on the floor. Playing it costs what the shared one
 ## does.

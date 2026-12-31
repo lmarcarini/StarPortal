@@ -45,7 +45,6 @@ func _ready() -> void:
 	_paper.file_width = FILE_WIDTH
 	add_child(_paper)
 	move_child(_columns, -1)
-	add_child(PeopleSwitch.make())
 	backdrop.drawer_requested.connect(_on_drawer)
 	resized.connect(_layout)
 	_layout()
