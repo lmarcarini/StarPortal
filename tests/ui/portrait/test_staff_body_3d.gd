@@ -186,3 +186,20 @@ func test_the_sprite_comes_back() -> void:
 	assert_object(sprite.get_body()).is_null()
 	assert_object(sprite.sprite_frames).is_not_null()
 	assert_str(String(sprite.person_id)).is_equal("someone")
+
+
+func test_the_middle_of_the_face_follows_the_pose_and_not_the_place() -> void:
+	var furthest: float = 0.0
+	for index: int in 6:
+		var body: StaffBody3D = auto_free(StaffBody3D.new())
+		add_child(body)
+		body.show_record(
+			AppearanceRules.roll_seeded("lean %d" % index, FIELDS[index % FIELDS.size()])
+		)
+		body.stand_still()
+		var side: float = body.face_side()
+		furthest = maxf(furthest, absf(side))
+		assert_float(side).is_between(-0.06, 0.06)
+		body.position.x = 3.0
+		assert_float(body.face_side()).is_equal_approx(side, 0.0001)
+	assert_float(furthest).is_greater(0.002)

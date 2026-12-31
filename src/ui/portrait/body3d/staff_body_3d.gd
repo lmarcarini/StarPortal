@@ -21,6 +21,8 @@ const HASTE_GAIN: float = 8.0
 const CYCLES: Array[StringName] = [&"idle", &"walk", &"work", &"sit_work", &"sit", &"rest"]
 ## The eyes above the skull's joint, in metres.
 const EYES_ABOVE: float = 0.06
+## The middle of the face from there: up to the eyes and forward to the cheeks.
+const FACE_FROM_SKULL := Vector3(0.0, EYES_ABOVE, 0.07)
 ## The name of the person's own walk, in the library "own".
 const OWN: StringName = &"own"
 const OWN_WALK: StringName = &"own/walk"
@@ -143,6 +145,18 @@ func eye_height() -> float:
 	var skeleton := _mesh.get_parent() as Skeleton3D
 	var skull: int = skeleton.find_bone("skull")
 	return (skeleton.get_bone_global_rest(skull).origin.y + EYES_ABOVE) * scale.y
+
+
+## How far to the right the middle of the face is as the figure now stands, in metres: a pose leans
+## and the head turns, so it is seldom right above the feet.
+func face_side() -> float:
+	var skeleton := _mesh.get_parent() as Skeleton3D
+	var skull: int = skeleton.find_bone("skull")
+	var from_rest: Transform3D = (
+		skeleton.get_bone_global_pose(skull) * skeleton.get_bone_global_rest(skull).affine_inverse()
+	)
+	var middle: Vector3 = skeleton.get_bone_global_rest(skull).origin + FACE_FROM_SKULL
+	return (skeleton.global_transform * from_rest * middle).x - global_position.x
 
 
 ## Forgets where the figure faced, so that the next [method face] is at once.

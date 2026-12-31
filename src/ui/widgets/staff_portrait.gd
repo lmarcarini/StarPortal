@@ -13,6 +13,11 @@ const FACE := Rect2i(23, 15, 48, 48)
 ## Rows of the whole head, hair to collar, and its middle column (head_window()).
 const HEAD_ROWS := Vector2i(6, 68)
 const HEAD_X: int = 47
+## The same on a photograph, whose heads are larger: the face window in place of [constant FACE],
+## the rows of the whole head and its middle column.
+const PHOTO_FACE := Rect2i(18, 20, 60, 60)
+const PHOTO_ROWS := Vector2i(4, 80)
+const PHOTO_X: int = 48
 
 ## Whole-number scale (1 = 96 px).
 var portrait_scale: int = 1:
@@ -50,7 +55,7 @@ func show_record(id: StringName, record: Dictionary) -> void:
 		_show_photograph()
 	else:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		texture = _cropped(PortraitCache.texture_for(id, record))
+		texture = _cropped(PortraitCache.texture_for(id, record), crop)
 	_resize()
 
 
@@ -67,7 +72,9 @@ func _show_photograph() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var picture: ImageTexture = _photograph()
 	set_process(picture == null)
-	texture = _cropped(picture if picture != null else PortraitStudio.blank())
+	texture = _cropped(
+		picture if picture != null else PortraitStudio.blank(), PHOTO_FACE if crop == FACE else crop
+	)
 
 
 # Waits for the photograph.
@@ -85,13 +92,14 @@ func _photograph() -> ImageTexture:
 	)
 
 
-## The part of [param full] in [member crop], which counts in the drawn portrait's pixels.
-func _cropped(full: Texture2D) -> Texture2D:
-	if not crop.has_area():
+## The part of [param full] in [param part], which counts in the drawn portrait's pixels; all of it
+## when that is empty.
+static func _cropped(full: Texture2D, part: Rect2i) -> Texture2D:
+	if not part.has_area():
 		return full
 	var window := AtlasTexture.new()
 	window.atlas = full
-	window.region = StaffPortrait.on_texture(Rect2(crop), full)
+	window.region = StaffPortrait.on_texture(Rect2(part), full)
 	return window
 
 
@@ -107,11 +115,13 @@ func get_id() -> StringName:
 
 
 ## The part of the portrait that shows the whole head in a space of [param size], in the same
-## proportions, so the face is never stretched.
-static func head_window(size: Vector2) -> Rect2:
-	var high: float = HEAD_ROWS.y - HEAD_ROWS.x
+## proportions, so the face is never stretched. [param is_photograph]: of the 3D person's portrait.
+static func head_window(size: Vector2, is_photograph: bool = false) -> Rect2:
+	var rows: Vector2i = PHOTO_ROWS if is_photograph else HEAD_ROWS
+	var middle: int = PHOTO_X if is_photograph else HEAD_X
+	var high: float = rows.y - rows.x
 	var wide: float = minf(high * size.x / maxf(size.y, 1.0), PortraitPainter.SIZE - 2.0)
-	return Rect2(HEAD_X - wide * 0.5, HEAD_ROWS.x, wide, high)
+	return Rect2(middle - wide * 0.5, rows.x, wide, high)
 
 
 ## Sets the scale; values below 1 become 1.

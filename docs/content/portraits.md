@@ -63,6 +63,7 @@ Staff are 3D figures everywhere, and their portraits are photographs of those fi
 
 - **Where:** the Gate hall, the base's cut-away, the Drone's picture, the Personnel list and page, candidates, the faces on team and room keys, and human callers. Other peoples, the Kindred included, exist only as drawings.
 - **Loading:** `PeopleWarmUp` reads the models and pictures behind the loading screen, draws a woman and a man in each view, and photographs the staff. `PersonJob` puts each person together on another thread, so nobody stops the game when they appear.
+- **Framing:** the camera aims at the middle of the face as the person stands, since the pose leans. 3D heads are larger than the drawn ones, so the small faces have crop windows of their own (`StaffPortrait.PHOTO_FACE`, `PHOTO_ROWS`), from the hair to the chin.
 - **Waiting:** until a photograph is taken its empty ground shows. The drawing never stands in for it, because the change flickers.
 
 ## Ancestry (owner, 2026-12-30)
