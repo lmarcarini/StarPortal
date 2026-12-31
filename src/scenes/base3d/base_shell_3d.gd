@@ -23,7 +23,6 @@ const PIECES: Array[StringName] = [
 	BaseKit.DOOR_FRAME,
 	BaseKit.DOOR_FRAME_BLAST,
 	ShellPlan.DOOR_SLAB,
-	ShellPlan.CABLE_TRAY,
 	ShellPlan.LIFT_POST,
 	ShellPlan.LIFT_PLATFORM,
 	ShellPlan.STAIR_LANDING,

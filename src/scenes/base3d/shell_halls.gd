@@ -1,30 +1,13 @@
 class_name ShellHalls
 extends RefCounted
-## The hall furniture of the 3D shell (pure): cable trays on the low walls of corridors, a shaft
-## (platform and four posts) for every lift, and a ramp plus an upper landing for every stairs.
+## The hall furniture of the 3D shell (pure): a shaft (platform and four posts) for every lift,
+## and a ramp plus an upper landing for every stairs.
 ## Design: docs/content/base-3d.md section 3
 
-## Tray height (top of a short wall) and how far it sits off the wall, metres.
-const TRAY_Y: float = 0.75
-const TRAY_OFF: float = 0.22
 ## Landing height of a stairs (top of the ramp), metres.
 const LANDING_Y: float = 1.43
 ## Posts stand this far in from the corner of a lift's footprint.
 const POST_INSET: float = 0.2
-
-
-## A cable tray on the short wall between [param cell] (side [param side]) and [param beyond]
-## when one of them is a corridor cell.
-static func tray(
-	plan: ShellPlan, cells: ShellCells, cell: Vector2i, side: int, beyond: Vector2i
-) -> void:
-	var mine: bool = cells.corridor.get(cell, false)
-	var theirs: bool = cells.corridor.get(beyond, false)
-	if not (mine or theirs) or cells.hall.get(beyond, false) and cells.hall.get(cell, false):
-		return
-	var wall: Transform3D = BaseKit.wall_transform(cell, side)
-	var off: float = TRAY_OFF if mine else -TRAY_OFF
-	plan.add(ShellPlan.CABLE_TRAY, Transform3D(wall.basis, wall * Vector3(off, TRAY_Y, 0.0)))
 
 
 ## Lift shafts and stairs of [param level].

@@ -62,8 +62,6 @@ static func _make(piece: StringName) -> Mesh:
 			)
 		ShellPlan.DOOR_SLAB:
 			return _slab()
-		ShellPlan.CABLE_TRAY:
-			return _tray()
 		ShellPlan.LIFT_POST:
 			return _box(Vector3(0.22, 2.25, 0.22), Vector3(0, 1.125, 0), Color(0.55, 0.4, 0.1), 0.6)
 		ShellPlan.LIFT_PLATFORM:
@@ -109,22 +107,4 @@ static func _slab() -> Mesh:
 	glow.emission_energy_multiplier = 2.5
 	_add_box(out, Vector3(2.3, 0.22, 0.2), Vector3(0, 1.75, 0), glow)
 	_add_box(out, Vector3(2.3, 0.22, 0.2), Vector3(0, 0.3, 0), glow)
-	return out
-
-
-## A cable tray running along local z: a dark trough with two muted cables (olive, dull orange).
-static func _tray() -> Mesh:
-	var out := ArrayMesh.new()
-	_add_box(
-		out, Vector3(0.34, 0.06, 2.9), Vector3(0, 0.03, 0), _material(Color(0.2, 0.2, 0.21), 0.7)
-	)
-	_add_box(
-		out, Vector3(0.08, 0.08, 2.9), Vector3(-0.08, 0.1, 0), _material(Color(0.4, 0.22, 0.1), 0.8)
-	)
-	_add_box(
-		out,
-		Vector3(0.08, 0.08, 2.9),
-		Vector3(0.08, 0.1, 0),
-		_material(Color(0.27, 0.28, 0.2), 0.85)
-	)
 	return out

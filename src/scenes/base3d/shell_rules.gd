@@ -12,8 +12,8 @@ extends RefCounted
 ## every edge shared with a room or a site are short; an edge to rock or bare floor is short on
 ## the two sides facing the camera and full on the far two (see [method facing]). Where two
 ## different rooms meet there is one wall, owned by the cell with the east or south side.
-## Door frames replace the walls on their edges (see ShellDoors); halls get trays, lifts and
-## stairs their pieces (ShellHalls). Floors: room tile, hall grating, bare dark concrete.
+## Door frames replace the walls on their edges (see ShellDoors); lifts and
+## stairs get their pieces (ShellHalls). Floors: room tile, hall grating, bare dark concrete.
 
 ## Full-wall height in metres (kit wall after scaling), also the rock height.
 const WALL_HEIGHT_M: float = 2.25
@@ -98,15 +98,13 @@ static func _walls(
 		cut[rec["key"]] = true
 	for key: Vector3i in edges:
 		if not cut.has(key):
-			_place_wall(plan, cells, edges[key])
+			_place_wall(plan, edges[key])
 	_corners(plan, cells, edges)
 
 
-static func _place_wall(plan: ShellPlan, cells: ShellCells, wall: Wall) -> void:
+static func _place_wall(plan: ShellPlan, wall: Wall) -> void:
 	var piece: StringName = BaseKit.SHORT_WALL if wall.short else BaseKit.WALL
 	plan.add(piece, BaseKit.wall_transform(wall.cell, wall.side))
-	if wall.short:
-		ShellHalls.tray(plan, cells, wall.cell, wall.side, wall.cell + _DIRS[wall.side])
 
 
 static func _edge(

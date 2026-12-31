@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Doors, bulkheads, lifts, stairs and trays in the 3D shell (M16-11).
+## Doors, bulkheads, lifts and stairs in the 3D shell (M16-11).
 
 var _defs: Dictionary = {}
 
@@ -125,14 +125,12 @@ func test_bulkhead_frames_the_corridor_cell_and_slab_when_sealed() -> void:
 	assert_int(_plan(base).count(BaseKit.DOOR_FRAME_BLAST)).is_equal(0)
 
 
-func test_corridors_get_trays_and_lifts_and_stairs_their_pieces() -> void:
+func test_lifts_and_stairs_get_their_pieces() -> void:
 	var base: BaseState = _base()
 	_with_room(base)
-	var plan: ShellPlan = _plan(base)
-	assert_int(plan.count(ShellPlan.CABLE_TRAY)).is_greater(0)
 	base.add_room(&"room_lift", 1, Vector2i(7, 0))
 	base.add_room(&"room_stairs", 1, Vector2i(0, 6))
-	plan = _plan(base)
+	var plan: ShellPlan = _plan(base)
 	assert_int(plan.count(ShellPlan.LIFT_POST)).is_equal(4)
 	assert_int(plan.count(ShellPlan.LIFT_PLATFORM)).is_equal(1)
 	assert_int(plan.count(BaseKit.STAIRS)).is_equal(2)

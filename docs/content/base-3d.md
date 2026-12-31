@@ -78,7 +78,7 @@ demolishing and digging update the view at once.
   way the Gate hall does (`gate_hall.gd`), with the hall's concrete and metal textures.
 - **Shell:** one floor tile per cell; a wall piece on every cell edge where a room meets
   rock or a different room; corner pieces where walls meet; a door frame where a room has
-  a door (section 5). Corridors use a darker floor and lower walls with cable trays.
+  a door (section 5). Corridors use a darker floor and lower walls.
 - **Drawing:** one MultiMesh per kit piece, rebuilt for a level when that level changes,
   so a full level is a few dozen draw calls.
 - **Dressing:** each room type has a list of props placed relative to its footprint and
