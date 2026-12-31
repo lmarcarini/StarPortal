@@ -46,6 +46,13 @@ func test_only_an_act_with_a_picture_shows_one() -> void:
 	var card: ActCard = _shell.find_child("ActCard", false, false) as ActCard
 	EventBus.act_completed.emit(1)
 	assert_bool(card.picture.visible).is_true()
+	assert_object(card.picture.texture).is_same(ActCard.PICTURES[Act1Rules.Contact.OTHERS])
 	assert_vector(card.picture.custom_minimum_size).is_equal(Vector2(960, 432))
+	FactionRules.meet(SimClock.simulation.state, Act1Rules.FIRST_PEOPLE)
+	EventBus.act_completed.emit(1)
+	assert_object(card.picture.texture).is_same(ActCard.PICTURES[Act1Rules.Contact.VOICE])
+	SimClock.simulation.state.conversations.count[&"conv_ushen_meeting"] = 1
+	EventBus.act_completed.emit(1)
+	assert_object(card.picture.texture).is_same(ActCard.PICTURES[Act1Rules.Contact.FACE_TO_FACE])
 	EventBus.act_completed.emit(2)
 	assert_bool(card.picture.visible).is_false()

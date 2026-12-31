@@ -803,3 +803,9 @@ Each entry has four fields:
 - **Decision:** Where two low walls of the 3D base meet, no corner piece is drawn, so the corner is square like the tall ones.
 - **Reason:** Owner, 2026-12-31: the rounded corners at the bottom of some rooms do not make sense visually. The kit's low corner piece is a wide curve that stood inside the square corner of the straight walls.
 - **Bible section:** [content/base-3d.md](content/base-3d.md) section 3
+
+## 2026-12-31 — Any contact with aliens ends Act 1
+
+- **Decision:** Act 1 ends on the first contact with any alien people: an answered hail, an answered incoming wormhole, or a team of any purpose on the Ushen's world. This replaces the 2026-12-24 rule that only a Contact team face to face counts. The Ushen's knocking becomes a scene that ends with a voice and a word, and the face-to-face meeting still plays once afterwards. The card's picture fits how contact was made.
+- **Reason:** Owner, 2026-12-31, after the blind playtest: a radio call or any kind of contact should start Act 2, with a scene. The player had the Ushen's address and heard the knocking, but only a team led by a medic could end the act. The words of the scene and the two new pictures are Claude's proposal.
+- **Bible section:** [content/first-contact.md](content/first-contact.md) section 2, [content/act1-locations.md](content/act1-locations.md) section 1

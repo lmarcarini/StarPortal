@@ -10,9 +10,12 @@ const HOLD: StringName = &"act_card"
 ## Width of the text column.
 const WIDTH: float = 620.0
 
-## The picture of each act that has one (tools/portraits/ushen_art.py), pixel art.
-const PICTURES: Dictionary[int, Texture2D] = {
-	1: preload("res://art/portraits/first_contact.png"),
+## The pictures of Act 1's end, by how first contact was made (tools/portraits/ushen_art.py),
+## pixel art. The other acts have none.
+const PICTURES: Dictionary[Act1Rules.Contact, Texture2D] = {
+	Act1Rules.Contact.FACE_TO_FACE: preload("res://art/portraits/first_contact.png"),
+	Act1Rules.Contact.VOICE: preload("res://art/portraits/first_contact_voice.png"),
+	Act1Rules.Contact.OTHERS: preload("res://art/portraits/first_contact_others.png"),
 }
 ## Whole-number scale the picture is shown at.
 const PICTURE_SCALE: int = 3
@@ -83,7 +86,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Shows the card of [param act] and holds the clock.
 func open(act: int) -> void:
-	picture.texture = PICTURES.get(act)
+	picture.texture = null
+	if act == 1 and SimClock.simulation != null:
+		picture.texture = PICTURES[Act1Rules.contact(SimClock.simulation.state)]
 	picture.visible = picture.texture != null
 	if picture.visible:
 		picture.custom_minimum_size = picture.texture.get_size() * PICTURE_SCALE

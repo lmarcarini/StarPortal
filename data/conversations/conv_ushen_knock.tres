@@ -44,20 +44,69 @@ script = ExtResource("node")
 id = &"same"
 speaker = &"speaker_ushen_line"
 text_key = &"CONV_USHEN_KNOCK_SAME_ANSWER"
-next = &"last"
+next = &"voice"
 
 [sub_resource type="Resource" id="n_five"]
 script = ExtResource("node")
 id = &"five"
 speaker = &"speaker_ushen_line"
 text_key = &"CONV_USHEN_KNOCK_FIVE_ANSWER"
-next = &"last"
+next = &"voice"
 
 [sub_resource type="Resource" id="n_listen"]
 script = ExtResource("node")
 id = &"listen"
 speaker = &"speaker_ushen_line"
 text_key = &"CONV_USHEN_KNOCK_LISTEN_ANSWER"
+next = &"voice"
+
+[sub_resource type="Resource" id="n_voice"]
+script = ExtResource("node")
+id = &"voice"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_VOICE"
+next = &"ask_word"
+
+[sub_resource type="Resource" id="c4"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_KNOCK_ECHO"
+next = &"echo"
+
+[sub_resource type="Resource" id="c5"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_KNOCK_EARTH"
+next = &"earth"
+
+[sub_resource type="Resource" id="c6"]
+script = ExtResource("choice")
+text_key = &"CONV_USHEN_KNOCK_SILENT"
+next = &"silent"
+
+[sub_resource type="Resource" id="n_ask_word"]
+script = ExtResource("node")
+id = &"ask_word"
+kind = 1
+choices = Array[Resource]([SubResource("c4"), SubResource("c5"), SubResource("c6")])
+
+[sub_resource type="Resource" id="n_echo"]
+script = ExtResource("node")
+id = &"echo"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_ECHO_ANSWER"
+next = &"last"
+
+[sub_resource type="Resource" id="n_earth"]
+script = ExtResource("node")
+id = &"earth"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_EARTH_ANSWER"
+next = &"last"
+
+[sub_resource type="Resource" id="n_silent"]
+script = ExtResource("node")
+id = &"silent"
+speaker = &"speaker_ushen_line"
+text_key = &"CONV_USHEN_KNOCK_SILENT_ANSWER"
 next = &"last"
 
 [sub_resource type="Resource" id="n_last"]
@@ -78,6 +127,6 @@ faction = &"faction_ushen"
 channels = Array[StringName]([&"wormhole"])
 priority = 10
 start = &"l1"
-nodes = Array[Resource]([SubResource("n_l1"), SubResource("n_l2"), SubResource("n_ask"), SubResource("n_same"), SubResource("n_five"), SubResource("n_listen"), SubResource("n_last"), SubResource("n_end")])
+nodes = Array[Resource]([SubResource("n_l1"), SubResource("n_l2"), SubResource("n_ask"), SubResource("n_same"), SubResource("n_five"), SubResource("n_listen"), SubResource("n_voice"), SubResource("n_ask_word"), SubResource("n_echo"), SubResource("n_earth"), SubResource("n_silent"), SubResource("n_last"), SubResource("n_end")])
 id = &"conv_ushen_knock"
 once = true

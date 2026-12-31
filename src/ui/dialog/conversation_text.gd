@@ -89,7 +89,7 @@ static func header(state: GameState, conversation: ConversationDef) -> String:
 		return _tr(CallerRules.NAME_KEY)
 	if TeamContactRules.is_team_talk(conversation.id):
 		return _defined_name(state, TeamContactRules.LEADER_SPEAKER)
-	if FirstMeeting.in_person(state, conversation.faction):
+	if FirstMeeting.is_nameless(conversation.id):
 		return _tr(&"FACTION_UNKNOWN")
 	var faction: FactionDef = state.faction_defs.get(conversation.faction)
 	return String(conversation.faction) if faction == null else _tr(faction.name_key)

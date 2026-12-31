@@ -24,9 +24,9 @@ side entry points, and answers how the location pictures get made. It builds on
 - **Other entry points:** scattered puzzle pieces, and a mysterious caller after some time.
 - **Act 2 is about diplomacy:** first contact is made, and now it has to be handled.
 - **How Act 1 ends (owner, 2026-12-21):** the act is over the moment the player first makes contact
-  with living people, and the "Act 1 complete" card shows at once. Since 2026-12-24 that takes a
-  Contact team meeting the Ushen face to face; an answered hail is not enough
-  ([first-contact.md](first-contact.md) section 2). Earth does not know yet. Contact puts "Living people" on that location's record, a
+  with living people, and the "Act 1 complete" card shows at once. Since 2026-12-31 any contact
+  with any alien people counts: an answered hail, an incoming wormhole or a team of any kind on
+  their world ([first-contact.md](first-contact.md) section 2). Earth does not know yet. Contact puts "Living people" on that location's record, a
   finding worth $500k (a placeholder; double the first time). **Two hours after the player first
   reports it** the Committee's liaison calls. If the player never reports it, the Committee never
   calls: Act 2 will build on hiding them.

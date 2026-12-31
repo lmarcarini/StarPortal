@@ -205,7 +205,7 @@ CONV_TEAM_ACK_LEAVE_IT_CURIOUS,"A pity. Copy, we're leaving it.","Que pena. Copi
 CONV_SPEAKER_USHEN_TENDER,The figure,A figura
 SPEAKER_TITLE_USHEN_TENDER,Standing by the far Ring,De pé junto ao outro Anel
 CONV_SPEAKER_USHEN_KNOCK,Open channel,Canal aberto
-SPEAKER_TITLE_USHEN_KNOCK,No voice,Nenhuma voz
+SPEAKER_TITLE_USHEN_KNOCK,Sound only,Só som
 CONV_USHEN_KNOCK_1,(Three knocks. A pause. Three more.),(Três batidas. Uma pausa. Mais três.)
 CONV_USHEN_KNOCK_2,"(No voice and no words. It is something hard, struck by hand, very close to the far Ring.)","(Nenhuma voz, nenhuma palavra. É algo duro, batido à mão, muito perto do outro Anel.)"
 CONV_USHEN_KNOCK_SAME,Knock back the same way.,Responder com as mesmas batidas.
@@ -214,7 +214,14 @@ CONV_USHEN_KNOCK_LISTEN,Stay silent and listen.,Ficar em silêncio e escutar.
 CONV_USHEN_KNOCK_SAME_ANSWER,"(A long silence. Then four knocks, slower. Somebody is counting with you.)","(Um longo silêncio. Depois quatro batidas, mais lentas. Alguém está contando com você.)"
 CONV_USHEN_KNOCK_FIVE_ANSWER,"(A long silence. Then five knocks, spaced exactly like yours.)","(Um longo silêncio. Depois cinco batidas, com o mesmo ritmo das suas.)"
 CONV_USHEN_KNOCK_LISTEN_ANSWER,"(Slow, deep breathing. Cloth drags over stone. Then the three knocks again, softer.)","(Uma respiração lenta e profunda. Tecido arrastando na pedra. Depois as três batidas de novo, mais suaves.)"
-CONV_USHEN_KNOCK_LAST,"(The knocking stops, but nobody walks away. They are waiting for you to come. This is work for a Contact team.)","(As batidas param, mas ninguém se afasta. Estão esperando que você venha. Isto é trabalho para uma equipe de Contato.)"
+CONV_USHEN_KNOCK_VOICE,"(The knocking stops. Then a voice, for the first time: low, slow, and muffled, as if by a cloth. It says one word. ""Ushen"".)","(As batidas param. Então uma voz, pela primeira vez: grave, lenta e abafada, como se houvesse um pano sobre a boca. Diz uma palavra só. ""Ushen"".)"
+CONV_USHEN_KNOCK_ECHO,"Say its word back: ""Ushen"".","Repetir a palavra: ""Ushen""."
+CONV_USHEN_KNOCK_EARTH,"Answer with a word of your own: ""Earth"".","Responder com uma palavra sua: ""Terra""."
+CONV_USHEN_KNOCK_SILENT,"Say nothing.","Não dizer nada."
+CONV_USHEN_KNOCK_ECHO_ANSWER,"(A short, rough sound. It could be a laugh. The voice says the word again, slower, the way you teach a child.)","(Um som curto e áspero. Pode ser uma risada. A voz repete a palavra, mais devagar, como quem ensina uma criança.)"
+CONV_USHEN_KNOCK_EARTH_ANSWER,"(A pause. Then the voice tries it: ""Erss"". It tries twice more, and keeps the last one.)","(Uma pausa. Então a voz tenta: ""Terrh"". Tenta mais duas vezes e fica com a última.)"
+CONV_USHEN_KNOCK_SILENT_ANSWER,"(The voice waits. Then it says the word once more, very quietly, and does not ask again.)","(A voz espera. Depois diz a palavra mais uma vez, bem baixinho, e não insiste.)"
+CONV_USHEN_KNOCK_LAST,"(Something small catches fire, close to the far Ring, and burns steadily. Nobody walks away. Somebody is alive there. It is not a recording and it is not human, and now it knows about us.)","(Algo pequeno se acende perto do outro Anel e continua queimando. Ninguém se afasta. Há alguém vivo lá. Não é uma gravação, não é humano, e agora sabe que existimos.)"
 CONV_USHEN_WAITING_1,"(Three knocks, without hurry. Somebody is still there.)","(Três batidas, sem pressa. Ainda há alguém lá.)"
 CONV_USHEN_MEET_1,"Director, stay on the line. We are not alone here.","Diretor, fique na linha. Não estamos sozinhos aqui."
 CONV_USHEN_MEET_2,"Somebody is standing by the Ring. Two metres tall, even bent over. Skin like bark. It is not human, Director. It is not like anything I have seen.","Tem alguém de pé junto ao Anel. Dois metros de altura, mesmo curvado. A pele parece casca de árvore. Não é humano, diretor. Não se parece com nada que eu já tenha visto."

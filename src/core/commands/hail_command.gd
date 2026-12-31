@@ -1,9 +1,8 @@
 class_name HailCommand
 extends Command
 ## The player hails the world the Ring is locked to: the best wormhole conversation of the
-## world's faction starts (meeting the faction the first time
-## and putting living people on the record, unless they are met only face to face:
-## FirstMeeting), or the Log reads "No answer.".
+## world's faction starts (meeting the faction the first time, which is first contact:
+## Act1Rules, and putting living people on the record), or the Log reads "No answer.".
 ## Bible: docs/content/m4-core-systems.md section 3 (Hail)
 
 ## The command's stable type id.
@@ -37,9 +36,8 @@ func apply(state: GameState) -> void:
 	if conversation.is_empty():
 		state.events.post(&"hail_unanswered", [world])
 		return
-	if not FirstMeeting.in_person(state, faction):
-		FactionRules.meet(state, faction)
-		FirstMeeting.note_people(state, world, SOURCE)
+	FactionRules.meet(state, faction)
+	FirstMeeting.note_people(state, world, SOURCE)
 	ConversationRules.start(state, conversation, &"wormhole", world)
 
 
