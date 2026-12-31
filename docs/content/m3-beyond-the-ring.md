@@ -268,9 +268,14 @@ wait until after the loop iteration, since check-ins ask nothing.
 **Trouble during the day (owner, 2026-12-28).** An open portal means more safety. Each day's event
 happens at an hour nobody knows, 6 to 18 hours into the day (`FieldTrouble`).
 
-- **Portal closed.** The setback lands at that hour. The base learns of it when it next hears from
-  the team, or when the team is home: until then the team card, the roster, the Log and the trip's
-  page do not tell.
+- **Portal closed, no Ring radio.** The setback lands at that hour. The base learns of it when it
+  next hears from the team, or when the team is home: until then the team card, the roster, the Log
+  and the trip's page do not tell.
+- **Portal closed, with the Ring radio (owner, 2026-12-31): the team dials home.** A team can talk
+  only through an open Ring, so it opens its own, at no charge to the base, and calls as below before
+  anyone is hurt. It dials once. If the base's Ring is busy, the Shutter shuts the call out or nobody
+  answers, the team takes its chances: the setback lands, as without the radio. Its Ring closes when
+  the talk ends, unless it was told to come home, which it does through it.
 - **Portal open to the team, with the Ring radio (S18).** After 30 minutes the team gets on with the
   day's risky work while the base listens, so the event comes then. If the check fails and would hurt
   someone or cut the team off, the leader **calls first**, says what is happening, and waits. The

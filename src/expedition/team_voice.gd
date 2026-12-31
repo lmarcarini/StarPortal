@@ -19,6 +19,8 @@ const GREETINGS: int = 2
 const HAIL_KEY: StringName = &"CONV_TEAM_HAIL_1"
 ## The opening of a call about trouble: a temper line and what is happening.
 const TROUBLE_KEY: StringName = &"CONV_TEAM_TROUBLE_1"
+## The same opening when the team opened its own Ring to call.
+const TROUBLE_CALL_KEY: StringName = &"CONV_TEAM_TROUBLE_CALL_1"
 ## Lines with one version for each temper.
 const TEMPER_KEYS: Array[StringName] = [
 	&"CONV_TEAM_CALL_1",
@@ -81,7 +83,7 @@ static func keys(key: StringName, voice: String) -> Array[StringName]:
 			StringName("TEAM_VOICE_OPEN_%s_%s" % [parts[2], temper]),
 			StringName("TEAM_VOICE_%s_%s" % [parts[1].to_upper(), temper]),
 		]
-	if key == TROUBLE_KEY:
+	if key in [TROUBLE_KEY, TROUBLE_CALL_KEY]:
 		var opening := StringName("%s_%s" % [key, temper])
 		if parts.size() < 4:
 			return [opening]

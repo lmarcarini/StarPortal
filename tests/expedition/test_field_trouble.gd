@@ -25,7 +25,11 @@ var _draws: int = 0
 func before_test() -> void:
 	_state = Fixture.state()
 	_state.flags[ResearchPerks.RING_RADIO] = true
-	for id: StringName in [TeamContactRules.HAIL_CONVERSATION, FieldTrouble.CONVERSATION]:
+	for id: StringName in [
+		TeamContactRules.HAIL_CONVERSATION,
+		FieldTrouble.CONVERSATION,
+		FieldTrouble.RING_CONVERSATION
+	]:
 		_state.conversation_defs[id] = load("res://data/conversations/%s.tres" % id)
 	_draws = 0
 	_setback = LIGHT
@@ -78,6 +82,7 @@ func _answer(index: int) -> void:
 
 
 func test_with_the_portal_closed_it_strikes_at_a_hidden_hour() -> void:
+	_state.flags.erase(ResearchPerks.RING_RADIO)
 	_send(true)
 	var strikes: int = FieldTrouble.strikes_at(_plan)
 	assert_int(strikes - _plan.departed_tick).is_between(6 * 60, 18 * 60 - 1)
@@ -160,6 +165,8 @@ func test_a_cut_off_team_is_saved_by_a_portal_opened_in_time() -> void:
 	Fixture.advance(_simulation, FieldTrouble.strikes_at(_plan) - _state.clock.tick + 1)
 	assert_object(_plan.trouble).is_not_null()
 	assert_int(_plan.mode).is_equal(ExpeditionState.Mode.AWAY)
+	# Nobody answered when it dialled home.
+	_simulation.submit(IgnoreIncomingCommand.new())
 	ProbeFixture.open(_simulation)
 	Fixture.advance(_simulation, 1)
 	assert_bool(_is_called()).is_true()

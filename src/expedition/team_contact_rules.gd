@@ -54,7 +54,7 @@ static func is_team_call(state: GameState) -> bool:
 ## leader's call about trouble, a find or a first meeting.
 static func is_team_talk(conversation: StringName) -> bool:
 	var in_field: bool = (
-		conversation in [HAIL_CONVERSATION, CALL_CONVERSATION, FieldTrouble.CONVERSATION]
+		conversation in [HAIL_CONVERSATION, CALL_CONVERSATION] or FieldTrouble.is_call(conversation)
 	)
 	return in_field or FindCall.is_call(conversation) or FirstMeeting.is_meeting(conversation)
 
@@ -80,9 +80,9 @@ static func leader_name(state: GameState) -> String:
 	return "" if person == null else person.name
 
 
-## Records that the base heard from the team now, and who was hurt.
-static func hear(state: GameState) -> void:
-	var plan: ExpeditionState = state.expedition
+## Records that the base heard from [param plan]'s team now (the team out now without one), and who
+## was hurt.
+static func hear(state: GameState, plan: ExpeditionState = state.expedition) -> void:
 	plan.heard_tick = state.clock.tick
 	plan.heard_days = plan.day_results.size()
 	plan.heard_hurt = TeamHealth.hurt(state, plan)
@@ -97,8 +97,8 @@ static func due_tick_of(plan: ExpeditionState) -> int:
 
 ## Which orders are open now: to a team AWAY on a hail, carry on, come home and stay longer; to
 ## a team MISSING, on its own call or on the base's wormhole to its world (HAIL TEAM, which
-## replaces the Signal, M9-06), come through and hold on, until it is already coming through;
-## else none.
+## replaces the Signal, M9-06), come through and hold on, until it is already coming through; to a
+## team in trouble, on either Ring, wait it out, leave it and come home; else none.
 static func open_orders(state: GameState) -> Array[Order]:
 	var plan: ExpeditionState = talk_target(state)
 	if plan == null:
@@ -108,9 +108,11 @@ static func open_orders(state: GameState) -> Array[Order]:
 		return []
 	if missing and (is_team_call(state) or ExpeditionRescue.is_open_to_team(state)):
 		return [Order.COME_THROUGH, Order.HOLD_ON]
-	if can_hail_team(state) and plan.mode == ExpeditionState.Mode.AWAY:
-		if plan.trouble != null:
-			return [Order.STAY_LONGER, Order.LEAVE_IT, Order.COME_HOME]
+	if plan.mode != ExpeditionState.Mode.AWAY:
+		return []
+	if plan.trouble != null and (can_hail_team(state) or is_team_call(state)):
+		return [Order.STAY_LONGER, Order.LEAVE_IT, Order.COME_HOME]
+	if can_hail_team(state):
 		return [Order.CARRY_ON, Order.COME_HOME, Order.STAY_LONGER]
 	return []
 
@@ -131,36 +133,50 @@ static func give_order(state: GameState, order: Order) -> void:
 		Order.STAY_LONGER:
 			plan.trouble = null
 			plan.delay_ticks += TimeMath.TICKS_PER_DAY
+			hang_up(state, plan)
 		Order.LEAVE_IT:
 			FieldTrouble.leave_it(state, plan)
+			hang_up(state, plan)
 		Order.COME_THROUGH:
 			plan.signal_tick = state.clock.tick
 			state.events.post(&"rescue_signal_sent", [plan.world_id])
 		Order.HOLD_ON:
-			RingControl.close(state.gate)
-			state.events.post(&"wormhole_closed", [&"call_ended"])
+			_close(state)
 	state.events.post(&"team_ordered", [plan.world_id, ORDER_NAMES[order]])
 
 
-## The team calls: an incoming friendly wormhole from its world waits for an answer.
-static func start_call(state: GameState) -> void:
+## Ends the call of [param plan]'s team when it came through the team's own Ring: that Ring closes.
+## The base's own wormhole stays open.
+static func hang_up(state: GameState, plan: ExpeditionState) -> void:
+	if is_team_call(state) and state.gate.connected_world_id == plan.world_id:
+		_close(state)
+
+
+## The team calls: an incoming friendly wormhole from its world waits for an answer, which starts
+## [param conversation] (its call for help without one).
+static func start_call(state: GameState, conversation: StringName = &"") -> void:
 	var gate: GateState = state.gate
 	gate.incoming_faction = TEAM_CALLER
-	gate.incoming_conversation = &""
+	gate.incoming_conversation = conversation
 	gate.incoming_until_tick = state.clock.tick + state.balance.incoming_answer_minutes
 	state.events.post(&"incoming_wormhole", [TEAM_CALLER])
 
 
 ## The base answers the call of the calling team (ExpeditionsState.caller): the Ring locks to
-## its world at no charge. Does nothing when that team is no longer out.
+## its world at no charge. Does nothing when that team is no longer out, or in trouble no more.
 static func answer_call(state: GameState) -> void:
 	var plan: ExpeditionState = state.expeditions.caller()
-	if plan == null:
+	var in_trouble: bool = state.gate.incoming_conversation == FieldTrouble.RING_CONVERSATION
+	if plan == null or (in_trouble and plan.trouble == null):
+		state.expeditions.caller_number = 0
 		state.gate.clear_incoming()
 		return
 	RingControl.answer_incoming(state.gate, plan.world_id, state.clock.tick)
 	plan.calling = false
 	state.expeditions.caller_number = 0
+	if in_trouble:
+		FieldTrouble.talk(state, plan, FieldTrouble.RING_CONVERSATION, &"incoming")
+		return
 	hear(state)
 	state.events.post(&"team_called", [plan.world_id])
 	if ConversationRules.start(state, CALL_CONVERSATION, &"incoming", plan.world_id):
@@ -215,3 +231,8 @@ static func ignore_call(state: GameState) -> void:
 		return
 	plan.calling = false
 	state.events.post(&"team_call_missed", [plan.world_id])
+
+
+static func _close(state: GameState) -> void:
+	RingControl.close(state.gate)
+	state.events.post(&"wormhole_closed", [&"call_ended"])

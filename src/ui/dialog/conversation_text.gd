@@ -103,7 +103,9 @@ static func channel(state: GameState, active: ActiveConversation) -> String:
 	)
 	var key: StringName = CHANNEL_KEYS.get(active.channel, &"DIALOG_CHANNEL_RING")
 	var def: ConversationDef = state.conversation_defs.get(active.conversation)
-	if CallerRules.is_nameless(def):
+	if active.channel == &"incoming" and TeamContactRules.is_team_talk(active.conversation):
+		key = &"DIALOG_CHANNEL_TEAM"
+	elif CallerRules.is_nameless(def):
 		key = &"DIALOG_CHANNEL_CALLER"
 	return _tr(key).format({"world": world.to_upper()})
 

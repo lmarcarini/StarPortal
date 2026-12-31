@@ -6,13 +6,17 @@ extends RefCounted
 ## open to the team's world, the team gets on with the day's risky work while the base listens: the
 ## event comes after WATCH_TICKS, and if it goes wrong the leader calls before anyone is hurt. The
 ## player has them wait it out (a day more), leave it (the day is wasted) or come home now; a call
-## that ends with no order leaves the team to its luck. An event that would cut the team off
+## that ends with no order leaves the team to its luck. With the portal closed the team opens its
+## own Ring and calls (owner, 2026-12-31): once, and only while the base's Ring is free; a call
+## missed or shut out leaves it to its luck too. An event that would cut the team off
 ## (Setback.MISSED) waits the same way until the day ends, so a portal opened in time still saves
 ## them. Mutates: call only from SimSystem.tick() or Command.apply().
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Trouble during the day)
 
-## The conversation of the leader's call.
+## The conversation of the leader's call through the base's open portal.
 const CONVERSATION: StringName = &"conv_team_trouble"
+## The same call through the team's own Ring.
+const RING_CONVERSATION: StringName = &"conv_team_trouble_call"
 ## Event posted when a tracked team (S24) is cut off, with its world id.
 const EVENT: StringName = &"team_in_trouble"
 ## The event of a day comes this long after the day begins, at the earliest (6 hours) ...
@@ -53,11 +57,29 @@ static func can_call(state: GameState, plan: ExpeditionState) -> bool:
 	return TeamContactRules.can_hail_team(state) and TeamContactRules.talk_target(state) == plan
 
 
+## True when [param plan]'s team can open its own Ring and call the base now: the base has the Ring
+## radio, its Ring is free, and nobody is talking.
+static func can_dial(state: GameState, plan: ExpeditionState) -> bool:
+	if plan.scripted or plan.coming_home or plan.mode != ExpeditionState.Mode.AWAY:
+		return false
+	if state.conversations.active != null:
+		return false
+	var radio: bool = ResearchPerks.has(state, ResearchPerks.RING_RADIO)
+	return radio and IncomingCalls.is_ring_free(state)
+
+
+## True when [param conversation] is a leader's call about trouble, through either Ring.
+static func is_call(conversation: StringName) -> bool:
+	return conversation in [CONVERSATION, RING_CONVERSATION]
+
+
 ## True when a failed check costing [param cost] (as it would land) waits instead of landing now.
 static func is_held(state: GameState, plan: ExpeditionState, cost: FieldEventDef.Setback) -> bool:
 	if cost == FieldEventDef.Setback.WASTED:
 		return false
-	return cost == FieldEventDef.Setback.MISSED or can_call(state, plan)
+	if cost == FieldEventDef.Setback.MISSED:
+		return true
+	return can_call(state, plan) or can_dial(state, plan)
 
 
 ## Holds [param trouble] over [param plan]'s team; the base knows at once with the Health tracker.
@@ -67,16 +89,20 @@ static func hold(state: GameState, plan: ExpeditionState, trouble: HeldTrouble) 
 		state.events.post(EVENT, [plan.world_id])
 
 
-## One tick of the trouble of [param plan]'s team, if any: the leader calls as soon as they can, and
-## the setback lands once the call has ended with no order, or at once when they cannot call (an
-## event that cuts them off waits for the portal until the day ends).
+## One tick of the trouble of [param plan]'s team, if any: the leader calls as soon as they can, or
+## dials the base once, and the setback lands once the call has ended with no order, or at once when
+## they cannot call or nobody answered (an event that cuts them off waits for the portal until the
+## day ends).
 static func tick(state: GameState, plan: ExpeditionState) -> void:
-	if plan.trouble == null or _is_calling(state, plan):
+	if plan.trouble == null or _is_calling(state, plan) or _is_ringing(state, plan):
 		return
 	if plan.trouble.called:
 		land(state, plan)
+		TeamContactRules.hang_up(state, plan)
 	elif can_call(state, plan):
-		_call(state, plan)
+		talk(state, plan, CONVERSATION, &"wormhole")
+	elif not plan.trouble.dialled and can_dial(state, plan):
+		_dial(state, plan)
 	elif plan.trouble.setback != FieldEventDef.Setback.MISSED:
 		land(state, plan)
 
@@ -86,6 +112,19 @@ static func land(state: GameState, plan: ExpeditionState) -> void:
 	var trouble: HeldTrouble = plan.trouble
 	plan.trouble = null
 	plan.today = ExpeditionFieldDay.land(state, trouble)
+
+
+## The leader of [param plan]'s team tells the base about its trouble in [param conversation], on
+## [param channel].
+static func talk(
+	state: GameState, plan: ExpeditionState, conversation: StringName, channel: StringName
+) -> void:
+	plan.trouble.called = true
+	TeamContactRules.hear(state, plan)
+	state.events.post(&"team_called", [plan.world_id])
+	if ConversationRules.start(state, conversation, channel, plan.world_id):
+		var voice: String = TeamVoice.of(state, plan)
+		state.conversations.active.voice = TeamVoice.about(voice, plan.trouble.event_id)
 
 
 ## The base told [param plan]'s team to leave it: the day is wasted and nobody is hurt.
@@ -105,13 +144,15 @@ static func _is_watched(state: GameState, plan: ExpeditionState) -> bool:
 
 static func _is_calling(state: GameState, plan: ExpeditionState) -> bool:
 	var active: ActiveConversation = state.conversations.active
-	return active != null and active.conversation == CONVERSATION and active.world == plan.world_id
+	return active != null and is_call(active.conversation) and active.world == plan.world_id
 
 
-static func _call(state: GameState, plan: ExpeditionState) -> void:
-	plan.trouble.called = true
-	TeamContactRules.hear(state)
-	state.events.post(&"team_called", [plan.world_id])
-	if ConversationRules.start(state, CONVERSATION, &"wormhole", plan.world_id):
-		var voice: String = TeamVoice.of(state, plan)
-		state.conversations.active.voice = TeamVoice.about(voice, plan.trouble.event_id)
+static func _is_ringing(state: GameState, plan: ExpeditionState) -> bool:
+	return IncomingCalls.team(state) == plan
+
+
+static func _dial(state: GameState, plan: ExpeditionState) -> void:
+	plan.trouble.dialled = true
+	state.expeditions.caller_number = plan.number
+	TeamContactRules.start_call(state, RING_CONVERSATION)
+	state.events.post(&"notice_posted", [GateSystem.INCOMING_NOTICE])

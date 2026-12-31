@@ -9,7 +9,8 @@ extends RefCounted
 ## teams. Mutates: call only from Command.apply() or SimSystem.tick().
 ## Bible: docs/content/interface-rethink.md section 4 (Gate, Incoming calls)
 
-## GateState.incoming_conversation of a team coming home (its call for help has none).
+## GateState.incoming_conversation of a team coming home (its call for help has none, one
+## about trouble FieldTrouble.RING_CONVERSATION).
 const CALL: StringName = &"team_return"
 ## Minutes a team shut out waits before it calls again (6 hours).
 const RETRY_TICKS: int = 6 * 60

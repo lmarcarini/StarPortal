@@ -98,6 +98,8 @@ static func _resolve_team(state: GameState, opened: bool) -> void:
 	var plan: ExpeditionState = state.expeditions.caller()
 	if plan == null:
 		state.gate.clear_incoming()
+	elif not opened and state.gate.incoming_conversation == FieldTrouble.RING_CONVERSATION:
+		TeamContactRules.ignore_call(state)
 	elif not opened:
 		TeamReturn.shut_out(state, plan)
 	elif state.gate.incoming_conversation == TeamReturn.CALL:

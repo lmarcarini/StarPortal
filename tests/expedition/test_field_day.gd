@@ -32,7 +32,7 @@ func test_each_day_posts_one_event_matching_its_result() -> void:
 		rng.seed = seed
 		var result: String = ExpeditionFieldDay.resolve(game, 0, rng)
 		if result.is_empty():
-			assert_int(game.expedition.trouble.setback).is_equal(FieldEventDef.Setback.MISSED)
+			assert_int(game.expedition.trouble.setback).is_not_equal(FieldEventDef.Setback.WASTED)
 			result = ExpeditionFieldDay.land(game, game.expedition.trouble)
 		var events: Array[SimEvent] = game.events.drain().filter(
 			func(e: SimEvent) -> bool: return e.name == ExpeditionFieldDay.EVENT
@@ -154,7 +154,8 @@ func test_event_confirms_its_category_with_its_reason() -> void:
 		var game: GameState = _away()
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed
-		ExpeditionFieldDay.resolve(game, 0, rng)
+		if ExpeditionFieldDay.resolve(game, 0, rng).is_empty():
+			ExpeditionFieldDay.land(game, game.expedition.trouble)
 		var args: Array = (
 			game
 			. events

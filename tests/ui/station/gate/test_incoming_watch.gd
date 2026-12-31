@@ -105,6 +105,28 @@ func test_the_closed_shutter_keeps_them_out() -> void:
 	assert_bool(_view.portal.visible).is_false()
 
 
+## A team in trouble dials home (FieldTrouble): let in, its leader talks while time is held.
+func test_a_team_in_trouble_talks_once_the_ring_opens() -> void:
+	_state().flags[ResearchPerks.RING_RADIO] = true
+	_state().conversation_defs[FieldTrouble.RING_CONVERSATION] = load(
+		"res://data/conversations/%s.tres" % FieldTrouble.RING_CONVERSATION
+	)
+	_world = _state().galaxy.all_worlds()[0].id
+	Trip.add_soldiers(_state())
+	Trip.set_trip(_state(), ExpeditionState.Purpose.SCIENTIFIC, _world)
+	var plan: ExpeditionState = _state().expedition
+	var leader: PersonState = _state().staff.find_person(plan.leader_id)
+	var light: FieldEventDef.Setback = FieldEventDef.Setback.LIGHT
+	plan.trouble = HeldTrouble.create(&"loose_scree", light, leader)
+	FieldTrouble.tick(_state(), plan)
+	SimClock.step_ticks(1)
+	assert_int(_watch().get_stage()).is_equal(IncomingWatch.Stage.LOCKING)
+	_play(IncomingWatch.SEAL_SECONDS * 8.0 + IncomingWatch.OPENING_SECONDS + 0.3)
+	var active: ActiveConversation = _state().conversations.active
+	assert_str(String(active.conversation)).is_equal(String(FieldTrouble.RING_CONVERSATION))
+	assert_bool(leader.is_injured()).is_false()
+
+
 func test_a_shutter_still_closing_is_thrown_open() -> void:
 	var plan: ExpeditionState = _call()
 	_play(IncomingWatch.SEAL_SECONDS * 7.0)
