@@ -35,6 +35,8 @@ func before_test() -> void:
 		game.artefact_defs[artefact.id] = artefact
 	for conversation: ConversationDef in defs.conversations:
 		game.conversation_defs[conversation.id] = conversation
+	# A named location: the report's rows lead out at once.
+	game.worlds.names[Fixture.WORLD_ID] = "Verdant"
 	_simulation = Fixture.simulation(game)
 	EventBus.bind_simulation(_simulation)
 	SimClock.start(_simulation)

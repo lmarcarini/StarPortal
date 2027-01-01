@@ -120,3 +120,46 @@ func test_finds_closes_the_report_then_asks() -> void:
 	report.call(&"_ask_for_finds")
 	assert_array(asked).is_equal([false])
 	assert_bool(_view.get_locker().get_screen().visible).is_true()
+
+
+## Owner, 2027-01-01: a team home from a location with no name: the report asks for one, and no
+## way out opens until it has it. Enter saves it.
+func test_the_report_asks_for_a_name() -> void:
+	Settings.set_value(&"gameplay", SETTING, true)
+	var world: StringName = Fixture.DialFixture.OPEN_ID
+	var worlds: WorldsState = _simulation.state.worlds
+	WorldProgress.raise_status(_simulation.state, world, WorldsState.WorldStatus.VISITED)
+	_return()
+	var report: TeamReportScreen = _view.get_team_report()
+	var slip: NameSlip = report.get_name_slip()
+	assert_bool(slip.is_asking()).is_true()
+	assert_bool(report.get_close_key().disabled).is_true()
+	var asked: Array[bool] = []
+	report.world_requested.connect(func(_world: StringName) -> void: asked.append(true))
+	report.call(&"_ask_for_world")
+	assert_array(asked).is_empty()
+	assert_bool(report.visible).is_true()
+	slip.get_field().text_submitted.emit("")
+	assert_str(worlds.name_of(world)).is_empty()
+	slip.get_field().text = "New Eden"
+	slip.get_field().text_submitted.emit("New Eden")
+	assert_str(worlds.name_of(world)).is_equal("New Eden")
+	report.get_close_key().activated.emit()
+	assert_bool(report.visible).is_false()
+	assert_int(SimClock.get_mode()).is_not_equal(ClockState.Mode.HELD)
+	_return()
+	assert_bool(slip.is_asking()).is_false()
+	report.close()
+
+
+## Nobody came home, so nobody has seen the place.
+func test_a_lost_team_names_nothing() -> void:
+	var world: StringName = Fixture.DialFixture.OPEN_ID
+	WorldProgress.raise_status(_simulation.state, world, WorldsState.WorldStatus.VISITED)
+	var debrief := DebriefRules.Debrief.new()
+	debrief.world_id = world
+	debrief.outcome = DebriefRules.Outcome.LOST
+	var report: TeamReportScreen = _view.get_team_report()
+	report.open(debrief)
+	assert_bool(report.get_name_slip().is_asking()).is_false()
+	report.close()

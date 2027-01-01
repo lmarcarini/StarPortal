@@ -151,6 +151,8 @@ func _hail_and_bring_home(world: StringName) -> void:
 	_until(func() -> bool: return _state().expedition.mode == ExpeditionState.Mode.IDLE)
 	var report: TeamReportScreen = _view.get_team_report()
 	assert_bool(report.visible).is_true()
+	if report.get_name_slip().is_asking():
+		report.get_name_slip().get_suggest_key().pressed.emit()
 	report.get_close_key().activated.emit()
 	assert_bool(report.visible).is_false()
 	_until(_idle)

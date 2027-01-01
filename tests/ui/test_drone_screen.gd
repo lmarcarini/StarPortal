@@ -27,6 +27,7 @@ func before_test() -> void:
 	_view = Fixture.view_of(_holder)
 	_view.setup(_simulation)
 	ProbeFixture.open(_simulation)
+	_simulation.state.worlds.names[ProbeFixture.WORLD_ID] = "Verdant"
 	SimClock.pause()
 	await get_tree().process_frame
 
@@ -227,3 +228,30 @@ func test_the_manual_opens_beside_the_photo() -> void:
 	assert_int(_screen().get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
 	_cancel()
 	assert_bool(_screen().is_open()).is_false()
+
+
+## Owner, 2027-01-01: the first look at a location asks for its name. Time is held, and neither
+## Back nor Esc leaves until there is one; the next flight asks nothing.
+func test_the_first_flight_asks_for_a_name() -> void:
+	_simulation.state.worlds.names.clear()
+	await _land()
+	var slip: NameSlip = _screen().get_name_slip()
+	assert_bool(slip.is_asking()).is_true()
+	assert_object(_screen().get_default_focus()).is_same(slip.get_field())
+	assert_bool(_screen().get_back_button().disabled).is_true()
+	assert_int(SimClock.get_mode()).is_equal(ClockState.Mode.HELD)
+	_cancel()
+	assert_bool(_screen().is_open()).is_true()
+	slip.get_field().text = "   "
+	slip.get_field().text_changed.emit("   ")
+	assert_bool(_screen().get_back_button().disabled).is_true()
+	slip.get_field().text = " New Eden "
+	slip.get_field().text_changed.emit(" New Eden ")
+	assert_bool(_screen().get_back_button().disabled).is_false()
+	_screen().get_back_button().pressed.emit()
+	assert_bool(_screen().is_open()).is_false()
+	assert_int(SimClock.get_mode()).is_not_equal(ClockState.Mode.HELD)
+	assert_str(_simulation.state.worlds.name_of(ProbeFixture.WORLD_ID)).is_equal("New Eden")
+	await _land()
+	assert_bool(slip.is_asking()).is_false()
+	assert_bool(_screen().get_back_button().disabled).is_false()

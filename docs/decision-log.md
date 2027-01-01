@@ -821,3 +821,9 @@ Each entry has four fields:
 - **Decision:** Act 1 ends on the first contact with any alien people: an answered hail, an answered incoming wormhole, or a team of any purpose on the Ushen's world. This replaces the 2026-12-24 rule that only a Contact team face to face counts. The Ushen's knocking becomes a scene that ends with a voice and a word, and the face-to-face meeting still plays once afterwards. The card's picture fits how contact was made.
 - **Reason:** Owner, 2026-12-31, after the blind playtest: a radio call or any kind of contact should start Act 2, with a scene. The player had the Ushen's address and heard the knocking, but only a team led by a medic could end the act. The words of the scene and the two new pictures are Claude's proposal.
 - **Bible section:** [content/first-contact.md](content/first-contact.md) section 2, [content/act1-locations.md](content/act1-locations.md) section 1
+
+## 2027-01-01 — A new location must be named at the first look
+
+- **Decision:** The player must name a location the first time they see it: at the first team's report or at the first Drone flight's summary, whichever comes first. Time is held, the way out stays shut until there is a name, and a SUGGEST key fills one in. A trip nobody came home from does not ask. The name can still be changed in the folder.
+- **Reason:** Owner, 2027-01-01, after the blind playtest ended with nearly every world called "Unnamed location". The owner proposed the first return of a team and left the moment open; the Drone's flight was added because later in Act 1 it is the first look. The SUGGEST key and its names are Claude's proposal, needed for a gamepad.
+- **Bible section:** [content/location-record.md](content/location-record.md) section 1

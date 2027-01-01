@@ -8,6 +8,8 @@ extends CanvasLayer
 ## (DroneFeed) flies the sweep, with one key, RETURN (or Esc / B), that cuts it short. SUMMARY:
 ## the photo that went into the record, under a card with the outcome and the photo's estimates
 ## (DroneReadings), a key to the manual (DroneManualSheet), and BACK (or Esc / B) to the portal.
+## Over a location with no name yet the card asks for one (NameSlip): time is held and BACK stays
+## off until it has it.
 ## Bible: docs/content/location-record.md section 4 (Steps 2 and 3)
 
 ## The screen opened or closed.
@@ -19,14 +21,8 @@ enum Phase { HIDDEN, LAUNCH, FEED, SUMMARY }
 
 ## Canvas layer: over the frame, under the screen grain.
 const LAYER: int = 40
-## The summary card's width, and its gap from the bottom.
-const CARD_WIDTH: float = 560.0
-const CARD_MARGIN: float = 64.0
-const HEADLINE_SIZE: int = 22
-const LINE_SIZE: int = 18
-const BUTTON_FONT: int = 22
-## The buttons' least size.
-const BUTTON_MIN: Vector2 = Vector2(200, 56)
+## The gap between the buttons and the screen's edges.
+const CARD_MARGIN: float = DroneSummaryCard.MARGIN
 ## Seconds the white flash takes to clear off the feed.
 const FLASH_SECONDS: float = 0.6
 
@@ -52,11 +48,8 @@ var _feed := DroneFeed.new()
 var _return_button := Button.new()
 var _thermal_button := Button.new()
 var _has_thermal: bool = false
-var _card := PanelContainer.new()
-var _headline := Label.new()
-var _lines := VBoxContainer.new()
-var _back_button := Button.new()
 var _manual := DroneManualSheet.new()
+var _card := DroneSummaryCard.new(_manual.get_key())
 
 
 func _init() -> void:
@@ -79,7 +72,7 @@ func _init() -> void:
 	_feed.finished.connect(_on_feed_finished)
 	_feed.cut.connect(func() -> void: Audio.cut_drone_flight())
 	_return_button.text = &"DRONE_RETURN"
-	_style_button(_return_button)
+	DroneSummaryCard.style_button(_return_button)
 	_return_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_return_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_return_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -88,15 +81,15 @@ func _init() -> void:
 	_root.add_child(_return_button)
 	_thermal_button.text = &"DRONE_THERMAL"
 	_thermal_button.toggle_mode = true
-	_style_button(_thermal_button)
+	DroneSummaryCard.style_button(_thermal_button)
 	_thermal_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_thermal_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_thermal_button.position += Vector2(CARD_MARGIN, -CARD_MARGIN)
 	_thermal_button.toggled.connect(_on_thermal_toggled)
 	_root.add_child(_thermal_button)
-	_root.add_child(_build_card())
+	_root.add_child(_card)
 	_root.add_child(_manual)
-	_back_button.pressed.connect(close)
+	_card.get_back_button().pressed.connect(_leave)
 	_flash.color = Color(1, 1, 1, 0)
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -195,7 +188,13 @@ func is_open() -> bool:
 
 ## Returns the control that should hold focus: Return during the feed, then Back.
 func get_default_focus() -> Control:
-	return _back_button if _phase == Phase.SUMMARY else _return_button
+	if _phase != Phase.SUMMARY:
+		return _return_button
+	return (
+		_card.get_name_slip().get_field()
+		if _card.get_name_slip().is_asking()
+		else _card.get_back_button()
+	)
 
 
 ## Returns the live feed.
@@ -205,12 +204,17 @@ func get_feed() -> DroneFeed:
 
 ## Returns the summary's Back button.
 func get_back_button() -> Button:
-	return _back_button
+	return _card.get_back_button()
 
 
 ## Returns the manual beside the summary's photo.
 func get_manual() -> DroneManualSheet:
 	return _manual
+
+
+## Returns the slip that asks for the location's name.
+func get_name_slip() -> NameSlip:
+	return _card.get_name_slip()
 
 
 ## Returns the feed's Return button.
@@ -225,16 +229,12 @@ func get_thermal_button() -> Button:
 
 ## Returns the summary's headline; "" while the feed plays.
 func get_headline() -> String:
-	return _headline.text
+	return _card.get_headline()
 
 
 ## Returns the summary's estimate lines, in order.
 func get_lines() -> PackedStringArray:
-	var texts: PackedStringArray = []
-	for child: Node in _lines.get_children():
-		if child is Label and not child.is_queued_for_deletion():
-			texts.append((child as Label).text)
-	return texts
+	return _card.get_lines()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -244,44 +244,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _phase == Phase.LAUNCH or _phase == Phase.FEED:
 		cut_short()
 	elif not _manual.close():
+		_leave()
+
+
+## BACK, Esc or B on the summary: closes it once the location has its name.
+func _leave() -> void:
+	if _card.get_name_slip().commit():
 		close()
-
-
-func _build_card() -> Control:
-	_card.custom_minimum_size = Vector2(CARD_WIDTH, 0.0)
-	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_card.position.y -= CARD_MARGIN
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(0.05, 0.06, 0.07, 0.85)
-	panel.set_corner_radius_all(4)
-	panel.set_content_margin_all(24.0)
-	_card.add_theme_stylebox_override(&"panel", panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 8)
-	_card.add_child(column)
-	_headline.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_headline.add_theme_font_size_override(&"font_size", HEADLINE_SIZE)
-	column.add_child(_headline)
-	_lines.add_theme_constant_override(&"separation", 2)
-	column.add_child(_lines)
-	_back_button.text = &"DRONE_BACK"
-	_style_button(_back_button)
-	var keys := HBoxContainer.new()
-	keys.alignment = BoxContainer.ALIGNMENT_END
-	keys.add_theme_constant_override(&"separation", 12)
-	_style_button(_manual.get_key())
-	keys.add_child(_manual.get_key())
-	keys.add_child(_back_button)
-	column.add_child(keys)
-	return _card
-
-
-func _style_button(key: Button) -> void:
-	key.custom_minimum_size = BUTTON_MIN
-	key.add_theme_font_size_override(&"font_size", BUTTON_FONT)
 
 
 func _set_phase(phase: Phase) -> void:
@@ -295,6 +264,9 @@ func _set_phase(phase: Phase) -> void:
 	_manual.offer(_simulation if phase == Phase.SUMMARY else null)
 	if phase == Phase.SUMMARY:
 		_fill_summary()
+		_card.get_name_slip().ask(_simulation, _world)
+	else:
+		_card.get_name_slip().dismiss()
 	if was != phase:
 		_refresh_sound(phase)
 		changed.emit()
@@ -307,27 +279,13 @@ func _refresh_sound(phase: Phase) -> void:
 
 
 func _fill_summary() -> void:
-	_headline.text = DroneReadings.headline(_outcome)
-	for child: Node in _lines.get_children():
-		_lines.remove_child(child)
-		child.queue_free()
 	if _simulation == null:
 		return
 	var state: GameState = _simulation.state
 	var scene: WorldScene = SceneNow.of(state, _world)
 	if scene != null:
 		_photo.show_photo(scene, _stamp(state, _world), _make_team)
-	var lines: PackedStringArray = DroneReadings.lines(state, _world)
-	var papers: String = DroneReadings.papers(state, _world)
-	if not papers.is_empty():
-		lines.append(papers)
-	for line: String in lines:
-		var label := Label.new()
-		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_font_size_override(&"font_size", LINE_SIZE)
-		label.text = line
-		_lines.add_child(label)
+	_card.show_flight(state, _world, _outcome)
 
 
 ## The team out on the flight's world, for its picture of [param spec]; null with none there.

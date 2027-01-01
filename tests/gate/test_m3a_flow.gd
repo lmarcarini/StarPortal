@@ -115,6 +115,8 @@ func _probe_with_the_drone(player: M15Player) -> void:
 	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.FEED)
 	await UiInput.click(screen.get_return_button())
 	assert_int(screen.get_phase()).is_equal(DroneScreen.Phase.SUMMARY)
+	assert_bool(screen.get_back_button().disabled).is_true()
+	await UiInput.click(screen.get_name_slip().get_suggest_key())
 	await UiInput.click(screen.get_back_button())
 	assert_bool(screen.is_open()).is_false()
 	await UiInput.click(_station().portal.get_leave_key())
@@ -195,6 +197,8 @@ func _check_in_and_come_home(player: M15Player) -> void:
 	assert_bool(report.visible).is_true()
 	assert_int(report.get_debrief().outcome).is_equal(DebriefRules.Outcome.SUCCESS)
 	assert_str(String(_shell.view_switcher.current_view_id())).is_equal("gate_room")
+	# The Drone's flight already asked for the name.
+	assert_bool(report.get_name_slip().is_asking()).is_false()
 	await UiInput.click(report.get_close_key())
 	assert_bool(report.visible).is_false()
 	await _runner.simulate_frames(20)

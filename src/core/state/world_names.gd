@@ -16,6 +16,17 @@ static func normalised(text: String) -> String:
 	return text.strip_edges()
 
 
+## True while [param world_id] waits for the player's name: a known world, not home, unnamed.
+static func needs_name(state: GameState, world_id: StringName) -> bool:
+	if state.galaxy == null or state.galaxy.get_world(world_id) == null:
+		return false
+	if state.galaxy.home() != null and state.galaxy.home().id == world_id:
+		return false
+	if state.worlds.status_of(world_id) == WorldsState.WorldStatus.UNKNOWN:
+		return false
+	return state.worlds.name_of(world_id).is_empty()
+
+
 ## Returns errors for [param text] as a name, after trimming: longer than MAX_LENGTH, or holding
 ## a control character (C0, DEL or C1, line breaks included). An empty name is valid: it resets
 ## the world to DEFAULT_KEY.

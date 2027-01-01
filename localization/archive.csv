@@ -315,3 +315,41 @@ RECORD_NOTES_LORE,Lore,Lendas
 RECORD_KEY_DIAL,DIAL,DISCAR
 RECORD_KEY_PLAN_TRIP,PLAN TRIP,PLANEJAR
 RECORD_NAME_PLACEHOLDER,Name this location,Dê um nome a este local
+NAME_SLIP_TITLE,Name this location to go on,Dê um nome a este local para continuar
+NAME_SLIP_SUGGEST,Suggest,Sugerir
+NAME_IDEA_BARREN_1,Graveyard,Cemitério
+NAME_IDEA_BARREN_2,Stillness,Quietude
+NAME_IDEA_BARREN_3,Bonefield,Campo de Ossos
+NAME_IDEA_BARREN_4,The Anvil,A Bigorna
+NAME_IDEA_BARREN_5,Greystone,Pedra Cinza
+NAME_IDEA_BARREN_6,Hollow Plain,Planície Oca
+NAME_IDEA_ICE_1,Whiteout,Nevasca
+NAME_IDEA_ICE_2,Long Winter,Longo Inverno
+NAME_IDEA_ICE_3,Blue Ice,Gelo Azul
+NAME_IDEA_ICE_4,Frostbite,Geladura
+NAME_IDEA_ICE_5,The Freezer,O Congelador
+NAME_IDEA_ICE_6,Cold Harbor,Porto Frio
+NAME_IDEA_DESERT_1,Dune Sea,Mar de Dunas
+NAME_IDEA_DESERT_2,Sunburn,Sol a Pino
+NAME_IDEA_DESERT_3,Dry Well,Poço Seco
+NAME_IDEA_DESERT_4,The Furnace,A Fornalha
+NAME_IDEA_DESERT_5,Glass Sands,Areias de Vidro
+NAME_IDEA_DESERT_6,Mirage,Miragem
+NAME_IDEA_STEPPE_1,Windy Hill,Colina dos Ventos
+NAME_IDEA_STEPPE_2,Long Grass,Capim Alto
+NAME_IDEA_STEPPE_3,Open Country,Campo Aberto
+NAME_IDEA_STEPPE_4,The Prairie,A Pradaria
+NAME_IDEA_STEPPE_5,Big Sky,Céu Aberto
+NAME_IDEA_STEPPE_6,Far Meadow,Prado Distante
+NAME_IDEA_FOREST_1,Green Cathedral,Catedral Verde
+NAME_IDEA_FOREST_2,Deep Wood,Mata Funda
+NAME_IDEA_FOREST_3,The Canopy,A Copa
+NAME_IDEA_FOREST_4,Mosslight,Luz de Musgo
+NAME_IDEA_FOREST_5,Old Growth,Mata Antiga
+NAME_IDEA_FOREST_6,Tanglewood,Cipoal
+NAME_IDEA_ANY_1,First Step,Primeiro Passo
+NAME_IDEA_ANY_2,Far Shore,Margem Distante
+NAME_IDEA_ANY_3,Outpost,Posto Avançado
+NAME_IDEA_ANY_4,New Ground,Terra Nova
+NAME_IDEA_ANY_5,Lonely Ring,Anel Solitário
+NAME_IDEA_ANY_6,Landfall,Terra à Vista
