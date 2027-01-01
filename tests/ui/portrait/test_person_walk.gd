@@ -69,6 +69,33 @@ func test_feet_stay_on_the_floor() -> void:
 			assert_vector(own).is_equal_approx(plain, Vector2.ONE * 0.005)
 
 
+## Seen from behind, nobody walks with the legs apart: the ankles pass closer together than the
+## hips' joints, and as close for every profession and build, limping or not.
+func test_nobody_walks_with_the_legs_apart() -> void:
+	var skeleton: Skeleton3D = _skeleton()
+	var hips: float = 2.0 * skeleton.get_bone_global_rest(skeleton.find_bone("leg.L")).origin.x
+	for limps: bool in [false, true]:
+		for field: String in FIELDS:
+			for build: String in ["slim", "broad"]:
+				var gait: Dictionary[String, float] = PersonGait.of(
+					{"field": field, "build": build}
+				)
+				var walk: Animation = _walk(gait, limps).animation
+				for key: int in range(0, PersonWalk.KEYS, 4):
+					_pose(skeleton, walk, key)
+					assert_float(_ankles_apart(skeleton)).is_between(hips * 0.65, hips * 0.8)
+
+
+func test_other_peoples_keep_their_own_stance() -> void:
+	assert_float(PersonGait.of(AlienLook.roll("oru", "trader", "walk"))["feet"]).is_equal(0.0)
+
+
+func _ankles_apart(skeleton: Skeleton3D) -> float:
+	var left: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone("foot.L"))
+	var right: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone("foot.R"))
+	return left.origin.x - right.origin.x
+
+
 ## The lowest and the highest the lower foot is in [param walk].
 func _foot_range(walk: Animation) -> Vector2:
 	var out := Vector2(INF, -INF)
@@ -86,13 +113,7 @@ func _soles() -> Array[Array]:
 ## The height of the lower foot at [param key], as [PersonWalk] measures it.
 func _lowest_foot(walk: Animation, key: int) -> float:
 	var skeleton: Skeleton3D = _skeleton()
-	var time: float = walk.track_get_key_time(0, key)
-	for track: int in walk.get_track_count():
-		var bone: int = skeleton.find_bone(walk.track_get_path(track).get_concatenated_subnames())
-		if walk.track_get_type(track) == Animation.TYPE_POSITION_3D:
-			skeleton.set_bone_pose_position(bone, walk.position_track_interpolate(track, time))
-		else:
-			skeleton.set_bone_pose_rotation(bone, walk.rotation_track_interpolate(track, time))
+	_pose(skeleton, walk, key)
 	var low: float = INF
 	for side: String in ["L", "R"]:
 		for part: Array in _soles():
@@ -103,3 +124,14 @@ func _lowest_foot(walk: Animation, key: int) -> float:
 			)
 			low = minf(low, (pose * spot).y)
 	return low
+
+
+## Puts [param skeleton] in the pose of [param walk] at [param key].
+func _pose(skeleton: Skeleton3D, walk: Animation, key: int) -> void:
+	var time: float = walk.track_get_key_time(0, key)
+	for track: int in walk.get_track_count():
+		var bone: int = skeleton.find_bone(walk.track_get_path(track).get_concatenated_subnames())
+		if walk.track_get_type(track) == Animation.TYPE_POSITION_3D:
+			skeleton.set_bone_pose_position(bone, walk.position_track_interpolate(track, time))
+		else:
+			skeleton.set_bone_pose_rotation(bone, walk.rotation_track_interpolate(track, time))
