@@ -81,6 +81,22 @@ static func stroll(spec: DroneSetSpec, places: Array[Vector3], from: Vector3) ->
 	return from
 
 
+## [param place] on what one stands on there in [param spec]: the ground, or the Ring's deck.
+static func standing(spec: DroneSetSpec, place: Vector3) -> Vector3:
+	var deck: DronePropSpec = deck_of(spec)
+	if deck != null and is_on_deck(deck, place):
+		return Vector3(place.x, deck.position.y + deck.size.y, place.z)
+	return _grounded(spec, place)
+
+
+## How bad [param place] is to stand or put something down in [param spec]: 0 when it is clear, dry
+## and on the deck where there is one.
+static func trouble(spec: DroneSetSpec, place: Vector3) -> float:
+	var deck: DronePropSpec = deck_of(spec)
+	var off: float = 20.0 if deck != null and not is_on_deck(deck, place) else 0.0
+	return off + _cost(spec, obstacles(spec), place)
+
+
 ## The deck the Ring of [param spec] stands on, or null when it stands on the ground.
 static func deck_of(spec: DroneSetSpec) -> DronePropSpec:
 	for prop: DronePropSpec in spec.props:

@@ -61,6 +61,9 @@ Blender's Human Base Meshes 1.4.1 (address in `build_people.py`), read by
 - `masks.py`: the face's paint (`face_*_a/b/c/d.png`: lips, flush and lids; folds and beard;
   hairlines; the six scars of `scars.py`), the strands (`hair.png`) and the pores (`pores.png`).
 - `garments.py`, `paint.py`, `movement.py`: the clothes, their paint and the walks.
+- `field.py`: what a team does out on a world (guarding, photographing, typing on a laptop and ten
+  more), baked by `build_field.py` into `field_female.glb` and `field_male.glb`: the skeleton and the
+  movements, no body. It needs only numpy; run it again after the bodies change.
 - `fronts.py`, `details.py`: collars, lapels and ties (`front_*.png`), and the badges, stripe,
   stethoscope and the like (`details.png`), that the portraits wear.
 
