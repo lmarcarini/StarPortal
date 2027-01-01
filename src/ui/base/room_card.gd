@@ -44,6 +44,8 @@ var _is_open: bool = false
 ## Where the staff row starts and the paper ends, in pixels.
 var _staff_y: float = 0.0
 var _paper_end: float = 0.0
+## Height of the [RoomPanel]'s rows, in pixels, read only once their text has wrapped.
+var _panel_tall: float = 0.0
 
 
 func _init() -> void:
@@ -69,6 +71,9 @@ func _init() -> void:
 
 func _ready() -> void:
 	drawer_key.set_help("BASE_CARD_DRAWER")
+	var panel: Control = _panel()
+	if panel != null:
+		panel.minimum_size_changed.connect(_on_panel_resized)
 	_layout()
 
 
@@ -147,15 +152,28 @@ func _layout_power(state: GameState) -> void:
 	power_key.position = Vector2(WIDTH - 72.0, _staff_y + 24.0)
 
 
+func _panel() -> Control:
+	return get_node_or_null(^"RoomPanel") as Control
+
+
+## Fits the drawer to the panel's rows. The panel rebuilds its rows as the clock runs, and new
+## rows measure too tall until the containers give them their width; this signal comes after that,
+## before the frame is drawn. Measuring in _process made the card flicker.
+func _on_panel_resized() -> void:
+	_panel_tall = _panel().get_combined_minimum_size().y
+	_layout()
+	queue_redraw()
+
+
 ## Lays the [RoomPanel] in the drawer; returns the drawer's height (0 while closed).
 func _layout_drawer() -> float:
-	var panel: Control = get_node_or_null(^"RoomPanel") as Control
+	var panel: Control = _panel()
 	if panel == null:
 		return 0.0
 	panel.visible = _is_open
 	if not _is_open:
 		return 0.0
-	var tall: float = clampf(panel.get_combined_minimum_size().y + 28.0, 80.0, MOST_DRAWER)
+	var tall: float = clampf(_panel_tall + 28.0, 80.0, MOST_DRAWER)
 	panel.position = Vector2(16, _paper_end + 14.0)
 	panel.size = Vector2(WIDTH - 32.0, tall - 28.0)
 	return tall

@@ -209,3 +209,29 @@ func _edge_points(cell: Rect2, side: int) -> Array[Vector2]:
 		2:
 			return [bottom_left, cell.end]
 	return [cell.position, top_right]
+
+
+## The rows are rebuilt as the clock runs (in _process, before the card's own); the open drawer
+## keeps its height on every drawn frame, and fits its rows.
+func test_the_open_drawer_keeps_its_height_when_the_rows_are_rebuilt() -> void:
+	var old: Simulation = SimClock.simulation
+	SimClock.simulation = _simulation
+	var card: RoomCard = _view.get_node(^"%RoomCard")
+	var panel: RoomPanel = _view.get_room_panel()
+	_view.get_plan().select(_room_with_door().id)
+	card.toggle_drawer()
+	for frame: int in 3:
+		await get_tree().process_frame
+	var tall: float = card.size.y
+	assert_float(card.size.y - panel.position.y).is_equal_approx(
+		panel.get_combined_minimum_size().y + 14.0, 0.5
+	)
+	var ticker: Timer = auto_free(Timer.new())
+	_root.add_child(ticker)
+	_root.move_child(ticker, 0)
+	ticker.timeout.connect(_view._refresh)
+	ticker.start(0.001)
+	for frame: int in 8:
+		await get_tree().process_frame
+		assert_float(card.size.y).is_equal(tall)
+	SimClock.simulation = old
