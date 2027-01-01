@@ -272,6 +272,11 @@ and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it
   - Staff: everyone on base as faces (name, role letter, room); drag one onto a room's empty
     slot (a dashed amber line follows), or onto the tray to unassign.
   - Security: squads and doors.
+  - Build and Staff open as a grid (owner, 2026-12-31): a small key over the tray's right end,
+    there when the row is too long to see whole, grows the tray upwards on a dark plate, six
+    tiles to a row; past four rows it scrolls. Picking a room or a person closes it, as does
+    Esc; while a face is dragged it folds back to one row, so that no room is covered, and then
+    opens again. The choice holds from one of the two tabs to the other.
 
 ## 9. Lab station
 

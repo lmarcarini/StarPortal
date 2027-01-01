@@ -7,6 +7,9 @@ extends Control
 
 const INK: Color = Color8(255, 240, 200)
 
+## The Build or Staff tray open as a grid: the card stands clear of it.
+var tray_grid: TrayGrid = null
+
 var _card: RoomCard = null
 var _plan: BasePlan = null
 var _host: BaseView3DHost = null
@@ -31,7 +34,8 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 	if _card.visible:
 		var anchor: Vector2 = _anchor()
-		_card.position = BaseLayout.card_position(anchor, _card.size, size)
+		var left: float = 0.0 if tray_grid == null else tray_grid.right_edge()
+		_card.position = BaseLayout.card_position(anchor, _card.size, size, left)
 		_card.stands_left = _card.position.x < anchor.x
 
 

@@ -22,6 +22,7 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	toggle_mode = true
 	custom_minimum_size = SIZE
+	clip_text = true
 	RefKeyLook.clear_boxes(self)
 	add_theme_color_override(&"font_color", Color(0, 0, 0, 0))
 	toggled.connect(queue_redraw.unbind(1))
@@ -44,7 +45,9 @@ func _draw() -> void:
 		FaceTile.draw_face(self, Rect2(26, 8, 52, 52), person)
 		var name_text: String = person.name.get_slice(" ", person.name.get_slice_count(" ") - 1)
 		var name_ink: Color = RefPaint.AMBER_HI if chosen else RefPaint.TEXT
-		RefText.make(RefText.LABEL, 20, name_ink).draw_soft(self, Vector2(52, 76), name_text, "mm")
+		RoomCardKey.fitted(name_text, size.x, name_ink).draw_soft(
+			self, Vector2(52, 76), name_text, "mm"
+		)
 	var ink: Color = RefPaint.AMBER if chosen else RefPaint.DIM
 	RefText.make(RefText.LABEL_MEDIUM, 17, ink).draw_soft(self, Vector2(52, 99), room_line, "mm")
 	if has_focus(true):
