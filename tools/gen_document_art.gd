@@ -61,8 +61,7 @@ static func mark_images(glyphs: Dictionary[int, GlyphDef]) -> Dictionary[String,
 		var notches: int = mark["notches"]
 		var glyph_index: int = mark["glyph"]
 		var world: String = String(world_id).trim_prefix("world_")
-		var label: String = "%s. CARVED MARK" % world.to_upper()
-		images["mark_%s.png" % world] = MarkArt.mark(glyphs[glyph_index], notches, label)
+		images["mark_%s.png" % world] = MarkArt.mark(glyphs[glyph_index], notches)
 	return images
 
 

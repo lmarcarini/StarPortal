@@ -144,12 +144,12 @@ Codenames are for development only (section 1).
 
 ```mermaid
 flowchart TB
-  SILL --> MILESTONE & QUARRY
+  SILL --> QUARRY
   LINTEL --> FURROW & CISTERN
   MILESTONE --> CISTERN & HOLLOW & WEIR
-  QUARRY --> WEIR & ASHFALL
+  QUARRY --> WEIR & ASHFALL & CISTERN
   FURROW --> ORCHARD
-  CISTERN --> ORCHARD & STILLWATER
+  CISTERN --> ORCHARD & HOLLOW
   HOLLOW --> GLASSFIELD
   WEIR --> MIRE
   ASHFALL --> GLASSFIELD & BELLWORKS
@@ -167,7 +167,9 @@ flowchart TB
   VIGIL --> HEARTH & CENOTAPH
   BRINK --> CENOTAPH
   CENOTAPH --> TOLLGATE
-  RUBBING([The lintel puzzle]) -.-> LINTEL
+  SILL -. papers .-> LINTEL
+  LINTEL -. papers .-> MILESTONE
+  MILESTONE -. papers .-> STILLWATER
   MARKS([Seven traveller's marks]) -.-> HEARTH
   CALL([The caller, day 25]) -.-> WAYSTATION
   SPINE([The Spine's seven discs]) -.-> BARROW
@@ -182,15 +184,15 @@ flowchart TB
 
 | Depth | Locations | Danger | Loadout |
 | --- | --- | --- | --- |
-| 0–1 | 4 | Low | Harsh only: cold, heat, thin air |
+| 0–1 | 3 | Low | Harsh only: cold, heat, thin air |
 | 2 | 5 | Low to Moderate | Harsh: cold, heat, radiation |
-| 3 | 5 | Moderate, one location High in Biological | Harsh |
+| 3 | 6 | Moderate, one location High in Biological | Harsh |
 | 4 | 5 | Moderate, some High | **First Extreme locations**: climbing, heat, cold |
 | 5 | 4 | Moderate to High | Extreme, one location with two kits, **one Beyond** |
 | 6 | 3 | High | Ushen (HEARTH); Extreme radiation; one Beyond |
 | 7 | 1 | High | Ossar (TOLLGATE) |
 
-The shortest route to HEARTH with no kits runs SILL → MILESTONE → CISTERN → STILLWATER →
+The shortest route to HEARTH with no kits runs SILL → QUARRY → CISTERN → ORCHARD →
 SHRINE → HARBOUR → HEARTH. It is long and passes through HARBOUR's High Hostile threat;
 kits make other routes faster or safer (owner: fine).
 
@@ -202,13 +204,13 @@ the record rules.
 
 | Codename | D | What the photo shows | Danger | Conditions | Out | Thread | Lore (found by) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **SILL** | 0 | Grey plateau, thin cold air, a carved slab at the Ring's foot | — | Harsh cold, thin air | 2 | C | The slab's carvings are worn almost smooth, yet the Ring above them has no scratch, no pit, no rust. Whoever cut the slab came long after the Ring was set. (analyst) |
+| **SILL** | 0 | Grey plateau, thin cold air, a carved slab at the Ring's foot | — | Harsh cold, thin air | 1 | C | The slab's carvings are worn almost smooth, yet the Ring above them has no scratch, no pit, no rust. Whoever cut the slab came long after the Ring was set. (analyst) |
 | **LINTEL** | 1 | Barren flats, a stone disc standing on its rim | Anomalous Low | Thin air | 2 | C | The disc is carved with the same 36 marks as the Ring, in a different order. At noon it casts no shadow. (analyst, scientist) |
-| **MILESTONE** | 1 | Ice plain, rows of bronze pegs running out from the Ring | Environmental Moderate | Harsh cold | 3 | B | Rows of bronze pegs run from the Ring in every direction, each tied with a scrap of cloth. Someone was counting, and stopped halfway down a row. (soldier, analyst) |
-| **QUARRY** | 1 | Desert cliffs, house-sized blocks half cut | Environmental Moderate | Harsh heat | 2 | C | Blocks the size of houses sit half cut, bronze tools still in the grooves. The tools are bronze; the cuts are too clean for bronze. (engineer) |
+| **MILESTONE** | 2 | Ice plain, rows of bronze pegs running out from the Ring | Environmental Moderate | Harsh cold | 3 | B | Rows of bronze pegs run from the Ring in every direction, each tied with a scrap of cloth. Someone was counting, and stopped halfway down a row. (soldier, analyst) |
+| **QUARRY** | 1 | Desert cliffs, house-sized blocks half cut | Environmental Moderate | Harsh heat | 3 | C | Blocks the size of houses sit half cut, bronze tools still in the grooves. The tools are bronze; the cuts are too clean for bronze. (engineer) |
 | **FURROW** | 2 | Wild grassland on old terraces, grazing herds | Hostile Low | — | 1 | A | The terraces were farmed for centuries. Wild grain still grows in the old rows, and one strip of it has been harvested, neatly, this season. (scientist) — *mark 1* |
 | **CISTERN** | 2 | Steppe town of stone water tanks, all broken | — | — | 2 | B | Every cistern was smashed from the inside, by people who then left the water to spoil. It was done on purpose, and in a hurry. (engineer, analyst) |
-| **HOLLOW** | 2 | The Ring inside a cave of blue ice | Environmental Moderate | Harsh cold | 1 | C | The glacier has grown around the Ring for thousands of years but never across it. A perfect circle stands open in the ice, and in it a column of dark discs floats without a support. (scientist) — *the Spine, the first artefact, stands here* |
+| **HOLLOW** | 3 | The Ring inside a cave of blue ice | Environmental Moderate | Harsh cold | 1 | C | The glacier has grown around the Ring for thousands of years but never across it. A perfect circle stands open in the ice, and in it a column of dark discs floats without a support. (scientist) — *the Spine, the first artefact, stands here* |
 | **WEIR** | 2 | Flooded forest valley, a breached stone dam | Biological Low | — | 1 | B | A dam of fitted stone once held a lake. It was opened on purpose, and the town below went with the water. (engineer) |
 | **ASHFALL** | 2 | Black pumice plain under a red sky | Environmental Moderate | Harsh heat, raised radiation | 2 | C | A paved road leads from the Ring straight into a lava field, as if it was laid before the mountain woke. (soldier) |
 | **ORCHARD** | 3 | Forest of fruit trees still in rows, thick spores | Biological Moderate | — | 2 | A | Some trees were pruned this season, with a metal blade. A cut branch was carried away, not left to rot. (medic, scientist) — *mark 2* |
@@ -235,11 +237,16 @@ the single-exit locations). Far logs can also list addresses the player already 
 
 ## 5. Other entry points
 
-### The lintel (puzzle): LINTEL
-No far log lists LINTEL (owner, 2026-12-24: a player who had copied SILL's log solved the puzzle
-only to open a world already surveyed). Its address comes from the lintel puzzle, whose papers
+### The papers (puzzles): LINTEL, MILESTONE, STILLWATER
+No far log lists a world that a paper puzzle leads to, so solving one always opens a new place
+(owner, 2026-12-24 for LINTEL, 2027-01-01 for the others: a player who had copied a log solved
+the puzzle only to open a world already surveyed). Each counts as one step from the world whose
+first lock delivers its papers: SILL, then LINTEL, then MILESTONE. LINTEL's address comes from the
+lintel puzzle, whose papers
 arrive with SILL's first lock (m15-puzzles.md, Puzzle 2). It counts as depth 1. FURROW is reached
-only through it; the way to HEARTH also runs through MILESTONE.
+only through it; the way to HEARTH also runs through QUARRY and
+CISTERN, and HOLLOW (the Spine) is listed by both CISTERN and MILESTONE, so no puzzle is needed
+to finish the act.
 
 ### The traveller's marks (puzzle): straight to HEARTH
 Seven thread-A locations each hold a small carved mark: a single glyph inside a ring of

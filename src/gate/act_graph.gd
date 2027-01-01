@@ -2,17 +2,23 @@ class_name ActGraph
 extends RefCounted
 ## The authored Act 1 graphs as a development view (docs/content/act1-locations.md section 7):
 ## the worlds and their out-links, each world's depth (its shortest path from SILL or the
-## caller's WAYSTATION along out-links), the worlds nothing reaches, the conditions and kits of
-## a world, and the graph as mermaid. Pure static over world definitions; nothing is saved.
+## caller's WAYSTATION along out-links and the paper puzzles), the worlds nothing reaches, the
+## conditions and kits of a world, and the graph as mermaid. Pure static
+## over world definitions; nothing is saved.
 ## Bible: docs/content/act1-locations.md sections 4 and 7
 
 ## The entry points of the authored graphs: SILL, where CAIRN's first dial leads, and the caller's
 ## WAYSTATION and BARROW, which the Spine and the old writing both give (section 5). The seven
 ## traveller's marks (to HEARTH) add no edge: they are a shortcut from a puzzle, not a log.
 const ENTRY_POINTS: Array[StringName] = [&"world_sill", &"world_waystation", &"world_barrow"]
-## The world the lintel puzzle leads to, from papers that arrive with SILL's first lock: no log
-## lists it (owner, 2026-12-24), and it counts as one step from SILL.
-const LINTEL_TARGET: StringName = &"world_lintel"
+## The paper puzzles: the world whose first lock delivers the papers, and the world they lead to.
+## No log lists a puzzle's world (owner, 2026-12-24 and 2027-01-01), and it counts as one step
+## from the world that delivers its papers.
+const PUZZLE_LINKS: Dictionary[StringName, StringName] = {
+	&"world_sill": &"world_lintel",
+	&"world_lintel": &"world_milestone",
+	&"world_milestone": &"world_stillwater",
+}
 ## The world the traveller's marks dial directly.
 const MARKS_TARGET: StringName = &"world_hearth"
 const _PREFIX: String = "world_"
@@ -31,9 +37,9 @@ static func act_worlds(worlds: Array[WorldDef]) -> Array[WorldDef]:
 	return found
 
 
-## The depth of every world [param worlds] reaches from [constant ENTRY_POINTS] and
-## [constant LINTEL_TARGET] along out-links
-## (breadth first, so the shortest path), by world id. A world nothing reaches has no entry.
+## The depth of every world [param worlds] reaches from [constant ENTRY_POINTS] along out-links
+## and [constant PUZZLE_LINKS] (breadth first, so the shortest path), by world id. A
+## world nothing reaches has no entry.
 static func depths(worlds: Array[WorldDef]) -> Dictionary[StringName, int]:
 	var by_id: Dictionary[StringName, WorldDef] = _by_id(worlds)
 	var found: Dictionary[StringName, int] = {}
@@ -42,12 +48,12 @@ static func depths(worlds: Array[WorldDef]) -> Dictionary[StringName, int]:
 		if by_id.has(entry):
 			found[entry] = 0
 			queue.append(entry)
-	if by_id.has(LINTEL_TARGET):
-		found[LINTEL_TARGET] = 1
-		queue.append(LINTEL_TARGET)
 	while not queue.is_empty():
 		var current: StringName = queue.pop_front()
-		for link: StringName in by_id[current].out_links:
+		var links: Array[StringName] = by_id[current].out_links.duplicate()
+		if PUZZLE_LINKS.has(current):
+			links.append(PUZZLE_LINKS[current])
+		for link: StringName in links:
 			if by_id.has(link) and not found.has(link):
 				found[link] = found[current] + 1
 				queue.append(link)
@@ -109,7 +115,7 @@ static func kits_of(def: WorldDef) -> Array[StringName]:
 
 
 ## The graph as a mermaid flowchart, like the one in the design document: one line per world with
-## out-links (worlds in depth order), then the five entry arrows. Deterministic.
+## out-links (worlds in depth order), then the puzzle and entry arrows. Deterministic.
 static func mermaid(worlds: Array[WorldDef]) -> String:
 	var lines: Array[String] = ["flowchart TB"]
 	for def: WorldDef in sorted_by_depth(worlds):
@@ -119,7 +125,8 @@ static func mermaid(worlds: Array[WorldDef]) -> String:
 		for link: StringName in def.out_links:
 			targets.append(codename(link))
 		lines.append("  %s --> %s" % [codename(def.id), " & ".join(targets)])
-	lines.append("  RUBBING([The lintel puzzle]) -.-> %s" % codename(LINTEL_TARGET))
+	for source: StringName in PUZZLE_LINKS:
+		lines.append("  %s -. papers .-> %s" % [codename(source), codename(PUZZLE_LINKS[source])])
 	lines.append("  MARKS([Seven traveller's marks]) -.-> %s" % codename(MARKS_TARGET))
 	lines.append("  CALL([The caller, day 25]) -.-> %s" % codename(ENTRY_POINTS[1]))
 	lines.append("  SPINE([The Spine's seven discs]) -.-> %s" % codename(ENTRY_POINTS[2]))

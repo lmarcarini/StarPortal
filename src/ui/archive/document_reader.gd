@@ -48,6 +48,14 @@ func _ready() -> void:
 	_show()
 
 
+func _enter_tree() -> void:
+	EventBus.world_renamed.connect(_on_world_renamed)
+
+
+func _exit_tree() -> void:
+	EventBus.world_renamed.disconnect(_on_world_renamed)
+
+
 func _draw() -> void:
 	DeskPaint.sheet(self, Rect2(Vector2.ZERO, size))
 
@@ -140,6 +148,13 @@ func _fit_picture() -> void:
 
 func _state_now() -> GameState:
 	return SimClock.simulation.state if SimClock.simulation != null else null
+
+
+## The open document names locations the way the player does. A transcript has no definition and
+## keeps the words it was given.
+func _on_world_renamed(_world_id: StringName) -> void:
+	if _def != null and is_node_ready():
+		_show()
 
 
 func _show() -> void:
