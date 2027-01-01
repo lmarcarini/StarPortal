@@ -96,20 +96,45 @@ func _init() -> void:
 	own_world_3d = true
 	msaa_3d = Viewport.MSAA_4X
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_camera.fov = OPENING
-	add_child(_camera)
 	transparent_bg = true
-	_lamp = _light(LAMP, LAMP_COLOUR, LAMP_LIGHT)
-	_lamp.shadow_enabled = true
-	_lamp.shadow_blur = 2.0
-	_lamp.shadow_normal_bias = 2.5
-	_lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	_light(FILL, FILL_COLOUR, FILL_LIGHT)
+	_lamp = furnish(self, _camera)
 
 
-func _light(from: Vector3, colour: Color, energy: float) -> DirectionalLight3D:
+## Puts [param camera] and the two lamps in [param room]; returns the lamp that casts the shadows.
+static func furnish(room: SubViewport, camera: Camera3D) -> DirectionalLight3D:
+	camera.fov = OPENING
+	room.add_child(camera)
+	var lamp: DirectionalLight3D = _light(room, LAMP, LAMP_COLOUR, LAMP_LIGHT)
+	lamp.shadow_enabled = true
+	lamp.shadow_blur = 2.0
+	lamp.shadow_normal_bias = 2.5
+	lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_light(room, FILL, FILL_COLOUR, FILL_LIGHT)
+	return lamp
+
+
+## Stands [param body], the figure of [param record], for its portrait, with [param camera] on the
+## middle of its face and [param lamp]'s shadows reaching as far.
+static func aim(
+	body: StaffBody3D, record: Dictionary, camera: Camera3D, lamp: DirectionalLight3D
+) -> void:
+	body.face(Vector3(sin(deg_to_rad(TURN)), 0.0, cos(deg_to_rad(TURN))))
+	body.stand_still()
+	var view: Vector2 = Vector2(body.eye_height() - BELOW_EYES, SHOWN)
+	var side: float = body.face_side()
+	if AlienFigure.has(record):
+		# Framed round the whole shape, shoulders and all, not only the face.
+		view = AlienFigure.view(record)
+		side = 0.0
+	camera.position = Vector3(side, view.x, AWAY * view.y / SHOWN)
+	lamp.directional_shadow_max_distance = camera.position.z + 1.0
+
+
+static func _light(
+	room: SubViewport, from: Vector3, colour: Color, energy: float
+) -> DirectionalLight3D:
 	var lamp := DirectionalLight3D.new()
-	add_child(lamp)
+	room.add_child(lamp)
 	lamp.look_at_from_position(from, Vector3.ZERO)
 	lamp.light_color = colour
 	lamp.light_energy = energy
@@ -147,16 +172,7 @@ func _seat() -> void:
 	add_child(_body)
 	_body.show_job(_job)
 	_job = null
-	_body.face(Vector3(sin(deg_to_rad(TURN)), 0.0, cos(deg_to_rad(TURN))))
-	_body.stand_still()
-	var view: Vector2 = Vector2(_body.eye_height() - BELOW_EYES, SHOWN)
-	var side: float = _body.face_side()
-	if AlienFigure.has(_now.record):
-		# Framed round the whole shape, shoulders and all, not only the face.
-		view = AlienFigure.view(_now.record)
-		side = 0.0
-	_camera.position = Vector3(side, view.x, AWAY * view.y / SHOWN)
-	_lamp.directional_shadow_max_distance = _camera.position.z + 1.0
+	aim(_body, _now.record, _camera, _lamp)
 	_wait = SETTLE
 
 

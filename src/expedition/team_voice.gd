@@ -13,6 +13,17 @@ extends RefCounted
 const SITUATIONS: Array[String] = [
 	"critical", "dead", "hurt", "people", "danger", "ruins", "life", "quiet"
 ]
+## How a leader looks in each of them, answering a hail (ConversationNodeDef.MOODS).
+const HAIL_MOODS: Dictionary[String, StringName] = {
+	"critical": &"worried",
+	"dead": &"sad",
+	"hurt": &"worried",
+	"people": &"surprised",
+	"danger": &"wary",
+	"ruins": &"pleased",
+	"life": &"pleased",
+	"quiet": &"neutral",
+}
 ## Greetings each temper has.
 const GREETINGS: int = 2
 ## The hail's answer: a greeting and the situation.
@@ -89,6 +100,14 @@ static func keys(key: StringName, voice: String) -> Array[StringName]:
 			return [opening]
 		return [opening, StringName("FIELD_EVENT_%s_RADIO" % parts[3].to_upper())]
 	return [StringName("%s_%s" % [key, temper])] if key in TEMPER_KEYS else [key]
+
+
+## The mood of the line [param key] said in [param voice]: a hail's answer goes by where the team
+## is; any other keeps its own, [param mood].
+static func mood_of(key: StringName, voice: String, mood: StringName) -> StringName:
+	if key != HAIL_KEY or not is_voice(voice):
+		return mood
+	return HAIL_MOODS[voice.split("/")[1]]
 
 
 ## True when [param voice] is one of() can give.

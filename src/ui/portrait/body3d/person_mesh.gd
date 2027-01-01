@@ -11,18 +11,25 @@ const CLOTH: Shader = preload("res://src/ui/portrait/body3d/person_cloth.gdshade
 const SKIN: Shader = preload("res://src/ui/portrait/body3d/person_skin.gdshader")
 const EYES: Shader = preload("res://src/ui/portrait/body3d/person_eyes.gdshader")
 const HAIR: Shader = preload("res://src/ui/portrait/body3d/person_hair.gdshader")
+const MOUTH: Shader = preload("res://src/ui/portrait/body3d/studio_mouth.gdshader")
 const PLAIN: Shader = preload("res://src/ui/portrait/body3d/person_far.gdshader")
 ## The materials of the staff's own pieces.
-const STAFF: Array[String] = ["cloth", "skin", "eyes", "hair", "wear"]
+const STAFF: Array[String] = ["cloth", "skin", "eyes", "hair", "wear", "face_hair", "mouth"]
+## The materials that move on a live face: a person's (the brows, lashes and beard are taken from
+## the hair, and the mouth gets teeth, [FaceMouth]), and other peoples'.
+const LIVE: Array[String] = ["skin", "face_hair", "mouth", "bone"]
 const STRANDS: Texture2D = preload("res://art/3d/people/hair.png")
 
 
 ## The surfaces of [param record]'s person from [param models], the pieces by name, at the level of
-## detail [param detail].
+## detail [param detail]. [param is_live]: what moves on the face is kept apart ([constant LIVE]).
 static func shape(
-	record: Dictionary, models: Dictionary[String, PersonPieces.Piece], detail: String
+	record: Dictionary,
+	models: Dictionary[String, PersonPieces.Piece],
+	detail: String,
+	is_live: bool = false
 ) -> Dictionary[String, Joined]:
-	var surfaces: Dictionary[String, Joined] = _joined(record, models, detail)
+	var surfaces: Dictionary[String, Joined] = _joined(record, models, detail, is_live)
 	if detail == PersonLook.FAR and not AlienFigure.has(record):
 		surfaces = {"cloth": _as_one(surfaces, record)}
 	if KindredFigure.has(record):
@@ -30,16 +37,27 @@ static func shape(
 	return surfaces
 
 
-## The mesh of [param surfaces], made by [method shape], with its materials.
+## The mesh of [param surfaces], made by [method shape], with its materials. [param moves]: the
+## shapes of each ([FaceMoves]), none for a mesh that does not move.
 static func finish(
-	surfaces: Dictionary[String, Joined], record: Dictionary, detail: String
+	surfaces: Dictionary[String, Joined],
+	record: Dictionary,
+	detail: String,
+	moves: Dictionary[String, Array] = {}
 ) -> ArrayMesh:
 	var out := ArrayMesh.new()
+	if not moves.is_empty():
+		out.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+		for move: StringName in FaceMoves.NAMES:
+			out.add_blend_shape(move)
 	var is_alien: bool = AlienFigure.has(record)
 	for material: String in surfaces:
 		if surfaces[material].points.is_empty():
 			continue
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[material].arrays())
+		var shapes: Array[Array] = []
+		if moves.has(material):
+			shapes.assign(moves[material])
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[material].arrays(), shapes)
 		var made: ShaderMaterial = (
 			AlienInks.material(material, record, detail)
 			if is_alien or not material in STAFF
@@ -51,19 +69,29 @@ static func finish(
 	if detail == PersonLook.FAR:
 		(out.surface_get_material(0) as ShaderMaterial).shader = PLAIN
 	if detail == PersonLook.NEAR:
-		PersonStudioLook.dress(out, record, surfaces["cloth"].lowest("collar"))
+		var cloth: Joined = surfaces.get("cloth")
+		PersonStudioLook.dress(out, record, cloth.lowest("collar") if cloth != null else 0.0)
 	return out
 
 
 ## The pieces of [param record]'s person in their shapes, joined by the material they take.
 static func _joined(
-	record: Dictionary, models: Dictionary[String, PersonPieces.Piece], detail: String
+	record: Dictionary,
+	models: Dictionary[String, PersonPieces.Piece],
+	detail: String,
+	is_live: bool = false
 ) -> Dictionary[String, Joined]:
 	var out: Dictionary[String, Joined] = {}
 	if AlienFigure.has(record):
 		return _joined_groups(AlienFigure.pieces(record), record, models)
 	var weights: Dictionary[String, float] = PersonLook.shapes(record)
 	var groups: Dictionary[String, Array] = PersonLook.pieces(record, detail)
+	if is_live:
+		var on_face := func(piece: String) -> bool: return not piece.begins_with("hair_")
+		groups["face_hair"] = groups["hair"].filter(on_face)
+		groups["hair"] = groups["hair"].filter(
+			func(piece: String) -> bool: return not on_face.call(piece)
+		)
 	var balls: PackedVector3Array = models["eyes"].arrays[Mesh.ARRAY_VERTEX]
 	var eyes: PersonEyes = PersonEyes.of(balls)
 	for material: String in groups:
@@ -131,6 +159,8 @@ static func _material(kind: String, record: Dictionary) -> ShaderMaterial:
 		"eyes":
 			made.shader = EYES
 			made.set_shader_parameter(&"iris", body["eye"])
+		"mouth":
+			made.shader = MOUTH
 		_:
 			made.shader = HAIR
 			made.set_shader_parameter(&"strands", STRANDS)
@@ -219,6 +249,34 @@ class Joined:
 		_shade.append_array(other._shade)
 		_bones.append_array(other._bones)
 		_weights.append_array(other._weights)
+
+	## The index of the first point of [param piece].
+	func start_of(piece: String) -> int:
+		return _starts[piece]
+
+	## Adds the triangles [param corners] of [param spots] in the colours [param inks], which hang on
+	## the bones of the point [param like] of [param from].
+	func add_plain(shape: Array, inks: PackedColorArray, from: Joined, like: int) -> void:
+		var start: int = points.size()
+		var spots: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
+		var corners: PackedInt32Array = shape[Mesh.ARRAY_INDEX]
+		var facing: PackedVector3Array = shape[Mesh.ARRAY_NORMAL]
+		points.append_array(spots)
+		_normals.append_array(facing)
+		_shade.append_array(inks)
+		for index: int in corners:
+			_indices.append(start + index)
+		for i: int in spots.size():
+			uvs.append(Vector2.ZERO)
+			_bones.append_array(from._bones.slice(like * 4, like * 4 + 4))
+			_weights.append_array(from._weights.slice(like * 4, like * 4 + 4))
+
+	## Marks each point that [param is_inside], given its place and its side, says is inside the mouth:
+	## alpha 0 tells studio_skin.gdshader so.
+	func mark_inside(is_inside: Callable) -> void:
+		for i: int in points.size():
+			if is_inside.call(points[i], _normals[i]) == true:
+				_shade[i].a = 0.0
 
 	## The lowest height of the pieces whose names start with [param prefix].
 	func lowest(prefix: String) -> float:

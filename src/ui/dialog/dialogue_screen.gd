@@ -71,6 +71,7 @@ func _init() -> void:
 	focus_previous = ^"."
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	DialogueLayout.build(self)
+	portrait.voice = CommsAudioDriver.mouth_heard.bind(Audio)
 	transcript.clicked.connect(continue_pressed)
 	transcript.typing_finished.connect(_on_typing_finished)
 	answers.chosen.connect(_choose)
@@ -185,7 +186,9 @@ func show_line(node: ConversationNodeDef, typed: bool = true) -> void:
 		var title: String = ConversationText.speaker_title(state, node.speaker)
 		var standing: String = ConversationText.standing(state, faction)
 		name_plate.show_speaker(speaker_name, accent, title, standing)
-	speaker_shown(speaker, node.mood)
+	var active: ActiveConversation = _active()
+	var voice: String = "" if active == null else active.voice
+	speaker_shown(speaker, TeamVoice.mood_of(node.text_key, voice, node.mood))
 	portrait.set_talking(transcript.is_typing())
 
 

@@ -29,6 +29,11 @@ static func of(points: PackedVector3Array) -> PersonEyes:
 	return eyes
 
 
+## The middle of the left eyeball.
+func left() -> Vector3:
+	return _middles[0]
+
+
 ## Moves what is in or close to the balls of [param points], from the index [param start] on, to
 ## at least [param gap] over them.
 func clear(points: PackedVector3Array, start: int, gap: float) -> void:

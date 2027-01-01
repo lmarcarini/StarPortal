@@ -14,6 +14,7 @@ state = 2
 script = ExtResource("3")
 id = &"l1"
 speaker = &"speaker_liaison"
+mood = &"pleased"
 text_key = &"CONV_CHECKIN_1"
 next = &"end"
 

@@ -7,6 +7,7 @@
 script = ExtResource("2")
 id = &"l1"
 speaker = &"speaker_ossar_warden"
+mood = &"wary"
 text_key = &"CONV_OSSAR_HAIL_1"
 next = &"l2"
 
@@ -14,6 +15,7 @@ next = &"l2"
 script = ExtResource("2")
 id = &"l2"
 speaker = &"speaker_ossar_warden"
+mood = &"angry"
 text_key = &"CONV_OSSAR_HAIL_2"
 next = &"end"
 

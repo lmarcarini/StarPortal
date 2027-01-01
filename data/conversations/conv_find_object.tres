@@ -15,6 +15,7 @@ next = &"l2"
 script = ExtResource("2")
 id = &"l2"
 speaker = &"speaker_team_leader"
+mood = &"pleased"
 text_key = &"CONV_FIND_LIST"
 next = &"end"
 

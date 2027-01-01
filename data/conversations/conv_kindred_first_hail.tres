@@ -9,6 +9,7 @@
 script = ExtResource("2")
 id = &"l1"
 speaker = &"speaker_kindred_elder"
+mood = &"wary"
 text_key = &"CONV_KINDRED_FIRST_1"
 next = &"ask"
 

@@ -49,7 +49,11 @@ func test_ring_channel_look() -> void:
 	assert_bool(_placeholder().animated).is_true()
 
 
-func test_a_committee_still_on_the_secure_line() -> void:
+func test_a_still_on_the_secure_line() -> void:
+	# Nobody shipped calls as a still person now; the liaison stands in for one.
+	var fixed: PortraitDef = _fixture.state.portrait_defs[&"portrait_liaison"].duplicate()
+	fixed.still = true
+	_fixture.state.portrait_defs[&"portrait_liaison"] = fixed
 	_fixture.start(&"conv_committee_briefing", &"phone")
 	var window: PortraitWindow = _screen.portrait
 	assert_object(window.get_frame_colour()).is_equal(UiPalette.GOOD)
@@ -60,9 +64,27 @@ func test_a_committee_still_on_the_secure_line() -> void:
 	assert_bool(still.animated).is_false()
 	assert_bool(still.talking).is_false()
 	assert_bool(still.is_processing()).is_false()
+	assert_bool(still.is_alive).is_false()
 	var before: Rect2 = still.portrait_rect()
 	still.advance(1.0)
 	assert_object(still.portrait_rect()).is_equal(before)
+
+
+func test_the_liaison_moves_and_hears_their_voice() -> void:
+	_fixture.start(&"conv_committee_briefing", &"phone")
+	assert_array(_screen.portrait.get_label_texts()).contains(["LIVE"])
+	var shown: PixelPortrait = _screen.portrait.get_renderer() as PixelPortrait
+	assert_bool(shown.is_alive).is_true()
+	assert_bool(shown.voice.is_valid()).is_true()
+	assert_str(String(shown.mood)).is_equal("pleased")
+
+
+func test_a_hail_shows_how_the_team_is() -> void:
+	assert_str(TeamVoice.mood_of(TeamVoice.HAIL_KEY, "steady/dead/1", &"")).is_equal("sad")
+	assert_str(TeamVoice.mood_of(&"CONV_TEAM_CALL_1", "steady/dead/1", &"wary")).is_equal("wary")
+	assert_str(TeamVoice.mood_of(TeamVoice.HAIL_KEY, "", &"wary")).is_equal("wary")
+	for situation: String in TeamVoice.SITUATIONS:
+		assert_bool(TeamVoice.HAIL_MOODS[situation] in ConversationNodeDef.MOODS).is_true()
 
 
 func test_talking_follows_the_typing() -> void:

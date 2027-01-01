@@ -61,6 +61,22 @@ func test_the_headline_says_the_job_and_the_team() -> void:
 	assert_str(DebriefOutcome.headline(_debrief(DebriefRules.Outcome.LOST))).is_equal("Team lost")
 
 
+func test_the_leader_looks_as_the_trip_went() -> void:
+	var done: DebriefRules.Outcome = DebriefRules.Outcome.SUCCESS
+	var cases: Array[Array] = [
+		[_debrief(done), &"pleased"],
+		[_debrief(done, [], {&"p1": "light"}), &"pained"],
+		[_debrief(done, [], {&"p2": "light"}), &"worried"],
+		[_debrief(done, [], {&"p1": "light", &"p2": "deceased"}), &"sad"],
+		[_debrief(DebriefRules.Outcome.FAILED), &"worried"],
+		[_debrief(DebriefRules.Outcome.EARLY), &"wary"],
+		[_debrief(DebriefRules.Outcome.LOST), &"sad"],
+	]
+	for case: Array in cases:
+		var debrief: DebriefRules.Debrief = case[0]
+		assert_that(DebriefOutcome.mood(debrief)).is_equal(case[1])
+
+
 func test_a_job_not_done_names_the_day_that_cost_it() -> void:
 	var failed: DebriefRules.Debrief = _debrief(DebriefRules.Outcome.FAILED, [CHAMBER, DUST])
 	assert_str(DebriefOutcome.headline(failed)).starts_with("Job not done")

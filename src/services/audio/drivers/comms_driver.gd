@@ -10,11 +10,16 @@ const LOOP_LINK: StringName = &"ring_link"
 ## Pitch range of a staff voice (from the person's id).
 const STAFF_PITCH_MIN: float = 0.9
 const STAFF_PITCH_MAX: float = 1.1
+## Seconds a mouth is ahead of its sound: lips shape a syllable before it is heard.
+const MOUTH_LEADS: float = 0.04
 
 var _conversation: StringName = &""
 var _channel: StringName = &""
 var _voice_player: AudioStreamPlayer = null
 var _voice_stream: AudioStream = null
+## What a mouth does with the phrase playing, and how late it is heard, in seconds.
+var _mouth: VoiceMouth = null
+var _latency: float = 0.0
 var _static_player: AudioStreamPlayer = null
 var _static_stream: AudioStream = null
 
@@ -126,9 +131,32 @@ func _play_phrase(voice: StringName, pitch: float, radio: bool, phrase: int) -> 
 	var id: StringName = SoundBankComms.voice_id(voice, radio)
 	_voice_player = service.play(id, pitch, phrase)
 	_voice_stream = null if _voice_player == null else _voice_player.stream
+	_mouth = null if _voice_stream == null else VoiceMouth.of(_voice_stream)
+	_latency = AudioServer.get_output_latency()
 	if radio:
 		_static_player = service.play(&"radio_static")
 		_static_stream = null if _static_player == null else _static_player.stream
+
+
+## How the mouth of whoever speaks in a conversation stands now, as [param of] plays it: how open
+## (0 to 1) and how wide (1) or round (-1); zero while nobody is heard.
+static func mouth_heard(of: AudioService) -> Vector2:
+	for driver: AudioDriver in of.drivers:
+		if driver is CommsAudioDriver:
+			return (driver as CommsAudioDriver).mouth_now()
+	return Vector2.ZERO
+
+
+## The mouth of whoever is heard now ([method mouth_heard]).
+func mouth_now() -> Vector2:
+	if _mouth == null or not is_instance_valid(_voice_player):
+		return Vector2.ZERO
+	if _voice_player.stream != _voice_stream or not _voice_player.playing:
+		return Vector2.ZERO
+	if _voice_player.stream_paused:
+		return Vector2.ZERO
+	var since: float = AudioServer.get_time_since_last_mix() - _latency + MOUTH_LEADS
+	return _mouth.at(_voice_player.get_playback_position() + since * _voice_player.pitch_scale)
 
 
 func _stop_voice() -> void:
@@ -139,4 +167,5 @@ func _stop_voice() -> void:
 		if _static_player.stream == _static_stream:
 			_static_player.stop()
 	_voice_player = null
+	_mouth = null
 	_static_player = null

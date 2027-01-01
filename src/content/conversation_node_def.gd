@@ -10,7 +10,9 @@ extends Resource
 enum Kind { LINE, CHOICE, END }
 
 ## Moods a line may carry; empty means neutral.
-const MOODS: Array[StringName] = [&"neutral", &"pleased", &"wary", &"angry"]
+const MOODS: Array[StringName] = [
+	&"neutral", &"pleased", &"wary", &"angry", &"worried", &"sad", &"surprised", &"pained"
+]
 
 ## An offer step's answers: accept, decline, think about it.
 const OFFER_ANSWER_KEYS: Array[StringName] = [

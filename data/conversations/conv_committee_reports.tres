@@ -47,6 +47,7 @@ request = &"request_training_survey"
 script = ExtResource("2")
 id = &"l1"
 speaker = &"speaker_liaison"
+mood = &"pleased"
 text_key = &"CONV_REPORTS_1"
 next = &"l2"
 effects = Array[Resource]([SubResource("e1"), SubResource("e2")])
@@ -69,6 +70,7 @@ next = &"l4"
 script = ExtResource("2")
 id = &"l4"
 speaker = &"speaker_liaison"
+mood = &"pleased"
 text_key = &"CONV_REPORTS_4"
 next = &"end"
 

@@ -16,6 +16,7 @@ faction = &"faction_kindred"
 script = ExtResource("3")
 id = &"l1"
 speaker = &"speaker_kindred_elder"
+mood = &"pleased"
 text_key = &"CONV_KINDRED_RETURN_1"
 next = &"offer_research"
 
@@ -55,6 +56,7 @@ choices = Array[Resource]([SubResource("r8"), SubResource("r9")])
 script = ExtResource("3")
 id = &"end_thanks"
 speaker = &"speaker_kindred_elder"
+mood = &"pleased"
 text_key = &"CONV_KINDRED_RETURN_THANKS"
 next = &"end"
 

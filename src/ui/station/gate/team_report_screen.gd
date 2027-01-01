@@ -226,7 +226,7 @@ func _render() -> void:
 		child.queue_free()
 	var state: GameState = _simulation.state
 	var speaker: SpeakerDef = state.speaker_defs.get(TeamContactRules.LEADER_SPEAKER)
-	var mood: StringName = &"neutral" if _debrief.outcome < 2 else &"wary"
+	var mood: StringName = DebriefOutcome.mood(_debrief)
 	_portrait.set_channel(&"wormhole", AddressBookText.name_of_world(_debrief.world_id, state))
 	var leader: PersonState = _leader()
 	_portrait.set_place(state, &"" if leader == null else CallerPlace.HALL)

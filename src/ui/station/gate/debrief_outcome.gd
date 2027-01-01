@@ -37,6 +37,27 @@ static func colour(debrief: DebriefRules.Debrief) -> Color:
 	return UiPalette.GOOD if good else UiPalette.WARN
 
 
+## How the leader looks (ConversationNodeDef.MOODS): grief for the dead first, then their own wound,
+## then the others', and then how the job went.
+static func mood(debrief: DebriefRules.Debrief) -> StringName:
+	if debrief.outcome == DebriefRules.Outcome.LOST or count_dead(debrief) > 0:
+		return &"sad"
+	if is_leader_hurt(debrief):
+		return &"pained"
+	if count_hurt(debrief) > 0 or debrief.outcome == DebriefRules.Outcome.FAILED:
+		return &"worried"
+	return &"pleased" if debrief.outcome == DebriefRules.Outcome.SUCCESS else &"wary"
+
+
+## True when the team's leader came home hurt.
+static func is_leader_hurt(debrief: DebriefRules.Debrief) -> bool:
+	if debrief.page != null:
+		return debrief.page.injuries.has(debrief.leader_id)
+	return debrief.people.any(
+		func(p: PersonState) -> bool: return p.id == debrief.leader_id and p.is_injured()
+	)
+
+
 ## Members who did not survive.
 static func count_dead(debrief: DebriefRules.Debrief) -> int:
 	return 0 if debrief.page == null else debrief.page.injuries.values().count("deceased")
