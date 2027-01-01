@@ -177,6 +177,8 @@ func _dial(world: StringName) -> void:
 func _close_report() -> void:
 	var report: TeamReportScreen = _view.get_team_report()
 	if report.visible:
+		if report.get_name_slip().is_asking():
+			report.get_name_slip().get_suggest_key().pressed.emit()
 		report.get_close_key().activated.emit()
 
 

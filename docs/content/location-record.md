@@ -29,6 +29,11 @@ milestones M11 to M15 (issues #625 to #660).
 - **First dial:** a new location gets an empty record with only its address, named
   "Unnamed location". The player can rename it. An alien name, once learned, is shown
   next to the player's name.
+- **The first look asks for a name (2027-01-01):** the first time the player sees a location,
+  they must name it before going on. That is the first team's report or the first Drone
+  flight's summary, whichever comes first. Time is held meanwhile, and a **SUGGEST** key fills
+  in a name that fits the biome. A trip nobody came home from does not ask. Worlds left unnamed
+  in older saves ask at their next report or flight.
 - **Three things to do through an open Ring:** Hail, send the Drone, send a team (or hail the
   team when one is already there).
 - **One Drone replaces the pole camera, the canister and the MOTH.** It is a scout: it goes

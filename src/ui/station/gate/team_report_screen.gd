@@ -7,7 +7,8 @@ extends Control
 ## WORLD REPORT and FINDS when an object came back. A row of what came back closes it and goes to
 ## that thing. While the team leader is on a call about a find (FindCall) the report waits for the
 ## call to end. While it shows the clock is held (SimClock hold [constant HOLD]); CLOSE, Esc or (B)
-## closes it and releases the hold.
+## closes it and releases the hold. From a location with no name yet, it asks for one first
+## (NameSlip): every way out stays shut until it has it.
 ## Bible: docs/content/interface-rethink.md section 4 (Teams come home), issue #478; owner
 ## requests 2026-12-10 (the report must say what the trip did) and 2026-12-31 (one short screen)
 
@@ -35,6 +36,7 @@ var _portrait: PortraitWindow = PortraitWindow.new()
 var _plate: NamePlate = NamePlate.new()
 var _right: VBoxContainer = VBoxContainer.new()
 var _sheet: DebriefSheet = DebriefSheet.new()
+var _slip: NameSlip = NameSlip.new()
 var _actions: HBoxContainer = HBoxContainer.new()
 var _close: BigKey = BigKey.new()
 var _details: IconKey = null
@@ -76,13 +78,18 @@ func _ready() -> void:
 	_right.add_theme_constant_override(&"separation", 22)
 	body.add_child(_right)
 	_right.add_child(_sheet)
+	_right.add_child(_slip)
+	_slip.custom_minimum_size.x = DebriefParts.TEXT_WIDTH
+	_slip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_slip.leave_changed.connect(_on_leave_changed)
+	_slip.named.connect(_close.grab_focus)
 	_actions.name = "Actions"
 	_actions.add_theme_constant_override(&"separation", 14)
 	_right.add_child(_actions)
 	_close.name = "CloseKey"
 	_close.text = "HW_KEY_CLOSE"
 	_close.set_meta(&"ui_sound", &"back")
-	_close.activated.connect(close)
+	_close.activated.connect(_leave)
 	_sheet.find_requested.connect(_ask_for_find)
 
 
@@ -122,26 +129,44 @@ func _process(_delta: float) -> void:
 
 
 func _focus_close() -> void:
-	if _close.is_visible_in_tree():
+	if not _close.is_visible_in_tree():
+		return
+	if _slip.is_asking():
+		_slip.get_field().grab_focus()
+	else:
 		_close.grab_focus()
+
+
+## Saves the location's name, if one is asked, and closes; false when it still has none.
+func _leave() -> bool:
+	if not _slip.commit():
+		return false
+	close()
+	return true
+
+
+func _on_leave_changed(can_leave: bool) -> void:
+	_close.disabled = not can_leave
+	for key: IconKey in _more:
+		key.disabled = not can_leave
 
 
 ## WORLD REPORT: closes the screen, then asks for the world's record.
 func _ask_for_world() -> void:
-	close()
-	world_requested.emit(_debrief.world_id)
+	if _leave():
+		world_requested.emit(_debrief.world_id)
 
 
 ## FINDS: closes the screen, then asks for the finds (they open under this screen otherwise).
 func _ask_for_finds() -> void:
-	close()
-	holding_requested.emit()
+	if _leave():
+		holding_requested.emit()
 
 
 ## A row of what came back: closes the screen, then asks for the thing.
 func _ask_for_find(find: Dictionary) -> void:
-	close()
-	find_requested.emit(find, _debrief.world_id)
+	if _leave():
+		find_requested.emit(find, _debrief.world_id)
 
 
 func _on_conversation_ended(_uid: int, _cut_off: bool) -> void:
@@ -157,6 +182,7 @@ func keep(debrief: DebriefRules.Debrief) -> void:
 ## Closes the screen and releases the clock.
 func close() -> void:
 	hide()
+	_slip.dismiss()
 	if _holding_clock:
 		_holding_clock = false
 		SimClock.release(HOLD)
@@ -171,6 +197,11 @@ func get_debrief() -> DebriefRules.Debrief:
 ## The CLOSE key.
 func get_close_key() -> BigKey:
 	return _close
+
+
+## The slip that asks for the location's name.
+func get_name_slip() -> NameSlip:
+	return _slip
 
 
 ## The sheet showing the debrief.
@@ -204,6 +235,9 @@ func _render() -> void:
 	_plate.show_speaker(_debrief.leader, UiPalette.SELECT, title, "")
 	_sheet.show_debrief(_debrief, state)
 	_fill_actions()
+	# Nobody came home from a lost trip, so nobody has seen the place.
+	var is_lost: bool = _debrief.outcome == DebriefRules.Outcome.LOST
+	_slip.ask(_simulation, &"" if is_lost else _debrief.world_id)
 
 
 ## The leader's roster entry, or null.
@@ -275,7 +309,7 @@ func _key(id: StringName, label: StringName) -> IconKey:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"ui_cancel"):
-		close()
+		_leave()
 		get_viewport().set_input_as_handled()
 
 
