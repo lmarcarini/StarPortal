@@ -1,10 +1,10 @@
 class_name SoakStory
 extends RefCounted
 ## The soak bot's story habits (M4): answers phone calls, answers every other incoming
-## wormhole and ignores the rest, accepts offered requests, moves conversations on (Continue,
-## then Close at the end, M4.8-02), picks the first enabled answer and
-## hails a held world once per lock while its faction has something to say, then looks after
-## artefacts (SoakArtefacts). One command per call at most.
+## wormhole and ignores the rest (and the call of a team about to be cut off), accepts offered
+## requests, moves conversations on (Continue, then Close at the end, M4.8-02), picks the first
+## enabled answer and hails a held world once per lock while its faction has something to say,
+## then looks after artefacts (SoakArtefacts). One command per call at most.
 
 ## Ticks between two looks while nothing waits on the bot.
 const LOOK_EVERY_TICKS: int = 5
@@ -41,7 +41,7 @@ static func _next(state: GameState) -> Command:
 				return ChooseOptionCommand.new(index)
 		return null
 	if state.gate.has_incoming():
-		if state.gate.incoming_until_tick % 2 == 0:
+		if state.gate.incoming_until_tick % 2 == 0 and not _is_cut_off_call(state):
 			return AnswerIncomingCommand.new()
 		return IgnoreIncomingCommand.new()
 	if ContactRules.next_pending(state, &"phone") >= 0:
@@ -52,6 +52,16 @@ static func _next(state: GameState) -> Command:
 	if GateQueries.can_hail(state) and _worth_hailing(state):
 		return HailCommand.new()
 	return SoakArtefacts.next(state)
+
+
+## True when the call coming in is a team's about trouble that would cut it off. Answered, the first
+## answer (wait it out) always saves the team, so the bot lets this one ring: the year needs teams
+## that go missing, and their rescue.
+static func _is_cut_off_call(state: GameState) -> bool:
+	var plan: ExpeditionState = IncomingCalls.team(state)
+	if plan == null or plan.trouble == null:
+		return false
+	return plan.trouble.setback == FieldEventDef.Setback.MISSED
 
 
 ## True when the held world's faction has a conversation to start and none ran on this lock.

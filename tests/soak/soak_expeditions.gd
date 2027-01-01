@@ -3,9 +3,10 @@ extends RefCounted
 ## The soak bot's expeditions, kept cheap: on an open wormhole with no team out,
 ## and at most once every TRIP_EVERY_TICKS, it sends a mixed team (M9-02: the leader's role and the
 ## team size turn with each send) to a Probed world where a field event can leave a team missing,
-## at most MAX_SENDS times a run, or else an Archaeological one to copy a far log. While a team is
-## missing it dials the team's world (rescue_address()) and, on a lock there, orders Come through
-## and keeps the wormhole open until the team is through. Deterministic: no random draws.
+## at most MAX_SENDS times a run (targets() has the bot dial such worlds), or else an
+## Archaeological one to copy a far log. While a team is missing it dials the team's world
+## (rescue_address()) and, on a lock there, orders Come through and keeps the wormhole open until
+## the team is through. Deterministic: no random draws.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Risk model; Missed check-in and rescue)
 
 ## Expedition outcomes the soak must see at least once (outcome_key()).
@@ -49,7 +50,10 @@ func work(simulation: Simulation) -> bool:
 		return _rescue(simulation)
 	if plan.mode != ExpeditionState.Mode.IDLE or state.clock.tick < _next_trip_tick:
 		return false
-	if _turns_teams_back(state) or not (_send(simulation) or _dig(simulation)):
+	if (
+		_turns_teams_back(state, state.gate.connected_world_id)
+		or not (_send(simulation) or _dig(simulation))
+	):
 		return false
 	_next_trip_tick = state.clock.tick + TRIP_EVERY_TICKS
 	return true
@@ -59,7 +63,7 @@ func work(simulation: Simulation) -> bool:
 ## true when it did.
 func _send(simulation: Simulation) -> bool:
 	var state: GameState = simulation.state
-	if sends >= MAX_SENDS or not _worth_sending(state):
+	if sends >= MAX_SENDS or not _worth_sending(state, state.gate.connected_world_id):
 		return false
 	var team: TeamPick = _team(state, sends)
 	if team == null or not _try(simulation, SendTeamCommand.create(team)):
@@ -115,6 +119,20 @@ func _talk(simulation: Simulation) -> bool:
 	return _try(simulation, HailTeamCommand.new())
 
 
+## Of [param worlds], those to dial for the next trip: with one due and sends left, the worlds
+## worth a mixed team, so that some teams go missing whatever the seed; all of them otherwise, or
+## when none is worth it yet.
+func targets(state: GameState, worlds: Array[StringName]) -> Array[StringName]:
+	var is_idle: bool = state.expedition.mode == ExpeditionState.Mode.IDLE
+	if sends >= MAX_SENDS or not is_idle or state.clock.tick < _next_trip_tick:
+		return worlds
+	var risky: Array[StringName] = worlds.filter(
+		func(world_id: StringName) -> bool:
+			return _worth_sending(state, world_id) and not _turns_teams_back(state, world_id)
+	)
+	return worlds if risky.is_empty() else risky
+
+
 ## The true address of the missing team's world, or null when no team is missing.
 static func rescue_address(state: GameState) -> GateAddress:
 	if state.expedition.mode != ExpeditionState.Mode.MISSING:
@@ -136,8 +154,7 @@ static func outcome_key(event_name: StringName, args: Array) -> String:
 	return ""
 
 
-static func _worth_sending(state: GameState) -> bool:
-	var world_id: StringName = state.gate.connected_world_id
+static func _worth_sending(state: GameState, world_id: StringName) -> bool:
 	if not ExpeditionUnlock.is_unlocked(state):
 		return false
 	if not state.worlds.has_reached(world_id, WorldsState.WorldStatus.PROBED):
@@ -153,10 +170,10 @@ static func _can_go_missing(facts: WorldFacts) -> bool:
 	)
 
 
-## True when an Extreme condition of the connected world sends a team straight home (M13-02): the
+## True when an Extreme condition of [param world_id] sends a team straight home (M13-02): the
 ## bot packs no kits, so such a trip would only use up its sends.
-static func _turns_teams_back(state: GameState) -> bool:
-	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, state.gate.connected_world_id)
+static func _turns_teams_back(state: GameState, world_id: StringName) -> bool:
+	var facts: WorldFacts = WorldFactRules.facts_for_id(state.galaxy, world_id)
 	var no_kits: Array[StringName] = []
 	return facts == null or not LoadoutRules.turned_back_by(facts, no_kits).is_empty()
 

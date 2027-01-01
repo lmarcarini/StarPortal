@@ -227,7 +227,8 @@ func _pick_address(state: GameState, rng: RandomNumberGenerator) -> void:
 		_picked = _address_from_key(entry.address_key)
 		book_picked += 1
 	elif roll < BOOK_CHANCE + TARGET_CHANCE:
-		var target: StringName = _worlds[rng.randi_range(0, _worlds.size() - 1)]
+		var worlds: Array[StringName] = expeditions.targets(state, _worlds)
+		var target: StringName = worlds[rng.randi_range(0, worlds.size() - 1)]
 		_picked = state.galaxy.address_of(target, origin)
 		targets_picked += 1
 		if not targets.has(target):
