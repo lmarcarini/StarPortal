@@ -839,3 +839,9 @@ Each entry has four fields:
 - **Decision:** No far log lists MILESTONE or STILLWATER any more, as already for LINTEL: each address comes only from its own paper puzzle. SILL's log lists QUARRY, QUARRY's gains CISTERN, and CISTERN's lists ORCHARD and HOLLOW, so the way to HEARTH is as long as before and no puzzle is needed to finish the act. Documents, requests and calls name a location by the player's name for it (the address code until it has one), and the pictures of documents carry no location name.
 - **Reason:** Owner, 2027-01-01: some papers still used old location names, and a playtest player was disappointed to solve a puzzle (the stone disc) for an address they already had. STILLWATER had the same flaw through CISTERN's log. The new links between logs are Claude's proposal. Addresses already in a saved game stay.
 - **Bible section:** [content/act1-locations.md](content/act1-locations.md) sections 4 and 5, [content/m19-factions-and-log.md](content/m19-factions-and-log.md) section 5
+
+## 2027-01-01 — The soak lets some teams get cut off, and its time budget is 300 s
+
+- **Decision:** When a trip is due, the soak bot dials worlds where a team can be cut off, once the Drone has seen one, and it lets the call of a team about to be cut off ring out. The soak test's time ceiling (`BUDGET_MSEC` in tests/soak/test_soak_year.gd) rises from 200 s to 300 s.
+- **Reason:** Since 2026-12-31 a team in trouble dials home, and the bot's answer (wait it out) saved the only team of the year that would have gone missing, so no rescue was tested. The time limit failed by machine, not by game: runs with identical results took 125, 156 and 219 s on GitHub on three nights, and the year takes the same time locally before and after the changes of 2026-12-31. A real slowdown such as the one of mid-December (344 s and more) still fails.
+- **Bible section:** [technical-architecture.md#testing-and-tooling](bible/technical-architecture.md#testing-and-tooling)
