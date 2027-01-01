@@ -45,6 +45,9 @@ func play(
 	var player: AudioStreamPlayer = _players[index]
 	player.stream = stream
 	player.bus = entry.bus
+	# With the game frozen only the menu can ask for a sound (the Sound page's previews).
+	var in_menu: bool = get_tree().paused
+	player.process_mode = PROCESS_MODE_ALWAYS if in_menu else AudioBuses.player_mode(entry.bus)
 	player.volume_db = entry.volume_db
 	player.pitch_scale = pitch
 	player.play()

@@ -46,7 +46,7 @@ One fixed-step clock drives everything, so 10× speed is just more ticks per sec
 - **Hooks:** systems implement `tick()`, and optionally `on_day()` and `on_month()`.
 - **Commands** such as `DialCommand`, `BuildRoomCommand` and `AssignStaffCommand` validate against the state, then apply. While paused they apply at once. They serialise, so a log of the last 1,000 commands can help reproduce a bug.
 - **Randomness** comes only from seeded `RandomNumberGenerator` instances, one per system. Their seeds and states are saved.
-- **Auto-pause:** the simulation can emit `pause_requested(reason)` and `SimClock` pauses on it, but no system posts one today. Every event the player should notice is posted as `notice_posted(reason)`, which never pauses: the shell shows a toast and the alerts play its tone. Full-screen interactions (conversation, expedition report, pause menu) hold the clock with a named hold and return it to the player's mode and speed when they close.
+- **Auto-pause:** the simulation can emit `pause_requested(reason)` and `SimClock` pauses on it, but no system posts one today. Every event the player should notice is posted as `notice_posted(reason)`, which never pauses: the shell shows a toast and the alerts play its tone. Full-screen interactions (conversation, expedition report, pause menu) hold the clock with a named hold and return it to the player's mode and speed when they close. A hold or the player's pause stops only the clock; the pause menu also freezes the whole scene tree under it (`SceneTree.paused`), so the portal view, calls, animations and sounds stop too and go on from the same point.
 - **Drone-feed time:** while the feed is live, `SimClock` switches to one tick per 6 real seconds.
 
 ## Data model

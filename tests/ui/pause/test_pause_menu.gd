@@ -52,6 +52,49 @@ func test_a_paused_game_stays_paused() -> void:
 	assert_bool(SimClock.is_running()).is_false()
 
 
+## Owner playtest 2027-01-01: the portal view already held the clock, so the menu stopped
+## nothing there. The menu stops everything under it and gives the view back as it was.
+func test_the_menu_freezes_a_view_that_already_holds_the_clock() -> void:
+	SimClock.resume()
+	SimClock.hold(PortalView.HOLD)
+	var clock: ClockState = SimClock.simulation.state.clock
+	assert_bool(_shell.view_switcher.can_process()).is_true()
+	_shell.pause_menu.open()
+	assert_bool(_shell.view_switcher.can_process()).is_false()
+	assert_bool(_shell.pause_menu.can_process()).is_true()
+	_shell.pause_menu.close()
+	assert_bool(_shell.view_switcher.can_process()).is_true()
+	assert_array(clock.holds).is_equal([PortalView.HOLD])
+	assert_int(clock.mode_after_hold).is_equal(ClockState.Mode.RUNNING)
+
+
+## Presses [param action] through the window only: the runner also hands its events to the scene's
+## root, which a frozen shell would never get.
+func _press(action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_shell.get_viewport().push_input(event)
+
+
+func test_esc_closes_the_menu_and_leaving_it_open_never_keeps_the_tree_frozen() -> void:
+	_press(&"pause_menu")
+	assert_bool(get_tree().paused).is_true()
+	_press(&"pause_menu")
+	assert_bool(_shell.pause_menu.is_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
+	_shell.pause_menu.open()
+	_shell.free()
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_the_quick_save_key_works_in_the_menu() -> void:
+	_shell.pause_menu.open()
+	_press(&"quick_save")
+	assert_bool(FileAccess.file_exists(SaveService.slot_path(PauseMenu.QUICK_SLOT))).is_true()
+	assert_bool(_shell.pause_menu.is_open()).is_true()
+
+
 func test_esc_backs_out_of_a_list_before_closing() -> void:
 	var menu: PauseMenu = _shell.pause_menu
 	menu.open()

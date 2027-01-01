@@ -76,6 +76,7 @@ func _ready() -> void:
 	frame.log_requested.connect(ShellBoot.open_log.bind(view_switcher))
 	frame.wire_step.connect(ShellBoot.wire_step.bind(view_switcher, _rescue_alert).unbind(1))
 	_toast_timer.timeout.connect(_toast.hide)
+	_toast_timer.process_mode = PROCESS_MODE_ALWAYS  # "Saved" passes with the menu open
 	_add_alerts()
 	add_child(EventToasts.new(show_message))
 	add_child(_dialogue)

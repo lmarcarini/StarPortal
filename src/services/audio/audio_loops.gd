@@ -43,6 +43,7 @@ func start(key: StringName, id: StringName, entry: SoundEntry, stream: AudioStre
 	loop.player = AudioStreamPlayer.new()
 	loop.player.stream = _looping(stream)
 	loop.player.bus = entry.bus
+	loop.player.process_mode = AudioBuses.player_mode(entry.bus)
 	add_child(loop.player)
 	loop.target = 0.0 if (entry.stops_on_pause and _sim_paused) else 1.0
 	_apply(loop)

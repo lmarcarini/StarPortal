@@ -2,9 +2,14 @@ class_name PauseMenu
 extends Control
 ## The pause menu over the game: Resume, Save, Load, the Gameplay, Graphics and Sound pages,
 ## Main menu, Quit to desktop. Each page holds its settings and a Back key (Esc or (B) backs
-## out of it too); Gameplay has the failure states, the team report and the language. Opening it
-## holds the clock (a hold never undoes the player's own pause, so a paused game stays paused)
-## and Resume releases it at the speed it had. Save and Load use the slot list; Load asks to
+## out of it too); Gameplay has the failure states, the team report and the language.
+## [br][br]
+## The menu's pause is not the game's pause. The player's pause, the portal view and a call only
+## stop the clock: people, the Ring and sounds go on. The menu stops the whole scene tree under
+## it ([member SceneTree.paused]), whatever the clock was doing, and Resume gives it back as it
+## was. The menu itself, the music and the UI sounds go on. It holds the clock too, so nothing
+## that reads the clock takes it for running (a hold never undoes the player's own pause).
+## Save and Load use the slot list; Load asks to
 ## confirm when the game has time since its last save; Main menu and Quit ask to confirm.
 ## The shell opens it on pause_menu (Esc, gamepad Start) when nothing else took that key.
 ## Bible: docs/bible/technical-architecture.md#save-and-load (M4.6-02)
@@ -18,6 +23,8 @@ signal menu_requested
 
 ## The SimClock hold reason while the menu is open.
 const HOLD: StringName = &"pause_menu"
+## The slot of the quick save and quick load keys, which the frozen shell cannot hear.
+const QUICK_SLOT: StringName = &"quick"
 
 ## Size of a main key, in pixels.
 const KEY: Vector2 = Vector2(520, 56)
@@ -62,6 +69,7 @@ var _pending: Callable = Callable()
 func _init() -> void:
 	name = &"PauseMenu"
 	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
@@ -151,21 +159,29 @@ func shown_page() -> StringName:
 	return pages.shown_page()
 
 
-## Opens the menu and holds the clock.
+## Opens the menu: holds the clock and freezes everything under the menu.
 func open() -> void:
 	if visible:
 		return
 	visible = true
 	SimClock.hold(HOLD)
+	get_tree().paused = true
 	_show_keys()
 
 
-## Closes the menu and releases the clock (it runs again only if it was running).
+## Closes the menu: the game goes on exactly as it was (the clock only if it was running).
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	get_tree().paused = false
 	SimClock.release(HOLD)
+
+
+## A menu that leaves while open (back to the main menu) must not leave the tree frozen.
+func _exit_tree() -> void:
+	if visible:
+		get_tree().paused = false
 
 
 ## True while open.
@@ -193,7 +209,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause_menu"))
 	):
 		back()
-		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"quick_save"):
+		save_requested.emit(QUICK_SLOT)
+	elif visible and event.is_action_pressed(&"quick_load"):
+		_load(QUICK_SLOT)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _show_keys() -> void:

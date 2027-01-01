@@ -4,7 +4,8 @@ extends Node
 ## the [SoundBank] on the buses of default_bus_layout.tres, follows the audio settings live,
 ## and owns one [AudioDriver] per sound group (drivers/<group>_driver.gd) that turn game events
 ## into [method play] calls. It reads the simulation ([code]SimClock.simulation[/code]) and
-## the EventBus and never changes the game.
+## the EventBus and never changes the game. While the pause menu freezes the scene tree, every
+## sound stops where it is but the UI's and the music's ([constant AudioBuses.HEARD_IN_MENU]).
 ##
 ## From a driver: [code]service.play(&"ui_click")[/code] for a one-shot;
 ## [code]service.start_loop(&"gen_hum", &"generator_1")[/code] ... [code]stop_loop(key, 1.0)[/code]
@@ -63,11 +64,14 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	process_mode = PROCESS_MODE_ALWAYS
 	add_child(_pool)
 	add_child(_loops)
 	for script: GDScript in _DRIVER_SCRIPTS:
 		var driver: AudioDriver = script.new()
 		driver.service = self
+		if not (driver is UiAudioDriver or driver is MusicAudioDriver):
+			driver.process_mode = PROCESS_MODE_PAUSABLE
 		drivers.append(driver)
 		add_child(driver)
 	_read_settings()
@@ -238,7 +242,8 @@ func is_bound() -> bool:
 func advance(delta: float) -> void:
 	_time_s += delta
 	_pool.now_s = _time_s
-	_loops.set_sim_paused(_simulation != null and _simulation.state.clock.is_paused)
+	if not get_tree().paused:
+		_loops.set_sim_paused(_simulation != null and _simulation.state.clock.is_paused)
 	_loops.advance(delta)
 
 

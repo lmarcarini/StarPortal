@@ -38,6 +38,7 @@ var _bindings: Dictionary[StringName, Array] = {}
 
 
 func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS  # the pause menu is used with either device
 	if settings == null:
 		settings = Settings
 	for action: StringName in InputActions.ACTIONS:
