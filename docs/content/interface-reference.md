@@ -333,7 +333,7 @@ lamp is the light). The desk replaces the 2D desk of 2026-12-16 and its filing c
   world's record; the candidate files the dossier; the orders sheet Base › Energy.
 - **Cork board**: up to three request cards, in progress first, then accepted: a letterhead in
   the party's colour with its name, the title, the time left, and a red ORDER corner on an
-  issued order. While the opening checklist is open the Committee's **orders sheet** lies on the
+  issued order. Until the opening checklist is first completed the Committee's **orders sheet** lies on the
   desk: GET THE RING RUNNING with a tick box per line that ticks itself.
 - **Clipboard**: FUNDS, the balance, today's net change and a plot of the last 30 daily
   balances.

@@ -98,6 +98,32 @@ func test_the_card_lists_the_lines_and_goes_when_complete() -> void:
 	assert_bool(WireRules.extra_cards(_state).any(_is_checklist)).is_false()
 
 
+## Owner playtest 2026-12-31: taking the analyst out of the Control Room brought it back.
+func test_a_finished_checklist_does_not_come_back() -> void:
+	_hear_the_briefing()
+	_do_all()
+	RequestRules.check_all(_state)
+	_state.staff.people.back().room_id = &""
+	assert_bool(OpeningChecklist.is_complete(_state)).is_false()
+	_assert_stays_finished(_state)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(_state.to_dict()))
+	_assert_stays_finished(GameState.from_dict(data))
+
+
+func test_the_second_call_alone_keeps_it_finished() -> void:
+	_hear_the_briefing()
+	_state.requests.items.clear()
+	assert_bool(OpeningChecklist.is_open(_state)).is_true()
+	_state.flags[OpeningChecklist.EXCAVATION_FLAG] = true
+	_assert_stays_finished(_state)
+
+
+func _assert_stays_finished(state: GameState) -> void:
+	assert_bool(OpeningChecklist.is_open(state)).is_false()
+	assert_bool(DeskRules.shows_orders(state)).is_false()
+	assert_bool(WireRules.extra_cards(state).any(_is_checklist)).is_false()
+
+
 func test_pt_br_has_real_text() -> void:
 	TranslationServer.set_locale("pt_BR")
 	for key: String in [

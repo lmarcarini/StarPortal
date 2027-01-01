@@ -62,7 +62,7 @@ static func ring_first_call(state: GameState) -> void:
 static func ring_excavation_call(state: GameState) -> void:
 	if state.flags.get(OpeningChecklist.EXCAVATION_FLAG, false):
 		return
-	if OpeningChecklist.is_issued(state) and OpeningChecklist.is_complete(state):
+	if OpeningChecklist.is_finished(state):
 		_ring_committee(state, OpeningChecklist.EXCAVATION)
 
 

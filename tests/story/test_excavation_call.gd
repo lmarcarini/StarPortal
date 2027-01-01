@@ -105,6 +105,17 @@ func test_the_call_rings_on_the_tick_the_checklist_completes() -> void:
 	assert_array(_state.factions.pending).is_empty()
 
 
+func test_the_call_still_rings_when_the_control_room_empties_first() -> void:
+	_hear(OpeningChecklist.BRIEFING)
+	_state.factions.pending.clear()
+	_do_all()
+	RequestRules.check_all(_state)
+	_state.staff.people.back().room_id = &""
+	assert_str(ContactRules.pick_contact(_state, _committee)).is_equal(EXCAVATION)
+	FactionSystem.new().tick(_state)
+	assert_int(_state.factions.pending.size()).is_equal(1)
+
+
 func test_the_photo_shows_sills_seven_glyphs() -> void:
 	var def: DocumentDef = Registry.get_def(PHOTO) as DocumentDef
 	assert_bool(def.image != null).is_true()
