@@ -29,6 +29,10 @@ var backdrop: Texture2D = null
 var talking: bool = false
 ## Idle movement (breathing, blinking) on; off for a still or with reduced motion.
 var animated: bool = true
+## True once the speaker may be shown as somebody who really moves ([method come_alive]).
+var is_alive: bool = false
+## Gives what is heard of the speaker's voice, as LivePortrait takes it.
+var voice: Callable = Callable()
 ## The renderer's own random stream.
 var rng := RandomNumberGenerator.new()
 ## False while the window showing it is hidden (it lives in a SubViewport, so its own
@@ -99,6 +103,13 @@ func set_talking(on: bool) -> void:
 	talking = on and not def.still
 	_refresh_process()
 	queue_redraw()
+
+
+## The speaker moves from now on, where the renderer can show it, and the mouth follows what
+## [param heard] gives ([member LivePortrait.voice]). Never for a still.
+func come_alive(heard: Callable) -> void:
+	is_alive = not def.still
+	voice = heard
 
 
 ## Turns idle movement on or off (always off for a still).

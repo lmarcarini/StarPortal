@@ -37,6 +37,8 @@ var _haste: float = 1.0
 var _last := Vector3.INF
 var _player: AnimationPlayer = null
 var _mesh: MeshInstance3D = null
+## The part of a live portrait that moves ([FaceMoves]), or null.
+var _face: MeshInstance3D = null
 var _cover: Material = null
 var _cycle: StringName = &"idle"
 var _yaw: float = 0.0
@@ -58,13 +60,9 @@ func show_job(job: PersonJob) -> void:
 	var model: Node3D = job.pieces.instantiate()
 	var skeleton := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var skin: Skin = _strip(skeleton)
-	_mesh = MeshInstance3D.new()
-	_mesh.name = "Person"
-	_mesh.mesh = job.mesh()
-	_mesh.skin = skin
+	_mesh = _hang(skeleton, "Person", job.mesh(), skin)
 	_mesh.material_override = _cover
-	skeleton.add_child(_mesh)
-	_mesh.skeleton = ^".."
+	_face = _hang(skeleton, "Face", job.face(), skin) if job.is_live else null
 	add_child(model)
 	scale = AlienFigure.scale(record) if _is_alien() else Vector3.ONE * PersonLook.scale(record)
 	_player = model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
@@ -87,6 +85,16 @@ func is_ready() -> bool:
 ## The figure's mesh, or null.
 func get_mesh() -> ArrayMesh:
 	return _mesh.mesh as ArrayMesh if _mesh != null else null
+
+
+## The part of a live portrait that moves, or null.
+func get_face() -> MeshInstance3D:
+	return _face
+
+
+## The figure's skeleton.
+func get_skeleton() -> Skeleton3D:
+	return _mesh.get_parent() as Skeleton3D
 
 
 ## The cycle playing, one of [constant CYCLES].
@@ -217,6 +225,18 @@ func _model_cycle(wanted: StringName) -> StringName:
 
 func _is_alien() -> bool:
 	return AlienFigure.has(_record)
+
+
+static func _hang(
+	skeleton: Skeleton3D, title: String, mesh: ArrayMesh, skin: Skin
+) -> MeshInstance3D:
+	var hung := MeshInstance3D.new()
+	hung.name = title
+	hung.mesh = mesh
+	hung.skin = skin
+	skeleton.add_child(hung)
+	hung.skeleton = ^".."
+	return hung
 
 
 ## Takes the pieces out of a fresh model; returns their skin.

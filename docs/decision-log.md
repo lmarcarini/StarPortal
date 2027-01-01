@@ -827,3 +827,9 @@ Each entry has four fields:
 - **Decision:** The player must name a location the first time they see it: at the first team's report or at the first Drone flight's summary, whichever comes first. Time is held, the way out stays shut until there is a name, and a SUGGEST key fills one in. A trip nobody came home from does not ask. The name can still be changed in the folder.
 - **Reason:** Owner, 2027-01-01, after the blind playtest ended with nearly every world called "Unnamed location". The owner proposed the first return of a team and left the moment open; the Drone's flight was added because later in Act 1 it is the first look. The SUGGEST key and its names are Claude's proposal, needed for a gamepad.
 - **Bible section:** [content/location-record.md](content/location-record.md) section 1
+
+## 2027-01-01 — Portraits move on calls and in the team report
+
+- **Decision:** Whoever is on a call or reports a trip is a filmed 3D face: it blinks, looks about, shows an expression that follows what is said or how the trip went, and its mouth follows the sound of the voice. Four moods are added (worried, sad, surprised, pained). The Committee's liaison is no longer a still, and has a man's voice to match the face.
+- **Reason:** Owner, 2027-01-01: animation on the portraits on calls and the mission report, expressions by content, and mouths in time with the voice. Which mood each line has, moving the liaison (a still since 2026-11-15) and the change of voice are Claude's proposal.
+- **Bible section:** [content/portraits.md](content/portraits.md) "Moving faces", [content/m17-sound.md](content/m17-sound.md) section 5

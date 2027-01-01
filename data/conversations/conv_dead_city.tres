@@ -15,6 +15,7 @@ value = true
 script = ExtResource("node")
 id = &"l1"
 speaker = &"speaker_liaison"
+mood = &"sad"
 text_key = &"CONV_DEAD_CITY_1"
 next = &"l2"
 
@@ -22,6 +23,7 @@ next = &"l2"
 script = ExtResource("node")
 id = &"l2"
 speaker = &"speaker_liaison"
+mood = &"sad"
 text_key = &"CONV_DEAD_CITY_2"
 next = &"l3"
 
@@ -84,6 +86,7 @@ flag = &"dead_city_doubted"
 script = ExtResource("node")
 id = &"doubt"
 speaker = &"speaker_liaison"
+mood = &"wary"
 text_key = &"CONV_DEAD_CITY_DOUBT_ANSWER"
 effects = Array[Resource]([SubResource("fx_doubt")])
 next = &"end"
@@ -92,6 +95,7 @@ next = &"end"
 script = ExtResource("node")
 id = &"closed"
 speaker = &"speaker_liaison"
+mood = &"sad"
 text_key = &"CONV_DEAD_CITY_CLOSE_ANSWER"
 next = &"end"
 

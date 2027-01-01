@@ -93,7 +93,8 @@ change with the channel:
 **Moving or still, by caller.** A speaker's portrait is either animated or a **still**: a
 fixed picture shown through the same video look, for callers who would not be on camera or
 whose art is only a photograph. A still does not breathe, blink or move its mouth; the
-frame's "LIVE" becomes "STILL".
+frame's "LIVE" becomes "STILL". Everybody with a face is animated since 2027-01-01, the
+Committee's liaison too; only the Ushen's knocking is a still.
 
 **Behind the speaker** stands the place they are in (owner, 2026-12-24): the world a team or an
 alien calls from, the Gate hall, the Committee's office, the unknown caller's dark room. See
@@ -105,8 +106,11 @@ with three behaviours:
 
 - *idle:* slow breathing, an occasional blink;
 - *talking:* the mouth moves while the line types, and stops when it is done;
-- *mood:* a line may carry a mood (neutral, pleased, wary, angry), which changes the
+- *mood:* a line may carry a mood (`portraits.md`, "Moving faces"), which changes the
   brows, the posture and a tint of the light.
+
+The 3D portraits follow the voice's sound instead of the typing (`portraits.md`, "Moving
+faces").
 
 **What it leaves for the follow-up:** real portraits and personalities. To make that a
 content job and not a code job, this milestone adds the data they will hang on:

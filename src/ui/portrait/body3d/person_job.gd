@@ -10,16 +10,20 @@ static var _running: Array[PersonJob] = []
 var record: Dictionary = {}
 var detail: String = PersonLook.HALL
 var pieces: PersonPieces = null
+## True for a portrait whose face moves: what moves is a mesh of its own ([method face]).
+var is_live: bool = false
 
 var _surfaces: Dictionary[String, PersonMesh.Joined] = {}
+## The shapes of each surface that moves, for a live face.
+var _moves: Dictionary[String, Array] = {}
 ## The pieces of every model the person is made from.
 var _by_name: Dictionary[String, PersonPieces.Piece] = {}
 var _task: int = -1
 
 
 ## Starts on [param who] at the level of detail [param level]; null while their model or its
-## pictures are not there yet (ask again on a later frame).
-static func start(who: Dictionary, level: String) -> PersonJob:
+## pictures are not there yet (ask again on a later frame). [param live]: with a face that moves.
+static func start(who: Dictionary, level: String, live: bool = false) -> PersonJob:
 	sweep()
 	var is_whole: bool = PersonPaints.prepare()
 	for path: String in _models(who, level):
@@ -27,14 +31,16 @@ static func start(who: Dictionary, level: String) -> PersonJob:
 	if not is_whole:
 		return null
 	var job: PersonJob = _make(who, level)
+	job.is_live = live
 	job._task = WorkerThreadPool.add_task(job._work, false, "Person")
 	_running.append(job)
 	return job
 
 
 ## The same, finished before it returns.
-static func at_once(who: Dictionary, level: String) -> PersonJob:
+static func at_once(who: Dictionary, level: String, live: bool = false) -> PersonJob:
 	var job: PersonJob = _make(who, level)
+	job.is_live = live
 	job._work()
 	return job
 
@@ -51,10 +57,24 @@ func is_done() -> bool:
 	return _task < 0 or WorkerThreadPool.is_task_completed(_task)
 
 
-## The person's mesh with its materials.
+## The person's mesh with its materials; of a live one, what does not move.
 func mesh() -> ArrayMesh:
 	_collect()
-	return PersonMesh.finish(_surfaces, record, detail)
+	var still: Dictionary[String, PersonMesh.Joined] = _surfaces.duplicate()
+	for material: String in _moves:
+		still.erase(material)
+	return PersonMesh.finish(still, record, detail)
+
+
+## The moving part of a live person, with the shapes of [FaceMoves]; null for any other.
+func face() -> ArrayMesh:
+	_collect()
+	if _moves.is_empty():
+		return null
+	var moving: Dictionary[String, PersonMesh.Joined] = {}
+	for material: String in _moves:
+		moving[material] = _surfaces[material]
+	return PersonMesh.finish(moving, record, detail, _moves)
 
 
 static func _make(who: Dictionary, level: String) -> PersonJob:
@@ -79,7 +99,23 @@ static func _models(who: Dictionary, level: String) -> Array[String]:
 
 
 func _work() -> void:
-	_surfaces = PersonMesh.shape(record, _by_name, detail)
+	_surfaces = PersonMesh.shape(record, _by_name, detail, is_live)
+	if not is_live:
+		return
+	var marks: FaceMarks = FaceMarks.of(record, _surfaces["skin"], _by_name)
+	var sides: Dictionary[String, PackedByteArray] = {}
+	if marks.is_human:
+		_surfaces["mouth"] = FaceMouth.make(_surfaces["skin"], marks)
+		sides["mouth"] = FaceMouth.sides()
+		# The head is the first piece of the skin.
+		sides["skin"] = FaceMoves.sides_of(_by_name["head"], FaceMarks.neutral(record))
+	var moves: FaceMoves = FaceMoves.of(marks, _surfaces["skin"].points)
+	for material: String in PersonMesh.LIVE:
+		if _surfaces.has(material) and not _surfaces[material].points.is_empty():
+			var known: PackedByteArray = sides.get(material, PackedByteArray())
+			_moves[material] = moves.shapes(
+				_surfaces[material].arrays(), material != "face_hair", known
+			)
 
 
 func _collect() -> void:

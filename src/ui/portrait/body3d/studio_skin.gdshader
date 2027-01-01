@@ -28,8 +28,11 @@ void fragment() {
 	float raised = scar_at(UV);
 	vec2 slope = vec2(scar_at(UV + vec2(step_at.x, 0.0)), scar_at(UV + vec2(0.0, step_at.y))) - raised;
 	NORMAL = normalize(NORMAL - (across * slope.x + down * slope.y) * 1.3);
+	// Inside a mouth that can open (FaceMouth) it is dark and wet.
+	float inner = 1.0 - COLOR.a;
 	float blotch = (wide.b - 0.5) + (fine.b - 0.5) * 0.7;
 	seen_tone = held(skin_tone(UV) * (1.0 + blotch * vec3(0.10, 0.26, 0.28) * seen)) * mix(0.55, 1.0, COLOR.r);
+	seen_tone = mix(seen_tone, vec3(0.050, 0.010, 0.010), inner);
 	oil = clamp(0.35 + (fine.r + fine.g - 1.0) * 1.2 + wide.b * 0.9, 0.0, 1.6);
 	ALBEDO = vec3(1.0);
 	EMISSION = ambient(seen_tone, NORMAL, VIEW);

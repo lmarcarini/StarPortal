@@ -79,13 +79,22 @@ func test_a_voiced_line_logs_its_voice_and_picks_the_same_phrase() -> void:
 	assert_str(node_id).is_not_empty()
 	EventBus.conversation_started.emit(conversation, &"phone")
 	EventBus.conversation_line.emit(node_id)
-	assert_array(_voice_plays()).contains_exactly([&"voice_human_female_radio"])
+	assert_array(_voice_plays()).contains_exactly([&"voice_human_male_radio"])
 	assert_array(_audio.debug_log).contains([&"radio_static"])
 	var first: AudioStream = _playing_stream()
 	EventBus.conversation_line.emit(node_id)
 	assert_object(_playing_stream()).is_same(first)
 	assert_int(CommsAudioDriver.phrase_for(node_id)).is_equal(CommsAudioDriver.phrase_for(node_id))
 	assert_int(CommsAudioDriver.phrase_for(node_id)).is_between(0, 9)
+
+
+func test_a_mouth_is_shut_while_nobody_is_heard() -> void:
+	assert_object(CommsAudioDriver.mouth_heard(_audio)).is_equal(Vector2.ZERO)
+	EventBus.conversation_started.emit(&"conv_act1_liaison", &"phone")
+	EventBus.conversation_line.emit(_first_line(&"conv_act1_liaison", &"speaker_liaison"))
+	assert_object(_driver._mouth).is_not_null()
+	EventBus.conversation_ended.emit(0, false)
+	assert_object(CommsAudioDriver.mouth_heard(_audio)).is_equal(Vector2.ZERO)
 
 
 func _playing_stream() -> AudioStream:

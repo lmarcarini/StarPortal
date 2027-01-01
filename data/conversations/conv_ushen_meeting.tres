@@ -18,7 +18,7 @@ next = &"l2"
 script = ExtResource("node")
 id = &"l2"
 speaker = &"speaker_team_leader"
-mood = &"wary"
+mood = &"surprised"
 text_key = &"CONV_USHEN_MEET_2"
 next = &"l3"
 
@@ -96,6 +96,7 @@ next = &"l5"
 script = ExtResource("node")
 id = &"back"
 speaker = &"speaker_team_leader"
+mood = &"wary"
 text_key = &"CONV_USHEN_LAMP_BACK_ANSWER"
 next = &"l5"
 
@@ -103,6 +104,7 @@ next = &"l5"
 script = ExtResource("node")
 id = &"l5"
 speaker = &"speaker_team_leader"
+mood = &"sad"
 text_key = &"CONV_USHEN_MEET_5"
 next = &"l6"
 
@@ -110,6 +112,7 @@ next = &"l6"
 script = ExtResource("node")
 id = &"l6"
 speaker = &"speaker_team_leader"
+mood = &"surprised"
 text_key = &"CONV_USHEN_MEET_6"
 next = &"l7"
 
@@ -200,6 +203,7 @@ next = &"l9"
 script = ExtResource("node")
 id = &"l9"
 speaker = &"speaker_team_leader"
+mood = &"wary"
 text_key = &"CONV_USHEN_MEET_9"
 next = &"l10"
 
@@ -207,6 +211,7 @@ next = &"l10"
 script = ExtResource("node")
 id = &"l10"
 speaker = &"speaker_team_leader"
+mood = &"sad"
 text_key = &"CONV_USHEN_MEET_10"
 next = &"end"
 

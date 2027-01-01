@@ -21,6 +21,7 @@ next = &"l2"
 script = ExtResource("3")
 id = &"l2"
 speaker = &"speaker_ossar_warden"
+mood = &"angry"
 text_key = &"CONV_OSSAR_DEMAND_2"
 next = &"offer"
 

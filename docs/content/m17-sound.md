@@ -177,6 +177,13 @@ phrase picked from the line's node id (same line, same phrase), stops when the n
 starts or the player skips, and goes through Radio when the channel is `phone` or the speaker is
 a team member on the radio.
 
+### Mouths (2027-01-01)
+
+`VoiceMouth` reads each phrase once, on another thread, 60 times a second: how loud it is opens the
+mouth, how bright it is makes it wide or round. `CommsAudioDriver.mouth_heard()` gives the mouth of the
+phrase heard now, from where its player is, and live portraits follow it
+([portraits.md](portraits.md), "Moving faces"). New voice files need nothing else.
+
 ## 6. Pause menu: AUDIO section
 
 A new section beside GRAPHICS and GAMEPLAY, same hardware style:

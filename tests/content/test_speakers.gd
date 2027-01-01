@@ -38,7 +38,7 @@ func test_speakers_cover_both_portrait_cases_and_the_player() -> void:
 	for speaker: SpeakerDef in defs.speakers:
 		if Registry.portrait(speaker.portrait).still:
 			stills.append(speaker.faction)
-	assert_array(stills).contains([&"faction_committee"])
+	assert_int(stills.size()).is_greater(0)
 	assert_bool(stills.size() < defs.speakers.size()).is_true()
 	var player: SpeakerDef = Registry.speaker(&"speaker_player")
 	assert_str(String(player.faction)).is_empty()

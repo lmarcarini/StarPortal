@@ -5,8 +5,8 @@ extends PanelContainer
 ## PortraitDef kind, seen through the same video look on every channel (scanlines, grain, a
 ## slow roll), in a frame whose accent and label depend on the channel. A still shows a fixed
 ## picture and reads STILL instead of LIVE. With reduced motion (display/ambient_movement off)
-## only the mouth moves. Behind the speaker stands the place they call from (set_place()).
-## Presentation only.
+## only the mouth moves and the expression changes. Behind the speaker stands the place they
+## call from (set_place()). Presentation only.
 ## Bible: docs/content/dialogue-screen.md section 3
 
 ## Pixels of the frame at UI scale 1.
@@ -17,6 +17,9 @@ const _SHADER: Shader = preload("res://src/ui/camera/feed_shader.gdshader")
 
 ## Every PortraitDef by id (the screen sets it from the state).
 var portrait_defs: Dictionary[StringName, PortraitDef] = {}
+## Gives what is heard of the voice of whoever is shown ([member LivePortrait.voice]); not set where
+## nobody speaks.
+var voice: Callable = Callable()
 
 var _frame := StyleBoxFlat.new()
 var _video := SubViewportContainer.new()
@@ -164,6 +167,7 @@ func _swap(speaker: SpeakerDef) -> void:
 	_renderer.set_backdrop(_places.kept(_place))
 	_viewport.add_child(_renderer)
 	_renderer.set_animated(Settings.get_bool(&"display", &"ambient_movement"))
+	_renderer.come_alive(voice)
 	_sync_on_screen()
 	_state_label.text = ChannelStyle.state_label(portrait.still)
 	var live: Color = UiPalette.TEXT_DIM if portrait.still else UiPalette.ALARM
@@ -184,6 +188,7 @@ func _swap_to_person(person: PersonState, key: StringName) -> void:
 	_renderer.set_backdrop(_places.kept(_place))
 	_viewport.add_child(_renderer)
 	_renderer.set_animated(Settings.get_bool(&"display", &"ambient_movement"))
+	_renderer.come_alive(voice)
 	_sync_on_screen()
 	_state_label.text = ChannelStyle.state_label(false)
 	_state_label.add_theme_color_override(&"font_color", UiPalette.ALARM)

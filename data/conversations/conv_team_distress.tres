@@ -9,6 +9,7 @@
 script = ExtResource("2")
 id = &"open"
 speaker = &"speaker_team_leader"
+mood = &"pained"
 text_key = &"CONV_TEAM_CALL_1"
 next = &"ask"
 
@@ -26,7 +27,7 @@ effects = Array[Resource]([SubResource("r2")])
 script = ExtResource("2")
 id = &"ack_come_through"
 speaker = &"speaker_team_leader"
-mood = &"wary"
+mood = &"worried"
 text_key = &"CONV_TEAM_ACK_COME_THROUGH"
 next = &"end_come_through"
 
@@ -49,7 +50,7 @@ effects = Array[Resource]([SubResource("r6")])
 script = ExtResource("2")
 id = &"ack_hold_on"
 speaker = &"speaker_team_leader"
-mood = &"wary"
+mood = &"worried"
 text_key = &"CONV_TEAM_ACK_HOLD_ON"
 next = &"end_hold_on"
 

@@ -9,6 +9,7 @@
 script = ExtResource("2")
 id = &"l1"
 speaker = &"speaker_caller"
+mood = &"wary"
 text_key = &"CONV_CALLER_1"
 next = &"l2"
 
@@ -23,6 +24,7 @@ next = &"l3"
 script = ExtResource("2")
 id = &"l3"
 speaker = &"speaker_caller"
+mood = &"wary"
 text_key = &"CONV_CALLER_3"
 next = &"ask"
 
@@ -54,6 +56,7 @@ next = &"end"
 script = ExtResource("2")
 id = &"where"
 speaker = &"speaker_caller"
+mood = &"pleased"
 text_key = &"CONV_CALLER_WHERE_ANSWER"
 next = &"end"
 

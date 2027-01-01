@@ -17,6 +17,7 @@ step = 3
 script = ExtResource("3")
 id = &"l1"
 speaker = &"speaker_kindred_elder"
+mood = &"pleased"
 text_key = &"CONV_KINDRED_GIFT_1"
 next = &"ask"
 

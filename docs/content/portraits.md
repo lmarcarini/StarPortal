@@ -66,6 +66,19 @@ Staff are 3D figures everywhere, and their portraits are photographs of those fi
 - **Framing:** the camera aims at the middle of the face as the person stands, since the pose leans. 3D heads are larger than the drawn ones, so the small faces have crop windows of their own (`StaffPortrait.PHOTO_FACE`, `PHOTO_ROWS`), from the hair to the chin.
 - **Waiting:** until a photograph is taken its empty ground shows. The drawing never stands in for it, because the change flickers.
 
+## Moving faces (owner, 2027-01-01)
+
+On a call and in the team report the person is filmed instead of photographed: they breathe, blink, look about, turn their head, wear the mood of what is said and speak with the sound of their voice.
+
+- **Where:** `PixelPortrait`, once `PortraitWindow` tells it to `come_alive`. Stills, the caller on the Ring's screen, files, cards and the drawn portraits ("3D PEOPLE" off) do not move.
+- **Filming:** `LivePortrait` is a room of its own with the near figure, 30 pictures a second, and none off the screen. The photograph shows until the first one is there.
+- **Moves:** `FaceMoves` makes eight shapes of the head when `PersonJob` puts a live person together: jaw, wide, smile, frown, raise, knit, grieve, blink. They are worked out from a few places of the face (`FaceMarks`) and the rims of the eyes (`FaceLids`), so every face has them and no model file changes. `FaceMouth` adds teeth and a tongue.
+- **Acting:** `FaceActing` holds how far each move goes for each mood, and when to blink and look.
+- **Other peoples:** the Ossar and the Kindred speak and show every mood. The Oru's mouth is a crease: it moves and does not part. The Ushen have no lids and a covered mouth, so only their eyes and head move.
+- **Reduced motion** keeps the expression and the mouth, and stops the rest.
+- **Moods:** neutral, pleased, wary, angry, worried, sad, surprised, pained (`ConversationNodeDef.MOODS`). A new mood needs an entry in `FaceActing.MOODS` and `PixelPortrait.LIGHT`.
+- **Who decides the mood:** the line in `data/conversations/`; for a hailed team, where it is (`TeamVoice.HAIL_MOODS`); for the team report, `DebriefOutcome.mood`: the dead first, then the leader's own wound, the others', and how the job went.
+
 ## Ancestry (owner, 2026-12-30)
 
 Faces come from specific places, never from "European" or "East Asian". Each person's family is one people, or two for about a third of the staff.

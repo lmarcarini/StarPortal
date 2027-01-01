@@ -33,6 +33,7 @@ request = &"request_first_trip"
 script = ExtResource("2")
 id = &"l1"
 speaker = &"speaker_liaison"
+mood = &"pleased"
 text_key = &"CONV_EXCAVATION_1"
 next = &"l2"
 effects = Array[Resource]([SubResource("e1"), SubResource("e2")])
@@ -41,6 +42,7 @@ effects = Array[Resource]([SubResource("e1"), SubResource("e2")])
 script = ExtResource("2")
 id = &"l2"
 speaker = &"speaker_liaison"
+mood = &"surprised"
 text_key = &"CONV_EXCAVATION_2"
 next = &"l3"
 

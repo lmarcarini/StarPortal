@@ -12,6 +12,8 @@ extends PortraitRenderer
 ## kind shows its file instead, a pixel-art square of the same size (PortraitPainter.SIZE).
 ## With 3D people on (PeopleStyle), a human is the photograph of their 3D figure instead, in the
 ## same place and size, on a layer of its own so that the place behind keeps its hard pixels.
+## Once [method come_alive] was called that figure is filmed instead ([LivePortrait]): it breathes,
+## blinks, wears the mood on its face and speaks with the voice.
 ## Replaces the placeholder figure for human speakers (owner fix 2026-11-28).
 ## Bible: docs/content/dialogue-screen.md section 3; docs/content/portraits.md
 
@@ -32,6 +34,10 @@ const LIGHT: Dictionary[StringName, Color] = {
 	&"pleased": Color(0.7, 0.55, 0.3),
 	&"wary": Color(0.35, 0.45, 0.6),
 	&"angry": Color(0.7, 0.25, 0.2),
+	&"worried": Color(0.4, 0.45, 0.5),
+	&"sad": Color(0.3, 0.38, 0.55),
+	&"surprised": Color(0.65, 0.58, 0.4),
+	&"pained": Color(0.55, 0.35, 0.3),
 }
 
 var _texture: Texture2D = null
@@ -40,6 +46,9 @@ var _record: Dictionary = {}
 var _time: float = 0.0
 ## The photograph's layer, over the place; null while the portrait is drawn.
 var _layer: Control = null
+## The person filmed, in the photograph's place as soon as there is a picture; null while the
+## portrait is drawn or does not move.
+var _live: LivePortrait = null
 
 
 ## The appearance record [param portrait] stands for: rolled from its "seed" and "field",
@@ -98,7 +107,22 @@ func set_backdrop(place: Texture2D) -> void:
 
 ## The portrait texture drawn.
 func get_texture() -> Texture2D:
-	return _texture
+	return _live.get_texture() if _is_filmed() else _texture
+
+
+func come_alive(heard: Callable) -> void:
+	super.come_alive(heard)
+	_paint()
+
+
+func set_mood(new_mood: StringName) -> void:
+	super.set_mood(new_mood)
+	_direct()
+
+
+func set_animated(on: bool) -> void:
+	super.set_animated(on)
+	_direct()
 
 
 ## Takes the portrait on its own ground, or cut out when a place stands behind it. A picture
@@ -107,6 +131,7 @@ func _paint() -> void:
 	if _record.is_empty():
 		return
 	_show_layer(PeopleStyle.has_photograph(_record))
+	_show_live(is_alive and _layer != null)
 	if _layer != null:
 		_texture = PortraitStudio.picture_of(_record, PortraitStudio.Kind.FIGURE, _paint)
 	elif backdrop == null and not def.in_shadow:
@@ -135,6 +160,42 @@ func _show_layer(on: bool) -> void:
 		_layer.material = shadow
 	_layer.draw.connect(_draw_layer)
 	add_child(_layer)
+
+
+## Films [member _record], or stops.
+func _show_live(on: bool) -> void:
+	if _live != null and (not on or not _live.is_of(_record)):
+		_live.queue_free()
+		_live = null
+	if not on or _live != null:
+		return
+	_live = LivePortrait.of(_record)
+	_live.voice = voice
+	_live.came_on.connect(queue_redraw)
+	_live.acting.mood = mood
+	_live.acting.settle()
+	_direct()
+	add_child(_live)
+
+
+## Tells whoever is filmed how to look, and rests the camera while nobody sees them.
+func _direct() -> void:
+	if _live == null:
+		return
+	_live.acting.mood = mood
+	_live.acting.is_lively = animated
+	_live.process_mode = (
+		Node.PROCESS_MODE_INHERIT if on_screen and is_inside_tree() else Node.PROCESS_MODE_DISABLED
+	)
+
+
+func _refresh_process() -> void:
+	super._refresh_process()
+	_direct()
+
+
+func _is_filmed() -> bool:
+	return _live != null and _live.is_on()
 
 
 func _draw_layer() -> void:
@@ -173,7 +234,7 @@ func portrait_rect() -> Rect2:
 	var top: float = size.y - side
 	if side > size.y:
 		top = -minf(floorf((side - size.y) * 0.5), TOP_CROP * scale)
-	if animated and sin(_time * TAU / BREATH_SECONDS) > 0.0:
+	if animated and not _is_filmed() and sin(_time * TAU / BREATH_SECONDS) > 0.0:
 		top += scale
 	return Rect2(Vector2(floorf((size.x - side) * 0.5), top), Vector2(side, side))
 
@@ -185,6 +246,8 @@ func _draw() -> void:
 		draw_backdrop(scale_for(size))
 	elif _layer != null:
 		draw_texture_rect(PortraitStudio.blank(), Rect2(Vector2.ZERO, size), false)
+	if _live != null:
+		_live.set_side(portrait_rect().size.x)
 	if _layer != null:
 		_layer.queue_redraw()
 	else:
@@ -200,34 +263,35 @@ func _draw_wash(item: CanvasItem) -> void:
 
 ## Draws the person, once there is a picture, on [param item].
 func _draw_person(item: CanvasItem) -> void:
-	if _texture == null:
+	var shown: Texture2D = get_texture()
+	if shown == null:
 		return
 	var at: Rect2 = portrait_rect()
-	_draw_margins(item, at)
-	item.draw_texture_rect(_texture, at, false)
+	_draw_margins(item, shown, at)
+	item.draw_texture_rect(shown, at, false)
 
 
-## Fills whatever the portrait at [param at] leaves uncovered with its own edge pixels
+## Fills whatever the portrait [param shown] at [param at] leaves uncovered with its own edge pixels
 ## stretched outward, so the shoulders (and the navy ground, with no place behind) run on to the
 ## window's edges.
-func _draw_margins(item: CanvasItem, at: Rect2) -> void:
-	var full: float = _texture.get_width()
+func _draw_margins(item: CanvasItem, shown: Texture2D, at: Rect2) -> void:
+	var full: float = shown.get_width()
 	var last: float = full - 1.0
 	if at.position.x > 0.0:
 		var width: float = at.position.x
 		item.draw_texture_rect_region(
-			_texture, Rect2(0.0, at.position.y, width, at.size.y), Rect2(0, 0, 1, full)
+			shown, Rect2(0.0, at.position.y, width, at.size.y), Rect2(0, 0, 1, full)
 		)
 		item.draw_texture_rect_region(
-			_texture,
+			shown,
 			Rect2(at.end.x, at.position.y, size.x - at.end.x, at.size.y),
 			Rect2(last, 0, 1, full)
 		)
 	if at.position.y > 0.0:
 		item.draw_texture_rect_region(
-			_texture, Rect2(0.0, 0.0, size.x, at.position.y), Rect2(0, 0, full, 1)
+			shown, Rect2(0.0, 0.0, size.x, at.position.y), Rect2(0, 0, full, 1)
 		)
 	if at.end.y < size.y:
 		item.draw_texture_rect_region(
-			_texture, Rect2(0.0, at.end.y, size.x, size.y - at.end.y), Rect2(0, last, full, 1)
+			shown, Rect2(0.0, at.end.y, size.x, size.y - at.end.y), Rect2(0, last, full, 1)
 		)

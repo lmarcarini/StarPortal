@@ -21,6 +21,7 @@ next = &"l2"
 script = ExtResource("3")
 id = &"l2"
 speaker = &"speaker_liaison"
+mood = &"worried"
 text_key = &"CONV_ACT1_2"
 next = &"l3"
 
@@ -28,6 +29,7 @@ next = &"l3"
 script = ExtResource("3")
 id = &"l3"
 speaker = &"speaker_liaison"
+mood = &"neutral"
 text_key = &"CONV_ACT1_3"
 next = &"end"
 
