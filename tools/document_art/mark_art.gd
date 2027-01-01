@@ -14,10 +14,12 @@ const CENTER := Vector2(300, 270)
 const RING_RADIUS: float = 190.0
 const NOTCH_LENGTH: float = 46.0
 const ART_SEED: int = 1962
+## Names no location: the player names them, and the document's title shows that name.
+const LABEL: String = "CARVED MARK. PENCIL RUBBING"
 
 
-## The rubbing of [param glyph] inside a ring of [param notches], captioned with [param label].
-static func mark(glyph: GlyphDef, notches: int, label: String) -> Canvas:
+## The rubbing of [param glyph] inside a ring of [param notches].
+static func mark(glyph: GlyphDef, notches: int) -> Canvas:
 	var canvas := Canvas.new(SIZE, PAPER, ART_SEED + notches)
 	canvas.dot(CENTER, RING_RADIUS + NOTCH_LENGTH + 30.0, STONE)
 	canvas.polyline(_circle(RING_RADIUS), 7.0, CARVED)
@@ -28,8 +30,8 @@ static func mark(glyph: GlyphDef, notches: int, label: String) -> Canvas:
 		canvas.line(from, from + direction * NOTCH_LENGTH, 11.0, CARVED)
 	var box := Rect2(CENTER - Vector2.ONE * 80.0, Vector2.ONE * 160.0)
 	canvas.glyph(glyph, box, 7.0, CARVED)
-	var width: int = Canvas.text_width(label, 3)
-	canvas.text(label, Vector2i(roundi(CENTER.x) - width / 2, 548), 3, CARVED)
+	var width: int = Canvas.text_width(LABEL, 3)
+	canvas.text(LABEL, Vector2i(roundi(CENTER.x) - width / 2, 548), 3, CARVED)
 	canvas.grain(0.04)
 	return canvas
 

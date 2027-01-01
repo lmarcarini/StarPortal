@@ -257,7 +257,8 @@ builders left a stone facing the Ring. **Safe:** yes.
 
 **Delivered:** on LINTEL's first lock, all four documents arrive in the Archive together, with
 a notification on the wormhole screen: Folder 2 of the Object 58 file (3A) and the lock's
-horizon record (3B, 3C, 3D).
+horizon record (3B, 3C, 3D). This is the only source of MILESTONE's address: no far log lists it
+(owner, 2027-01-01).
 
 **Teaches:** the far side holds clues; a puzzle can say where its missing piece is.
 
@@ -416,7 +417,8 @@ lock needs 366.6 MWh.
 ## Puzzle 4: The Night Watchman's Drawings
 
 **Delivered:** on MILESTONE's first lock, Folder 3 of the Object 58 file arrives in the Archive,
-as the Folder 2 release slip promised. It holds documents 4A and 4B.
+as the Folder 2 release slip promised. It holds documents 4A and 4B. This is the only source of
+STILLWATER's address: no far log lists it (owner, 2027-01-01).
 
 **Teaches:** two sources can disagree, and the Ring can settle what reading cannot (puzzle rule 5).
 

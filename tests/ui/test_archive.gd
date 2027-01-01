@@ -99,6 +99,17 @@ func test_a_new_document_appears_unread_on_top() -> void:
 	assert_str(_view.get_list().get_count_text()).is_equal("3 documents")
 
 
+## A location named after its paper arrived reads by that name at once, in the list and the page.
+func test_naming_a_location_rewords_its_documents() -> void:
+	var def := Registry.get_def(Fixture.NOTE) as DocumentDef
+	_translation.add_message(def.title_key, "{@world_sill}, note")
+	_view.open_document(Fixture.NOTE)
+	_simulation.state.worlds.names[&"world_sill"] = "Verdant"
+	EventBus.world_renamed.emit(&"world_sill")
+	assert_str(_row(Fixture.NOTE).get_title_text()).is_equal("Verdant, note")
+	assert_str(_view.get_reader().get_shown_texts()[0]).is_equal("Verdant, note")
+
+
 ## Opening a document shows its title, source, arrival date and body, and reads it.
 func test_opening_a_document_reads_it() -> void:
 	_view.open_document(Fixture.NOTE)

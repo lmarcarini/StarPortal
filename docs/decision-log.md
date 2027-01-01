@@ -833,3 +833,9 @@ Each entry has four fields:
 - **Decision:** Whoever is on a call or reports a trip is a filmed 3D face: it blinks, looks about, shows an expression that follows what is said or how the trip went, and its mouth follows the sound of the voice. Four moods are added (worried, sad, surprised, pained). The Committee's liaison is no longer a still, and has a man's voice to match the face.
 - **Reason:** Owner, 2027-01-01: animation on the portraits on calls and the mission report, expressions by content, and mouths in time with the voice. Which mood each line has, moving the liaison (a still since 2026-11-15) and the change of voice are Claude's proposal.
 - **Bible section:** [content/portraits.md](content/portraits.md) "Moving faces", [content/m17-sound.md](content/m17-sound.md) section 5
+
+## 2027-01-01 — Only a puzzle gives a puzzle's address, and papers use the player's names
+
+- **Decision:** No far log lists MILESTONE or STILLWATER any more, as already for LINTEL: each address comes only from its own paper puzzle. SILL's log lists QUARRY, QUARRY's gains CISTERN, and CISTERN's lists ORCHARD and HOLLOW, so the way to HEARTH is as long as before and no puzzle is needed to finish the act. Documents, requests and calls name a location by the player's name for it (the address code until it has one), and the pictures of documents carry no location name.
+- **Reason:** Owner, 2027-01-01: some papers still used old location names, and a playtest player was disappointed to solve a puzzle (the stone disc) for an address they already had. STILLWATER had the same flaw through CISTERN's log. The new links between logs are Claude's proposal. Addresses already in a saved game stay.
+- **Bible section:** [content/act1-locations.md](content/act1-locations.md) sections 4 and 5, [content/m19-factions-and-log.md](content/m19-factions-and-log.md) section 5

@@ -31,9 +31,9 @@ static func given_name(world_id: StringName, state: GameState) -> String:
 	return _given(world_id, state)
 
 
-## [param text] with every "{@world_id}" token replaced by that location's address code, so
-## authored texts (documents, requests, conversations) name a location the way the player
-## reads it. Codes come from [param state], else from the running simulation.
+## [param text] with every "{@world_id}" token replaced by the player's name for that location,
+## else its address code, so authored texts (documents, requests, conversations) name a location
+## the way the player reads it. Names come from [param state], else from the running simulation.
 static func fill(text: String, state: GameState = null) -> String:
 	if not text.contains("{@"):
 		return text
@@ -42,8 +42,11 @@ static func fill(text: String, state: GameState = null) -> String:
 	var regex := RegEx.create_from_string("\\{@([a-z0-9_]+)\\}")
 	var out: String = text
 	for found: RegExMatch in regex.search_all(text):
-		var code: String = AddressCode.of_world(StringName(found.get_string(1)), state)
-		out = out.replace(found.get_string(0), code)
+		var world_id := StringName(found.get_string(1))
+		var shown: String = _given(world_id, state)
+		if shown.is_empty():
+			shown = AddressCode.of_world(world_id, state)
+		out = out.replace(found.get_string(0), shown)
 	return out
 
 

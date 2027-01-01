@@ -9,11 +9,11 @@ extends GdUnitTestSuite
 const DEPTHS: Dictionary[StringName, int] = {
 	&"sill": 0,
 	&"lintel": 1,
-	&"milestone": 1,
+	&"milestone": 2,
 	&"quarry": 1,
 	&"furrow": 2,
 	&"cistern": 2,
-	&"hollow": 2,
+	&"hollow": 3,
 	&"weir": 2,
 	&"ashfall": 2,
 	&"orchard": 3,
@@ -75,6 +75,16 @@ func test_depths_match_the_doc() -> void:
 		)
 
 
+## The papers of a puzzle arrive with the first lock PUZZLE_LINKS names, and lead where it says.
+func test_puzzle_links_match_the_documents() -> void:
+	var found: Dictionary[StringName, StringName] = {}
+	for each: DefBase in Registry.get_all_of(DocumentDef):
+		var def := each as DocumentDef
+		if def.arrival == DocumentDef.Arrival.ON_FIRST_LOCK and not def.answer_glyphs.is_empty():
+			found[def.arrival_world_id] = def.world_id
+	assert_dict(found).is_equal(ActGraph.PUZZLE_LINKS)
+
+
 func test_an_island_is_unreachable() -> void:
 	var island := WorldDef.new()
 	island.id = &"world_island"
@@ -86,8 +96,10 @@ func test_an_island_is_unreachable() -> void:
 func test_mermaid_lists_the_doc_edges() -> void:
 	var text: String = ActGraph.mermaid(_worlds)
 	assert_str(text).starts_with("flowchart TB\n")
-	assert_str(text).contains("  SILL --> MILESTONE & QUARRY\n")
-	assert_str(text).contains("-.-> LINTEL")
+	assert_str(text).contains("  SILL --> QUARRY\n")
+	assert_str(text).contains("  SILL -. papers .-> LINTEL\n")
+	assert_str(text).contains("  LINTEL -. papers .-> MILESTONE\n")
+	assert_str(text).contains("  MILESTONE -. papers .-> STILLWATER\n")
 	assert_str(text).contains("  MARKET --> SHEAF\n")
 	assert_str(text).contains("-.-> HEARTH")
 	assert_str(text).contains("-.-> WAYSTATION")

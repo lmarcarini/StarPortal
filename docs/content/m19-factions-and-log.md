@@ -111,9 +111,10 @@ and every "go to the Log" link open the book).
 
 - `LocationName` (new, pure, `src/ui/record/location_name.gd`);
   `AddressBookText.name_of_world` delegates to it.
-- Documents: the titles and opening lines that name SILL, LINTEL or MILESTONE use the code,
-  written as `{@world_id}` tokens that `LocationName.fill` turns into the code at runtime (codes
-  depend on the galaxy's seed).
+- Documents: the titles and opening lines that name SILL, LINTEL or MILESTONE use the player's
+  name for it, else the code, written as `{@world_id}` tokens that `LocationName.fill` fills at
+  runtime (codes depend on the galaxy's seed; the name since 2027-01-01). Pictures of documents
+  carry no location name.
 - Removed: `WorldsSection`, `WorldReportPanel`, `WorldReportText` (whatever only they use), the
   Archive's Worlds tab, `ArchiveView.open_record` / `show_worlds` (callers go to the Office).
 - `FilingCabinet.DRAWERS` gains `factions`; `FactionsFolder` (new, office) with

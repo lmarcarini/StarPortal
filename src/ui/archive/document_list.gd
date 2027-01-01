@@ -36,11 +36,13 @@ func _ready() -> void:
 func _enter_tree() -> void:
 	EventBus.document_received.connect(_on_document_received)
 	EventBus.conversation_ended.connect(_on_conversation_ended)
+	EventBus.world_renamed.connect(_on_world_renamed)
 
 
 func _exit_tree() -> void:
 	EventBus.document_received.disconnect(_on_document_received)
 	EventBus.conversation_ended.disconnect(_on_conversation_ended)
+	EventBus.world_renamed.disconnect(_on_world_renamed)
 
 
 func _notification(what: int) -> void:
@@ -209,6 +211,12 @@ func _render_empty() -> void:
 
 
 func _on_document_received(_document_id: StringName) -> void:
+	if is_node_ready():
+		refresh()
+
+
+## Titles name locations the way the player does.
+func _on_world_renamed(_world_id: StringName) -> void:
 	if is_node_ready():
 		refresh()
 

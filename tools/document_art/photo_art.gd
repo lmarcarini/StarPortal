@@ -27,7 +27,7 @@ static func excavation_photo(glyphs: Dictionary[int, GlyphDef]) -> Canvas:
 	canvas.fill_rect(Rect2(40, 410, 1320, 22), TAPE)
 	for tick: int in range(0, 1320, 66):
 		canvas.line(Vector2(40 + tick, 410), Vector2(40 + tick, 432), 2.0, CUT)
-	canvas.text("SILL. EXCAVATION. SEAL ORDER LEFT TO RIGHT", Vector2i(40, 450), 3, STAMP)
+	canvas.text("SILL STONE. EXCAVATION. SEAL ORDER LEFT TO RIGHT", Vector2i(40, 450), 3, STAMP)
 	canvas.grain(0.05)
 	canvas.vignette(0.5)
 	return canvas

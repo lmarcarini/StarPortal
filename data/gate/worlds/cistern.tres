@@ -26,6 +26,6 @@ temperature_hottest_c = 32
 climate = 2
 terrain = 0
 plants = 1
-out_links = Array[StringName]([&"world_orchard", &"world_stillwater"])
+out_links = Array[StringName]([&"world_orchard", &"world_hollow"])
 lore = Array[ExtResource("9_lore")]([SubResource("Lore_0")])
 id = &"world_cistern"

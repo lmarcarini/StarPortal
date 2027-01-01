@@ -46,8 +46,11 @@ func test_home_keeps_its_name() -> void:
 	assert_str(LocationName.of(home, _state)).is_equal("CAIRN")
 
 
-func test_tokens_in_authored_text_become_codes() -> void:
+func test_tokens_in_authored_text_become_the_players_name_or_the_code() -> void:
 	var code: String = AddressCode.of_world(&"world_lintel", _state)
 	var filled: String = LocationName.fill("World dossier: {@world_lintel}", _state)
 	assert_str(filled).is_equal("World dossier: " + code)
+	_state.worlds.names[&"world_lintel"] = "Verdant"
+	filled = LocationName.fill("World dossier: {@world_lintel}", _state)
+	assert_str(filled).is_equal("World dossier: Verdant")
 	assert_str(LocationName.fill("No token here.", _state)).is_equal("No token here.")
