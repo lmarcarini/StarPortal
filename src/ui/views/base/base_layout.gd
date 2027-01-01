@@ -37,14 +37,17 @@ static func place(control: Control, id: StringName, width: float) -> void:
 
 ## Where a card of [param card] pixels stands for a room at [param anchor] in a view of
 ## [param view] pixels: to the room's right, or to its left when there is no space, always clear
-## of the readings, the tray and the Ring.
-static func card_position(anchor: Vector2, card: Vector2, view: Vector2) -> Vector2:
+## of the readings, the tray and the Ring, and right of [param left] (the tray open as a grid).
+static func card_position(
+	anchor: Vector2, card: Vector2, view: Vector2, left: float = 0.0
+) -> Vector2:
+	var least: float = maxf(CARD_AREA.position.x, left)
 	var right: float = view.x - CARD_AREA.size.x - card.x
 	var x: float = anchor.x + 250.0
 	if x > right:
 		x = anchor.x - 250.0 - card.x
 	var bottom: float = maxf(CARD_AREA.position.y, view.y - CARD_AREA.size.y - card.y)
 	return Vector2(
-		clampf(x, CARD_AREA.position.x, maxf(right, CARD_AREA.position.x)),
+		clampf(x, least, maxf(right, least)),
 		clampf(anchor.y - card.y * 0.6, CARD_AREA.position.y, bottom)
 	)

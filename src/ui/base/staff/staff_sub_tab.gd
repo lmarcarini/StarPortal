@@ -23,8 +23,9 @@ const LIST_HEIGHT: float = 92.0
 
 ## Starts placing the selected person.
 var assign_button := Button.new()
+## Lays the faces out in one row or as a grid.
+var flow: TrayFlow = null
 
-var _list := HBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _hint := Label.new()
 
@@ -32,7 +33,6 @@ var _hint := Label.new()
 func _init() -> void:
 	name = &"StaffSubTab"
 	visible = false
-	custom_minimum_size = Vector2(0, StaffFaceKey.SIZE.y + 16)
 	assign_button.visible = false
 	assign_button.pressed.connect(assign_pressed.emit)
 	add_child(assign_button)
@@ -45,10 +45,8 @@ func _init() -> void:
 	)
 	_hint.add_theme_font_size_override(&"font_size", 17)
 	add_child(_hint)
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_list.add_theme_constant_override(&"separation", 8)
-	_scroll.add_child(_list)
+	flow = TrayFlow.new(_scroll, self, StaffFaceKey.SIZE, 16.0)
+	flow.set_gap(8)
 	add_child(_scroll)
 	TrayArrow.new().attach(_scroll)
 	resized.connect(func() -> void: _scroll.position = Vector2(10, 8))
@@ -87,8 +85,8 @@ func _on_staff_changed(_reason: StringName, _room_def_id: StringName, _count: in
 
 ## Lists the people of [param state] on base; [param selected] marks the chosen one.
 func show_state(state: GameState, selected: StringName) -> void:
-	for child: Node in _list.get_children():
-		_list.remove_child(child)
+	for child: Node in flow.list.get_children():
+		flow.list.remove_child(child)
 		child.queue_free()
 	for person: PersonState in StaffLayer.on_base(state):
 		var tile := StaffFaceKey.new()
@@ -100,10 +98,15 @@ func show_state(state: GameState, selected: StringName) -> void:
 		)
 		tile.button_pressed = person.id == selected
 		tile.pressed.connect(person_chosen.emit.bind(person.id))
-		tile.drag_started.connect(drag_started.emit)
+		tile.drag_started.connect(_on_tile_dragged.bind(tile))
 		tile.set_drag_forwarding(Callable(), _can_drop_on.bind(person.id), _drop_data)
-		_list.add_child(tile)
+		flow.list.add_child(tile)
 	assign_button.disabled = selected == &""
+
+
+func _on_tile_dragged(person_id: StringName, tile: StaffFaceKey) -> void:
+	flow.held = tile
+	drag_started.emit(person_id)
 
 
 ## Shows [param text] beside the Assign key (a refusal or how to place).
@@ -114,11 +117,7 @@ func show_hint(text: String) -> void:
 
 ## The list buttons, one per person on base.
 func rows() -> Array[Button]:
-	var found: Array[Button] = []
-	for child: Node in _list.get_children():
-		if child is Button and not child.is_queued_for_deletion():
-			found.append(child as Button)
-	return found
+	return flow.tiles()
 
 
 func _room_name(state: GameState, room_id: StringName) -> String:

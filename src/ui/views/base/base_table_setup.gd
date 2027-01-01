@@ -30,8 +30,22 @@ static func ready(view: BaseView, card: RoomCard, modes: BaseModeKeys) -> void:
 	var tabs: BaseViewTabs = view.get_node(^"Tabs") as BaseViewTabs
 	card.unassign_pressed.connect(tabs.unassign)
 	card.assign_pressed.connect(tabs.assign)
+	leader.tray_grid = _add_grid(view, tabs, modes)
 	view.resized.connect(place.bind(view, modes))
 	place(view, modes)
+
+
+## The plate and the key that open the Build and Staff trays as grids, under the tray.
+static func _add_grid(view: BaseView, tabs: BaseViewTabs, modes: BaseModeKeys) -> TrayGrid:
+	var tray: Control = view.get_node(^"%Tray") as Control
+	var grid: TrayGrid = tabs.tray_grid
+	view.add_child(grid)
+	view.move_child(grid, tray.get_index())
+	view.add_child(grid.key)
+	grid.add_flow(BaseSubTabs.BUILD, view.get_palette().flow)
+	grid.add_flow(BaseSubTabs.STAFF, tabs.staff_tab.flow)
+	grid.bind(view.get_sub_tabs(), tray, modes)
+	return grid
 
 
 ## Puts every part of [param view] on its region.

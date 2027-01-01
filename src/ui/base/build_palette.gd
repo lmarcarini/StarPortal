@@ -55,8 +55,9 @@ var notes: Dictionary[StringName, String] = {}
 ## The message line: the hint, and the Build and Cancel buttons while placing. The Base view
 ## moves it out of the palette, so the Energy sub-tab shows it too.
 var message_line: HBoxContainer = HBoxContainer.new()
+## Lays the cards out in one row or as a grid.
+var flow: TrayFlow = null
 
-var _rooms: HBoxContainer = HBoxContainer.new()
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _dig: DigButton = DigButton.new()
 var _hint: Label = Label.new()
@@ -73,12 +74,9 @@ var _picked: StringName = &""
 
 func _init() -> void:
 	add_theme_constant_override(&"separation", 4)
-	_rooms.add_theme_constant_override(&"separation", 6)
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_scroll.custom_minimum_size = Vector2(0, RoomCardKey.SIZE.y + 4)
+	flow = TrayFlow.new(_scroll, _scroll, RoomCardKey.SIZE, 4.0)
+	flow.set_gap(6)
 	_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
-	_scroll.add_child(_rooms)
 	add_child(_scroll)
 	TrayArrow.new().attach(_scroll)
 	var line := message_line
@@ -138,7 +136,7 @@ func show_rooms(
 		button.mouse_entered.connect(_show_summary.bind(def_id))
 		button.focus_entered.connect(_show_summary.bind(def_id))
 		button.gui_input.connect(_on_button_input)
-		_rooms.add_child(button)
+		flow.list.add_child(button)
 		_buttons[def_id] = button
 	if DOOR_ID in unlocked:
 		_add_door_button(DOOR_ID, &"BASE_DOOR_NAME", &"BASE_DOOR_SUMMARY", "1×1")
@@ -171,7 +169,7 @@ func _add_door_button(
 	button.mouse_entered.connect(show_message.bind(tr(summary)))
 	button.focus_entered.connect(show_message.bind(tr(summary)))
 	button.gui_input.connect(_on_button_input)
-	_rooms.add_child(button)
+	flow.list.add_child(button)
 	_buttons[id] = button
 
 

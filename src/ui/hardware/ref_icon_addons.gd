@@ -33,6 +33,7 @@ static func drawers() -> Dictionary[StringName, Callable]:
 		&"flag": flag,
 		&"gem": gem,
 		&"book": book,
+		&"grid": grid,
 	}
 
 
@@ -245,6 +246,14 @@ static func snowflake(p: RefPen) -> void:
 			var side: Vector2 = d.orthogonal() * 0.22
 			var out: Vector2 = d * 0.25 * s
 			p.line([fork + out + side, fork, fork + out - side])
+
+
+## Four tiles: a tray opened as a grid.
+static func grid(p: RefPen) -> void:
+	for at: Vector2 in [
+		Vector2(-0.9, -0.9), Vector2(0.15, -0.9), Vector2(-0.9, 0.15), Vector2(0.15, 0.15)
+	]:
+		p.solid(at, at + Vector2(0.75, 0.75))
 
 
 ## A hammer: a slanted handle under a square head.

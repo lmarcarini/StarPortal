@@ -18,6 +18,8 @@ var security_tab := SecuritySubTab.new()
 var dig_confirm: DigConfirm = DigConfirm.new()
 ## The POWER tray (M6-04).
 var power_tray: PowerTray = PowerTray.new()
+## Opens the Build and Staff trays as grids.
+var tray_grid: TrayGrid = TrayGrid.new()
 
 var _sub_tabs: BaseSubTabs = null
 var _levels: LevelTabs = null
@@ -43,6 +45,9 @@ func attach(
 	_levels.get_parent().add_child(dig_confirm)
 	dig_confirm.confirmed.connect(_on_dig_confirmed)
 	_palette.room_picked.connect(_close_energy_layer.unbind(1))
+	_palette.room_picked.connect(tray_grid.close.unbind(1))
+	_palette.back_requested.connect(tray_grid.close)
+	staff_tab.person_chosen.connect(tray_grid.close.unbind(1))
 	_power.layer.visibility_changed.connect(_on_energy_layer_toggled)
 	_move_message_line()
 	_attach_staff()
@@ -213,8 +218,12 @@ func _move_message_line() -> void:
 	_palette.get_parent().add_child(line)
 
 
-## Handles the shoulders (sub-tabs) and Esc or (B) on the plan in Energy; true when it did.
+## Handles Esc or (B) on an open grid and on the plan in Energy, and the shoulders (sub-tabs);
+## true when it did.
 func handle_input(event: InputEvent) -> bool:
+	if tray_grid.is_open() and event.is_action_pressed(&"ui_cancel"):
+		tray_grid.close()
+		return true
 	var shoulder: int = BaseSubTabs.shoulder_step(event)
 	if shoulder != 0 and _sub_tabs.step(shoulder):
 		_keep_focus()
