@@ -165,7 +165,6 @@ func _restyle_arm(world: Dictionary[String, Quaternion], side: String, step: flo
 
 func _restyle_leg(world: Dictionary[String, Quaternion], side: String) -> void:
 	var stride: float = _gait["stride"] * (LIMP_STRIDE if _limps else 1.0)
-	var apart: float = SIDES[side] * _gait["wide"]
 	var thigh: Quaternion = world["leg." + side]
 	var knee: Quaternion = thigh.inverse() * world["shin." + side]
 	var ankle: Quaternion = world["shin." + side].inverse() * world["foot." + side]
@@ -177,8 +176,21 @@ func _restyle_leg(world: Dictionary[String, Quaternion], side: String) -> void:
 	world["shin." + side] = thigh * knee
 	world["foot." + side] = world["shin." + side] * _scaled(ankle, stride)
 	world["toes." + side] = world["foot." + side] * _scaled(toes, stride)
+	var inward: float = _inward(world, side)
 	for part: String in LEG:
-		_turn(world, ["%s.%s" % [part, side]], Vector3(0.0, 0.0, apart if part != "foot" else 0.0))
+		_turn(world, ["%s.%s" % [part, side]], Vector3(0.0, 0.0, inward if part != "foot" else 0.0))
+
+
+## The degrees the leg of [param side] must turn sideways at the hip for the ankles to pass as far
+## apart as the gait's "feet" says, whatever the stride.
+func _inward(world: Dictionary[String, Quaternion], side: String) -> float:
+	if _gait["feet"] <= 0.0:
+		return 0.0
+	var hip: Vector3 = _place(world, "leg." + side)
+	var leg: Vector3 = _place(world, "foot." + side) - hip
+	var wanted: float = _rests["leg." + side].x * _gait["feet"] - hip.x
+	var long: float = Vector2(leg.x, leg.y).length()
+	return rad_to_deg(asin(clampf(wanted / long, -1.0, 1.0)) - atan2(leg.x, -leg.y))
 
 
 func _turn(world: Dictionary[String, Quaternion], bones: Array[String], degrees: Vector3) -> void:
