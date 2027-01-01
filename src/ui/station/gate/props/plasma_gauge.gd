@@ -30,8 +30,8 @@ var _show: float = 0.0
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
-	# The console stands still while its keys wait; the plasma never does.
-	process_mode = Node.PROCESS_MODE_ALWAYS
+	# The console stands still while its keys wait; the plasma stops only for the pause menu.
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_HELP
 	mouse_entered.connect(func() -> void: _hot = true)

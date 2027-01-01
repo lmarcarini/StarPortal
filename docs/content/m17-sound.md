@@ -38,10 +38,12 @@ the game for everything that happens without a sound. The music is in section 7.
 
 Volumes are linear 0..1 in Settings, applied as `linear_to_db`; 0 mutes the bus. New setting
 `audio/mute_unfocused` (default true): all buses mute while the window is in the background.
-While the pause menu is open, World, Gate, Voice and Ambience are muffled (low-pass about
-800 Hz and −6 dB); UI stays clear.
+The pause menu freezes the game, and every sound stops where it is and goes on from there when
+the menu closes; only UI and Music go on. A sound the menu itself asks for (a fader's preview)
+plays, through the menu's muffle (low-pass about 800 Hz and −6 dB) on World, Gate, Voice and
+Ambience.
 
-**Sim pause.** One-shots always play (the player can switch rooms while paused). Loops marked
+**Sim pause** (the player's pause, the portal view, a call; not the pause menu). One-shots always play (the player can switch rooms while paused). Loops marked
 `stops_on_pause` (construction, dial hum) fade out while time is stopped and resume with it.
 Everything else (generator hum, ambience, call ringing, alarms) continues.
 

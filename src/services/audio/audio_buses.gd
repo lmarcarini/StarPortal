@@ -25,6 +25,8 @@ const VOLUME_BUSES: Dictionary[StringName, StringName] = {
 }
 ## Buses muffled while the pause menu is open.
 const MUFFLED: Array[StringName] = [WORLD, GATE, VOICE, AMBIENCE]
+## Buses that go on while the pause menu freezes the game; every other sound stops where it is.
+const HEARD_IN_MENU: Array[StringName] = [UI, MUSIC]
 ## Index of the menu-muffle low-pass in each of [constant MUFFLED] (800 Hz).
 const MUFFLE_EFFECT: int = 0
 ## Index of the Gate bus's second effect: the low-pass used while the Gate station is not shown.
@@ -33,6 +35,13 @@ const GATE_OFFSCREEN_EFFECT: int = 1
 const MUFFLE_DB: float = -6.0
 ## dB used for a linear volume of 0 (the bus is also muted).
 const SILENT_DB: float = -80.0
+
+
+## How a player on [param bus_name] takes the pause menu: it plays on, or stops and resumes.
+static func player_mode(bus_name: StringName) -> Node.ProcessMode:
+	if HEARD_IN_MENU.has(bus_name):
+		return Node.PROCESS_MODE_ALWAYS
+	return Node.PROCESS_MODE_PAUSABLE
 
 
 ## Linear volume 0..1 as dB; 0 is [constant SILENT_DB].
