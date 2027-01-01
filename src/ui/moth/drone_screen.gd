@@ -294,7 +294,10 @@ func _make_team(spec: DroneSetSpec) -> DroneTeam:
 		return null
 	var state: GameState = _simulation.state
 	return DroneTeam.create(
-		spec, DroneTeam.people_at(state, _world), DroneTeam.is_waiting(state, _world)
+		spec,
+		DroneTeam.people_at(state, _world),
+		DroneTeam.is_waiting(state, _world),
+		state.expeditions.at_world(_world)
 	)
 
 

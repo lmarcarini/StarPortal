@@ -222,10 +222,35 @@ photo is a frame of that same feed. The 2D camcorder sketch is gone.
 
 **A team in the picture** (owner, 2026-12-24): when a team is out on the location, the feed
 shows them near the Ring: the same people, in the same clothes, as walked up the ramp. The
-leader looks up at the Drone, one person walks up and down and the others work; the injured,
-and everybody of a team in trouble, stand and wait. The thermal camera shows them as hot as
+leader looks up at the Drone and waves, then works too; one person walks between two places.
+The thermal camera shows them as hot as
 any living body. The photo of that flight keeps them; a photo drawn anew for the record shows
 the empty site.
+
+Each person does something that fits their profession or the mission (owner, 2027-01-01), with
+the thing it is done with in their hands or on the ground, and no two the same while there is a
+choice:
+
+| Profession | Does |
+| --- | --- |
+| Soldier | Guards with a rifle, looking about; a second one watches the horizon through binoculars |
+| Scientist | Digs up a sample, looks through an instrument on a tripod, reads a tablet |
+| Engineer | Types on a laptop on its case, uses the tripod, works in an open tool case |
+| Analyst | Takes photos, writes on a clipboard, brushes the dust off a find |
+| Medic | Reads a tablet, works in an open medical case, takes a sample |
+
+| Mission | Anybody but a soldier may also |
+| --- | --- |
+| Survey | Scan the horizon, take photos, look at a landmark and point |
+| Scientific | Take a sample, read a tablet |
+| Salvage | Work in a tool case or on a laptop |
+| Archaeological | Brush a find, take photos |
+| Contact | Look at a landmark, take notes |
+
+A leader stays on their feet: on the radio, at a tablet, or their profession's standing work. When
+somebody is hurt and a medic is well, the medic kneels beside the worst hurt, who sits; the other
+injured, and everybody of a team in trouble, stand and wait. With people shown as drawn instead of
+in 3D, they stand.
 
 **Loss:** each flight rolls once, at launch, against the location's real Environmental and
 Hostile levels. On a loss the feed cuts to static partway through the sweep, and the photo

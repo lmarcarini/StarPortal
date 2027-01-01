@@ -6,10 +6,13 @@ extends Node3D
 ## walk is the person's own ([PersonGait], [PersonWalk]), played as fast as the figure moves so that
 ## the feet do not slide. [member detail] picks the model: the base's cut-away, the hall or a
 ## portrait ([PersonLook]).
+## A movement of [PersonField] comes with the things it is done with.
 ## Bible: docs/content/portraits.md; art-and-audio ("Characters")
 
 ## Seconds one movement takes to blend into the next.
 const BLEND: float = 0.25
+## The same into or out of a [PersonField] movement: the hands come from further.
+const FIELD_BLEND: float = 0.45
 ## How fast a figure turns, radians a second.
 const TURN_SPEED: float = 7.0
 ## Slowest and fastest a walk is played, and the speed (m/s) above which a move is a jump.
@@ -17,7 +20,8 @@ const HASTE_RANGE := Vector2(0.45, 2.4)
 const JUMP_SPEED: float = 12.0
 ## How fast the walk follows a change of speed, shares a second.
 const HASTE_GAIN: float = 8.0
-## The movements a [BodyFrames] pose can ask for; any other stands still.
+## The movements a [BodyFrames] pose can ask for, besides those of [PersonField]; any other stands
+## still.
 const CYCLES: Array[StringName] = [&"idle", &"walk", &"work", &"sit_work", &"sit", &"rest"]
 ## The eyes above the skull's joint, in metres.
 const EYES_ABOVE: float = 0.06
@@ -40,6 +44,8 @@ var _mesh: MeshInstance3D = null
 ## The part of a live portrait that moves ([FaceMoves]), or null.
 var _face: MeshInstance3D = null
 var _cover: Material = null
+## What the movement playing is done with ([PersonField]), or null.
+var _things: Node3D = null
 var _cycle: StringName = &"idle"
 var _yaw: float = 0.0
 var _is_placed: bool = false
@@ -55,6 +61,7 @@ func show_job(job: PersonJob) -> void:
 	var record: Dictionary = job.record
 	_record = record
 	_mesh = null
+	_things = null
 	for child: Node in get_children():
 		child.queue_free()
 	var model: Node3D = job.pieces.instantiate()
@@ -70,7 +77,7 @@ func show_job(job: PersonJob) -> void:
 		_player.get_animation(cycle).loop_mode = Animation.LOOP_LINEAR
 	_player.playback_default_blend_time = BLEND
 	_learn_walk()
-	_player.play(_named(_cycle))
+	_start(0.0)
 	# Two people side by side never move in step.
 	_player.seek(
 		float(PersonLook.own_seed(record) % 1000) / 1000.0 * _player.current_animation_length
@@ -102,6 +109,11 @@ func cycle() -> StringName:
 	return _cycle
 
 
+## What the movement playing is done with: a camera, a laptop on its case; null for nothing.
+func things() -> Node3D:
+	return _things
+
+
 ## Covers the whole figure with [param look], or shows it as it is with null (the Drone's thermal
 ## camera).
 func set_cover(look: Material) -> void:
@@ -110,14 +122,17 @@ func set_cover(look: Material) -> void:
 		_mesh.material_override = look
 
 
-## Plays the movement of [param pose] (a [BodyFrames] pose).
+## Plays the movement of [param pose] (a [BodyFrames] pose or a [PersonField] movement).
 func play(pose: String) -> void:
-	var wanted: StringName = StringName(pose) if StringName(pose) in CYCLES else &"idle"
+	var wanted := StringName(pose)
+	if not wanted in CYCLES and not (PersonField.has(wanted) and not _is_alien()):
+		wanted = &"idle"
 	if wanted == _cycle:
 		return
+	var is_field: bool = PersonField.has(wanted) or PersonField.has(_cycle)
 	_cycle = wanted
 	if _player != null:
-		_player.play(_named(_cycle))
+		_start(FIELD_BLEND if is_field else BLEND)
 
 
 ## Walks with a limp from now on, or no longer.
@@ -189,6 +204,18 @@ func _process(delta: float) -> void:
 	_player.speed_scale = _haste
 
 
+## Plays the movement wanted, [param blend] seconds from the one before, with its things in hand.
+func _start(blend: float) -> void:
+	if _things != null:
+		_things.queue_free()
+		_things = null
+	if PersonField.has(_cycle):
+		var skeleton := _mesh.get_parent() as Skeleton3D
+		PersonField.teach(_player, skeleton, str(_record.get("sex", AppearanceRules.SEXES[0])))
+		_things = PersonField.equip(skeleton, _cycle)
+	_player.play(_named(_cycle), blend)
+
+
 ## How fast the walk must play for the feet to keep up with the figure.
 func _wanted_haste(delta: float) -> float:
 	var speed: float = global_position.distance_to(_last) / delta if _last.is_finite() else 0.0
@@ -215,6 +242,8 @@ func _learn_walk() -> void:
 
 
 func _named(wanted: StringName) -> StringName:
+	if PersonField.has(wanted):
+		return PersonField.named(wanted)
 	return OWN_WALK if wanted == &"walk" else _model_cycle(wanted)
 
 

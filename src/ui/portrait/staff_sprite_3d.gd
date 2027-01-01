@@ -185,8 +185,8 @@ func set_wanted(wanted: bool) -> void:
 	visible = wanted and is_ready()
 
 
-## Plays [param pose] ("idle", "walk", "work") facing [param direction] ("front", "back",
-## "side"), mirrored when [param left].
+## Plays [param pose] ("idle", "walk", "work", or a [PersonField] movement) facing
+## [param direction] ("front", "back", "side"), mirrored when [param left].
 func set_pose(pose: String, direction: String, left: bool = false) -> void:
 	_pose = pose
 	_direction = direction
@@ -287,11 +287,13 @@ func _apply() -> void:
 		_body.play(_pose)
 	if sprite_frames == null:
 		return
-	var anim := StringName(BodyFrames.animation(_pose, _direction))
+	# The drawn sheet has none of the PersonField movements: those people stand.
+	var pose: String = "idle" if PersonField.has(StringName(_pose)) else _pose
+	var anim := StringName(BodyFrames.animation(pose, _direction))
 	if not sprite_frames.has_animation(anim):
 		if not anim in BodyFrames.animations():
 			return
-		BodyPainter.add_animation(sprite_frames, _record, _pose, _direction)
+		BodyPainter.add_animation(sprite_frames, _record, pose, _direction)
 	if animation != anim:
 		var at: int = frame
 		animation = anim
