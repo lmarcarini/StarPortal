@@ -206,6 +206,9 @@ func leads_to(mode: MainKeyRules.Mode) -> String:
 		return ""
 	if _composing or _destination.title.is_empty():
 		return tr(&"STATION_NEW_ADDRESS").capitalize()
+	# Read now: the player may have named the world since it was chosen.
+	if not _destination.world_id.is_empty():
+		return LocationName.of(_destination.world_id, state)
 	return _destination.title
 
 

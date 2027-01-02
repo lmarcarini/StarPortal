@@ -202,3 +202,21 @@ func test_the_keys_over_the_cards_keep_clear() -> void:
 			assert_float(left).is_greater_equal(failed.end.x)
 			assert_float(left + locker.size.x + 8.0).is_less_equal(fresh.position.x)
 	TranslationServer.set_locale(real)
+
+
+## Owner playtest 2027-01-02: a location named on the Drone's screen stayed "Unnamed location" on
+## its card. A new name shows at once, on the card and on the main key of the chosen destination.
+func test_a_new_name_shows_on_the_card_and_the_console() -> void:
+	var rack: DestinationRack = _view.get_rack()
+	var world: StringName = Fixture.DialFixture.OPEN_ID
+	assert_bool(rack.select_world(world)).is_true()
+	_simulation.submit(RenameWorldCommand.create(world, "New Eden"))
+	if not _simulation.state.clock.is_paused:
+		_simulation.advance_tick()
+	var titles: Array[String] = []
+	for card: DestinationCard in rack.get_cards():
+		if card.get_destination().world_id == world:
+			titles.append(card.get_destination().title)
+			assert_bool(card.button_pressed).is_true()
+	assert_array(titles).is_equal(["New Eden"])
+	assert_str(_view.get_console().leads_to(MainKeyRules.Mode.DIAL)).is_equal("New Eden")
