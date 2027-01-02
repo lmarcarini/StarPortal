@@ -17,7 +17,8 @@ static func ready(view: BaseView, card: RoomCard, modes: BaseModeKeys) -> void:
 	var leader: RoomLeader = RoomLeader.new()
 	view.add_child(leader)
 	view.move_child(leader, shade.get_index() + 1)
-	leader.bind(card, view.get_plan(), BaseView3DHost.attach(view))
+	var host: BaseView3DHost = BaseView3DHost.attach(view)
+	leader.bind(card, view.get_plan(), host)
 	(view.get_node(^"%LevelTabs") as LevelTabs).move_to_front()
 	card.z_index = 1
 	modes.bind(view.get_sub_tabs())
@@ -31,6 +32,8 @@ static func ready(view: BaseView, card: RoomCard, modes: BaseModeKeys) -> void:
 	card.unassign_pressed.connect(tabs.unassign)
 	card.assign_pressed.connect(tabs.assign)
 	leader.tray_grid = _add_grid(view, tabs, modes)
+	leader.staff_card = _add_staff_card(view, tabs, modes)
+	host.staff_card = leader.staff_card
 	view.resized.connect(place.bind(view, modes))
 	place(view, modes)
 
@@ -46,6 +49,15 @@ static func _add_grid(view: BaseView, tabs: BaseViewTabs, modes: BaseModeKeys) -
 	grid.add_flow(BaseSubTabs.STAFF, tabs.staff_tab.flow)
 	grid.bind(view.get_sub_tabs(), tray, modes)
 	return grid
+
+
+## The chosen person's card, over the tray's tabs.
+static func _add_staff_card(view: BaseView, tabs: BaseViewTabs, modes: BaseModeKeys) -> StaffCard:
+	var card := StaffCard.new()
+	card.bind(view.get_plan().staff_layer, tabs.staff_tab, modes)
+	card.closed.connect(tabs.let_go)
+	view.add_child(card)
+	return card
 
 
 ## Puts every part of [param view] on its region.

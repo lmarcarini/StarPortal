@@ -75,4 +75,5 @@ STAFF_ACT_WALK_WORK,Walking to work,Indo trabalhar
 STAFF_ACT_WALK_REST,Walking to rest,Indo descansar
 STAFF_ACT_WALK_MUSTER,Called to the Gate Room,Chamado à Sala do Portal
 STAFF_ACT_WALK_HOME,Walking to their room,Indo para seu posto
+STAFF_CARD_CLOSE,Close,Fechar
 STAFF_ACT_AWAY,Through the Ring,Do outro lado do Anel

@@ -57,16 +57,21 @@ static func salary(salary_k: int) -> String:
 ## "Arriving in 3 d 4 h"; an injury the base knows of first ("Light injury: 1 d 4 h to recover ·
 ## Workshop", at 1x).
 static func where(state: GameState, person: PersonState) -> String:
-	var parts: Array[String] = []
-	if TeamHealth.shows_injury(state, person):
-		var key: StringName = &"STAFF_INJURED_LIGHT"
-		if person.injury == PersonState.Injury.SERIOUS:
-			key = &"STAFF_INJURED_SERIOUS"
-		elif person.injury >= PersonState.Injury.CRITICAL:
-			key = _critical_key(state, person)
-		parts.append(_tr(key).format({"time": ResearchText.duration(person.recovery_left)}))
-	parts.append(_place(state, person))
-	return " · ".join(parts)
+	var hurt: String = injury(state, person)
+	var at: String = place(state, person)
+	return at if hurt.is_empty() else "%s · %s" % [hurt, at]
+
+
+## The injury of [param person] the base knows of ("Light injury: 1 d 4 h to recover"), or "".
+static func injury(state: GameState, person: PersonState) -> String:
+	if not TeamHealth.shows_injury(state, person):
+		return ""
+	var key: StringName = &"STAFF_INJURED_LIGHT"
+	if person.injury == PersonState.Injury.SERIOUS:
+		key = &"STAFF_INJURED_SERIOUS"
+	elif person.injury >= PersonState.Injury.CRITICAL:
+		key = _critical_key(state, person)
+	return _tr(key).format({"time": ResearchText.duration(person.recovery_left)})
 
 
 ## Critical or dead, on a team away: without the Health tracker the base knows only what it last
@@ -79,7 +84,8 @@ static func _critical_key(state: GameState, person: PersonState) -> StringName:
 	return &"STAFF_INJURED_CRITICAL"
 
 
-static func _place(state: GameState, person: PersonState) -> String:
+## The room [param person] works in with its level, "No post", or when they arrive.
+static func place(state: GameState, person: PersonState) -> String:
 	var now: int = state.clock.tick
 	if not person.is_on_base(now):
 		var left: String = ResearchText.duration(person.arrives_tick - now)
@@ -93,7 +99,7 @@ static func _place(state: GameState, person: PersonState) -> String:
 ## "Away with a team", "No post" or the room.
 static func place_short(state: GameState, person: PersonState) -> String:
 	if not person.is_on_base(state.clock.tick):
-		return _place(state, person)
+		return place(state, person)
 	if TeamHealth.shows_injury(state, person):
 		if person.injury < PersonState.Injury.CRITICAL:
 			var left: String = ResearchText.duration(person.recovery_left)
