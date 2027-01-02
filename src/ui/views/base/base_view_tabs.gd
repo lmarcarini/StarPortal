@@ -130,6 +130,14 @@ func _on_staff_person(person_id: StringName) -> void:
 	_plan.start_placing(person_id)
 
 
+## Nobody is chosen any more, nor being placed (the person's card was closed).
+func let_go() -> void:
+	_plan.staff_layer.assign.cancel()
+	_on_placement_message("")
+	_plan.staff_layer.select(&"")
+	_keep_focus()
+
+
 func _on_assign_pressed() -> void:
 	_plan.start_placing(_plan.staff_layer.selected())
 

@@ -36,6 +36,23 @@ static func lines(state: GameState, person_id: StringName) -> Array[String]:
 	return found
 
 
+## The lines of the STAFF mode's card (StaffCard) for [param person] in [param state]: an injury
+## the base knows of first, then where they work, what they are doing now, where they do better
+## and their pay. A line with nothing to say is left out.
+static func summary(state: GameState, person: PersonState) -> Array[String]:
+	var found: Array[String] = []
+	for line: String in [
+		PersonnelText.injury(state, person),
+		PersonnelText.place(state, person),
+		activity(state, person),
+		PersonnelText.lean_hint(person.lean),
+		PersonnelText.salary(person.salary_k),
+	]:
+		if not line.is_empty():
+			found.append(line)
+	return found
+
+
 ## What [param person] is doing now in [param state], in words.
 static func activity(state: GameState, person: PersonState) -> String:
 	if not person.is_on_base(state.clock.tick):

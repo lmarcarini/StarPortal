@@ -24,7 +24,7 @@ func _init() -> void:
 	custom_minimum_size = SIZE
 	clip_text = true
 	RefKeyLook.clear_boxes(self)
-	add_theme_color_override(&"font_color", Color(0, 0, 0, 0))
+	RefKeyLook.hide_text(self)
 	toggled.connect(queue_redraw.unbind(1))
 	for event: Signal in [focus_entered, focus_exited, mouse_entered, mouse_exited]:
 		event.connect(queue_redraw)
