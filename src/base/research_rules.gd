@@ -173,11 +173,12 @@ static func newly_visible(state: GameState) -> Array[ResearchDef]:
 
 ## Whether [param project_id] may start now in [param room_id] (&"" picks the first idle
 ## building of its discipline): ok, or failed with &"unknown_project" (also when not
-## visible), &"project_done", &"project_running", &"needs_building", &"wrong_building",
-## &"bench_busy", &"needs_project" (detail: the first unmet need), &"requirement_unmet",
-## &"needs_pieces", &"needs_specimens" or &"insufficient_funds" (detail: the cost in $k). A
-## project paid for already needs no materials or money. Only a bench named by [param room_id]
-## sets its running project aside; with none named, no idle bench is &"bench_busy".
+## visible), &"project_done", &"project_running", &"needs_building" or &"wrong_building" (detail:
+## the project's discipline), &"bench_busy", &"needs_project" (detail: the first unmet need),
+## &"requirement_unmet", &"needs_pieces", &"needs_specimens" or &"insufficient_funds" (detail:
+## the cost in $k). A project paid for already needs no materials or money. Only a bench named by
+## [param room_id] sets its running project aside; with none named, no idle bench is
+## &"bench_busy".
 static func can_start(
 	state: GameState, project_id: StringName, room_id: StringName = &""
 ) -> CommandResult:
@@ -269,14 +270,17 @@ static func queue_error(
 	return queue_check(state, project_id, room_id).error_code
 
 
-## As [method queue_error], with the detail can_start() gives.
+## As [method queue_error], with the detail can_start() gives (&"wrong_building" also when no
+## building of the discipline stands).
 static func queue_check(
 	state: GameState, project_id: StringName, room_id: StringName
 ) -> CommandResult:
 	var place: StringName = _queue_place_error(state, project_id, room_id)
+	var def: ResearchDef = state.research_defs.get(project_id)
+	if place == &"wrong_building":
+		return CommandResult.fail(place, String(def.discipline))
 	if not place.is_empty():
 		return CommandResult.fail(place)
-	var def: ResearchDef = state.research_defs[project_id]
 	if first_failing(state, def) != null:
 		return CommandResult.fail(&"requirement_unmet", String(project_id))
 	return _price_check(state, def)
@@ -307,7 +311,7 @@ static func _bench_check(state: GameState, def: ResearchDef, room_id: StringName
 		return CommandResult.fail(&"needs_building", String(def.discipline))
 	var room: StringName = room_id if not room_id.is_empty() else pick_room(state, def)
 	if not _is_building_of(state, room, def.discipline):
-		return CommandResult.fail(&"wrong_building", String(room))
+		return CommandResult.fail(&"wrong_building", String(def.discipline))
 	var bench: ResearchBench = state.research.bench_of(room)
 	if room_id.is_empty() and bench != null and bench.is_running():
 		return CommandResult.fail(&"bench_busy", String(bench.active))

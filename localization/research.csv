@@ -268,7 +268,7 @@ LAB_ADD_TO_QUEUE,ADD TO QUEUE,ADICIONAR À FILA
 LAB_REMOVE_FROM_QUEUE,REMOVE FROM QUEUE,REMOVER DA FILA
 LAB_IDLE_PICK,IDLE · PICK A PROJECT,PARADO · ESCOLHA UM PROJETO
 LAB_ERR_BENCH_BUSY,That bench is busy: add it to the queue.,Essa bancada está ocupada: adicione à fila.
-LAB_ERR_NO_BENCH,No building of this discipline stands.,Nenhum prédio desta disciplina está de pé.
+LAB_ERR_NEEDS_BUILDING,Needs a {building}.,Precisa deste prédio: {building}.
 LAB_ERR_QUEUE_FULL,That queue is full.,Essa fila está cheia.
 LAB_ERR_QUEUED,Already in a queue.,Já está em uma fila.
 LAB_ERR_PIECES,Needs more artefact pieces.,Precisa de mais peças de artefato.

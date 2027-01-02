@@ -334,7 +334,7 @@ func test_stranded_project_can_go_on() -> void:
 	assert_str(_view.get_board().tile_of(id).texts()[1]).is_equal("0% · stopped")
 	assert_str(panel.paid_line()).is_equal("0% DONE · ALREADY PAID")
 	panel.start_key.pressed.emit()
-	assert_str(panel.get_notice()).is_equal("No building of this discipline stands.")
+	assert_str(panel.get_notice()).is_equal("Needs a Research Lab.")
 	var lab: RoomState = _state().base.add_room(&"room_research_lab", 1, Vector2i(30, 2))
 	panel.start_key.pressed.emit()
 	assert_str(String(ResearchRules.running_at(_state(), id))).is_equal(String(lab.id))
