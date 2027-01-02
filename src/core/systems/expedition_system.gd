@@ -98,10 +98,10 @@ func _tick_waiting(state: GameState, plan: ExpeditionState) -> void:
 ## The event of the day [param plan]'s team is in happens when it is due, and a setback that waits
 ## goes on (FieldTrouble).
 func _tick_day(state: GameState, plan: ExpeditionState) -> void:
+	var rng: RandomNumberGenerator = state.random.stream(ID)
 	if FieldTrouble.is_due(state, plan):
-		var rng: RandomNumberGenerator = state.random.stream(ID)
 		plan.today = resolve_day.call(state, plan.day_results.size(), rng)
-	FieldTrouble.tick(state, plan)
+	FieldTrouble.tick(state, plan, rng)
 
 
 ## True when the team just through the Ring met an Extreme condition its kits do not cover and

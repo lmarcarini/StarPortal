@@ -6,7 +6,7 @@
 extends GdUnitTestSuite
 
 ## Answers of the call, by place.
-enum Answer { WAIT_OUT, LEAVE_IT, COME_HOME }
+enum Answer { WAIT_OUT, LEAVE_IT, COME_HOME, TAKE_RISK }
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
 const ProbeFixture := preload("res://tests/gate/probe_fixture.gd")
@@ -136,6 +136,55 @@ func test_leaving_it_wastes_the_day_and_hurts_nobody() -> void:
 	_answer(Answer.LEAVE_IT)
 	assert_str(_plan.today).is_equal(ExpeditionState.DAY_WASTED)
 	assert_int(_hurt()).is_equal(0)
+
+
+func _take_risk(chance: int) -> Array[StringName]:
+	var notices: Array[StringName] = []
+	_simulation.event_posted.connect(
+		func(event: StringName, args: Array) -> void:
+			if event == &"notice_posted":
+				notices.append(args[0])
+	)
+	_send(false)
+	Fixture.advance(_simulation, FieldTrouble.WATCH_TICKS + 2)
+	_plan.trouble.chance = chance
+	_answer(Answer.TAKE_RISK)
+	assert_bool(_plan.trouble.risked).is_true()
+	Fixture.advance(_simulation, 1)
+	assert_object(_plan.trouble).is_null()
+	return notices
+
+
+func test_a_risk_that_works_saves_the_day() -> void:
+	assert_array(_take_risk(100)).contains([&"risk_finding"])
+	assert_str(_plan.today).is_equal(ExpeditionState.DAY_OK)
+	assert_int(_hurt()).is_equal(0)
+
+
+func test_a_risk_that_fails_lands_the_setback() -> void:
+	assert_array(_take_risk(0)).contains([&"risk_light"])
+	assert_int(_hurt()).is_equal(1)
+
+
+func test_a_risk_that_fails_can_cut_the_team_off() -> void:
+	_setback = MISSED
+	assert_array(_take_risk(0)).contains([&"risk_missed"])
+	assert_str(_plan.today).is_equal(ExpeditionState.DAY_MISSED)
+
+
+func test_a_risk_taken_is_saved() -> void:
+	var trouble: HeldTrouble = HeldTrouble.create(&"loose_scree", LIGHT, null)
+	trouble.risked = true
+	assert_array(HeldTrouble.errors(trouble.to_dict())).is_empty()
+	assert_bool(HeldTrouble.from_value(trouble.to_dict()).risked).is_true()
+
+
+func test_every_outcome_of_a_risk_has_words() -> void:
+	var outcomes: Array[String] = [ExpeditionFieldDay.FINDING, CriticalRules.OUTCOME]
+	outcomes.append_array(FieldEventDef.SETBACK_NAMES)
+	for outcome: String in outcomes:
+		var key: StringName = EventToasts.key_of(StringName(FieldTrouble.RISK_NOTICE + outcome))
+		assert_str(tr(key)).is_not_equal(String(key))
 
 
 func test_coming_home_walks_the_team_through_unhurt() -> void:

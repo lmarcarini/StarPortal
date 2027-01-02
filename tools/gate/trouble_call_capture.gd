@@ -1,5 +1,5 @@
 extends Node
-## Captures a team in trouble that opened its own Ring to call (the leader's words and the three
+## Captures a team in trouble that opened its own Ring to call (the leader's words and the four
 ## answers with their costs) in the running game at 1920×1080, in English and Portuguese. Writes
 ## PNGs into CAPTURE_OUT (default build/trouble_call/). Not part of the game. Run under a display
 ## (xvfb-run) with --rendering-driver opengl3.

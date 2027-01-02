@@ -7,7 +7,10 @@ extends MarginContainer
 
 ## The outcome shown while the setback has not landed.
 const PENDING: String = "pending"
-## What each answer costs, by its text key.
+## The answer whose words depend on the check, and the start of their key (then the setback).
+const RISK_KEY: StringName = &"CONV_TEAM_ORDER_TAKE_RISK"
+const RISK_NOTE: String = "TROUBLE_COST_RISK_"
+## What each other answer costs, by its text key.
 const NOTES: Dictionary[StringName, StringName] = {
 	&"CONV_TEAM_ORDER_WAIT_OUT": &"TROUBLE_COST_WAIT_OUT",
 	&"CONV_TEAM_ORDER_LEAVE_IT": &"TROUBLE_COST_LEAVE_IT",
@@ -59,6 +62,22 @@ static func entry(state: GameState, trouble: HeldTrouble) -> Dictionary:
 ## What the answer [param text_key] costs in the call open in [param state]; "" when the call is
 ## about something else.
 static func note(state: GameState, text_key: StringName) -> String:
+	if is_call(state) and text_key == RISK_KEY:
+		return _risk_note(state)
 	if not is_call(state) or not NOTES.has(text_key):
 		return ""
 	return String(TranslationServer.translate(NOTES[text_key]))
+
+
+# The chance that the risk works, and what it costs this team when it does not.
+static func _risk_note(state: GameState) -> String:
+	var plan: ExpeditionState = TeamContactRules.talk_target(state)
+	if plan == null or plan.trouble == null:
+		return ""
+	var members: Array[PersonState] = TeamHealth.living(state, plan)
+	var cost: FieldEventDef.Setback = ExpeditionFieldDay.softened(
+		plan.trouble.setback, members, plan.purpose
+	)
+	var key := StringName(RISK_NOTE + FieldEventDef.SETBACK_NAMES[cost].to_upper())
+	var words: String = TranslationServer.translate(key)
+	return words.format({"chance": plan.trouble.risk_percent()})

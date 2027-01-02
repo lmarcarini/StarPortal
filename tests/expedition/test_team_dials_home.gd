@@ -6,7 +6,7 @@
 extends GdUnitTestSuite
 
 ## Answers of the call, by place.
-enum Answer { WAIT_OUT, LEAVE_IT, COME_HOME }
+enum Answer { WAIT_OUT, LEAVE_IT, COME_HOME, TAKE_RISK }
 
 const Fixture := preload("res://tests/expedition/expedition_fixture.gd")
 const RescueFixture := preload("res://tests/expedition/rescue_fixture.gd")
@@ -91,7 +91,8 @@ func test_it_opens_its_own_ring_before_anyone_is_hurt() -> void:
 		[
 			TeamContactRules.Order.STAY_LONGER,
 			TeamContactRules.Order.LEAVE_IT,
-			TeamContactRules.Order.COME_HOME
+			TeamContactRules.Order.COME_HOME,
+			TeamContactRules.Order.TAKE_RISK
 		]
 	)
 
@@ -113,6 +114,16 @@ func test_leaving_it_wastes_the_day_and_the_ring_closes() -> void:
 	assert_str(_plan.today).is_equal(ExpeditionState.DAY_WASTED)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.IDLE)
 	assert_int(_hurt()).is_equal(0)
+
+
+func test_a_risk_is_told_before_the_teams_ring_closes() -> void:
+	_strike()
+	_plan.trouble.chance = 0
+	_answer(Answer.TAKE_RISK)
+	Fixture.advance(_simulation, 1)
+	assert_int(_hurt()).is_equal(1)
+	assert_int(_plan.heard_hurt.size()).is_equal(1)
+	assert_int(_state.gate.mode).is_equal(GateState.RingMode.IDLE)
 
 
 func test_coming_home_walks_through_the_teams_own_ring() -> void:

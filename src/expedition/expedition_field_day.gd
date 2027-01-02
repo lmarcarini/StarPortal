@@ -63,6 +63,15 @@ static func resolve(state: GameState, _day: int, rng: RandomNumberGenerator) -> 
 	return land(state, trouble)
 
 
+## The team takes the risk with [param trouble]: its check is rolled once more at the same chance
+## with [param rng]. Passed, the day gives its finding; failed, the setback lands. Returns the day's
+## result.
+static func risk(state: GameState, trouble: HeldTrouble, rng: RandomNumberGenerator) -> String:
+	if not FieldCheck.succeeds(rng.randi_range(0, 99), trouble.risk_percent()):
+		return land(state, trouble)
+	return _finish(state, trouble, state.staff.find_person(trouble.roller_id), FINDING)
+
+
 ## The setback of [param trouble] lands on [param state]'s expedition; returns the day's result.
 static func land(state: GameState, trouble: HeldTrouble) -> String:
 	var roller: PersonState = state.staff.find_person(trouble.roller_id)

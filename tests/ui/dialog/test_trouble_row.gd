@@ -57,9 +57,10 @@ func test_each_answer_says_what_it_costs() -> void:
 	var notes: Array[String] = []
 	for button: Button in _fixture.screen.answers.get_buttons():
 		notes.append((button.get_node("Note") as Label).text)
-	assert_int(notes.size()).is_equal(3)
+	assert_int(notes.size()).is_equal(4)
 	assert_str(notes[0]).is_equal("Nobody is hurt. The trip takes a day longer.")
 	assert_str(notes[2]).is_equal("Nobody is hurt. The job is not done.")
+	assert_str(notes[3]).is_equal("35% chance to pull it off. If not, a light injury.")
 
 
 func test_another_talk_shows_no_check() -> void:

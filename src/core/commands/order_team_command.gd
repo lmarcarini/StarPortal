@@ -3,7 +3,8 @@ extends Command
 ## An order to the team, given through an open gate: on a hail Carry on, Come home now (the
 ## team walks through this wormhole) or Stay one more day; on the team's call Come through
 ## (they return now and the mission fails) or Hold on (rescue promised: the call ends and they
-## wait for the base to dial). A call about trouble (FieldTrouble) also takes Leave it.
+## wait for the base to dial). A call about trouble (FieldTrouble) also takes Leave it
+## and Take the risk.
 ## Bible: docs/content/interface-rethink.md section 4 (A team can only talk through an open gate)
 
 ## The command's stable type id.

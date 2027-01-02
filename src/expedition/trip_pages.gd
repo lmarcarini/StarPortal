@@ -75,6 +75,14 @@ static func note_day(state: GameState, plan: ExpeditionState, key: String, value
 		page.days[-1][key] = value
 
 
+## The outcome of the last day on [param plan]'s page; "" without one.
+static func last_outcome(state: GameState, plan: ExpeditionState) -> String:
+	var page: TripPage = numbered(state, plan.number)
+	if page == null or page.days.is_empty():
+		return ""
+	return str(page.days[-1].get("outcome", ""))
+
+
 ## Closes [param plan]'s page (call before the plan clears) with [param outcome]
 ## (TripPage.OUTCOMES), [param added] (fact names by person id) and the team's injuries now;
 ## [param deceased] are marked as such.

@@ -223,6 +223,8 @@ team, its leader calls on the dialogue screen before the day's trouble hurts any
 (m3-beyond-the-ring.md section 4, Trouble during the day). The opening follows the leader's temper
 and the next sentence names the danger. Over the answers stands the day's check as on the trip report
 (who rolls it, the chance, "Going wrong"), and each answer says at its right what it costs.
+**Take the risk** (owner, 2027-01-02) names its chance and what a failure would do to this team; a
+short notice then tells how it went.
 
 **With the portal closed the team dials home (owner, 2026-12-31).** It opens its own Ring and the call
 comes like any other wormhole dialled into the base (Incoming calls, below); let in, the same talk
