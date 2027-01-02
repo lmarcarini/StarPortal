@@ -270,7 +270,11 @@ and no longer hold. Regions are in `layout.json` (`base_*`). The frame around it
     (mouse, or keyboard or gamepad focus) lights its room on the plan and rings its level's key
     (owner, 2026-12-25).
   - Staff: everyone on base as faces (name, role letter, room); drag one onto a room's empty
-    slot (a dashed amber line follows), or onto the tray to unassign.
+    slot (a dashed amber line follows), or onto the tray to unassign. Choosing one (a face, or a
+    figure in the base) shows their card over the tabs (owner, 2027-01-02): face, name, role and
+    skill, any injury, room, what they are doing, where they do better and pay. The key in its
+    corner closes it; it hides while a face is dragged, and the room card stands clear of it.
+    Pointing at a face writes nothing.
   - Security: squads and doors.
   - Build and Staff open as a grid (owner, 2026-12-31): a small key over the tray's right end,
     there when the row is too long to see whole, grows the tray upwards on a dark plate, six

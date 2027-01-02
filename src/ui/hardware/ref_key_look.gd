@@ -21,6 +21,20 @@ static func clear_boxes(key: Button) -> void:
 		key.add_theme_stylebox_override(box, StyleBoxEmpty.new())
 
 
+## Hides the text that [param key] would write itself, in every state: the key paints its own
+## words, and its text stays for the tests and the screen reader.
+static func hide_text(key: Button) -> void:
+	for ink: StringName in [
+		&"font_color",
+		&"font_hover_color",
+		&"font_pressed_color",
+		&"font_hover_pressed_color",
+		&"font_focus_color",
+		&"font_disabled_color",
+	]:
+		key.add_theme_color_override(ink, Color(0, 0, 0, 0))
+
+
 ## Draws [param key] (state [param state]) on paper when [param paper], else in steel.
 static func draw(key: IconKey, paper: bool, state: int) -> void:
 	var rect: Rect2 = Rect2(Vector2.ZERO, key.size)

@@ -9,6 +9,8 @@ const INK: Color = Color8(255, 240, 200)
 
 ## The Build or Staff tray open as a grid: the card stands clear of it.
 var tray_grid: TrayGrid = null
+## The chosen person's card: the room card stands clear of it too.
+var staff_card: StaffCard = null
 
 var _card: RoomCard = null
 var _plan: BasePlan = null
@@ -35,6 +37,8 @@ func _process(_delta: float) -> void:
 	if _card.visible:
 		var anchor: Vector2 = _anchor()
 		var left: float = 0.0 if tray_grid == null else tray_grid.right_edge()
+		if staff_card != null:
+			left = maxf(left, staff_card.right_edge())
 		_card.position = BaseLayout.card_position(anchor, _card.size, size, left)
 		_card.stands_left = _card.position.x < anchor.x
 

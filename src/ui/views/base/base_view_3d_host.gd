@@ -13,6 +13,9 @@ extends Node
 
 const _SCENE: String = "res://src/scenes/base3d/base_view_3d.tscn"
 
+## The STAFF mode's card: a person on it needs no second card at their figure.
+var staff_card: StaffCard = null
+
 var _plan: BasePlan
 var _build: BaseBuild
 var _view: BaseView3D = null
@@ -75,6 +78,11 @@ func _follow_card() -> void:
 	var local: Vector2 = _view.get_local_mouse_position()
 	var inside: bool = Rect2(Vector2.ZERO, _view.size).has_point(local)
 	var hovered: StringName = _view.people.person_at(local) if inside else &""
+	var told: StringName = staff_card.shown_person() if staff_card != null else &""
+	if told != &"" and hovered == told:
+		hovered = &""
+	if told != &"" and _card.pinned() == told:
+		_card.click(&"")
 	var at: Vector2 = local
 	var pinned: PersonFigure = _view.people.figure_of(_card.pinned())
 	if pinned != null and pinned.visible and not _view.camera.is_position_behind(pinned.shown):
