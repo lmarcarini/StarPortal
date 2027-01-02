@@ -2,7 +2,7 @@ keys,en,pt_BR
 ROOM_GATE_NAME,Gate Room,Sala do Portal
 ROOM_GATE_NOW,The Ring and its dial console. Always on.,O Anel e seu console de discagem. Sempre ligada.
 ROOM_CONTROL_NAME,Control Room,Sala de Controle
-ROOM_CONTROL_NOW,Runs the Gate Room. Always on.,Opera a Sala do Portal. Sempre ligada.
+ROOM_CONTROL_NOW,Its analysts run the portal. Without one it can't dial. Always on.,Seus analistas operam o portal. Sem nenhum ele não disca. Sempre ligada.
 ROOM_POWER_PLANT_NAME,Power Plant (diesel),Usina (diesel)
 ROOM_POWER_PLANT_NOW,Gives 35 MW while on. Upkeep is fuel.,Gera 35 MW enquanto ligada. A manutenção é combustível.
 ROOM_CAPACITOR_BANK_NAME,Capacitor Bank,Banco de Capacitores

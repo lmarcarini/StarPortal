@@ -154,7 +154,7 @@ func test_command_round_trips() -> void:
 
 func test_send_refused_near_the_time_limit() -> void:
 	ProbeFixture.open(_simulation)
-	var limit: int = _state.balance.max_open_ticks
+	var limit: int = GateQueries.max_open_ticks(_state)
 	_state.gate.lock_started_tick = _state.clock.tick - (limit - 10)
 	assert_str(_error(Fixture.survey(_state))).is_empty()
 	_state.gate.lock_started_tick -= 1

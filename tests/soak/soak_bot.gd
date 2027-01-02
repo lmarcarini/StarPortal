@@ -185,7 +185,7 @@ func _work_ring(simulation: Simulation, rng: RandomNumberGenerator) -> void:
 	if ready_in < 0:
 		_picked = null
 		addresses_dropped += 1
-	elif ready_in == 0:
+	elif ready_in == 0 and ControlRoomRules.can_dial(state):
 		simulation.submit(DialCommand.create(_picked))
 		_picked = null
 		dials += 1

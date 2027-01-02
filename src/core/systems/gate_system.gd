@@ -97,6 +97,7 @@ func _resolve(state: GameState, end_tick: int) -> void:
 	entry.world_id = answer["world_id"]
 	RingControl.finish_dial(gate, entry)
 	if DialOutcome.is_lock(outcome):
+		gate.steadiness = ControlRoomRules.steadiness(state)
 		WorldProgress.raise_status(state, entry.world_id, WorldsState.WorldStatus.LOCKED)
 	state.events.post(&"dial_resolved", [outcome as int, entry.address.key()])
 	state.address_book.record_dial(entry)

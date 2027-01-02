@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/content/research_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/content/story/effects/set_flag_effect.gd" id="2"]
+
+; docs/content/research-and-progression.md section 10 (S26): the seals
+; of an incoming call lock more slowly (owner, 2027-01-01).
+
+[sub_resource type="Resource" id="fx0"]
+script = ExtResource("2")
+flag = &"seal_damping"
+
+[resource]
+script = ExtResource("1")
+order = 26
+discipline = &"science"
+tier = 3
+cost_k = 800
+hours = 48
+needs = Array[StringName]([&"origin_tracing", &"iris_studies"])
+reveal_when = Array[Resource]([])
+requires = Array[Resource]([])
+story = false
+effects = Array[Resource]([SubResource("fx0")])
+name_key = &"RESEARCH_SEAL_DAMPING_NAME"
+line_key = &"RESEARCH_SEAL_DAMPING_LINE"
+id = &"seal_damping"

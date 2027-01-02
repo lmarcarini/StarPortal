@@ -16,6 +16,7 @@ const REFUSALS: Dictionary[StringName, StringName] = {
 	&"insufficient_capacity": &"GATE_DIAL_REJECT_CAPACITY",
 	&"bad_address": &"STATION_REASON_NO_DESTINATION",
 	&"incursion": &"STATION_REASON_INCURSION",
+	&"no_analyst": &"GATE_ERR_NO_ANALYST",
 	&"shutter_closed": &"GATE_ERR_SHUTTER_CLOSED",
 }
 
@@ -45,6 +46,8 @@ static func reason_of(state: GameState, address: GateAddress) -> StringName:
 		return &"STATION_REASON_INCURSION"
 	if ShutterRules.is_closed(state):
 		return &"GATE_ERR_SHUTTER_CLOSED"
+	if not ControlRoomRules.can_dial(state):
+		return &"GATE_ERR_NO_ANALYST"
 	if state.power.stored_mwh <= 0.0:
 		return &"GATE_DIAL_CAPACITORS_EMPTY"
 	return &""

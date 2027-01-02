@@ -39,6 +39,7 @@ func before_test() -> void:
 	assert_bool(built.is_ok).override_failure_message(str(built.detail)).is_true()
 	_simulation = built.value
 	ExpeditionUnlock.unlock(_state())
+	ClassicStart.add_operator(_state())
 	_file_address(SILL)
 
 
@@ -201,10 +202,11 @@ func _world_where(beyond: bool) -> StringName:
 	return &""
 
 
-## The base's analyst; a lost one (the dice are real) is replaced by a new hire.
+## The base's analyst who goes out (never the operator); a lost one (the dice are real) is
+## replaced by a new hire.
 func _analyst() -> PersonState:
 	for person: PersonState in _state().staff.people:
-		if person.role == StartingStaff.ANALYST:
+		if person.role == StartingStaff.ANALYST and person.name != ClassicStart.OPERATOR:
 			return person
 	var analyst := PersonState.new()
 	analyst.name = "Test Analyst"

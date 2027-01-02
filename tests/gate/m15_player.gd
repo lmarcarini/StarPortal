@@ -122,6 +122,8 @@ func wait_for_charge(target: GateAddress) -> bool:
 ## Dials [param target] and runs the clock until the dial resolves; returns the newest Dial Log
 ## entry, or null when the dial was refused or never resolved.
 func dial(target: GateAddress) -> DialLogEntry:
+	# A trip took the analysts from the Control Room; the Ring needs one to dial.
+	staff_room(ControlRoomRules.room(state()))
 	if not simulation.submit(DialCommand.create(target)).is_ok:
 		return null
 	var waited: int = 0

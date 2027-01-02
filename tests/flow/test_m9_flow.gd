@@ -40,6 +40,7 @@ func before_test() -> void:
 	var state: GameState = loaded.value
 	state.flags[ResearchPerks.RING_RADIO] = true
 	_simulation = GameSetup.build(state, defs).value
+	ClassicStart.add_operator(_simulation.state)
 	for system: SimSystem in _simulation._systems:
 		if system is ExpeditionSystem:
 			(system as ExpeditionSystem).resolve_day = _resolve_day

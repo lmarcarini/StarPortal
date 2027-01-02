@@ -6,7 +6,8 @@ extends RefCounted
 ## Saved shape: {"mode": "idle" | "dialing" | "locked", "current_address": address or null,
 ## "dial_started_tick", "lock_energy_mwh": ExactFloat string, "connected_world_id",
 ## "lock_started_tick",
-## "strain", "is_hostile", "dial_log": [DialLogEntry], "incoming": {} | {"faction", "conversation",
+## "strain", "steadiness" (may be missing), "is_hostile",
+## "dial_log": [DialLogEntry], "incoming": {} | {"faction", "conversation",
 ## "until_tick"}}. Unset ticks are -1.
 ## Bible: technical-architecture.md#data-model, technical-architecture.md#state-machines,
 ## gate-and-address-spec.md#dialing-outcomes-and-energy, gate-and-address-spec.md#player-tools
@@ -63,6 +64,9 @@ var lock_started_tick: int = -1
 ## While LOCKED: what has passed through has strained the wormhole this much, 0 to 100
 ## (InstabilityRules; saved since format v43).
 var strain: int = 0
+## While LOCKED: how much steadier the Control Room's analysts made this wormhole, in percent
+## (ControlRoomRules), fixed when it opened. Optional in saves: 0 when missing.
+var steadiness: int = 0
 ## While LOCKED: true when the lock was a hostile lock.
 var is_hostile: bool = false
 ## While LOCKED: the gate operations panel is up and slows the clock (gate_ops). Saved
@@ -116,6 +120,7 @@ func to_dict() -> Dictionary:
 		"connected_world_id": String(connected_world_id),
 		"lock_started_tick": lock_started_tick,
 		"strain": strain,
+		"steadiness": steadiness,
 		"is_hostile": is_hostile,
 		"operating": operating,
 		"shutter": SHUTTER_NAMES[shutter],
@@ -153,6 +158,7 @@ static func from_dict(data: Dictionary) -> GateState:
 	gate.connected_world_id = StringName(str(data.get("connected_world_id", "")))
 	gate.lock_started_tick = type_convert(data.get("lock_started_tick", _NO_TICK), TYPE_INT)
 	gate.strain = SaveFields.read_int(data.get("strain"), 0)
+	gate.steadiness = clampi(SaveFields.read_int(data.get("steadiness"), 0), 0, 100)
 	var hostile: Variant = data.get("is_hostile")
 	if hostile is bool:
 		gate.is_hostile = hostile
@@ -181,6 +187,8 @@ static func validate_dict(data: Dictionary) -> Array[String]:
 	var errors := _field_errors(data)
 	errors.append_array(_list_errors(data, "dial_log", DialLogEntry.validate_dict))
 	errors.append_array(_incoming_errors(data))
+	if data.has("steadiness") and not _is_strain(data["steadiness"]):
+		errors.append("'steadiness' is not a whole number from 0 to 100")
 	if not errors.is_empty():
 		return errors
 	return _mode_errors(data)

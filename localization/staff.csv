@@ -37,6 +37,8 @@ STAFF_FILTER_ANALYST,Analysts,Analistas
 STAFF_FILTER_MEDIC,Medics,Médicos
 STAFF_EFFECT_SPEED,research {before} to {after} pts/h,pesquisa de {before} para {after} pts/h
 STAFF_EFFECT_BUILD,building +{before}% to +{after}%,obras de +{before}% para +{after}%
+STAFF_EFFECT_PORTAL,portal {before}% to {after}% steadier,portal de {before}% para {after}% mais estável
+STAFF_EFFECT_DIAL,"lets you dial, portal {after}% steadier","permite discar, portal {after}% mais estável"
 STAFF_UNASSIGN,Unassign,Tirar do posto
 STAFF_DISMISS,Dismiss (hold),Dispensar (segure)
 STAFF_HIRE,Hire (fee {fee}),Contratar (taxa {fee})

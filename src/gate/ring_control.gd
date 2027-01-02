@@ -118,6 +118,7 @@ static func _clear(gate: GateState) -> void:
 	gate.connected_world_id = &""
 	gate.lock_started_tick = -1
 	gate.strain = 0
+	gate.steadiness = 0
 	gate.is_hostile = false
 	gate.clear_incoming()
 

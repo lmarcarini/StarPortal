@@ -13,6 +13,8 @@ var _status: String = ""
 ## The status without the level, for a line too short for all of it.
 var _short_status: String = ""
 var _skill: int = 0
+## What they would give the room they are picked for ("+20%"), or "".
+var _share: String = ""
 
 
 func _init() -> void:
@@ -29,6 +31,7 @@ func _init() -> void:
 func show_person(state: GameState, person: PersonState, on_team: bool) -> void:
 	_person = person
 	_skill = FieldCheck.skill_of(person)
+	_share = ""
 	disabled = false
 	var room: RoomState = state.base.find_room(person.room_id)
 	if room != null and not on_team:
@@ -41,8 +44,10 @@ func show_person(state: GameState, person: PersonState, on_team: bool) -> void:
 
 
 ## Shows [param person] of [param state] as someone to put in a room (RoomStaffPicker): their
-## skill at base work; someone in another room can be picked, someone on a team cannot.
-func show_for_room(state: GameState, person: PersonState) -> void:
+## skill at base work and, in the Control Room, what they would give [param target]; someone in
+## another room can be picked, someone on a team cannot.
+func show_for_room(state: GameState, person: PersonState, target: RoomState) -> void:
+	_share = ControlRoomText.share(state, target, person)
 	_person = person
 	_skill = LeanRules.room_skill(person)
 	disabled = StaffRules.is_on_team(state, person.id)
@@ -68,6 +73,11 @@ func _finish() -> void:
 ## The status shown: FREE, ON TEAM, or the room.
 func get_status() -> String:
 	return _status
+
+
+## What they would give the room, as shown ("+20%"); "" when nothing is shown.
+func get_share() -> String:
+	return _share
 
 
 ## The status as drawn in the space the person's name leaves on their line: without the level
@@ -128,4 +138,5 @@ func _draw() -> void:
 	_status_style(status_ink, get_status_line()).draw(
 		self, Vector2(size.x - 6, 6), get_status_line(), "ra"
 	)
+	RefText.make(RefText.LABEL, 15, ink, 1.0).draw(self, Vector2(size.x - 6, 27), _share, "ra")
 	draw_line(Vector2(0, size.y - 1), Vector2(size.x, size.y - 1), Color(RefPaint.INK, 0.2))

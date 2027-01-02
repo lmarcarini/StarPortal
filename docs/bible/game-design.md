@@ -28,8 +28,8 @@ The simulation runs on a fixed tick of one in-game minute. At 1× a tick lasts o
 Real time earns its place through windows and drains:
 
 - **Open-wormhole drain.** An open connection draws power every minute, so each probe and transit is a race. A lock always drops the clock to 1× so a high speed never burns the window by accident.
-- **Maximum open time.** A wormhole closes itself after 60 in-game minutes. Teams must reach the far Ring and dial home in time.
-- **Instability.** An open wormhole also grows unstable, from 0 to 100, and collapses at 100. Its age counts for the share of the maximum open time that has passed. Everything sent through strains it: 15 to 35 for a Drone flight, 8 to 14 for each member of a team, rolled each time. The strain comes after the passage, so the Drone is always back first (or lost to the world, as before) and a team is always through. A passage can bring the wormhole down even while the portal view holds the clock. A Drone and then a team of four, sent at once, always get through; a second flight or a long wait is the gamble. Sent through nothing, a wormhole closes on its open time as before. Incoming wormholes take no strain.
+- **Maximum open time.** A wormhole closes itself after 60 in-game minutes, longer with good analysts in the Control Room (content/m26-staff-and-money.md section 3). Teams must reach the far Ring and dial home in time.
+- **Instability.** An open wormhole also grows unstable, from 0 to 100, and collapses at 100. Its age counts for the share of the maximum open time that has passed. Everything sent through strains it: 15 to 35 for a Drone flight, 8 to 14 for each member of a team, rolled each time and softened by the Control Room's analysts. The strain comes after the passage, so the Drone is always back first (or lost to the world, as before) and a team is always through. A passage can bring the wormhole down even while the portal view holds the clock. A Drone and then a team of four, sent at once, always get through; a second flight or a long wait is the gamble. Sent through nothing, a wormhole closes on its open time as before. Incoming wormholes take no strain.
 - **Incoming wormholes.** When someone else dials CAIRN, the klaxon sounds and the game goes to the portal with time held. The Ring's eight seals lock one by one; before the last, the player closes the Shutter or lets the caller in. It may be a team of ours, a people, a stranger or a raid: only the Lab's work tells them apart (content/interface-rethink.md section 4).
 - **Check-ins.** Teams report on a schedule. A missed check-in opens a rescue window.
 - **Calendar.** Money settles daily; there are no monthly or quarterly reviews.
@@ -61,7 +61,7 @@ The base is a straight top-down plan in the lit-diorama look (concept B, decided
 | Room | Purpose |
 | --- | --- |
 | Gate Room | The Ring and its dialing rig; fixed |
-| Control Room | Commands dialing and defence; losing it is fatal |
+| Control Room | Its analysts run the Ring: none, no dialing; the better they are, the steadier the wormhole. Losing it is fatal |
 | Power Plant | Generates power; upgrades through tiers |
 | Capacitor Bank | Stores energy for dialing |
 | Labs: physics, xenobiology, linguistics, engineering | Research |

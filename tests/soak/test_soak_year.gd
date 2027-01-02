@@ -70,9 +70,9 @@ class SoakRun:
 	## Starts a run on a new game seeded with [param base_seed], built by GameSetup from
 	## [param defs].
 	func _init(base_seed: int, defs: GameDefs) -> void:
-		var built: Result = GameSetup.build_new(
-			ClassicStart.new_game(base_seed, defs.balance), defs
-		)
+		var start: GameState = ClassicStart.new_game(base_seed, defs.balance)
+		ClassicStart.add_operator(start)
+		var built: Result = GameSetup.build_new(start, defs)
 		var first: Simulation = built.value
 		attach(first)
 
@@ -117,6 +117,7 @@ class SoakRun:
 	func attach(next: Simulation) -> void:
 		simulation = next
 		ClassicStart.restore_beds(simulation.state)  # the defs are set again on every load
+		simulation.state.room_defs[ControlRoomRules.DEF_ID].beds += 1  # the operator's
 		simulation.state.outcome.enabled = false  # the bot does not defend yet
 		simulation.day_started.connect(_on_day_started)
 		simulation.command_rejected.connect(_on_command_rejected)

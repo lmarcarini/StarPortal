@@ -23,6 +23,8 @@ func before_test() -> void:
 				_reasons.append(args[0])
 	)
 	ProbeFixture.open(_simulation)
+	# The plain numbers, without what the analyst adds (test_control_room.gd).
+	_state.gate.steadiness = 0
 
 
 func _launch() -> CommandResult:

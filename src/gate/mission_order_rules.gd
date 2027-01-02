@@ -23,6 +23,8 @@ static func refusal(state: GameState, address: GateAddress, when_charged: bool) 
 		return &"ring_busy"
 	if state.incursion.is_active():
 		return &"incursion"
+	if not ControlRoomRules.can_dial(state):
+		return ControlRoomRules.NO_ANALYST
 	if address == null or not address.is_well_formed():
 		return &"bad_address"
 	if not when_charged and state.power.stored_mwh < charge_needed(state, address):

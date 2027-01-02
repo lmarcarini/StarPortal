@@ -290,7 +290,8 @@ prove that a call is ours.
 **Reading the caller.** The address screen shows "?" in each cell until the Lab has **Origin
 tracing** (S06): then each seal shows its glyph and the fifth names the world, if known. The much
 later **Team signature** (S25) says at the third seal whether the call is one of our teams; for
-one of ours the other seals then hurry. The Log says no more than the base could tell.
+one of ours the other seals then hurry. **Seal damping** (S26) slows the seals, 20 seconds for the
+eight instead of 12. The Log says no more than the base could tell.
 
 **The report is one short screen (owner, 2026-12-31).** From the top:
 

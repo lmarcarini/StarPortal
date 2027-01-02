@@ -51,18 +51,16 @@ func get_type() -> StringName:
 
 
 ## Rejects a missing or malformed address (&"bad_address"), a Ring that is not IDLE
-## (&"ring_busy"), an address that needs more than the capacitors hold when full
+## (&"ring_busy"), a Control Room with no analyst
+## (&"no_analyst"), an address that needs more than the capacitors hold when full
 ## (&"insufficient_capacity") and a bank holding less than its lock energy
 ## (&"insufficient_charge").
 func validate(state: GameState) -> CommandResult:
 	if address == null or not address.is_well_formed():
 		return CommandResult.fail(&"bad_address")
-	if state.gate.mode != GateState.RingMode.IDLE or state.gate.has_incoming():
-		return CommandResult.fail(&"ring_busy")
-	if state.incursion.is_active():
-		return CommandResult.fail(&"incursion")
-	if ShutterRules.is_closed(state):
-		return CommandResult.fail(&"shutter_closed")
+	var held: StringName = _held_by(state)
+	if not held.is_empty():
+		return CommandResult.fail(held)
 	var needed_mwh: float = GateQueries.lock_energy_mwh(state, address)
 	if state.power.stored_mwh < needed_mwh:
 		var is_over: bool = GateQueries.is_over_capacity(state, address)
@@ -84,6 +82,17 @@ func apply(state: GameState) -> void:
 func to_dict() -> Dictionary:
 	var address_data: Variant = address.to_dict() if address != null else null
 	return {"type": String(TYPE), "address": address_data}
+
+
+## Why the Ring itself cannot dial anywhere now, or &"".
+static func _held_by(state: GameState) -> StringName:
+	if state.gate.mode != GateState.RingMode.IDLE or state.gate.has_incoming():
+		return &"ring_busy"
+	if state.incursion.is_active():
+		return &"incursion"
+	if ShutterRules.is_closed(state):
+		return &"shutter_closed"
+	return &"" if ControlRoomRules.can_dial(state) else ControlRoomRules.NO_ANALYST
 
 
 static func _copy(source: GateAddress) -> GateAddress:

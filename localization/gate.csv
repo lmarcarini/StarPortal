@@ -380,6 +380,8 @@ EXPEDITION_SLOT_EMPTY,(empty),(vazio)
 EXPEDITION_INJURED,injured,ferido
 EXPEDITION_LOSS_RESEARCH,Research {before} to {after} pts/h,Pesquisa de {before} para {after} pts/h
 EXPEDITION_LOSS_BUILD,Building +{before}% to +{after}%,Obras +{before}% to +{after}%
+EXPEDITION_LOSS_PORTAL,Portal {before}% to {after}% steadier,Portal de {before}% para {after}% mais estável
+EXPEDITION_LOSS_DIAL,No one left to dial the portal,Ninguém para discar o portal
 EXPEDITION_RISK,Risk {risk}   {days} days,Risco {risk}   {days} dias
 EXPEDITION_READY,Ready team,Preparar equipe
 EXPEDITION_PLAN_READY,Team ready: Send team from the Ring when that world is open.,Equipe pronta: envie a equipe pelo Anel quando esse mundo estiver aberto.
@@ -399,6 +401,7 @@ EXPEDITION_ERR_NOT_ON_BASE,A team member is not on base yet.,Um membro da equipe
 EXPEDITION_ERR_TEAM_NOT_AWAY,No team is out to recall.,Nenhuma equipe está fora para chamar de volta.
 EXPEDITION_ERR_TEAM_ALREADY_RECALLED,T-1 is already recalled.,T-1 já foi chamada de volta.
 EXPEDITION_ERR_OTHER,Can't do that now.,Não é possível agora.
+EXPEDITION_ERR_NO_ANALYST,The portal needs an analyst in the Control Room.,O portal precisa de um analista na Sala de Controle.
 EXPEDITION_TRIP_HEADER,T-1  {world}  {objective},T-1  {world}  {objective}
 EXPEDITION_NONE_AWAY,No team away.,Nenhuma equipe fora.
 EXPEDITION_NEXT_CHECK_IN,Next check-in {date},Próximo contato {date}
@@ -486,6 +489,7 @@ INSTALLATION_SHUTTER_EFFECT,"Close it and nothing comes through the Ring; each w
 GATE_SHUTTER_CLOSE,Close Shutter,Fechar Obturador
 GATE_SHUTTER_OPEN,Open Shutter,Abrir Obturador
 GATE_ERR_SHUTTER_CLOSED,The Shutter is closed,O Obturador está fechado
+GATE_ERR_NO_ANALYST,The portal needs an analyst. Put one in the Control Room.,O portal precisa de um analista. Coloque um na Sala de Controle.
 GATE_ERR_NOT_INSTALLED,The Shutter is not installed,O Obturador não está instalado
 GATE_ERR_WORMHOLE_OPEN,Close the wormhole first,Feche o buraco de minhoca primeiro
 INSTALLATION_SENTRY_NAME,Sentry gun,Torreta

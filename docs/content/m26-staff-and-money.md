@@ -122,10 +122,28 @@ people of the matching role can fill a slot.
 | --- | --- | --- | --- |
 | Research Lab | 4 scientists | Research at **25%** speed | Speed = max(25%, total skill ÷ 6), at most 200% (two skill-3 scientists = 100%); staffing is never slower than empty |
 | Workshop | 2 engineers | Sites and digs **10%** faster | Bonus = 10% + 2.5% × total skill, at most 35% (two skill-3 engineers = 25%) |
-| Control Room | 2 analysts | Runs the Gate Room as now | Each analyst adds +1 Confidence a month ("Reports filed") |
+| Control Room | 2 analysts | The portal cannot dial | The first analyst lets it dial. Each skill point adds 10% steadiness, at most 100% (below) |
 | Gate Room, Power Plant, Capacitor Bank, Corridor, Stairs, Lift, Quarters | none | Works as now | |
 
-**No room stops for lack of staff.** Every room works at its floor rate unstaffed, so nothing
+**The Control Room runs the portal (owner, 2027-01-01).** Without an analyst posted there the Ring
+cannot dial; an incoming wormhole and the Shutter work as before. Together the analysts make a
+dialled wormhole steadier by 10% for each skill point (a Base lean counts one more), at most 100%:
+it stays open that much longer, and whatever passes strains it less (strain ÷ (100% + steadiness)).
+
+| Analysts posted | Steadier | Open time | A Drone flight strains | A team of four strains |
+| --- | --- | --- | --- | --- |
+| None | – | cannot dial | – | – |
+| Skill 1, Base lean | 20% | 72 min | 13 to 29 | 28 to 48 |
+| The same and a skill 2, Field lean | 40% | 84 min | 11 to 25 | 24 to 40 |
+| Two of skill 5, Base lean | 100% | 120 min | 8 to 18 | 16 to 28 |
+
+They are on call: rest, breaks and the walk to the room do not count against them; the injured and
+those away with a team do not help. A wormhole keeps the steadiness it opened with, so an analyst
+may go through it with a team. The room's card says what each person gives ("+20%" under the
+face) and what they give together, and the person picker and the Personnel folder say what each
+candidate would add. Rules: `ControlRoomRules`.
+
+**No other room stops for lack of staff.** Every other room works at its floor rate unstaffed, so nothing
 locks up and the M2.5 base still runs if the player ignores the Personnel tab. A room that is
 **off** gives no staff effect; its people stay assigned and idle.
 
