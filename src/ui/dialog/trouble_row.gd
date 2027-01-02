@@ -80,4 +80,4 @@ static func _risk_note(state: GameState) -> String:
 	)
 	var key := StringName(RISK_NOTE + FieldEventDef.SETBACK_NAMES[cost].to_upper())
 	var words: String = TranslationServer.translate(key)
-	return words.format({"chance": plan.trouble.risk_percent()})
+	return words.format({"chance": ExpeditionFieldDay.risk_percent(plan.trouble)})

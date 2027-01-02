@@ -35,12 +35,6 @@ static func create(
 	return trouble
 
 
-## The chance, in percent, that taking the risk works: the check's own, or the lowest there is
-## when that is unknown.
-func risk_percent() -> int:
-	return chance if chance >= 0 else FieldCheck.MIN_PERCENT
-
-
 ## Returns JSON-safe data.
 func to_dict() -> Dictionary:
 	var data: Dictionary = {
