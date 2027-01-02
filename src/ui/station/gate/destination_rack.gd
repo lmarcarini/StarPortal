@@ -93,11 +93,13 @@ func _ready() -> void:
 func _enter_tree() -> void:
 	EventBus.address_book_changed.connect(rebuild)
 	EventBus.world_status_changed.connect(_on_world_changed)
+	EventBus.world_renamed.connect(_on_world_renamed)
 
 
 func _exit_tree() -> void:
 	EventBus.address_book_changed.disconnect(rebuild)
 	EventBus.world_status_changed.disconnect(_on_world_changed)
+	EventBus.world_renamed.disconnect(_on_world_renamed)
 
 
 func _notification(what: int) -> void:
@@ -327,4 +329,8 @@ func _on_pin(card: DestinationCard) -> void:
 
 
 func _on_world_changed(_world_id: StringName, _status: int) -> void:
+	rebuild()
+
+
+func _on_world_renamed(_world_id: StringName) -> void:
 	rebuild()
