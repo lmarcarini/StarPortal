@@ -118,7 +118,7 @@ func test_a_team_in_trouble_talks_once_the_ring_opens() -> void:
 	var leader: PersonState = _state().staff.find_person(plan.leader_id)
 	var light: FieldEventDef.Setback = FieldEventDef.Setback.LIGHT
 	plan.trouble = HeldTrouble.create(&"loose_scree", light, leader)
-	FieldTrouble.tick(_state(), plan)
+	FieldTrouble.tick(_state(), plan, RandomNumberGenerator.new())
 	SimClock.step_ticks(1)
 	assert_int(_watch().get_stage()).is_equal(IncomingWatch.Stage.LOCKING)
 	_play(IncomingWatch.SEAL_SECONDS * 8.0 + IncomingWatch.OPENING_SECONDS + 0.3)

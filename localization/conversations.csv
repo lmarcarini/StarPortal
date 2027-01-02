@@ -66,9 +66,21 @@ CONV_TEAM_ORDER_COME_THROUGH,Come through,Atravessem
 CONV_TEAM_ORDER_HOLD_ON,Hold on,Aguentem
 CONV_TEAM_ORDER_WAIT_OUT,Wait it out,Esperem passar
 CONV_TEAM_ORDER_LEAVE_IT,Leave it,Larguem isso
+CONV_TEAM_ORDER_TAKE_RISK,Take the risk,Corram o risco
+CONV_TEAM_ACK_TAKE_RISK,Understood. We're going for it. Stay on the line.,Entendido. Vamos em frente. Fiquem na linha.
 TROUBLE_COST_WAIT_OUT,Nobody is hurt. The trip takes a day longer.,Ninguém se fere. A viagem leva um dia a mais.
 TROUBLE_COST_LEAVE_IT,Nobody is hurt. Today is lost.,Ninguém se fere. O dia de hoje fica perdido.
 TROUBLE_COST_COME_HOME,Nobody is hurt. The job is not done.,Ninguém se fere. O trabalho não é concluído.
+TROUBLE_COST_RISK_WASTED,"{chance}% chance to pull it off. If not, today is lost.","{chance}% de chance de dar certo. Se não, o dia fica perdido."
+TROUBLE_COST_RISK_LIGHT,"{chance}% chance to pull it off. If not, a light injury.","{chance}% de chance de dar certo. Se não, um ferimento leve."
+TROUBLE_COST_RISK_SERIOUS,"{chance}% chance to pull it off. If not, a serious injury or worse.","{chance}% de chance de dar certo. Se não, um ferimento grave ou pior."
+TROUBLE_COST_RISK_MISSED,"{chance}% chance to pull it off. If not, the team is cut off.","{chance}% de chance de dar certo. Se não, a equipe fica isolada."
+NOTICE_RISK_FINDING,The risk paid off. Nobody was hurt.,O risco valeu a pena. Ninguém se feriu.
+NOTICE_RISK_WASTED,The risk went wrong. Today is lost.,O risco deu errado. O dia ficou perdido.
+NOTICE_RISK_LIGHT,The risk went wrong. Someone is lightly hurt.,O risco deu errado. Alguém se feriu levemente.
+NOTICE_RISK_SERIOUS,The risk went wrong. Someone is seriously hurt.,O risco deu errado. Alguém se feriu gravemente.
+NOTICE_RISK_CRITICAL,The risk went wrong. Someone is critically hurt.,O risco deu errado. Alguém está em estado crítico.
+NOTICE_RISK_MISSED,The risk went wrong. The team is cut off.,O risco deu errado. A equipe ficou isolada.
 CONV_OFFER_ACCEPT,Accept.,Aceito.
 CONV_OFFER_DECLINE,Decline.,Recuso.
 CONV_OFFER_THINK,I will think about it.,Vou pensar.
@@ -212,6 +224,11 @@ CONV_TEAM_ACK_LEAVE_IT_CHEERFUL,"Backing off! We'll find something nicer to look
 CONV_TEAM_ACK_LEAVE_IT_DRY,"Leaving it. It didn't want company.","Deixando para lá. Não queria visitas."
 CONV_TEAM_ACK_LEAVE_IT_WARY,"Gladly. We're already walking.","Com prazer. Já estamos andando."
 CONV_TEAM_ACK_LEAVE_IT_CURIOUS,"A pity. Copy, we're leaving it.","Que pena. Copiado, vamos deixar isso."
+CONV_TEAM_ACK_TAKE_RISK_STEADY,"Understood. We're going for it. Stay on the line.","Entendido. Vamos em frente. Fiquem na linha."
+CONV_TEAM_ACK_TAKE_RISK_CHEERFUL,"That's the spirit! Wish us luck.","É assim que se fala! Desejem sorte."
+CONV_TEAM_ACK_TAKE_RISK_DRY,"Going on, then. What's the worst that could happen.","Seguimos, então. O que pode dar errado."
+CONV_TEAM_ACK_TAKE_RISK_WARY,"If you say so. I still don't like it. Going.","Se vocês dizem. Continuo não gostando. Vamos."
+CONV_TEAM_ACK_TAKE_RISK_CURIOUS,"I hoped you'd say that. Going in.","Eu esperava ouvir isso. Vamos entrar."
 CONV_SPEAKER_USHEN_TENDER,The figure,A figura
 SPEAKER_TITLE_USHEN_TENDER,Standing by the far Ring,De pé junto ao outro Anel
 CONV_SPEAKER_USHEN_KNOCK,Open channel,Canal aberto

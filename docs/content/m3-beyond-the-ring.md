@@ -280,7 +280,10 @@ happens at an hour nobody knows, 6 to 18 hours into the day (`FieldTrouble`).
   day's risky work while the base listens, so the event comes then. If the check fails and would hurt
   someone or cut the team off, the leader **calls first**, says what is happening, and waits. The
   player answers: **wait it out** (the trip takes a day more, and that day has a new event), **leave
-  it** (the day is wasted, nobody is hurt) or **come home** now. A failure that only wastes the day
+  it** (the day is wasted, nobody is hurt), **come home** now, or **take the risk** (owner,
+  2027-01-02): the check is rolled once more at the same chance. Passed, the day gives its finding as
+  if nothing had happened; failed, the setback lands. The leader stays on the line, so the player
+  hears at once how it went. A failure that only wastes the day
   brings no call. The scripted first trip has none.
 - **Cut off.** An event that would miss the check-in cuts the team off from its hour on. The check-in
   is missed only when the day ends, so a portal opened before then brings the leader's call and saves

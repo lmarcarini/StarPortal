@@ -3,7 +3,8 @@ extends RefCounted
 ## A field event that went wrong and whose setback has not landed yet (ExpeditionState.trouble):
 ## the team is waiting for a word from the base, or is cut off until its day ends (FieldTrouble).
 ## Saved shape: {"event_id", "setback": FieldEventDef.SETBACK_NAMES, "roller_id", "called": bool,
-## "dialled" (optional, written when true), "chance" (optional, written when known)}.
+## "dialled" (optional, written when true), "risked" (optional, written when true),
+## "chance" (optional, written when known)}.
 ## Bible: docs/content/m3-beyond-the-ring.md section 4 (Trouble during the day)
 
 ## The field event (FieldEvents id).
@@ -17,6 +18,8 @@ var roller_id: StringName = &""
 var called: bool = false
 ## True once the team has opened its own Ring to call about it, answered or not.
 var dialled: bool = false
+## True once the base told the team to take the risk: the check is rolled again on the next tick.
+var risked: bool = false
 ## The success chance of the check, in percent; -1 when unknown (an older save).
 var chance: int = -1
 
@@ -42,6 +45,8 @@ func to_dict() -> Dictionary:
 	}
 	if dialled:
 		data["dialled"] = true
+	if risked:
+		data["risked"] = true
 	if chance >= 0:
 		data["chance"] = chance
 	return data
@@ -59,6 +64,7 @@ static func from_value(data: Variant) -> HeldTrouble:
 	trouble.roller_id = StringName(str(entry.get("roller_id", "")))
 	trouble.called = entry.get("called", false) == true
 	trouble.dialled = entry.get("dialled", false) == true
+	trouble.risked = entry.get("risked", false) == true
 	trouble.chance = type_convert(entry.get("chance", -1), TYPE_INT)
 	return trouble
 
@@ -77,6 +83,7 @@ static func errors(data: Variant) -> Array[String]:
 		and entry.get("roller_id") is String
 		and entry.get("called") is bool
 		and entry.get("dialled", false) is bool
+		and entry.get("risked", false) is bool
 		and (not entry.has("chance") or JsonLimits.is_exact_int(entry["chance"]))
 	)
 	return [] if is_valid else ["'trouble' is not a field event, setback, roller and call"]

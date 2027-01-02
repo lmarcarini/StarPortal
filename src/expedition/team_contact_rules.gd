@@ -7,8 +7,9 @@ extends RefCounted
 ## Pure static rules; mutation only from commands and systems. Bible: as above;
 ## docs/content/m3-beyond-the-ring.md section 4.
 
-## Orders on a hail, on a call for help, and (LEAVE_IT) on a call about trouble (FieldTrouble).
-enum Order { CARRY_ON, COME_HOME, STAY_LONGER, COME_THROUGH, HOLD_ON, LEAVE_IT }
+## Orders on a hail, on a call for help, and (LEAVE_IT, TAKE_RISK) on a call about trouble
+## (FieldTrouble).
+enum Order { CARRY_ON, COME_HOME, STAY_LONGER, COME_THROUGH, HOLD_ON, LEAVE_IT, TAKE_RISK }
 
 ## The incoming_faction id of a team's own call.
 const TEAM_CALLER: StringName = &"team"
@@ -24,7 +25,7 @@ const CALL_CONVERSATION: StringName = &"conv_team_distress"
 const LEADER_SPEAKER: StringName = &"speaker_team_leader"
 ## Saved names of the orders.
 const ORDER_NAMES: Array[String] = [
-	"carry_on", "come_home", "stay_longer", "come_through", "hold_on", "leave_it"
+	"carry_on", "come_home", "stay_longer", "come_through", "hold_on", "leave_it", "take_risk"
 ]
 
 
@@ -98,7 +99,8 @@ static func due_tick_of(plan: ExpeditionState) -> int:
 ## Which orders are open now: to a team AWAY on a hail, carry on, come home and stay longer; to
 ## a team MISSING, on its own call or on the base's wormhole to its world (HAIL TEAM, which
 ## replaces the Signal, M9-06), come through and hold on, until it is already coming through; to a
-## team in trouble, on either Ring, wait it out, leave it and come home; else none.
+## team in trouble, on either Ring, wait it out, leave it, come home and take the risk; else
+## none.
 static func open_orders(state: GameState) -> Array[Order]:
 	var plan: ExpeditionState = talk_target(state)
 	if plan == null:
@@ -111,14 +113,15 @@ static func open_orders(state: GameState) -> Array[Order]:
 	if plan.mode != ExpeditionState.Mode.AWAY:
 		return []
 	if plan.trouble != null and (can_hail_team(state) or is_team_call(state)):
-		return [Order.STAY_LONGER, Order.LEAVE_IT, Order.COME_HOME]
+		return [Order.STAY_LONGER, Order.LEAVE_IT, Order.COME_HOME, Order.TAKE_RISK]
 	if can_hail_team(state):
 		return [Order.CARRY_ON, Order.COME_HOME, Order.STAY_LONGER]
 	return []
 
 
 ## Carries out [param order]: come home walks the team through this wormhole, stay longer adds
-## a day (and lets trouble pass), leave it wastes the day, come through brings it back now (the
+## a day (and lets trouble pass), leave it wastes the day, take the risk has the team go on
+## (FieldTrouble rolls the check again on the next tick), come through brings it back now (the
 ## mission fails), hold on ends the call (the base dials later). Posts team_ordered. Called by
 ## OrderTeamCommand and TeamOrderEffect; acts on talk_target() and does nothing without one.
 static func give_order(state: GameState, order: Order) -> void:
@@ -137,6 +140,9 @@ static func give_order(state: GameState, order: Order) -> void:
 		Order.LEAVE_IT:
 			FieldTrouble.leave_it(state, plan)
 			hang_up(state, plan)
+		Order.TAKE_RISK:
+			if plan.trouble != null:
+				plan.trouble.risked = true
 		Order.COME_THROUGH:
 			plan.signal_tick = state.clock.tick
 			state.events.post(&"rescue_signal_sent", [plan.world_id])

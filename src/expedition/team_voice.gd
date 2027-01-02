@@ -42,6 +42,7 @@ const TEMPER_KEYS: Array[StringName] = [
 	&"CONV_TEAM_ACK_HOLD_ON",
 	&"CONV_TEAM_ACK_WAIT_OUT",
 	&"CONV_TEAM_ACK_LEAVE_IT",
+	&"CONV_TEAM_ACK_TAKE_RISK",
 ]
 
 

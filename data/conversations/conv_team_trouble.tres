@@ -82,15 +82,38 @@ script = ExtResource("3")
 text_key = &"CONV_TEAM_ORDER_COME_HOME"
 next = &"ack_come_home"
 
+[sub_resource type="Resource" id="r15"]
+script = ExtResource("4")
+order = 6
+
+[sub_resource type="Resource" id="r16"]
+script = ExtResource("2")
+id = &"end_take_risk"
+kind = 2
+effects = Array[Resource]([SubResource("r15")])
+
+[sub_resource type="Resource" id="r17"]
+script = ExtResource("2")
+id = &"ack_take_risk"
+speaker = &"speaker_team_leader"
+mood = &"wary"
+text_key = &"CONV_TEAM_ACK_TAKE_RISK"
+next = &"end_take_risk"
+
+[sub_resource type="Resource" id="r18"]
+script = ExtResource("3")
+text_key = &"CONV_TEAM_ORDER_TAKE_RISK"
+next = &"ack_take_risk"
+
 [sub_resource type="Resource" id="r14"]
 script = ExtResource("2")
 id = &"ask"
 kind = 1
-choices = Array[Resource]([SubResource("r5"), SubResource("r9"), SubResource("r13")])
+choices = Array[Resource]([SubResource("r5"), SubResource("r9"), SubResource("r13"), SubResource("r18")])
 
 [resource]
 script = ExtResource("1")
 channels = Array[StringName]([&"wormhole"])
 start = &"open"
-nodes = Array[Resource]([SubResource("r1"), SubResource("r14"), SubResource("r4"), SubResource("r3"), SubResource("r8"), SubResource("r7"), SubResource("r12"), SubResource("r11")])
+nodes = Array[Resource]([SubResource("r1"), SubResource("r14"), SubResource("r4"), SubResource("r3"), SubResource("r8"), SubResource("r7"), SubResource("r12"), SubResource("r11"), SubResource("r17"), SubResource("r16")])
 id = &"conv_team_trouble"

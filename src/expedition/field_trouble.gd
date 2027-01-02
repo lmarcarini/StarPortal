@@ -5,8 +5,10 @@ extends RefCounted
 ## knows; what it did shows at the day's end. With the Ring radio (S18) and the base's own wormhole
 ## open to the team's world, the team gets on with the day's risky work while the base listens: the
 ## event comes after WATCH_TICKS, and if it goes wrong the leader calls before anyone is hurt. The
-## player has them wait it out (a day more), leave it (the day is wasted) or come home now; a call
-## that ends with no order leaves the team to its luck. With the portal closed the team opens its
+## player has them wait it out (a day more), leave it (the day is wasted), come home now or take the
+## risk (owner, 2027-01-02: the check is rolled again at the same chance, and the base hears how it
+## went before the line closes); a call that ends with no order leaves the team to its luck. With
+## the portal closed the team opens its
 ## own Ring and calls (owner, 2026-12-31): once, and only while the base's Ring is free; a call
 ## missed or shut out leaves it to its luck too. An event that would cut the team off
 ## (Setback.MISSED) waits the same way until the day ends, so a portal opened in time still saves
@@ -19,6 +21,9 @@ const CONVERSATION: StringName = &"conv_team_trouble"
 const RING_CONVERSATION: StringName = &"conv_team_trouble_call"
 ## Event posted when a tracked team (S24) is cut off, with its world id.
 const EVENT: StringName = &"team_in_trouble"
+## Notices posted when the base hears how a risk went: this and the outcome (a setback name,
+## CriticalRules.OUTCOME or ExpeditionFieldDay.FINDING).
+const RISK_NOTICE: String = "risk_"
 ## The event of a day comes this long after the day begins, at the earliest (6 hours) ...
 const FIRST_TICKS: int = 6 * 60
 ## ... and within this many ticks after that (12 hours).
@@ -92,11 +97,13 @@ static func hold(state: GameState, plan: ExpeditionState, trouble: HeldTrouble) 
 ## One tick of the trouble of [param plan]'s team, if any: the leader calls as soon as they can, or
 ## dials the base once, and the setback lands once the call has ended with no order, or at once when
 ## they cannot call or nobody answered (an event that cuts them off waits for the portal until the
-## day ends).
-static func tick(state: GameState, plan: ExpeditionState) -> void:
+## day ends). A risk the base told them to take is rolled with [param rng].
+static func tick(state: GameState, plan: ExpeditionState, rng: RandomNumberGenerator) -> void:
 	if plan.trouble == null or _is_calling(state, plan) or _is_ringing(state, plan):
 		return
-	if plan.trouble.called:
+	if plan.trouble.risked:
+		_take_risk(state, plan, rng)
+	elif plan.trouble.called:
 		land(state, plan)
 		TeamContactRules.hang_up(state, plan)
 	elif can_call(state, plan):
@@ -133,6 +140,19 @@ static func leave_it(state: GameState, plan: ExpeditionState) -> void:
 		return
 	plan.trouble.setback = FieldEventDef.Setback.WASTED
 	land(state, plan)
+
+
+# The leader stays on the line while the team goes on, so the base hears at once how it went.
+static func _take_risk(state: GameState, plan: ExpeditionState, rng: RandomNumberGenerator) -> void:
+	var trouble: HeldTrouble = plan.trouble
+	plan.trouble = null
+	plan.today = ExpeditionFieldDay.risk(state, trouble, rng)
+	if TeamContactRules.talk_target(state) != plan:
+		return
+	TeamContactRules.hear(state, plan)
+	var outcome: String = TripPages.last_outcome(state, plan)
+	state.events.post(&"notice_posted", [StringName(RISK_NOTICE + outcome)])
+	TeamContactRules.hang_up(state, plan)
 
 
 static func _is_watched(state: GameState, plan: ExpeditionState) -> bool:
