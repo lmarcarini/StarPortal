@@ -92,9 +92,16 @@ static func can_hail(state: GameState) -> bool:
 
 
 ## The longest a wormhole stays open, in ticks (minutes): the balance plus the
-## wormhole_minutes modifier (M4), at least 1.
+## wormhole_minutes modifier (M4), and the steadiness the open wormhole got from the Control
+## Room's analysts (GateState.steadiness); at least 1.
 static func max_open_ticks(state: GameState) -> int:
+	return open_ticks_at(state, state.gate.steadiness)
+
+
+## The longest a wormhole of [param steadiness] % would stay open, in ticks; at least 1.
+static func open_ticks_at(state: GameState, steadiness: int) -> int:
 	var minutes: int = (
 		state.balance.max_open_ticks + ModifierRules.total(state, &"wormhole_minutes")
 	)
-	return maxi(1, minutes * (100 + ModifierRules.total(state, &"wormhole_open_pct")) / 100)
+	minutes = minutes * (100 + ModifierRules.total(state, &"wormhole_open_pct")) / 100
+	return maxi(1, minutes * (100 + steadiness) / 100)

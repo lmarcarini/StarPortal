@@ -65,6 +65,14 @@ func _play(seconds: float) -> void:
 		_view.get_ring_layer().advance(0.1)
 
 
+## Seal damping (S26) gives longer to decide: 20 seconds for the eight seals instead of 12.
+func test_seal_damping_slows_the_seals() -> void:
+	_state().flags[ResearchPerks.SEAL_DAMPING] = true
+	_call()
+	_play(IncomingWatch.DAMPED_SECONDS * 3.0 + 0.2)
+	assert_int(RingLook.of_state(_state()).seals).is_equal(3)
+
+
 func test_a_team_walks_out_before_its_report() -> void:
 	var plan: ExpeditionState = _call()
 	assert_bool(_view.portal.visible).is_true()

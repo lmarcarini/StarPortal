@@ -2,8 +2,9 @@ class_name StaffEffect
 extends RefCounted
 ## What assigning a person changes, for the Assign… list of the Personnel tab
 ## (docs/content/m26-staff-and-money.md section 6): "research 60 to 90 pts/h" for a Research Lab,
-## "building +22% to +27%" for a Workshop, "" for any other room or a person already there. Read
-## from ResearchRules and BuildSpeed; pure, never changes the state.
+## "building +22% to +27%" for a Workshop, "portal 20% to 40% steadier" for the Control Room, "" for
+## any other room or a person already there. Read from ResearchRules, BuildSpeed and
+## ControlRoomRules; pure, never changes the state.
 ## Bible: docs/content/m26-staff-and-money.md sections 3 and 6
 
 
@@ -28,6 +29,8 @@ static func of_assign(state: GameState, room: RoomState, person: PersonState) ->
 		BuildSpeed.WORKSHOP_DEF:
 			var crew: int = _engineer_skill(state)
 			return _line(&"STAFF_EFFECT_BUILD", _bonus(crew), _bonus(crew + gain))
+		ControlRoomRules.DEF_ID:
+			return ControlRoomText.gain(state, person)
 	return ""
 
 

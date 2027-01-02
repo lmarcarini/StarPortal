@@ -18,6 +18,8 @@ const ROOMS: Array = [
 	[&"room_power_plant", Vector2i(6, 11)],
 ]
 
+## Name of the analyst add_operator() adds.
+const OPERATOR: String = "Test Operator"
 ## The crew the game started with before M14-01, as StartingStaff.CREW entries.
 const CREW: Array = [
 	["Dr Ana Ferreira", StartingStaff.SCIENTIST, 3, false, "female"],
@@ -68,6 +70,19 @@ static func new_game(base_seed: int, balance: BalanceConfig = null) -> GameState
 	state.flags.erase(PlantHold.FLAG)
 	state.flags[ResearchPerks.RING_RADIO] = true
 	return state
+
+
+## Adds a skill 1 analyst who stays in [param state]'s Control Room, so the Ring can dial while
+## the crew's own analyst leads teams (ControlRoomRules). Returns them.
+static func add_operator(state: GameState) -> PersonState:
+	var person := PersonState.new()
+	person.name = OPERATOR
+	person.role = StartingStaff.ANALYST
+	person.skill = 1
+	person.salary_k = StaffRules.salary_for_skill(BalanceConfig.new(), person.skill)
+	person.room_id = ControlRoomRules.room(state).id
+	state.staff.add_person(person)
+	return person
 
 
 ## Makes the next shell's new game start from the pre-M14-01 base (GameStart.new_game_factory;

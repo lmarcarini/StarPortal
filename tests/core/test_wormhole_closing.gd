@@ -25,6 +25,8 @@ func before_test() -> void:
 	_state.clock.is_paused = false
 	_advance(_state.balance.dial_duration_ticks)
 	assert_int(_state.gate.mode).is_equal(GateState.RingMode.LOCKED)
+	# The plain open time, without what the analyst adds (test_control_room.gd).
+	_state.gate.steadiness = 0
 
 
 func _on_event(event_name: StringName, args: Array) -> void:

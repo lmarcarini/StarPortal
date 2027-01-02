@@ -5,6 +5,7 @@ extends RefCounted
 ## (GateState.strain). A Drone flight strains it once, after the Drone is back or lost, so the
 ## collapse never strands it; a team strains it by each member, once all are through. The strain of
 ## a passage is a seeded roll (BalanceConfig, Instability), so nobody can count passages exactly.
+## The Control Room's analysts soften each roll (GateState.steadiness, ControlRoomRules).
 ## With nothing sent through, only the maximum open time closes the wormhole, as before. An answered
 ## incoming wormhole is held by the far side and takes no strain.
 ## [br][br]
@@ -85,5 +86,6 @@ static func _strain(state: GameState, span: Vector2i, times: int) -> void:
 		return
 	var rng: RandomNumberGenerator = state.random.stream(STREAM)
 	for passage: int in times:
-		state.gate.strain += rng.randi_range(span.x, span.y)
+		var rolled: int = rng.randi_range(span.x, span.y)
+		state.gate.strain += roundi(rolled * 100.0 / (100 + state.gate.steadiness))
 	state.gate.strain = mini(state.gate.strain, LIMIT)

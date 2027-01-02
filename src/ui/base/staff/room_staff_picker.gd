@@ -169,7 +169,7 @@ func _row_for(person: PersonState) -> PickerRow:
 	var row := PickerRow.new()
 	row.name = "Pick_" + String(person.id)
 	row.custom_minimum_size = Vector2(WIDTH - 36.0, _ROW_HEIGHT)
-	row.show_for_room(_state, person)
+	row.show_for_room(_state, person, _room)
 	if not row.disabled:
 		row.pressed.connect(person_chosen.emit.bind(person.id))
 	return row

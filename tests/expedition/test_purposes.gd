@@ -33,6 +33,7 @@ func _facts() -> WorldFacts:
 func _trip(role: StringName, target: StringName = &"") -> void:
 	if _state.gate.is_incoming_lock():
 		_simulation.submit(CloseWormholeCommand.new())
+	_post_analyst()
 	ProbeFixture.open(_simulation)
 	var sent: CommandResult = _simulation.submit(
 		SendTeamCommand.create(Fixture.team(_state, role, target))
@@ -40,6 +41,12 @@ func _trip(role: StringName, target: StringName = &"") -> void:
 	assert_bool(sent.is_ok).override_failure_message(str(sent.error_code)).is_true()
 	Fixture.advance(_simulation, _state.expedition.days() * DAY + 1)
 	assert_int(_state.expedition.mode).is_equal(ExpeditionState.Mode.IDLE)
+
+
+## The analyst is back at the post a trip took them from, so the Ring can dial again.
+func _post_analyst() -> void:
+	var analyst: PersonState = Fixture.person_of(_state, StartingStaff.ANALYST)
+	analyst.room_id = ControlRoomRules.room(_state).id
 
 
 func _found() -> Array:

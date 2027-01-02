@@ -19,9 +19,11 @@ static func state() -> GameState:
 	ExpeditionUnlock.unlock(game)
 	add_soldiers(game)
 	game.worlds.statuses[WORLD_ID] = WorldsState.WorldStatus.PROBED
-	# Only people who work in no room can go (owner playtest 2026-12-17).
+	# Only people who work in no room can go (owner playtest 2026-12-17); the analyst stays in the
+	# Control Room, or the Ring could not dial (owner, 2027-01-01).
 	for person: PersonState in game.staff.people:
-		person.room_id = &""
+		if person.role != StartingStaff.ANALYST:
+			person.room_id = &""
 	game.events.drain()
 	return game
 

@@ -88,7 +88,8 @@ static func member_option(state: GameState, person: PersonState) -> String:
 
 
 ## What the base loses while [param person] is away: "Research 90 to 60 pts/h" for a scientist in
-## a Research Lab, "Building +27% to +22%" for an engineer in a Workshop, else "".
+## a Research Lab, "Building +27% to +22%" for an engineer in a Workshop, "Portal 40% to 20%
+## steadier" for an analyst in the Control Room, else "".
 static func base_loss(state: GameState, person: PersonState) -> String:
 	var room: RoomState = state.base.find_room(person.room_id)
 	if room == null:
@@ -102,6 +103,8 @@ static func base_loss(state: GameState, person: PersonState) -> String:
 		BuildSpeed.WORKSHOP_DEF:
 			var crew: int = _engineer_skill(state)
 			return _line(&"EXPEDITION_LOSS_BUILD", _bonus(crew), _bonus(crew - person.skill))
+		ControlRoomRules.DEF_ID:
+			return ControlRoomText.loss(state, person)
 	return ""
 
 

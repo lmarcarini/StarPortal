@@ -15,12 +15,14 @@ const AT_TICK: int = 7000
 ## The bot looks for someone to assign once every this many ticks (an hour), at minute 30.
 const ASSIGN_EVERY_TICKS: int = 60
 const ASSIGN_AT_TICK: int = 30
-## Role the bot takes out of rooms and never assigns: whoever works in a room cannot join a team
+## Role the bot takes out of rooms, but for one who runs the Ring, and never assigns:
+## whoever works in a room cannot join a team
 ## (owner playtest 2026-12-17), and only an analyst leads the Archaeological teams that copy far
 ## logs.
 const FIELD_ROLE: StringName = StartingStaff.ANALYST
-## People of the starting crew; anyone after them was hired by the bot.
-const CREW_SIZE: int = 5
+## People of the starting crew with the test operator (ClassicStart.add_operator());
+## anyone after them was hired by the bot.
+const CREW_SIZE: int = 6
 
 
 ## Sends at most one hire or dismissal on the bot's staff tick while the clock runs; true
@@ -53,6 +55,9 @@ static func assign(simulation: Simulation) -> bool:
 		if person.role == FIELD_ROLE:
 			# The opening checklist wants the Control Room staffed until its last call has rung.
 			if not state.flags.get(OpeningChecklist.EXCAVATION_FLAG, false):
+				continue
+			# The last one stays: the Ring cannot dial without (ControlRoomRules).
+			if ControlRoomRules.crew(state).size() <= 1:
 				continue
 			if person.is_assigned() and StaffRules.unassign_error(state, person.id).is_empty():
 				simulation.submit(UnassignStaffCommand.create(person.id))

@@ -182,6 +182,13 @@ BASE_TRAY_ROW,Back to one row,Voltar para uma fileira
 BASE_POWER_ON,ON,LIGADA
 BASE_POWER_OFF,OFF,DESLIGADA
 BASE_STAFF_LINE,STAFF {n}/{of},PESSOAL {n}/{of}
+CONTROL_NO_ANALYST,No analyst: the portal can't dial,Sem analista: o portal não disca
+CONTROL_STEADY,Portal {pct}% steadier,Portal {pct}% mais estável
+CONTROL_OPEN,"Stays open {minutes} min, not {base}","Fica aberto {minutes} min, não {base}"
+CONTROL_STRAIN,Each passage strains it {pct}% less,Cada passagem o desgasta {pct}% menos
+CONTROL_PER_SKILL,Each skill point adds {pct}%,Cada ponto de habilidade soma {pct}%
+CONTROL_NEXT_DIAL,Changes count from the next dial,Mudanças valem na próxima discagem
+CONTROL_SHARE,+{pct}%,+{pct}%
 BASE_POWER,POWER,ENERGIA
 INSTALL_KEY,+ INSTALL,+ INSTALAR
 INSTALL_REMOVE_KEY,REMOVE,REMOVER

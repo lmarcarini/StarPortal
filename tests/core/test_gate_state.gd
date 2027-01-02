@@ -74,6 +74,7 @@ func test_defaults_and_dict_shape() -> void:
 				"connected_world_id": "",
 				"lock_started_tick": -1,
 				"strain": 0,
+				"steadiness": 0,
 				"is_hostile": false,
 				"operating": false,
 				"shutter": "open",
@@ -185,6 +186,8 @@ func test_gate_validate_type_errors() -> void:
 	_assert_gate_error("dial_log", [{"tick": 1}], "dial_log 0: missing 'outcome'")
 	_assert_gate_error("dial_log", 3, "'dial_log' is not an array")
 	for key: String in GateState.new().to_dict():
+		if key == "steadiness":  # Saves from before 2027-01-01 have none (test_control_room.gd).
+			continue
 		_assert_gate_error(key, null, "missing '%s'" % key, true)
 
 

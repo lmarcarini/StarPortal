@@ -17,6 +17,8 @@ enum Stage { NONE, LOCKING, OPENING, AFTER, REPORT }
 
 ## Seconds a seal takes: with a Shutter to close, with none, and once the call is known as ours.
 const SEAL_SECONDS: float = 1.5
+## Seconds a seal takes at a base with a Shutter and Seal damping (S26).
+const DAMPED_SECONDS: float = 2.5
 const WATCHED_SECONDS: float = 0.75
 const OURS_SECONDS: float = 0.45
 ## Seconds from the last seal until the horizon stands, and the view stays after.
@@ -142,7 +144,9 @@ func _seal_seconds() -> float:
 	var state: GameState = _simulation.state
 	if CallerTrace.knows_team(state, floori(_seals)):
 		return OURS_SECONDS
-	return SEAL_SECONDS if ShutterRules.is_installed(state) else WATCHED_SECONDS
+	if not ShutterRules.is_installed(state):
+		return WATCHED_SECONDS
+	return DAMPED_SECONDS if ResearchPerks.has(state, ResearchPerks.SEAL_DAMPING) else SEAL_SECONDS
 
 
 ## The eighth seal locks: a Shutter not shut all the way is thrown open and the horizon bursts out.

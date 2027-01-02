@@ -23,6 +23,9 @@ const FACE_PITCH: float = 61.0
 const MOST_FACES: int = 4
 ## Most height of the drawer, in pixels.
 const MOST_DRAWER: float = 380.0
+## Height of a person's share under their face, and of each line on what the staff give.
+const SHARE_HEIGHT: float = 20.0
+const NOTE_HEIGHT: float = 21.0
 const INK: Color = Color8(43, 29, 14)
 const INK_SOFT: Color = Color8(100, 76, 44)
 const BAR: Color = Color8(150, 66, 20)
@@ -129,6 +132,9 @@ func _layout() -> void:
 	_layout_power(state)
 	var row: bool = _def.staff_slots > 0 or power_key.visible
 	_paper_end = _staff_y + (24.0 + FACE + 20.0 if row else 8.0)
+	var notes: int = ControlRoomText.lines(state, _room).size()
+	if notes > 0:
+		_paper_end += SHARE_HEIGHT + notes * NOTE_HEIGHT
 	drawer_key.position = Vector2(WIDTH - 36.0 - 14.0, 14)
 	for k: int in _faces.size():
 		_faces[k].position = _slot_rect(k).position
@@ -197,6 +203,32 @@ func _draw() -> void:
 	var small: RefText = RefText.make(RefText.LABEL_MEDIUM, 18, INK_SOFT)
 	var staff: String = RoomCardText.staff(state, _room, _def).capitalize()
 	small.draw(self, Vector2(PAD, _staff_y + 8.0), staff, "lm")
+	_draw_notes(state)
+
+
+## What each person gives, under their face, then what the staff give together: only for the
+## Control Room (ControlRoomText).
+func _draw_notes(state: GameState) -> void:
+	var lines: Array[String] = ControlRoomText.lines(state, _room)
+	if lines.is_empty():
+		return
+	var top: float = _staff_y + 24.0 + FACE
+	var share: RefText = RefText.make(RefText.LABEL, 17, INK)
+	for face: RoomFaceKey in get_faces():
+		var given: String = ControlRoomText.share(state, _room, face.get_person())
+		share.draw(self, Vector2(face.position.x + FACE * 0.5, top + 12.0), given, "mm")
+	var first: RefText = RefText.make(RefText.LABEL, 19, INK if _is_run(state) else BAR)
+	var rest: RefText = RefText.make(RefText.LABEL_MEDIUM, 17, INK_SOFT)
+	for k: int in lines.size():
+		var style: RefText = RefFit.shrunk(
+			first if k == 0 else rest, lines[k], WIDTH - PAD * 2.0, 13
+		)
+		var at := Vector2(PAD, top + SHARE_HEIGHT + 16.0 + k * NOTE_HEIGHT)
+		style.draw(self, at, lines[k], "lm")
+
+
+func _is_run(state: GameState) -> bool:
+	return ControlRoomRules.can_dial(state)
 
 
 ## The sheet, with its cut corner and its soft shadow.
