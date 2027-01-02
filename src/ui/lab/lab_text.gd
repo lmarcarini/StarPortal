@@ -248,7 +248,7 @@ static func refusal(result: CommandResult, state: GameState) -> String:
 		&"bench_busy":
 			return _tr(&"LAB_ERR_BENCH_BUSY")
 		&"needs_building", &"wrong_building":
-			return _tr(&"LAB_ERR_NO_BENCH")
+			return _needs_building(state, StringName(result.detail))
 		&"queue_full":
 			return _tr(&"LAB_ERR_QUEUE_FULL")
 		&"already_queued":
@@ -258,6 +258,14 @@ static func refusal(result: CommandResult, state: GameState) -> String:
 		&"needs_specimens":
 			return _tr(&"LAB_ERR_SPECIMENS")
 	return ResearchText.refusal(result, state)
+
+
+## "Needs a Workshop." for the building that researches [param discipline].
+static func _needs_building(state: GameState, discipline: StringName) -> String:
+	for def: RoomDef in state.room_defs.values():
+		if def.research_discipline == discipline:
+			return _tr(&"LAB_ERR_NEEDS_BUILDING").format({"building": _tr(def.name_key)})
+	return _tr(&"RESEARCH_ERR_OTHER")
 
 
 static func _tr(key: StringName) -> String:
